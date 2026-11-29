@@ -22,11 +22,11 @@ const TEXT = texts(
     styles: { caster: "Hechizos y esbirros", melee: "Cuerpo a cuerpo", ranged: "Arco o ballesta" },
     pasteFirst: "Pega primero el texto de una pieza.",
     notGear: (name: string) => `«${name}» no es una pieza de equipo (arma, armadura o joyería).`,
-    notAnItem: "Eso no parece un objeto de PoE2. Pon el ratón encima de la pieza, pulsa Ctrl+C y pega aquí todo el texto.",
+    notAnItem: "Eso no parece un objeto de PoE2. Pon el ratón encima de la pieza, pulsa Ctrl+Alt+C y pega aquí todo el texto.",
     pieceA: "Pieza A",
     pieceB: "Pieza B",
     title: "¿Cuál de estas dos es mejor?",
-    lead: "Copia cada pieza en el juego con Ctrl+C y pégala en su casilla. Te digo cuál conviene y por qué.",
+    lead: "Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla. Te digo cuál conviene y por qué.",
     remove: (name: string) => `Quitar ${name}`,
     pasteLabel: (label: string) => `${label}: pega aquí el objeto`,
     pastePlaceholder: (label: string) => `${label}: pega aquí con Ctrl+V`,
@@ -47,11 +47,11 @@ const TEXT = texts(
     styles: { caster: "Spells and minions", melee: "Melee", ranged: "Bow or crossbow" },
     pasteFirst: "Paste the text of an item first.",
     notGear: (name: string) => `“${name}” isn't gear (weapon, armour or jewellery).`,
-    notAnItem: "That doesn't look like a PoE2 item. Hover the item, press Ctrl+C and paste all the text here.",
+    notAnItem: "That doesn't look like a PoE2 item. Hover the item, press Ctrl+Alt+C and paste all the text here.",
     pieceA: "Item A",
     pieceB: "Item B",
     title: "Which of these two is better?",
-    lead: "Copy each item in game with Ctrl+C and paste it in its box. I'll tell you which one suits you and why.",
+    lead: "Copy each item in game with Ctrl+Alt+C and paste it in its box. I'll tell you which one suits you and why.",
     remove: (name: string) => `Remove ${name}`,
     pasteLabel: (label: string) => `${label}: paste the item here`,
     pastePlaceholder: (label: string) => `${label}: paste here with Ctrl+V`,
@@ -220,7 +220,9 @@ export function ItemCompareCard({ patch, profile = null, preset = null }: ItemCo
           const slot = slots[side];
           const label = side === "a" ? t.pieceA : t.pieceB;
           return (
-            <div key={side} data-testid={`comparar-${side}`}>
+            // `min-w-0`: sin él, el nombre largo de una pieza (que no parte
+            // línea) ensanchaba la página entera en el móvil.
+            <div key={side} className="min-w-0" data-testid={`comparar-${side}`}>
               {slot.item ? (
                 <div className="flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-2 text-sm">
                   <span className="min-w-0 flex-1 truncate">

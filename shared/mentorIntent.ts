@@ -83,7 +83,38 @@ const NEXT_IMPROVEMENT_PATTERNS: readonly string[] = [
   "por donde sigo",
   "que toca",
   "que sigue",
+  // Pedir ayuda sin más («estoy atascado, ¿puedes ayudarme?», caso real de
+  // Luis, 25-11-2026): es pedir el siguiente paso. Las dudas concretas del
+  // juego (gemas, árbol, lo básico) se contestan antes de llegar aquí.
+  "atascad",
+  "estancad",
+  "estoy perdid",
+  "ando perdid",
+  "ayudame",
+  "ayudarme",
+  "me ayudas",
+  "necesito ayuda",
+  "como mejoro",
+  "como puedo mejorar",
+  "como podria mejorar",
+  "como mejorar",
+  "mejorar mi personaje",
+  "mejorar mi build",
+  "mejorarlo",
+  "mejorarla",
+  "no se que hacer",
+  "no se como seguir",
   // Inglés
+  "stuck",
+  "help me",
+  "need help",
+  "i m lost",
+  "im lost",
+  "how do i improve",
+  "how can i improve",
+  "how to improve",
+  "improve my character",
+  "improve my build",
   "what should i",
   "what do i",
   "what to improve",
@@ -210,6 +241,32 @@ const ENEMY_SURVIVES_RES: readonly RegExp[] = [
   /\b(?:take|takes|taking) (?:forever|ages|so long|too long) to die\b/,
 ];
 
+/** Palabras que nombran una pieza de equipo (o su rareza: «única», «amarilla»). */
+const ITEM_WORD_RE =
+  /\b(armas?|arcos?|varitas?|mazos?|mazas?|baston(?:es)?|cetros?|espadas?|hachas?|dagas?|lanzas?|ballestas?|escudos?|cascos?|yelmos?|pecho|pechera|armaduras?|petos?|botas|guantes|anillos?|amuletos?|cinturon(?:es)?|carcaj|focos?|piezas?|objetos?|items?|unic[oa]s?|amarill[oa]s?|rar[oa]s?|weapons?|bows?|wands?|maces?|staffs?|staves|sceptres?|scepters?|swords?|axes?|daggers?|spears?|crossbows?|shields?|helmets?|helms?|chest|armou?rs?|boots|gloves|rings?|amulets?|belts?|quivers?|pieces?|uniques?|rares?|yellow)\b/;
+
+/** Formas de preguntar «¿cambio esta por aquella?» o «¿cuál de las dos es mejor?». */
+const ITEM_SWAP_RES: readonly RegExp[] = [
+  /\bcambi(?:o|ar|arlo|arla|aria|amos)\b.*\bpor\b/,
+  /\b(?:me )?(?:lo|la|los|las) cambio\b/,
+  /\bmejor que (?:el|la|lo|los|las) (?:que )?(?:llevo|tengo|uso|mio|mia)\b/,
+  /\bcual (?:es|de l[oa]s dos es|de est[oa]s es|de est[oa]s dos es) (?:el |la )?mejor\b/,
+  /\bcompar(?:o|ar|a|arlo|arla|arlos|arlas)\b/,
+  /\bme quedo con\b/,
+  /\bvale la pena cambiar\b/,
+  /\bswap\b|\breplace\b.*\bwith\b|\bbetter than (?:the one|mine|what i|my)\b|\bwhich (?:one )?is better\b|\bcompare\b|\bshould i (?:switch|change)\b/,
+];
+
+/**
+ * «¿Me cambio el arma única por una varita amarilla?», «¿cómo sé si un arco es
+ * mejor que el que llevo?»: es comparar dos piezas. No es «me falta daño»
+ * aunque la frase lleve «daño» (caso real de Luis, 24-11-2026).
+ */
+export function isItemSwapQuestion(question: string): boolean {
+  const normalized = normalizeQuestion(question);
+  return ITEM_WORD_RE.test(normalized) && ITEM_SWAP_RES.some((pattern) => pattern.test(normalized));
+}
+
 export type MentorQuestionFocus = "survival" | "damage" | null;
 
 /** Conversación social que no debe convertirse en una recomendación. */
@@ -235,6 +292,28 @@ const CONVERSATION_PATTERNS: readonly string[] = [
   "okay",
   "got it",
 ];
+
+/**
+ * Palabras de cortesía que pueden acompañar a un saludo sin volverlo una
+ * pregunta del juego («hola, ¿qué tal?», «vale, muchas gracias», «ok, lo tengo
+ * claro»). «Vale, ¿y de gemas qué le pongo?» empieza igual y NO es un saludo:
+ * antes lo era, y la IA contestaba de charla, sin datos (tarea 14).
+ */
+const SOCIAL_WORDS = new Set(
+  (
+    "hola buenas buenos dias tardes noches hey gracias muchas vale entendido ok okay oki perfecto genial claro " +
+    "que tal como estas va todo bien y por la tu ayuda a ti de nada mentor tio amigo crack lo tengo ya me queda " +
+    "una un duda pregunta mil eso es asi pues nada mas muchisimas otra vez verdad majo maquina " +
+    "lot lots very really again appreciate much many cheers bye ok " +
+    "hi hello good morning evening afternoon thanks thank you so much for the help got it there how are doing is " +
+    "going great cool nice all alright man mate i have a question that s"
+  ).split(" "),
+);
+
+/** ¿Toda la frase es cortesía? Una palabra de fuera («gemas», «pongo») la convierte en pregunta. */
+function isSocialOnly(normalized: string): boolean {
+  return normalized.split(" ").every((word) => SOCIAL_WORDS.has(word));
+}
 
 /**
  * Preguntas sobre la identidad y el alcance del propio Mentor. Son conversación
@@ -287,8 +366,9 @@ export function classifyMentorQuestion(question: string): {
       : (SURVIVAL_PATTERNS.find((pattern) => normalized.includes(pattern)) ?? null);
   const asksForNumber =
     NUMBER_REQUEST_PATTERNS.some((pattern) => normalized.includes(pattern)) || NUMBER_REQUEST_RE.test(normalized);
+  // «¿Cambio A por B?» compara dos piezas: no lleva foco daño aunque diga «daño».
   const damagePattern =
-    survivalPattern || asksForNumber
+    survivalPattern || asksForNumber || isItemSwapQuestion(normalized)
       ? null
       : enemySurvives
         ? "el enemigo no muere"
@@ -334,6 +414,7 @@ export function classifyMentorQuestion(question: string): {
     };
   }
   if (
+    isSocialOnly(normalized) &&
     CONVERSATION_PATTERNS.some(
       (pattern) => normalized === pattern || normalized.startsWith(`${pattern} `),
     )

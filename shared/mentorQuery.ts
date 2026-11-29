@@ -5,6 +5,7 @@ import {
   CharacterProfileSchema,
   ConfidenceLevel,
   GoalSchema,
+  ItemSchema,
   RecommendationMemoryImpactSchema,
   RecommendationSchema,
   SourceEvidenceSchema,
@@ -41,9 +42,16 @@ export type MentorIntent = z.infer<typeof MentorIntent>;
  * Memoria breve y no autoritativa del chat. El servidor la trata como texto
  * del jugador: ayuda a mantener el hilo, pero jamás crea hechos de PoE2.
  */
+/**
+ * Cuánto de cada turno viaja al servidor. Con 800 una respuesta de tres gemas
+ * llegaba cortada y el Mentor no sabía que ya había dicho la tercera (tarea
+ * 15). A la IA le llega mucho menos: lo recorta el servidor.
+ */
+export const MAX_MENTOR_TURN_LENGTH = 1600;
+
 export const MentorConversationTurnSchema = z.strictObject({
   role: z.enum(["player", "mentor"]),
-  text: z.string().trim().min(1).max(800),
+  text: z.string().trim().min(1).max(MAX_MENTOR_TURN_LENGTH),
 });
 export type MentorConversationTurn = z.infer<typeof MentorConversationTurnSchema>;
 
@@ -126,6 +134,23 @@ export const MentorAnswerSchema = z.strictObject({
 });
 export type MentorAnswer = z.infer<typeof MentorAnswerSchema>;
 
+/**
+ * El Mentor de equipo: la pregunta va sobre UNA comparación que el jugador
+ * tiene abierta en «¿Me sirve lo que he encontrado?». Viaja la pieza
+ * encontrada (no está en el personaje) y cuál de las que lleva sustituiría.
+ * El servidor rehace la comparación con sus reglas: del navegador no se fía
+ * de ningún veredicto.
+ */
+export const MentorGearAskSchema = z.strictObject({
+  found: ItemSchema,
+  /** La pieza puesta con la que se compara; null si ese hueco está vacío. */
+  wornId: z.string().min(1).max(200).nullable(),
+  /** Cómo juega, como lo tiene elegido en la tarjeta. */
+  style: z.enum(["caster", "melee", "ranged"]),
+  minions: z.boolean(),
+});
+export type MentorGearAsk = z.infer<typeof MentorGearAskSchema>;
+
 // POST /api/mentor/query
 export const MentorQueryRequestSchema = z.object({
   question: z.string().trim().min(1).max(MAX_MENTOR_QUESTION_LENGTH),
@@ -151,6 +176,14 @@ export const MentorQueryRequestSchema = z.object({
   conversation: z.array(MentorConversationTurnSchema).max(8).optional(),
   /** Idioma en el que redacta la IA. Las reglas deciden igual en los dos. */
   lang: z.enum(["es", "en"]).optional(),
+  /**
+   * El personaje aún no tiene equipo: solo se contesta lo que es del juego
+   * (gemas, árbol, resistencias…), con reglas. Elegir una mejora lo hace en la
+   * web la revisión rápida; aquí no corre el motor ni la IA.
+   */
+  gameOnly: z.boolean().optional(),
+  /** La comparación de equipo de la que se pregunta (Mentor de equipo). */
+  gear: MentorGearAskSchema.optional(),
 });
 export type MentorQueryRequest = z.infer<typeof MentorQueryRequestSchema>;
 

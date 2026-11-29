@@ -3,6 +3,7 @@ import type { CraftingGoalCategory, CraftingGoalSignal } from "./craftingGoal.js
 import {
   RESISTANCE_LABELS,
   RESISTANCE_LABELS_EN,
+  isEquippedItem,
   readCharacterLevel,
   type CharacterProfile,
   type GoalKind,
@@ -158,7 +159,7 @@ function requirementCheck(
     );
     return {
       requirementStatus: "unknown",
-      requirementLabel: en ? "Requirements to confirm" : "Requisitos por confirmar",
+      requirementLabel: en ? "Requirements to confirm" : "No sé si cumples los requisitos",
       facts,
       limitations,
     };
@@ -221,7 +222,10 @@ export function evaluateCraftingCharacterContext(input: {
   const limitations = [...requirements.limitations];
   const equipped =
     originalItem.slot !== "other" &&
-    profile.items.some((item) => item.id === originalItem.id && item.slot === originalItem.slot);
+    profile.items.some(
+      (item) =>
+        item.id === originalItem.id && item.slot === originalItem.slot && isEquippedItem(item),
+    );
 
   if (equipped) {
     facts.push(
@@ -282,7 +286,7 @@ export function evaluateCraftingCharacterContext(input: {
         ? "Protecciones intactas"
         : comparison.protectionStatus === "unverifiable"
           ? "Protección no verificable"
-          : "Sin protección declarada";
+          : "No protegiste ninguna línea";
 
   if (comparison.protectionStatus === "lost") {
     return {
@@ -347,10 +351,10 @@ export function evaluateCraftingCharacterContext(input: {
   );
   return {
     verdict: "review",
-    title: en ? "Not enough to judge it yet" : "Aún no hay base para juzgarlo",
+    title: en ? "Not enough to judge it yet" : "No sé si esto le sirve a tu personaje",
     summary: en
       ? "The change is confirmed, but your character's data doesn't show it solves your goal. Decide by trying it in game."
-      : "El cambio está confirmado, pero el personaje no demuestra que resuelva tu objetivo. Decide con la prueba en juego.",
+      : "El cambio está hecho, pero con lo que sé de tu personaje no puedo decir que le arregle algo. Pruébala en el juego.",
     requirementStatus: requirements.requirementStatus,
     requirementLabel: requirements.requirementLabel,
     protectionLabel,

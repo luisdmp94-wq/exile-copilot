@@ -121,7 +121,7 @@ const HEADLESS_SHELL =
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
   "/opt/pw-browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell";
 
-export async function launchBrowser() {
+async function launchEngine() {
   try {
     return await chromium.launch({ channel: "msedge", headless: true });
   } catch {
@@ -130,6 +130,32 @@ export async function launchBrowser() {
     }
     return chromium.launch({ headless: true });
   }
+}
+
+/**
+ * La portada pliega la bienvenida de siempre en «Más herramientas» (la puerta
+ * es el Mentor). Los recorridos trabajan con ese bloque abierto, como quien lo
+ * dejó abierto en una visita anterior. Para comprobar la portada tal como la ve
+ * alguien nuevo: `sessionStorage["recorrido:portada-cerrada"] = "1"`, quitar la
+ * clave de localStorage y recargar.
+ */
+export async function launchBrowser() {
+  const browser = await launchEngine();
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    await context.addInitScript(() => {
+      try {
+        if (window.sessionStorage.getItem("recorrido:portada-cerrada") === null) {
+          window.localStorage.setItem("exile-copilot:portada-mas", "1");
+        }
+      } catch {
+        // Página sin almacenamiento (about:blank).
+      }
+    });
+    return context;
+  };
+  return browser;
 }
 
 export function stopChild(proc) {

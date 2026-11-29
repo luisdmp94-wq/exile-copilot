@@ -17,10 +17,10 @@ import { CONFIDENCE_BADGE_CLASSES, formatDateTime, displaySourceLabel } from "@/
 import { useFormatLabels } from "@/lib/formatLabels";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
 import { cn } from "@/lib/utils";
-import { firstGapsToAsk, reviewCharacter } from "@shared/quickReview.js";
-import { mentorReviewAnswer } from "@/lib/mentorReviewAnswer";
+import { firstGapsToAsk, joinGapList, reviewCharacter } from "@shared/quickReview.js";
+import { answerNeedsCharacter, mentorReviewAnswer } from "@/lib/mentorReviewAnswer";
 import { useQuickReviewForm } from "@/hooks/useQuickReviewForm";
-import { toInput } from "@/lib/quickReviewForm";
+import { profileWithQuickReview, toInput } from "@/lib/quickReviewForm";
 import { texts, useLang, useText } from "@/i18n/lang";
 import {
   allowsPatchGuidance,
@@ -67,6 +67,10 @@ const TEXT = texts(
     noProfileBody:
       "Carga el ejemplo o importa tu build en «Mi personaje». Sin personaje no puedo responder nada con datos tuyos, y no voy a improvisar.",
     readinessTitle: "Para responderte necesito más datos de tu personaje",
+    visitorGateTitle: "Para eso necesito conocer tu personaje",
+    visitorGateBody: "Dime tu clase, tu nivel y tus habilidades (un minuto) y te contesto a ti, no en general.",
+    visitorGateButton: "Crear mi personaje",
+    visitorPlaceholder: "Escribe tu duda de Path of Exile 2",
     readinessMissing: (missing: string) =>
       `Falta: ${missing}. Complétalo y te respondo; no me invento lo que no sé de tu personaje.`,
     readinessPending: (question: string) =>
@@ -143,6 +147,10 @@ const TEXT = texts(
     noProfileBody:
       "Load the example or import your build in “My character”. Without a character I can't answer anything with your data, and I won't make things up.",
     readinessTitle: "To answer you, I need more about your character",
+    visitorGateTitle: "For that I need to know your character",
+    visitorGateBody: "Tell me your class, level and skills (one minute) and I'll answer for you, not in general.",
+    visitorGateButton: "Create my character",
+    visitorPlaceholder: "Type your Path of Exile 2 question",
     readinessMissing: (missing: string) =>
       `Missing: ${missing}. Fill it in and I'll answer; I won't make up what I don't know about your character.`,
     readinessPending: (question: string) =>
@@ -219,6 +227,12 @@ interface MentorChatSectionProps {
    * el texto se queda en el campo para no perderlo.
    */
   pendingQuestion?: { text: string; seq: number } | null;
+  /**
+   * Quien pregunta desde la portada, sin personaje (`shared/visitorProfile.ts`).
+   * Se contestan las dudas del juego; si la pregunta pide un personaje, se le
+   * ofrece crearlo en vez de la revisión rápida.
+   */
+  visitor?: boolean;
 }
 
 export function MentorChatSection({
@@ -232,12 +246,13 @@ export function MentorChatSection({
   onEditProfile,
   onOpenQuickReview,
   pendingQuestion = null,
+  visitor = false,
 }: MentorChatSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   // Lo que el jugador ya contestó en la revisión rápida: sin equipo, el
   // Mentor responde con eso en vez de quedarse en «me faltan datos».
-  const reviewForm = useQuickReviewForm(profile);
+  const reviewForm = useQuickReviewForm(visitor ? null : profile);
   const review = reviewCharacter(toInput(reviewForm), lang);
   const reviewGaps = firstGapsToAsk(review);
   const [question, setQuestion] = useState("");
@@ -254,17 +269,47 @@ export function MentorChatSection({
   const patchBlocked =
     patchCompatibility !== null && !allowsPatchGuidance(patchCompatibility);
   const readiness = assessMentorReadiness(profile);
+  // Solo para decir qué falta: lo que el jugador ya escribió en la revisión
+  // rápida (su nivel, por ejemplo) no se le vuelve a pedir aquí. Quién
+  // responde (la revisión o el motor) no cambia por esto.
+  const stillMissing = assessMentorReadiness(profile ? profileWithQuickReview(profile, reviewForm) : null).issues;
+  // Sin equipo también se puede preguntar: lo que es del juego (gemas, árbol,
+  // resistencias…) el servidor lo contesta sin personaje. Antes la pregunta ni
+  // salía de aquí y un novato sin piezas pegadas no recibía ni eso.
   const canAsk =
     profile !== null &&
-    readiness.ready &&
     !patchBlocked &&
     question.trim().length > 0 &&
     !loading;
+  // Si lo que pide es elegir una mejora, el servidor dice que le falta el
+  // personaje: entonces contesta la revisión rápida y la pregunta queda en
+  // espera. Solo cuenta si es lo último del hilo.
+  const lastTurn = turns[turns.length - 1] ?? null;
+  const askedBefore = turns[turns.length - 2] ?? null;
+  const heldQuestion =
+    !readiness.ready &&
+    lastTurn !== null &&
+    lastTurn.role === "mentor" &&
+    lastTurn.answer !== null &&
+    answerNeedsCharacter(lastTurn.answer) &&
+    askedBefore?.role === "player"
+      ? askedBefore.text
+      : null;
+  // Esa respuesta («necesito completar tu personaje») no se enseña mientras
+  // falten datos: en su sitio va la revisión rápida.
+  const visibleTurns = readiness.ready
+    ? turns
+    : turns.filter((turn) => !(turn.role === "mentor" && turn.answer !== null && answerNeedsCharacter(turn.answer)));
+  // En la portada no hay nada que pedir antes de la primera pregunta.
+  const showGate =
+    !readiness.ready && !loading && (visitor ? heldQuestion !== null : turns.length === 0 || heldQuestion !== null);
   // Antes de la primera pregunta, los ejemplos van en «Tu siguiente paso»
   // (MentorQuickAsk): repetirlos aquí debajo sobraba. Tras una respuesta, las
   // de seguimiento sí ayudan.
+  // Las de seguimiento son del personaje («¿qué mejoro ahora?»): al visitante
+  // no se le enseñan; sus ejemplos van en la caja de la portada.
   const visibleSuggestions =
-    turns.length === 0 ? [] : [t.suggestions[0], t.suggestions[3]];
+    visitor || turns.length === 0 ? [] : [t.suggestions[0], t.suggestions[3]];
 
   // Cada pregunta, respuesta o estado de carga deja el ÚLTIMO turno a la vista.
   // Se desplaza el CONTENEDOR del hilo (`scrollTo` sobre el propio elemento),
@@ -285,7 +330,6 @@ export function MentorChatSection({
     const texto = value.trim();
     if (
       profile === null ||
-      !readiness.ready ||
       patchBlocked ||
       texto.length === 0 ||
       loading
@@ -299,7 +343,7 @@ export function MentorChatSection({
   // durante el render para que el jugador no lo pierda.
   const pendingText = pendingQuestion?.text.trim() ?? "";
   const pendingAllowed =
-    profile !== null && readiness.ready && !patchBlocked && pendingText.length > 0 && !loading;
+    profile !== null && !patchBlocked && pendingText.length > 0 && !loading;
   const [seenPendingSeq, setSeenPendingSeq] = useState<number | null>(null);
   if (pendingQuestion !== null && pendingQuestion.seq !== seenPendingSeq) {
     setSeenPendingSeq(pendingQuestion.seq);
@@ -320,12 +364,20 @@ export function MentorChatSection({
     setClearedPendingSeq(pendingQuestion.seq);
     if (question.trim() === pendingText) setQuestion("");
   }
-  // Mientras falten datos, la pregunta llegada se copia al campo (arriba) y
-  // espera ahí: es la que se enseña como «guardada».
-  const waitingQuestion =
-    !pendingAllowed && pendingText.length > 0 && question.trim() === pendingText
-      ? pendingText
-      : null;
+  // La pregunta que espera al personaje completo es la que se enseña como
+  // «guardada»: en cuanto se completa, se vuelve a preguntar sola.
+  const waitingQuestion = heldQuestion;
+  const heldForLater = useRef<string | null>(null);
+  useEffect(() => {
+    if (!readiness.ready) {
+      heldForLater.current = heldQuestion;
+      return;
+    }
+    if (patchBlocked || loading || heldForLater.current === null) return;
+    const text = heldForLater.current;
+    heldForLater.current = null;
+    onAsk(text);
+  }, [readiness.ready, heldQuestion, patchBlocked, loading, onAsk]);
   // Sin equipo, la revisión rápida contesta según lo que se ha preguntado.
   const reviewAnswer = mentorReviewAnswer(review, waitingQuestion);
   const reviewTitle =
@@ -337,43 +389,11 @@ export function MentorChatSection({
           ? t.reviewMainTitle
           : t.reviewFoundTitle;
 
-  return (
-    /* El título («Habla con tu Mentor») lo pone la sección que envuelve a este
-       componente. Aquí solo queda la procedencia de la respuesta, que sí cambia
-       con cada turno y no es un rótulo decorativo. */
-    <Card id="seccion-mentor-chat" data-testid="mentor-chat-principal" className="gap-0 border-0 bg-transparent py-0 shadow-none">
-      <CardContent className="flex flex-col gap-3 px-0">
-        <Badge
-          variant="outline"
-          className={cn(
-            "w-fit",
-            latestAnswer?.responseMode === "ai"
-              ? "border-primary/45 bg-primary/10 text-primary"
-              : "text-muted-foreground",
-          )}
-          data-testid="mentor-modo"
-        >
-          {modeLabel}
-        </Badge>
-        {profile === null ? (
-          <Alert>
-            <AlertTitle>{t.noProfileTitle}</AlertTitle>
-            <AlertDescription>{t.noProfileBody}</AlertDescription>
-          </Alert>
-        ) : !readiness.ready ? (
+  // Lo que se enseña cuando hace falta el personaje: la revisión rápida, o qué
+  // datos faltan si esta pantalla no tiene revisión.
+  const characterGate = (
           onOpenQuickReview ? (
             <>
-            {/* La pregunta del jugador se ve como en la conversación: si no,
-                parecía que el Mentor no la había escuchado. */}
-            {waitingQuestion !== null && (
-              <div
-                className="max-w-full self-end rounded-md border border-primary/40 bg-primary/10 p-3 text-sm"
-                data-testid="mentor-pregunta-burbuja"
-              >
-                <p className="mb-1 text-xs font-medium text-muted-foreground">{t.you}</p>
-                <p className="whitespace-pre-wrap break-words text-foreground">{waitingQuestion}</p>
-              </div>
-            )}
             <Alert
               data-testid="mentor-profile-readiness-gate"
               data-review={reviewAnswer.findings.length > 0 ? "found" : reviewGaps.length > 0 ? "ask" : "clear"}
@@ -402,9 +422,10 @@ export function MentorChatSection({
                 ) : reviewGaps.length > 0 ? (
                   <p>
                     {t.reviewAskBody(
-                      reviewGaps
-                        .map((gap) => review.missing[review.missingKeys.indexOf(gap)] ?? "")
-                        .join(` ${t.reviewAnd} `),
+                      joinGapList(
+                        reviewGaps.map((gap) => review.missing[review.missingKeys.indexOf(gap)] ?? ""),
+                        t.reviewAnd,
+                      ),
                     )}
                   </p>
                 ) : (
@@ -420,9 +441,9 @@ export function MentorChatSection({
                     {t.readinessButton}
                   </Button>
                 </div>
-                <p className="text-xs" data-testid="mentor-falta-a-fondo">
+                <p className="text-xs" data-testid="mentor-falta-a-fondo" hidden={stillMissing.length === 0}>
                   {t.deepMissing(
-                    readiness.issues
+                    stillMissing
                       .map((issue) => (lang === "en" ? issue.labelEn : issue.label).toLowerCase())
                       .join(", "),
                   )}
@@ -458,7 +479,46 @@ export function MentorChatSection({
             </AlertDescription>
           </Alert>
           )
-        ) : patchBlocked ? (
+  );
+  const gate = visitor ? (
+    <Alert data-testid="mentor-visitante-necesita-personaje">
+      <AlertTitle>{t.visitorGateTitle}</AlertTitle>
+      <AlertDescription className="space-y-3">
+        <p>{t.visitorGateBody}</p>
+        <Button type="button" onClick={onEditProfile} data-testid="mentor-visitante-crear">
+          <PencilLine className="size-4" aria-hidden="true" />
+          {t.visitorGateButton}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  ) : (
+    characterGate
+  );
+
+  return (
+    /* El título («Habla con tu Mentor») lo pone la sección que envuelve a este
+       componente. Aquí solo queda la procedencia de la respuesta, que sí cambia
+       con cada turno y no es un rótulo decorativo. */
+    <Card id="seccion-mentor-chat" data-testid="mentor-chat-principal" className="gap-0 border-0 bg-transparent py-0 shadow-none">
+      <CardContent className="flex flex-col gap-3 px-0">
+        <Badge
+          variant="outline"
+          className={cn(
+            "w-fit",
+            latestAnswer?.responseMode === "ai"
+              ? "border-primary/45 bg-primary/10 text-primary"
+              : "text-muted-foreground",
+          )}
+          data-testid="mentor-modo"
+        >
+          {modeLabel}
+        </Badge>
+        {profile === null ? (
+          <Alert>
+            <AlertTitle>{t.noProfileTitle}</AlertTitle>
+            <AlertDescription>{t.noProfileBody}</AlertDescription>
+          </Alert>
+        ) : patchBlocked && readiness.ready ? (
           <Alert data-testid="mentor-chat-patch-review-gate">
             <AlertTitle>{t.patchTitle(patchCompatibility.patchId)}</AlertTitle>
             <AlertDescription>{t.patchBody(patchCompatibility.summary)}</AlertDescription>
@@ -489,7 +549,7 @@ export function MentorChatSection({
               data-testid="mentor-hilo"
               aria-live="polite"
             >
-              {turns.map((turn) => (
+              {visibleTurns.map((turn) => (
                 <MentorTurnView key={turn.id} turn={turn} onFocusItem={onFocusItem} />
               ))}
               {loading && (
@@ -502,6 +562,8 @@ export function MentorChatSection({
                 </p>
               )}
             </div>
+
+            {showGate && gate}
 
             {/* Guardar la acción del ÚLTIMO turno del mentor, si procede. */}
             <LastActionActions
@@ -517,6 +579,7 @@ export function MentorChatSection({
               </Alert>
             )}
 
+            {!patchBlocked && (
             <form
               className="flex flex-col gap-2 sm:flex-row sm:items-end"
               onSubmit={(event) => {
@@ -531,7 +594,8 @@ export function MentorChatSection({
                   value={question}
                   rows={1}
                   maxLength={MAX_MENTOR_QUESTION_LENGTH}
-                  placeholder={t.questionPlaceholder}
+                  placeholder={visitor ? t.visitorPlaceholder : t.questionPlaceholder}
+                  autoComplete="off"
                   className="min-h-10 resize-none"
                   disabled={loading}
                   onChange={(event) => setQuestion(event.target.value)}
@@ -545,7 +609,7 @@ export function MentorChatSection({
                 />
               </div>
               {/* Alineado a la izquierda, con el campo. Antes vivía en la esquina
-                  inferior derecha, justo donde flota el Copiloto: la mascota
+                  inferior derecha, justo donde flota el Mentor: la mascota
                   tapaba el único botón de envío del Mentor. */}
               <div className="flex justify-start sm:shrink-0">
                 <Button type="submit" disabled={!canAsk} data-testid="mentor-preguntar">
@@ -558,6 +622,7 @@ export function MentorChatSection({
                 </Button>
               </div>
             </form>
+            )}
           </>
         )}
       </CardContent>
@@ -656,7 +721,6 @@ function MentorAnswerDetail({
         <Alert className="border-amber-500/50 bg-amber-500/10 text-amber-200">
           <AlertTitle>{t.unsupportedTitle}</AlertTitle>
           <AlertDescription className="flex flex-col gap-1">
-            <span>{answer.unsupported.reason}</span>
             <span className="text-xs">{t.tryWith}</span>
             <ul className="list-inside list-disc text-xs">
               {answer.unsupported.examples.map((ejemplo) => (

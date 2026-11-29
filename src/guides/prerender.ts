@@ -56,8 +56,8 @@ export function renderGuideArticle(guide: ActGuide): string {
         .join("")}</ol>`,
     );
   }
-  guide.blocks.forEach((block, index) => {
-    parts.push(`<section><h2>${index + 1}. ${escapeHtml(block.title)}</h2>`);
+  guide.blocks.forEach((block) => {
+    parts.push(`<section><h2>${escapeHtml(block.title)}</h2>`);
     parts.push(`<p>${escapeHtml(block.intro)}</p>`);
     if (block.cards?.length) {
       parts.push(
@@ -69,7 +69,7 @@ export function renderGuideArticle(guide: ActGuide): string {
     parts.push(`</section>`);
   });
   parts.push(
-    `<section><h2>¿Está listo tu personaje para ${escapeHtml(withArticle(guide.check.nextAct))}?</h2><p>Pega tus objetos copiados del juego con Ctrl+C, o tu código de Path of Building, y la guía te dice qué resistencia te falta.</p></section>`,
+    `<section><h2>¿Está listo tu personaje para ${escapeHtml(withArticle(guide.check.nextAct))}?</h2><p>Pega tus objetos copiados del juego con Ctrl+Alt+C, o tu código de Path of Building, y la guía te dice qué resistencia te falta.</p></section>`,
   );
   parts.push(
     `<section><h2>Fuentes</h2><ol>${guide.sources

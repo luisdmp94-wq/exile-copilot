@@ -1,0 +1,169 @@
+import { describe, expect, it, vi } from "vitest";
+import { MentorAiError, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
+import type { MentorWriteDecision } from "../../server/mentor/mentorWriter.js";
+import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
+import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
+import { loadConfig } from "../../server/config.js";
+import { createDatabase } from "../../server/db/database.js";
+import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
+import { answerMentorQuery } from "../../server/mentor/mentorService.js";
+import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
+import { assessMentorReadiness } from "../../shared/characterReadiness.js";
+import { RecommendationMemorySchema } from "../../shared/domain.js";
+import { MentorQueryRequestSchema } from "../../shared/mentorQuery.js";
+import { VISITOR_PROFILE_ID, isVisitorProfile, visitorProfile } from "../../shared/visitorProfile.js";
+
+/**
+ * La portada del Mentor (plan de lanzamiento, paso 1): quien no tiene
+ * personaje también pregunta. El servidor recibe un «visitante» que no afirma
+ * nada y contesta solo lo que es del juego.
+ */
+
+const gems = { data: loadGemData(), locale: loadEnglishGemLocale() };
+const config = { ...loadConfig({}), poeNinjaOffline: true };
+const deps = {
+  priceService: new PriceService(new PoeNinjaClient({ db: createDatabase(":memory:"), config })),
+  selector: null,
+  gems,
+  guides: loadGuideKnowledge(),
+};
+const memory = RecommendationMemorySchema.parse({
+  revision: "journal-memory-v1:0000000000000000",
+  primaryEntry: null,
+  recentCompleted: [],
+});
+
+const ask = (question: string, lang: "es" | "en" = "es") =>
+  answerMentorQuery(
+    {
+      question,
+      profile: visitorProfile("0.5.5", ""),
+      budget: null,
+      goal: { kind: "balanced" },
+      league: "",
+      patch: "0.5.5",
+      memory,
+      gameOnly: true,
+      lang,
+    },
+    deps,
+  );
+
+describe("el visitante sin personaje", () => {
+  it("no afirma nada del personaje: clase desconocida, sin equipo ni habilidades", () => {
+    const visitor = visitorProfile("0.5.5", "Runes of Aldur");
+    expect(visitor.id).toBe(VISITOR_PROFILE_ID);
+    expect(visitor.characterClass).toBe("Desconocida");
+    expect(visitor.items).toEqual([]);
+    expect(visitor.skills).toEqual([]);
+    expect(isVisitorProfile(visitor)).toBe(true);
+    expect(isVisitorProfile(null)).toBe(false);
+    expect(assessMentorReadiness(visitor).ready).toBe(false);
+  });
+
+  it("cabe en una pregunta al Mentor tal como la valida el servidor", () => {
+    const request = MentorQueryRequestSchema.safeParse({
+      question: "¿Qué es el espíritu?",
+      profile: visitorProfile("0.5.5", ""),
+      budget: null,
+      goal: { kind: "balanced" },
+      league: "",
+      patch: "0.5.5",
+      gameOnly: true,
+    });
+    expect(request.success).toBe(true);
+  });
+});
+
+describe("el Mentor contesta al visitante las dudas del juego", () => {
+  // Las tres preguntas de ejemplo de la portada, en los dos idiomas.
+  it.each([
+    ["¿Qué build me hago para empezar?", "es", "Paso 1, el arma manda"],
+    ["¿Cómo mato al jefe del acto 1?", "es", "Fase 1"],
+    ["¿En qué gasto un Orbe exaltado?", "es", "Mejora un objeto raro"],
+    ["What build should I make to start?", "en", "Step 1, the weapon decides"],
+    ["How do I beat the act 1 boss?", "en", "Phase 1"],
+    ["What do I spend an Exalted Orb on?", "en", "Augments a Rare item"],
+  ] as const)("«%s»", async (question, lang, expected) => {
+    const answer = await ask(question, lang);
+    expect(answer.intent).not.toBe("unsupported");
+    expect(answer.answer).toContain(expected);
+  });
+
+  it("lo que pide un personaje no se contesta en general: dice que le falta", async () => {
+    const answer = await ask("¿Qué mejoro ahora?");
+    expect(answer.intent).toBe("next_improvement");
+    expect(answer.answer).toContain("necesito tu equipo");
+    expect(answer.nextAction ?? null).toBeNull();
+  });
+
+  it("lo que no sabe, lo dice sin inventar y sugiere preguntas que un visitante sí puede hacer", async () => {
+    const answer = await ask("¿Qué clase es mejor para empezar?");
+    expect(answer.intent).toBe("unsupported");
+    expect(answer.answer).toContain("no me lo voy a inventar");
+    expect(answer.unsupported?.examples).toEqual([
+      "¿Qué build me hago para empezar?",
+      "¿Cómo mato al jefe del acto 1?",
+      "¿En qué gasto un Orbe exaltado?",
+    ]);
+    expect((await ask("Which class is best to start?", "en")).unsupported?.examples[0]).toBe("What build should I make to start?");
+  });
+});
+
+describe("cuando la IA redacta", () => {
+  it("si no enseña ningún dato y las reglas tenían respuesta, sale la de las reglas", async () => {
+    const write = vi.fn(async (): Promise<MentorWriteDecision> => ({
+      intro: "Elige una de esas gemas y luego buscamos asistencias.",
+      fichas: [],
+      cierre: null,
+      enough: true,
+    }));
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "none" as const, skill: null, support: null, wish: null })),
+      write,
+    };
+    const question = "soy nuevo, ¿por dónde empiezo?";
+    const answer = await answerMentorQuery(
+      { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true },
+      { ...deps, selector },
+    );
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(answer.answer).toBe((await ask(question)).answer);
+    expect(answer.responseMode).toBe("rules_fallback");
+  });
+});
+
+describe("la conversación de quien empieza", () => {
+  it("«un arco», la respuesta a «¿qué arma llevas?», lista las habilidades de arco", async () => {
+    const answer = await ask("un arco");
+    expect(answer.intent).not.toBe("unsupported");
+    expect(answer.answer).toContain("habilidades de arco");
+    // Sin ninguna habilidad todavía, primero las que antes se pueden tallar.
+    expect(answer.answer).toContain("Las que antes puedes tallar:");
+    const levels = [...answer.answer.matchAll(/nivel de gema (\d+)/g)].map((match) => Number(match[1]));
+    expect(levels.length).toBe(5);
+    expect(levels[0]).toBe(1);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+  });
+
+  it.each(["arco", "con ballesta", "llevo una maza", "hechizos", "a bow"])("«%s» también cuenta como arma", async (reply) => {
+    expect((await ask(reply)).intent).not.toBe("unsupported");
+  });
+
+  it("una frase larga que nombra un arma no se toma por esa respuesta", async () => {
+    expect((await ask("el otro día vi a uno con un arco muy raro en la ciudad")).answer).not.toContain("habilidades de arco");
+  });
+
+  it("«soy nuevo, ¿por dónde empiezo?» da los tres primeros pasos, sin decir qué clase es mejor", async () => {
+    const answer = await ask("soy nuevo, ¿por dónde empiezo?");
+    expect(answer.intent).toBe("conversation");
+    expect(answer.answer).toContain("Elige arma y habilidad principal");
+    expect(answer.answer).toContain("guía del acto 1");
+    expect(answer.answer).toContain("No te digo qué clase es mejor");
+    expect((await ask("I'm new, where do I start?", "en")).answer).toContain("Pick a weapon and a main skill");
+  });
+});

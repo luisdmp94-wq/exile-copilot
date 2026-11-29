@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -36,8 +36,10 @@ import type {
   Item,
   Recommendation,
 } from "@shared/domain.js";
-import { readCharacterLevel } from "@shared/domain.js";
+import { isEquippedItem, readCharacterLevel } from "@shared/domain.js";
+import { reviewCharacter } from "@shared/quickReview.js";
 import {
+  MIN_BROAD_ANALYSIS_EQUIPMENT,
   assessCharacterReadiness,
   assessMentorReadiness,
 } from "@shared/characterReadiness.js";
@@ -65,6 +67,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { ContextualMentor } from "@/components/ContextualMentor";
 import { DataPrivacyDialog } from "@/components/DataPrivacyDialog";
 import { ReportProblemDialog, ReportProblemLink } from "@/components/ReportProblemDialog";
+import { DonationLink } from "@/components/DonationLink";
 import { QuickCharacterDialog } from "@/components/QuickCharacterDialog";
 import { WelcomePanel } from "@/components/WelcomePanel";
 import { MentorBriefing, OpenCase, OpenCaseSecondary } from "@/components/OpenCase";
@@ -83,7 +86,7 @@ import { useQuickReviewForm } from "@/hooks/useQuickReviewForm";
 import { cn } from "@/lib/utils";
 import { profileWithQuickReview, toInput as quickReviewInput } from "@/lib/quickReviewForm";
 import type { TargetDraft } from "@/sections/TargetSection";
-import { useCharacter } from "@/hooks/useCharacter";
+import { hasRememberedCharacter, useCharacter } from "@/hooks/useCharacter";
 import { useEditorDrafts } from "@/hooks/useEditorDrafts";
 import { useMarket } from "@/hooks/useMarket";
 import { useFeaturedBuilds } from "@/hooks/useFeaturedBuilds";
@@ -100,12 +103,13 @@ import { observationMethodForRecommendation } from "@/lib/sessionOutcome";
 import { MentorChatSection } from "@/sections/MentorChatSection";
 import { useMentor } from "@/hooks/useMentor";
 import { buildMentorRequest } from "@/lib/mentorRequest";
+import { visitorProfile } from "@shared/visitorProfile.js";
 import { buildTargetFromDraft } from "@/lib/buildTarget";
 import {
   loadPlanningWorkspaceProgress,
   savePlanningWorkspaceProgress,
 } from "@/lib/planningWorkspaceProgress";
-import { mentorInputsKey } from "@shared/mentorQuery.js";
+import { MAX_MENTOR_TURN_LENGTH, mentorInputsKey } from "@shared/mentorQuery.js";
 import { useJournal } from "@/hooks/useJournal";
 import { JournalSection } from "@/sections/JournalSection";
 import {
@@ -223,6 +227,16 @@ const APP_TITLE = typeof document === "undefined" ? "" : document.title;
 /** El título de la portada para quien la ve en inglés (el del HTML es el español). */
 const APP_TITLE_EN = "Exile Copilot · Path of Exile 2 guides and mentor for new players";
 
+/** «Más herramientas» de la portada: quien la dejó abierta la encuentra abierta. */
+const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
+function readMoreToolsOpen(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(MORE_TOOLS_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function openedFromGuideUrl(): boolean {
   return typeof window !== "undefined" && window.location.pathname.startsWith("/guias");
 }
@@ -322,18 +336,30 @@ const APP_TEXT = texts(
     planLoading: "Preparando el plan y el mercado…",
     guidesLoading: "Abriendo las guías…",
     planTitle: "Decide el rumbo antes de gastar",
+    moreQuestions: "Otras dudas de cada partida",
+    doorTitle: "Pregúntale al Mentor de PoE2",
+    doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
+    doorPlaceholder: "Escribe tu duda",
+    doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
+    doorCharacter: "Enseñarle mi personaje",
+    doorGuide: "Guía de tu acto",
+    doorMore: "Más herramientas",
+    askBuild: "Monta tu build",
+    askGem: "¿Qué gema de asistencia pongo?",
+    askFound: "¿Me sirve lo que he encontrado?",
+    askCompare: "¿Cuál de estas dos piezas es mejor?",
     savedStep: "Siguiente paso guardado",
     openFollowUp: "Abrir seguimiento",
     unknownPatch: "Desconocido",
     sheetMemoryTitle: "Guardar y continuar",
-    sheetItemTitle: "Evaluar un objeto",
+    sheetItemTitle: "Pegar un objeto del juego",
     sheetGearTitle: "Añadir equipo",
     sheetGearText: "En el juego, pon el ratón sobre una pieza y pulsa Ctrl+Alt+C. Pégala aquí: se guarda sola y puedes pegar otra. Si la ranura ya está ocupada, te pregunto cuál sustituir.",
     sheetNewTitle: "Crear personaje",
     sheetImportTitle: "Añadir tu personaje",
     sheetEditTitle: "Editar personaje",
     sheetMemoryText: "Guarda este personaje para que el mentor pueda recordar próximos pasos y sesiones.",
-    sheetItemText: "Pega el texto del objeto copiado en PoE2. Al analizarlo pasarás directamente al banco de Crafting.",
+    sheetItemText: "Pega la pieza copiada en PoE2. Al analizarla pasas a Crafting con ella.",
     sheetNewText: "Completa únicamente lo que sabes. Los datos desconocidos pueden quedarse vacíos.",
     sheetImportText: "Trae tu personaje actual desde Path of Building 2. Los archivos .build de objetivo se importan en Plan y mercado.",
     sheetEditText: "Corrige o completa los datos de tu personaje. Los cambios se guardan con «Guardar correcciones».",
@@ -386,18 +412,30 @@ const APP_TEXT = texts(
     planLoading: "Getting the plan and market ready…",
     guidesLoading: "Opening the guides…",
     planTitle: "Pick your direction before spending",
+    moreQuestions: "Other questions every run has",
+    doorTitle: "Ask the PoE2 Mentor",
+    doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
+    doorPlaceholder: "Type your question",
+    doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
+    doorCharacter: "Show it my character",
+    doorGuide: "Your act's guide",
+    doorMore: "More tools",
+    askBuild: "Build your own",
+    askGem: "Which support gem should I use?",
+    askFound: "Is what I found any good?",
+    askCompare: "Which of these two items is better?",
     savedStep: "Saved next step",
     openFollowUp: "Open follow-up",
     unknownPatch: "Unknown",
     sheetMemoryTitle: "Save and continue",
-    sheetItemTitle: "Check an item",
+    sheetItemTitle: "Paste an item from the game",
     sheetGearTitle: "Add gear",
     sheetGearText: "In game, hover an item and press Ctrl+Alt+C. Paste it here: it saves by itself and you can paste another. If the slot is taken, I'll ask which one to replace.",
     sheetNewTitle: "Create a character",
     sheetImportTitle: "Add your character",
     sheetEditTitle: "Edit your character",
     sheetMemoryText: "Save this character so the mentor can remember your next steps and sessions.",
-    sheetItemText: "Paste the item text you copied in PoE2. Once it's analysed you'll go straight to the Crafting bench.",
+    sheetItemText: "Paste the item you copied in PoE2. Once it's read you go to Crafting with it.",
     sheetNewText: "Fill in only what you know. Anything you don't know can stay empty.",
     sheetImportText: "Bring your current character over from Path of Building 2. Target .build files are imported in Plan & market.",
     sheetEditText: "Correct or complete your character's details. Changes are saved with “Save changes”.",
@@ -470,10 +508,16 @@ export default function App() {
       (typeof window === "undefined" ? null : guideSlugFromPath(window.location.pathname)) ??
       DEFAULT_GUIDE_SLUG,
   );
+  // El área en la que se quedó la última visita. Quien solo leyó una guía y
+  // aún no tiene personaje vuelve a la portada al abrir la dirección principal:
+  // si no, no llegaba a ver nunca «Empieza con tu personaje» (25-11-2026). La
+  // guía sigue a un clic, en «Sigues por aquí».
+  const [initialWorkspace] = useState<WorkspaceTab>(() => {
+    const stored = initialPlanningWorkspace?.activeWorkspace ?? "expediente";
+    return stored === "guias" && !hasRememberedCharacter() ? "expediente" : stored;
+  });
   const [tab, setTab] = useState<WorkspaceTab>(() =>
-    openedFromGuideUrl() || REQUESTED_TOOL !== null
-      ? "guias"
-      : (initialPlanningWorkspace?.activeWorkspace ?? "expediente"),
+    openedFromGuideUrl() || REQUESTED_TOOL !== null ? "guias" : initialWorkspace,
   );
   // Contador anónimo: qué áreas abre cada visita (una vez cada una), en la web publicada.
   useEffect(() => {
@@ -483,16 +527,14 @@ export default function App() {
   // permanecen montadas para no perder formularios, selección ni sesiones.
   const [mountedWorkspaces, setMountedWorkspaces] = useState<Set<WorkspaceTab>>(
     () =>
-      new Set([
-        "expediente",
-        openedFromGuideUrl() ? "guias" : (initialPlanningWorkspace?.activeWorkspace ?? "expediente"),
-      ]),
+      // El área que se abre al entrar va siempre montada: se toma de `tab` y no
+      // se repite la cuenta. Repetida, se olvidó el enlace directo (`?open=gems`)
+      // y a quien llegaba sin personaje se le quedaba el área en blanco: pestaña
+      // de guías elegida y nada pintado (del 25 al 28-11-2026).
+      new Set(["expediente", tab]),
   );
   const [workspaceHistory, setWorkspaceHistory] = useState<WorkspaceTab[]>(
-    initialPlanningWorkspace?.activeWorkspace &&
-      initialPlanningWorkspace.activeWorkspace !== "expediente"
-      ? ["expediente"]
-      : [],
+    initialWorkspace !== "expediente" ? ["expediente"] : [],
   );
   const [craftingRequestedItemId, setCraftingRequestedItemId] = useState<string | null>(null);
   // Panel lateral con el editor completo del personaje.
@@ -503,6 +545,7 @@ export default function App() {
   const [quickCompleting, setQuickCompleting] = useState(false);
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
   const [mentorBriefingOpen, setMentorBriefingOpen] = useState(false);
+  const [moreToolsOpen, setMoreToolsOpen] = useState(readMoreToolsOpen);
   const [mentorQuickQuestion, setMentorQuickQuestion] = useState<{
     text: string;
     seq: number;
@@ -607,6 +650,16 @@ export default function App() {
     () => (character.profile ? profileWithQuickReview(character.profile, quickReviewForm) : null),
     [character.profile, quickReviewForm],
   );
+  // Lo que más frena según la revisión rápida: sube a la cabecera de Personaje.
+  const quickTopFinding = useMemo(
+    () =>
+      character.profile
+        ? reviewCharacter(quickReviewInput({ ...quickReviewForm }), lang).top[0] ?? null
+        : null,
+    [character.profile, quickReviewForm, lang],
+  );
+  // Solo cuenta como equipo lo que lleva puesto, no la pieza que está mirando.
+  const wornItemCount = character.profile?.items.filter(isEquippedItem).length ?? 0;
   const characterJournal =
     character.profile && journal.journal?.characterId === character.profile.id
       ? journal.journal
@@ -924,14 +977,19 @@ export default function App() {
     [hasProfile, characterJournal, resultRecommendations],
   );
   const savedNextAction = characterJournal?.primaryEntry ?? null;
+  // Con lo que el jugador ya contestó en la revisión rápida (`engineProfile`):
+  // si escribió allí su nivel, la tarjeta no dice «falta el nivel».
   const profileReadiness = useMemo(
-    () => assessCharacterReadiness(character.profile),
-    [character.profile],
+    () => assessCharacterReadiness(engineProfile ?? character.profile),
+    [engineProfile, character.profile],
   );
   const mentorReadiness = useMemo(
     () => assessMentorReadiness(character.profile),
     [character.profile],
   );
+  // Quien pregunta desde la portada, sin personaje: el servidor pide uno en
+  // cada pregunta y este no afirma nada (solo se contestan dudas del juego).
+  const visitor = useMemo(() => visitorProfile(patch, league), [patch, league]);
   /**
    * Ids del paperdoll: SOLO los del contenido dominante. Al cambiar de caso se
    * sustituyen por los del nuevo o por un conjunto vacío; ninguna celda queda
@@ -1176,6 +1234,39 @@ export default function App() {
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="asistencia"]');
+  };
+
+  /** Abre «Monta tu build», la primera herramienta de «Gemas y piezas». */
+  const openBuildConfigurator = () => {
+    setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+    scrollToWhenPainted('[data-testid="monta-build"]');
+  };
+
+  /** Abre «¿Cuál de estas dos es mejor?», que vive junto al consejero de gemas. */
+  const openItemCompare = () => {
+    setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+    scrollToWhenPainted('[data-testid="comparar"]');
+  };
+
+  /** Abre «¿Me sirve lo que he encontrado?»: una pieza frente a la que lleva puesta. */
+  const openFoundItem = () => {
+    setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+    scrollToWhenPainted('[data-testid="me-sirve"]');
+  };
+
+  /**
+   * Una pieza pegada en la caja del Mentor de la portada: se analiza igual que
+   * con «Analizar un objeto» y se abre su lectura en Crafting.
+   */
+  const analyzePastedItem = (text: string) => {
+    void character
+      .importItemText(text, activePatchId || "Desconocido", { persistImmediately: true })
+      .then((item) => {
+        if (item !== null) openCraftingForItem(item.id);
+      });
   };
 
   const startManualJourney = (intent: "new" | "item") => {
@@ -1566,16 +1657,18 @@ export default function App() {
     intentHint?: ContextualMentorAsk["intent"],
     contextualCraftingState?: import("@shared/mentorContext.js").MentorCraftingState,
   ) => {
-    if (!character.profile) return null;
+    // Sin personaje también se pregunta (portada): va el visitante, que no
+    // afirma nada, y el servidor contesta solo lo que es del juego.
+    const asker = character.profile ?? visitor;
 
     const activeItemId = tab === "crafting" ? craftingRequestedItemId : focusedItemId;
-    const activeItem = character.profile.items.find((i) => i.id === activeItemId);
+    const activeItem = asker.items.find((i) => i.id === activeItemId);
     const envelope: import("@shared/mentorContext.js").ContextEnvelope = {
       version: "1.0",
       activeArea: tab === "guias" ? "expediente" : tab,
       character: {
-        level: character.profile.level,
-        characterClass: character.profile.characterClass,
+        level: asker.level,
+        characterClass: asker.characterClass,
       },
       targetBuild: targetDraft.name || null,
       selectedItem: activeItem ? { id: activeItem.id, name: activeItem.name || activeItem.baseType } : null,
@@ -1593,10 +1686,12 @@ export default function App() {
       lastAction: characterJournal?.primaryEntry?.nextAction ?? null,
     };
 
-    const outcome = await mentor.ask(
-      buildMentorRequest(
+    // Sin equipo, el servidor contesta solo lo que es del juego; elegir una
+    // mejora lo hace la revisión rápida. Un botón de la web (intentHint) no cambia.
+    const gameOnly = character.profile === null || (!mentorReadiness.ready && intentHint === undefined);
+    const request = buildMentorRequest(
         question,
-        engineProfile ?? character.profile,
+        engineProfile ?? asker,
         targetDraft,
         budget,
         goal,
@@ -1607,11 +1702,12 @@ export default function App() {
         envelope,
         mentor.turns.slice(-8).map((turn) => ({
           role: turn.role,
-          text: turn.text.slice(0, 800),
+          text: turn.text.slice(0, MAX_MENTOR_TURN_LENGTH),
         })),
-      ),
-      { persist: character.persisted },
     );
+    const outcome = await mentor.ask(gameOnly ? { ...request, gameOnly: true } : request, {
+      persist: character.profile !== null && character.persisted,
+    });
     if (outcome.status === "journal-stale") void journal.reload();
     return outcome;
   };
@@ -1636,7 +1732,7 @@ export default function App() {
   // «Tu siguiente paso» de la mascota: una regla sobre lo que ya se sabe del personaje.
   const mascotStepKind = mascotNextStep({
     hasProfile: character.profile !== null,
-    itemCount: character.profile?.items.length ?? 0,
+    itemCount: wornItemCount,
     reviewKnowsBasics: character.profile !== null && reviewKnowsBasics({ ...quickReviewForm }),
   });
 
@@ -1829,10 +1925,11 @@ export default function App() {
             const workspace = value as WorkspaceTab;
             navigateWorkspace(workspace);
           }}
-          className="gap-0 xl:grid xl:grid-cols-[4rem_minmax(0,1fr)] xl:items-start 2xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-x-6 xl:pt-6"
+          className="gap-0 xl:grid xl:grid-cols-[5.5rem_minmax(0,1fr)] xl:items-start 2xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-x-6 xl:pt-6"
         >
           {/* Por debajo de xl las áreas son pestañas fijas arriba. En xl pasan a
-              un carril lateral de iconos (deja anchura al expediente y al caso)
+              un carril lateral estrecho, con el nombre bajo cada icono (sin
+              nombre nadie sabía qué era cada uno), 
               y desde 2xl a una barra con una línea que explica cada área.
               La nueva distribución vive en el mismo TabsList para no duplicar
               estado ni foco. Música sigue en la cabecera principal. */}
@@ -1846,11 +1943,11 @@ export default function App() {
                 value="expediente"
                 data-testid="tab-expediente"
                 title={t.dossier}
-                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-11 xl:w-full xl:flex-none xl:justify-center xl:px-0 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
+                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-auto xl:w-full xl:flex-none xl:flex-col xl:justify-center xl:gap-1 xl:px-0.5 xl:py-2.5 xl:text-[11px] xl:leading-tight 2xl:text-sm 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
               >
                 <FolderOpen className="size-4 shrink-0 2xl:row-span-2 2xl:mt-0.5" aria-hidden="true" />
-                <span className="truncate lg:hidden">{t.dossierShort}</span>
-                <span className="hidden truncate lg:inline xl:sr-only 2xl:not-sr-only">{t.dossier}</span>
+                <span className="truncate lg:hidden xl:inline 2xl:hidden">{t.dossierShort}</span>
+                <span className="hidden truncate lg:inline xl:hidden 2xl:inline">{t.dossier}</span>
                 <span className="hidden whitespace-normal text-xs font-normal leading-snug text-muted-foreground 2xl:col-start-2 2xl:block">
                   {t.dossierHint}
                 </span>
@@ -1859,11 +1956,11 @@ export default function App() {
                 value="plan"
                 data-testid="tab-plan"
                 title={t.plan}
-                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-11 xl:w-full xl:flex-none xl:justify-center xl:px-0 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
+                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-auto xl:w-full xl:flex-none xl:flex-col xl:justify-center xl:gap-1 xl:px-0.5 xl:py-2.5 xl:text-[11px] xl:leading-tight 2xl:text-sm 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
               >
                 <Compass className="size-4 shrink-0 2xl:row-span-2 2xl:mt-0.5" aria-hidden="true" />
-                <span className="truncate lg:hidden">{t.planShort}</span>
-                <span className="hidden truncate lg:inline xl:sr-only 2xl:not-sr-only">{t.plan}</span>
+                <span className="truncate lg:hidden xl:inline 2xl:hidden">{t.planShort}</span>
+                <span className="hidden truncate lg:inline xl:hidden 2xl:inline">{t.plan}</span>
                 <span className="hidden whitespace-normal text-xs font-normal leading-snug text-muted-foreground 2xl:col-start-2 2xl:block">
                   {t.planHint}
                 </span>
@@ -1872,10 +1969,10 @@ export default function App() {
                 value="crafting"
                 data-testid="tab-crafting"
                 title={t.crafting}
-                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-11 xl:w-full xl:flex-none xl:justify-center xl:px-0 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
+                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-auto xl:w-full xl:flex-none xl:flex-col xl:justify-center xl:gap-1 xl:px-0.5 xl:py-2.5 xl:text-[11px] xl:leading-tight 2xl:text-sm 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
               >
                 <Hammer className="size-4 shrink-0 2xl:row-span-2 2xl:mt-0.5" aria-hidden="true" />
-                <span className="truncate xl:sr-only 2xl:not-sr-only">{t.crafting}</span>
+                <span className="truncate">{t.crafting}</span>
                 <span className="hidden whitespace-normal text-xs font-normal leading-snug text-muted-foreground 2xl:col-start-2 2xl:block">
                   {t.craftingHint}
                 </span>
@@ -1884,10 +1981,10 @@ export default function App() {
                 value="guias"
                 data-testid="tab-guias"
                 title={t.guidesTitle}
-                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-11 xl:w-full xl:flex-none xl:justify-center xl:px-0 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
+                className="min-w-0 flex-col gap-1 rounded-lg border-0 px-1.5 py-2 text-xs font-medium sm:flex-row text-muted-foreground shadow-none transition-colors hover:text-foreground sm:gap-2 sm:px-4 sm:text-sm lg:flex-none xl:h-auto xl:w-full xl:flex-none xl:flex-col xl:justify-center xl:gap-1 xl:px-0.5 xl:py-2.5 xl:text-[11px] xl:leading-tight 2xl:text-sm 2xl:grid 2xl:h-auto 2xl:grid-cols-[auto_minmax(0,1fr)] 2xl:gap-x-3 2xl:gap-y-0.5 2xl:px-3 2xl:py-2.5 2xl:text-left data-[state=active]:bg-secondary data-[state=active]:text-foreground data-[state=active]:shadow-none [&[data-state=active]>svg]:text-primary"
               >
                 <BookOpen className="size-4 shrink-0 2xl:row-span-2 2xl:mt-0.5" aria-hidden="true" />
-                <span className="truncate xl:sr-only 2xl:not-sr-only">{t.guides}</span>
+                <span className="truncate">{t.guides}</span>
                 <span className="hidden whitespace-normal text-xs font-normal leading-snug text-muted-foreground 2xl:col-start-2 2xl:block">
                   {t.guidesHint}
                 </span>
@@ -1902,6 +1999,7 @@ export default function App() {
                 profile={character.profile}
                 persisted={character.persisted}
                 reviewResistances={quickReviewInput({ ...quickReviewForm }).resistances}
+                reviewLevel={quickReviewInput({ ...quickReviewForm }).level}
               />
             </div>
           )}
@@ -1944,15 +2042,104 @@ export default function App() {
                 </AlertDescription>
               </Alert>
             ) : showWelcome ? (
-              // Sin personaje: solo la bienvenida. Ni expediente ni caso vacíos.
-              <div className="flex flex-col gap-6">
+              // Sin personaje: una sola puerta, el Mentor (plan de lanzamiento del
+              // 29-11-2026). La bienvenida de siempre no se borra: queda plegada en
+              // «Más herramientas».
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:pt-8" data-testid="portada-mentor">
+                <MentorBriefing
+                  hero
+                  open={mentorBriefingOpen}
+                  onOpenChange={setMentorBriefingOpen}
+                  title={t.doorTitle}
+                  lead={t.doorLead}
+                  askSlot={
+                    <MentorQuickAsk
+                      examplesOnly={mentorBriefingOpen}
+                      onAsk={askMentorQuickQuestion}
+                      examples={t.doorExamples}
+                      placeholder={t.doorPlaceholder}
+                      large
+                      onPasteItem={analyzePastedItem}
+                    />
+                  }
+                >
+                  <MentorChatSection
+                    visitor
+                    profile={visitor}
+                    patchCompatibility={activePatchCompatibility}
+                    mentor={mentor}
+                    savingNextAction={false}
+                    onAsk={askMentor}
+                    onSaveNextAction={() => undefined}
+                    onFocusItem={() => undefined}
+                    onEditProfile={() => {
+                      setQuickCompleting(false);
+                      setQuickCreateOpen(true);
+                    }}
+                    pendingQuestion={mentorQuickQuestion}
+                  />
+                </MentorBriefing>
                 <ResumeBanner onContinue={continueGuide} />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
+                  <button
+                    type="button"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    data-testid="portada-crear-personaje"
+                    onClick={() => {
+                      setQuickCompleting(false);
+                      setQuickCreateOpen(true);
+                    }}
+                  >
+                    {t.doorCharacter}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    data-testid="portada-guia"
+                    onClick={() => {
+                      setGuideSlug(DEFAULT_GUIDE_SLUG);
+                      navigateWorkspace("guias");
+                    }}
+                  >
+                    {t.doorGuide}
+                  </button>
+                </div>
+                <details
+                  className="group rounded-xl border border-border/70 bg-card/40"
+                  data-testid="portada-mas"
+                  open={moreToolsOpen}
+                  onToggle={(event) => {
+                    const open = event.currentTarget.open;
+                    setMoreToolsOpen(open);
+                    try {
+                      if (open) window.localStorage.setItem(MORE_TOOLS_STORAGE_KEY, "1");
+                      else window.localStorage.removeItem(MORE_TOOLS_STORAGE_KEY);
+                    } catch {
+                      // Sin almacenamiento vale para esta visita.
+                    }
+                  }}
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
+                    {t.doorMore}
+                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="flex flex-col gap-4 border-t border-border/60 px-3 pb-4">
                 <WelcomePanel
+                  compact
                   loadingDemo={character.busy === "demo"}
-                  onLoadDemo={() => void character.loadDemo()}
+                  // El ejemplo se carga desde abajo de la portada: la ficha empieza arriba,
+                  // donde está la caja del Mentor.
+                  onLoadDemo={() =>
+                    void character.loadDemo().then(() => window.requestAnimationFrame(() => window.scrollTo({ top: 0 })))
+                  }
                   onOpenGuides={() => {
                     setGuideSlug(DEFAULT_GUIDE_SLUG);
                     navigateWorkspace("guias");
+                  }}
+                  onOpenTool={(tool) => {
+                    if (tool === "build") openBuildConfigurator();
+                    else if (tool === "gems") openGemAdvisor();
+                    else openItemCompare();
                   }}
                   onGoToImport={() => openEditor(true)}
                   onStartNew={() => {
@@ -1974,6 +2161,8 @@ export default function App() {
                   }
                 />
                 <QuickReviewCard profile={null} />
+                  </div>
+                </details>
               </div>
             ) : !hasProfile ? (
               // Restaurando el personaje guardado: ni bienvenida ni caso vacíos.
@@ -2004,6 +2193,35 @@ export default function App() {
                     personaje, y al final lo avanzado. En móvil el equipo va
                     antes que la conversación: sigue en la primera pantalla. */}
                 <ResumeBanner onContinue={continueGuide} className="order-0 lg:col-span-2" />
+                {/* El Mentor al centro (28-11-2026): la caja para preguntar es
+                    lo primero de la página, y la conversación se abre ahí
+                    mismo. Va antes que «tu siguiente paso» también en móvil. */}
+                <div className="order-0 lg:col-span-2">
+                  <MentorBriefing
+                    open={mentorBriefingOpen}
+                    onOpenChange={setMentorBriefingOpen}
+                    askSlot={
+                      <MentorQuickAsk examplesOnly={mentorBriefingOpen} onAsk={askMentorQuickQuestion} />
+                    }
+                  >
+                    <MentorChatSection
+                      profile={character.profile}
+                      patchCompatibility={activePatchCompatibility}
+                      mentor={mentor}
+                      savingNextAction={journal.saving}
+                      onAsk={askMentor}
+                      onSaveNextAction={(answer) => {
+                        const recommendation = answer.nextAction?.recommendation ?? null;
+                        if (recommendation === null) return;
+                        trackRecommendation(recommendation);
+                      }}
+                      onFocusItem={focusItem}
+                      onEditProfile={completeProfile}
+                      onOpenQuickReview={() => openQuickReview()}
+                      pendingQuestion={mentorQuickQuestion}
+                    />
+                  </MentorBriefing>
+                </div>
                 <div className="order-1 lg:col-span-2">
                   <OpenCase
                     selection={selection}
@@ -2091,16 +2309,10 @@ export default function App() {
                       />
                     }
                     evidenceSlot={evidenceSlot}
-                    mentorAskSlot={
-                      <MentorQuickAsk
-                        onAsk={(text) => {
-                          setMentorQuickQuestion((current) => ({
-                            text,
-                            seq: (current?.seq ?? 0) + 1,
-                          }));
-                          openMentorConversation();
-                        }}
-                      />
+                    quickAnswer={
+                      quickTopFinding
+                        ? { title: quickTopFinding.title, action: quickTopFinding.action }
+                        : null
                     }
                   />
                 </div>
@@ -2110,7 +2322,7 @@ export default function App() {
                     que una cuadrícula de ranuras vacías. */}
                 <div
                   className={cn(
-                    character.profile && character.profile.items.length === 0 ? "order-3" : "order-2",
+                    character.profile && wornItemCount === 0 ? "order-3" : "order-2",
                     "lg:order-3 lg:col-start-1",
                   )}
                 >
@@ -2143,7 +2355,7 @@ export default function App() {
                     darle con lo que ha escrito. */}
                 <div
                   className={cn(
-                    character.profile && character.profile.items.length === 0 ? "order-2" : "order-3",
+                    character.profile && wornItemCount === 0 ? "order-2" : "order-3",
                     "flex flex-col gap-6 lg:order-4 lg:col-start-2",
                   )}
                 >
@@ -2152,8 +2364,32 @@ export default function App() {
                     profile={character.profile}
                     onAskMentor={askMentorQuickQuestion}
                   />
-                  {character.profile && character.profile.items.length === 0 && (
+                  {character.profile && wornItemCount < MIN_BROAD_ANALYSIS_EQUIPMENT && (
                     <SkillGemTeaser profile={character.profile} onOpenAdvisor={openGemAdvisor} />
+                  )}
+                  {/* Las dos herramientas de decisión vivían solo en Guías → Acto 1
+                      → «Gemas y piezas»: desde Personaje no se encontraban. */}
+                  {character.profile && (
+                    <section className="superficie-panel p-4 sm:p-5" data-testid="personaje-mas-dudas">
+                      <h3 className="text-sm font-semibold text-foreground">{t.moreQuestions}</h3>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={openBuildConfigurator} data-testid="abrir-monta-build">
+                          {t.askBuild}
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" onClick={openGemAdvisor}>
+                          {t.askGem}
+                        </Button>
+                        {/* Solo con equipo guardado: sin él no hay con qué comparar. */}
+                        {wornItemCount > 0 && (
+                          <Button type="button" variant="outline" size="sm" onClick={openFoundItem} data-testid="abrir-me-sirve">
+                            {t.askFound}
+                          </Button>
+                        )}
+                        <Button type="button" variant="outline" size="sm" onClick={openItemCompare}>
+                          {t.askCompare}
+                        </Button>
+                      </div>
+                    </section>
                   )}
                   {engineProfile && (
                     <PassiveTreeCard
@@ -2164,32 +2400,6 @@ export default function App() {
                       onSavePassives={character.savePassives}
                     />
                   )}
-                </div>
-
-                {/* La conversación completa: en ordenador justo bajo «tu
-                    siguiente paso»; en móvil, después del equipo. */}
-                <div className="order-4 lg:order-2 lg:col-span-2">
-                  <MentorBriefing
-                    open={mentorBriefingOpen}
-                    onOpenChange={setMentorBriefingOpen}
-                  >
-                    <MentorChatSection
-                      profile={character.profile}
-                      patchCompatibility={activePatchCompatibility}
-                      mentor={mentor}
-                      savingNextAction={journal.saving}
-                      onAsk={askMentor}
-                      onSaveNextAction={(answer) => {
-                        const recommendation = answer.nextAction?.recommendation ?? null;
-                        if (recommendation === null) return;
-                        trackRecommendation(recommendation);
-                      }}
-                      onFocusItem={focusItem}
-                      onEditProfile={completeProfile}
-                      onOpenQuickReview={() => openQuickReview()}
-                      pendingQuestion={mentorQuickQuestion}
-                    />
-                  </MentorBriefing>
                 </div>
 
                 {/* Memoria y alternativas: al final, a todo lo ancho. */}
@@ -2323,6 +2533,11 @@ export default function App() {
                     error={featuredBuilds.error}
                     onReload={featuredBuilds.reload}
                     onUseAsTarget={useFeaturedBuildAsTarget}
+                    characterClass={character.profile?.characterClass ?? null}
+                    activeTargetName={targetDraft.name}
+                    onOpenCharacter={
+                      character.profile ? () => navigateWorkspace("expediente") : undefined
+                    }
                   />
                 </div>
                 <div className="grid grid-cols-1 items-start gap-7 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -2380,6 +2595,26 @@ export default function App() {
                   </section>
                 }
               >
+                {/* El mismo encabezado que Plan: sin él cada pestaña parecía
+                    una herramienta distinta. */}
+                <header
+                  className="mb-6 flex items-center gap-3 border-b border-border/70 pb-4"
+                  aria-labelledby="crafting-area-titulo"
+                  data-testid="crafting-cabecera"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/40 bg-primary/10 text-primary">
+                    <Hammer className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="rotulo-seccion text-primary/70">{t.crafting}</p>
+                    <h2
+                      id="crafting-area-titulo"
+                      className="dossier-title text-2xl font-semibold text-foreground"
+                    >
+                      {t.craftingHint}
+                    </h2>
+                  </div>
+                </header>
                 <CraftingSection
                   profile={character.profile}
                   patchCompatibility={activePatchCompatibility}
@@ -2558,6 +2793,7 @@ export default function App() {
                   meta={meta}
                   activePatch={activePatchId || "Desconocido"}
                   drafts={editorDrafts}
+                  askIfWorn={editorPrompt === "item"}
                   editorMode={
                     editorPrompt === "item" || editorPrompt === "gear"
                       ? "item"
@@ -2643,6 +2879,7 @@ export default function App() {
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             <DataPrivacyDialog health={health} />
             <ReportProblemLink onOpen={() => setReportOpen(true)} />
+            <DonationLink />
           </p>
         </footer>
         <ReportProblemDialog open={reportOpen} onOpenChange={setReportOpen} area={tab} />

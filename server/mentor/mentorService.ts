@@ -18,6 +18,7 @@ import {
   MENTOR_SUGGESTIONS,
   type MentorAnswer,
   type MentorConversationTurn,
+  type MentorGearAsk,
   type MentorIntent,
   type MentorNextAction,
 } from "../../shared/mentorQuery.js";
@@ -33,8 +34,44 @@ import {
   type PriceLookup,
 } from "../engine/engine.js";
 import { ENGINE_VERSION } from "../engine/rules.js";
-import { answerSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
+import { answerImproveSkillQuestion, answerSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
+import {
+  answerAttributeQuestion,
+  answerCurseQuestion,
+  answerDamageQuestion,
+  answerMinionQuestion,
+  answerSkillChoiceQuestion,
+  answerSupportCompareQuestion,
+  isSupportTierQuestion,
+} from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
+import { answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
+import { answerSkillChoiceTopic } from "./skillChoiceQuestions.js";
+import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
+import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
+import { answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
+import {
+  adoptSupportGroups,
+  alreadySaid,
+  anotherSupports,
+  answerLines,
+  arrangeSaid,
+  asksForAnother,
+  asksForMore,
+  SUPPORT_GROUP,
+  asksWhichFirst,
+  buildFichas,
+  topUpSupports,
+  characterFacts,
+  checkWrittenMessage,
+  composeWrittenAnswer,
+  topicLines,
+  UnverifiedWriting,
+  writerVocabulary,
+  type FichaOrigin,
+  type TopicLine,
+  type WriterVocabulary,
+} from "./mentorWriter.js";
 import type { TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
 import {
   MentorAiError,
@@ -42,11 +79,14 @@ import {
   type MentorAiDecision,
   type MentorDecisionSelector,
 } from "./mentorAi.js";
-import type {
-  ContextEnvelope,
-  MentorCraftingState,
+import {
+  MENTOR_PLANNER_TOOL_NAMES,
+  isMentorPlannerTool,
+  type ContextEnvelope,
+  type MentorCraftingState,
 } from "../../shared/mentorContext.js";
 import { COACH_FOCUS_LABELS } from "../../shared/craftingFocus.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { COACH_ROLL_MINIMUM_LABELS } from "../../shared/craftingCoach.js";
 import { OBSERVED_CRAFTING_ACTIONS } from "../../shared/craftingActions.js";
 import {
@@ -69,6 +109,12 @@ export interface MentorQueryOptions {
   question: string;
   /** Intención explícita de un control semántico de la interfaz. */
   intentHint?: Exclude<MentorIntent, "unsupported">;
+  /** Sin equipo: solo preguntas del juego, sin motor ni IA. */
+  gameOnly?: boolean;
+  /** La comparación de equipo de la que pregunta (Mentor de equipo). */
+  gear?: MentorGearAsk;
+  /** Mentor de equipo sin redacción de IA: contestan las reglas (`MENTOR_GEAR_AI_ENABLED`). */
+  gearRulesOnly?: boolean;
   profile: CharacterProfile;
   target?: BuildTarget;
   budget: Budget | null;
@@ -104,6 +150,8 @@ export interface MentorQueryDependencies {
   gems?: GemKnowledge | null;
   /** Árbol de pasivas: con él contesta «¿por dónde sigo en el árbol?». */
   tree?: TreeKnowledge | null;
+  /** Guías por acto: con ellas contesta por jefes, zonas y recompensas de un acto. */
+  guides?: GuideKnowledge | null;
 }
 
 const UNSUPPORTED_REASON =
@@ -126,6 +174,40 @@ type AnswerLang = "es" | "en";
 function langOf(options: { lang?: AnswerLang }): AnswerLang {
   return options.lang ?? "es";
 }
+/** Preguntas que sí puede hacer quien no tiene personaje (las de la portada). */
+const VISITOR_SUGGESTIONS = {
+  es: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
+  en: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
+} as const;
+
+const NEWCOMER =
+  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bnew player\b|\bnew to (?:the game|poe|path of exile)\b/;
+
+/**
+ * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
+ * primeros pasos que la web sí puede dar. No dice qué clase es mejor.
+ */
+function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterProfile, lang: AnswerLang): string | null {
+  if (!isVisitorProfile(profile) || !NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  return lang === "en"
+    ? [
+        "Welcome. To get started in Path of Exile 2, in this order:",
+        "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
+        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
+        "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
+        "",
+        "I won't tell you which class is best: I can't answer that with data.",
+      ].join("\n")
+    : [
+        "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
+        "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
+        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
+        "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
+        "",
+        "No te digo qué clase es mejor: eso no sé contestarlo con datos.",
+      ].join("\n");
+}
+
 function unsupportedInfo(lang: AnswerLang) {
   return lang === "en"
     ? { reason: UNSUPPORTED_REASON_EN, examples: [...MENTOR_SUGGESTIONS_EN] }
@@ -193,11 +275,23 @@ function unsupportedAnswer(
     intent: "unsupported",
     normalizedQuestion,
     answer:
-      langOf(options) === "en"
-        ? "I didn't understand that as a question I can answer with your data. " +
-          "Try one of the example questions."
-        : "No he entendido esa pregunta como una consulta que pueda responder con datos tuyos. " +
-          "Prueba con una de las preguntas de ejemplo.",
+      isVisitorProfile(options.profile)
+        ? langOf(options) === "en"
+          ? "I can't answer that with data yet, and I won't make it up. What I can tell you: how to put " +
+            "your build together step by step, which skills work with your weapon, which support gem to " +
+            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are."
+          : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
+            "montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo " +
+            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia."
+        : langOf(options) === "en"
+        ? "I can't answer that with data yet, and I won't make it up. What I can tell you: what to " +
+          "improve first, why you die or lack damage, which support gem to use, which skill to engrave " +
+          "with an uncut gem, which curses and minion gems exist, what to raise in attributes and where " +
+          "to go next in the passive tree."
+        : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué " +
+          "mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con " +
+          "una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde " +
+          "seguir en el árbol.",
     nextAction: null,
     usedRecommendationIds: [],
     relatedItemIds: [],
@@ -206,7 +300,9 @@ function unsupportedAnswer(
     unverified: [],
     memoryImpact: memoryImpactWithoutEngine(options.memory),
     inputFingerprint: computeInputFingerprint(fingerprintInput(options)),
-    unsupported: unsupportedInfo(langOf(options)),
+    unsupported: isVisitorProfile(options.profile)
+      ? { ...unsupportedInfo(langOf(options)), examples: [...VISITOR_SUGGESTIONS[langOf(options)]] }
+      : unsupportedInfo(langOf(options)),
     generatedAt: new Date().toISOString(),
     engineVersion: ENGINE_VERSION,
     responseMode: fallback ? "rules_fallback" : "rules",
@@ -249,7 +345,18 @@ function conversationFallback(
 ): MentorAnswer {
   const identity = isMentorIdentityQuestion(normalizedQuestion);
   const thanks = /\b(gracias|thanks|thank you|thx)\b/.test(normalizedQuestion);
-  const answer = langOf(options) === "en"
+  // Quien saluda desde la portada no tiene personaje ni pieza abierta.
+  const visitorGreeting =
+    isVisitorProfile(options.profile) && !identity
+      ? langOf(options) === "en"
+        ? thanks
+          ? "You're welcome. Ask me anything else about the game."
+          : "Hi! Ask me anything about Path of Exile 2: which skill to pick, which support gem to use, how a boss fight goes or what a currency does. Show me your character and I'll answer with it in mind."
+        : thanks
+          ? "De nada. Pregúntame lo que quieras del juego."
+          : "¡Hola! Pregúntame lo que quieras de Path of Exile 2: qué habilidad coger, qué gema de asistencia poner, cómo va la pelea de un jefe o qué hace una moneda. Si me enseñas tu personaje, te contesto pensando en él."
+      : null;
+  const answer = visitorGreeting ?? (langOf(options) === "en"
     ? identity
       ? "I'm the Exile Copilot Mentor, your PoE2 copilot. I use the character you " +
         "imported, the item you're checking, your goal, budget and journal to help " +
@@ -265,7 +372,7 @@ function conversationFallback(
       "faltan datos, te lo digo en vez de inventarlos."
     : thanks
       ? "De nada. Cuando quieras, dime qué pieza o parte del personaje quieres revisar."
-      : "¡Hola! Puedo revisar tu personaje, explicar tu prioridad actual o ayudarte con la pieza que tengas abierta. ¿Qué quieres trabajar primero?";
+      : "¡Hola! Puedo revisar tu personaje, explicar tu prioridad actual o ayudarte con la pieza que tengas abierta. ¿Qué quieres trabajar primero?");
   return MentorAnswerSchema.parse({
     intent: "conversation",
     normalizedQuestion,
@@ -414,11 +521,19 @@ function focusNothingFoundAnswer(
   answerMetadata: AnswerMetadata,
   lang: AnswerLang = "es",
   focus: MentorQuestionFocus = "survival",
+  /** Con foco daño: lo más grave de aguante que sí se ve, para no callárselo. */
+  alsoSeen?: Recommendation,
 ): MentorAnswer {
+  const also =
+    focus === "damage" && alsoSeen
+      ? lang === "en"
+        ? `\n\nIt isn't damage, but I do see something else that gets you killed sooner: “${alsoSeen.title}”. ${alsoSeen.action}`
+        : `\n\nNo es de daño, pero sí veo otra cosa que te hace morir antes: «${alsoSeen.title}». ${alsoSeen.action}`
+      : "";
   return MentorAnswerSchema.parse({
     intent: "explain_priority",
     normalizedQuestion,
-    answer: focus === "damage" ? damageNothingFoundAnswer(lang) : lang === "en"
+    answer: focus === "damage" ? damageNothingFoundAnswer(lang) + also : lang === "en"
       ? "In what I can check (elemental resistances, chaos resistance, life and empty gear slots) " +
         "I don't find a clear cause for your deaths. It may be something I don't check yet, like " +
         "armour, evasion, energy shield or the exact mechanic that kills you. If you tell me what " +
@@ -429,9 +544,9 @@ function focusNothingFoundAnswer(
       "armadura, evasión, escudo de energía o la mecánica concreta que te mata. Si me dices qué te mata " +
       "(un jefe, un tipo de daño, un grupo de monstruos), lo tendré en cuenta en el diario.",
     nextAction: null,
-    usedRecommendationIds: [],
+    usedRecommendationIds: also ? [alsoSeen!.id] : [],
     relatedItemIds: [],
-    sources: [],
+    sources: also ? alsoSeen!.sources : [],
     confidence: null,
     unverified: [],
     memoryImpact: result.memoryImpact,
@@ -508,6 +623,37 @@ function incompleteProfileAnswer(
   });
 }
 
+/**
+ * «¿Qué mejoro ahora?» sin equipo: la web contesta con la revisión rápida y
+ * no enseña este texto mientras falten datos; queda en el hilo como registro.
+ */
+function quickReviewFirstAnswer(
+  options: MentorQueryOptions,
+  normalizedQuestion: string,
+  intent: "next_improvement" | "explain_priority",
+): MentorAnswer {
+  return MentorAnswerSchema.parse({
+    intent,
+    normalizedQuestion,
+    answer:
+      langOf(options) === "en"
+        ? "To pick an improvement in depth I need your gear. Until then, the quick review answers with what it already knows about your character."
+        : "Para elegir una mejora a fondo necesito tu equipo. Mientras tanto te contesta la revisión rápida, con lo que ya sabe de tu personaje.",
+    nextAction: null,
+    usedRecommendationIds: [],
+    relatedItemIds: [],
+    sources: [],
+    confidence: null,
+    unverified: [],
+    memoryImpact: memoryImpactWithoutEngine(options.memory),
+    inputFingerprint: computeInputFingerprint(fingerprintInput(options)),
+    unsupported: null,
+    generatedAt: new Date().toISOString(),
+    engineVersion: ENGINE_VERSION,
+    ...metadata(),
+  });
+}
+
 function craftingContextAnswer(
   state: MentorCraftingState,
   normalizedQuestion: string,
@@ -568,7 +714,9 @@ function craftingContextAnswer(
         const action = state.action === null
           ? state.tool === "currency"
             ? "Todavía no has elegido una moneda compatible."
-            : `Has abierto ${state.tool === "essence" ? "Essences" : "Alloys"}, pero su preflight todavía se completa dentro de ese panel.`
+            : isMentorPlannerTool(state.tool)
+              ? `Has abierto ${MENTOR_PLANNER_TOOL_NAMES[state.tool].es}: ese panel dice si se puede usar en la pieza y qué pasaría.`
+              : `Has abierto ${state.tool === "essence" ? "Essences" : "Alloys"}, pero su preflight todavía se completa dentro de ese panel.`
           : `La moneda preparada es ${
               OBSERVED_CRAFTING_ACTIONS.find((candidate) => candidate.id === state.action)?.label ??
               "la moneda mostrada"
@@ -935,6 +1083,14 @@ function validateDecision(
     return;
   }
   if (decision.kind === "ask_missing_fact") {
+    // Una pregunta que el Mentor no ha sabido clasificar no se contesta
+    // pidiendo un dato pendiente de otra recomendación: «¿y en atributos qué
+    // subo?» recibía «¿cuál es el límite de tus resistencias?» (24-11-2026).
+    if (heuristicIntent === "unsupported") {
+      throw new MentorAiError(
+        "La IA contestó a otra cosa con un dato pendiente; se usaron las reglas.",
+      );
+    }
     if (
       decision.missingFactId === null ||
       !missingById.has(decision.missingFactId) ||
@@ -1114,12 +1270,438 @@ export function answerMentorQuery(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies = {},
 ): Promise<MentorAnswer> {
+  const selector = deps.selector ?? null;
+  // Pregunta por una comparación de equipo abierta: su propio camino, sin
+  // tocar nada del Mentor de siempre.
+  if (options.gear !== undefined) return answerAboutGear(options, deps, options.gear);
+  if (selector !== null && selector.write !== undefined && canConverse(options)) {
+    return converse(options, deps, selector as WritingSelector);
+  }
   return buildAnswer(options, deps);
+}
+
+// ---------------------------------------------------------------------------
+// El Mentor conversa: las reglas ponen los datos y la IA redacta (tarea 13)
+// ---------------------------------------------------------------------------
+
+type RoutingSelector = MentorDecisionSelector & { route: NonNullable<MentorDecisionSelector["route"]> };
+type WritingSelector = MentorDecisionSelector & { write: NonNullable<MentorDecisionSelector["write"]> };
+
+/** Lo que sigue como estaba: botones de la web, áreas en revisión, Crafting y saludos. */
+function canConverse(options: MentorQueryOptions): boolean {
+  if (options.intentHint !== undefined || options.patchFeatureBlock !== undefined) return false;
+  const envelope = options.contextEnvelope;
+  // Un contrato de Crafting abierto se explica con su estado, no con la charla.
+  if (envelope?.activeArea === "crafting" && envelope.craftingState !== null && envelope.craftingState !== undefined) {
+    return false;
+  }
+  return classifyMentorQuestion(options.question).intent !== "conversation";
+}
+
+/**
+ * Cuánto texto de fichas ve la IA como mucho. Groq gratis deja 8.000 tokens
+ * por minuto: con 9.000 caracteres (unos 4.000 tokens por respuesta) la
+ * tercera pregunta del minuto ya caía en el límite (medido el 25-11-2026).
+ */
+const MAX_WRITER_DATA_CHARS = 6000;
+/** La guía de un acto no se lleva todo el sitio: lo más útil va primero. */
+const MAX_WRITER_GUIDE_CHARS = 3000;
+/** Turnos de la charla que ve la IA, y cuánto de cada uno. */
+const WRITER_TURNS = 4;
+const WRITER_TURN_CHARS = 400;
+/** Frases de las reglas que no son un dato del juego y despistan a quien redacta. */
+const NOT_A_FACT_RE = /Sale de los datos del juego y de reglas fijas, sin IA\.|This comes from the game's data and fixed rules, no AI\./g;
+
+/**
+ * La respuesta de las reglas, línea a línea, con su siguiente paso. Si la IA
+ * enseña el siguiente paso de la pregunta de ahora, la tarjeta de la web se
+ * quita para no decirlo dos veces (`converse`).
+ */
+function rulesLines(answer: MentorAnswer, tema: string, lang: AnswerLang): TopicLine[] {
+  const next = answer.nextAction ? [nextStepLine(answer, lang)] : [];
+  return [...answerLines(answer.answer.replace(NOT_A_FACT_RE, "")), ...next].map((texto) => ({ tema, texto }));
+}
+
+/**
+ * El siguiente paso de una respuesta de las reglas, como frase. Ahí está lo
+ * concreto del personaje («tu arma no tiene ni un mod»): si la IA no lo ve, la
+ * respuesta se lo calla (tarea 14: «hace poco daño» solo daba asistencias).
+ */
+function nextStepLine(answer: MentorAnswer, lang: AnswerLang): string {
+  return `${lang === "en" ? "Next step" : "Siguiente paso"}: ${answer.nextAction?.text ?? ""}`;
+}
+
+const vocabularies = new WeakMap<object, WriterVocabulary>();
+function vocabularyFor(deps: MentorQueryDependencies): WriterVocabulary {
+  const key = deps.gems?.data ?? deps.guides ?? null;
+  if (key === null) return writerVocabulary(null, null);
+  let vocabulary = vocabularies.get(key);
+  if (!vocabulary) {
+    vocabulary = writerVocabulary(deps.gems ?? null, deps.guides ?? null);
+    vocabularies.set(key, vocabulary);
+  }
+  return vocabulary;
+}
+
+/**
+ * Las reglas contestan como siempre y con eso, más lo que se venía hablando,
+ * la IA escribe la respuesta. Si la IA falla, tarda, no hay cupo o escribe
+ * algo que no está en los datos, sale lo que habría salido sin ella.
+ */
+async function converse(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
+  selector: WritingSelector,
+): Promise<MentorAnswer> {
+  const lang = langOf(options);
+  const rulesOnly: MentorQueryDependencies = { ...deps, selector: null };
+  const { normalizedQuestion } = classifyMentorQuestion(options.question);
+  const gems = deps.gems ?? null;
+  const guides = deps.guides ?? null;
+
+  /** Lo que sale si la IA no llega a redactar. */
+  let base = await buildAnswer(options, rulesOnly);
+  /** La respuesta de las reglas, sin el «Entiendo que…», como dato. */
+  let rules = base;
+  let understood = false;
+
+  // Las preguntas anteriores del jugador se vuelven a contestar aquí: lo que
+  // el navegador diga que respondió el Mentor no es un dato.
+  const earlierQuestions = (options.conversation ?? [])
+    .filter((turn) => turn.role === "player")
+    .map((turn) => turn.text)
+    .slice(-2);
+  const earlier: Array<{ origen: FichaOrigin; lines: TopicLine[] }> = [];
+  // «¿Cuál pongo primero?»: solo entonces se dice en una frase cuál es la primera.
+  const firstPick = asksWhichFirst(options.question);
+  // La más reciente primero: es de la que más se habla.
+  for (const question of [...earlierQuestions].reverse()) {
+    const asked = `«${question.slice(0, 120)}»`;
+    const answer = await buildAnswer({ ...options, question, conversation: [] }, rulesOnly);
+    earlier.push({
+      origen: "anterior",
+      lines: [
+        ...(gems ? topicLines(gems, question, options.profile, lang, firstPick) : []).map((line) => ({
+          ...line,
+          tema: `${lang === "en" ? "earlier topic" : "tema anterior"} ${asked}: ${line.tema}`,
+        })),
+        ...(answer.intent === "unsupported"
+          ? []
+          : rulesLines(answer, `${lang === "en" ? "what the Mentor answered to" : "lo que el Mentor contestó a"} ${asked}`, lang)),
+      ],
+    });
+  }
+  const hasEarlier = earlier.some((part) => part.lines.length > 0);
+  const guide = guides
+    ? ([options.question, ...[...earlierQuestions].reverse()]
+        .map((question) => guideInQuestion(guides, question, lang))
+        .find((match) => match !== null) ?? null)
+    : null;
+  let topic = gems ? topicLines(gems, options.question, options.profile, lang, firstPick) : [];
+  const lastMentorTurn = (options.conversation ?? []).filter((turn) => turn.role === "mentor").at(-1)?.text ?? "";
+
+  // Sin nada con lo que redactar: primero, de qué tema es (tarea 12, paso 1).
+  if (base.intent === "unsupported" && !hasEarlier && guide === null && topic.length === 0) {
+    if (selector.route === undefined) return base;
+    const result = await understand(options, deps, selector as WritingSelector & RoutingSelector, normalizedQuestion);
+    if ("answer" in result) return result.answer;
+    const routedRules = await buildAnswer({ ...options, question: result.routed.question }, rulesOnly, true);
+    if (routedRules.intent === "unsupported") return understoodNothing(options, normalizedQuestion, selector);
+    rules = routedRules;
+    base = understoodAnswer(routedRules, result.routed, normalizedQuestion, selector, lang);
+    topic = gems ? topicLines(gems, result.routed.question, options.profile, lang, firstPick) : [];
+    understood = true;
+  }
+
+  // «Me falta daño» o «me matan» lo contesta la revisión del personaje: es lo
+  // que le falla a ÉL, no una frase suelta. Lo demás («¿y qué hago?») sí lo es.
+  const focus = classifyMentorQuestion(options.question).focus;
+  const rulesTopic =
+    focus === "damage"
+      ? lang === "en"
+        ? "review of this character: the first thing holding back its damage"
+        : "revisión de este personaje: lo primero que le quita daño"
+      : focus === "survival"
+        ? lang === "en"
+          ? "review of this character: the first thing getting it killed"
+          : "revisión de este personaje: lo primero por lo que muere"
+        : lang === "en"
+          ? "loose sentence: what the rules answer without reading the chat"
+          : "frase suelta: lo que contestan las reglas sin mirar la charla";
+  const ask = guide ? guideAsk(options.question, earlierQuestions) : "fight";
+  const rulesPart = { origen: "reglas" as const, lines: rules.intent === "unsupported" ? [] : rulesLines(rules, rulesTopic, lang) };
+  const guidePart = {
+    origen: "guia" as const,
+    lines:
+      guide && guides
+        ? guideLines(guide.guide, lang, ask, ask === "where" ? stepsNamedIn(guides, guide.guide, lang, lastMentorTurn) : [])
+        : [],
+    maxChars: MAX_WRITER_GUIDE_CHARS,
+  };
+  // Con un jefe en la charla, «¿y qué hago en la pelea?» es de la guía: lo que
+  // las reglas dicen de la frase suelta («rellena los huecos») va detrás.
+  const fightAsk = guide !== null && asksAboutFight(options.question);
+  const guideLeads = guide !== null && focus === null && (fightAsk || ask === "where");
+  // Lo que el Mentor ya enseñó en la charla queda marcado; si se pide más
+  // de lo mismo («dame otra», «¿y qué hago en la pelea?»), se quita mientras
+  // quede algo nuevo que decir (tarea 15: repetía el primer turno).
+  const mentorTurns = (options.conversation ?? []).filter((turn) => turn.role === "mentor").map((turn) => turn.text);
+  const parts: Array<{ origen: FichaOrigin; lines: readonly TopicLine[]; maxChars?: number }> = guideLeads
+    ? [guidePart, { origen: "tema", lines: topic }, ...earlier, rulesPart]
+    : [rulesPart, { origen: "tema", lines: topic }, guidePart, ...earlier];
+  const grouped = adoptSupportGroups(parts);
+  // Las listas de asistencias que el Mentor enseñó en su último turno: de esas habla «dame otra».
+  const listedLast = new Set(
+    grouped
+      .flatMap((part) => part.lines)
+      .filter((line) => line.grupo?.startsWith(SUPPORT_GROUP) === true && alreadySaid(line.texto, [lastMentorTurn]))
+      .map((line) => line.grupo as string),
+  );
+  const fichas = buildFichas(arrangeSaid(grouped, mentorTurns, fightAsk || asksForMore(options.question), lang), MAX_WRITER_DATA_CHARS);
+  const personaje = characterFacts(gems, options.profile, lang);
+  const charla = (options.conversation ?? []).slice(-WRITER_TURNS).map((turn) => ({
+    quien: turn.role === "player" ? ("jugador" as const) : ("mentor" as const),
+    texto: turn.text.slice(0, WRITER_TURN_CHARS),
+  }));
+
+  /** La IA no ha podido: lo de siempre. Sin tema aún, se pregunta primero de qué va. */
+  const withoutWriter = (reason: string | null): Promise<MentorAnswer> | MentorAnswer => {
+    if (base.intent === "unsupported" && !understood) return buildAnswer(options, deps);
+    if (reason === null || base.responseMode === "ai") return base;
+    return { ...base, ...metadata("rules_fallback", selector.name, reason) };
+  };
+
+  try {
+    const decision = await selector.write(
+      {
+        pregunta: options.question.slice(0, 500),
+        charla,
+        personaje,
+        fichas: fichas.map(({ id, tema, texto }) => ({ id, tema, texto })),
+      },
+      safetyIdentifier(options.safetyIdentifierSeed),
+      lang,
+    );
+    const said = [
+      options.question,
+      ...(options.conversation ?? []).filter((turn) => turn.role === "player").map((turn) => turn.text),
+    ];
+    // Una sola asistencia nueva sabe a poco: se completa hasta tres con las
+    // siguientes de la lista. No si pregunta cuál va primero (ahí es UNA), ni
+    // si la respuesta es el fallo concreto del personaje y no una lista.
+    const nextStep = lang === "en" ? "Next step:" : "Siguiente paso:";
+    const chosenIds = new Set(decision.fichas.map((entry) => entry.trim()));
+    const showsNextStep = fichas.some((ficha) => chosenIds.has(ficha.id) && ficha.texto.startsWith(nextStep));
+    // «Dame otra» tras una lista de asistencias, quedan nuevas y la IA no
+    // elige ninguna: salen las tres siguientes, con una entrada fija (la suya
+    // decía que no había más).
+    const another = !firstPick && asksForAnother(options.question) ? anotherSupports(decision.fichas, fichas, listedLast) : null;
+    const completed =
+      another !== null
+        ? { ...decision, intro: lang === "en" ? "These I had not told you yet:" : "Estas no te las había dicho:", fichas: another }
+        : firstPick || showsNextStep
+          ? decision
+          : { ...decision, fichas: topUpSupports(decision.fichas, fichas) };
+    const written = composeWrittenAnswer(
+      completed,
+      fichas,
+      [JSON.stringify(personaje), ...said].join("\n"),
+      vocabularyFor(deps),
+      mentorTurns,
+    );
+    // No hay datos y la IA lo confirma: el «no lo sé» de siempre, que además se apunta.
+    // Pero en mitad de una charla, si dice «eso no lo tengo» y enseña lo más
+    // cercano, vale más eso que volver a la lista de la frase suelta: «¿y si
+    // esa no me ha salido?» recibía otra vez la misma lista (tarea 14).
+    // Las reglas tenían respuesta y la IA no ha enseñado ningún dato (solo una
+    // entrada suya): vale más la respuesta de las reglas que una frase sin datos.
+    if (written.shown.length === 0 && base.intent !== "unsupported") {
+      return withoutWriter(
+        lang === "en"
+          ? "The AI showed no data for this question; the rules answered."
+          : "La IA no enseñó ningún dato para esta pregunta; contestaron las reglas.",
+      );
+    }
+    const nearestInChat = written.shown.length > 0 && (hasEarlier || guide !== null);
+    if (!decision.enough && base.intent === "unsupported" && !nearestInChat) return withoutWriter(null);
+    if (base.intent === "unsupported" || !written.origins.has("reglas")) {
+      // Habla del tema de la charla o de la guía, no de lo que eligió el motor para la frase suelta.
+      return { ...gemQuestionAnswer(options, normalizedQuestion, written.message), ...metadata("ai", selector.name) };
+    }
+    // El siguiente paso ya va escrito en la respuesta: la tarjeta lo repetiría.
+    const saysNextStep = rules.nextAction !== null && written.shown.some((ficha) => ficha.texto === nextStepLine(rules, lang));
+    return MentorAnswerSchema.parse({
+      ...base,
+      normalizedQuestion,
+      answer: written.message,
+      ...(saysNextStep ? { nextAction: null } : {}),
+      ...metadata("ai", selector.name),
+    });
+  } catch (error) {
+    if (error instanceof UnverifiedWriting) {
+      console.warn(`[mentor-ai] redacción descartada: ${error.safeReason}${error.detail ? ` («${error.detail.slice(0, 60)}»)` : ""}`);
+    }
+    const reason =
+      error instanceof MentorAiError || error instanceof UnverifiedWriting
+        ? error.safeReason
+        : "La IA no pudo redactar la respuesta; se usaron las reglas.";
+    return withoutWriter(reason);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// El Mentor de equipo: preguntas sobre una comparación de dos piezas (tarea 18)
+// ---------------------------------------------------------------------------
+
+/**
+ * Las reglas comparan (`gearReading`) y de ahí salen las frases. Con IA, ella
+ * elige cuáles contestan y escribe la entrada; sin IA, con cupo gastado o si
+ * escribe algo que no está en las frases, contesta `gearRulesAnswer`.
+ */
+async function answerAboutGear(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
+  gear: MentorGearAsk,
+): Promise<MentorAnswer> {
+  const lang = langOf(options);
+  const { normalizedQuestion } = classifyMentorQuestion(options.question);
+  const reading = gearReading(options.profile, gear, lang, deps.gems ?? null);
+  const rules = gemQuestionAnswer(options, normalizedQuestion, gearRulesAnswer(reading, options.question, lang));
+  const selector = deps.selector ?? null;
+  if (selector === null || selector.write === undefined || options.gearRulesOnly) return rules;
+
+  const mentorTurns = (options.conversation ?? []).filter((turn) => turn.role === "mentor").map((turn) => turn.text);
+  const parts = [{ origen: "reglas" as const, lines: reading.lines }];
+  const fichas = buildFichas(arrangeSaid(parts, mentorTurns, asksForMore(options.question), lang), MAX_WRITER_DATA_CHARS);
+  const personaje = characterFacts(deps.gems ?? null, options.profile, lang);
+  const charla = (options.conversation ?? []).slice(-WRITER_TURNS).map((turn) => ({
+    quien: turn.role === "player" ? ("jugador" as const) : ("mentor" as const),
+    texto: turn.text.slice(0, WRITER_TURN_CHARS),
+  }));
+  try {
+    const decision = await selector.write(
+      {
+        pregunta: options.question.slice(0, 500),
+        charla,
+        personaje,
+        fichas: fichas.map(({ id, tema, texto }) => ({ id, tema, texto })),
+      },
+      safetyIdentifier(options.safetyIdentifierSeed),
+      lang,
+    );
+    const said = [
+      options.question,
+      ...(options.conversation ?? []).filter((turn) => turn.role === "player").map((turn) => turn.text),
+    ];
+    const written = composeWrittenAnswer(
+      decision,
+      fichas,
+      [JSON.stringify(personaje), ...said].join("\n"),
+      vocabularyFor(deps),
+      mentorTurns,
+    );
+    // Sin ninguna frase de la comparación, la entrada sola no es una respuesta.
+    if (written.shown.length === 0) return { ...rules, ...metadata("rules_fallback", selector.name, GEAR_NOTHING_CHOSEN[lang]) };
+    return { ...gemQuestionAnswer(options, normalizedQuestion, written.message), ...metadata("ai", selector.name) };
+  } catch (error) {
+    if (error instanceof UnverifiedWriting) {
+      console.warn(`[mentor-ai] redacción de equipo descartada: ${error.safeReason}${error.detail ? ` («${error.detail.slice(0, 60)}»)` : ""}`);
+    }
+    const reason =
+      error instanceof MentorAiError || error instanceof UnverifiedWriting
+        ? error.safeReason
+        : "La IA no pudo redactar la respuesta; se usaron las reglas.";
+    return { ...rules, ...metadata("rules_fallback", selector.name, reason) };
+  }
+}
+
+const GEAR_NOTHING_CHOSEN = {
+  es: "La IA no encontró en la comparación con qué contestar; se usaron las reglas.",
+  en: "The AI found nothing in the comparison to answer with; the rules were used.",
+} as const;
+
+function understoodNothing(options: MentorQueryOptions, normalizedQuestion: string, selector: MentorDecisionSelector): MentorAnswer {
+  return { ...unsupportedAnswer(options, normalizedQuestion), ...metadata("ai", selector.name) };
+}
+
+/** La respuesta de la regla del tema, con el «Entiendo que…» delante. */
+function understoodAnswer(
+  answer: MentorAnswer,
+  routed: RoutedQuestion,
+  normalizedQuestion: string,
+  selector: MentorDecisionSelector,
+  lang: AnswerLang,
+): MentorAnswer {
+  return {
+    ...answer,
+    normalizedQuestion,
+    answer: `${understoodLine(routed.topic, lang)}
+
+${answer.answer}`,
+    // Si la respuesta ya cuenta un fallo de la IA al redactar, se deja como está.
+    ...(answer.responseMode === "rules_fallback" ? {} : metadata("ai", selector.name)),
+  };
+}
+
+/**
+ * La IA dice de qué tema es una frase que ninguna regla reconoce. Devuelve la
+ * pregunta ya con las palabras de la regla, o la respuesta «no lo sé» si la IA
+ * falla, dice que no es de ningún tema o lo que dice no se sostiene.
+ */
+async function understand(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
+  selector: RoutingSelector,
+  normalizedQuestion: string,
+): Promise<{ routed: RoutedQuestion } | { answer: MentorAnswer }> {
+  const lang = langOf(options);
+  let routed: ReturnType<typeof routedQuestion>;
+  try {
+    const decision = await selector.route(
+      routeInputFor(options.question, options.profile, lang, options.conversation ?? []),
+      safetyIdentifier(options.safetyIdentifierSeed),
+    );
+    routed = routedQuestion(decision, {
+      gems: deps.gems ?? null,
+      profile: options.profile,
+      question: options.question,
+    });
+  } catch (error) {
+    // Sin clave, sin cupo o sin red: como sin IA.
+    const reason =
+      error instanceof MentorAiError
+        ? error.safeReason
+        : "La IA no pudo entender la pregunta con seguridad; se usaron las reglas.";
+    return { answer: unsupportedAnswer(options, normalizedQuestion, { model: selector.name, reason }) };
+  }
+  if (routed === null) return { answer: understoodNothing(options, normalizedQuestion, selector) };
+  return { routed };
+}
+
+/**
+ * Ninguna regla reconoce la frase: la IA dice de qué tema es y contesta la
+ * regla de ese tema, con sus datos. Si dice que no es de ningún tema, o lo que
+ * dice no se sostiene, «no lo sé».
+ */
+async function answerByUnderstanding(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
+  selector: RoutingSelector,
+  normalizedQuestion: string,
+): Promise<MentorAnswer> {
+  const result = await understand(options, deps, selector, normalizedQuestion);
+  if ("answer" in result) return result.answer;
+  const answer = await buildAnswer({ ...options, question: result.routed.question }, deps, true);
+  // La regla del tema tampoco la reconoció (faltan los datos de gemas, por ejemplo).
+  if (answer.intent === "unsupported") return understoodNothing(options, normalizedQuestion, selector);
+  return understoodAnswer(answer, result.routed, normalizedQuestion, selector, langOf(options));
 }
 
 async function buildAnswer(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies,
+  /** La pregunta ya viene de `answerByUnderstanding`: no se vuelve a preguntar a la IA qué es. */
+  alreadyUnderstood = false,
 ): Promise<MentorAnswer> {
   const classified = classifyMentorQuestion(options.question);
   const intent = options.intentHint ?? classified.intent;
@@ -1144,10 +1726,23 @@ async function buildAnswer(
     return conversationFallback(options, normalizedQuestion);
   }
 
+  // «¿Me cambio el arma única por una varita amarilla?» es comparar dos piezas:
+  // la web tiene un comparador y el Mentor manda allí. Va antes que nada para
+  // que un «daño» suelto en la frase no la lleve a «me falta daño».
+  if (options.intentHint === undefined) {
+    const compareAnswer = answerItemCompareQuestion(options.question, options.profile, lang);
+    if (compareAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, compareAnswer);
+  }
+
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del
   // consejero de gemas: no depende del equipo, de la IA ni de la prioridad del
   // personaje. Un botón de la web (intentHint) nunca es una pregunta de gemas.
   if (deps.gems && options.intentHint === undefined) {
+    // «¿Qué asistencia pongo, Encadenamiento 1 o 2?» compara dos grados: no pide una lista.
+    if (isSupportTierQuestion(deps.gems, normalizedQuestion)) {
+      const tierAnswer = answerSupportCompareQuestion(deps.gems, options.question, options.profile, lang);
+      if (tierAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, tierAnswer);
+    }
     const gemAnswer = answerSupportGemQuestion(deps.gems, options.question, options.profile, lang);
     if (gemAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gemAnswer);
   }
@@ -1156,6 +1751,83 @@ async function buildAnswer(
   if (deps.tree && options.intentHint === undefined) {
     const treeAnswer = answerPassiveTreeQuestion(deps.tree, options.question, options.profile, lang);
     if (treeAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, treeAnswer);
+  }
+
+  // «Necesito ayuda para mejorar Drenar esencia»: el nivel de su gema, el árbol
+  // y sus asistencias. Va después de las dos anteriores: si la pregunta habla de
+  // asistencias o del árbol, ya está contestada.
+  if (deps.gems && options.intentHint === undefined) {
+    const improveAnswer = answerImproveSkillQuestion(deps.gems, options.question, options.profile, lang);
+    if (improveAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, improveAnswer);
+  }
+
+  // Dudas del juego («¿qué hechizo tallo con una gema de nivel 7?», «¿Encadenamiento
+  // I o II?», maldiciones, esbirros, atributos): reglas y datos de gemas, sin IA.
+  if (deps.gems && options.intentHint === undefined) {
+    const gameAnswer =
+      answerSkillChoiceQuestion(deps.gems, options.question, options.profile, lang) ??
+      answerSupportCompareQuestion(deps.gems, options.question, options.profile, lang) ??
+      answerCurseQuestion(deps.gems, options.question, options.profile, lang) ??
+      answerMinionQuestion(deps.gems, options.question, options.profile, lang) ??
+      answerAttributeQuestion(deps.gems, options.question, options.profile, lang);
+    if (gameAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gameAnswer);
+  }
+
+  // «Soy nuevo, ¿por dónde empiezo?» desde la portada, sin personaje.
+  if (options.intentHint === undefined) {
+    const newcomerAnswer = answerNewcomerQuestion(normalizedQuestion, options.profile, lang);
+    if (newcomerAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, newcomerAnswer);
+  }
+
+  // Lo básico de un novato (huecos de asistencia, gema en rojo, resistencias,
+  // espíritu, ascendencia, orbe exaltado, escudo o dos manos): datos del
+  // personaje, de las guías de la web y textos del propio juego. Sin IA.
+  if (options.intentHint === undefined) {
+    const basicsAnswer = answerBasicsQuestion(deps.gems ?? null, options.question, options.profile, lang);
+    if (basicsAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, basicsAnswer);
+  }
+
+  // «¿Cómo mato al jefe del acto 3?»: la guía de ese acto, tal cual. Solo
+  // cuando ninguna otra regla la ha reconocido.
+  if (deps.guides && intent === "unsupported" && options.intentHint === undefined) {
+    const guideAnswer = answerGuideQuestion(deps.guides, options.question, lang);
+    if (guideAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, guideAnswer);
+  }
+
+  // Elegir habilidades («¿qué habilidad me cojo?», «¿me vale con mi mazo?»,
+  // «¿por qué combina Furia con Terremoto?», «¿cómo monto mi build?»). Va
+  // detrás de todas las reglas anteriores para no quitarles ninguna pregunta,
+  // y delante del motor: un «¿por qué…?» suelto acababa en las resistencias.
+  if (deps.gems && options.intentHint === undefined) {
+    const choiceAnswer = answerSkillChoiceTopic(deps.gems, options.question, options.profile, lang);
+    if (choiceAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, choiceAnswer);
+  }
+
+  // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la
+  // regla de ese tema. Un área en revisión para este parche se respeta antes.
+  if (
+    intent === "unsupported" &&
+    options.intentHint === undefined &&
+    options.patchFeatureBlock === undefined &&
+    !alreadyUnderstood &&
+    selector !== null &&
+    selector.route !== undefined
+  ) {
+    return answerByUnderstanding(
+      options,
+      deps,
+      selector as RoutingSelector,
+      normalizedQuestion,
+    );
+  }
+
+  // Sin equipo, la web pregunta solo por lo que es del juego, y eso ya está
+  // contestado arriba. Elegir una mejora lo hace allí la revisión rápida: aquí
+  // no corre el motor (que apunta al 75 % de resistencias) ni se gasta IA.
+  if (options.gameOnly && options.intentHint === undefined) {
+    if (intent === "conversation") return conversationFallback(options, normalizedQuestion);
+    if (intent === "unsupported") return unsupportedAnswer(options, normalizedQuestion);
+    return quickReviewFirstAnswer(options, normalizedQuestion, intent);
   }
 
   // La conversación social nunca se convierte en una recomendación por
@@ -1214,6 +1886,26 @@ async function buildAnswer(
     intent !== "conversation"
   ) {
     return recalledAnswer(options, normalizedQuestion, intent, result);
+  }
+
+  // «Me falta daño» y el motor no ve nada de daño: la IA no tiene de dónde
+  // sacarlo. Contesta la revisión rápida con lo que sabe del personaje y, si
+  // tampoco ve nada, se dice, señalando lo que sí se ve aunque sea de aguante.
+  if (
+    focus === "damage" &&
+    options.intentHint === undefined &&
+    !result.recommendations.some((candidate) => DAMAGE_RECOMMENDATION_IDS.has(candidate.id))
+  ) {
+    const reviewed = deps.gems ? answerDamageQuestion(deps.gems, options.profile, lang) : null;
+    if (reviewed !== null) return gemQuestionAnswer(options, normalizedQuestion, reviewed);
+    return focusNothingFoundAnswer(
+      normalizedQuestion,
+      result,
+      metadata(),
+      lang,
+      "damage",
+      result.recommendations.find((candidate) => SURVIVAL_RECOMMENDATION_IDS.has(candidate.id)),
+    );
   }
 
   const sanitizedEnvelope = sanitizeEnvelope(
@@ -1318,6 +2010,20 @@ async function buildAnswer(
     const copy = generatedCopy(decision, context);
 
     if (decision.kind === "conversation") {
+      // La charla de cortesía se escribe libre, pero no nombra gemas, jefes ni
+      // cifras que no estén en el contexto: «vale, ¿y de gemas qué le pongo?»
+      // llegó aquí y la IA se inventó tres gemas (tarea 14). Ante la duda, el
+      // saludo fijo.
+      try {
+        checkWrittenMessage(
+          copy ?? "",
+          [meaningfulContextText(context), options.question, "Path of Exile 2, PoE2"].join("\n"),
+          vocabularyFor(deps),
+        );
+      } catch (error) {
+        if (error instanceof UnverifiedWriting) throw new MentorAiError(error.safeReason);
+        throw error;
+      }
       return conversationalAnswer(
         decision,
         context,

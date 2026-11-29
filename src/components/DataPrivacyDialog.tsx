@@ -35,7 +35,7 @@ const TEXT = texts(
     mentorUnknown: "No se pudo comprobar ahora mismo si la asistencia externa está activa.",
     mentorRules: "Ahora usa solo las reglas verificables de Exile Copilot. Tus consultas no se envían a un proveedor de IA externo.",
     mentorAi: (provider: string) =>
-      `Al preguntar se envían a ${provider} tu pregunta, hasta ocho turnos y un resumen de clase, defensas, objetivo, presupuesto, equipo y decisión activa. No se envían tu nombre de personaje, cookie, id de personaje, tooltips completos ni resultados libres del diario. Si falla, responden las reglas. Si pegas una captura en la revisión rápida, la imagen se envía a ${provider} solo para leer los números; no la guardamos (ten en cuenta que en ella puede verse tu nombre de personaje).`,
+      `Al preguntar se envían a ${provider} tu pregunta, hasta ocho turnos y un resumen de clase, nivel, habilidades, defensas, objetivo, presupuesto, equipo y decisión activa. No se envían tu nombre de personaje, cookie, id de personaje, tooltips completos ni resultados libres del diario. Si falla, responden las reglas. Si pegas una captura en la revisión rápida, la imagen se envía a ${provider} solo para leer los números; no la guardamos (ten en cuenta que en ella puede verse tu nombre de personaje).`,
     open: "Privacidad y datos",
     title: "Tus datos, sin letra pequeña",
     intro: "Esto es lo que hace hoy Exile Copilot. No presupone una cuenta ni una sincronización que todavía no existen.",
@@ -43,7 +43,7 @@ const TEXT = texts(
     sessionText: "No creamos una cuenta. Una cookie privada enlaza este navegador con tu personaje y no puede leerla JavaScript.",
     storedTitle: "Qué se guarda",
     storedText:
-      "En el servidor: tus personajes, objetos, decisiones, sesiones y hasta ocho turnos completos del Mentor ligados a tu sesión anónima y a cada personaje. En este navegador: progreso de Academia y proyectos de Crafting. Otro visitante no puede abrir tus personajes ni sus conversaciones. Además, un contador anónimo suma cuántas visitas hay cada día, de qué sitio llegan (por ejemplo, Reddit) y qué herramientas se usan; no guarda tu IP, tu sesión ni nada que te identifique. Si usas «Avisar de un problema», guardamos tu mensaje y, si los dejas marcados, el navegador, el tamaño de pantalla y el área; se borran a los 90 días.",
+      "En el servidor: tus personajes, objetos, decisiones, sesiones y hasta ocho turnos completos del Mentor ligados a tu sesión anónima y a cada personaje. En este navegador: progreso de Academia y proyectos de Crafting. Otro visitante no puede abrir tus personajes ni sus conversaciones. Además, un contador anónimo suma cuántas visitas hay cada día, de qué sitio llegan (por ejemplo, Reddit) y qué herramientas se usan; no guarda tu IP, tu sesión ni nada que te identifique. Si usas «Avisar de un problema», guardamos tu mensaje y, si los dejas marcados, el navegador, el tamaño de pantalla y el área; se borran a los 90 días. Si el Mentor no sabe contestar una pregunta, guardamos el texto de esa pregunta y el motivo para enseñarle la respuesta; sin tu sesión, tu personaje ni nada que te identifique, y se borra a los 90 días. El enlace «Invítame a un café» abre Ko-fi, una web externa: aquí solo contamos cuántas veces se pulsa.",
     mentorTitle: "Cómo responde el Mentor",
     recoveryTitle: "Recuperación actual",
     recoveryText:
@@ -66,7 +66,7 @@ const TEXT = texts(
     mentorUnknown: "We couldn't check right now whether outside AI help is active.",
     mentorRules: "Right now it only uses Exile Copilot's verifiable rules. Your questions are not sent to any outside AI provider.",
     mentorAi: (provider: string) =>
-      `When you ask, ${provider} receives your question, up to eight turns and a summary of your class, defences, goal, budget, gear and active decision.\n` +
+      `When you ask, ${provider} receives your question, up to eight turns and a summary of your class, level, skills, defences, goal, budget, gear and active decision.\n` +
       `Not sent: your character name, cookie, character id, full tooltips or free-text journal notes.\n` +
       `If ${provider} fails, the rules answer instead.\n` +
       `A screenshot pasted into the quick review goes to ${provider} only to read the numbers. We don't keep it, but your character name may be visible in it.`,
@@ -81,7 +81,9 @@ const TEXT = texts(
       "In this browser: Academy progress and Crafting projects.\n" +
       "No other visitor can open your characters or conversations.\n" +
       "An anonymous counter adds up daily visits, the site they come from (for example, Reddit) and the tools used. It doesn't store your IP, your session or anything that identifies you.\n" +
-      "If you use “Report a problem”, we keep your message and, if you leave them ticked, your browser, screen size and area. They're deleted after 90 days.",
+      "If you use “Report a problem”, we keep your message and, if you leave them ticked, your browser, screen size and area. They're deleted after 90 days.\n" +
+      "If the Mentor can't answer a question, we keep the text of that question and the reason, so we can teach it the answer. No session, no character, nothing that identifies you, and it's deleted after 90 days.\n" +
+      "The “Buy me a coffee” link opens Ko-fi, an outside site: here we only count how many times it's clicked.",
     mentorTitle: "How the Mentor answers",
     recoveryTitle: "Current recovery",
     recoveryText:

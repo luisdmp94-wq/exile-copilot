@@ -2,6 +2,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { itemToSpanish, type ItemTranslations } from "../shared/itemTranslation.js";
 import { ZodError } from "zod";
 import {
   ExportBuildRequestSchema,
@@ -36,6 +37,7 @@ import {
   BuildMemoryEntrySchema,
   JournalEntrySchema,
   PatchVersionSchema,
+  isEquippedItem,
   readCharacterLevel,
   type JournalEntry,
   type BuildMemoryEntry,
@@ -105,6 +107,8 @@ import {
   SaveMentorThreadResponseSchema,
 } from "../shared/mentorThreadPersistence.js";
 import { answerMentorQuery } from "./mentor/mentorService.js";
+import { loadGuideKnowledge } from "./mentor/guideKnowledge.js";
+import { skillChoices } from "./mentor/skillChoiceQuestions.js";
 import {
   adviseSupportGem,
   adviseSupportPlan,
@@ -152,6 +156,7 @@ import {
 import { auditRuntimeReadiness } from "./runtimeReadiness.js";
 import { readStats, recordArea, recordUse, recordVisit } from "./analytics.js";
 import { listFeedback, recordFeedback } from "./feedback.js";
+import { listUnanswered, recordUnanswered, unansweredReason } from "./mentorUnanswered.js";
 import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
@@ -333,18 +338,40 @@ function assertKnownBuildMemoryItems(
   }
 }
 
-function mentorRequestedPatchFeature(
-  question: string,
-  contextEnvelope: MentorQueryRequest["contextEnvelope"],
-): PatchFeatureId | null {
-  const normalizedQuestion = question
+const CRAFTING_WORDS_RE =
+  /\b(?:essence|essences|esencia|esencias|alloy|alloys|aleacion|aleaciones|transmutation|transmutacion|augmentation|aumento|regal|regio|exalted|exaltado)\b/;
+
+const plainLower = (text: string) =>
+  text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("es");
 
+/**
+ * Nombres de gema que llevan una palabra de crafteo (\u00abDrenar esencia\u00bb,
+ * \u00abEssence Drain\u00bb, \u00abTransmutaci\u00f3n explosiva\u00bb). Preguntar por esas gemas no es
+ * preguntar por Essences: caso real de Luis en la web (24-11-2026), \u00abque gemas
+ * pondrias en drenar esencia?\u00bb recibi\u00f3 \u00abel \u00e1rea Essences no est\u00e1 revisada\u00bb.
+ */
+export function gemNamesWithCraftingWords(names: readonly string[]): string[] {
+  return [...new Set(names.map(plainLower).filter((name) => CRAFTING_WORDS_RE.test(name)))].sort(
+    (a, b) => b.length - a.length,
+  );
+}
+
+export function mentorRequestedPatchFeature(
+  question: string,
+  contextEnvelope: MentorQueryRequest["contextEnvelope"],
+  gemNames: readonly string[] = [],
+): PatchFeatureId | null {
+  let normalizedQuestion = plainLower(question);
+  // El nombre de una gema no cuenta como palabra de crafteo.
+  for (const name of gemNames) normalizedQuestion = normalizedQuestion.split(name).join(" ");
+
   // La pregunta explícita manda sobre el estado de pantalla: así un cliente
   // antiguo tampoco puede preguntar por una Essence desde el modo básico.
   if (/\b(?:essence|essences|esencia|esencias|alloy|alloys|aleacion|aleaciones)\b/.test(normalizedQuestion)) {
+    // (los nombres de gema ya se han quitado arriba)
     return "advanced-crafting";
   }
 
@@ -383,7 +410,30 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       : createSupportPlanExplainer(config);
   const gemData = loadGemData();
   const gemLocale = loadEnglishGemLocale();
+  const guideKnowledge = loadGuideKnowledge();
+  // Un solo objeto para todas las consultas: el vocabulario del Mentor se calcula una vez.
+  const mentorGems = { data: gemData, locale: gemLocale };
   const treeKnowledge: TreeKnowledge = { tree: loadPassiveTree(), gems: gemData, locale: gemLocale };
+  // Tablas de poe2db para enseñar en español los objetos de un código de PoB2.
+  // Pesan: se leen la primera vez que alguien importa uno, no al arrancar.
+  let itemTablesCache: { translations: ItemTranslations; gems: Record<string, string> } | null = null;
+  const itemTables = () => {
+    if (itemTablesCache === null) {
+      const translations = JSON.parse(
+        readFileSync(fileURLToPath(new URL("./data/pob/item-translations.json", import.meta.url)), "utf8"),
+      ) as ItemTranslations;
+      const gems: Record<string, string> = {};
+      for (const skill of gemData.skills) {
+        const english = gemLocale.entries.get(skill.slug)?.name;
+        if (english) gems[english.toLowerCase()] = skill.name;
+      }
+      itemTablesCache = { translations, gems };
+    }
+    return itemTablesCache;
+  };
+  const craftingWordGems = gemNamesWithCraftingWords(
+    [...gemData.skills, ...gemData.supports].flatMap((gem) => [gem.name, gemLocale.entries.get(gem.slug)?.name ?? ""]),
+  );
   const patches = loadPatches();
   const releaseEvidenceCatalog = loadReleaseEvidenceCatalog();
   const patchCompatibility = gatePatchCompatibilityByEvidence(
@@ -722,6 +772,16 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     }
   });
 
+  // GET /mentor/unanswered — preguntas que el Mentor no supo contestar, solo con la clave del dueño.
+  app.get("/mentor/unanswered", (req, res, next) => {
+    try {
+      requireOwnerToken(req);
+      res.json({ questions: listUnanswered(db, 200) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // GET /meta — ligas reales desde poe.ninja (endpoint documentado /economy/leagues),
   // con fallback degradado a fixture si no hay red. Parches desde datos versionados.
   app.get("/meta", async (_req, res, next) => {
@@ -745,8 +805,15 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // POST /import/build — detecta .build oficial (GGG Build Planner v1) o código PoB
   app.post("/import/build", (req, res, next) => {
     try {
-      const { content, patch, intent } = ImportBuildRequestSchema.parse(req.body);
+      const { content, patch, intent, lang } = ImportBuildRequestSchema.parse(req.body);
       const result = importBuild(content, importDefaults, intent);
+      // PoB2 siempre exporta en inglés. Con la web en español, la base, el
+      // nombre del único y los modificadores se guardan en español, como los
+      // objetos pegados desde el juego. `rawText` sigue en inglés para PoB2.
+      if (lang !== "en" && result.profile !== undefined) {
+        const tables = itemTables();
+        result.profile.items = result.profile.items.map((item) => itemToSpanish(item, tables.translations, tables.gems));
+      }
       // Un plan oficial viaja con la resolución de sus ids contra el registro
       // de GGG. La resolución es PARALELA: el `.build` crudo no se toca.
       if (result.plan !== undefined) {
@@ -817,6 +884,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       skills: gemData.skills.map((skill) => ({ name: localizeSkill(skill, lang, gemLocale).name, tags: skill.tags })),
       fetchedAt: gemData.fetchedAt,
     });
+  });
+
+  // GET /gems/skill-choices — todo lo que se puede tallar, con el arma de cada
+  // habilidad, para «Monta tu build». Solo datos del juego: ni IA ni personaje.
+  app.get("/gems/skill-choices", (req, res) => {
+    const lang = req.query.lang === "en" ? "en" : "es";
+    res.json({ skills: skillChoices(gemData, gemLocale, lang), source: gemData.source, fetchedAt: gemData.fetchedAt });
   });
 
   // POST /advice/support-gem — «¿qué asistencia le pongo a esta habilidad?».
@@ -1727,6 +1801,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       const requestedFeatureId = mentorRequestedPatchFeature(
         body.question,
         body.contextEnvelope,
+        craftingWordGems,
       );
       const blockedFeature =
         requestedFeatureId !== null &&
@@ -1752,7 +1827,15 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         {
           question: body.question,
           ...(body.intentHint !== undefined ? { intentHint: body.intentHint } : {}),
-          profile: body.profile,
+          // El Mentor aconseja sobre lo que el jugador lleva puesto. La pieza
+          // que solo está mirando se conserva únicamente si pregunta por ella.
+          profile: {
+            ...body.profile,
+            items: body.profile.items.filter(
+              (item) =>
+                isEquippedItem(item) || item.id === body.contextEnvelope?.selectedItem?.id,
+            ),
+          },
           budget: body.budget,
           goal: body.goal,
           league: body.league,
@@ -1765,6 +1848,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           ...(body.contextEnvelope !== undefined ? { contextEnvelope: body.contextEnvelope } : {}),
           ...(body.conversation !== undefined ? { conversation: body.conversation } : {}),
           ...(body.lang !== undefined ? { lang: body.lang } : {}),
+          ...(body.gameOnly ? { gameOnly: true } : {}),
+          ...(body.gear !== undefined ? { gear: body.gear, gearRulesOnly: !config.mentorGearAiEnabled } : {}),
           ...(blockedFeature !== null
             ? {
                 patchFeatureBlock: {
@@ -1776,7 +1861,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
               }
             : {}),
         },
-        { priceService, selector: mentorSelector, gems: { data: gemData, locale: gemLocale }, tree: treeKnowledge },
+        { priceService, selector: mentorSelector, gems: mentorGems, tree: treeKnowledge, guides: guideKnowledge },
       );
 
       // Segunda lectura tras la espera asíncrona: si otra pestaña creó o cerró
@@ -1798,6 +1883,20 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           provider: config.mentorAiProvider,
           reason: answer.fallbackReason,
         });
+      }
+
+      // Lo que el Mentor no supo contestar se apunta para saber qué regla falta:
+      // solo la pregunta escrita y el motivo. Un botón de la web no es una pregunta.
+      const unanswered =
+        body.intentHint === undefined
+          ? unansweredReason(answer, body.question, blockedFeature !== null)
+          : null;
+      if (unanswered !== null && !databaseClosed && !looksLikeBot(req.get("user-agent"))) {
+        try {
+          recordUnanswered(db, { question: body.question, reason: unanswered, lang: body.lang ?? "es" });
+        } catch {
+          // Apuntar la pregunta nunca debe romper la respuesta.
+        }
       }
 
       res.json({ answer });

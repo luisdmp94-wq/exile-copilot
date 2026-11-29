@@ -12,6 +12,7 @@ import {
   deriveCraftingBuildIntent,
   type CraftingBuildIntent,
 } from "@shared/craftingBuildIntent.js";
+import { readItemInPlainWords } from "@shared/craftingCoach.js";
 import { diagnoseCraftingItem } from "@shared/craftingDiagnosis.js";
 import {
   buildCraftingRoute,
@@ -28,6 +29,11 @@ import {
 } from "@shared/craftingEssences.js";
 import type { Budget, BuildTarget, CharacterProfile, GoalKind, Item } from "@shared/domain.js";
 import { AlloyPlanner } from "@/components/AlloyPlanner";
+import { EmotionPlanner } from "@/components/EmotionPlanner";
+import { FluxPlanner } from "@/components/FluxPlanner";
+import { ForesightPlanner } from "@/components/ForesightPlanner";
+import { FracturingPlanner } from "@/components/FracturingPlanner";
+import { SacrificePlanner } from "@/components/SacrificePlanner";
 import { CraftingBaseWorkbench } from "@/components/CraftingBaseWorkbench";
 import { CraftingRepairBanner } from "@/components/CraftingRepairBanner";
 import { CraftingExpertBlueprint } from "@/components/CraftingExpertBlueprint";
@@ -61,7 +67,6 @@ import {
   readCraftingProject,
   saveCraftingProjectContract,
 } from "@/lib/craftingProject";
-import { craftingLaboratoryRouteLabel } from "@shared/craftingProjectRoute.js";
 import type { ContextualMentorEvent } from "@/lib/contextualMentor";
 import type { MentorCraftingState } from "@shared/mentorContext.js";
 import { buildCraftingTargetEvidence } from "@shared/craftingTargetEvidence.js";
@@ -142,21 +147,20 @@ const AFFIX_ASSESSMENT_STYLE = {
   contextual: "border-border bg-muted/20 text-muted-foreground",
 } as const;
 
-type CraftingTool = "currency" | "essence" | "alloy";
-type LaboratoryStepId = "objective" | "base" | "protect" | "stop" | "route";
+type CraftingTool = "currency" | "essence" | "alloy" | "fracturing" | "foresight" | "sacrifice" | "emotion" | "flux";
 
-interface LaboratoryNavigation {
-  itemId: string;
-  active: LaboratoryStepId;
-  completed: LaboratoryStepId[];
-}
-
-interface LaboratoryStep {
-  id: LaboratoryStepId;
-  label: string;
-  value: string;
-  state: "done" | "current" | "pending" | "blocked";
-  reason?: string;
+/**
+ * Parada que el Taller propone sin preguntar: un afijo más de lo que buscas o,
+ * si el objetivo es libre, una línea más de las que ya tiene la pieza.
+ */
+function defaultStopCriteria(
+  item: Item,
+  category: CraftingGoalCategory,
+): CraftingSuccessCriterion[] {
+  const recommended = recommendCraftingSuccessCriterion(item, category);
+  if (recommended) return [recommended];
+  const explicitCount = item.modifiers.filter((modifier) => modifier.kind === "explicit").length;
+  return explicitCount < 6 ? [{ kind: "explicit-count", minimumCount: explicitCount + 1 }] : [];
 }
 
 function useProtectedModifiers(item: Item, initialIds: string[] = []) {
@@ -191,24 +195,30 @@ function useProtectedModifiers(item: Item, initialIds: string[] = []) {
   return [value, update] as const;
 }
 
-const CRAFTING_TOOLS: CraftingTool[] = ["currency", "essence", "alloy"];
+const CRAFTING_TOOLS: CraftingTool[] = ["currency", "essence", "alloy", "fracturing", "foresight", "sacrifice", "emotion", "flux"];
+/** Estas cambian una línea por otra: piden que el jugador vea antes el riesgo. El Orbe fracturante no quita nada. */
+const REPLACING_TOOLS: ReadonlySet<CraftingTool> = new Set(["essence", "alloy"]);
+/** Planificadores que solo leen la pieza (tarea 19): no crean sesión ni cambian lo guardado. */
+const READ_ONLY_PLANNERS = ["fracturing", "foresight", "sacrifice", "emotion", "flux"] as const satisfies readonly CraftingTool[];
+/** Con el crafteo avanzado apagado sus pestañas no se pintan (Essences y Alloys sí, bloqueadas). */
+const READ_ONLY_PLANNER_SET: ReadonlySet<CraftingTool> = new Set(READ_ONLY_PLANNERS);
 
 const TEXT = texts(
   {
-    alignedTitle: (label: string) => `Alineado con ${label}`,
-    alignedTarget: "Tu build objetivo declara esta prioridad; aún falta confirmar que esta base pueda cubrirla.",
-    alignedResistances: "El personaje demuestra la carencia, pero no que esta pieza sea la mejor ranura para resolverla.",
+    alignedTitle: (label: string) => `Encaja con lo que le falta a tu personaje: ${label}`,
+    alignedTarget: "Tu build objetivo pide esto. Aún no sé si esta pieza puede dártelo.",
+    alignedResistances: "A tu personaje le falta esto. No sé si esta pieza es el mejor sitio para arreglarlo.",
     alignedProfile: "Coincide con el objetivo general que elegiste para el personaje.",
-    choiceTitle: (label: string) => `El personaje apunta a ${label}`,
-    choiceDetail: "Elige qué necesidad quieres trabajar primero; el Mentor no ordenará prioridades por ti.",
-    conflictTitle: (label: string) => `Revisa el objetivo: el contexto apunta a ${label}`,
+    choiceTitle: (label: string) => `A tu personaje le falta: ${label}`,
+    choiceDetail: "Si quieres arreglar eso con esta pieza, pulsa el botón. Tú decides.",
+    conflictTitle: (label: string) => `Revisa el objetivo: a tu personaje le falta ${label}`,
     conflictDetail: (goal: string) =>
-      `Ahora has elegido ${goal}. Puedes mantenerlo, pero el personaje no demuestra esa prioridad.`,
+      `Has elegido ${goal}. Puedes seguir así, pero no es lo que más le falta a tu personaje.`,
     unknownTitle: "Sin prioridad demostrada por el personaje",
     unknownDetail: "Puedes diseñar el craft, pero la app no afirmará que resuelve una necesidad de tu personaje.",
     actionStatus: {
-      compatible: "Compatible con la estructura",
-      blocked: "Bloqueada",
+      compatible: "Se puede usar",
+      blocked: "No se puede",
       "needs-data": "Faltan datos",
     } as Record<keyof typeof ACTION_STATUS, string>,
     tools: {
@@ -225,94 +235,108 @@ const TEXT = texts(
       alloy: {
         label: "Alloys",
         eyebrow: "Fabricación",
-        description: "Reemplaza un mod por uno fabricado del tooltip.",
+        description: "Cambia una línea por la que anuncia su descripción.",
+      },
+      fracturing: {
+        label: "Orbe fracturante",
+        eyebrow: "Fijar una línea",
+        description: "Deja fijo un modificador al azar. Mira antes dónde puede caer.",
+      },
+      foresight: {
+        label: "Mechón de Hinekora",
+        eyebrow: "Mirar antes",
+        description: "Ver el resultado antes de gastar.",
+      },
+      sacrifice: {
+        label: "Orbes de sacrificio",
+        eyebrow: "Pieza corrupta",
+        description: "Solo en piezas corruptas.",
+      },
+      emotion: {
+        label: "Emociones líquidas",
+        eyebrow: "Joyas",
+        description: "Solo en joyas raras.",
+      },
+      flux: {
+        label: "Flujos",
+        eyebrow: "Resistencias",
+        description: "Cambian resistencias de elemento.",
       },
     } as Record<CraftingTool, { label: string; eyebrow: string; description: string }>,
-    baseDecision: "Decisión sobre la base",
+    baseDecision: "¿Merece la pena esta pieza?",
     dontSpendYet: "No gastes todavía",
-    declaredNoEvidence: "Objetivo declarado, todavía sin evidencia observable",
+    declaredNoEvidence: "Sé lo que buscas, pero no puedo comprobarlo en esta pieza",
     tellMeFirst: "Primero dime qué quieres conseguir",
     declaredDetail: (outcome: string) =>
-      `Has definido «${outcome}», pero los datos disponibles no permiten comprobar qué afijos de esta base lo cumplen. No gastes hasta aportar una señal observable o una fuente de modificadores compatible.`,
-    noGoalDetail: "Sin un objetivo observable no puedo separar una mejora de un mod que solo ocupa espacio.",
+      `Has escrito «${outcome}». Con un objetivo libre no sé qué líneas de esta pieza lo cumplen: elige una de las categorías de arriba si alguna encaja.`,
+    noGoalDetail: "Sin saber qué buscas no puedo distinguir una mejora de una línea que solo ocupa sitio.",
     stopCondition: "Condición de parada",
     goalMet: "Tu objetivo ya está cumplido",
-    goalMetDetail: "La pieza actual ya cumple todas las condiciones observables que acabas de fijar. No gastes otra moneda para perseguir el mismo final.",
+    goalMetDetail: "La pieza ya cumple todo lo que pusiste en «¿Cuándo paras?». No gastes otra moneda buscando lo mismo.",
     dontReplace: "No reemplaces nada todavía",
     worthTest: "Sí: merece una prueba controlada",
     alsoProfile: " Además, este objetivo coincide con el plan general del personaje.",
-    unprovenBase: "Base aún sin demostrar",
-    doubtfulBase: "Base dudosa para este objetivo",
-    normalDetail: "La estructura permite empezar, pero el objeto todavía no muestra afijos que justifiquen una inversión larga.",
+    unprovenBase: "Pieza aún sin nada a favor",
+    doubtfulBase: "Pieza dudosa para lo que buscas",
+    normalDetail: "Se puede empezar, pero la pieza aún no tiene ninguna línea que justifique gastar mucho en ella.",
     normalNoMods: "Objeto normal · sin modificadores explícitos",
     unclassified: (count: number) => `${count} modificador${count === 1 ? "" : "es"} sin clasificar`,
     structure: (prefixes: number, suffixes: number, open: number) =>
       `${prefixes} prefijo${prefixes === 1 ? "" : "s"} · ${suffixes} sufijo${suffixes === 1 ? "" : "s"} · ${open} hueco${open === 1 ? "" : "s"} total${open === 1 ? "" : "es"}`,
     missingData: "Faltan datos para leer esta pieza",
-    promptObjective: "Define una sola mejora para esta pieza.",
-    promptBase: "Comprueba si esta es la base correcta antes de gastar.",
-    promptProtect: "Marca lo que no estás dispuesto a perder.",
-    promptStop: "Decide qué resultado hará que dejes de gastar.",
-    promptRouteDone: "La condición ya se cumple: conserva la pieza.",
-    promptRouteReady: "Contrato listo: elige una ruta verificable.",
-    stepObjective: "Objetivo",
-    chooseOne: "Elige uno",
-    stepBase: "Base",
-    imported: (count: number) => `${count} importadas`,
-    finishReading: "Completa la lectura de la pieza",
-    stepProtect: "Protege",
     nothingMarked: "Nada marcado",
     markedCount: (count: number) => `${count} marcada${count === 1 ? "" : "s"}`,
-    stepStop: "Parada",
-    met: "Cumplida",
-    definedCount: (count: number) => `${count} definida${count === 1 ? "" : "s"}`,
-    pickOne: "Elige una",
-    stepRoute: "Ruta",
-    finishContract: "Completa el contrato",
     craftProject: "Proyecto de craft",
     currencyAvailable: (available: number, total: number) =>
       `Monedas · ${available} de ${total} disponibles`,
-    autosave: "Autoguardado local",
-    trackerAria: "Estado del plan avanzado",
+    autosave: "Tu plan se guarda solo en este navegador.",
+    labNeedsReading: "Cuando la pieza esté bien copiada te pregunto qué quieres mejorar y te digo la siguiente moneda.",
+    labDescribe: "Escribe qué buscas",
+    labHintPick: "Elige arriba qué quieres mejorar y te digo la siguiente moneda.",
+    labHintDescribe: "Escribe en pocas palabras qué buscas y te digo la siguiente moneda.",
+    labWhichOne: "¿Cuál vas a usar?",
+    labAnyLevel: "Puede sacar modificadores de cualquier nivel.",
+    labLevelOrMore: (level: number) => `Solo saca modificadores de nivel ${level} o más.`,
+    labConfirm: "Aún no he usado la moneda. Sé que el resultado sale al azar.",
+    labStart: "Empezar",
+    labStartNote: "Guardo cómo está la pieza ahora. Luego la usas en PoE2 y pegas el resultado.",
+    labFinishStop: "Antes termina de rellenar «Paro cuando».",
+    labKeepTitle: "No quiero perder…",
+    labStopTitle: "Paro cuando…",
+    labStopEmpty: "elige una condición",
+    labCompareTitle: "Comparar con otra pieza parecida",
     itemState: "Estado de la pieza",
     yourPlan: "Tu plan para esta pieza",
-    yourContract: "Tu contrato",
-    goalChip: (goal: string, count: number) => `${goal} · ${count} intocable${count === 1 ? "" : "s"}`,
-    describeGoal: "Describe el objetivo",
+    yourContract: "Qué buscas y qué proteges",
+    goalChip: (goal: string, count: number) => `${goal} · ${count} protegida${count === 1 ? "" : "s"}`,
+    describeGoal: "Escribe qué buscas",
     addNuance: "Añade un matiz (opcional)",
     goalPlaceholder: "Ej.: más daño sin perder velocidad ni +niveles",
-    describeResult: "Describe qué resultado buscas.",
+    describeResult: "",
     emptyUses: (goal: string) => `Si lo dejas vacío, el plan usará «${goal}».`,
     protectReplace: "Antes de reemplazar: protege lo importante",
     protectOptional: "¿Hay algo que no quieres perder? (opcional)",
-    characterSuggestion: "Sugerencia del personaje",
+    characterSuggestion: "Según tu personaje",
     useGoal: (goal: string) => `Usar ${goal}`,
-    saveGoal: "Guardar objetivo y continuar",
-    confirmBase: "Confirmar esta base",
-    baseNeedsReading: "La base necesita una lectura completa. Puedes definir el objetivo y la parada sin gastar nada.",
-    continueUnmarked: "Continuar sin marcar",
-    saveProtections: "Guardar protecciones",
-    saveStop: "Guardar parada y continuar",
-    stopSaved: "Parada guardada. Completa la lectura para abrir la ruta.",
-    whyPath: "Ver por qué el mentor propone este camino",
-    alignedCount: (aligned: number, total: number) => `${aligned}/${total} alineados`,
+    whyPath: "Ver por qué te digo esto",
+    alignedCount: (aligned: number, total: number) => `${aligned} de ${total} a favor`,
     worthGoingOn: "¿Compensa seguir?",
     inFavour: "A favor",
     pickCategory: "Elige una categoría",
-    noDirectTag: "Ningún tag directo",
-    noDirectSignal: "Sin señal directa",
+    noDirectTag: "Ninguna línea ayuda",
+    noDirectSignal: "No ayudan",
     pendingGoal: "Pendiente del objetivo",
     nothingFlagged: "Nada señalado",
-    keepCandidates: "Candidatos a conservar",
-    noTopTiers: "No hay grados 1–2 observados",
-    affixCore: "Núcleo de afijos",
-    mustKeepCount: (count: number) => `${count} intocable${count === 1 ? "" : "s"}`,
+    keepCandidates: "Para conservar",
+    noTopTiers: "Ninguna línea de grado 1 o 2",
+    affixCore: "Tus líneas, una a una",
+    mustKeepCount: (count: number) => `${count} protegida${count === 1 ? "" : "s"}`,
     highlightsAria: "Señales destacadas de los afijos",
-    leadingAligned: (count: number) => `${count} alineado${count === 1 ? "" : "s"} de grado 1–2`,
-    seeReading: (count: number) => `Ver lectura de ${count} afijos`,
+    leadingAligned: (count: number) => `${count} a favor de grado 1–2`,
+    seeReading: (count: number) => `Ver las ${count} líneas`,
     tierShort: (tier: number | undefined) => (tier ? `G${tier}` : "G?"),
-    mustKeepForPlan: "Intocable para este plan",
-    readingNote: "Lectura del texto observado: no estima DPS, precio, peso ni probabilidad.",
+    mustKeepForPlan: "Protegida en este plan",
+    readingNote: "Solo leo el texto de la pieza: no calculo DPS, precio ni probabilidades.",
     demoOnly: "Solo demostración",
     defineGoal: "Define tu objetivo",
     chooseStop: "Elige cuándo parar",
@@ -325,43 +349,44 @@ const TEXT = texts(
     demoProject: "Proyecto de demostración: sin gasto real",
     demoDetail: "Puedes estudiar la base, la parada y las rutas, pero esta pieza no existe en tu cuenta. El Taller no preparará monedas ni pedirá un resultado.",
     pasteMyOwn: "Pegar mi propia pieza",
-    checkingKnowledge: "Verificando conocimiento…",
-    knowledgeUnavailable: "Conocimiento no disponible",
-    verifiedRules: (count: number) => `${count} reglas verificadas`,
-    noChances: "Sin probabilidades verificables",
-    noKnowledge: "Sin conocimiento cargado",
-    evidenceLimits: (count: number) => `Ver evidencia y límites (${count})`,
-    explicitSeen: "Explícitos registrados",
+    checkingKnowledge: "Comprobando las reglas…",
+    knowledgeUnavailable: "No he podido cargar las reglas",
+    verifiedRules: (count: number) => `Conozco ${count} moneda${count === 1 ? "" : "s"} básica${count === 1 ? "" : "s"}`,
+    noChances: "No calculo probabilidades",
+    noKnowledge: "Sin reglas cargadas",
+    evidenceLimits: (count: number) => `Ver en qué me baso y qué no sé (${count})`,
+    explicitSeen: "Líneas leídas",
     prefixes: "Prefijos",
     suffixes: "Sufijos",
     undetermined: "Sin determinar",
-    openSlots: "Huecos totales",
+    openSlots: "Huecos libres",
     unknown: "Desconocido",
     pending: "Pendiente",
     knowledgeUsed: (count: number, asOf: string) =>
-      `Conocimiento utilizado: ${count} acciones · corte de datos ${asOf}.`,
+      `Reglas usadas: ${count} moneda${count === 1 ? "" : "s"}, con datos del ${asOf}.`,
     noFullData: "Sin datos completos para calcular probabilidades.",
     whatTool: "¿Con qué vas a intentarlo?",
     toolsAria: "Herramientas de crafting",
     advancedGate: "Essences y Alloys en revisión para este parche. Las monedas básicas siguen disponibles.",
+    corruptedStillTakes: "Las monedas normales ya no valen en esta pieza. Lo que sí admite una pieza corrupta:",
     availableCurrency: "Monedas disponibles",
-    onlyCompatible: "La app solo habilita acciones compatibles con los datos que has pegado.",
+    onlyCompatible: "Solo te dejo usar lo que encaja con la pieza que has pegado.",
     noActions: "El registro no contiene acciones compatibles con este módulo.",
-    hideUnavailable: "Ocultar acciones no aplicables",
-    showUnavailable: (count: number) => `Ver acciones no aplicables (${count})`,
-    evaluation: "Evaluación: ",
+    hideUnavailable: "Ocultar las que no se pueden usar",
+    showUnavailable: (count: number) => `Ver las que no se pueden usar (${count})`,
+    evaluation: "Por qué: ",
     variantMinimum: (label: string, minimum: number | null) =>
-      `${label}: ${minimum === null ? "mínimo no mostrado" : `nivel mínimo de modificador ${minimum}`}`,
-    exactVariant: "Variante exacta que vas a usar",
-    noMinimum: "El tooltip observado no muestra un mínimo.",
-    minimumSeen: (minimum: number) => `Nivel mínimo de modificador observado: ${minimum}.`,
-    minimumNote: "Este mínimo reproduce el tooltip observado; no garantiza un afijo concreto ni su probabilidad.",
-    preflightConfirm: "El objeto sigue igual, aún no gasté la moneda y acepto que el resultado es aleatorio.",
+      `${label}: ${minimum === null ? "sin mínimo" : `modificadores de nivel ${minimum} o más`}`,
+    exactVariant: "¿Cuál vas a usar?",
+    noMinimum: "Puede sacar modificadores de cualquier nivel.",
+    minimumSeen: (minimum: number) => `Solo saca modificadores de nivel ${minimum} o más.`,
+    minimumNote: "El mínimo es el que dice la moneda en el juego. No garantiza qué línea sale.",
+    preflightConfirm: "La pieza sigue igual, aún no he usado la moneda y sé que el resultado sale al azar.",
     preparing: "Preparando…",
     prepareCraft: "Preparar este craft",
     cancel: "Cancelar",
     chooseAction: "Elegir esta acción",
-    essenceEyebrow: "Mecánica guiada P1",
+    essenceEyebrow: "Essence",
     essenceIntro:
       "Introduce la Essence real que tienes delante. El asesor valida el tipo de operación y prepara una comparación antes/después; no adivina el efecto por su nombre.",
     essenceType: "Tipo de Essence",
@@ -370,15 +395,15 @@ const TEXT = texts(
     guaranteedEffect: "Efecto garantizado exacto del tooltip",
     effectPlaceholder: "Copia únicamente lo que la Essence declara que añadirá a este tipo de objeto",
     plan: "Plan:",
-    planMustKeep: (count: number) => ` · ${count} intocable${count === 1 ? "" : "s"}`,
-    noneMustKeep: " · nada marcado como intocable",
+    planMustKeep: (count: number) => ` · ${count} protegida${count === 1 ? "" : "s"}`,
+    noneMustKeep: " · nada protegido",
     stopConditions: (count: number) => ` · ${count} condición${count === 1 ? "" : "es"} de parada`,
-    editIntention: "Editar intención",
-    protection: "Protección del snapshot",
+    editIntention: "Cambiar lo que busco",
+    protection: "Lo que proteges",
     magicToRare: "Mágico → raro, conservando lo existente",
     rareToRare: "Raro → raro, reemplazando 1 modificador al azar",
     anyAtRisk: "No elijas qué modificador desaparece: cualquiera de los explícitos actuales está en riesgo.",
-    confirmSnapshot: "Confirmo que el objeto sigue igual que el snapshot importado.",
+    confirmSnapshot: "El objeto sigue igual que cuando lo pegué aquí.",
     confirmEssenceTooltip: "He copiado el nombre y el efecto desde la Essence que voy a usar, no desde una guía antigua.",
     confirmRandomRemoval: "Acepto que se retirará al azar un modificador explícito actual.",
     confirmEssenceNotSpent: "Confirmo que todavía no he aplicado la Essence.",
@@ -421,6 +446,31 @@ const TEXT = texts(
         eyebrow: "Crafting",
         description: "Replaces a modifier with a crafted one from the tooltip.",
       },
+      fracturing: {
+        label: "Fracturing Orb",
+        eyebrow: "Lock a modifier",
+        description: "Locks one random modifier. See first where it can land.",
+      },
+      foresight: {
+        label: "Hinekora's Lock",
+        eyebrow: "Look first",
+        description: "See the result before spending.",
+      },
+      sacrifice: {
+        label: "Orbs of Sacrifice",
+        eyebrow: "Corrupted item",
+        description: "Corrupted items only.",
+      },
+      emotion: {
+        label: "Liquid emotions",
+        eyebrow: "Jewels",
+        description: "Rare jewels only.",
+      },
+      flux: {
+        label: "Fluxes",
+        eyebrow: "Resistances",
+        description: "Change resistances to another element.",
+      },
     },
     baseDecision: "Decision on the base",
     dontSpendYet: "Don't spend yet",
@@ -443,31 +493,27 @@ const TEXT = texts(
     structure: (prefixes: number, suffixes: number, open: number) =>
       `${prefixes} prefix${prefixes === 1 ? "" : "es"} · ${suffixes} suffix${suffixes === 1 ? "" : "es"} · ${open} open slot${open === 1 ? "" : "s"} in total`,
     missingData: "Not enough data to read this item",
-    promptObjective: "Set one single upgrade for this item.",
-    promptBase: "Check whether this is the right base before spending.",
-    promptProtect: "Mark what you're not willing to lose.",
-    promptStop: "Decide which result will make you stop spending.",
-    promptRouteDone: "The condition is already met: keep the item.",
-    promptRouteReady: "Plan ready: pick a route you can check.",
-    stepObjective: "Goal",
-    chooseOne: "Pick one",
-    stepBase: "Base",
-    imported: (count: number) => `${count} imported`,
-    finishReading: "Finish reading the item",
-    stepProtect: "Protect",
     nothingMarked: "Nothing marked",
     markedCount: (count: number) => `${count} marked`,
-    stepStop: "Stop",
-    met: "Met",
-    definedCount: (count: number) => `${count} set`,
-    pickOne: "Pick one",
-    stepRoute: "Route",
-    finishContract: "Finish the plan",
     craftProject: "Craft project",
     currencyAvailable: (available: number, total: number) =>
       `Currency · ${available} of ${total} available`,
-    autosave: "Saved on this device",
-    trackerAria: "Advanced plan status",
+    autosave: "Your plan saves itself in this browser.",
+    labNeedsReading: "Once the item is copied properly I'll ask what you want to improve and tell you the next currency.",
+    labDescribe: "Write what you're after",
+    labHintPick: "Pick above what you want to improve and I'll tell you the next currency.",
+    labHintDescribe: "Write in a few words what you're after and I'll tell you the next currency.",
+    labWhichOne: "Which one will you use?",
+    labAnyLevel: "It can roll modifiers of any level.",
+    labLevelOrMore: (level: number) => `It only rolls modifiers of level ${level} or higher.`,
+    labConfirm: "I haven't used the currency yet. I know the result is random.",
+    labStart: "Start",
+    labStartNote: "I save how the item is now. Then you use it in PoE2 and paste the result.",
+    labFinishStop: "First finish filling in “I stop when”.",
+    labKeepTitle: "I don't want to lose…",
+    labStopTitle: "I stop when…",
+    labStopEmpty: "pick a condition",
+    labCompareTitle: "Compare with another similar item",
     itemState: "Item status",
     yourPlan: "Your plan for this item",
     yourContract: "Your terms",
@@ -481,13 +527,6 @@ const TEXT = texts(
     protectOptional: "Anything you don't want to lose? (optional)",
     characterSuggestion: "Suggestion from your character",
     useGoal: (goal: string) => `Use ${goal}`,
-    saveGoal: "Save goal and continue",
-    confirmBase: "Confirm this base",
-    baseNeedsReading: "The base needs a full reading. You can set the goal and the stop without spending anything.",
-    continueUnmarked: "Continue without marking",
-    saveProtections: "Save protections",
-    saveStop: "Save stop and continue",
-    stopSaved: "Stop saved. Finish the reading to open the route.",
     whyPath: "See why the mentor suggests this path",
     alignedCount: (aligned: number, total: number) => `${aligned}/${total} aligned`,
     worthGoingOn: "Worth going on?",
@@ -538,6 +577,7 @@ const TEXT = texts(
     whatTool: "What will you try it with?",
     toolsAria: "Crafting tools",
     advancedGate: "Essences and Alloys are under review for this patch. Basic currency is still available.",
+    corruptedStillTakes: "Regular currency no longer works on this item. What a corrupted item does take:",
     availableCurrency: "Available currency",
     onlyCompatible: "The app only enables actions that fit the data you pasted.",
     noActions: "The registry has no compatible actions for this module.",
@@ -665,9 +705,31 @@ export function CraftingActionPlanner({
     item,
     laboratoryProject.protectedModifierIds,
   );
-  const [successCriteria, setSuccessCriteria] = useState<CraftingSuccessCriterion[]>(
-    laboratoryProject.successCriteria,
+  const initialLaboratoryObjective =
+    (seededDesiredOutcome ||
+      (laboratoryProject.goalCategory === "other"
+        ? ""
+        : CRAFTING_GOAL_LABELS[laboratoryProject.goalCategory])).length >= 3;
+  const [successCriteria, setSuccessCriteria] = useState<CraftingSuccessCriterion[]>(() =>
+    experience === "laboratory" &&
+    laboratoryProject.successCriteria.length === 0 &&
+    initialLaboratoryObjective
+      ? defaultStopCriteria(item, laboratoryProject.goalCategory)
+      : laboratoryProject.successCriteria,
   );
+  /** La parada sigue a la recomendada hasta que el jugador la cambia a mano. */
+  const [stopIsDefault, setStopIsDefault] = useState(
+    laboratoryProject.successCriteria.length === 0,
+  );
+  /**
+   * «Otro objetivo» es también el valor de un proyecto vacío. Sin este gesto
+   * la primera visita enseñaría una opción marcada que nadie eligió.
+   */
+  const [otherGoalChosen, setOtherGoalChosen] = useState(
+    laboratoryProject.goalCategory === "other" && seededDesiredOutcome.length > 0,
+  );
+  const [nuanceOpen] = useState(seededDesiredOutcome.length > 0);
+  const [stopOpen, setStopOpen] = useState(false);
   const [projectAttempts, setProjectAttempts] = useState(laboratoryProject.attempts);
   const [preflightConfirmed, setPreflightConfirmed] = useState(false);
   const [startingDecision, setStartingDecision] = useState(false);
@@ -676,68 +738,6 @@ export function CraftingActionPlanner({
   const [showUnavailableActions, setShowUnavailableActions] = useState(false);
   const [showReplacementRisk, setShowReplacementRisk] = useState(false);
   const [protectionOpen, setProtectionOpen] = useState(false);
-  const initialLaboratoryObjective =
-    (seededDesiredOutcome ||
-      (laboratoryProject.goalCategory === "other"
-        ? ""
-        : CRAFTING_GOAL_LABELS[laboratoryProject.goalCategory])).length >= 3;
-  const initialLaboratoryStop =
-    laboratoryProject.successCriteria.length > 0 &&
-    laboratoryProject.successCriteria.every(
-      (criterion) => criterion.kind !== "exact-modifier-text" || criterion.text.trim().length >= 3,
-    );
-  const initialLaboratoryActive: LaboratoryStepId =
-    crafting.state !== "complete" || !initialLaboratoryObjective
-      ? "objective"
-      : initialLaboratoryStop
-        ? "route"
-        : "base";
-  const [laboratoryNavigation, setLaboratoryNavigation] = useState<LaboratoryNavigation>(() => ({
-    itemId: item.id,
-    active: initialLaboratoryActive,
-    completed:
-      initialLaboratoryActive === "route"
-        ? ["objective", "base", "protect", "stop"]
-        : initialLaboratoryActive === "base"
-          ? ["objective"]
-          : [],
-  }));
-  const currentLaboratoryNavigation =
-    laboratoryNavigation.itemId === item.id
-      ? laboratoryNavigation
-      : {
-          itemId: item.id,
-          active: initialLaboratoryActive,
-          completed:
-            initialLaboratoryActive === "route"
-              ? (["objective", "base", "protect", "stop"] as LaboratoryStepId[])
-              : initialLaboratoryActive === "base"
-                ? (["objective"] as LaboratoryStepId[])
-                : [],
-        };
-  const laboratoryActiveStep = currentLaboratoryNavigation.active;
-  const openLaboratoryStep = (step: LaboratoryStepId) => {
-    setLaboratoryNavigation((current) => ({
-      ...(current.itemId === item.id ? current : currentLaboratoryNavigation),
-      itemId: item.id,
-      active: step,
-    }));
-  };
-  const completeLaboratoryStep = (
-    completedStep: LaboratoryStepId,
-    nextStep: LaboratoryStepId,
-  ) => {
-    setLaboratoryNavigation((current) => {
-      const navigation = current.itemId === item.id ? current : currentLaboratoryNavigation;
-      return {
-        itemId: item.id,
-        active: nextStep,
-        completed: navigation.completed.includes(completedStep)
-          ? navigation.completed
-          : [...navigation.completed, completedStep],
-      };
-    });
-  };
   useEffect(() => {
     if (experience !== "laboratory") return;
     saveCraftingProjectContract(laboratoryStorageKey, {
@@ -802,7 +802,11 @@ export function CraftingActionPlanner({
       actionLabel: evaluation.action.label,
       actionId: evaluation.action.id,
     });
-    revealRouteTarget(`crafting-action-${item.id}-${action.id}`);
+    revealRouteTarget(
+      experience === "laboratory"
+        ? `crafting-blueprint-${item.id}`
+        : `crafting-action-${item.id}-${action.id}`,
+    );
   };
   const openTool = (tool: "essence" | "alloy") => {
     setActiveTool(tool);
@@ -954,6 +958,11 @@ export function CraftingActionPlanner({
   const changeGoalCategory = (next: CraftingGoalCategory) => {
     setGoalCategory(next);
     setSuccessCriteria((current) => {
+      // En el Taller la respuesta aparece al elegir objetivo: la parada
+      // recomendada acompaña al objetivo mientras nadie la haya tocado.
+      if (experience === "laboratory" && (stopIsDefault || current.length === 0)) {
+        return defaultStopCriteria(item, next);
+      }
       if (next === "other") {
         return current.filter((criterion) => criterion.kind !== "goal-affix-count");
       }
@@ -984,7 +993,7 @@ export function CraftingActionPlanner({
       (criterion) => !successCriteria.some((current) => current.kind === criterion.kind),
     );
     setSuccessCriteria(next);
-    if (experience === "laboratory") openLaboratoryStep("stop");
+    setStopIsDefault(false);
     if (added) {
       onMentorContext?.({
         type: "craftingStop",
@@ -1101,68 +1110,31 @@ export function CraftingActionPlanner({
     crafting.limitations.length +
     (knowledge.data?.modPool.reasons.length ?? 0) +
     (knowledge.data?.modPool.limitations.length ?? 0);
-  const laboratoryPrompt: Record<LaboratoryStepId, string> = {
-    objective: t.promptObjective,
-    base: t.promptBase,
-    protect: t.promptProtect,
-    stop: t.promptStop,
-    route: stopAlreadyReached
-      ? t.promptRouteDone
-      : t.promptRouteReady,
-  };
-  const laboratoryCompleted = currentLaboratoryNavigation.completed;
-  const laboratoryStepDefinitions: Array<Omit<LaboratoryStep, "state">> = [
-    {
-      id: "objective",
-      label: t.stepObjective,
-      value: objectiveReady ? craftingGoalLabel(goalCategory, lang) : t.chooseOne,
-    },
-    {
-      id: "base",
-      label: t.stepBase,
-      value: candidateItems.length > 1 ? t.imported(candidateItems.length) : item.baseType,
-      reason: crafting.state !== "complete" ? t.finishReading : undefined,
-    },
-    {
-      id: "protect",
-      label: t.stepProtect,
-      value:
-        protectedModifierIds.length === 0
-          ? t.nothingMarked
-          : t.markedCount(protectedModifierIds.length),
-    },
-    {
-      id: "stop",
-      label: t.stepStop,
-      value: stopAlreadyReached
-        ? t.met
-        : successCriteriaReady
-          ? t.definedCount(successCriteria.length)
-          : t.pickOne,
-    },
-    {
-      id: "route",
-      label: t.stepRoute,
-      value: craftingLaboratoryRouteLabel({
-        diagnosisState: crafting.state,
-        objectiveReady,
-        successCriteriaReady,
-        stopAlreadyReached,
-      }, lang),
-      reason:
-        crafting.state !== "complete"
-          ? t.finishReading
-          : !objectiveReady || !successCriteriaReady
-            ? t.finishContract
-            : undefined,
-    },
-  ];
-  const laboratorySteps: LaboratoryStep[] = laboratoryStepDefinitions.map((step) => {
-    if (step.id === laboratoryActiveStep) return { ...step, state: "current" as const };
-    if (step.reason) return { ...step, state: "blocked" as const };
-    if (laboratoryCompleted.includes(step.id)) return { ...step, state: "done" as const };
-    return { ...step, state: "pending" as const };
-  });
+  const plainReading = readItemInPlainWords(item, lang);
+  const noGoalYet =
+    goalCategory === "other" && !otherGoalChosen && desiredOutcome.trim() === "";
+  const explicitModifierCount = item.modifiers.filter(
+    (modifier) => modifier.kind === "explicit",
+  ).length;
+  // La moneda de la respuesta: la que el jugador eligió o, si no, la recomendada.
+  const compatibleEvaluations = craftingActions.filter((entry) => entry.status === "compatible");
+  const laboratoryEntry =
+    experience === "laboratory" && expertBlueprint.status === "ready"
+      ? compatibleEvaluations.find((entry) => entry.action.id === preparedActionId) ??
+        compatibleEvaluations.find(
+          (entry) => entry.action.id === expertBlueprint.recommendedRouteId,
+        ) ??
+        null
+      : null;
+  const laboratoryVariant = laboratoryEntry
+    ? laboratoryEntry.action.variants.find((variant) => variant.id === selectedVariantId) ??
+      laboratoryEntry.action.variants[0] ??
+      null
+    : null;
+  const stopSummary = successCriteria
+    .filter((criterion) => criterion.kind !== "exact-modifier-text" || criterion.text.trim().length >= 3)
+    .map((criterion) => craftingSuccessCriterionLabel(criterion, lang))
+    .join(" · ");
 
   if (crafting.state !== "complete" && experience !== "laboratory") {
     const availableActions = craftingActions.filter((action) => action.status === "compatible").length;
@@ -1174,6 +1146,13 @@ export function CraftingActionPlanner({
           item={item}
           patch={patch}
         />
+        {/* Una pieza corrupta no admite monedas normales, pero sí un Orbe de sacrificio (tarea 19). */}
+        {advancedCraftingAvailable && !isExampleItem && item.craftingState?.corrupted && (
+          <div className="flex flex-col gap-2" data-testid="crafting-tool-panel-sacrifice">
+            <p className="text-sm font-semibold text-foreground">{t.corruptedStillTakes}</p>
+            <SacrificePlanner item={item} patch={patch ?? ""} protectedModifierIds={protectedModifierIds} onProtectedChange={setProtectedModifierIds} />
+          </div>
+        )}
         <section className="pointer-events-none rounded-md border border-border/60 bg-background/30 p-4 opacity-55" aria-hidden="true">
           <p className="text-xs font-semibold text-cyan-300/70">{t.craftProject}</p>
           <h3 className="mt-1 text-lg font-semibold">{item.name || item.baseType}</h3>
@@ -1195,85 +1174,6 @@ export function CraftingActionPlanner({
           patch={patch}
         />
       )}
-      {experience === "laboratory" && (
-        <section
-          className="rounded-md border border-cyan-500/30 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.09),transparent_42%)]"
-          data-testid="crafting-laboratory-status"
-          aria-labelledby={`crafting-laboratory-title-${item.id}`}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-cyan-500/20 px-4 py-3">
-            <div>
-              <p className="text-xs font-semibold text-cyan-300/80">{t.craftProject}</p>
-              <h3 id={`crafting-laboratory-title-${item.id}`} className="mt-1 text-lg font-semibold">
-                {laboratoryPrompt[laboratoryActiveStep]}
-              </h3>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <Badge variant="outline" className="border-cyan-500/35 bg-cyan-500/[0.08] text-cyan-200">{crafting.label}</Badge>
-              <Badge
-                variant="outline"
-                className="border-emerald-500/35 bg-emerald-500/[0.07] text-emerald-200"
-                data-testid="crafting-project-saved"
-              >
-                {t.autosave}
-              </Badge>
-            </div>
-          </div>
-          <ol
-            className="sticky top-0 z-20 grid grid-cols-5 gap-px overflow-hidden rounded-b-md border-t border-cyan-500/20 bg-background/95 shadow-lg backdrop-blur"
-            aria-label={t.trackerAria}
-            data-testid="crafting-laboratory-tracker"
-          >
-            {laboratorySteps.map((step, index) => (
-              <li
-                key={step.id}
-                className={`min-w-0 bg-background/85 ${step.state === "blocked" ? "border border-dashed border-rose-500/40" : ""}`}
-                data-step-state={step.state}
-              >
-                <button
-                  type="button"
-                  aria-current={step.state === "current" ? "step" : undefined}
-                  aria-disabled={
-                    step.state === "blocked" ||
-                    (step.state === "pending" && step.id !== "objective" && step.id !== "stop")
-                      ? "true"
-                      : undefined
-                  }
-                  title={step.reason}
-                  onClick={() => {
-                    if (
-                      step.state === "blocked" ||
-                      (step.state === "pending" && step.id !== "objective" && step.id !== "stop")
-                    ) return;
-                    openLaboratoryStep(step.id);
-                    revealRouteTarget(`crafting-intention-${item.id}`);
-                  }}
-                  className={`min-h-11 w-full px-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400 sm:min-h-16 sm:px-3 ${
-                    step.state === "current"
-                      ? "border-l-[3px] border-cyan-300 bg-cyan-500/[0.09] font-semibold"
-                      : step.state === "done"
-                        ? "hover:bg-cyan-500/[0.05]"
-                        : step.state === "blocked"
-                          ? "cursor-not-allowed text-rose-200/70"
-                          : step.id === "objective" || step.id === "stop"
-                            ? "opacity-75 hover:bg-cyan-500/[0.05]"
-                            : "cursor-not-allowed opacity-60"
-                  }`}
-                >
-                  <span className="flex items-center gap-1 text-xs font-semibold sm:text-xs">
-                    <span aria-hidden="true">
-                      {step.state === "done" ? "✓" : step.state === "current" ? "▸" : step.state === "blocked" ? "⛔" : "·"}
-                    </span>
-                    <span className="sm:hidden">{index + 1}</span>
-                    <span className="hidden sm:inline">{index + 1}. {step.label}</span>
-                  </span>
-                  <span className="mt-0.5 hidden truncate text-xs text-muted-foreground sm:block">{step.value}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
       <section
         className="flex flex-col gap-3 rounded-md border border-border bg-muted/15 p-4"
         data-testid="crafting-diagnosis"
@@ -1294,25 +1194,42 @@ export function CraftingActionPlanner({
             {t.itemState}
           </h3>
         )}
-        <p className="text-lg font-semibold text-foreground">{diagnosisHeadline}</p>
+        {experience === "laboratory" ? (
+          // Con la pieza mal copiada, el aviso de arriba ya dice qué hacer:
+          // no se afirma una estructura que no se ha podido leer.
+          plainReading.readable && (
+            <p className="text-sm text-foreground" data-testid="crafting-laboratory-reading">
+              {plainReading.sentence}
+            </p>
+          )
+        ) : (
+          <p className="text-lg font-semibold text-foreground">
+            {plainReading.readable ? plainReading.sentence : diagnosisHeadline}
+          </p>
+        )}
         <section
           id={`crafting-intention-${item.id}`}
           tabIndex={-1}
+          hidden={experience === "laboratory" && crafting.state !== "complete"}
           className="space-y-3 rounded-md border border-primary/25 bg-primary/[0.045] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           data-testid="crafting-intention"
           aria-labelledby={`crafting-intention-title-${item.id}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold text-primary/75">
-                {t.yourPlan}
-              </p>
-              <h4 id={`crafting-intention-title-${item.id}`} className="mt-1 text-base font-semibold text-foreground">{t.yourContract}</h4>
+          {experience === "laboratory" ? (
+            <h4 id={`crafting-intention-title-${item.id}`} className="sr-only">{t.yourPlan}</h4>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-primary/75">
+                  {t.yourPlan}
+                </p>
+                <h4 id={`crafting-intention-title-${item.id}`} className="mt-1 text-base font-semibold text-foreground">{t.yourContract}</h4>
+              </div>
+              <span className="rounded-full border border-primary/30 bg-primary/[0.08] px-2.5 py-1 text-xs text-primary">
+                {t.goalChip(craftingGoalLabel(goalCategory, lang), protectedModifierIds.length)}
+              </span>
             </div>
-            <span className={`rounded-full border border-primary/30 bg-primary/[0.08] px-2.5 py-1 text-xs text-primary ${experience === "laboratory" ? "hidden sm:inline" : ""}`}>
-              {t.goalChip(craftingGoalLabel(goalCategory, lang), protectedModifierIds.length)}
-            </span>
-          </div>
+          )}
           {experience !== "laboratory" && <>
             <CraftingGoalPicker
               category={goalCategory}
@@ -1347,75 +1264,36 @@ export function CraftingActionPlanner({
             <CraftingSuccessCriteriaPicker item={item} goalCategory={goalCategory} value={successCriteria} onChange={changeSuccessCriteria} observedTargets={targetEvidence.observations} />
           </>}
 
-          {experience === "laboratory" && laboratoryActiveStep === "objective" && <>
+          {experience === "laboratory" && <>
             <CraftingGoalPicker
               category={goalCategory}
-              onCategoryChange={changeGoalCategory}
+              noneSelected={noGoalYet}
+              onCategoryChange={(next) => {
+                if (next === "other") setOtherGoalChosen(true);
+                changeGoalCategory(next);
+              }}
               outcome={desiredOutcome}
               onOutcomeChange={setDesiredOutcome}
+              showOutcome={!noGoalYet && (goalCategory === "other" || nuanceOpen)}
               idPrefix={`crafting-goal-${item.id}`}
-              label={goalCategory === "other" ? t.describeGoal : t.addNuance}
+              label={goalCategory === "other" ? t.labDescribe : t.addNuance}
               placeholder={t.goalPlaceholder}
-              helperText={goalCategory === "other" ? t.describeResult : t.emptyUses(craftingGoalLabel(goalCategory, lang))}
+              helperText={goalCategory === "other" ? "" : t.emptyUses(craftingGoalLabel(goalCategory, lang))}
             />
-            <div className={`flex flex-col gap-2 rounded-md border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${BUILD_ALIGNMENT_STYLE[buildIntent.alignment]}`} data-testid="crafting-build-intent" data-alignment={buildIntent.alignment} role="status">
-              <div className="min-w-0">
-                <span className="block text-xs font-semibold opacity-70">{t.characterSuggestion}</span>
-                <strong className="mt-0.5 block text-sm">{buildIntentPresentation.title}</strong>
-                <span className="mt-0.5 block text-xs leading-relaxed opacity-80">{buildIntentPresentation.detail}</span>
-              </div>
-              {(buildIntent.alignment === "choice-required" || buildIntent.alignment === "conflict") && buildIntent.suggestedCategories.length > 0 && (
-                <div className="flex shrink-0 flex-wrap gap-1.5">
-                  {buildIntent.suggestedCategories.map((category) => <Button key={category} type="button" size="sm" variant="outline" onClick={() => changeGoalCategory(category)} data-testid={`crafting-use-build-intent-${category}`}>{t.useGoal(craftingGoalLabel(category, lang))}</Button>)}
+            {buildIntent.alignment !== "unknown" && (
+              <div className={`flex flex-col gap-2 rounded-md border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${BUILD_ALIGNMENT_STYLE[buildIntent.alignment]}`} data-testid="crafting-build-intent" data-alignment={buildIntent.alignment} role="status">
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold opacity-70">{t.characterSuggestion}</span>
+                  <strong className="mt-0.5 block text-sm">{buildIntentPresentation.title}</strong>
+                  <span className="mt-0.5 block text-xs leading-relaxed opacity-80">{buildIntentPresentation.detail}</span>
                 </div>
-              )}
-            </div>
-            <Button type="button" size="sm" className="min-h-11 self-start" disabled={!objectiveReady} onClick={() => completeLaboratoryStep(
-              "objective",
-              crafting.state !== "complete"
-                ? "stop"
-                : laboratoryCompleted.includes("base") && laboratoryCompleted.includes("protect") && laboratoryCompleted.includes("stop")
-                  ? "route"
-                  : "base",
-            )}>
-              {t.saveGoal}
-            </Button>
-          </>}
-
-          {experience === "laboratory" && laboratoryActiveStep === "base" && (
-            crafting.state === "complete" ? <>
-              <div className="space-y-2">
-                <CraftingBaseWorkbench selectedItem={item} items={candidateItems.length > 0 ? candidateItems : [item]} profile={profile} goalCategory={goalCategory} onChoose={chooseCandidate} onAdd={onAddCandidate} />
-                <CraftingTargetEvidencePanel evidence={targetEvidence} />
+                {(buildIntent.alignment === "choice-required" || buildIntent.alignment === "conflict") && buildIntent.suggestedCategories.length > 0 && (
+                  <div className="flex shrink-0 flex-wrap gap-1.5">
+                    {buildIntent.suggestedCategories.map((category) => <Button key={category} type="button" size="sm" variant="outline" onClick={() => changeGoalCategory(category)} data-testid={`crafting-use-build-intent-${category}`}>{t.useGoal(craftingGoalLabel(category, lang))}</Button>)}
+                  </div>
+                )}
               </div>
-              <div className={`rounded-md border p-3 ${baseVerdictStyle}`} data-testid="crafting-base-verdict" data-base-verdict={baseVerdict.tone} aria-live="polite">
-                <p className="text-xs font-semibold opacity-75">{baseVerdict.eyebrow}</p>
-                <p className="mt-1 text-base font-semibold">{baseVerdict.title}</p>
-                <p className="mt-1 text-xs leading-relaxed opacity-90">{baseVerdict.detail}</p>
-              </div>
-              <Button type="button" size="sm" className="min-h-11 self-start" onClick={() => completeLaboratoryStep(
-                "base",
-                laboratoryCompleted.includes("protect") && laboratoryCompleted.includes("stop") ? "route" : "protect",
-              )}>{t.confirmBase}</Button>
-            </> : <p className="rounded-md border border-dashed border-rose-500/40 bg-rose-500/[0.06] p-3 text-sm text-rose-100">{t.baseNeedsReading}</p>
-          )}
-
-          {experience === "laboratory" && laboratoryActiveStep === "protect" && <>
-            <div className="rounded-md border border-border/70 bg-background/20 p-2" data-testid="crafting-protection-details">
-              <CraftingProtectionPicker item={item} value={protectedModifierIds} onChange={setProtectedModifierIds} idPrefix={`crafting-protected-${item.id}`} compact />
-            </div>
-            <Button type="button" size="sm" className="min-h-11 self-start" onClick={() => completeLaboratoryStep(
-              "protect",
-              laboratoryCompleted.includes("stop") ? "route" : "stop",
-            )}>{protectedModifierIds.length === 0 ? t.continueUnmarked : t.saveProtections}</Button>
-          </>}
-
-          {experience === "laboratory" && laboratoryActiveStep === "stop" && <>
-            <div id={`crafting-success-${item.id}`}>
-              <CraftingSuccessCriteriaPicker item={item} goalCategory={goalCategory} value={successCriteria} onChange={changeSuccessCriteria} observedTargets={targetEvidence.observations} />
-            </div>
-            {!laboratoryCompleted.includes("stop") && <Button type="button" size="sm" className="min-h-11 self-start" disabled={!successCriteriaReady} onClick={() => completeLaboratoryStep("stop", crafting.state === "complete" ? "route" : "stop")}>{t.saveStop}</Button>}
-            {laboratoryCompleted.includes("stop") && crafting.state !== "complete" && <p className="text-sm font-medium text-emerald-200">{t.stopSaved}</p>}
+            )}
           </>}
 
           {experience !== "laboratory" && <div
@@ -1625,7 +1503,19 @@ export function CraftingActionPlanner({
           </div>
           </div>
         )}
-        {experience === "laboratory" && laboratoryActiveStep === "route" && crafting.state === "complete" && objectiveReady && successCriteriaReady && (
+        {experience === "laboratory" && (crafting.state !== "complete" || !objectiveReady) && (
+          <p
+            className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground"
+            data-testid="crafting-laboratory-hint"
+          >
+            {crafting.state !== "complete"
+              ? t.labNeedsReading
+              : noGoalYet
+                ? t.labHintPick
+                : t.labHintDescribe}
+          </p>
+        )}
+        {experience === "laboratory" && crafting.state === "complete" && objectiveReady && (
           <div id={`crafting-blueprint-${item.id}`} tabIndex={-1} className="space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
             {isExampleItem && (
               <section
@@ -1645,21 +1535,171 @@ export function CraftingActionPlanner({
               </section>
             )}
             <CraftingExpertBlueprint
-            blueprint={expertBlueprint}
-            attempts={projectAttempts}
-            disabled={stopAlreadyReached}
-            simulation={isExampleItem}
-            unavailableRouteIds={advancedCraftingAvailable ? [] : ["essence", "alloy"]}
-            showContract={false}
-            onChooseRoute={(selectedRoute) => {
-              if (selectedRoute.id === "essence" || selectedRoute.id === "alloy") {
-                if (replacementNeedsConsent) setShowReplacementRisk(true);
-                openTool(selectedRoute.id);
-                return;
-              }
-              prepareCurrencyAction({ id: selectedRoute.id, label: selectedRoute.label });
-            }}
-            />
+              blueprint={expertBlueprint}
+              itemName={item.name || item.baseType}
+              attempts={projectAttempts}
+              simulation={isExampleItem}
+              unavailableRouteIds={advancedCraftingAvailable ? [] : ["essence", "alloy"]}
+              selectedRouteId={laboratoryEntry?.action.id ?? null}
+              unavailableActions={craftingActions
+                .filter((entry) => entry.status !== "compatible")
+                .map((entry) => ({
+                  label: craftingActionLabel(entry.action, lang),
+                  reason: entry.reason,
+                }))}
+              onChooseRoute={(selectedRoute) => {
+                if (selectedRoute.id === "essence" || selectedRoute.id === "alloy") {
+                  if (replacementNeedsConsent) setShowReplacementRisk(true);
+                  openTool(selectedRoute.id);
+                  return;
+                }
+                prepareCurrencyAction({ id: selectedRoute.id, label: selectedRoute.label });
+              }}
+            >
+              {laboratoryEntry && laboratoryVariant && onStartCraftingDecision && (
+                <form
+                  className="flex flex-col gap-3 rounded border border-primary/30 bg-primary/5 p-3 text-xs"
+                  data-testid={`crafting-preflight-${laboratoryEntry.action.id}`}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!confirmationReady || startingDecision) return;
+                    setStartingDecision(true);
+                    void onStartCraftingDecision(
+                      item,
+                      laboratoryEntry.action,
+                      laboratoryVariant,
+                      {
+                        desiredOutcome: resolvedDesiredOutcome,
+                        goalCategory,
+                        protectedModifierIds,
+                        successCriteria,
+                      },
+                    )
+                      .then((started) => {
+                        if (!started) return;
+                        // La confirmación vale para un solo paso: el siguiente
+                        // empieza sin marcar, con la pieza ya cambiada.
+                        setPreflightConfirmed(false);
+                        setPreparedActionId(null);
+                        onStarted?.();
+                      })
+                      .finally(() => setStartingDecision(false));
+                  }}
+                >
+                  {laboratoryEntry.action.variants.length > 1 && (
+                    <fieldset className="space-y-2">
+                      <legend className="font-medium text-foreground">{t.labWhichOne}</legend>
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        {laboratoryEntry.action.variants.map((variant) => (
+                          <label
+                            key={variant.id}
+                            className={`flex cursor-pointer flex-col gap-1 rounded border p-2 ${
+                              laboratoryVariant.id === variant.id
+                                ? "border-primary/60 bg-primary/10"
+                                : "border-border bg-background/40"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 font-medium text-foreground">
+                              <input
+                                type="radio"
+                                name={`crafting-variant-${item.id}-${laboratoryEntry.action.id}`}
+                                value={variant.id}
+                                checked={laboratoryVariant.id === variant.id}
+                                onChange={() => setSelectedVariantId(variant.id)}
+                              />
+                              {craftingCurrencyLabelFor(laboratoryEntry.action, variant, lang)}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground">
+                              {variant.minimumModifierLevel === null
+                                ? t.labAnyLevel
+                                : t.labLevelOrMore(variant.minimumModifierLevel)}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
+                  <label className="flex items-start gap-2 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={preflightConfirmed}
+                      onChange={(event) => setPreflightConfirmed(event.target.checked)}
+                      className="mt-1"
+                    />
+                    <span>{t.labConfirm}</span>
+                  </label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button type="submit" size="sm" className="min-h-11" disabled={!confirmationReady || startingDecision}>
+                      {startingDecision ? t.preparing : t.labStart}
+                    </Button>
+                    <span className="text-[11px] text-muted-foreground">
+                      {successCriteriaReady ? t.labStartNote : t.labFinishStop}
+                    </span>
+                  </div>
+                </form>
+              )}
+            </CraftingExpertBlueprint>
+          </div>
+        )}
+        {experience === "laboratory" && crafting.state === "complete" && objectiveReady && (
+          <div className="flex flex-col gap-2" data-testid="crafting-laboratory-settings">
+            {explicitModifierCount > 0 && (
+              <details
+                className="group rounded-md border border-border/70 bg-background/20"
+                data-testid="crafting-protection-details"
+                open={route.state === "replacement-tools" || protectionOpen}
+                onToggle={(event) => {
+                  if (route.state === "replacement-tools" && !event.currentTarget.open) {
+                    event.currentTarget.open = true;
+                    return;
+                  }
+                  setProtectionOpen(event.currentTarget.open);
+                }}
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium text-foreground">
+                  <span><span aria-hidden="true" className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90">▸</span>{t.labKeepTitle}</span>
+                  <span className="text-xs font-normal text-muted-foreground">{protectedModifierIds.length === 0 ? t.nothingMarked : t.markedCount(protectedModifierIds.length)}</span>
+                </summary>
+                <div className="border-t border-border/60 p-2">
+                  <CraftingProtectionPicker item={item} value={protectedModifierIds} onChange={setProtectedModifierIds} idPrefix={`crafting-protected-${item.id}`} compact />
+                </div>
+              </details>
+            )}
+            <details
+              className="group rounded-md border border-border/70 bg-background/20"
+              data-testid="crafting-stop-details"
+              open={stopOpen || (objectiveReady && !successCriteriaReady)}
+              onToggle={(event) => {
+                if (objectiveReady && !successCriteriaReady && !event.currentTarget.open) {
+                  event.currentTarget.open = true;
+                  return;
+                }
+                setStopOpen(event.currentTarget.open);
+              }}
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium text-foreground">
+                <span className="shrink-0"><span aria-hidden="true" className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90">▸</span>{t.labStopTitle}</span>
+                <span className="min-w-0 truncate text-xs font-normal text-muted-foreground" data-testid="crafting-stop-summary">{stopSummary || t.labStopEmpty}</span>
+              </summary>
+              <div className="border-t border-border/60 p-2">
+                <CraftingSuccessCriteriaPicker item={item} goalCategory={goalCategory} value={successCriteria} onChange={changeSuccessCriteria} observedTargets={targetEvidence.observations} />
+              </div>
+            </details>
+            <details
+              className="group rounded-md border border-border/70 bg-background/20"
+              data-testid="crafting-compare-details"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium text-foreground">
+                <span><span aria-hidden="true" className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90">▸</span>{t.labCompareTitle}</span>
+              </summary>
+              <div className="space-y-2 border-t border-border/60 p-2">
+                <CraftingBaseWorkbench selectedItem={item} items={candidateItems.length > 0 ? candidateItems : [item]} profile={profile} goalCategory={goalCategory} onChoose={chooseCandidate} onAdd={onAddCandidate} />
+                <CraftingTargetEvidencePanel evidence={targetEvidence} />
+              </div>
+            </details>
+            <p className="text-[11px] text-muted-foreground" data-testid="crafting-project-saved">
+              {t.autosave}
+            </p>
           </div>
         )}
         {experience !== "laboratory" && <div
@@ -1764,16 +1804,16 @@ export function CraftingActionPlanner({
           {t.whatTool}
         </h3>
         <div
-          className="grid gap-2 sm:grid-cols-3"
+          className={`grid gap-2 ${advancedCraftingAvailable ? "grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}
           role="tablist"
           aria-label={t.toolsAria}
         >
-          {CRAFTING_TOOLS.map((toolId) => {
+          {CRAFTING_TOOLS.filter((toolId) => advancedCraftingAvailable || !READ_ONLY_PLANNER_SET.has(toolId)).map((toolId) => {
             const tool = { id: toolId, ...t.tools[toolId] };
             const selected = availableActiveTool === tool.id;
             const isAdvanced = tool.id !== "currency";
             const locked = isExampleItem || (isAdvanced && (
-              !advancedCraftingAvailable || (replacementNeedsConsent && !showReplacementRisk)
+              !advancedCraftingAvailable || (REPLACING_TOOLS.has(tool.id) && replacementNeedsConsent && !showReplacementRisk)
             ));
             return (
               <button
@@ -1811,9 +1851,9 @@ export function CraftingActionPlanner({
       </section>}
 
       <div
-        hidden={isExampleItem || availableActiveTool !== "currency" || route.state === "replacement-tools" || (experience === "laboratory" && laboratoryActiveStep !== "route")}
+        hidden={isExampleItem || availableActiveTool !== "currency" || route.state === "replacement-tools" || experience === "laboratory"}
         style={
-          isExampleItem || availableActiveTool !== "currency" || route.state === "replacement-tools" || (experience === "laboratory" && laboratoryActiveStep !== "route")
+          isExampleItem || availableActiveTool !== "currency" || route.state === "replacement-tools" || experience === "laboratory"
             ? { display: "none" }
             : undefined
         }
@@ -2020,8 +2060,8 @@ export function CraftingActionPlanner({
       <div
         id={`crafting-tool-content-${item.id}-essence`}
         tabIndex={-1}
-        hidden={isExampleItem || availableActiveTool !== "essence" || (experience === "laboratory" && laboratoryActiveStep !== "route")}
-        style={isExampleItem || availableActiveTool !== "essence" || (experience === "laboratory" && laboratoryActiveStep !== "route") ? { display: "none" } : undefined}
+        hidden={isExampleItem || availableActiveTool !== "essence"}
+        style={isExampleItem || availableActiveTool !== "essence" ? { display: "none" } : undefined}
         data-testid="crafting-tool-panel-essence"
       >
         <EssencePlanner
@@ -2038,8 +2078,8 @@ export function CraftingActionPlanner({
       <div
         id={`crafting-tool-content-${item.id}-alloy`}
         tabIndex={-1}
-        hidden={isExampleItem || availableActiveTool !== "alloy" || (experience === "laboratory" && laboratoryActiveStep !== "route")}
-        style={isExampleItem || availableActiveTool !== "alloy" || (experience === "laboratory" && laboratoryActiveStep !== "route") ? { display: "none" } : undefined}
+        hidden={isExampleItem || availableActiveTool !== "alloy"}
+        style={isExampleItem || availableActiveTool !== "alloy" ? { display: "none" } : undefined}
         data-testid="crafting-tool-panel-alloy"
       >
         <AlloyPlanner
@@ -2053,6 +2093,32 @@ export function CraftingActionPlanner({
           onEditIntention={() => revealRouteTarget(`crafting-intention-${item.id}`)}
         />
       </div>
+      {/* Planificadores de la tarea 19: solo leen la pieza y el plan; no crean sesión. */}
+      {READ_ONLY_PLANNERS.map((tool) => {
+        const hidden = isExampleItem || availableActiveTool !== tool;
+        return (
+          <div
+            key={tool}
+            id={`crafting-tool-content-${item.id}-${tool}`}
+            tabIndex={-1}
+            hidden={hidden}
+            style={hidden ? { display: "none" } : undefined}
+            data-testid={`crafting-tool-panel-${tool}`}
+          >
+            {tool === "fracturing" && (
+              <FracturingPlanner item={item} patch={patch ?? ""} protectedModifierIds={protectedModifierIds} onProtectedChange={setProtectedModifierIds} />
+            )}
+            {tool === "foresight" && <ForesightPlanner item={item} patch={patch ?? ""} protectedModifierIds={protectedModifierIds} />}
+            {tool === "sacrifice" && (
+              <SacrificePlanner item={item} patch={patch ?? ""} protectedModifierIds={protectedModifierIds} onProtectedChange={setProtectedModifierIds} />
+            )}
+            {tool === "emotion" && (
+              <EmotionPlanner item={item} patch={patch ?? ""} protectedModifierIds={protectedModifierIds} onProtectedChange={setProtectedModifierIds} />
+            )}
+            {tool === "flux" && <FluxPlanner item={item} patch={patch ?? ""} />}
+          </div>
+        );
+      })}
     </div>
   );
 }

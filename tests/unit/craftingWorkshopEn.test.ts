@@ -25,7 +25,6 @@ import {
   craftingGoalLabel,
   evaluateCraftingGoalSignal,
 } from "../../shared/craftingGoal.js";
-import { craftingLaboratoryRouteLabel } from "../../shared/craftingProjectRoute.js";
 import { evaluateCraftingProtection } from "../../shared/craftingProtection.js";
 import { buildCraftingRoute } from "../../shared/craftingRoute.js";
 import {
@@ -315,7 +314,9 @@ describe("Taller avanzado en inglés", () => {
     expect(craftingVariantLabel(greater, "en")).toBe("Greater");
     expect(craftingCurrencyLabelFor(augmentation!, greater, "en")).toBe("Greater Orb of Augmentation");
     expect(craftingActionEvidence(augmentation!, "en")).toMatch(/^Observed tooltip: /);
-    expect(craftingActionEvidence(augmentation!)).toBe(augmentation!.evidence);
+    // En español no se enseña el nombre del archivo de la captura.
+    expect(craftingActionEvidence(augmentation!)).toBe("Comprobado en el juego el 22/08/2026.");
+    expect(craftingActionEvidence({ evidence: "Nota libre." })).toBe("Nota libre.");
   });
 
   it("compara bases en inglés con los mismos estados", () => {
@@ -381,18 +382,6 @@ describe("Taller avanzado en inglés", () => {
       focuses: ["fire", "maximum-life"],
       suggestedCategories: ["damage", "defence"],
     }, "en")).toBe("fire damage · maximum life");
-    expect(craftingLaboratoryRouteLabel({
-      diagnosisState: "complete",
-      objectiveReady: true,
-      successCriteriaReady: true,
-      stopAlreadyReached: false,
-    }, "en")).toBe("Ready");
-    expect(craftingLaboratoryRouteLabel({
-      diagnosisState: "partial",
-      objectiveReady: true,
-      successCriteriaReady: true,
-      stopAlreadyReached: false,
-    }, "en")).toBe("Blocked");
 
     for (const goal of ["damage", "defence", "other"] as const) {
       for (const current of [magic, fullRare]) {

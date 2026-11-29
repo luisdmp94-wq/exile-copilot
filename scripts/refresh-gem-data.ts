@@ -13,11 +13,14 @@
  *   npm run data:gems
  *   npm run data:gems -- --en
  *
- * Lee unas 730 fichas de 3 KB, de seis en seis, y tarda alrededor de un minuto.
+ * Lee unas 930 fichas de 3 KB, de seis en seis. Medido el 25-11-2026: 2 min
+ * 40 s en español y 1 min en inglés. Al acabar dice qué gemas son nuevas, cuáles
+ * ya no están y cuáles cambian de texto frente al archivo que había.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isRealGem } from "../shared/gemCatalog";
+import { compareEntries, describeChanges, readPrevious } from "./lib/dataDiff";
 
 const BASE = "https://poe2db.tw";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; exile-copilot-data)" };
@@ -136,8 +139,49 @@ async function mapLimit<T, R>(items: T[], limit: number, worker: (item: T) => Pr
   return results;
 }
 
+/**
+ * La tabla «Skill Gems Gemcutting» del listado: en qué grupo («Maza», «Arco»,
+ * «Ocultismo»…) sale cada habilidad al tallar una gema sin tallar. Es la única
+ * pista que da poe2db del arma de cada habilidad.
+ */
+function parseGemcutting(page: string, groups: Map<string, string[]>): void {
+  const start = page.indexOf('id="SkillGemsGemcutting"');
+  const end = page.indexOf('id="TierLevel"');
+  if (start < 0) return;
+  const table = page.slice(start, end > start ? end : undefined);
+  for (const row of table.matchAll(/<tr><td><a href="[^"]*">(?:<img[^>]*>)?([^<]*)<\/a><\/td><td>\d+<\/td><td>([\s\S]*?)(?=<tr>|<\/tbody>)/g)) {
+    for (const gem of row[2].matchAll(new RegExp(`<figcaption><a class="[^"]*" data-hover="[^"]*" href="\\/${SITE}\\/([^"]+)">`, "g"))) {
+      addGroup(groups, gem[1], decode(row[1]).trim());
+    }
+  }
+}
+
+function addGroup(groups: Map<string, string[]>, slug: string, group: string): void {
+  const list = groups.get(slug) ?? [];
+  if (!list.includes(group)) list.push(group);
+  groups.set(slug, list);
+}
+
+/** El nivel de gema que la lista de gemas de espíritu da a cada una (Heraldo de hielo: 4, no el 1 del listado general). */
+const spiritGrades = new Map<string, number>();
+
+/** Grupos de tallado de cada habilidad: su arma (o escuela) y «Espíritu» para las gemas de espíritu. */
+async function cutGroupsBySlug(skillListing: string): Promise<Map<string, string[]>> {
+  const groups = new Map<string, string[]>();
+  parseGemcutting(skillListing, groups);
+  // La lista de gemas de espíritu: lo único que se talla con una gema de espíritu sin tallar.
+  for (const row of parseListing(await get(`${BASE}/${SITE}/Spirit_Gems`))) {
+    addGroup(groups, row.slug, "Espíritu");
+    if (row.grade !== null) spiritGrades.set(row.slug, row.grade);
+  }
+  return groups;
+}
+
 async function build(listing: string, kind: "skill" | "support") {
-  const listed = parseListing(await get(`${BASE}/${SITE}/${listing}`));
+  const page = await get(`${BASE}/${SITE}/${listing}`);
+  const listed = parseListing(page);
+  const cutGroups = kind === "skill" && !ENGLISH ? await cutGroupsBySlug(page) : new Map<string, string[]>();
+  if (kind === "skill" && !ENGLISH) console.log(`${listing}: ${cutGroups.size} habilidades con grupo de tallado`);
   // Fuera las gemas que el juego retiró y las entradas que no son gemas.
   // Una asistencia sin atributo no se puede filtrar por hueco: se avisa y se salta.
   const withoutAttribute = kind === "support" ? listed.filter((row) => row.attribute === null) : [];
@@ -166,8 +210,9 @@ async function build(listing: string, kind: "skill" | "support") {
       slug: row.slug,
       name: row.name,
       attribute: row.attribute,
-      grade: card.grade ?? row.grade,
+      grade: spiritGrades.get(row.slug) ?? card.grade ?? row.grade,
       tags,
+      ...(kind === "skill" ? { cutGroups: cutGroups.get(row.slug) ?? [] } : {}),
       ...(kind === "support" ? { category: card.category, lineage: tags.includes("Linaje"), costMultiplier: card.costMultiplier } : {}),
       reserve: card.reserve,
       description: card.description,
@@ -183,6 +228,28 @@ const supports = await build("Support_Gems", "support");
 if (skills.length < 100 || supports.length < 200) {
   throw new Error("Demasiadas pocas gemas: poe2db ha cambiado de formato. No se sobrescribe el archivo.");
 }
+
+// Qué ha cambiado desde la última vez: el archivo tiene cientos de líneas largas
+// y el `git diff` no se lee. Sin cambios el día de un parche = poe2db aún no lo tiene.
+type Saved = { fetchedAt?: string; skills?: Array<{ slug: string; name: string }>; supports?: Array<{ slug: string; name: string }> };
+const previous = readPrevious<Saved>(OUT);
+if (previous) {
+  let total = 0;
+  for (const [label, before, after] of [
+    ["Habilidades", previous.skills ?? [], skills],
+    ["Asistencias", previous.supports ?? [], supports],
+  ] as const) {
+    const names = new Map([...before, ...after].map((gem) => [gem.slug, gem.name]));
+    const table = (gems: ReadonlyArray<{ slug: string }>) => new Map(gems.map((gem) => [gem.slug, JSON.stringify(gem)]));
+    const changes = compareEntries(table(before), table(after));
+    total += changes.added.length + changes.removed.length + changes.changed.length;
+    for (const line of describeChanges(label, changes, (slug) => names.get(slug) ?? slug)) console.log(line);
+  }
+  if (total === 0) {
+    console.log(`poe2db no ha cambiado ninguna gema desde el ${previous.fetchedAt ?? "último archivo"}: si esperabas un parche nuevo, aún no lo tiene.`);
+  }
+}
+
 const data = {
   source: `https://poe2db.tw/${SITE}/`,
   fetchedAt: new Date().toISOString().slice(0, 10),

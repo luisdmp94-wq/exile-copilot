@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
 import { texts, useText } from "@/i18n/lang";
+import { looksLikeGameItemText } from "@/lib/gameItemText";
 
 const TEXT = texts(
   {
@@ -13,6 +14,7 @@ const TEXT = texts(
     placeholder: "Escribe tu pregunta",
     ask: "Preguntar",
     examplesLabel: "Preguntas de ejemplo",
+    pasteHint: "También puedes pegar aquí una pieza del juego (Ctrl+Alt+C sobre ella) y te digo qué tiene.",
     // Las tres las reconoce el clasificador del servidor (tests/unit/mentorIntent.test.ts).
     // Las tres encajan con lo que contesta el Mentor aunque aún no haya equipo
     // (la revisión rápida: qué te frena). «¿Qué puedes hacer?» se quedaba en
@@ -24,12 +26,14 @@ const TEXT = texts(
     placeholder: "Type your question",
     ask: "Ask",
     examplesLabel: "Example questions",
+    pasteHint: "You can also paste a game item here (Ctrl+Alt+C over it) and I'll tell you what it has.",
     examples: ["Why do I keep dying?", "What should I improve now?", "What's my main problem?"],
   },
 );
 
 /**
- * Pregunta rápida al pie de «Tu siguiente paso». No responde aquí: entrega el
+ * Pregunta rápida en la tarjeta del Mentor, lo primero de la página del
+ * personaje (hasta el 28-11-2026 iba al pie de «Tu siguiente paso»). No responde aquí: entrega el
  * texto a la conversación del Mentor, que es la única que valida, envía y
  * guarda el hilo.
  *
@@ -37,7 +41,28 @@ const TEXT = texts(
  * noviembre de 2026 el Mentor recibió 5 preguntas de 153 visitantes, y nadie
  * sabía qué preguntarle.
  */
-export function MentorQuickAsk({ onAsk }: { onAsk: (question: string) => void }) {
+export function MentorQuickAsk({
+  onAsk,
+  examplesOnly = false,
+  examples,
+  placeholder,
+  large = false,
+  onPasteItem,
+}: {
+  onAsk: (question: string) => void;
+  /** Otros ejemplos (la portada, sin personaje: dudas del juego, no «¿qué mejoro?»). */
+  examples?: readonly string[];
+  placeholder?: string;
+  /** En la portada la caja es la puerta de la web: más alta y con letra mayor. */
+  large?: boolean;
+  /**
+   * Si lo pegado es el texto de una pieza del juego, no es una pregunta: se
+   * entrega aquí entera (la caja es de una línea y la aplastaría).
+   */
+  onPasteItem?: (text: string) => void;
+  /** Con la conversación abierta ya hay una caja para escribir: solo los ejemplos. */
+  examplesOnly?: boolean;
+}) {
   const t = useText(TEXT);
   const [question, setQuestion] = useState("");
   const canSend = question.trim().length > 0;
@@ -45,7 +70,8 @@ export function MentorQuickAsk({ onAsk }: { onAsk: (question: string) => void })
   return (
     <div className="flex flex-col gap-2.5">
       <form
-        className="flex items-center gap-2"
+        hidden={examplesOnly}
+        className={examplesOnly ? undefined : "flex items-center gap-2"}
         data-testid="mentor-pregunta-rapida-form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -61,24 +87,40 @@ export function MentorQuickAsk({ onAsk }: { onAsk: (question: string) => void })
           id="mentor-pregunta-rapida"
           value={question}
           maxLength={MAX_MENTOR_QUESTION_LENGTH}
-          placeholder={t.placeholder}
-          className="h-10 min-w-0 flex-1"
+          placeholder={placeholder ?? t.placeholder}
+          // Sin esto el navegador despliega aquí las preguntas antiguas y tapa
+          // los ejemplos de debajo (captura de Luis, 25-11-2026).
+          autoComplete="off"
+          className={large ? "h-12 min-w-0 flex-1 text-base" : "h-10 min-w-0 flex-1"}
           onChange={(event) => setQuestion(event.target.value)}
+          onPaste={(event) => {
+            if (!onPasteItem) return;
+            const pasted = event.clipboardData.getData("text");
+            if (!looksLikeGameItemText(pasted)) return;
+            event.preventDefault();
+            setQuestion("");
+            onPasteItem(pasted);
+          }}
         />
-        <Button type="submit" variant="secondary" disabled={!canSend} className="h-10 shrink-0">
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"}>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>
       </form>
+      {onPasteItem && !examplesOnly && (
+        <p className="text-xs text-muted-foreground" data-testid="mentor-pegar-pieza-pista">
+          {t.pasteHint}
+        </p>
+      )}
       {/* Compactos: en el móvil caben dos por fila en vez de uno. */}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.examplesLabel}>
-        {t.examples.map((example) => (
+        {(examples ?? t.examples).map((example) => (
           <Button
             key={example}
             type="button"
             variant="outline"
             size="sm"
-            className="h-auto min-h-8 whitespace-normal px-2.5 py-1 text-left text-xs"
+            className={large ? "h-auto min-h-9 whitespace-normal px-3 py-1.5 text-left text-sm" : "h-auto min-h-8 whitespace-normal px-2.5 py-1 text-left text-xs"}
             data-testid="mentor-ejemplo"
             onClick={() => onAsk(example)}
           >

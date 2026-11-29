@@ -541,8 +541,9 @@ async function runFlow(mode, port) {
         })),
     );
     const mobileWelcome = await page.evaluate(() => {
-      const title = document.querySelector("#bienvenida-titulo");
-      const primary = document.querySelector('[data-testid="intenciones-iniciales"] [data-primary="true"]');
+      // La primera decisión de la portada es la caja del Mentor.
+      const title = document.querySelector("#mentor-briefing-titulo");
+      const primary = document.querySelector("#mentor-pregunta-rapida");
       const lineHeight = title ? Number(getComputedStyle(title).lineHeight.replace("px", "")) : 1;
       return {
         titleLines: title ? Math.round(title.getBoundingClientRect().height / lineHeight) : 99,
@@ -651,7 +652,7 @@ async function runFlow(mode, port) {
       (await musicToggle.count()) === 1 &&
         (await musicToggle.isVisible()) &&
         (await musicToggle.innerText()).includes("Música") &&
-        (await musicToggle.innerText()).toLowerCase().includes("prueba") &&
+        (await musicToggle.innerText()).toLowerCase().includes("beta") &&
         (await musicToggle.getAttribute("data-state")) === "idle" &&
         (await musicToggle.getAttribute("aria-expanded")) === "false" &&
         (await musicFrame.count()) === 0,
@@ -943,7 +944,7 @@ async function runFlow(mode, port) {
       (await page.locator("#panel-importacion").locator("visible=true").count()) === 1 &&
         focoImportador === "panel-importacion" &&
         (await page.getByTestId("importador-personaje").innerText()).includes("Path of Building 2") &&
-        (await page.getByTestId("importador-personaje").innerText()).includes("archivo .build de PoE2 solo crea un borrador parcial") &&
+        (await page.getByTestId("importador-personaje").innerText()).includes("Trae tu personaje entero") &&
         !(await page.getByTestId("importador-personaje").innerText()).includes("Archivo .build oficial"),
     );
     const pob2Help = page.getByTestId("ayuda-codigo-pob2");
@@ -1155,7 +1156,8 @@ async function runFlow(mode, port) {
     await page.getByTestId("arbol-editor").getByRole("button", { name: "Cancelar" }).click();
     check(
       `[${mode}] «Editar mi árbol» cuenta los puntos y se cancela sin tocar nada`,
-      /\d+ puntos de unos \d+/.test(pointsText) && (await page.getByTestId("arbol-editor").count()) === 0,
+      /\d+ puntos? puestos? · a nivel \d+ tienes \d+ por nivel/.test(pointsText) &&
+        (await page.getByTestId("arbol-editor").count()) === 0,
     );
     const partialAnalysis = page.getByTestId("profile-partial-analysis");
     await partialAnalysis.waitFor({ state: "visible", timeout: 15000 });
@@ -1164,9 +1166,9 @@ async function runFlow(mode, port) {
     const normalizedOpenCaseText = openCaseText.toLocaleLowerCase("es");
     check(
       `[${mode}] dos piezas habilitan orientación parcial, no un falso análisis amplio`,
-      normalizedOpenCaseText.includes("análisis parcial disponible") &&
+      normalizedOpenCaseText.includes("veo parte de tu equipo") &&
         !normalizedOpenCaseText.includes("listo para analizar") &&
-        partialAnalysisText.includes("Añade más piezas"),
+        partialAnalysisText.includes("Pega más piezas"),
     );
     check(
       `[${mode}] los objetos importados conservan su identidad visible`,
@@ -1288,28 +1290,54 @@ async function runFlow(mode, port) {
     await page.getByRole("button", { name: "Cargar ejemplo" }).locator("visible=true").click();
     await page.getByText("Demo Gemling").first().waitFor({ timeout: 10000 });
     check(`[${mode}] ejemplo precargado visible`, true);
+    // «¿Me sirve lo que he encontrado?» (28-11-2026): con equipo puesto se pega
+    // UNA pieza y la tarjeta la compara con la que el personaje lleva en ese
+    // hueco. El ejemplo lleva guantes: tiene que nombrarlos y decidirse.
+    await page.getByTestId("abrir-me-sirve").locator("visible=true").first().click();
+    const meSirve = page.getByTestId("me-sirve");
+    await meSirve.waitFor({ state: "visible", timeout: 15000 });
+    await meSirve.getByTestId("me-sirve-texto").fill(REPLACEMENT_GLOVES);
+    await meSirve.getByTestId("me-sirve-leer").click();
+    const meSirveVerdict = meSirve.getByTestId("me-sirve-veredicto");
+    await meSirveVerdict.waitFor({ state: "visible", timeout: 15000 });
+    const meSirveKind = await meSirveVerdict.getAttribute("data-veredicto");
+    const meSirveText = await meSirve.getByTestId("me-sirve-resultado").innerText();
+    check(
+      `[${mode}] «¿Me sirve lo que he encontrado?» lee la pieza pegada y la compara con los guantes puestos (${meSirveKind})`,
+      (await meSirve.getByTestId("me-sirve-pieza").innerText()).includes("Replacement Grip") &&
+        ["better", "worse", "tie", "blocked"].includes(meSirveKind) &&
+        meSirveText.includes("Fist Wraps"),
+    );
+    await irA(page, "expediente");
+    await page.getByText("Demo Gemling").first().waitFor({ timeout: 10000 });
 
-    // En móvil la cabecera ya ofrece «Mentor». La conversación completa debe
-    // esperar a que el jugador vea su equipo, no repetir la misma entrada justo
-    // después de «Generar recomendaciones» y empujar el expediente hacia abajo.
+    // El Mentor al centro (28-11-2026, decisión de Luis): la caja para
+    // preguntar es lo primero de la página también en móvil, y va una sola
+    // vez. Antes se exigía lo contrario: el equipo en la primera pantalla y la
+    // conversación después.
     await page.setViewportSize({ width: 390, height: 844 });
     const mentorFirstScreen = await page.evaluate(() => {
       const equipment = document.querySelector("#equipo-titulo")?.closest("section");
-      const briefing = document.querySelector('[data-testid="mentor-briefing"]');
+      const nextStep = document.querySelector('[data-testid="tu-siguiente-paso"]');
+      const ask = document.querySelector('[data-testid="mentor-pregunta-rapida-form"]');
       const mainAction = document.querySelector('[data-testid="cabecera-accion-principal"]');
       return {
-        equipmentTop: equipment?.getBoundingClientRect().top ?? 9999,
-        briefingTop: briefing?.getBoundingClientRect().top ?? -1,
+        equipmentTop: equipment?.getBoundingClientRect().top ?? -1,
+        nextStepTop: nextStep?.getBoundingClientRect().top ?? -1,
+        askBottom: ask?.getBoundingClientRect().bottom ?? 9999,
+        askCount: document.querySelectorAll('[data-testid="mentor-pregunta-rapida-form"]').length,
         actionLabel: mainAction?.getAttribute("aria-label") ?? "",
         viewportHeight: window.innerHeight,
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       };
     });
     check(
-      `[${mode}] móvil muestra el equipo antes de repetir la conversación del Mentor`,
+      `[${mode}] móvil: la caja del Mentor cabe en la primera pantalla, una sola vez y antes que el siguiente paso y el equipo`,
       mentorFirstScreen.actionLabel === "Abrir Mentor" &&
-        mentorFirstScreen.equipmentTop < mentorFirstScreen.briefingTop &&
-        mentorFirstScreen.equipmentTop < mentorFirstScreen.viewportHeight &&
+        mentorFirstScreen.askCount === 1 &&
+        mentorFirstScreen.askBottom < mentorFirstScreen.viewportHeight &&
+        mentorFirstScreen.askBottom <= mentorFirstScreen.nextStepTop &&
+        mentorFirstScreen.nextStepTop < mentorFirstScreen.equipmentTop &&
         !mentorFirstScreen.overflow,
     );
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -1549,20 +1577,21 @@ async function runFlow(mode, port) {
     await page.waitForSelector("text=/Confianza|confianza/", { timeout: 15000 });
     const desktopCaseSpacing = await page.evaluate(() => {
       const openCase = document.querySelector('[data-testid="caso-abierto"]');
-      const mentor = document.querySelector('[data-testid="mentor-briefing"]');
+      const mentor = document.querySelector('[data-testid="mentor-bloque"]');
       if (!(openCase instanceof HTMLElement) || !(mentor instanceof HTMLElement)) {
         return null;
       }
-      // El caso vive dentro de la tarjeta «Tu siguiente paso»; el grupo que
-      // precede al Mentor es el contenedor de esa tarjeta y su evidencia.
+      // Desde el 28-11-2026 el Mentor va primero y el caso justo debajo. El
+      // caso vive dentro de la tarjeta «Tu siguiente paso»; su grupo es el
+      // contenedor de esa tarjeta y su evidencia.
       const openCaseGroup =
         openCase.closest('[data-testid="tu-siguiente-paso"]')?.parentElement ??
         openCase.parentElement;
       if (!(openCaseGroup instanceof HTMLElement)) return null;
-      return mentor.getBoundingClientRect().top - openCaseGroup.getBoundingClientRect().bottom;
+      return openCaseGroup.getBoundingClientRect().top - mentor.getBoundingClientRect().bottom;
     });
     check(
-      `[${mode}] Mentor continúa debajo del caso sin un vacío provocado por el equipo (separación ${desktopCaseSpacing ?? "desconocida"}px)`,
+      `[${mode}] el caso continúa debajo del Mentor sin un vacío provocado por el equipo (separación ${desktopCaseSpacing ?? "desconocida"}px)`,
       desktopCaseSpacing !== null && desktopCaseSpacing >= 0 && desktopCaseSpacing <= 64,
     );
     // La principal domina el Caso Abierto; las demás viven en «Otras
@@ -2017,10 +2046,13 @@ async function runFlow(mode, port) {
         response.request().method() === "DELETE",
       { timeout: 15000 },
     );
+    // Tras borrar, la portada se mira como alguien nuevo: sin la clave que los
+    // recorridos ponen para trabajar con «Más herramientas» abierto.
+    await page.evaluate(() => window.sessionStorage.setItem("recorrido:portada-cerrada", "1"));
     await page.getByTestId("privacidad-borrar-confirmar").click();
     const deleteResponse = await deleteResponsePromise;
     await page.waitForLoadState("domcontentloaded");
-    await page.getByText("Descubre qué mejorar primero en tu personaje de PoE2").waitFor({ timeout: 15000 });
+    await page.getByTestId("portada-mentor").waitFor({ timeout: 15000 });
     const localPrivacyState = await page.evaluate(() => ({
       exileKeys: Object.keys(localStorage).filter((key) =>
         key.startsWith("exile-copilot:"),
@@ -2060,8 +2092,14 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] tras borrar se vuelve a una sesión sin personaje`,
-      await page.getByText("Descubre qué mejorar primero en tu personaje de PoE2").isVisible(),
+      (await page.getByTestId("portada-mentor").isVisible()) &&
+        (await page.getByTestId("mentor-pregunta-rapida-form").isVisible()) &&
+        !(await page.getByTestId("bienvenida").isVisible()),
     );
+    // Lo que sigue usa la bienvenida de siempre: se abre «Más herramientas».
+    await page.evaluate(() => window.sessionStorage.removeItem("recorrido:portada-cerrada"));
+    await page.getByTestId("portada-mas").locator("summary").click();
+    await page.getByTestId("bienvenida").waitFor({ timeout: 15000 });
 
     // Alta corta de principio a fin: tres datos, personaje guardado y la
     // tarjeta de gemas ya conoce su build y sus habilidades.

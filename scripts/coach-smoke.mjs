@@ -584,11 +584,6 @@ async function runFlow(mode, port) {
     await irA(page, "crafting");
     await page.getByTestId("crafting-mode-laboratory").click();
     await page.getByRole("radio", { name: /Defensa/i }).click();
-    await page.getByRole("button", { name: "Guardar objetivo y continuar" }).click();
-    await page.getByRole("button", { name: "Confirmar esta base" }).click();
-    await page.getByRole("button", { name: "Continuar sin marcar" }).click();
-    await page.getByTestId("crafting-success-goal-toggle").click();
-    await page.getByRole("button", { name: "Guardar parada y continuar" }).click();
     await page.getByTestId("crafting-example-simulation-gate").waitFor({ timeout: 10000 });
     const simulatedRoutes = page
       .getByTestId("crafting-expert-blueprint")
@@ -691,7 +686,9 @@ async function runFlow(mode, port) {
     await page.locator("#market-budget").fill("50");
     await irA(page, "crafting");
     await page.getByTestId("coach-objeto").waitFor({ timeout: 20000 });
-    await abrirPieza(page, "taller-incompleto", "defence");
+    // Con una copia incompleta ya no se ofrece elegir objetivo (llevaba a un
+    // callejón): la pieza de práctica está a la vista en el primer paso.
+    await elegirPieza(page, "taller-incompleto");
     await page.getByTestId("coach-probar-practica").click();
     await page.getByTestId("coach-practice-summary").waitFor({ timeout: 15000 });
     await page.reload({ waitUntil: "networkidle" });
@@ -726,20 +723,22 @@ async function runFlow(mode, port) {
 
     // El tercer recorrido expone el motor experto como una secuencia guiada.
     await page.getByTestId("crafting-mode-laboratory").click();
-    await page.getByTestId("crafting-laboratory-status").waitFor({ timeout: 15000 });
+    await page.getByTestId("crafting-laboratory-hint").waitFor({ timeout: 15000 });
+    const laboratoryDiagnosis = page.getByTestId("crafting-diagnosis");
     check(
-      `[${mode}] el Taller avanzado empieza con una sola pregunta y cinco pasos`,
+      `[${mode}] el Taller avanzado empieza con una sola pregunta, sin pasos ni opciones marcadas`,
       (await page.getByTestId("crafting-workspace").innerText()).includes("Taller avanzado") &&
-        (await page.getByTestId("crafting-laboratory-status").locator("li").count()) === 5 &&
+        (await page.getByTestId("crafting-laboratory-tracker").count()) === 0 &&
         (await page.getByTestId("crafting-expert-blueprint").count()) === 0 &&
-        (await page.getByTestId("crafting-diagnosis").innerText()).includes("¿Qué quieres mejorar primero?"),
+        (await page.getByTestId("crafting-laboratory-settings").count()) === 0 &&
+        (await laboratoryDiagnosis.innerText()).includes("¿Qué quieres mejorar?") &&
+        (await laboratoryDiagnosis.locator('[role="radio"][aria-checked="true"]').count()) === 0,
     );
-    const laboratoryTracker = page.getByTestId("crafting-laboratory-tracker");
     check(
-      `[${mode}] el recorrido avanzado mantiene un único paso actual con estados explícitos`,
-      (await laboratoryTracker.locator('[aria-current="step"]').count()) === 1 &&
-        (await laboratoryTracker.locator('[data-step-state="current"]').count()) === 1 &&
-        (await laboratoryTracker.locator('[data-step-state="pending"]').count()) >= 1,
+      `[${mode}] la pieza se explica en una frase, sin contadores de huecos`,
+      /^Es (raro|mágico|una pieza normal)/.test(
+        await page.getByTestId("crafting-laboratory-reading").innerText(),
+      ) && !/huecos? total/i.test(await laboratoryDiagnosis.innerText()),
     );
     const buildIntent = page.getByTestId("crafting-build-intent");
     check(
@@ -757,7 +756,45 @@ async function runFlow(mode, port) {
           "encaje por revisar",
         ),
     );
-    await page.getByRole("button", { name: "Guardar objetivo y continuar" }).click();
+    const laboratoryAnswer = page.getByTestId("crafting-expert-blueprint");
+    await laboratoryAnswer.waitFor({ timeout: 10000 });
+    const laboratoryAnswerText = await page.getByTestId("crafting-answer").innerText();
+    const laboratoryAnswerEvidence = {
+      lista: (await laboratoryAnswer.getAttribute("data-status")) === "ready",
+      moneda: (await laboratoryAnswer.getAttribute("data-answer")) !== "",
+      instruccion: laboratoryAnswerText.includes("Dentro de PoE2:") &&
+        laboratoryAnswerText.includes("Núcleo de fénix"),
+      unSoloBoton:
+        (await laboratoryAnswer.locator('[data-testid^="crafting-preflight-"]').count()) === 1 &&
+        (await laboratoryAnswer.getByRole("button", { name: "Empezar", exact: true }).count()) === 1 &&
+        (await page.getByRole("button", { name: "Preparar este craft" }).count()) === 0,
+      empezarEsperaConfirmacion: await laboratoryAnswer
+        .getByRole("button", { name: "Empezar", exact: true })
+        .isDisabled(),
+      sinSegundoPanel: await page.getByTestId("crafting-tool-panel-currency").isHidden(),
+      paradaPuestaSola: (await page.getByTestId("crafting-stop-summary").innerText()).includes(
+        "afijo",
+      ),
+      tresSalidas:
+        (await page.getByTestId("crafting-project-branches").locator("article").count()) === 3,
+      ajustesPlegados:
+        (await page.getByTestId("crafting-protection-picker").isVisible()) === false &&
+        (await page.getByTestId("crafting-success-criteria").isVisible()) === false &&
+        (await page.getByTestId("crafting-base-workbench").isVisible()) === false,
+    };
+    const laboratoryAnswerOk = Object.values(laboratoryAnswerEvidence).every(Boolean);
+    if (!laboratoryAnswerOk) console.log("[detalle respuesta del Taller]", laboratoryAnswerEvidence);
+    check(
+      `[${mode}] elegir objetivo da la moneda y qué hacer en PoE2 en la misma pantalla, con un solo botón`,
+      laboratoryAnswerOk,
+    );
+    check(
+      `[${mode}] el Taller no habla en jerga de auditoría`,
+      !/contrato|intocable|pool|ruta verificable|acción conservadora|estructural|demostrad/i.test(
+        await laboratoryDiagnosis.innerText(),
+      ),
+    );
+    await page.getByTestId("crafting-compare-details").locator(":scope > summary").click();
     await page.getByTestId("crafting-base-workbench").waitFor({ timeout: 10000 });
     const baseWorkbenchText = await page.getByTestId("crafting-base-workbench").innerText();
     const baseComparableBy = await page
@@ -766,9 +803,9 @@ async function runFlow(mode, port) {
     const baseCandidateCount = await page.locator('[data-testid^="crafting-base-candidate-"]').count();
     check(
       `[${mode}] el proyecto compara bases sin inventar una mejor pieza`,
-      /Banco de bases/i.test(baseWorkbenchText) &&
+      /Comparar piezas/i.test(baseWorkbenchText) &&
         ["item-class", "slot"].includes(baseComparableBy) &&
-        baseWorkbenchText.includes("probabilidades") &&
+        baseWorkbenchText.includes("No recalcula tu build") &&
         baseCandidateCount >= 1,
     );
     const observedDelta = page.getByTestId("crafting-base-delta-taller-ballesta-alternativa");
@@ -777,12 +814,12 @@ async function runFlow(mode, port) {
     const observedDeltaEvidence = {
       dosBases: baseCandidateCount >= 2,
       visible: await observedDelta.isVisible(),
-      perdida: observedDeltaNormalized.includes("dejarías de ver") &&
+      perdida: observedDeltaNormalized.includes("no tiene (y la tuya sí)") &&
         observedDeltaNormalized.includes("velocidad de ataque aumentada"),
-      ganancia: observedDeltaNormalized.includes("aparece en esta base") &&
+      ganancia: observedDeltaNormalized.includes("tiene (y la tuya no)") &&
         observedDeltaNormalized.includes("+30(28-32) a la destreza"),
-      limite: baseWorkbenchText.includes("Confirma el cambio dentro del juego") &&
-        baseWorkbenchText.includes("no recalcula tu build"),
+      limite: baseWorkbenchText.includes("confírmalo dentro del juego") &&
+        baseWorkbenchText.includes("No recalcula tu build"),
     };
     const observedDeltaOk = Object.values(observedDeltaEvidence).every(Boolean);
     if (!observedDeltaOk) console.log("[detalle comparación de bases]", observedDeltaEvidence);
@@ -794,11 +831,12 @@ async function runFlow(mode, port) {
       `[${mode}] el objetivo se contrasta con evidencia local sin fingir un pool`,
       (await page.getByTestId("crafting-target-evidence").isVisible()) &&
         (await page.getByTestId("crafting-target-evidence").getAttribute("data-pool-coverage")) === "unavailable" &&
-        (await page.getByTestId("crafting-target-evidence").innerText()).includes("Pool no disponible") &&
+        (await page.getByTestId("crafting-target-evidence").innerText()).includes("Sin lista de modificadores") &&
         (await page.getByTestId("mentor-contextual-mensaje").innerText()).includes("sin pool autorizado"),
     );
-    await page.getByRole("button", { name: "Confirmar esta base" }).click();
-    await page.getByRole("button", { name: "Continuar sin marcar" }).click();
+    await page.getByTestId("crafting-stop-details").locator(":scope > summary").click();
+    // La parada recomendada viene puesta; este recorrido la cambia por una línea exacta.
+    await page.getByTestId("crafting-success-goal-toggle").click();
     await page.getByTestId("crafting-observed-targets").locator("summary").click();
     await page.getByTestId("crafting-use-observed-target-0").click();
     const exactTargets = page.getByTestId("crafting-exact-targets");
@@ -819,19 +857,25 @@ async function runFlow(mode, port) {
           "no debes gastar",
         ),
     );
-    await page.getByRole("button", { name: "Guardar parada y continuar" }).click();
-    await page.getByTestId("crafting-expert-blueprint").waitFor({ timeout: 10000 });
-    check(
-      `[${mode}] si la pieza ya cumple la parada, el laboratorio frena otra inversión`,
-      (await page.getByTestId("crafting-expert-blueprint").getAttribute("data-status")) === "already-complete" &&
-        (await page.getByTestId("crafting-expert-blueprint").innerText()).includes("cumple tu contrato de salida") &&
-        (await page.getByTestId("crafting-route-comparison").getByRole("button").first().isEnabled()) === false,
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-testid="crafting-expert-blueprint"]')
+          ?.getAttribute("data-status") === "already-complete",
+      undefined,
+      { timeout: 10000 },
     );
     check(
-      `[${mode}] el proyecto experto muestra fase, presupuesto y las tres salidas`,
+      `[${mode}] si la pieza ya cumple la parada, el Taller frena otra inversión`,
+      (await page.getByTestId("crafting-expert-blueprint").getAttribute("data-status")) === "already-complete" &&
+        (await page.getByTestId("crafting-expert-blueprint").innerText()).includes("ya cumple lo que pediste") &&
+        (await page.locator('[data-testid^="crafting-preflight-"]').count()) === 0 &&
+        (await page.getByTestId("crafting-expert-blueprint").getByRole("button").count()) === 0,
+    );
+    check(
+      `[${mode}] el plan enseña el tope de gasto y avisa de que se guarda solo`,
       (await page.getByTestId("crafting-project-saved").isVisible()) &&
-        (await page.getByTestId("crafting-project-base-decision").getAttribute("data-decision")) === "stop" &&
-        (await page.getByTestId("crafting-project-branches").locator("article").count()) === 3 &&
+        (await page.getByTestId("crafting-expert-blueprint").getAttribute("data-decision")) === "stop" &&
         (await page.getByTestId("crafting-expert-blueprint").innerText()).includes("Tope · 50 exaltados"),
     );
     await page.evaluate((profileId) => {
@@ -1040,7 +1084,7 @@ async function runFlow(mode, port) {
     }, profile.id);
     await page.getByTestId("coach-unico-cambiar-rara").click();
     await page.getByTestId("coach-endgame-preparar").click();
-    await page.getByTestId("crafting-laboratory-status").waitFor({ timeout: 10000 });
+    await page.getByTestId("crafting-expert-blueprint").waitFor({ timeout: 10000 });
     await page.waitForFunction(
       ({ profileId, objective }) => {
         const prefix = `exile-copilot:crafting-project:v1:${profileId}:`;
@@ -1314,7 +1358,7 @@ async function runFlow(mode, port) {
     // Cambiar objetivo y pegar otra pieza son acciones distintas: la primera
     // reinicia el contrato; solo la segunda abre el importador.
     await page.getByTestId("coach-otra-pieza").click();
-    const changeItemDialog = page.getByRole("dialog", { name: "Evaluar un objeto" });
+    const changeItemDialog = page.getByRole("dialog", { name: "Pegar un objeto del juego" });
     await changeItemDialog.waitFor({ state: "visible", timeout: 10000 });
     const changeItemInput = changeItemDialog.locator("#item-text");
     await changeItemInput.waitFor({ state: "visible", timeout: 10000 });
@@ -1328,24 +1372,33 @@ async function runFlow(mode, port) {
     await changeItemDialog.waitFor({ state: "hidden", timeout: 10000 });
 
     // --- 6. Datos incompletos --------------------------------------------
-    await abrirPieza(page, "taller-incompleto");
-    await recomendacion.getByTestId("crafting-repair-toggle").click();
-    const repairEvidenceText = await recomendacion
+    // El aviso sale al elegir la pieza, antes de preguntar nada: dice qué
+    // hacer en una frase, con el botón de volver a pegar a la vista, y no
+    // deja elegir un objetivo que luego no puede atender.
+    await elegirPieza(page, "taller-incompleto");
+    const incompleteCoach = page.getByTestId("crafting-coach");
+    const incompleteBanner = incompleteCoach.getByTestId("crafting-repair-banner");
+    await incompleteBanner.waitFor({ timeout: 10000 });
+    const repairSummaryText = await incompleteBanner.getByTestId("crafting-repair-summary").innerText();
+    const repasteNowVisible = await incompleteBanner.getByTestId("crafting-repair-repaste-now").isVisible();
+    await incompleteBanner.getByTestId("crafting-repair-toggle").click();
+    const repairEvidenceText = await incompleteBanner
       .getByTestId("crafting-repair-evidence-summary")
       .innerText();
     check(
       `[${mode}] datos incompletos → pedir la evidencia que falta, no gastar`,
-      (await recomendacion.getAttribute("data-kind")) === "needs-data" &&
-        (await recomendacion.getByTestId("crafting-repair-category").getAttribute("data-kind")) ===
+      (await incompleteBanner.getByTestId("crafting-repair-category").getAttribute("data-kind")) ===
           "copy-incomplete" &&
-        (await recomendacion.innerText()).includes("Ctrl+Alt+C") &&
-        /sí he leído/i.test(repairEvidenceText) &&
-        /todavía necesito/i.test(repairEvidenceText) &&
-        (await recomendacion.getByTestId("crafting-repair-repaste").isVisible()) &&
-        (await page.getByTestId("coach-otro-camino").isVisible()),
+        repairSummaryText.includes("Ctrl+Alt+C") &&
+        repasteNowVisible &&
+        /lo que sí veo/i.test(repairEvidenceText) &&
+        /lo que falta/i.test(repairEvidenceText) &&
+        (await incompleteBanner.getByTestId("crafting-repair-repaste").isVisible()) &&
+        (await page.getByTestId("coach-direccion-damage").count()) === 0 &&
+        (await page.getByTestId("coach-probar-practica").isVisible()),
     );
-    await recomendacion.getByTestId("crafting-repair-show-report").click();
-    const importReport = await recomendacion.getByTestId("crafting-repair-report").inputValue();
+    await incompleteBanner.getByTestId("crafting-repair-show-report").click();
+    const importReport = await incompleteBanner.getByTestId("crafting-repair-report").inputValue();
     check(
       `[${mode}] el fallo produce un informe local reproducible y revisable`,
       importReport.includes("Formato: EC-CRAFTING-IMPORT-1") &&
@@ -1354,11 +1407,11 @@ async function runFlow(mode, port) {
         importReport.includes("Botas copiadas a medias") &&
         importReport.includes("No se ha enviado nada"),
     );
-    await recomendacion.getByTestId("crafting-repair-copy-report").click();
+    await incompleteBanner.getByTestId("crafting-repair-copy-report").click();
     check(
       `[${mode}] copiar el informe confirma copia o deja selección manual`,
       /copiado|selección manual/i.test(
-        await recomendacion.getByTestId("crafting-repair-copy-status").innerText(),
+        await incompleteBanner.getByTestId("crafting-repair-copy-status").innerText(),
       ),
     );
 

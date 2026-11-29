@@ -12,25 +12,31 @@ import { texts, useText } from "@/i18n/lang";
 
 const TEXT = texts(
   {
-    partialAvailable: "Análisis parcial disponible",
+    partialAvailable: "Veo parte de tu equipo",
     readyToAnalyse: "Listo para analizar",
     incompleteFile: "Faltan datos",
     whatCanICheck: "¿Qué puedo comprobar ya?",
     whatToImprove: "¿Qué mejoro ahora?",
     completeCharacter: "Completa tu personaje",
     partialIntro: (count: number) =>
-      `Solo vemos ${count} ${count === 1 ? "pieza" : "piezas"}. El Mentor puede usar las estadísticas y habilidades importadas, pero no tratará el equipo ausente como analizado.`,
+      `Solo veo ${count} ${count === 1 ? "pieza tuya" : "piezas tuyas"}. Te aconsejo con tus habilidades y tus números; de las piezas que no veo no digo nada.`,
     readyIntro: "El mentor revisará tu personaje y elegirá una sola prioridad.",
     needDataIntro: "Con lo que tengo aún no puedo recomendarte una mejora sin inventar. Abajo te digo qué falta.",
+    gearOnlyEyebrow: "Tu siguiente paso",
+    gearOnlyTitle: "Mira qué te frena",
+    gearOnlyIntro:
+      "Contesta la revisión rápida, aquí abajo, y te digo qué arreglar primero. Si además pegas una pieza de tu equipo, te digo cuál cambiar.",
     addMoreItems:
-      "Añade más piezas para ampliar el análisis del equipo. La orientación actual seguirá marcada como parcial.",
+      "Pega más piezas y el consejo sobre tu equipo será más completo.",
     nextStepPartial: (count: number) =>
-      `Tu siguiente paso · diagnóstico parcial, ${count} ${count === 1 ? "pieza observada" : "piezas observadas"}`,
+      `Tu siguiente paso · con ${count === 1 ? "la pieza que he visto" : `las ${count} piezas que he visto`}`,
     nextStep: "Tu siguiente paso",
     nextStepSr: "Una sola decisión cada vez; lo que hagas queda en tu diario.",
-    evidence: "Evidencia y limitaciones",
-    yourCopilot: "Tu copiloto",
-    talkToMentor: "Habla con tu Mentor",
+    evidence: "Qué sé y qué no",
+    firstFix: "Lo primero que arreglaría",
+    seeFullReview: "Ver la revisión completa",
+    talkToMentor: "Pregúntale a tu Mentor",
+    mentorLead: "Ya conoce tu personaje. Pregúntale lo que quieras del juego.",
     openChat: "Abrir conversación",
     close: "Cerrar",
     checkDecision: "Comprobar una decisión",
@@ -40,25 +46,31 @@ const TEXT = texts(
     advancedHint: "Comprobar una decisión, historial y otras posibilidades",
   },
   {
-    partialAvailable: "Partial analysis available",
+    partialAvailable: "I can see part of your gear",
     readyToAnalyse: "Ready to analyse",
     incompleteFile: "Missing details",
     whatCanICheck: "What can I check already?",
     whatToImprove: "What should I improve now?",
     completeCharacter: "Complete your character",
     partialIntro: (count: number) =>
-      `We only see ${count} ${count === 1 ? "item" : "items"}. The Mentor can use your imported stats and skills, but it won't treat the missing gear as analysed.`,
+      `I can only see ${count} of your ${count === 1 ? "item" : "items"}. I'll advise you from your skills and numbers; I say nothing about the gear I can't see.`,
     readyIntro: "The mentor will review your character and pick a single priority.",
     needDataIntro: "With what I have I can't suggest an upgrade without guessing. Below I tell you what's missing.",
+    gearOnlyEyebrow: "Your next step",
+    gearOnlyTitle: "See what's holding you back",
+    gearOnlyIntro:
+      "Answer the quick review below and I'll tell you what to fix first. Paste one of your items too and I'll tell you which to replace.",
     addMoreItems:
-      "Add more items to widen the gear analysis. The current advice will stay marked as partial.",
+      "Paste more items and the advice on your gear will be more complete.",
     nextStepPartial: (count: number) =>
-      `Your next step · partial diagnosis, ${count} ${count === 1 ? "item seen" : "items seen"}`,
+      `Your next step · from the ${count === 1 ? "item" : `${count} items`} I've seen`,
     nextStep: "Your next step",
     nextStepSr: "One decision at a time; whatever you do is saved in your journal.",
-    evidence: "Evidence and limits",
-    yourCopilot: "Your copilot",
-    talkToMentor: "Talk to your Mentor",
+    evidence: "What I know and what I don't",
+    firstFix: "What I'd fix first",
+    seeFullReview: "See the full review",
+    talkToMentor: "Ask your Mentor",
+    mentorLead: "It already knows your character. Ask anything about the game.",
     openChat: "Open chat",
     close: "Close",
     checkDecision: "Check a decision",
@@ -80,8 +92,13 @@ interface OpenCaseProps {
   generateSlot: ReactNode;
   /** Evidencia del caso; `null` cuando el caso no tiene snapshot que enseñar. */
   evidenceSlot: ReactNode | null;
-  /** Pregunta rápida al Mentor, al pie de la tarjeta y fuera del caso medido. */
-  mentorAskSlot?: ReactNode;
+  /**
+   * Lo que más frena según la revisión rápida, si ya se sabe. Respuesta
+   * primero: antes la cabecera mandaba a «contestar la revisión, aquí abajo»
+   * cuando la respuesta ya estaba calculada dos pantallas más abajo.
+   */
+  quickAnswer?: { title: string; action: string } | null;
+  onSeeQuickReview?: () => void;
 }
 
 /**
@@ -103,12 +120,18 @@ export function OpenCase({
   recommendationSlot,
   generateSlot,
   evidenceSlot,
-  mentorAskSlot,
+  quickAnswer = null,
+  onSeeQuickReview,
 }: OpenCaseProps) {
   const t = useText(TEXT);
   const isWaitingForDiagnosis = selection.kind === "generate";
   const profileReady = profileReadiness.ready;
   const partialAnalysis = profileReadiness.analysisScope === "partial";
+  // Solo falta pegar equipo: no es «faltan datos», la revisión rápida ya puede contestar.
+  const gearOnly =
+    !profileReady && profileReadiness.issues.length === 1 && profileReadiness.issues[0]?.id === "equipment";
+  // Sin diagnóstico del motor, la revisión rápida ya tiene algo que decir.
+  const answerFirst = quickAnswer !== null && (gearOnly || partialAnalysis);
   const dominant =
     selection.kind === "session"
       ? sessionSlot
@@ -154,29 +177,54 @@ export function OpenCase({
               </span>
               <div className="min-w-0 max-w-prose">
               <p className="rotulo-seccion text-primary/70">
-                {partialAnalysis
+                {answerFirst
+                  ? t.firstFix
+                  : partialAnalysis
                   ? t.partialAvailable
                   : profileReady
                     ? t.readyToAnalyse
-                    : t.incompleteFile}
+                    : gearOnly
+                      ? t.gearOnlyEyebrow
+                      : t.incompleteFile}
               </p>
               <h2
                 id="caso-abierto-titulo"
                 className="dossier-title mt-1.5 text-2xl font-semibold leading-tight text-primary"
               >
-                {partialAnalysis
+                {answerFirst && quickAnswer
+                  ? quickAnswer.title
+                  : partialAnalysis
                   ? t.whatCanICheck
                   : profileReady
                     ? t.whatToImprove
-                    : t.completeCharacter}
+                    : gearOnly
+                      ? t.gearOnlyTitle
+                      : t.completeCharacter}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {partialAnalysis
+              <p
+                className={`mt-2 text-sm leading-relaxed ${answerFirst ? "text-foreground" : "text-muted-foreground"}`}
+                data-testid={answerFirst ? "caso-respuesta-rapida" : undefined}
+              >
+                {answerFirst && quickAnswer
+                  ? quickAnswer.action
+                  : partialAnalysis
                   ? t.partialIntro(profileReadiness.equippedItemCount)
                   : profileReady
                   ? t.readyIntro
-                  : t.needDataIntro}
+                  : gearOnly
+                    ? t.gearOnlyIntro
+                    : t.needDataIntro}
               </p>
+              {answerFirst && onSeeQuickReview && (
+                <button
+                  type="button"
+                  className="mt-2 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+                  onClick={onSeeQuickReview}
+                  data-testid="caso-ver-revision"
+                >
+                  {t.seeFullReview}
+                </button>
+              )}
               {partialAnalysis && (
                 <p
                   data-testid="profile-partial-analysis"
@@ -203,9 +251,6 @@ export function OpenCase({
           <div className="min-w-0">{dominant}</div>
         </div>
       </section>
-      {mentorAskSlot && (
-        <div className="border-t border-border/70 px-4 py-3.5 sm:px-5">{mentorAskSlot}</div>
-      )}
       </div>
 
       {/* Sin evidencia no se pinta el marco vacío: quedaba una raya suelta. */}
@@ -234,44 +279,81 @@ export function MentorBriefing({
   children,
   open,
   onOpenChange,
+  askSlot,
+  title,
+  lead,
+  hero = false,
 }: {
   children: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Título y frase de la portada, donde aún no hay «tu» personaje. */
+  title?: string;
+  lead?: string;
+  /** En la portada es lo único de la primera pantalla: título grande y más aire. */
+  hero?: boolean;
+  /**
+   * La caja para preguntar y sus ejemplos. Va en la misma tarjeta, debajo, y
+   * se ve con la conversación cerrada: es lo primero de la página (28-11-2026,
+   * «el Mentor al centro»). Antes iba al pie de «Tu siguiente paso».
+   */
+  askSlot?: ReactNode;
 }) {
   const t = useText(TEXT);
   return (
-    <details
-      id="mentor-briefing"
-      data-testid="mentor-briefing"
-      className="group superficie-panel scroll-mt-20"
-      open={open}
-      onToggle={(event) => onOpenChange(event.currentTarget.open)}
-    >
-      <summary
-        className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none sm:px-5"
-        data-testid="mentor-briefing-toggle"
+    <div className="case-panel superficie-accion" data-testid="mentor-bloque">
+      <details
+        id="mentor-briefing"
+        data-testid="mentor-briefing"
+        className="group scroll-mt-20"
+        open={open}
+        onToggle={(event) => onOpenChange(event.currentTarget.open)}
       >
-        <span>
-          <span className="rotulo-seccion block text-primary/70">{t.yourCopilot}</span>
-          <span
-            id="mentor-briefing-titulo"
-            className="dossier-title mt-0.5 block text-lg font-semibold text-foreground"
-          >
-            {t.talkToMentor}
+        <summary
+          className={
+            hero
+              ? "flex cursor-pointer list-none items-start justify-between gap-4 px-5 pb-4 pt-6 marker:content-none group-open:items-center group-open:py-3 sm:px-8 sm:pt-9 sm:group-open:py-4"
+              : "flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none sm:px-5"
+          }
+          data-testid="mentor-briefing-toggle"
+        >
+          <span>
+            <span
+              id="mentor-briefing-titulo"
+              className={
+                hero
+                  ? "dossier-title block text-3xl font-semibold leading-tight text-foreground group-open:text-lg sm:text-5xl sm:group-open:text-xl"
+                  : "dossier-title block text-lg font-semibold text-foreground"
+              }
+            >
+              {title ?? t.talkToMentor}
+            </span>
+            <span
+              className={
+                hero
+                  ? "mt-3 block max-w-xl text-sm leading-relaxed text-muted-foreground group-open:hidden sm:text-base"
+                  : "mt-0.5 block text-sm text-muted-foreground group-open:hidden"
+              }
+            >
+              {lead ?? t.mentorLead}
+            </span>
           </span>
-        </span>
-        <span className="shrink-0 text-xs text-muted-foreground group-open:hidden">
-          {t.openChat}
-        </span>
-        <span className="hidden shrink-0 text-xs text-muted-foreground group-open:inline">
-          {t.close}
-        </span>
-      </summary>
-      <div className="border-t border-primary/15 px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
-        {children}
-      </div>
-    </details>
+          {/* En el móvil apretaba el título en dos líneas, y la caja ya está debajo. */}
+          <span className="shrink-0 text-xs text-muted-foreground group-open:hidden max-sm:hidden" hidden={hero}>
+            {t.openChat}
+          </span>
+          <span className="hidden shrink-0 text-xs text-muted-foreground group-open:inline">
+            {t.close}
+          </span>
+        </summary>
+        <div className="border-t border-primary/15 px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
+          {children}
+        </div>
+      </details>
+      {askSlot && (
+        <div className={hero ? "px-5 pb-6 pt-1 group-open:border-t sm:px-8 sm:pb-8" : "border-t border-border/70 px-4 py-3.5 sm:px-5"}>{askSlot}</div>
+      )}
+    </div>
   );
 }
 
