@@ -134,6 +134,13 @@ export function enterZoneKnowing(progress: Progress, code: string, isDone: (act:
     // sabía nada (un registro cortado que empieza ahí) se coloca al principio de
     // ese interludio, en vez de decir «Acto 1 · paso 1».
     const knowsNothing = progress.act === START.act && progress.index === START.index;
+    // Salvo que llegue al pueblo del interludio SIGUIENTE con el anterior en su
+    // último paso: ese ya está hecho, y la guía pasa al primero del nuevo. Caso
+    // real (30-11-2026): en El bazar de Khari seguía diciendo «Interludio 1 ·
+    // paso 6 de 6 … vuelve al pueblo y habla con El Encapuchado».
+    const finishedInterlude =
+      progress.act > LAST_STORY_ACT && act > progress.act && progress.index >= routeOf(progress.act).length - 1;
+    if (finishedInterlude) return { act, index: 0, outside: false };
     if (act > LAST_STORY_ACT && !knowsNothing) return { ...progress, outside: false };
     if (act <= LAST_STORY_ACT && progress.act > LAST_STORY_ACT) return { ...progress, outside: false };
   }

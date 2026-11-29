@@ -306,6 +306,23 @@ describe("ventanita: los interludios en marcha", () => {
     expect(viewOf(play(["P3_Town"], serle), "completa").outside).toBe(false);
   });
 
+  it("al llegar al pueblo del interludio siguiente con el anterior en su último paso, la guía pasa al nuevo", () => {
+    // Caso real (30-11-2026): con Finca de Holten hecha y ya en El bazar de
+    // Khari, la ventanita seguía en «Interludio 1 · paso 6 de 6».
+    const holtenEnd = play([...ACT_FOUR, "P1_Town", "P1_1", "P1_2", "P1_3", "P1_4", "P1_5", "P1_6"]);
+    expect(zoneOf(holtenEnd)).toBe("Finca de Holten");
+    // Su propio pueblo no la mueve: ahí aún se habla con El Encapuchado.
+    expect(zoneOf(play(["P1_Town"], holtenEnd))).toBe("Finca de Holten");
+    const bazaar = play(["P1_Town", "P2_Town"], holtenEnd);
+    expect(bazaar.progress).toEqual({ act: 6, index: 0, outside: false });
+    expect(zoneOf(bazaar)).toBe("El cruce de Khari");
+    // Volver al pueblo anterior no la devuelve.
+    expect(zoneOf(play(["P1_Town"], bazaar))).toBe("El cruce de Khari");
+    // A mitad de un interludio, el pueblo del siguiente sigue sin moverla.
+    const serle = play([...ACT_FOUR, "P1_Town", "P1_1", "P1_2"]);
+    expect(zoneOf(play(["P2_Town"], serle))).toBe("Las piedras de Serle");
+  });
+
   it("volver a Marca del rey desde un interludio no devuelve al acto 4", () => {
     const galai = play([...ACT_FOUR, "P1_Town", "P1_1", "P2_Town", "P2_5"]);
     expect(zoneOf(play(["G4_town"], galai))).toBe("Las puertas de Galai");
