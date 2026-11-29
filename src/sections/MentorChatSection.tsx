@@ -67,6 +67,11 @@ const TEXT = texts(
     noProfileBody:
       "Carga el ejemplo o importa tu build en «Mi personaje». Sin personaje no puedo responder nada con datos tuyos, y no voy a improvisar.",
     readinessTitle: "Para responderte necesito más datos de tu personaje",
+    visitorGateTitle: "Para eso necesito conocer tu personaje",
+    visitorGateBody: "Dime tu clase, tu nivel y tus habilidades (un minuto) y te contesto a ti, no en general.",
+    visitorGateButton: "Crear mi personaje",
+    visitorGateHeld: "Tu pregunta queda guardada: te la contesto en cuanto lo tengas.",
+    visitorPlaceholder: "Escribe tu duda de Path of Exile 2",
     readinessMissing: (missing: string) =>
       `Falta: ${missing}. Complétalo y te respondo; no me invento lo que no sé de tu personaje.`,
     readinessPending: (question: string) =>
@@ -143,6 +148,11 @@ const TEXT = texts(
     noProfileBody:
       "Load the example or import your build in “My character”. Without a character I can't answer anything with your data, and I won't make things up.",
     readinessTitle: "To answer you, I need more about your character",
+    visitorGateTitle: "For that I need to know your character",
+    visitorGateBody: "Tell me your class, level and skills (one minute) and I'll answer for you, not in general.",
+    visitorGateButton: "Create my character",
+    visitorGateHeld: "Your question is saved: I'll answer it as soon as you have one.",
+    visitorPlaceholder: "Type your Path of Exile 2 question",
     readinessMissing: (missing: string) =>
       `Missing: ${missing}. Fill it in and I'll answer; I won't make up what I don't know about your character.`,
     readinessPending: (question: string) =>
@@ -219,6 +229,12 @@ interface MentorChatSectionProps {
    * el texto se queda en el campo para no perderlo.
    */
   pendingQuestion?: { text: string; seq: number } | null;
+  /**
+   * Quien pregunta desde la portada, sin personaje (`shared/visitorProfile.ts`).
+   * Se contestan las dudas del juego; si la pregunta pide un personaje, se le
+   * ofrece crearlo en vez de la revisión rápida.
+   */
+  visitor?: boolean;
 }
 
 export function MentorChatSection({
@@ -232,12 +248,13 @@ export function MentorChatSection({
   onEditProfile,
   onOpenQuickReview,
   pendingQuestion = null,
+  visitor = false,
 }: MentorChatSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   // Lo que el jugador ya contestó en la revisión rápida: sin equipo, el
   // Mentor responde con eso en vez de quedarse en «me faltan datos».
-  const reviewForm = useQuickReviewForm(profile);
+  const reviewForm = useQuickReviewForm(visitor ? null : profile);
   const review = reviewCharacter(toInput(reviewForm), lang);
   const reviewGaps = firstGapsToAsk(review);
   const [question, setQuestion] = useState("");
@@ -285,12 +302,16 @@ export function MentorChatSection({
   const visibleTurns = readiness.ready
     ? turns
     : turns.filter((turn) => !(turn.role === "mentor" && turn.answer !== null && answerNeedsCharacter(turn.answer)));
-  const showGate = !readiness.ready && !loading && (turns.length === 0 || heldQuestion !== null);
+  // En la portada no hay nada que pedir antes de la primera pregunta.
+  const showGate =
+    !readiness.ready && !loading && (visitor ? heldQuestion !== null : turns.length === 0 || heldQuestion !== null);
   // Antes de la primera pregunta, los ejemplos van en «Tu siguiente paso»
   // (MentorQuickAsk): repetirlos aquí debajo sobraba. Tras una respuesta, las
   // de seguimiento sí ayudan.
+  // Las de seguimiento son del personaje («¿qué mejoro ahora?»): al visitante
+  // no se le enseñan; sus ejemplos van en la caja de la portada.
   const visibleSuggestions =
-    turns.length === 0 ? [] : [t.suggestions[0], t.suggestions[3]];
+    visitor || turns.length === 0 ? [] : [t.suggestions[0], t.suggestions[3]];
 
   // Cada pregunta, respuesta o estado de carga deja el ÚLTIMO turno a la vista.
   // Se desplaza el CONTENEDOR del hilo (`scrollTo` sobre el propio elemento),
@@ -372,7 +393,7 @@ export function MentorChatSection({
 
   // Lo que se enseña cuando hace falta el personaje: la revisión rápida, o qué
   // datos faltan si esta pantalla no tiene revisión.
-  const gate = (
+  const characterGate = (
           onOpenQuickReview ? (
             <>
             <Alert
@@ -460,6 +481,21 @@ export function MentorChatSection({
             </AlertDescription>
           </Alert>
           )
+  );
+  const gate = visitor ? (
+    <Alert data-testid="mentor-visitante-necesita-personaje">
+      <AlertTitle>{t.visitorGateTitle}</AlertTitle>
+      <AlertDescription className="space-y-3">
+        <p>{t.visitorGateBody}</p>
+        <Button type="button" onClick={onEditProfile} data-testid="mentor-visitante-crear">
+          <PencilLine className="size-4" aria-hidden="true" />
+          {t.visitorGateButton}
+        </Button>
+        <p className="text-xs">{t.visitorGateHeld}</p>
+      </AlertDescription>
+    </Alert>
+  ) : (
+    characterGate
   );
 
   return (
@@ -561,7 +597,7 @@ export function MentorChatSection({
                   value={question}
                   rows={1}
                   maxLength={MAX_MENTOR_QUESTION_LENGTH}
-                  placeholder={t.questionPlaceholder}
+                  placeholder={visitor ? t.visitorPlaceholder : t.questionPlaceholder}
                   autoComplete="off"
                   className="min-h-10 resize-none"
                   disabled={loading}

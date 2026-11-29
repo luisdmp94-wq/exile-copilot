@@ -280,10 +280,18 @@ export function MentorBriefing({
   open,
   onOpenChange,
   askSlot,
+  title,
+  lead,
+  hero = false,
 }: {
   children: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Título y frase de la portada, donde aún no hay «tu» personaje. */
+  title?: string;
+  lead?: string;
+  /** En la portada es lo único de la primera pantalla: título grande y más aire. */
+  hero?: boolean;
   /**
    * La caja para preguntar y sus ejemplos. Va en la misma tarjeta, debajo, y
    * se ve con la conversación cerrada: es lo primero de la página (28-11-2026,
@@ -302,22 +310,36 @@ export function MentorBriefing({
         onToggle={(event) => onOpenChange(event.currentTarget.open)}
       >
         <summary
-          className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none sm:px-5"
+          className={
+            hero
+              ? "flex cursor-pointer list-none items-start justify-between gap-4 px-5 pb-4 pt-6 marker:content-none group-open:items-center group-open:py-3 sm:px-8 sm:pt-9 sm:group-open:py-4"
+              : "flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none sm:px-5"
+          }
           data-testid="mentor-briefing-toggle"
         >
           <span>
             <span
               id="mentor-briefing-titulo"
-              className="dossier-title block text-lg font-semibold text-foreground"
+              className={
+                hero
+                  ? "dossier-title block text-3xl font-semibold leading-tight text-foreground group-open:text-lg sm:text-5xl sm:group-open:text-xl"
+                  : "dossier-title block text-lg font-semibold text-foreground"
+              }
             >
-              {t.talkToMentor}
+              {title ?? t.talkToMentor}
             </span>
-            <span className="mt-0.5 block text-sm text-muted-foreground group-open:hidden">
-              {t.mentorLead}
+            <span
+              className={
+                hero
+                  ? "mt-3 block max-w-xl text-sm leading-relaxed text-muted-foreground group-open:hidden sm:text-base"
+                  : "mt-0.5 block text-sm text-muted-foreground group-open:hidden"
+              }
+            >
+              {lead ?? t.mentorLead}
             </span>
           </span>
           {/* En el móvil apretaba el título en dos líneas, y la caja ya está debajo. */}
-          <span className="shrink-0 text-xs text-muted-foreground group-open:hidden max-sm:hidden">
+          <span className="shrink-0 text-xs text-muted-foreground group-open:hidden max-sm:hidden" hidden={hero}>
             {t.openChat}
           </span>
           <span className="hidden shrink-0 text-xs text-muted-foreground group-open:inline">
@@ -329,7 +351,7 @@ export function MentorBriefing({
         </div>
       </details>
       {askSlot && (
-        <div className="border-t border-border/70 px-4 py-3.5 sm:px-5">{askSlot}</div>
+        <div className={hero ? "px-5 pb-6 pt-1 group-open:border-t sm:px-8 sm:pb-8" : "border-t border-border/70 px-4 py-3.5 sm:px-5"}>{askSlot}</div>
       )}
     </div>
   );

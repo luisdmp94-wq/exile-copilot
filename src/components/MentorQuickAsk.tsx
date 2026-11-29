@@ -41,8 +41,16 @@ const TEXT = texts(
 export function MentorQuickAsk({
   onAsk,
   examplesOnly = false,
+  examples,
+  placeholder,
+  large = false,
 }: {
   onAsk: (question: string) => void;
+  /** Otros ejemplos (la portada, sin personaje: dudas del juego, no «¿qué mejoro?»). */
+  examples?: readonly string[];
+  placeholder?: string;
+  /** En la portada la caja es la puerta de la web: más alta y con letra mayor. */
+  large?: boolean;
   /** Con la conversación abierta ya hay una caja para escribir: solo los ejemplos. */
   examplesOnly?: boolean;
 }) {
@@ -70,27 +78,27 @@ export function MentorQuickAsk({
           id="mentor-pregunta-rapida"
           value={question}
           maxLength={MAX_MENTOR_QUESTION_LENGTH}
-          placeholder={t.placeholder}
+          placeholder={placeholder ?? t.placeholder}
           // Sin esto el navegador despliega aquí las preguntas antiguas y tapa
           // los ejemplos de debajo (captura de Luis, 25-11-2026).
           autoComplete="off"
-          className="h-10 min-w-0 flex-1"
+          className={large ? "h-12 min-w-0 flex-1 text-base" : "h-10 min-w-0 flex-1"}
           onChange={(event) => setQuestion(event.target.value)}
         />
-        <Button type="submit" variant="secondary" disabled={!canSend} className="h-10 shrink-0">
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"}>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>
       </form>
       {/* Compactos: en el móvil caben dos por fila en vez de uno. */}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.examplesLabel}>
-        {t.examples.map((example) => (
+        {(examples ?? t.examples).map((example) => (
           <Button
             key={example}
             type="button"
             variant="outline"
             size="sm"
-            className="h-auto min-h-8 whitespace-normal px-2.5 py-1 text-left text-xs"
+            className={large ? "h-auto min-h-9 whitespace-normal px-3 py-1.5 text-left text-sm" : "h-auto min-h-8 whitespace-normal px-2.5 py-1 text-left text-xs"}
             data-testid="mentor-ejemplo"
             onClick={() => onAsk(example)}
           >

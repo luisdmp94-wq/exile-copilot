@@ -25,6 +25,8 @@ interface WelcomePanelProps {
   onOpenGuides?: () => void;
   /** Abre una herramienta de Guías que no pide personaje. */
   onOpenTool?: (tool: "build" | "gems" | "compare") => void;
+  /** Dentro de «Más herramientas» (portada del Mentor): sin el titular grande. */
+  compact?: boolean;
   loadingDemo: boolean;
   previousCharacterName?: string | null;
   onRestorePrevious?: () => void;
@@ -129,6 +131,7 @@ export function WelcomePanel({
   onLoadDemo,
   onOpenGuides,
   onOpenTool,
+  compact = false,
   loadingDemo,
   previousCharacterName = null,
   onRestorePrevious,
@@ -148,12 +151,13 @@ export function WelcomePanel({
 
   return (
     <section
-      className="welcome-stage superficie-accion mb-6 px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10"
+      className={compact ? "px-1 pb-1 pt-3" : "welcome-stage superficie-accion mb-6 px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10"}
       data-testid="bienvenida"
-      aria-labelledby="bienvenida-titulo"
+      aria-labelledby={compact ? undefined : "bienvenida-titulo"}
+      aria-label={compact ? t.title : undefined}
     >
       <div className="relative z-10 flex max-w-5xl flex-col gap-5 sm:gap-6">
-        <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
+        <div className="flex max-w-3xl flex-col gap-3 sm:gap-4" hidden={compact}>
           <p className="rotulo-seccion flex items-center gap-2 text-primary">
             <ShieldCheck className="size-4" aria-hidden="true" />
             {t.kicker}

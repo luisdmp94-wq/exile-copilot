@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -103,6 +103,7 @@ import { observationMethodForRecommendation } from "@/lib/sessionOutcome";
 import { MentorChatSection } from "@/sections/MentorChatSection";
 import { useMentor } from "@/hooks/useMentor";
 import { buildMentorRequest } from "@/lib/mentorRequest";
+import { visitorProfile } from "@shared/visitorProfile.js";
 import { buildTargetFromDraft } from "@/lib/buildTarget";
 import {
   loadPlanningWorkspaceProgress,
@@ -326,6 +327,13 @@ const APP_TEXT = texts(
     guidesLoading: "Abriendo las guías…",
     planTitle: "Decide el rumbo antes de gastar",
     moreQuestions: "Otras dudas de cada partida",
+    doorTitle: "Pregúntale al Mentor de PoE2",
+    doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
+    doorPlaceholder: "Escribe tu duda",
+    doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
+    doorCharacter: "Enseñarle mi personaje",
+    doorGuide: "Guía de tu acto",
+    doorMore: "Más herramientas",
     askBuild: "Monta tu build",
     askGem: "¿Qué gema de asistencia pongo?",
     askFound: "¿Me sirve lo que he encontrado?",
@@ -395,6 +403,13 @@ const APP_TEXT = texts(
     guidesLoading: "Opening the guides…",
     planTitle: "Pick your direction before spending",
     moreQuestions: "Other questions every run has",
+    doorTitle: "Ask the PoE2 Mentor",
+    doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
+    doorPlaceholder: "Type your question",
+    doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
+    doorCharacter: "Show it my character",
+    doorGuide: "Your act's guide",
+    doorMore: "More tools",
     askBuild: "Build your own",
     askGem: "Which support gem should I use?",
     askFound: "Is what I found any good?",
@@ -961,6 +976,9 @@ export default function App() {
     () => assessMentorReadiness(character.profile),
     [character.profile],
   );
+  // Quien pregunta desde la portada, sin personaje: el servidor pide uno en
+  // cada pregunta y este no afirma nada (solo se contestan dudas del juego).
+  const visitor = useMemo(() => visitorProfile(patch, league), [patch, league]);
   /**
    * Ids del paperdoll: SOLO los del contenido dominante. Al cambiar de caso se
    * sustituyen por los del nuevo o por un conjunto vacío; ninguna celda queda
@@ -1616,16 +1634,18 @@ export default function App() {
     intentHint?: ContextualMentorAsk["intent"],
     contextualCraftingState?: import("@shared/mentorContext.js").MentorCraftingState,
   ) => {
-    if (!character.profile) return null;
+    // Sin personaje también se pregunta (portada): va el visitante, que no
+    // afirma nada, y el servidor contesta solo lo que es del juego.
+    const asker = character.profile ?? visitor;
 
     const activeItemId = tab === "crafting" ? craftingRequestedItemId : focusedItemId;
-    const activeItem = character.profile.items.find((i) => i.id === activeItemId);
+    const activeItem = asker.items.find((i) => i.id === activeItemId);
     const envelope: import("@shared/mentorContext.js").ContextEnvelope = {
       version: "1.0",
       activeArea: tab === "guias" ? "expediente" : tab,
       character: {
-        level: character.profile.level,
-        characterClass: character.profile.characterClass,
+        level: asker.level,
+        characterClass: asker.characterClass,
       },
       targetBuild: targetDraft.name || null,
       selectedItem: activeItem ? { id: activeItem.id, name: activeItem.name || activeItem.baseType } : null,
@@ -1645,10 +1665,10 @@ export default function App() {
 
     // Sin equipo, el servidor contesta solo lo que es del juego; elegir una
     // mejora lo hace la revisión rápida. Un botón de la web (intentHint) no cambia.
-    const gameOnly = !mentorReadiness.ready && intentHint === undefined;
+    const gameOnly = character.profile === null || (!mentorReadiness.ready && intentHint === undefined);
     const request = buildMentorRequest(
         question,
-        engineProfile ?? character.profile,
+        engineProfile ?? asker,
         targetDraft,
         budget,
         goal,
@@ -1663,7 +1683,7 @@ export default function App() {
         })),
     );
     const outcome = await mentor.ask(gameOnly ? { ...request, gameOnly: true } : request, {
-      persist: character.persisted,
+      persist: character.profile !== null && character.persisted,
     });
     if (outcome.status === "journal-stale") void journal.reload();
     return outcome;
@@ -1999,10 +2019,75 @@ export default function App() {
                 </AlertDescription>
               </Alert>
             ) : showWelcome ? (
-              // Sin personaje: solo la bienvenida. Ni expediente ni caso vacíos.
-              <div className="flex flex-col gap-6">
+              // Sin personaje: una sola puerta, el Mentor (plan de lanzamiento del
+              // 29-11-2026). La bienvenida de siempre no se borra: queda plegada en
+              // «Más herramientas».
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 lg:pt-8" data-testid="portada-mentor">
+                <MentorBriefing
+                  hero
+                  open={mentorBriefingOpen}
+                  onOpenChange={setMentorBriefingOpen}
+                  title={t.doorTitle}
+                  lead={t.doorLead}
+                  askSlot={
+                    <MentorQuickAsk
+                      examplesOnly={mentorBriefingOpen}
+                      onAsk={askMentorQuickQuestion}
+                      examples={t.doorExamples}
+                      placeholder={t.doorPlaceholder}
+                      large
+                    />
+                  }
+                >
+                  <MentorChatSection
+                    visitor
+                    profile={visitor}
+                    patchCompatibility={activePatchCompatibility}
+                    mentor={mentor}
+                    savingNextAction={false}
+                    onAsk={askMentor}
+                    onSaveNextAction={() => undefined}
+                    onFocusItem={() => undefined}
+                    onEditProfile={() => {
+                      setQuickCompleting(false);
+                      setQuickCreateOpen(true);
+                    }}
+                    pendingQuestion={mentorQuickQuestion}
+                  />
+                </MentorBriefing>
                 <ResumeBanner onContinue={continueGuide} />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
+                  <button
+                    type="button"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    data-testid="portada-crear-personaje"
+                    onClick={() => {
+                      setQuickCompleting(false);
+                      setQuickCreateOpen(true);
+                    }}
+                  >
+                    {t.doorCharacter}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    data-testid="portada-guia"
+                    onClick={() => {
+                      setGuideSlug(DEFAULT_GUIDE_SLUG);
+                      navigateWorkspace("guias");
+                    }}
+                  >
+                    {t.doorGuide}
+                  </button>
+                </div>
+                <details className="group rounded-xl border border-border/70 bg-card/40" data-testid="portada-mas">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
+                    {t.doorMore}
+                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="flex flex-col gap-4 border-t border-border/60 px-3 pb-4">
                 <WelcomePanel
+                  compact
                   loadingDemo={character.busy === "demo"}
                   // El ejemplo se carga desde abajo de la portada: la ficha empieza arriba,
                   // donde está la caja del Mentor.
@@ -2038,6 +2123,8 @@ export default function App() {
                   }
                 />
                 <QuickReviewCard profile={null} />
+                  </div>
+                </details>
               </div>
             ) : !hasProfile ? (
               // Restaurando el personaje guardado: ni bienvenida ni caso vacíos.
