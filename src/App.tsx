@@ -346,8 +346,7 @@ const APP_TEXT = texts(
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
     askGem: "¿Qué gema de asistencia pongo?",
-    askFound: "¿Me sirve lo que he encontrado?",
-    askCompare: "¿Cuál de estas dos piezas es mejor?",
+    askPiece: "Compara una pieza",
     savedStep: "Siguiente paso guardado",
     openFollowUp: "Abrir seguimiento",
     unknownPatch: "Desconocido",
@@ -422,8 +421,7 @@ const APP_TEXT = texts(
     doorMore: "More tools",
     askBuild: "Build your own",
     askGem: "Which support gem should I use?",
-    askFound: "Is what I found any good?",
-    askCompare: "Which of these two items is better?",
+    askPiece: "Compare an item",
     savedStep: "Saved next step",
     openFollowUp: "Open follow-up",
     unknownPatch: "Unknown",
@@ -573,6 +571,10 @@ export default function App() {
   }, []);
   // «Compararla con otra» desde Crafting: la pieza que viaja a la comparación.
   const [compareRequest, setCompareRequest] = useState<{ item: Item; seq: number } | null>(null);
+  // Con qué se compara al abrir «Compara una pieza»: con la puesta o con otra.
+  const [pieceModeRequest, setPieceModeRequest] = useState<{ mode: "worn" | "two"; seq: number } | null>(() =>
+    REQUESTED_TOOL === "compare" ? { mode: "two", seq: 1 } : null,
+  );
   // Se guarda el último aviso y no su texto: así, al cambiar de idioma, la
   // mascota repite el mismo aviso en el idioma nuevo.
   const [contextualEvent, setContextualEvent] = useState<ContextualMentorEvent>({ type: "welcome" });
@@ -1245,6 +1247,7 @@ export default function App() {
 
   /** Abre «¿Cuál de estas dos es mejor?», que vive junto al consejero de gemas. */
   const openItemCompare = () => {
+    setPieceModeRequest((current) => ({ mode: "two", seq: (current?.seq ?? 0) + 1 }));
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="comparar"]');
@@ -1252,6 +1255,7 @@ export default function App() {
 
   /** Abre «¿Me sirve lo que he encontrado?»: una pieza frente a la que lleva puesta. */
   const openFoundItem = () => {
+    setPieceModeRequest((current) => ({ mode: "worn", seq: (current?.seq ?? 0) + 1 }));
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="me-sirve"]');
@@ -1883,7 +1887,6 @@ export default function App() {
           setQuickCompleting(false);
           setQuickCreateOpen(true);
         }}
-        onOpenMentor={openMentorConversation}
       />
 
       <main
@@ -2363,6 +2366,7 @@ export default function App() {
                     key={character.profile?.id ?? "sin-personaje"}
                     profile={character.profile}
                     onAskMentor={askMentorQuickQuestion}
+                    quietWhenEmpty={profileReadiness.ready}
                   />
                   {character.profile && wornItemCount < MIN_BROAD_ANALYSIS_EQUIPMENT && (
                     <SkillGemTeaser profile={character.profile} onOpenAdvisor={openGemAdvisor} />
@@ -2379,14 +2383,16 @@ export default function App() {
                         <Button type="button" variant="outline" size="sm" onClick={openGemAdvisor}>
                           {t.askGem}
                         </Button>
-                        {/* Solo con equipo guardado: sin él no hay con qué comparar. */}
-                        {wornItemCount > 0 && (
-                          <Button type="button" variant="outline" size="sm" onClick={openFoundItem} data-testid="abrir-me-sirve">
-                            {t.askFound}
-                          </Button>
-                        )}
-                        <Button type="button" variant="outline" size="sm" onClick={openItemCompare}>
-                          {t.askCompare}
+                        {/* Un solo botón para mirar una pieza: con equipo guardado se
+                            compara con la que lleva; sin él, con otra que pegue. */}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={wornItemCount > 0 ? openFoundItem : openItemCompare}
+                          data-testid="abrir-me-sirve"
+                        >
+                          {t.askPiece}
                         </Button>
                       </div>
                     </section>
@@ -2683,6 +2689,7 @@ export default function App() {
                 guideSlug={guideSlug}
                 viewRequest={guideViewRequest}
                 compareRequest={compareRequest}
+                pieceModeRequest={pieceModeRequest}
                 onSelectGuide={(slug) => {
                   setGuideSlug(slug);
                   window.scrollTo({ top: 0 });

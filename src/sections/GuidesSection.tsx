@@ -15,12 +15,10 @@ import {
 } from "lucide-react";
 import { ItemSchema, type BuildMemoryEntry, type CharacterProfile, type Item } from "@shared/domain.js";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
-import { FoundItemCard } from "@/components/FoundItemCard";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
-import { ItemCompareCard } from "@/components/ItemCompareCard";
+import { PieceCompareTool, type PieceCompareMode } from "@/components/PieceCompareTool";
 import { RewardCheckCard } from "@/components/RewardCheckCard";
-import { hasWornGear } from "@/lib/foundItem";
 import type { ActGuide, GuideBlock, GuideRoutePriority, GuideTip } from "@/guides/guide";
 import { UPCOMING_GUIDES, UPCOMING_GUIDES_EN, findGuide, guidesFor } from "@/guides";
 import { cn } from "@/lib/utils";
@@ -73,8 +71,7 @@ const TEXT = texts(
     toolNames: {
       "monta-build": "Monta tu build",
       asistencia: "¿Qué gema de asistencia pongo?",
-      "me-sirve": "¿Me sirve lo que he encontrado?",
-      comparar: "¿Cuál de estas dos es mejor?",
+      "mirar-pieza": "Compara una pieza",
     },
   },
   {
@@ -113,8 +110,7 @@ const TEXT = texts(
     toolNames: {
       "monta-build": "Build your own",
       asistencia: "Which support gem should I use?",
-      "me-sirve": "Is what I found any good?",
-      comparar: "Which of these two is better?",
+      "mirar-pieza": "Compare an item",
     },
   },
 );
@@ -158,7 +154,7 @@ const VIEWS = [
 export type GuideView = (typeof VIEWS)[number]["id"];
 
 /** Las herramientas de «Gemas y piezas», en el orden en que se pintan (su `data-testid`). */
-const TOOL_IDS = ["monta-build", "asistencia", "me-sirve", "comparar"] as const;
+const TOOL_IDS = ["monta-build", "asistencia", "mirar-pieza"] as const;
 
 /** Baja hasta una herramienta dejando su título bajo la cabecera y la barra de áreas, que son fijas. */
 function scrollToTool(id: (typeof TOOL_IDS)[number]) {
@@ -394,6 +390,8 @@ interface GuidesSectionProps {
   viewRequest?: { view: GuideView; seq: number } | null;
   /** Pieza que llega de Crafting para compararla con otra. */
   compareRequest?: { item: Item; seq: number } | null;
+  /** Con qué comparar al abrir «Compara una pieza» desde fuera. Cambia con cada `seq`. */
+  pieceModeRequest?: { mode: PieceCompareMode; seq: number } | null;
 }
 
 /**
@@ -411,6 +409,7 @@ export function GuidesSection({
   onAskMentor,
   viewRequest = null,
   compareRequest = null,
+  pieceModeRequest = null,
 }: GuidesSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -644,7 +643,7 @@ export function GuidesSection({
       >
         <nav aria-label={t.toolsIndex} className="flex flex-wrap items-center gap-2" data-testid="guia-herramientas-indice">
           <span className="w-full text-sm leading-relaxed text-muted-foreground">{t.toolsLead}</span>
-          {TOOL_IDS.filter((id) => id !== "me-sirve" || (profile !== null && hasWornGear(profile))).map((id) => (
+          {TOOL_IDS.map((id) => (
             <button
               key={id}
               type="button"
@@ -664,9 +663,9 @@ export function GuidesSection({
           onCreateCharacter={onCreateCharacter}
           onOwnSupport={onOwnSupport}
         />
-        {/* Con equipo guardado basta pegar UNA pieza: la otra es la que lleva. */}
-        {profile && hasWornGear(profile) && <FoundItemCard patch={patch} profile={profile} />}
-        <ItemCompareCard patch={patch} profile={profile} preset={compareRequest} />
+        {/* Un solo sitio para mirar una pieza: con equipo guardado basta pegar UNA
+            (la otra es la que lleva); sin él, se pegan las dos. */}
+        <PieceCompareTool patch={patch} profile={profile} preset={compareRequest} modeRequest={pieceModeRequest} />
       </div>
     </article>
   );

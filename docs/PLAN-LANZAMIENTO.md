@@ -56,7 +56,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | 29-11 | 0. Punto de vuelta | La web de hoy marcada para poder volver en cinco minutos. Y la prueba con IA que estaba pendiente |
 | 30-11 | 1. Una sola puerta | **Hecho y publicado el 30-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
 | 1 y 2-12 | V. La ventanita, en pruebas | Instalador nuevo y probado (instalar, actualizarse y desinstalar), alojado, y una página en la web con el botón de descarga y sus avisos. Entra en los dos días que dejó libres el paso 1 |
-| 3 y 4-12 | 2. Quitar lo repetido | Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. «Más herramientas» con todo lo demás |
+| 30-11 | 2. Quitar lo repetido | **Hecho y publicado el 30-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Queda para el 3 y 4-12 lo que no se tocó (ver el diario) |
 | 5 y 6-12 | 3. Las 30 preguntas del primer día | Lista de lo que preguntará alguien el día 11. Se prueban una a una. Lo que falle se arregla, o el Mentor dice claro «esto aún no lo sé» y a dónde ir |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
 | 7-12 | 5. Arreglos | Lo que haya salido de los pasos 3 y 4 |
@@ -191,6 +191,33 @@ Y uno nuevo: de cada diez preguntas, a cuántas contestó «no lo sé».
   sesión, memoria y academia), con la IA apagada. El de desarrollo, como
   siempre, falla «PoB2 corre en el navegador» la primera vez tras compilar y
   pasa entero al repetirlo.
+
+### 30-11 · Paso 2, quitar lo repetido
+
+Adelantado al 30-11 a petición de Luis («haz esto ahora»). Publicado ese día.
+
+- **Una sola puerta al Mentor.** La cabecera ya no lleva «Abrir Mentor»: la
+  puerta es la tarjeta, lo primero de la página. Queda la mascota, plegada,
+  que acompaña en las demás áreas y escribe en la misma conversación.
+- **Un solo «¿qué mejoro?».** Los tres ejemplos de la tarjeta del Mentor eran
+  «¿Por qué muero tanto?», «¿Qué mejoro ahora?» y «¿Cuál es mi principal
+  problema?»: dos decían lo mismo y repetían la tarjeta de debajo. Ahora son
+  tres preguntas distintas («¿Por qué muero tanto?», «¿Qué gema de asistencia
+  pongo?», «¿Qué habilidad me cojo?»), probadas con el personaje de ejemplo.
+  Y «Lo que te frena» no se enseña mientras no tenga nada que decir y la web
+  ya pueda analizar el personaje; sigue ahí y se abre si la mascota o el
+  Mentor mandan a rellenarla.
+- **Un solo sitio para mirar una pieza.** «¿Me sirve lo que he encontrado?» y
+  «¿Cuál de estas dos es mejor?» eran dos tarjetas con dos nombres. Ahora es
+  una, «Compara una pieza» (`src/components/PieceCompareTool.tsx`), con una
+  sola pregunta: con la que llevo puesta o con otra pieza. Desde Personaje hay
+  un solo botón, y en Guías el índice tiene tres entradas en vez de cuatro.
+- Batería: lint, 1917 pruebas, `npm run build` y los ocho recorridos, en
+  verde a la primera, con la IA apagada.
+- **Sin tocar, a propósito:** la tarjeta «¿Qué mejoro ahora?» (es donde se
+  enseña la recomendación), la mascota con su «Ver mi siguiente paso», los
+  tres modos de Crafting, «Herramientas avanzadas» (diario, historial y
+  decisiones) y «Analizar un objeto» de la portada, que lleva a Crafting.
 
 ### 30-11 · La ventanita entra en el plan
 

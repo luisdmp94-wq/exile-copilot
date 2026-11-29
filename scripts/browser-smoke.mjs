@@ -1333,7 +1333,8 @@ async function runFlow(mode, port) {
     });
     check(
       `[${mode}] móvil: la caja del Mentor cabe en la primera pantalla, una sola vez y antes que el siguiente paso y el equipo`,
-      mentorFirstScreen.actionLabel === "Abrir Mentor" &&
+      // Con personaje la cabecera no lleva botón del Mentor: la puerta es la tarjeta.
+      mentorFirstScreen.actionLabel === "" &&
         mentorFirstScreen.askCount === 1 &&
         mentorFirstScreen.askBottom < mentorFirstScreen.viewportHeight &&
         mentorFirstScreen.askBottom <= mentorFirstScreen.nextStepTop &&
@@ -1342,14 +1343,14 @@ async function runFlow(mode, port) {
     );
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    await page.getByTestId("cabecera-accion-principal").click();
+    await page.getByTestId("mentor-briefing-toggle").click();
     await page.waitForFunction(
       () => document.querySelector('[data-testid="mentor-briefing"]')?.open === true,
       null,
       { timeout: 10000 },
     );
     check(
-      `[${mode}] «Abrir Mentor» abre y enfoca la conversación real`,
+      `[${mode}] la tarjeta del Mentor abre y enfoca la conversación real`,
       (await page.getByTestId("mentor-briefing").evaluate((details) => details.open)) &&
         (await page.locator("#mentor-pregunta").evaluate((input) => document.activeElement === input)),
     );

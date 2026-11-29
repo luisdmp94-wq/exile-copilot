@@ -197,6 +197,13 @@ interface QuickReviewCardProps {
   profile: CharacterProfile | null;
   /** Lleva el resultado al Mentor; sin personaje no se ofrece. */
   onAskMentor?: (question: string) => void;
+  /**
+   * No se enseña mientras no tenga nada que decir. Para cuando la web ya puede
+   * analizar el personaje entero («¿Qué mejoro ahora?»): dos tarjetas con la
+   * misma pregunta, y una de ellas diciendo «aún no puedo decirte», sobraban.
+   * Sigue montada: se abre si la mascota o el Mentor mandan a rellenarla.
+   */
+  quietWhenEmpty?: boolean;
 }
 
 /**
@@ -205,7 +212,7 @@ interface QuickReviewCardProps {
  * personaje guardado viene relleno; lo que escribe el jugador se recuerda en
  * este navegador.
  */
-export function QuickReviewCard({ profile, onAskMentor }: QuickReviewCardProps) {
+export function QuickReviewCard({ profile, onAskMentor, quietWhenEmpty = false }: QuickReviewCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   // Cada personaje recuerda su propia revisión: lo de uno no aparece en otro.
@@ -532,6 +539,7 @@ export function QuickReviewCard({ profile, onAskMentor }: QuickReviewCardProps) 
       className="scroll-mt-36 rounded-xl border border-border bg-card p-4 sm:p-5 sm:scroll-mt-24"
       aria-labelledby="revision-rapida-titulo"
       data-testid="revision-rapida"
+      hidden={quietWhenEmpty && !expanded && result.top.length === 0}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

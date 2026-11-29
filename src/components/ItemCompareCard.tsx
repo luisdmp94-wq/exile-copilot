@@ -110,13 +110,15 @@ interface ItemCompareCardProps {
    * la casilla A y deja la B lista para pegar. Cambia con cada `seq`.
    */
   preset?: { item: Item; seq: number } | null;
+  /** Dentro de «Compara una pieza»: sin marco ni título propios. */
+  embedded?: boolean;
 }
 
 /**
  * «¿Cuál de estas dos es mejor?»: se pegan dos piezas copiadas del juego y la
  * tarjeta dice cuál conviene según el estilo de juego, fila a fila.
  */
-export function ItemCompareCard({ patch, profile = null, preset = null }: ItemCompareCardProps) {
+export function ItemCompareCard({ patch, profile = null, preset = null, embedded = false }: ItemCompareCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const [slots, setSlots] = useState<Record<CompareSide, SlotState>>({ a: EMPTY_SLOT, b: EMPTY_SLOT });
@@ -205,15 +207,18 @@ export function ItemCompareCard({ patch, profile = null, preset = null }: ItemCo
   return (
     <section
       ref={sectionRef}
-      className="scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5"
-      aria-labelledby="comparar-titulo"
+      className={embedded ? "scroll-mt-24 min-w-0" : "scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5"}
+      aria-labelledby={embedded ? undefined : "comparar-titulo"}
+      aria-label={embedded ? t.title : undefined}
       data-testid="comparar"
     >
-      <h2 id="comparar-titulo" className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Scale className="size-5 shrink-0 text-primary" aria-hidden="true" />
-        {t.title}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t.lead}</p>
+      {!embedded && (
+        <h2 id="comparar-titulo" className="flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Scale className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          {t.title}
+        </h2>
+      )}
+      <p className={embedded ? "text-sm text-muted-foreground" : "mt-1 text-sm text-muted-foreground"}>{t.lead}</p>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {(["a", "b"] as const).map((side) => {

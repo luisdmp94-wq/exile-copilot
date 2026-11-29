@@ -157,6 +157,8 @@ interface FoundItemCardProps {
   patch: string;
   /** El personaje guardado, con al menos una pieza puesta. */
   profile: CharacterProfile;
+  /** Dentro de «Compara una pieza»: sin marco ni título propios. */
+  embedded?: boolean;
 }
 
 /**
@@ -164,7 +166,7 @@ interface FoundItemCardProps {
  * sí o no, comparándola con la que el personaje lleva en ese hueco. Respuesta
  * primero; la tabla fila a fila queda plegada.
  */
-export function FoundItemCard({ patch, profile }: FoundItemCardProps) {
+export function FoundItemCard({ patch, profile, embedded = false }: FoundItemCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const [draft, setDraft] = useState("");
@@ -261,15 +263,18 @@ export function FoundItemCard({ patch, profile }: FoundItemCardProps) {
 
   return (
     <section
-      className="scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5"
-      aria-labelledby="me-sirve-titulo"
+      className={embedded ? "scroll-mt-24 min-w-0" : "scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5"}
+      aria-labelledby={embedded ? undefined : "me-sirve-titulo"}
+      aria-label={embedded ? t.title : undefined}
       data-testid="me-sirve"
     >
-      <h2 id="me-sirve-titulo" className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <PackageSearch className="size-5 shrink-0 text-primary" aria-hidden="true" />
-        {t.title}
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t.lead}</p>
+      {!embedded && (
+        <h2 id="me-sirve-titulo" className="flex items-center gap-2 text-lg font-semibold text-foreground">
+          <PackageSearch className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          {t.title}
+        </h2>
+      )}
+      <p className={embedded ? "text-sm text-muted-foreground" : "mt-1 text-sm text-muted-foreground"}>{t.lead}</p>
 
       <div className="mt-3 min-w-0">
         {found ? (
