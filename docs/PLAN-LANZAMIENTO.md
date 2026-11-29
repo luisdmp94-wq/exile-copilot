@@ -1,6 +1,6 @@
 # Plan de lanzamiento · del 29-11 al 11-12-2026
 
-**Estado:** propuesto el 29-11-2026. El 30-11 Luis vio la portada nueva
+**Estado:** propuesto el 29-11-2026. El 29-11 Luis vio la portada nueva
 funcionando en su ordenador y dijo «me gusta, sigue»: en marcha. El avance de
 cada paso está al final, en «Diario».
 El detalle técnico de cada tarea sigue en [PLAN-1.0.md](PLAN-1.0.md); esto es
@@ -54,9 +54,9 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | Cuándo | Paso | Qué queda hecho |
 | --- | --- | --- |
 | 29-11 | 0. Punto de vuelta | La web de hoy marcada para poder volver en cinco minutos. Y la prueba con IA que estaba pendiente |
-| 30-11 | 1. Una sola puerta | **Hecho y publicado el 30-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
-| 1 y 2-12 | V. La ventanita, en pruebas | Instalador nuevo y probado (instalar, actualizarse y desinstalar), alojado, y una página en la web con el botón de descarga y sus avisos. Entra en los dos días que dejó libres el paso 1 |
-| 30-11 | 2. Quitar lo repetido | **Hecho y publicado el 30-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Queda para el 3 y 4-12 lo que no se tocó (ver el diario) |
+| 29-11 | 1. Una sola puerta | **Hecho y publicado el 29-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
+| 29-11 | V. La ventanita, en pruebas | **Hecho y publicado el 29-11, menos subir el instalador.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos. **Falta que Luis cree la «release» en GitHub con los tres archivos:** hasta entonces la tarjeta dice «Todavía no está publicada» |
+| 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Queda para el 3 y 4-12 lo que no se tocó (ver el diario) |
 | 5 y 6-12 | 3. Las 30 preguntas del primer día | Lista de lo que preguntará alguien el día 11. Se prueban una a una. Lo que falle se arregla, o el Mentor dice claro «esto aún no lo sé» y a dónde ir |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
 | 7-12 | 5. Arreglos | Lo que haya salido de los pasos 3 y 4 |
@@ -66,7 +66,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 
 ## La ventanita
 
-Añadida al plan el 30-11 con el «sí, métela» de Luis. Jugando los interludios
+Añadida al plan el 29-11 con el «sí, métela» de Luis. Jugando los interludios
 dijo: «lo que más me gusta y estoy usando más es el overlay… porque el mentor
 está a años luz de estar terminado». Es la pieza que él mismo usa mientras
 juega, y hoy nadie más puede tenerla.
@@ -91,7 +91,7 @@ juega, y hoy nadie más puede tenerla.
 
 ## Los semáforos
 
-- **Tras el paso 1:** Luis miró la portada nueva el 30-11 y dijo «me gusta,
+- **Tras el paso 1:** Luis miró la portada nueva el 29-11 y dijo «me gusta,
   sigue». Pasado.
 - **Tras el paso 3 (6-12):** si el Mentor contesta bien menos de 20 de las 30
   preguntas, la portada sale con dos puertas del mismo tamaño (Mentor y guías)
@@ -122,10 +122,10 @@ juega, y hoy nadie más puede tenerla.
 
 ## Lo que le toca a Luis
 
-1. ~~Decir sí o no a este plan y probar la portada nueva.~~ Hecho el 30-11.
-2. Para la ventanita: avisar de un rato en que no esté jugando (montar y
-   probar el instalador carga el portátil y abre ventanas), y crear en GitHub
-   la «release» donde se sube (o decir otro sitio donde alojar 120 MB).
+1. ~~Decir sí o no a este plan y probar la portada nueva.~~ Hecho el 29-11.
+2. Para la ventanita: crear en GitHub la «release» con los tres archivos
+   (pasos en el diario del 29-11, paso V). Es lo único que falta para que
+   salga el botón de descarga.
 3. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
    Una de ellas instala la ventanita.
 4. Decidir si se paga una IA con tope el día del lanzamiento.
@@ -146,7 +146,7 @@ Y uno nuevo: de cada diez preguntas, a cuántas contestó «no lo sé».
 
 ## Diario
 
-### 30-11 · Paso 1, una sola puerta
+### 29-11 · Paso 1, una sola puerta
 
 - La portada sin personaje es la tarjeta del Mentor: título, caja, tres
   preguntas de ejemplo y dos enlaces («Enseñarle mi personaje» y «Guía de tu
@@ -185,16 +185,16 @@ Y uno nuevo: de cada diez preguntas, a cuántas contestó «no lo sé».
   de ascendencia aún manda a «Editar personaje».
 - Tras pegar una pieza se aterriza en Crafting, que sigue cargado de cosas:
   es del paso 2.
-- **Publicado el 30-11** con el «me gusta, sigue» de Luis. Antes: lint, 1917
+- **Publicado el 29-11** con el «me gusta, sigue» de Luis. Antes: lint, 1917
   pruebas, `npm run build` (salida 0) y los ocho recorridos automáticos
   (navegador en producción y en desarrollo, Mentor, equipo, coach, diario,
   sesión, memoria y academia), con la IA apagada. El de desarrollo, como
   siempre, falla «PoB2 corre en el navegador» la primera vez tras compilar y
   pasa entero al repetirlo.
 
-### 30-11 · Paso 2, quitar lo repetido
+### 29-11 · Paso 2, quitar lo repetido
 
-Adelantado al 30-11 a petición de Luis («haz esto ahora»). Publicado ese día.
+Adelantado al 29-11 a petición de Luis («haz esto ahora»). Publicado ese día.
 
 - **Una sola puerta al Mentor.** La cabecera ya no lleva «Abrir Mentor»: la
   puerta es la tarjeta, lo primero de la página. Queda la mascota, plegada,
@@ -219,7 +219,7 @@ Adelantado al 30-11 a petición de Luis («haz esto ahora»). Publicado ese día
   tres modos de Crafting, «Herramientas avanzadas» (diario, historial y
   decisiones) y «Analizar un objeto» de la portada, que lleva a Crafting.
 
-### 30-11 · La ventanita entra en el plan
+### 29-11 · La ventanita entra en el plan
 
 - Luis, jugando los interludios, vio que al llegar a El bazar de Khari la
   ventanita seguía en «Interludio 1 · paso 6 de 6». Causa: los pueblos de los
@@ -231,3 +231,53 @@ Adelantado al 30-11 a petición de Luis («haz esto ahora»). Publicado ese día
   hay nada alojado: `https://exilecopilot.com/ventanita/latest.yml` da 404, así
   que la instalada no encuentra versiones nuevas. Luis la arranca desde el
   código con su acceso directo; volver a abrirla la reinicia con lo último.
+
+### 29-11 · Paso V, la ventanita en pruebas
+
+Adelantado al 29-11 a petición de Luis («y después la ventanita»). Hecho todo
+lo que no depende de su cuenta de GitHub.
+
+- **Instalador 0.1.1**, con los arreglos de estos días (rama
+  `ventanita-guia`, 8a72cdc, subida). Sus tres archivos se llaman ahora
+  siempre igual: `ExileCopilotVentanita-Setup.exe` (unos 120 MB), su
+  `.blockmap` y `latest.yml`. Están en
+  `exile-copilot-ventanita/overlay/release/`, fuera de git.
+- **Probado lo que nunca se había probado**, en una carpeta aparte y sin
+  tocar la ventanita de Luis: el instalador de la 0.1.0 instala; abierta,
+  baja la 0.1.1; al cerrarla se instala sola y al abrirla otra vez ya es la
+  0.1.1 y dice «al día»; el desinstalador quita el programa y el acceso
+  directo y deja la partida. **Sin probar:** instalarla con doble clic en
+  otro equipo (el aviso de Windows). Eso lo prueba una persona (paso 4).
+- **En la web:** la tarjeta «Ventanita para jugar · En pruebas» vive en la
+  guía de cada acto, porque es esa guía encima del juego. Cerrada es una
+  línea. Se llega también desde la portada («Ventanita para jugar»), con
+  `exilecopilot.com/ventanita` y con `?open=ventanita`. Antes del botón van
+  los avisos: qué lee (`Client.txt` y qué ventana está delante), que no
+  manda nada, que es solo para Windows y solo en español, y que Windows
+  avisará al instalarla porque no está firmada.
+- **El botón solo sale si hay una versión publicada.** La web se lo pregunta
+  a su servidor (`/api/ventanita`), que mira el `latest.yml` de la última
+  release y lo recuerda diez minutos. Hoy no hay release: la tarjeta dice
+  «Todavía no está publicada. Vuelve en unos días».
+- **Dónde se aloja:** en una «release» de GitHub del mismo repositorio. La
+  web no sirve los 120 MB: `exilecopilot.com/ventanita/<archivo>` redirige a
+  la última release, solo para esos tres archivos (`shared/ventanita.ts`,
+  `server/ventanita.ts`). Así la dirección que lleva dentro cada ventanita
+  instalada no cambia aunque un día se aloje en otro sitio.
+- **Lo que le toca a Luis** (no hay forma de hacerlo desde aquí: hace falta
+  su sesión de GitHub):
+  1. Abrir `https://github.com/luisdmp94-wq/exile-copilot/releases/new`.
+  2. En «Choose a tag» escribir `ventanita-0.1.1` y pulsar «Create new tag».
+     En «Target», elegir la rama `ventanita-guia`.
+  3. Título: «Ventanita 0.1.1 (en pruebas)».
+  4. Arrastrar los tres archivos de la carpeta `release` (los que no llevan
+     «0.1.0» en el nombre).
+  5. Dejar marcado «Set as the latest release», **sin** marcar «pre-release»,
+     y pulsar «Publish release».
+  En diez minutos, como mucho, la tarjeta enseña «Descargar para Windows
+  (versión 0.1.1)».
+- **Cada versión nueva** es repetir eso con el número siguiente. La instalada
+  la baja entera (120 MB) y la instala al cerrarse.
+- **Falta del paso V:** la release (Luis) y que la instale otra persona antes
+  del día 11 (paso 4). El icono propio y la firma siguen pendientes.
+- Batería: lint, 1929 pruebas, npm run build y los ocho recorridos en verde, con la IA apagada. Por el camino salió un fallo viejo que solo se daba en desarrollo: cada cambio de área se apuntaba dos veces en el historial y la flecha de volver pedía dos pulsaciones. Arreglado (src/App.tsx, navigateWorkspace).

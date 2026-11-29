@@ -115,6 +115,7 @@ import { JournalSection } from "@/sections/JournalSection";
 import {
   DEFAULT_GUIDE_SLUG,
   DIRECT_TOOL_TEST_ID,
+  DIRECT_TOOL_VIEW,
   directToolFromSearch,
   guidePageTitleFor,
   guidePath,
@@ -343,6 +344,7 @@ const APP_TEXT = texts(
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
     doorCharacter: "Enseñarle mi personaje",
     doorGuide: "Guía de tu acto",
+    doorOverlay: "Ventanita para jugar",
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
     askGem: "¿Qué gema de asistencia pongo?",
@@ -418,6 +420,7 @@ const APP_TEXT = texts(
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
     doorCharacter: "Show it my character",
     doorGuide: "Your act's guide",
+    doorOverlay: "In-game overlay",
     doorMore: "More tools",
     askBuild: "Build your own",
     askGem: "Which support gem should I use?",
@@ -554,7 +557,9 @@ export default function App() {
   const [guideViewRequest, setGuideViewRequest] = useState<{
     view: "guia" | "comprobar" | "herramientas";
     seq: number;
-  } | null>(() => (REQUESTED_TOOL === null ? null : { view: "herramientas", seq: 1 }));
+  } | null>(() => (REQUESTED_TOOL === null ? null : { view: DIRECT_TOOL_VIEW[REQUESTED_TOOL], seq: 1 }));
+  // La tarjeta de la ventanita, abierta desde la portada o con `?open=ventanita`.
+  const [ventanitaRequest, setVentanitaRequest] = useState(() => (REQUESTED_TOOL === "overlay" ? 1 : 0));
   // `?nocount=1`: se confirma una vez, para que quien lo abre sepa que funcionó.
   useEffect(() => {
     const change = noCountChange();
@@ -1018,7 +1023,9 @@ export default function App() {
       });
       setTab((current) => {
         if (current === workspace) return current;
-        setWorkspaceHistory((history) => [...history, current].slice(-12));
+        // Sin repetir la última: en desarrollo React llama dos veces a esta función
+        // y el área se apuntaba doble (la flecha de volver pedía dos pulsaciones).
+        setWorkspaceHistory((history) => (history.at(-1) === current ? history : [...history, current].slice(-12)));
         return workspace;
       });
       // Sin personaje no hay «vuelta al personaje»: la mascota saluda.
@@ -1229,6 +1236,14 @@ export default function App() {
     setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted(step === null ? '[data-testid="guia-ruta"]' : `#guia-ruta-${slug}-${step - 1}`);
+  };
+
+  /** Abre la tarjeta de la ventanita, que vive en la guía del acto. */
+  const openVentanita = () => {
+    setVentanitaRequest((current) => current + 1);
+    setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+    scrollToWhenPainted('[data-testid="ventanita"]');
   };
 
   /** Abre el consejero completo de gemas, en Guías. */
@@ -2106,6 +2121,14 @@ export default function App() {
                   >
                     {t.doorGuide}
                   </button>
+                  <button
+                    type="button"
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    data-testid="portada-ventanita"
+                    onClick={openVentanita}
+                  >
+                    {t.doorOverlay}
+                  </button>
                 </div>
                 <details
                   className="group rounded-xl border border-border/70 bg-card/40"
@@ -2690,6 +2713,7 @@ export default function App() {
                 viewRequest={guideViewRequest}
                 compareRequest={compareRequest}
                 pieceModeRequest={pieceModeRequest}
+                ventanitaRequest={ventanitaRequest}
                 onSelectGuide={(slug) => {
                   setGuideSlug(slug);
                   window.scrollTo({ top: 0 });

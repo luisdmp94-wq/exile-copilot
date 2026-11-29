@@ -2097,6 +2097,28 @@ async function runFlow(mode, port) {
         (await page.getByTestId("mentor-pregunta-rapida-form").isVisible()) &&
         !(await page.getByTestId("bienvenida").isVisible()),
     );
+    // La ventanita, desde la portada: su tarjeta se abre en la guía y dice la
+    // verdad (botón solo si hay versión publicada; si no, que aún no lo está).
+    await page.getByTestId("portada-ventanita").click();
+    const overlayCard = page.getByTestId("ventanita");
+    await overlayCard.waitFor({ timeout: 15000 });
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid="ventanita-descarga"]')?.getAttribute("data-available") !== "checking",
+      null,
+      { timeout: 15000 },
+    );
+    const overlayAvailable = await page.getByTestId("ventanita-descarga").getAttribute("data-available");
+    check(
+      `[${mode}] la ventanita se abre desde la portada, con sus avisos antes de la descarga`,
+      (await overlayCard.evaluate((card) => card.open)) &&
+        (await overlayCard.innerText()).includes("Client.txt") &&
+        (overlayAvailable === "true"
+          ? (await page.getByTestId("ventanita-descargar").getAttribute("href")) === "/ventanita/ExileCopilotVentanita-Setup.exe"
+          : await page.getByTestId("ventanita-sin-publicar").isVisible()),
+    );
+    // Se vuelve con la flecha de la cabecera, para dejar el historial de áreas como estaba.
+    await page.getByRole("button", { name: "Volver al área anterior" }).click();
+    await page.getByTestId("portada-mentor").waitFor({ timeout: 15000 });
     // Lo que sigue usa la bienvenida de siempre: se abre «Más herramientas».
     await page.evaluate(() => window.sessionStorage.removeItem("recorrido:portada-cerrada"));
     await page.getByTestId("portada-mas").locator("summary").click();

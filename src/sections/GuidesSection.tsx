@@ -18,6 +18,7 @@ import { BuildConfigurator } from "@/components/BuildConfigurator";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
 import { PieceCompareTool, type PieceCompareMode } from "@/components/PieceCompareTool";
+import { VentanitaCard } from "@/components/VentanitaCard";
 import { RewardCheckCard } from "@/components/RewardCheckCard";
 import type { ActGuide, GuideBlock, GuideRoutePriority, GuideTip } from "@/guides/guide";
 import { UPCOMING_GUIDES, UPCOMING_GUIDES_EN, findGuide, guidesFor } from "@/guides";
@@ -392,6 +393,8 @@ interface GuidesSectionProps {
   compareRequest?: { item: Item; seq: number } | null;
   /** Con qué comparar al abrir «Compara una pieza» desde fuera. Cambia con cada `seq`. */
   pieceModeRequest?: { mode: PieceCompareMode; seq: number } | null;
+  /** Abrir la tarjeta de la ventanita desde fuera (la portada, un enlace). Cambia con cada petición. */
+  ventanitaRequest?: number;
 }
 
 /**
@@ -410,6 +413,7 @@ export function GuidesSection({
   viewRequest = null,
   compareRequest = null,
   pieceModeRequest = null,
+  ventanitaRequest = 0,
 }: GuidesSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -579,6 +583,9 @@ export function GuidesSection({
           ))}
         </ol>
       </section>
+
+      {/* La ventanita es esta misma guía encima del juego: cerrada ocupa una línea. */}
+      <VentanitaCard openRequest={ventanitaRequest} />
 
       {guide.route && guide.route.length > 0 && <Route key={`${guide.slug}-${lang}`} guide={guide} t={t} />}
 

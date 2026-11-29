@@ -160,6 +160,7 @@ import { listUnanswered, recordUnanswered, unansweredReason } from "./mentorUnan
 import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
+import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
 import {
   AreaBeaconSchema,
   UseBeaconSchema,
@@ -200,6 +201,8 @@ export interface CreateApiAppOptions {
   supportPlanExplainer?: SupportPlanExplainer | null;
   /** Lector de capturas inyectable; `null` lo apaga (como sin IA configurada). */
   screenshotReader?: ScreenshotReader | null;
+  /** «¿Hay ventanita publicada?» inyectable; en las pruebas no se mira fuera. */
+  ventanitaStatus?: VentanitaStatusReader;
 }
 
 function fixtureUrl(rel: string): URL {
@@ -779,6 +782,18 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       res.json({ questions: listUnanswered(db, 200) });
     } catch (err) {
       next(err);
+    }
+  });
+
+  // GET /ventanita — ¿hay una versión de la ventanita publicada para descargar?
+  // La web lo pregunta antes de enseñar el botón. No depende del visitante.
+  const ventanitaStatus =
+    options.ventanitaStatus ?? (config.nodeEnv === "test" ? ventanitaNotPublished : createVentanitaStatus());
+  app.get("/ventanita", async (_req, res, next) => {
+    try {
+      res.json(await ventanitaStatus());
+    } catch (error) {
+      next(error);
     }
   });
 
