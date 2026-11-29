@@ -221,13 +221,46 @@ async function runFlow(mode, port) {
     // --- Sin personaje: honestidad ----------------------------------------
     await irA(page, "expediente");
     const seccion = page.locator("#seccion-mentor-chat");
-    // Sin personaje no hay caso abierto ni conversación: solo la bienvenida.
-    // El mentor no aparece para no poder improvisar nada.
+    // Sin personaje la portada es la puerta del Mentor (plan de lanzamiento):
+    // contesta las dudas del juego y no elige mejoras para un personaje que no
+    // existe. No hay caso abierto.
     check(
-      `[${mode}] sin personaje no hay conversación que improvisar`,
-      (await page.getByTestId("bienvenida").isVisible()) &&
-        (await seccion.count()) === 0,
+      `[${mode}] sin personaje la portada es la puerta del Mentor, sin caso abierto`,
+      (await page.getByTestId("portada-mentor").isVisible()) &&
+        (await page.getByTestId("bienvenida").isVisible()) &&
+        (await page.getByTestId("caso-abierto").count()) === 0,
     );
+    // Tal como la ve alguien nuevo: la bienvenida de siempre va plegada.
+    await page.evaluate(() => {
+      window.sessionStorage.setItem("recorrido:portada-cerrada", "1");
+      window.localStorage.removeItem("exile-copilot:portada-mas");
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByTestId("portada-mentor").waitFor({ timeout: 15000 });
+    check(
+      `[${mode}] quien llega de nuevas ve solo la caja del Mentor: lo demás va plegado`,
+      (await page.getByTestId("mentor-pregunta-rapida-form").isVisible()) &&
+        !(await page.getByTestId("bienvenida").isVisible()) &&
+        (await page.getByTestId("portada-mentor").getByTestId("mentor-ejemplo").count()) === 3,
+    );
+    await page.getByTestId("portada-mentor").getByTestId("mentor-ejemplo").first().click();
+    await seccion.getByTestId("mentor-hilo").getByText("Paso 1, el arma manda").waitFor({ timeout: 20000 });
+    check(
+      `[${mode}] sin personaje el Mentor contesta una duda del juego en la propia portada`,
+      (await seccion.getByTestId("mentor-hilo").innerText()).includes("Paso 1, el arma manda") &&
+        (await page.getByTestId("mentor-visitante-necesita-personaje").count()) === 0,
+    );
+    await seccion.locator("#mentor-pregunta").fill("¿Qué mejoro ahora?");
+    await seccion.getByTestId("mentor-preguntar").click();
+    await page.getByTestId("mentor-visitante-necesita-personaje").waitFor({ timeout: 20000 });
+    check(
+      `[${mode}] lo que pide un personaje no se contesta en general: ofrece crearlo`,
+      (await page.getByTestId("mentor-visitante-crear").isVisible()) &&
+        !(await seccion.getByTestId("mentor-hilo").innerText()).includes("necesito tu equipo"),
+    );
+    await page.evaluate(() => window.sessionStorage.clear());
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByTestId("bienvenida").waitFor({ timeout: 15000 });
     check(
       `[${mode}] sin personaje el mentor contextual no presupone un expediente`,
       (await page.getByTestId("mentor-contextual-titulo").innerText()).includes(

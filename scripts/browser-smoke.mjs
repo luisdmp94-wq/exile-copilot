@@ -541,8 +541,9 @@ async function runFlow(mode, port) {
         })),
     );
     const mobileWelcome = await page.evaluate(() => {
-      const title = document.querySelector("#bienvenida-titulo");
-      const primary = document.querySelector('[data-testid="intenciones-iniciales"] [data-primary="true"]');
+      // La primera decisión de la portada es la caja del Mentor.
+      const title = document.querySelector("#mentor-briefing-titulo");
+      const primary = document.querySelector("#mentor-pregunta-rapida");
       const lineHeight = title ? Number(getComputedStyle(title).lineHeight.replace("px", "")) : 1;
       return {
         titleLines: title ? Math.round(title.getBoundingClientRect().height / lineHeight) : 99,
@@ -2045,10 +2046,13 @@ async function runFlow(mode, port) {
         response.request().method() === "DELETE",
       { timeout: 15000 },
     );
+    // Tras borrar, la portada se mira como alguien nuevo: sin la clave que los
+    // recorridos ponen para trabajar con «Más herramientas» abierto.
+    await page.evaluate(() => window.sessionStorage.setItem("recorrido:portada-cerrada", "1"));
     await page.getByTestId("privacidad-borrar-confirmar").click();
     const deleteResponse = await deleteResponsePromise;
     await page.waitForLoadState("domcontentloaded");
-    await page.getByText("Descubre qué mejorar primero en tu personaje de PoE2").waitFor({ timeout: 15000 });
+    await page.getByTestId("portada-mentor").waitFor({ timeout: 15000 });
     const localPrivacyState = await page.evaluate(() => ({
       exileKeys: Object.keys(localStorage).filter((key) =>
         key.startsWith("exile-copilot:"),
@@ -2088,8 +2092,14 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] tras borrar se vuelve a una sesión sin personaje`,
-      await page.getByText("Descubre qué mejorar primero en tu personaje de PoE2").isVisible(),
+      (await page.getByTestId("portada-mentor").isVisible()) &&
+        (await page.getByTestId("mentor-pregunta-rapida-form").isVisible()) &&
+        !(await page.getByTestId("bienvenida").isVisible()),
     );
+    // Lo que sigue usa la bienvenida de siempre: se abre «Más herramientas».
+    await page.evaluate(() => window.sessionStorage.removeItem("recorrido:portada-cerrada"));
+    await page.getByTestId("portada-mas").locator("summary").click();
+    await page.getByTestId("bienvenida").waitFor({ timeout: 15000 });
 
     // Alta corta de principio a fin: tres datos, personaje guardado y la
     // tarjeta de gemas ya conoce su build y sus habilidades.

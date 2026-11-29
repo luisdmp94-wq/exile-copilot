@@ -70,7 +70,6 @@ const TEXT = texts(
     visitorGateTitle: "Para eso necesito conocer tu personaje",
     visitorGateBody: "Dime tu clase, tu nivel y tus habilidades (un minuto) y te contesto a ti, no en general.",
     visitorGateButton: "Crear mi personaje",
-    visitorGateHeld: "Tu pregunta queda guardada: te la contesto en cuanto lo tengas.",
     visitorPlaceholder: "Escribe tu duda de Path of Exile 2",
     readinessMissing: (missing: string) =>
       `Falta: ${missing}. Complétalo y te respondo; no me invento lo que no sé de tu personaje.`,
@@ -151,7 +150,6 @@ const TEXT = texts(
     visitorGateTitle: "For that I need to know your character",
     visitorGateBody: "Tell me your class, level and skills (one minute) and I'll answer for you, not in general.",
     visitorGateButton: "Create my character",
-    visitorGateHeld: "Your question is saved: I'll answer it as soon as you have one.",
     visitorPlaceholder: "Type your Path of Exile 2 question",
     readinessMissing: (missing: string) =>
       `Missing: ${missing}. Fill it in and I'll answer; I won't make up what I don't know about your character.`,
@@ -491,7 +489,6 @@ export function MentorChatSection({
           <PencilLine className="size-4" aria-hidden="true" />
           {t.visitorGateButton}
         </Button>
-        <p className="text-xs">{t.visitorGateHeld}</p>
       </AlertDescription>
     </Alert>
   ) : (

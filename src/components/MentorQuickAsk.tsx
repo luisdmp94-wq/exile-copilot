@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
 import { texts, useText } from "@/i18n/lang";
+import { looksLikeGameItemText } from "@/lib/gameItemText";
 
 const TEXT = texts(
   {
@@ -13,6 +14,7 @@ const TEXT = texts(
     placeholder: "Escribe tu pregunta",
     ask: "Preguntar",
     examplesLabel: "Preguntas de ejemplo",
+    pasteHint: "También puedes pegar aquí una pieza del juego (Ctrl+Alt+C sobre ella) y te digo qué tiene.",
     // Las tres las reconoce el clasificador del servidor (tests/unit/mentorIntent.test.ts).
     // Las tres encajan con lo que contesta el Mentor aunque aún no haya equipo
     // (la revisión rápida: qué te frena). «¿Qué puedes hacer?» se quedaba en
@@ -24,6 +26,7 @@ const TEXT = texts(
     placeholder: "Type your question",
     ask: "Ask",
     examplesLabel: "Example questions",
+    pasteHint: "You can also paste a game item here (Ctrl+Alt+C over it) and I'll tell you what it has.",
     examples: ["Why do I keep dying?", "What should I improve now?", "What's my main problem?"],
   },
 );
@@ -44,6 +47,7 @@ export function MentorQuickAsk({
   examples,
   placeholder,
   large = false,
+  onPasteItem,
 }: {
   onAsk: (question: string) => void;
   /** Otros ejemplos (la portada, sin personaje: dudas del juego, no «¿qué mejoro?»). */
@@ -51,6 +55,11 @@ export function MentorQuickAsk({
   placeholder?: string;
   /** En la portada la caja es la puerta de la web: más alta y con letra mayor. */
   large?: boolean;
+  /**
+   * Si lo pegado es el texto de una pieza del juego, no es una pregunta: se
+   * entrega aquí entera (la caja es de una línea y la aplastaría).
+   */
+  onPasteItem?: (text: string) => void;
   /** Con la conversación abierta ya hay una caja para escribir: solo los ejemplos. */
   examplesOnly?: boolean;
 }) {
@@ -84,12 +93,25 @@ export function MentorQuickAsk({
           autoComplete="off"
           className={large ? "h-12 min-w-0 flex-1 text-base" : "h-10 min-w-0 flex-1"}
           onChange={(event) => setQuestion(event.target.value)}
+          onPaste={(event) => {
+            if (!onPasteItem) return;
+            const pasted = event.clipboardData.getData("text");
+            if (!looksLikeGameItemText(pasted)) return;
+            event.preventDefault();
+            setQuestion("");
+            onPasteItem(pasted);
+          }}
         />
         <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"}>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>
       </form>
+      {onPasteItem && !examplesOnly && (
+        <p className="text-xs text-muted-foreground" data-testid="mentor-pegar-pieza-pista">
+          {t.pasteHint}
+        </p>
+      )}
       {/* Compactos: en el móvil caben dos por fila en vez de uno. */}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.examplesLabel}>
         {(examples ?? t.examples).map((example) => (

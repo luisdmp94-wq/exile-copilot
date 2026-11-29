@@ -86,6 +86,7 @@ import {
   type MentorCraftingState,
 } from "../../shared/mentorContext.js";
 import { COACH_FOCUS_LABELS } from "../../shared/craftingFocus.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { COACH_ROLL_MINIMUM_LABELS } from "../../shared/craftingCoach.js";
 import { OBSERVED_CRAFTING_ACTIONS } from "../../shared/craftingActions.js";
 import {
@@ -173,6 +174,40 @@ type AnswerLang = "es" | "en";
 function langOf(options: { lang?: AnswerLang }): AnswerLang {
   return options.lang ?? "es";
 }
+/** Preguntas que sí puede hacer quien no tiene personaje (las de la portada). */
+const VISITOR_SUGGESTIONS = {
+  es: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
+  en: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
+} as const;
+
+const NEWCOMER =
+  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bnew player\b|\bnew to (?:the game|poe|path of exile)\b/;
+
+/**
+ * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
+ * primeros pasos que la web sí puede dar. No dice qué clase es mejor.
+ */
+function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterProfile, lang: AnswerLang): string | null {
+  if (!isVisitorProfile(profile) || !NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  return lang === "en"
+    ? [
+        "Welcome. To get started in Path of Exile 2, in this order:",
+        "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
+        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
+        "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
+        "",
+        "I won't tell you which class is best: I can't answer that with data.",
+      ].join("\n")
+    : [
+        "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
+        "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
+        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
+        "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
+        "",
+        "No te digo qué clase es mejor: eso no sé contestarlo con datos.",
+      ].join("\n");
+}
+
 function unsupportedInfo(lang: AnswerLang) {
   return lang === "en"
     ? { reason: UNSUPPORTED_REASON_EN, examples: [...MENTOR_SUGGESTIONS_EN] }
@@ -240,7 +275,15 @@ function unsupportedAnswer(
     intent: "unsupported",
     normalizedQuestion,
     answer:
-      langOf(options) === "en"
+      isVisitorProfile(options.profile)
+        ? langOf(options) === "en"
+          ? "I can't answer that with data yet, and I won't make it up. What I can tell you: how to put " +
+            "your build together step by step, which skills work with your weapon, which support gem to " +
+            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are."
+          : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
+            "montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo " +
+            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia."
+        : langOf(options) === "en"
         ? "I can't answer that with data yet, and I won't make it up. What I can tell you: what to " +
           "improve first, why you die or lack damage, which support gem to use, which skill to engrave " +
           "with an uncut gem, which curses and minion gems exist, what to raise in attributes and where " +
@@ -257,7 +300,9 @@ function unsupportedAnswer(
     unverified: [],
     memoryImpact: memoryImpactWithoutEngine(options.memory),
     inputFingerprint: computeInputFingerprint(fingerprintInput(options)),
-    unsupported: unsupportedInfo(langOf(options)),
+    unsupported: isVisitorProfile(options.profile)
+      ? { ...unsupportedInfo(langOf(options)), examples: [...VISITOR_SUGGESTIONS[langOf(options)]] }
+      : unsupportedInfo(langOf(options)),
     generatedAt: new Date().toISOString(),
     engineVersion: ENGINE_VERSION,
     responseMode: fallback ? "rules_fallback" : "rules",
@@ -300,7 +345,18 @@ function conversationFallback(
 ): MentorAnswer {
   const identity = isMentorIdentityQuestion(normalizedQuestion);
   const thanks = /\b(gracias|thanks|thank you|thx)\b/.test(normalizedQuestion);
-  const answer = langOf(options) === "en"
+  // Quien saluda desde la portada no tiene personaje ni pieza abierta.
+  const visitorGreeting =
+    isVisitorProfile(options.profile) && !identity
+      ? langOf(options) === "en"
+        ? thanks
+          ? "You're welcome. Ask me anything else about the game."
+          : "Hi! Ask me anything about Path of Exile 2: which skill to pick, which support gem to use, how a boss fight goes or what a currency does. Show me your character and I'll answer with it in mind."
+        : thanks
+          ? "De nada. Pregúntame lo que quieras del juego."
+          : "¡Hola! Pregúntame lo que quieras de Path of Exile 2: qué habilidad coger, qué gema de asistencia poner, cómo va la pelea de un jefe o qué hace una moneda. Si me enseñas tu personaje, te contesto pensando en él."
+      : null;
+  const answer = visitorGreeting ?? (langOf(options) === "en"
     ? identity
       ? "I'm the Exile Copilot Mentor, your PoE2 copilot. I use the character you " +
         "imported, the item you're checking, your goal, budget and journal to help " +
@@ -316,7 +372,7 @@ function conversationFallback(
       "faltan datos, te lo digo en vez de inventarlos."
     : thanks
       ? "De nada. Cuando quieras, dime qué pieza o parte del personaje quieres revisar."
-      : "¡Hola! Puedo revisar tu personaje, explicar tu prioridad actual o ayudarte con la pieza que tengas abierta. ¿Qué quieres trabajar primero?";
+      : "¡Hola! Puedo revisar tu personaje, explicar tu prioridad actual o ayudarte con la pieza que tengas abierta. ¿Qué quieres trabajar primero?");
   return MentorAnswerSchema.parse({
     intent: "conversation",
     normalizedQuestion,
@@ -1457,6 +1513,15 @@ async function converse(
     // Pero en mitad de una charla, si dice «eso no lo tengo» y enseña lo más
     // cercano, vale más eso que volver a la lista de la frase suelta: «¿y si
     // esa no me ha salido?» recibía otra vez la misma lista (tarea 14).
+    // Las reglas tenían respuesta y la IA no ha enseñado ningún dato (solo una
+    // entrada suya): vale más la respuesta de las reglas que una frase sin datos.
+    if (written.shown.length === 0 && base.intent !== "unsupported") {
+      return withoutWriter(
+        lang === "en"
+          ? "The AI showed no data for this question; the rules answered."
+          : "La IA no enseñó ningún dato para esta pregunta; contestaron las reglas.",
+      );
+    }
     const nearestInChat = written.shown.length > 0 && (hasEarlier || guide !== null);
     if (!decision.enough && base.intent === "unsupported" && !nearestInChat) return withoutWriter(null);
     if (base.intent === "unsupported" || !written.origins.has("reglas")) {
@@ -1706,6 +1771,12 @@ async function buildAnswer(
       answerMinionQuestion(deps.gems, options.question, options.profile, lang) ??
       answerAttributeQuestion(deps.gems, options.question, options.profile, lang);
     if (gameAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gameAnswer);
+  }
+
+  // «Soy nuevo, ¿por dónde empiezo?» desde la portada, sin personaje.
+  if (options.intentHint === undefined) {
+    const newcomerAnswer = answerNewcomerQuestion(normalizedQuestion, options.profile, lang);
+    if (newcomerAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, newcomerAnswer);
   }
 
   // Lo básico de un novato (huecos de asistencia, gema en rojo, resistencias,

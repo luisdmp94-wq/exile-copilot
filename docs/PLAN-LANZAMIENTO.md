@@ -1,6 +1,8 @@
 # Plan de lanzamiento · del 29-11 al 11-12-2026
 
-**Estado:** propuesto el 29-11-2026. Pendiente del sí de Luis.
+**Estado:** propuesto el 29-11-2026. El 30-11 Luis vio la portada nueva
+funcionando en su ordenador y dijo «me gusta, sigue»: en marcha. El avance de
+cada paso está al final, en «Diario».
 El detalle técnico de cada tarea sigue en [PLAN-1.0.md](PLAN-1.0.md); esto es
 el mapa corto.
 
@@ -107,3 +109,51 @@ El 25-12 se miran tres números y se comparan con los del 22-11:
 | Preguntas al Mentor en una semana | 5 | |
 
 Y uno nuevo: de cada diez preguntas, a cuántas contestó «no lo sé».
+
+## Diario
+
+### 30-11 · Paso 1, una sola puerta
+
+- La portada sin personaje es la tarjeta del Mentor: título, caja, tres
+  preguntas de ejemplo y dos enlaces («Enseñarle mi personaje» y «Guía de tu
+  acto»). La bienvenida de siempre queda plegada en «Más herramientas», que
+  recuerda si se dejó abierta.
+- El Mentor contesta a quien no tiene personaje. La pregunta viaja con un
+  «visitante» que no afirma nada (`shared/visitorProfile.ts`) y solo se
+  contestan dudas del juego. Si la pregunta pide un personaje («¿qué mejoro
+  ahora?»), ofrece crearlo.
+- Pegar una pieza del juego en la caja la analiza y abre su lectura, igual que
+  «Analizar un objeto».
+- El saludo y el «no lo sé» están escritos para quien no tiene personaje.
+- Para ver gratis qué contesta a un visitante:
+  `npx tsx scripts/mentor-visitante.ts`.
+- Los recorridos automáticos trabajan con «Más herramientas» abierto
+  (`scripts/browserLaunch.mjs`); el del Mentor comprueba además la portada tal
+  como la ve alguien nuevo.
+- Probado con la IA encendida, en local, como visitante (ocho respuestas
+  redactadas en dos tandas): las preguntas de ejemplo salen bien y sigue la
+  conversación («¿Qué arma te gustaría usar?»). Salieron cuatro cosas flojas
+  y se arreglaron ese día:
+  - «Un arco», la respuesta a esa pregunta, no listaba nada. Ahora lista las
+    habilidades de arco (también «con ballesta», «hechizos»…).
+  - Esa lista empezaba por las de nivel de gema más alto. Para quien aún no
+    tiene ninguna habilidad empieza por las que antes se pueden tallar.
+  - «Soy nuevo, ¿por dónde empiezo?» no tenía respuesta. Ahora da tres
+    primeros pasos, sin decir qué clase es mejor.
+  - Cuando no sabe algo, sugería «¿Qué mejoro ahora?», que un visitante no
+    puede usar. Ahora sugiere las tres preguntas de la portada.
+  - Y el primero de los tres arreglos propuestos el 28-11: si las reglas
+    tenían respuesta y la IA no enseña ningún dato, sale la de las reglas.
+  **Sin medir con el control de siempre** (las charlas con personaje): queda
+  para la sesión de medición, junto con los otros dos arreglos del 28-11.
+- Preguntas que hoy contesta «no lo sé» y hay que mirar en el paso 3: «¿Qué
+  clase es mejor para empezar?» y «¿Cómo subo las resistencias?». La respuesta
+  de ascendencia aún manda a «Editar personaje».
+- Tras pegar una pieza se aterriza en Crafting, que sigue cargado de cosas:
+  es del paso 2.
+- **Publicado el 30-11** con el «me gusta, sigue» de Luis. Antes: lint, 1917
+  pruebas, `npm run build` (salida 0) y los ocho recorridos automáticos
+  (navegador en producción y en desarrollo, Mentor, equipo, coach, diario,
+  sesión, memoria y academia), con la IA apagada. El de desarrollo, como
+  siempre, falla «PoB2 corre en el navegador» la primera vez tras compilar y
+  pasa entero al repetirlo.

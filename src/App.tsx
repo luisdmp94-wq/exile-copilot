@@ -227,6 +227,16 @@ const APP_TITLE = typeof document === "undefined" ? "" : document.title;
 /** El título de la portada para quien la ve en inglés (el del HTML es el español). */
 const APP_TITLE_EN = "Exile Copilot · Path of Exile 2 guides and mentor for new players";
 
+/** «Más herramientas» de la portada: quien la dejó abierta la encuentra abierta. */
+const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
+function readMoreToolsOpen(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(MORE_TOOLS_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function openedFromGuideUrl(): boolean {
   return typeof window !== "undefined" && window.location.pathname.startsWith("/guias");
 }
@@ -535,6 +545,7 @@ export default function App() {
   const [quickCompleting, setQuickCompleting] = useState(false);
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
   const [mentorBriefingOpen, setMentorBriefingOpen] = useState(false);
+  const [moreToolsOpen, setMoreToolsOpen] = useState(readMoreToolsOpen);
   const [mentorQuickQuestion, setMentorQuickQuestion] = useState<{
     text: string;
     seq: number;
@@ -1244,6 +1255,18 @@ export default function App() {
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="me-sirve"]');
+  };
+
+  /**
+   * Una pieza pegada en la caja del Mentor de la portada: se analiza igual que
+   * con «Analizar un objeto» y se abre su lectura en Crafting.
+   */
+  const analyzePastedItem = (text: string) => {
+    void character
+      .importItemText(text, activePatchId || "Desconocido", { persistImmediately: true })
+      .then((item) => {
+        if (item !== null) openCraftingForItem(item.id);
+      });
   };
 
   const startManualJourney = (intent: "new" | "item") => {
@@ -2036,6 +2059,7 @@ export default function App() {
                       examples={t.doorExamples}
                       placeholder={t.doorPlaceholder}
                       large
+                      onPasteItem={analyzePastedItem}
                     />
                   }
                 >
@@ -2080,7 +2104,21 @@ export default function App() {
                     {t.doorGuide}
                   </button>
                 </div>
-                <details className="group rounded-xl border border-border/70 bg-card/40" data-testid="portada-mas">
+                <details
+                  className="group rounded-xl border border-border/70 bg-card/40"
+                  data-testid="portada-mas"
+                  open={moreToolsOpen}
+                  onToggle={(event) => {
+                    const open = event.currentTarget.open;
+                    setMoreToolsOpen(open);
+                    try {
+                      if (open) window.localStorage.setItem(MORE_TOOLS_STORAGE_KEY, "1");
+                      else window.localStorage.removeItem(MORE_TOOLS_STORAGE_KEY);
+                    } catch {
+                      // Sin almacenamiento vale para esta visita.
+                    }
+                  }}
+                >
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
                     {t.doorMore}
                     <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />

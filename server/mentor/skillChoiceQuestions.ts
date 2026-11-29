@@ -162,6 +162,22 @@ export function isSkillBrowseQuestion(normalizedQuestion: string): boolean {
   return BROWSE.some((pattern) => pattern.test(q));
 }
 
+/** Palabras que acompañan al arma cuando alguien contesta «¿qué arma llevas?». */
+const WEAPON_REPLY_FILLER = new Set([
+  "un", "una", "el", "la", "los", "las", "con", "de", "mi", "llevo", "uso", "tengo", "quiero", "usar", "prefiero",
+  "pues", "lanzo", "voy", "a", "an", "the", "with", "my", "i", "use", "have", "want", "carry", "cast", "prefer", "to",
+]);
+
+/**
+ * «Un arco», «con ballesta», «hechizos»: la respuesta a «¿qué arma llevas?».
+ * Solo cuenta si, quitando esas palabras, queda el arma y nada más.
+ */
+export function isBareWeaponReply(normalizedQuestion: string): boolean {
+  const words = normalizedQuestion.split(/\s+/).filter((word) => word.length > 0 && !WEAPON_REPLY_FILLER.has(word));
+  const rest = words.join(" ");
+  return words.length > 0 && words.length <= 2 && (weaponInText(rest) !== null || /^(?:hechizos?|spells?)$/.test(rest));
+}
+
 export function answerSkillBrowseQuestion(
   gems: GemKnowledge,
   question: string,
@@ -169,7 +185,7 @@ export function answerSkillBrowseQuestion(
   lang: AdviceLang,
 ): string | null {
   const q = normalizeQuestion(question);
-  if (!isSkillBrowseQuestion(q)) return null;
+  if (!isSkillBrowseQuestion(q) && !isBareWeaponReply(q)) return null;
   const en = lang === "en";
   const partner = /\b(combinan?|pegan?|van bien|va bien|go(es)? well|combine)\b/.test(` ${q} `) ? namedSkill(gems, q) : null;
   const rest = withoutSkillName(gems, q, namedSkill(gems, q));
@@ -232,7 +248,12 @@ export function answerSkillBrowseQuestion(
       (a, b) =>
         Number(within(b)) - Number(within(a)) ||
         // Dentro de lo que ya puede tallar, lo más parecido a lo suyo; fuera, lo que antes le llega.
-        (within(a) ? score(b) - score(a) || (b.grade ?? 0) - (a.grade ?? 0) : (a.grade ?? 0) - (b.grade ?? 0) || score(b) - score(a)) ||
+        // Sin ninguna habilidad todavía (quien empieza), primero las que antes se pueden tallar.
+        (reach === null
+          ? (a.grade ?? 0) - (b.grade ?? 0)
+          : within(a)
+            ? score(b) - score(a) || (b.grade ?? 0) - (a.grade ?? 0)
+            : (a.grade ?? 0) - (b.grade ?? 0) || score(b) - score(a)) ||
         a.name.localeCompare(b.name, "es"),
     )
     .slice(0, 5);
@@ -269,12 +290,22 @@ export function answerSkillBrowseQuestion(
     const total = en
       ? `the game has ${inGroups.length} ${groupWords} skills`
       : `el juego tiene ${inGroups.length} habilidades de ${groupWords}`;
-    const fits = weight.size > 0 ? (en ? "The ones closest to what you already use:" : "Las que más se parecen a lo que ya usas:") : en ? "Some of them:" : "Algunas:";
+    const fits =
+      weight.size > 0
+        ? en ? "The ones closest to what you already use:" : "Las que más se parecen a lo que ya usas:"
+        : reach === null
+          ? en ? "The ones you can engrave first:" : "Las que antes puedes tallar:"
+          : en ? "Some of them:" : "Algunas:";
     intro = en
       ? `${have}: ${total}, and they only work with that weapon in hand. ${fits}`
       : `${have}: ${total}, y solo valen con esa arma en la mano. ${fits}`;
   } else {
-    const fits = weight.size > 0 ? (en ? "The ones closest to what you already use:" : "Los que más se parecen a lo que ya usas:") : en ? "Some of them:" : "Algunos:";
+    const fits =
+      weight.size > 0
+        ? en ? "The ones closest to what you already use:" : "Los que más se parecen a lo que ya usas:"
+        : reach === null
+          ? en ? "The ones you can engrave first:" : "Los que antes puedes tallar:"
+          : en ? "Some of them:" : "Algunos:";
     intro = en
       ? `Spells need no particular weapon. In ${groupWords} the game has ${inGroups.length} skills. ${fits}`
       : `Los hechizos no piden un arma concreta. En ${groupWords} el juego tiene ${inGroups.length} habilidades. ${fits}`;
