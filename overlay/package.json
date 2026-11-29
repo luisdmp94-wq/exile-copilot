@@ -1,7 +1,7 @@
 {
   "name": "exile-copilot-ventanita",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ventanita guía de Exile Copilot encima de Path of Exile 2. Solo lee Client.txt.",
   "main": "dist/main.cjs",
   "scripts": {
@@ -48,7 +48,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "ExileCopilotVentanita-Setup-${version}.${ext}",
+      "artifactName": "ExileCopilotVentanita-Setup.${ext}",
       "shortcutName": "Exile Copilot Ventanita",
       "createDesktopShortcut": true,
       "runAfterFinish": true,

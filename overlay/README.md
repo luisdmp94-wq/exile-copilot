@@ -173,13 +173,24 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
 
 ## Instalador y versiones nuevas
 
-Para pasársela a alguien que no tiene el código. **No está publicado nada:**
-el instalador se queda en `overlay/release/` (fuera de git).
+Para pasársela a alguien que no tiene el código. Desde el 29-11-2026 la web
+la ofrece «en pruebas» (plan de lanzamiento, paso V): su tarjeta está en la
+guía de cada acto y en `exilecopilot.com/ventanita`. El botón de descarga
+solo sale cuando hay una versión publicada.
 
-- **Hacerlo:** en `overlay/`, `npm run instalador`. Sale
-  `release/ExileCopilotVentanita-Setup-<versión>.exe` (unos 120 MB), su
-  `.blockmap` y `latest.yml`. `npm run empaquetar` deja solo la carpeta
+- **Hacerlo:** en `overlay/`, `npm run instalador`. Salen tres archivos en
+  `release/` (fuera de git), siempre con el mismo nombre:
+  `ExileCopilotVentanita-Setup.exe` (unos 120 MB), su `.blockmap` y
+  `latest.yml`. `npm run empaquetar` deja solo la carpeta
   `release/win-unpacked`, sin instalador, para probar rápido.
+- **Publicar una versión:** subir `version` en `package.json`, hacer el
+  instalador y crear en GitHub una «release» nueva del repositorio
+  `luisdmp94-wq/exile-copilot` con esos tres archivos, marcada como la
+  última («latest»). Nada más: la web redirige
+  `exilecopilot.com/ventanita/<archivo>` a la última release
+  (`shared/ventanita.ts` y `server/ventanita.ts`, en `main`), y a los diez
+  minutos la tarjeta enseña la versión nueva. Los nombres de los archivos no
+  se cambian: la web solo deja pasar esos tres.
 - **Qué hace el instalador:** se instala para tu usuario (no pide permisos de
   administrador), pone un acceso directo en el escritorio y en el menú Inicio
   y abre la ventanita. Desinstalar no borra la partida.
@@ -190,19 +201,25 @@ el instalador se queda en `overlay/release/` (fuera de git).
   (`signAndEditExecutable: false`, que además evita una descarga que falla en
   Windows sin modo desarrollador). Pendiente.
 - **Versiones nuevas:** la instalada mira `publish.url` de `package.json`
-  (hoy `https://exilecopilot.com/ventanita`, donde **no hay nada subido**: la
-  búsqueda falla en silencio). Publicar una versión es subir ahí los tres
-  archivos de `release/` tras subir `version` en `package.json`. Si además se
-  deja el `.blockmap` de la versión anterior, baja solo lo que cambió y no
-  los 120 MB.
+  (`https://exilecopilot.com/ventanita`). Mientras no haya release, la
+  búsqueda falla en silencio. Cada versión nueva baja el instalador entero
+  (120 MB): como los archivos se llaman siempre igual, no puede bajar solo lo
+  que cambió.
 - **Cómo se actualiza:** baja la versión de fondo y la instala **al cerrar la
   ventanita**; nunca reinicia nada a media partida. Los ajustes dicen «La
   0.1.1 ya está bajada: se instala sola al cerrar la ventanita».
 - **Probado (26-11-2026), aislado:** la carpeta empaquetada arranca, lee el
   registro y nota la ventana de delante; una 0.1.0 encontró una 0.1.1 en un
   servidor de este mismo equipo (`VENTANITA_ACTUALIZAR_URL`), la bajó y lo
-  avisó. **Sin probar:** ejecutar el instalador, la instalación de la versión
-  nueva al cerrar y desinstalar.
+  avisó.
+- **Probado (29-11-2026), aislado y en silencio:** el instalador de la 0.1.0
+  instala (en una carpeta de prueba, con su acceso directo); abierta, baja la
+  0.1.1; al cerrarla se instala sola y al abrirla otra vez ya es la 0.1.1 y
+  dice «al día»; el desinstalador quita el programa y el acceso directo y
+  deja la partida.
+- **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
+  aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
+  prueba una persona.
 
 ## Límites conocidos
 
