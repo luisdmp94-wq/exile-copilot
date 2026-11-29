@@ -561,6 +561,15 @@ la siguiente. Nada se sube sin su sí.
     `hito-6e-mentor-ia`): la rama está en main, pero la carpeta tiene 13
     archivos con cambios sin guardar de agosto; decide Luis. Quedan cuatro
     carpetas: la principal, la de septiembre, la de la ventanita y esa.
+    → El 29-11 Luis dijo «guárdalos y bórrala». Los 13 archivos (retoques
+    visuales de agosto en la cabecera, la portada y los estilos, nunca
+    terminados) están guardados en la rama local
+    `hito-6e-cambios-sin-guardar` y, como parche, en
+    `data/antiguas/hito-6e-cambios-sin-guardar.patch`. La carpeta y la rama
+    `hito-6e-mentor-ia` están retiradas. **Esa rama nueva solo existe en el
+    portátil:** el intento de subirla a GitHub lo bloqueó el control de
+    permisos (el repositorio es público) y no se insistió. Quedan tres
+    carpetas: la principal, la de septiembre y la de la ventanita.
   - De ahora en adelante, lo terminado y comprobado se publica en la misma
     sesión sin preguntar y se le avisa; lo que use IA sin medir o cambie mucho
     la web se sigue preguntando.
