@@ -1,5 +1,9 @@
 # Plan hasta la 1.0 y después (acordado el 24-11-2026)
 
+> **29-11-2026:** el mapa corto de lo que queda hasta el lanzamiento está en
+> [PLAN-LANZAMIENTO.md](PLAN-LANZAMIENTO.md) (propuesto ese día, pendiente del
+> sí de Luis). Este documento sigue siendo el registro de cada tarea.
+
 **Idea:** el producto es el mentor. La web es su memoria (lee el personaje y
 tiene los datos del juego). La ventanita es donde vivirá mientras se juega.
 
