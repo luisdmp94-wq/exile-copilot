@@ -188,19 +188,38 @@ const VISITOR_SUGGESTIONS = {
   en: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
 } as const;
 
-const NEWCOMER =
-  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bnew player\b|\bnew to (?:the game|poe|path of exile)\b/;
+/**
+ * Dice que es nuevo, con sus palabras: «soy nuevo», «acabo de instalar el
+ * juego», «es la primera vez que juego». Los verbos de comprar o bajar piden
+ * «el juego» detrás: «acabo de comprar un arco» no es de un recién llegado.
+ */
+const SAYS_NEW_PATTERNS: readonly RegExp[] = [
+  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bempiezo de cero\b/,
+  /\bacabo de (?:instalar|descargar|bajar|comprar|pillar)(?:me)? (?:el juego|este juego|el poe ?2?|poe ?2?|path of exile)\b/,
+  /\bacabo de (?:instalarlo|instalarmelo|descargarlo|descargarmelo)\b/,
+  /\brecien (?:instalado|empezado|llegado)\b|\brecien empiezo\b|\bmi primer dia\b/,
+  /\bprimera vez (?:que (?:lo )?juego|jugando|en (?:el|este) juego)\b/,
+  /\b(?:nunca he jugado|no he jugado nunca) (?:a esto|a este juego|al juego|al? poe ?2?|al? path of exile)\b/,
+  // Inglés
+  /\bi ?m new\b|\bi am new\b|\bjust started\b|\bnew player\b|\bnew to\b/,
+  /\bjust (?:installed|downloaded|bought|got) (?:it|the game|this game|poe ?2?|path of exile)\b/,
+  /\bfirst time playing\b|\bmy first (?:day|time)\b/,
+  /\bnever played (?:it|this|the game|this game|poe ?2?|path of exile)\b/,
+];
+/** Pregunta por dónde empezar, diga o no que es nuevo. */
+const ASKS_WHERE_TO_START =
+  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b/;
 
 /**
  * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
  * primeros pasos que la web sí puede dar. No dice qué clase es mejor.
  */
 function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterProfile, lang: AnswerLang): string | null {
-  if (!NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  const saysNew = SAYS_NEW_PATTERNS.some((pattern) => pattern.test(normalizedQuestion));
+  if (!saysNew && !ASKS_WHERE_TO_START.test(normalizedQuestion)) return null;
   if (!isVisitorProfile(profile)) {
     // Con personaje, solo si dice que es nuevo: «quiero montar mi build, ¿por
     // dónde empiezo?» es de elegir habilidades, y la contesta esa regla.
-    const saysNew = /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bnew player\b|\bnew to\b/.test(` ${normalizedQuestion} `);
     return saysNew && !/\bbuilds?\b/.test(normalizedQuestion) ? answerNewcomerWithCharacter(lang) : null;
   }
   return lang === "en"

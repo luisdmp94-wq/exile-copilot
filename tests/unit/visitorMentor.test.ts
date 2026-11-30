@@ -167,4 +167,30 @@ describe("la conversación de quien empieza", () => {
     expect(answer.answer).toContain("Qué clase es mejor no lo sé con datos");
     expect((await ask("I'm new, where do I start?", "en")).answer).toContain("Pick a weapon and a main skill");
   });
+
+  // Antes caía en «¿qué mejoro?» por el «qué hacer» y pedía «tu equipo» a
+  // quien aún no tiene ni personaje (control de paráfrasis del 30-11, P2).
+  it.each([
+    "acabo de instalar el juego y no sé ni qué hacer",
+    "me acabo de bajar el juego, ¿qué hago?",
+    "acabo de comprarme el poe2 y estoy perdido",
+    "es la primera vez que juego, ayúdame",
+    "nunca he jugado a esto, ¿qué hago primero?",
+    "recién instalado, ¿qué debo hacer?",
+  ])("«%s» recibe los tres primeros pasos, no «necesito tu equipo»", async (question) => {
+    const answer = await ask(question);
+    expect(answer.intent).toBe("conversation");
+    expect(answer.answer).toContain("Elige arma y habilidad principal");
+    expect(answer.answer).not.toContain("necesito tu equipo");
+  });
+
+  it("lo mismo en inglés: «just installed the game», «first time playing»", async () => {
+    expect((await ask("just installed the game and I have no idea what to do", "en")).answer).toContain("Pick a weapon and a main skill");
+    expect((await ask("first time playing, what should I do?", "en")).answer).toContain("Pick a weapon and a main skill");
+  });
+
+  it("comprar o no haber jugado con una cosa no es ser nuevo", async () => {
+    expect((await ask("acabo de comprar un arco, ¿qué hago con él?")).answer).not.toContain("Bienvenido");
+    expect((await ask("nunca he jugado con ballesta, ¿qué habilidades hay?")).answer).not.toContain("Bienvenido");
+  });
 });

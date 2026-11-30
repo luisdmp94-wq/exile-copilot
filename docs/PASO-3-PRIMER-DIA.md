@@ -386,8 +386,8 @@ mal hasta que se arregle esa regla.
   IA. Son otras dos pasadas: otro día. Ahí se ve de verdad cuántos cierres
   salen fuera de tema.
 - La tanda con IA del personaje de ejemplo.
-- P2 («acabo de instalar el juego y no sé ni qué hacer») la contesta una
-  regla que no es.
+- ~~P2 («acabo de instalar el juego y no sé ni qué hacer») la contesta una
+  regla que no es.~~ Arreglado el 30-11 por la noche (ver abajo).
 
 ## «Me quedo detrás en daño»: la respuesta que no ayudaba (30-11, noche)
 
@@ -445,3 +445,23 @@ Sin arreglar: preguntó también «¿necesito cambiar algo del equipo?» y la
 respuesta no lo dice de frente (lo que hay que cambiar son las piezas con
 resistencias, y eso va en la última línea). Y a la segunda queja de daño el
 Mentor ya no tiene más que decir que una lista de gemas.
+
+## «Acabo de instalar el juego»: la regla que no era (30-11, noche)
+
+Era la P2 del control de paráfrasis. La frase lleva «qué hacer», y eso la
+mandaba a «¿qué mejoro ahora?»: al visitante le salía «Para elegir una mejora
+a fondo necesito tu equipo», cuando aún no tiene ni personaje.
+
+- La regla del «soy nuevo» (`SAYS_NEW_PATTERNS`, en `mentorService.ts`)
+  reconoce ahora también «acabo de instalar / bajar / comprar el juego», «es
+  la primera vez que juego», «nunca he jugado a esto», «recién instalado» y
+  lo mismo en inglés. Contesta los tres primeros pasos de siempre (arma y
+  habilidad, «Lo esencial» del acto 1, enseñar el personaje). Con personaje,
+  la bienvenida con «¿Qué mejoro ahora?».
+- Comprar o no haber jugado **con una cosa** no cuenta: «acabo de comprar un
+  arco» y «nunca he jugado con ballesta» siguen yendo a su regla.
+- Sin IA, las paráfrasis como visitante pasan de 9 bien a 10 bien (2 a
+  medias, 8 mal). Con el ejemplo, de 10 a 11.
+- **P2 deja de ser pregunta de control**: se arregló mirándola. El control
+  limpio son las otras 19. En la medición con IA del 1-12 sale igual antes y
+  después, porque la contesta la regla y no llega a la IA.

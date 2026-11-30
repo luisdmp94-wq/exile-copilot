@@ -686,6 +686,8 @@ export default function PassiveTreeMap({
           "relative w-full overflow-hidden rounded-lg border border-border bg-[#07080b]",
           tall ? "h-[78vh] min-h-[420px]" : "h-[360px] sm:h-[440px]",
         )}
+        // La mascota flotante se aparta mientras se trabaja en el mapa (index.css).
+        data-mascot-aside
       >
         <canvas
           ref={canvasRef}

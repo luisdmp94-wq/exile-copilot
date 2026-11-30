@@ -418,7 +418,8 @@ qué fallaba: se recorrió como alguien nuevo, con el personaje de ejemplo.
   datos no se tocan y el día de la 1.0 se regeneran igual.
 - Sin tocar: «Tus números con Path of Building 2», el editor del árbol y la
   ruta de pasivas escondida. La mascota tapa la esquina de abajo del mapa en
-  escritorio: es de toda la web, no del árbol; queda apuntado.
+  escritorio: es de toda la web, no del árbol; queda apuntado. (Arreglado el
+  30-11 por la noche, ver el diario.)
 - Batería: lint, 1960 pruebas, `npm run build` y los nueve recorridos en
   verde, con la IA apagada.
 
@@ -540,4 +541,26 @@ Luis pegó dos turnos de su charla con la versión recién publicada. Detalle en
 - Sin arreglar: no contesta de frente «¿tengo que cambiar algo del equipo?»,
   y a la segunda queja de daño solo le queda dar gemas.
 - Batería: lint, 1964 pruebas, `npm run build` (salida 0) y los nueve
+  recorridos en verde, con la IA apagada.
+
+### 30-11 · «Acabo de instalar el juego» y la mascota sobre el mapa
+
+Dos pendientes que no gastan cupo de IA. Detalle del primero en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- **«Acabo de instalar el juego y no sé ni qué hacer»** ya recibe los tres
+  primeros pasos (arma y habilidad, «Lo esencial» del acto 1, enseñar el
+  personaje). Antes pedía «tu equipo» a quien no tiene ni personaje. Vale
+  también para «me acabo de bajar el juego», «es la primera vez que juego»,
+  «nunca he jugado a esto» y lo mismo en inglés.
+- **La mascota ya no tapa la esquina del mapa del árbol.** Con el ratón (o el
+  dedo, o el teclado) en el mapa, la mascota plegada se aparta hacia abajo; al
+  salir del mapa vuelve en un segundo. Es la misma idea que ya tenía al
+  escribir en una caja (`data-mascot-aside`, en `index.css`). Mirado en el
+  navegador a 1366 × 768 con el ejemplo; en un móvil de verdad no se ha
+  probado.
+- Para la medición del 1-12: `main` ha avanzado, así que `mentor-parafrasis`
+  hay que ponerla al día antes de medir (el prompt ya lo dice). La P2 saldrá
+  igual antes y después: la contesta la regla.
+- Batería: lint, 1972 pruebas, `npm run build` (salida 0) y los nueve
   recorridos en verde, con la IA apagada.
