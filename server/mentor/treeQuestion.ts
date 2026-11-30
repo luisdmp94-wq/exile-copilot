@@ -10,6 +10,7 @@ import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { exportClassName } from "../../shared/passiveTree.js";
 import { treeRequestFromProfile } from "../../shared/passiveTreeRequest.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { advisePassiveTree, type TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
 
 type Lang = "es" | "en";
@@ -44,6 +45,17 @@ export function answerPassiveTreeQuestion(
 ): string | null {
   if (!isPassiveTreeQuestion(normalizeQuestion(question))) return null;
   const es = lang === "es";
+
+  // Quien pregunta desde la portada no tiene personaje ni la tarjeta del árbol.
+  if (profile && isVisitorProfile(profile)) {
+    return es
+      ? "Para decirte dónde poner los puntos necesito tu personaje y su árbol: cada clase empieza en un sitio distinto.\n\n" +
+          "Enséñamelo («Enseñarle mi personaje»). No hace falta ningún programa: dentro puedes marcar a mano los nodos que ya " +
+          "tienes cogidos. Con eso te digo tus próximos notables, cuántos puntos cuesta llegar a cada uno y el camino dibujado."
+      : "To tell you where to put your points I need your character and its tree: every class starts somewhere different.\n\n" +
+          "Show it to me (“Show it my character”). You don't need any program: inside you can mark by hand the nodes you already " +
+          "have. With that I'll tell you your next notables, how many points each one costs to reach and the path drawn.";
+  }
 
   if (!profile || profile.passives.allocated.length === 0) {
     // Un novato no tiene código de PoB2: la web deja marcar el árbol a mano y

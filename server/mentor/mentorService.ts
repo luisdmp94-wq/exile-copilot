@@ -46,7 +46,13 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
-import { answerSkillChoiceTopic } from "./skillChoiceQuestions.js";
+import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
+import {
+  answerDyingWithoutCharacter,
+  answerFirstDayQuestion,
+  answerNewcomerWithCharacter,
+  answerRespecQuestion,
+} from "./firstDayQuestions.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
@@ -188,7 +194,13 @@ const NEWCOMER =
  * primeros pasos que la web sí puede dar. No dice qué clase es mejor.
  */
 function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterProfile, lang: AnswerLang): string | null {
-  if (!isVisitorProfile(profile) || !NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  if (!NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  if (!isVisitorProfile(profile)) {
+    // Con personaje, solo si dice que es nuevo: «quiero montar mi build, ¿por
+    // dónde empiezo?» es de elegir habilidades, y la contesta esa regla.
+    const saysNew = /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bnew player\b|\bnew to\b/.test(` ${normalizedQuestion} `);
+    return saysNew && !/\bbuilds?\b/.test(normalizedQuestion) ? answerNewcomerWithCharacter(lang) : null;
+  }
   return lang === "en"
     ? [
         "Welcome. To get started in Path of Exile 2, in this order:",
@@ -196,7 +208,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
         "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
         "",
-        "I won't tell you which class is best: I can't answer that with data.",
+        "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
       ].join("\n")
     : [
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
@@ -204,7 +216,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
         "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
         "",
-        "No te digo qué clase es mejor: eso no sé contestarlo con datos.",
+        "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
       ].join("\n");
 }
 
@@ -277,18 +289,20 @@ function unsupportedAnswer(
     answer:
       isVisitorProfile(options.profile)
         ? langOf(options) === "en"
-          ? "I can't answer that with data yet, and I won't make it up. What I can tell you: how to put " +
+          ? "I don't know this yet, and I won't make it up. What I can tell you: how to put " +
             "your build together step by step, which skills work with your weapon, which support gem to " +
-            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are."
-          : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
+            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are. " +
+            "Meanwhile: the act guides, under “Your act's guide”."
+          : "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
             "montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo " +
-            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia."
+            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. " +
+            "Mientras tanto: las guías por acto, en «Guía de tu acto»."
         : langOf(options) === "en"
-        ? "I can't answer that with data yet, and I won't make it up. What I can tell you: what to " +
+        ? "I don't know this yet, and I won't make it up. What I can tell you: what to " +
           "improve first, why you die or lack damage, which support gem to use, which skill to engrave " +
           "with an uncut gem, which curses and minion gems exist, what to raise in attributes and where " +
           "to go next in the passive tree."
-        : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué " +
+        : "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué " +
           "mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con " +
           "una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde " +
           "seguir en el árbol.",
@@ -309,6 +323,21 @@ function unsupportedAnswer(
     model: fallback?.model ?? null,
     fallbackReason: fallback?.reason ?? null,
   });
+}
+
+/**
+ * Respuestas que salen tal cual aunque haya IA (paso 3 del plan de
+ * lanzamiento, 30-11-2026). Las del primer día empiezan por lo que el Mentor
+ * NO sabe («cuál es la mejor no lo sé con datos») y citan el juego entre
+ * comillas. Al redactarlas, la IA quitó esa frase y puso una suya («algunas
+ * clases son más cómodas para principiantes»): un dato inventado. No pasan
+ * por la redacción.
+ */
+const verbatimAnswers = new WeakSet<object>();
+function verbatimAnswer(options: MentorQueryOptions, normalizedQuestion: string, answer: string): MentorAnswer {
+  const built = gemQuestionAnswer(options, normalizedQuestion, answer);
+  verbatimAnswers.add(built);
+  return built;
 }
 
 /** Respuesta a una pregunta de gemas de asistencia: texto de las reglas, sin motor ni IA. */
@@ -1361,6 +1390,8 @@ async function converse(
 
   /** Lo que sale si la IA no llega a redactar. */
   let base = await buildAnswer(options, rulesOnly);
+  // Las respuestas del primer día salen como las escriben las reglas.
+  if (verbatimAnswers.has(base)) return base;
   /** La respuesta de las reglas, sin el «Entiendo que…», como dato. */
   let rules = base;
   let understood = false;
@@ -1747,6 +1778,14 @@ async function buildAnswer(
     if (gemAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gemAnswer);
   }
 
+  // «Me he equivocado con las pasivas, ¿puedo cambiarlas?» no pregunta por
+  // dónde seguir: va antes que la regla del árbol, que se la quedaba.
+  const firstDay = { guides: deps.guides ?? null, profile: options.profile, lang, patch: options.patch };
+  if (options.intentHint === undefined) {
+    const respecAnswer = answerRespecQuestion(normalizedQuestion, firstDay);
+    if (respecAnswer !== null) return verbatimAnswer(options, normalizedQuestion, respecAnswer);
+  }
+
   // «¿Por dónde sigo en el árbol?»: las mismas reglas que la tarjeta del árbol.
   if (deps.tree && options.intentHint === undefined) {
     const treeAnswer = answerPassiveTreeQuestion(deps.tree, options.question, options.profile, lang);
@@ -1777,6 +1816,16 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const newcomerAnswer = answerNewcomerQuestion(normalizedQuestion, options.profile, lang);
     if (newcomerAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, newcomerAnswer);
+  }
+
+  // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
+  // subir resistencias, defensas, frascos, fin de campaña, monedas, oro,
+  // comercio y novedades de un parche. Textos del juego y guías de la web.
+  if (options.intentHint === undefined) {
+    const firstDayAnswer =
+      answerFirstDayQuestion(normalizedQuestion, firstDay) ??
+      (deps.gems ? answerWeaponChoiceQuestion(deps.gems, options.question, options.profile, lang) : null);
+    if (firstDayAnswer !== null) return verbatimAnswer(options, normalizedQuestion, firstDayAnswer);
   }
 
   // Lo básico de un novato (huecos de asistencia, gema en rojo, resistencias,
@@ -1825,6 +1874,10 @@ async function buildAnswer(
   // contestado arriba. Elegir una mejora lo hace allí la revisión rápida: aquí
   // no corre el motor (que apunta al 75 % de resistencias) ni se gasta IA.
   if (options.gameOnly && options.intentHint === undefined) {
+    if (focus === "survival") {
+      const dyingAnswer = answerDyingWithoutCharacter(firstDay);
+      if (dyingAnswer !== null) return verbatimAnswer(options, normalizedQuestion, dyingAnswer);
+    }
     if (intent === "conversation") return conversationFallback(options, normalizedQuestion);
     if (intent === "unsupported") return unsupportedAnswer(options, normalizedQuestion);
     return quickReviewFirstAnswer(options, normalizedQuestion, intent);

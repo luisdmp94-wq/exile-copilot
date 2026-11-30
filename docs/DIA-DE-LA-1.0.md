@@ -90,6 +90,28 @@ Si ese día se toca el texto de una guía por acto, después: `npm run data:guid
 - Si salen gemas «que ya no están», mirar que el juego las ha quitado de
   verdad antes de subir.
 
+**3 bis. Textos del juego que cita el Mentor** (qué hace cada moneda básica y
+qué son la armadura, la evasión, los frascos, las resistencias…). Cuando
+poe2db tenga la 1.0:
+
+```
+npm run data:texts
+npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.test.ts
+```
+
+- Escribe `server/data/gameTexts.json` (18 monedas y 16 palabras clave, en
+  español y en inglés). Si una moneda o una palabra clave ya no existe, el
+  script falla y dice cuál: quitarla de la lista de `scripts/refresh-game-texts.ts`
+  y de `server/mentor/firstDayQuestions.ts`.
+- Mirar el cambio con `git diff server/data/gameTexts.json`: es lo que el
+  Mentor dirá entre comillas.
+- A mano, en `server/mentor/firstDayQuestions.ts`: la respuesta de «¿qué hago
+  cuando acabe la campaña?» (cita la guía del último acto y nombra la
+  ventanita y los tres interludios) y las notas del oro de poe2db
+  (`POE2DB_GOLD_NOTES`, con su fecha).
+- Después, gratis: `npx tsx scripts/mentor-primer-dia.ts` y leer las 30
+  respuestas.
+
 **4. Path of Building 2 en la web** («Tus números con PoB2», el editor del
 árbol y «Exportar a PoB2»). Cuando PoB2 publique su versión para la 1.0
 (suele ser el mismo día o al siguiente), y **después del paso 3**:

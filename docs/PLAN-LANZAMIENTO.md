@@ -57,7 +57,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | 29-11 | 1. Una sola puerta | **Hecho y publicado el 29-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
 | 29-11 | V. La ventanita, en pruebas | **Hecho y publicado.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos (29-11). El 30-11 se subió el instalador a GitHub y la tarjeta ya enseña «Descargar para Windows (versión 0.1.1)». Falta que la instale otra persona (paso 4) |
 | 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Lo que no se tocó ese día se repasó el 30-11 (ver el diario) |
-| 5 y 6-12 | 3. Las 30 preguntas del primer día | Lista de lo que preguntará alguien el día 11. Se prueban una a una. Lo que falle se arregla, o el Mentor dice claro «esto aún no lo sé» y a dónde ir |
+| 30-11 | 3. Las 30 preguntas del primer día | **Hecho y publicado el 30-11**, adelantado. Sin IA: de 15 bien a 26 bien, 2 «aún no lo sé» con a dónde ir, 2 a medias y ninguna mal. Con IA salió un fallo que queda a decisión de Luis (ver el diario) |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
 | 7-12 | 5. Arreglos | Lo que haya salido de los pasos 3 y 4 |
 | 8-12 | Congelar | Batería completa. Desde aquí, solo fallos |
@@ -95,7 +95,10 @@ juega, y hoy nadie más puede tenerla.
   sigue». Pasado.
 - **Tras el paso 3 (6-12):** si el Mentor contesta bien menos de 20 de las 30
   preguntas, la portada sale con dos puertas del mismo tamaño (Mentor y guías)
-  en vez de solo el Mentor.
+  en vez de solo el Mentor. **30-11: pasa, con reservas.** Sin IA, 26 de 30.
+  Con IA y el seguro puesto, 23 de 30 (una cuenta, no una pasada entera). Las
+  notas son de quien escribió las reglas mirando esas mismas preguntas: el
+  semáforo de verdad es el paso 4, con gente.
 - **La ventanita (7-12):** si a quien la pruebe no le arranca, o el instalador
   falla, su página se queda sin enlazar desde la portada el día 11. La web no
   depende de ella.
@@ -126,10 +129,12 @@ juega, y hoy nadie más puede tenerla.
 2. ~~Para la ventanita: crear en GitHub la «release» con los tres archivos.~~
    Hecho el 30-11 (la subió Claude con la herramienta `gh`, con la sesión
    que abrió Luis).
-3. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
+3. Decidir qué se hace con la frase de entrada que escribe la IA (a veces
+   afirma cosas que no están en los datos; ver el diario del 30-11, paso 3).
+4. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
    Una de ellas instala la ventanita.
-4. Decidir si se paga una IA con tope el día del lanzamiento.
-5. Lo que ya estaba pendiente: la copia de seguridad en R2, el enlace de
+5. Decidir si se paga una IA con tope el día del lanzamiento.
+6. Lo que ya estaba pendiente: la copia de seguridad en R2, el enlace de
    Ko-fi y el repositorio privado para la versión de septiembre.
 
 ## Cómo sabremos si ha funcionado
@@ -331,3 +336,59 @@ Adelantado del 3 y 4-12. Publicado el 30-11.
     explica la pieza o el resultado que tienes delante.
 - Batería: lint, 1929 pruebas, `npm run build` y los nueve recorridos en
   verde, con la IA apagada.
+
+### 30-11 · Paso 3, las 30 preguntas del primer día
+
+Adelantado del 5 y 6-12. Publicado el 30-11. El detalle, pregunta a pregunta
+y con las fuentes, está en [PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- **La lista.** 30 preguntas escritas como las diría alguien nuevo, antes de
+  mirar qué sabía el Mentor (`scripts/primerDiaPreguntas.ts`). Se prueban
+  gratis con `npx tsx scripts/mentor-primer-dia.ts`, como visitante y con el
+  personaje de ejemplo.
+- **Sin IA, antes:** 15 bien de 30 como visitante y 16 con el ejemplo. Doce
+  mal en cada tanda: el «no lo sé» sin decir a dónde ir, o una respuesta a
+  otra cosa.
+- **Sin IA, ahora:** 26 bien, 2 «esto aún no lo sé» con a dónde ir (comercio
+  y qué trae la 1.0), 2 a medias (dónde poner las pasivas sin el árbol;
+  cambiar las pasivas: sabe que cuesta oro, no con quién ni cuánto) y
+  ninguna mal. Igual en las dos tandas.
+- **Las tres que ya se sabía que fallaban:** «¿Qué clase es mejor para
+  empezar?» dice que cuál es mejor no lo sabe, qué decide la clase y las ocho
+  clases con sus ascendencias. «¿Cómo subo las resistencias?» cita el juego,
+  las guías y las recompensas para siempre de cada acto. La de ascendencia ya
+  no manda al visitante a «Editar personaje».
+- **De dónde salen los datos.** Textos del propio juego, nuevos en la web:
+  qué hace cada una de 18 monedas básicas y 16 definiciones (armadura,
+  evasión, frascos, resistencias…). Los copia de poe2db `npm run data:texts`.
+  Lo demás, de las guías por acto y del árbol oficial. Nada de memoria.
+- **Lo que no se pudo saber, y el Mentor lo dice:** cómo se comercia (la wiki
+  del juego no deja leerse con programas), con quién se devuelven las pasivas
+  y cuánto cuesta, cómo se juegan interludios y mapas, y qué clase, arma o
+  ascendencia es «mejor».
+- **Con la IA encendida (una pasada, visitante, 30 respuestas):** salió un
+  fallo que no es de hoy. La frase de entrada que escribe la IA a veces afirma
+  cosas que no están en los datos. A «¿Qué clase es mejor para empezar?»
+  escribió «algunas son más cómodas para principiantes» y quitó el «no lo
+  sé». Tal cual salió: 18 bien, 2 «aún no lo sé», 7 a medias y 3 mal.
+- **El seguro.** Las respuestas de las reglas nuevas de hoy (12 de las 30)
+  ya no pasan por la redacción de la IA: salen como las escriben las reglas.
+  Con eso la cuenta queda en 23 bien, 2 «aún no lo sé», 4 a medias y 1 mal.
+- **Sin arreglar, a decisión de Luis:** el resto de respuestas del Mentor
+  publicado sigue con ese riesgo en la frase de entrada. Arreglo propuesto:
+  quitar esa frase cuando diga algo que no está en los datos que enseña.
+  Cambia cómo suena el Mentor en todas las charlas y hay que medirlo antes.
+- **No se rompió lo de antes:** las 84 preguntas de las mediciones anteriores,
+  sin IA, antes y después. Tres pasan de «no lo sé» a respuesta; una se rompía
+  («quiero montarme mi propia build, ¿por dónde empiezo?») y se arregló antes
+  de subir.
+- **Las notas son mías** y las reglas se escribieron mirando estas 30: desde
+  hoy sirven de regresión, no de prueba limpia. La prueba de verdad es el
+  paso 4.
+- **Sin hacer:** que la IA entienda estas preguntas dichas con otras palabras
+  (la lista de temas de la IA no tiene los nuevos), la tanda con IA del
+  personaje de ejemplo y el control de charlas pendiente desde el 28-11.
+- **El día de la 1.0:** paso «3 bis» nuevo en
+  [DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md) para poner al día estos textos.
+- Batería: lint, 1953 pruebas, `npm run build` (salida 0) y los nueve
+  recorridos en verde, con la IA apagada.

@@ -1,0 +1,402 @@
+{
+  "source": "https://poe2db.tw/sp/ y https://poe2db.tw/us/ (textos del cliente del juego)",
+  "fetchedAt": "2026-11-30",
+  "currencies": {
+    "Scroll_of_Wisdom": {
+      "source": "https://poe2db.tw/sp/Scroll_of_Wisdom",
+      "es": {
+        "name": "Pergamino de sabiduría",
+        "effect": "Identifica un objeto",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto sin identificar para aplicarlo."
+      },
+      "en": {
+        "name": "Scroll of Wisdom",
+        "effect": "Identifies an item",
+        "use": "Right click this item then left click an unidentified item to apply it."
+      }
+    },
+    "Orb_of_Transmutation": {
+      "source": "https://poe2db.tw/sp/Orb_of_Transmutation",
+      "es": {
+        "name": "Orbe de transmutación",
+        "effect": "Mejora un objeto de normal a mágico y le otorga 1 modificador",
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo."
+      },
+      "en": {
+        "name": "Orb of Transmutation",
+        "effect": "Upgrades a Normal item to a Magic item with 1 modifier",
+        "use": "Right click this item then left click a normal item to apply it."
+      }
+    },
+    "Orb_of_Augmentation": {
+      "source": "https://poe2db.tw/sp/Orb_of_Augmentation",
+      "es": {
+        "name": "Orbe de aumento",
+        "effect": "Mejora un objeto mágico agregándole un nuevo modificador aleatorio",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los objetos mágicos pueden tener hasta dos modificadores aleatorios."
+      },
+      "en": {
+        "name": "Orb of Augmentation",
+        "effect": "Augments a Magic item with a new random modifier",
+        "use": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+      }
+    },
+    "Regal_Orb": {
+      "source": "https://poe2db.tw/sp/Regal_Orb",
+      "es": {
+        "name": "Orbe regio",
+        "effect": "Mejora un objeto de mágico a raro y le agrega 1 modificador",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los modificadores actuales se mantienen y se agrega uno nuevo."
+      },
+      "en": {
+        "name": "Regal Orb",
+        "effect": "Upgrades a Magic item to a Rare item, adding 1 modifier",
+        "use": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+      }
+    },
+    "Orb_of_Alchemy": {
+      "source": "https://poe2db.tw/sp/Orb_of_Alchemy",
+      "es": {
+        "name": "Orbe de alquimia",
+        "effect": "Mejora un objeto normal o mágico a raro y le otorga 4 modificadores",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto normal o mágico para aplicarlo. Los modificadores actuales no se mantienen."
+      },
+      "en": {
+        "name": "Orb of Alchemy",
+        "effect": "Upgrades a Normal or Magic item to a Rare item with 4 random modifiers",
+        "use": "Right click this item then left click a normal or magic item to apply it. Current modifiers are not retained."
+      }
+    },
+    "Exalted_Orb": {
+      "source": "https://poe2db.tw/sp/Exalted_Orb",
+      "es": {
+        "name": "Orbe exaltado",
+        "effect": "Mejora un objeto raro agregándole un nuevo modificador aleatorio",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto raro para aplicarlo. Los objetos raros pueden tener hasta seis modificadores aleatorios."
+      },
+      "en": {
+        "name": "Exalted Orb",
+        "effect": "Augments a Rare item with a new random modifier",
+        "use": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+      }
+    },
+    "Chaos_Orb": {
+      "source": "https://poe2db.tw/sp/Chaos_Orb",
+      "es": {
+        "name": "Orbe de caos",
+        "effect": "Elimina un modificador aleatorio y mejora un objeto raro con un nuevo modificador aleatorio",
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto raro para aplicarlo."
+      },
+      "en": {
+        "name": "Chaos Orb",
+        "effect": "Removes a random modifier and augments a Rare item with a new random modifier",
+        "use": "Right click this item then left click a rare item to apply it."
+      }
+    },
+    "Vaal_Orb": {
+      "source": "https://poe2db.tw/sp/Vaal_Orb",
+      "es": {
+        "name": "Orbe vaal",
+        "effect": "Modifica un objeto de forma impredecible y lo corrompe",
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto para corromperlo. Los objetos corruptos no pueden volver a modificarse."
+      },
+      "en": {
+        "name": "Vaal Orb",
+        "effect": "Modifies an item unpredictably and Corrupts it",
+        "use": "Right click this item then left click an item to corrupt it. Corrupted items cannot be modified again."
+      }
+    },
+    "Divine_Orb": {
+      "source": "https://poe2db.tw/sp/Divine_Orb",
+      "es": {
+        "name": "Orbe divino",
+        "effect": "Aleatoriza los valores numéricos de los modificadores de un objeto",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto para aplicarlo."
+      },
+      "en": {
+        "name": "Divine Orb",
+        "effect": "Randomises the numeric values of modifiers on an item",
+        "use": "Right click this item then left click an item to apply it."
+      }
+    },
+    "Orb_of_Annulment": {
+      "source": "https://poe2db.tw/sp/Orb_of_Annulment",
+      "es": {
+        "name": "Orbe de anulación",
+        "effect": "Elimina un modificador aleatorio de un objeto",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico o raro para aplicarlo."
+      },
+      "en": {
+        "name": "Orb of Annulment",
+        "effect": "Removes a random modifier from an item",
+        "use": "Right click this item then left click on a magic or rare item to apply it."
+      }
+    },
+    "Orb_of_Chance": {
+      "source": "https://poe2db.tw/sp/Orb_of_Chance",
+      "es": {
+        "name": "Orbe de azar",
+        "effect": "De forma impredecible, mejora un objeto de normal a único o lo destruye",
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo."
+      },
+      "en": {
+        "name": "Orb of Chance",
+        "effect": "Unpredictably either upgrades a Normal item to Unique rarity or destroys it",
+        "use": "Right click this item then left click a normal item to apply it."
+      }
+    },
+    "Artificers_Orb": {
+      "source": "https://poe2db.tw/sp/Artificers_Orb",
+      "es": {
+        "name": "Orbe del artesano",
+        "effect": "Agrega un engarce para mejora a un arma marcial, una varita, un báculo o una armadura",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un arma marcial, una varita, un báculo o una armadura para aplicarlo."
+      },
+      "en": {
+        "name": "Artificer's Orb",
+        "effect": "Adds an Augment Socket to a Martial Weapon, wand, staff or Armour",
+        "use": "Right click this item then left click a Martial Weapon, wand, staff or Armour to apply it."
+      }
+    },
+    "Armourers_Scrap": {
+      "source": "https://poe2db.tw/sp/Armourers_Scrap",
+      "es": {
+        "name": "Restos de armaduras",
+        "effect": "Mejora la calidad de una armadura",
+        "use": "Haz clic derecho sobre este objeto y luego clic izquierdo en una armadura para aplicarlo."
+      },
+      "en": {
+        "name": "Armourer's Scrap",
+        "effect": "Improves the quality of an armour",
+        "use": "Right click this item then left click an armour to apply it."
+      }
+    },
+    "Blacksmiths_Whetstone": {
+      "source": "https://poe2db.tw/sp/Blacksmiths_Whetstone",
+      "es": {
+        "name": "Piedra de afilar",
+        "effect": "Mejora la calidad de un arma marcial",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un arma marcial para aplicarlo."
+      },
+      "en": {
+        "name": "Blacksmith's Whetstone",
+        "effect": "Improves the quality of a martial weapon",
+        "use": "Right click this item then left click a martial weapon to apply it."
+      }
+    },
+    "Arcanists_Etcher": {
+      "source": "https://poe2db.tw/sp/Arcanists_Etcher",
+      "es": {
+        "name": "Buril del arcanista",
+        "effect": "Mejora la calidad de una varita, un báculo o un cetro",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en una varita, báculo o cetro para aplicarlo."
+      },
+      "en": {
+        "name": "Arcanist's Etcher",
+        "effect": "Improves the quality of a wand, staff or sceptre",
+        "use": "Right click this item then left click a wand, staff or sceptre to apply it."
+      }
+    },
+    "Gemcutters_Prism": {
+      "source": "https://poe2db.tw/sp/Gemcutters_Prism",
+      "es": {
+        "name": "Prisma del tallador de gemas",
+        "effect": "Mejora la calidad de una gema de habilidad",
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo."
+      },
+      "en": {
+        "name": "Gemcutter's Prism",
+        "effect": "Improves the quality of a Skill Gem",
+        "use": "Right click this item then left click a skill gem to apply it."
+      }
+    },
+    "Glassblowers_Bauble": {
+      "source": "https://poe2db.tw/sp/Glassblowers_Bauble",
+      "es": {
+        "name": "Baratija de vidrio",
+        "effect": "Mejora la calidad de un frasco",
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un frasco para aplicarlo."
+      },
+      "en": {
+        "name": "Glassblower's Bauble",
+        "effect": "Improves the quality of a flask",
+        "use": "Right click this item then left click a flask to apply it."
+      }
+    },
+    "Gold": {
+      "source": "https://poe2db.tw/sp/Gold",
+      "es": {
+        "name": "Oro",
+        "effect": "Se puede gastar en los vendedores.",
+        "use": ""
+      },
+      "en": {
+        "name": "Gold",
+        "effect": "Can be spent at Vendors.",
+        "use": ""
+      }
+    }
+  },
+  "keywords": {
+    "Armour": {
+      "es": {
+        "title": "Armadura",
+        "text": "La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico. La reducción de daño de la armadura es proporcional a la cantidad de daño y es más eficaz reduciendo los impactos más pequeños."
+      },
+      "en": {
+        "title": "Armour",
+        "text": "Armour reduces Damage taken from Hits. By default, Armour only applies to Physical Damage. Damage reduction from Armour is proportional to the amount of Damage, and is more effective at reducing smaller hits."
+      }
+    },
+    "Evasion": {
+      "es": {
+        "title": "Evasion",
+        "text": "La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante."
+      },
+      "en": {
+        "title": "Evasion",
+        "text": "Evasion Rating grants a chance to Evade enemy Hits, preventing them from Hitting you at all. Exact chance to Evade also depends on the attacker's Accuracy."
+      }
+    },
+    "EnergyShield": {
+      "es": {
+        "title": "Escudo de energía",
+        "text": "El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo. El daño de caos elimina el doble de escudo de energía. El daño del sangrado y el veneno atraviesa el escudo de energía para quitar vida directamente."
+      },
+      "en": {
+        "title": "Energy Shield",
+        "text": "Energy Shield protects your Life by taking damage instead. Rapidly Recharges if you don't lose Energy Shield for a short time. Chaos damage removes twice as much Energy Shield. Damage from Bleeding and Poison bypasses Energy Shield to remove Life directly."
+      }
+    },
+    "Resistances": {
+      "es": {
+        "title": "Resistencias",
+        "text": "Las resistencias reducen el daño recibido del tipo de daño correspondiente: fuego, hielo, rayo y caos, hasta un máximo. Las resistencias de fuego, hielo y rayo son resistencias elementales. Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión. Tus resistencias elementales van disminuyendo a medida que avanzas en el juego. Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir."
+      },
+      "en": {
+        "title": "Resistances",
+        "text": "Resistances reduce damage taken of the corresponding damage type — Fire, Cold, Lightning or Chaos — up to a Maximum. Fire, Cold and Lightning Resistances are Elemental Resistances. Resistances can be improved with Equipment, Passives & Quest items. Your Elemental Resistances are lowered as you progress through the game. Elemental Resistances are a vital defensive tool, and should be one of the first things to check if you're having difficulty surviving."
+      }
+    },
+    "MaximumResistances": {
+      "es": {
+        "title": "Resistencias máximas",
+        "text": "Las resistencias elementales o de caos máximas son, por defecto, del 75%. Las resistencias máximas no pueden superar el 90%."
+      },
+      "en": {
+        "title": "Maximum Resistances",
+        "text": "The default maximum for Elemental or Chaos resistances is 75%. Maximum resistances cannot be raised above 90%."
+      }
+    },
+    "Flask": {
+      "es": {
+        "title": "Frascos",
+        "text": "Los frascos se utilizan para recuperar vida o maná. Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos. Los enemigos normales otorgan cargas de frascos equivalentes a la mitad de su poder de monstruo. Los enemigos raros y únicos otorgan cargas de frascos equivalentes al doble de su poder de monstruo. También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos. Los frascos solo pueden mantener sus cargas si están en un espacio para frasco."
+      },
+      "en": {
+        "title": "Flasks",
+        "text": "Flasks can be used to recover your Life or Mana. Flasks are not consumable, but require charges to use. Flask charges can be regained by killing enemies. Normal enemies grant Flask charges equal to half their Power Magic enemies grant Flask charges equal to their Power Rare and Unique enemies grant Flask charges equal to twice their Power Checkpoints and Wells completely refill Flasks when activated. Flasks can only hold charges while in a Flask slot."
+      }
+    },
+    "Checkpoint": {
+      "es": {
+        "title": "Puntos de control",
+        "text": "Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés. Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales. Si mueres, puedes elegir entre revivir en el pueblo o en el último punto de control al que habías llegado. Para este fin, los transportadores también funcionan como puntos de control. También puedes teletransportarte entre los diferentes puntos de control de un área, o desde un punto de control a un transportador."
+      },
+      "en": {
+        "title": "Checkpoints",
+        "text": "Checkpoints are a form of saving your progress through Wraeclast and will often appear before Boss fights and at points of interest. Reaching a Checkpoint will refill your Life, Mana, Flasks and Charms. On death, you can choose to revive either in Town or at the last Checkpoint you reached. For this purpose, Waypoints also function as Checkpoints. You can also teleport between Checkpoints within an area, or from a Checkpoint to the Waypoint."
+      }
+    },
+    "Wells": {
+      "es": {
+        "title": "Pozos",
+        "text": "Hay un pozo en todos los pueblos y, si haces clic en él, rellenará tus frascos y restaurará tu vida y tu maná."
+      },
+      "en": {
+        "title": "Wells",
+        "text": "Wells are present in every Town, and will refill your Flasks as well as restoring your Life and Mana when used."
+      }
+    },
+    "ItemRarity": {
+      "es": {
+        "title": "Rareza de objetos",
+        "text": "Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones). Las clases de objetos que no tienen estas rarezas, como los objetos monetarios, tienen una rareza individual para cada objeto. Los objetos mágicos pueden tener 2 modificadores: un prefijo y un sufijo. Los objetos raros pueden tener hasta 6 modificadores: 3 prefijos y 3 sufijos. Los enemigos más poderosos y peligrosos tienen mayor probabilidad de dar objetos más raros."
+      },
+      "en": {
+        "title": "Item Rarity",
+        "text": "Items can be Normal (grey), Magic (blue), Rare (yellow) or Unique (brown). Item Classes which do not have these rarities, such as Currency, have individual rarity for each item. Magic items can have 2 Modifiers; a Prefix and a Suffix. Rare items can have up to 6 Modifiers; 3 Prefixes and 3 Suffixes. More powerful and dangerous enemies are more likely to drop rarer Items."
+      }
+    },
+    "Quality": {
+      "es": {
+        "title": "Calidad",
+        "text": "La calidad otorga bonificaciones pequeñas a un objeto en función del tipo de objeto que sea, hasta un máximo por defecto del 20%. Las armas marciales ganan un 1% más de daño físico por cada punto de calidad que tengan. Las armaduras ganan un 1% más de armadura, evasión, escudo de energía y barrera rúnica por cada punto de calidad. Los anillos y los amuletos tienen varios tipos de calidad posibles que otorgan bonificaciones a modificadores específicos del objeto. Los frascos ganan un 1% más de recuperación de vida y maná por cada punto de calidad. Los viales ganan duración aumentada un 1% por cada punto de calidad. Las gemas de habilidad y el equipamiento que otorga habilidades otorgan una bonificación específica a su habilidad en función de su calidad."
+      },
+      "en": {
+        "title": "Quality",
+        "text": "Quality grants small bonuses to an item depending on the type of item, up to a default maximum of 20%. Martial Weapons gain 1% more Physical damage per Quality. Armours gain 1% more Armour, Evasion, Energy Shield and Runic Ward per Quality. Rings and Amulets have a number of possible quality types that provide bonuses to specific modifiers on the item. Flasks gain 1% more Life and Mana recovery per Quality. Charms gain 1% increased duration per Quality. Skill Gems or equipment that grant Skills grant a specific bonus to their Skill based on their Quality."
+      }
+    },
+    "Rune": {
+      "es": {
+        "title": "Runa",
+        "text": "Las runas son aumentos de origen y fabricación kalguranos."
+      },
+      "en": {
+        "title": "Rune",
+        "text": "Runes are Augments of Kalguuran origin and make."
+      }
+    },
+    "Charm": {
+      "es": {
+        "title": "Viales",
+        "text": "Los viales son objetos protectores que puedes equipar para que activen automáticamente un efecto defensivo cuando se cumpla una determinada condición. De forma similar a los frascos, los viales requieren cargas para poder activarse, que se obtienen matando monstruos. Los monstruos otorgan cargas equivalentes a la mitad de su poder de monstruo. También puedes rellenar totalmente los viales interactuando con los puntos de control y los pozos. La cantidad máxima de espacios para viales está limitada a 3."
+      },
+      "en": {
+        "title": "Charms",
+        "text": "Charms are protective trinkets you can equip that automatically trigger a defensive effect when a specific condition is met. Similar to Flasks, Charms require charges to trigger. Charm charges can be regained by killing monsters, granting charges equal to half of the monster's Power. Checkpoints and Wells completely recharge Charms when activated. The maximum number of Charm slots is capped at 3."
+      }
+    },
+    "Block": {
+      "es": {
+        "title": "Bloqueo",
+        "text": "Si bloqueas completamente, impides el daño de un impacto entrante. Aún recibirás los aturdimientos del impacto bloqueado. No puedes bloquear mientras estés aturdido o congelado. Algunas habilidades de los jefes no se pueden bloquear. Podrás distinguirlas por el brillo rojo y las indicaciones de audio que aparecerán cuando el jefe se prepare para lanzar la habilidad."
+      },
+      "en": {
+        "title": "Block",
+        "text": "Blocking completely prevents the damage of an incoming Hit. You will still take any Stun from the Blocked hit. You can't Block while Stunned or Frozen. Some Skills used by Bosses cannot be blocked. These are indicated by a red glow and audio cue during the windup of the Skill."
+      }
+    },
+    "AscendancyPoints": {
+      "es": {
+        "title": "Puntos de ascendencia",
+        "text": "Los puntos de habilidades pasivas de ascendencia se pueden asignar en tu árbol de habilidades de ascendencia una vez que hayas elegido tu ascendencia. Puedes desbloquear tu clase de ascendencia completando cualquier prueba de ascensión. Si quieres cambiar de ascendencia, debes completar una prueba de ascensión de la mayor dificultad que ya hayas completado y, a continuación, interactuar con el Altar de ascendencia sin tener ningún punto de habilidad pasiva de ascendencia asignado actualmente. El Maestro de pruebas y Balbala te ofrecerán la opción de reintegrar tus puntos de pasivas en las salas que tengan Altares de ascendencia para facilitar este proceso. Puedes obtener 4 sets de 2 puntos de ascendencia, para un total de 8, de las siguientes maneras: Set 1: Completando el piso 1 de la Prueba de las sekhemas o completando las Pruebas de Caos con al menos 7 pruebas Set 2 - Completando el piso 2 de la Prueba de las sekhemas o completando las Pruebas de Caos Set 3 - Completando el piso 3 de la Prueba de las sekhemas o completando las Pruebas de Caos con al menos 10 pruebas Set 4 - Completando el piso 4 de la Prueba de las sekhemas o completando el desafío secreto que se encuentra detrás de la puerta cerrada en las Pruebas de Caos"
+      },
+      "en": {
+        "title": "Ascendancy Points",
+        "text": "Ascendancy Passive Skill Points can be allocated in your Ascendancy Skill Tree once you have chosen your Ascendancy. Your Ascendancy class is unlocked by completing any Ascension Trial. In order to change your Ascendancy, you must complete an Ascension Trial to the furthest extent you have successfully already done so, and then interact with the Ascendancy Altar while you have no Ascendancy Passive Skill Points currently assigned. Trialmaster and Balbala will offer the ability to refund passive points while in rooms with Ascendancy Altars to facilitate this. You can obtain 4 sets of 2 Ascendancy Points for a total of 8 in the following ways: Set 1 - Completing floor 1 of the Trial of the Sekhemas or completing the Trials of Chaos with at least 7 Trials Set 2 - Completing floor 2 of the Trial of the Sekhemas or completing the Trials of Chaos Set 3 - Completing floor 3 of the Trial of the Sekhemas or completing the Trials of Chaos with at least 10 Trials Set 4 - Completing floor 4 of the Trial of the Sekhemas or completing the secret challenge behind the locked door in the Trials of Chaos"
+      }
+    },
+    "WeaponSetPassiveSkillPoints": {
+      "es": {
+        "title": "Puntos de habilidades pasivas de set de arma",
+        "text": "Los puntos de habilidades pasivas de set de arma se pueden asignar de forma diferente en cada uno de tus árboles de pasivas de set de arma, incluido tu árbol de pasivas por defecto."
+      },
+      "en": {
+        "title": "Weapon Set Passive Skill Points",
+        "text": "Weapon Set Passive Skill Points can be allocated differently in each of your Weapon Set Passive Trees, including your default Passive Tree."
+      }
+    },
+    "Waystone": {
+      "es": {
+        "title": "Piedras guía",
+        "text": "Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas. Las piedras guía de grados más altos abren áreas de nivel más alto, las cuales contienen monstruos más difíciles que dan objetos de nivel más alto, y permiten el uso de pasivas del Atlas de grados más altos. También puedes modificar las piedras guía para aumentar la dificultad y las recompensas de los monstruos que encuentras en los mapas."
+      },
+      "en": {
+        "title": "Waystones",
+        "text": "Waystones are items that can be used to travel to Maps on the Atlas. Higher Waystone tiers open higher level areas containing more difficult monsters which drop higher level items and allows the use of higher tier Atlas Passives. Waystones can be modified to increase the difficulty and reward of monsters encountered in Maps."
+      }
+    }
+  }
+}

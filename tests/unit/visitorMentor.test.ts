@@ -98,15 +98,16 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
   });
 
   it("lo que no sabe, lo dice sin inventar y sugiere preguntas que un visitante sí puede hacer", async () => {
-    const answer = await ask("¿Qué clase es mejor para empezar?");
+    const answer = await ask("¿Dónde se farmea más rápido?");
     expect(answer.intent).toBe("unsupported");
-    expect(answer.answer).toContain("no me lo voy a inventar");
+    expect(answer.answer).toContain("Esto aún no lo sé, y no me lo voy a inventar");
+    expect(answer.answer).toContain("«Guía de tu acto»");
     expect(answer.unsupported?.examples).toEqual([
       "¿Qué build me hago para empezar?",
       "¿Cómo mato al jefe del acto 1?",
       "¿En qué gasto un Orbe exaltado?",
     ]);
-    expect((await ask("Which class is best to start?", "en")).unsupported?.examples[0]).toBe("What build should I make to start?");
+    expect((await ask("Where do I farm fastest?", "en")).unsupported?.examples[0]).toBe("What build should I make to start?");
   });
 });
 
@@ -163,7 +164,7 @@ describe("la conversación de quien empieza", () => {
     expect(answer.intent).toBe("conversation");
     expect(answer.answer).toContain("Elige arma y habilidad principal");
     expect(answer.answer).toContain("guía del acto 1");
-    expect(answer.answer).toContain("No te digo qué clase es mejor");
+    expect(answer.answer).toContain("Qué clase es mejor no lo sé con datos");
     expect((await ask("I'm new, where do I start?", "en")).answer).toContain("Pick a weapon and a main skill");
   });
 });

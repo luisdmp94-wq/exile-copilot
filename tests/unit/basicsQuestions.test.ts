@@ -118,7 +118,7 @@ describe("comparar dos piezas manda al comparador de la web", () => {
       items: [item("arma", "weapon", "Vara del pecador", { baseType: "Varita de hueso", rarity: "unique", itemLevel: 40 })],
     });
     const answer = answerItemCompareQuestion(LUIS, unique, "es")!;
-    expect(answer).toContain("Guías → abre tu acto → «Gemas y piezas» → «¿Cuál de estas dos es mejor?»");
+    expect(answer).toContain("Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza»");
     expect(answer).toContain("Ctrl+Alt+C");
     expect(answer).toContain("Ahora llevas de arma: «Vara del pecador» (Varita de hueso, única, nivel de objeto 40)");
     expect(answer).toContain("Que sea única o amarilla no decide");
@@ -128,8 +128,8 @@ describe("comparar dos piezas manda al comparador de la web", () => {
   });
 
   it("los nombres que cita existen en la web", () => {
-    expect(read("src/components/ItemCompareCard.tsx")).toContain('"¿Cuál de estas dos es mejor?"');
-    expect(read("src/components/ItemCompareCard.tsx")).toContain('"Which of these two is better?"');
+    expect(read("src/components/PieceCompareTool.tsx")).toContain('"Compara una pieza"');
+    expect(read("src/components/PieceCompareTool.tsx")).toContain('"Compare an item"');
     expect(read("src/sections/GuidesSection.tsx")).toContain('"Gemas y piezas"');
     expect(read("src/sections/GuidesSection.tsx")).toContain('"Gems and items"');
   });
@@ -154,7 +154,7 @@ describe("comparar dos piezas manda al comparador de la web", () => {
     );
     expect(answer.responseMode).toBe("rules");
     expect(answer.unsupported).toBeNull();
-    expect(answer.answer).toContain("«¿Cuál de estas dos es mejor?»");
+    expect(answer.answer).toContain("«Compara una pieza»");
     expect(answer.answer).not.toContain("Mejorar el arma");
   });
 

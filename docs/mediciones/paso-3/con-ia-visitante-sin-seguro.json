@@ -1,0 +1,302 @@
+[
+  {
+    "id": "visitante.1",
+    "tanda": "visitante",
+    "question": "¿Qué clase es mejor para empezar?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Todas las clases son viables al inicio, pero algunas son más cómodas para principiantes.\n\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n\n¿Con qué tipo de arma te gustaría jugar?"
+  },
+  {
+    "id": "visitante.2",
+    "tanda": "visitante",
+    "question": "Soy nuevo, ¿por dónde empiezo?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Empieza eligiendo arma y habilidad principal, y revisa la guía esencial del acto 1.\n\n• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.\n• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.\n\n¿Qué clase te gustaría probar?"
+  },
+  {
+    "id": "visitante.3",
+    "tanda": "visitante",
+    "question": "¿Qué build me hago para empezar?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Te guiaré paso a paso para montar tu build inicial.\n\n• Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.\n• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. No sé qué arma llevas.\n• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de arco?».\n• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a mi habilidad?» o «¿por qué combina … con …?».\n\n¿qué tipo de arma prefieres usar?"
+  },
+  {
+    "id": "visitante.4",
+    "tanda": "visitante",
+    "question": "¿Qué clases nuevas trae la 1.0?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "No tengo datos sobre las clases nuevas que trae la versión 1.0.\n\n• Esto aún no lo sé: qué trae de nuevo un parche no está en mis datos, y no me lo invento.\n• Dónde mirar: Grinding Gear Games publica las noticias y las notas del parche en pathofexile2.com."
+  },
+  {
+    "id": "visitante.5",
+    "tanda": "visitante",
+    "question": "¿Qué arma me conviene usar?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "El arma determina los ataques que puedes usar, cada tipo tiene sus propias habilidades.\n\n• Lo que sí sé: el arma decide qué ataques puedes usar, porque cada ataque solo vale con un tipo de arma. Las que tienen habilidades propias en los datos del juego: maza (23), arco (24), lanza (22), ballesta (25), bastón (21). Los hechizos no piden un arma concreta.\n• Dime una («un arco») y te enseño sus habilidades.\n\n¿Qué tipo de ataque o habilidad te gustaría usar?"
+  },
+  {
+    "id": "visitante.6",
+    "tanda": "visitante",
+    "question": "¿Qué habilidad me cojo?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Necesito saber qué arma usas para recomendarte una habilidad.\n\n• Para elegir habilidades necesito saber tu arma: cada ataque solo vale con un tipo de arma. Dime cuál llevas (maza (23), arco (24), lanza (22), ballesta (25), bastón (21)) o si lanzas hechizos, que no piden un arma concreta."
+  },
+  {
+    "id": "visitante.7",
+    "tanda": "visitante",
+    "question": "Me ha caído una gema de habilidad sin tallar, ¿qué hago con ella?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Necesitas añadir habilidades primero para saber qué gemas usar.\n\n• Aún no sé qué habilidades llevas: añádelas a tu personaje y elijo las que encajan con tu build."
+  },
+  {
+    "id": "visitante.8",
+    "tanda": "visitante",
+    "question": "¿Qué gema de asistencia le pongo a Bola de fuego?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Las tres asistencias que mejor encajan con Bola de fuego son:\n\n• Llama eterna I (grado I, fuerza): Las habilidades asistidas tienen la duración de la quemadura en los enemigos aumentada un 100%. Las habilidades asistidas tienen un 25% menos de magnitud de inflamabilidad.\n• Destrucción controlada (grado I, inteligencia): Los hechizos asistidos infligen un 25% más de daño de impactos. Las habilidades asistidas no pueden infligir impactos críticos.\n• Lanzamiento rápido I (grado I, inteligencia): Las habilidades asistidas tienen la velocidad de lanzamiento de hechizos aumentada un 15%.\n\n¿qué tipo de arma planeas usar con Bola de fuego?"
+  },
+  {
+    "id": "visitante.9",
+    "tanda": "visitante",
+    "question": "¿Cómo consigo más huecos para gemas de asistencia?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Usa orbes de joyero para ampliar los engarces de una gema de habilidad.\n\n• Orbe de joyero menor: «Hace que una gema de habilidad tenga 3 engarces para gemas de asistencia».\n• Orbe de joyero superior: «Hace que una gema de habilidad tenga 4 engarces para gemas de asistencia».\n• Orbe de joyero perfecto: «Hace que una gema de habilidad tenga 5 engarces para gemas de asistencia».\n• Cómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo.» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.\n\n¿Qué nivel de caída buscas para esas gemas?"
+  },
+  {
+    "id": "visitante.10",
+    "tanda": "visitante",
+    "question": "¿Qué es el espíritu?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "El espíritu es la reserva de poder que usan las habilidades permanentes.\n\n• Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n• Lo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n• Cómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros)."
+  },
+  {
+    "id": "visitante.11",
+    "tanda": "visitante",
+    "question": "No puedo usar una gema, me sale en rojo. ¿Por qué?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Una gema sale en rojo cuando no cumples el requisito que muestra en la línea roja.\n\n• Una gema o una pieza sale en rojo cuando no cumples algo de lo que pide: un nivel o un atributo. Mira qué línea está en rojo en ella: eso es lo que te falta.\n\n¿Qué atributo o nivel te indica que falta?"
+  },
+  {
+    "id": "visitante.12",
+    "tanda": "visitante",
+    "question": "¿Por qué muero tanto?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Mueres mucho porque tus resistencias elementales son bajas y se reducen con cada acto.\n\n• «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.» «Tus resistencias elementales van disminuyendo a medida que avanzas en el juego.»\n• De las guías de la web, cada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %."
+  },
+  {
+    "id": "visitante.13",
+    "tanda": "visitante",
+    "question": "¿Cómo subo las resistencias?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Mejoras tus resistencias con equipamiento, pasivas y objetos de misión.\n\n• Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• Para siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3 (guía en borrador), Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4 (guía en borrador), Salones de los muertos (+5 % a las 3 resistencias).\n\n¿Qué resistencia te cuesta más subir?"
+  },
+  {
+    "id": "visitante.14",
+    "tanda": "visitante",
+    "question": "¿Cuánta resistencia necesito?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel; en mapas llega al 75 %. Esa es la referencia habitual.\n\n• Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un 75 %. El tope normal es un 75 %: por encima no sirve."
+  },
+  {
+    "id": "visitante.15",
+    "tanda": "visitante",
+    "question": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Depende de tu estilo de juego: la armadura protege del daño físico, la evasión te ayuda a evitar golpes y el escudo de energía absorbe daño mientras recarga rápido.\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\n¿En qué tipo de contenido piensas usar tu defensa?"
+  },
+  {
+    "id": "visitante.16",
+    "tanda": "visitante",
+    "question": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Recarga tus frascos antes del jefe usando los puntos de control o los pozos que aparecen en el mapa.\n\n• Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n• Antes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\n¿Qué tipo de frasco sueles llevar en tus peleas?"
+  },
+  {
+    "id": "visitante.17",
+    "tanda": "visitante",
+    "question": "¿Dónde pongo los puntos de pasiva?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Para indicarte dónde colocar los puntos de pasiva necesito ver tu árbol y clase.\n\n• Para decirte dónde poner los puntos necesito tu personaje y su árbol: cada clase empieza en un sitio distinto.\n• Enséñamelo («Enseñarle mi personaje»). No hace falta ningún programa: dentro puedes marcar a mano los nodos que ya tienes cogidos. Con eso te digo tus próximos notables, cuántos puntos cuesta llegar a cada uno y el camino dibujado.\n\n¿Puedes mostrarme tu personaje y su árbol de habilidades?"
+  },
+  {
+    "id": "visitante.18",
+    "tanda": "visitante",
+    "question": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Sí, puedes cambiar pasivas devolviendo los puntos, aunque cuesta oro.\n\n• Sí, se pueden cambiar: devolver puntos de pasiva cuesta oro.\n• Sale de la ficha del oro en poe2db, que pone devolver pasivas («passive respec») entre los usos del oro (leída el 2026-11-30).\n\n¿Dónde quieres colocar los puntos de pasiva?"
+  },
+  {
+    "id": "visitante.19",
+    "tanda": "visitante",
+    "question": "¿Qué subo, fuerza, destreza o inteligencia?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "No puedo decidirte entre fuerza, destreza o inteligencia sin saber tus habilidades y gemas.\n\n• Regla: primero lo que te falte para ponerte algo (una pieza o una gema que salga en rojo). Aún no sé qué habilidades llevas, así que no puedo decirte qué atributo piden tus gemas."
+  },
+  {
+    "id": "visitante.20",
+    "tanda": "visitante",
+    "question": "¿Cuándo elijo la ascendencia?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Elegís la ascendencia al completar la Prueba de las sekhemas en el acto 2.\n\n• Se consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\n¿qué clase estás jugando?"
+  },
+  {
+    "id": "visitante.21",
+    "tanda": "visitante",
+    "question": "¿Qué ascendencia es mejor?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "No puedo decidir cuál es mejor sin conocer tu clase.\n\n• Qué ascendencias tienes depende de tu clase. Pregúntame por la tuya («¿qué ascendencias tiene la bruja?») o enséñame tu personaje.\n\n¿qué clase estás jugando?"
+  },
+  {
+    "id": "visitante.22",
+    "tanda": "visitante",
+    "question": "¿Cómo mato al jefe del acto 1?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "En la pelea contra el conde Geonor hay tres fases clave que debes manejar.\n\n• Antes del jefe final: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n• Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.\n• Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.\n\n¿qué fase te resulta más difícil?"
+  },
+  {
+    "id": "visitante.23",
+    "tanda": "visitante",
+    "question": "No puedo con Jamanra, ¿algún consejo?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "En la fase 1 de Jamanra mantente detrás del escudo de Asala y no te quedes quieto.\n\n• Jamanra · fase 1: Rayos y pilares eléctricos. En la tormenta de arena, quédate en la zona del escudo de Asala.\n• Jamanra · desde el 66 %: Tornados, lanzas y orbes de rayo. No te quedes quieto.\n• Salir de la zona segura durante la tormenta de arena mata muy rápido. Mata a los esbirros que aparezcan.\n\n¿en qué parte del combate sueles morir?"
+  },
+  {
+    "id": "visitante.24",
+    "tanda": "visitante",
+    "question": "¿Me he dejado algo importante en el acto 1?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Revisa la guía del acto 1 y no te saltes las recompensas clave.\n\n• Sale de la guía del acto 1 de la web: Guías → acto 1.\n• No te saltes las recompensas para siempre: puntos de pasiva de set de arma, vida y espíritu.\n• Al mejorar el equipo, busca primero velocidad de movimiento y después resistencias.\n\n¿qué parte del act 1 te cuesta más?"
+  },
+  {
+    "id": "visitante.25",
+    "tanda": "visitante",
+    "question": "¿Qué hago cuando acabe la campaña?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Al terminar el acto 4, sigue los tres interludios y después los mapas, cuidando tus resistencias.\n\n• De la guía del acto 4 de la web (aún en borrador): «Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia.»\n• Las resistencias bajan más: interludios −40 % a −50 %, mapas −60 %. Súbelas antes de salir del acto 4.\n\n¿Qué aspecto de tu personaje quieres mejorar para los interludios?"
+  },
+  {
+    "id": "visitante.26",
+    "tanda": "visitante",
+    "question": "¿En qué gasto un Orbe exaltado?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "El Orbe exaltado mejora un objeto raro añadiendo un modificador aleatorio siempre que tenga huecos libres.\n\n• Orbe exaltado, con las palabras del juego: «Mejora un objeto raro agregándole un nuevo modificador aleatorio». Y: «Los objetos raros pueden tener hasta seis modificadores aleatorios.»\n• O sea: solo sirve en una pieza rara (amarilla) con menos de 6 modificadores. En una blanca, una azul o una única no hace nada.\n• ¿Gastarlo ya? Con datos solo sé decirte dónde cabe: en una rara con sitio que vayas a seguir llevando. El modificador sale al azar, y se va con la pieza cuando la cambies. Cuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\n¿qué tipo de objeto raro estás pensando en potenciar?"
+  },
+  {
+    "id": "visitante.27",
+    "tanda": "visitante",
+    "question": "¿Para qué sirve un Orbe regio?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "El Orbe regio mejora un objeto mágico a raro y le añade 1 modificador.\n\n• Orbe regio, con las palabras del juego: «Mejora un objeto de mágico a raro y le agrega 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los modificadores actuales se mantienen y se agrega uno nuevo.»\n\n¿Qué objeto quieres mejorar con él?"
+  },
+  {
+    "id": "visitante.28",
+    "tanda": "visitante",
+    "question": "Me ha caído una pieza amarilla, ¿cómo sé si es mejor que la mía?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Compara ambas piezas en la web para ver cuál conviene más.\n\n• Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.\n• Que sea única o amarilla no decide: la comparación mira lo que pone en cada una, línea a línea.\n\n¿Qué estadísticas tiene tu pieza actual?"
+  },
+  {
+    "id": "visitante.29",
+    "tanda": "visitante",
+    "question": "¿En qué gasto el oro?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Puedes usar el oro en los vendedores del juego.\n\n• Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n• Las notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n\n¿Qué te gustaría comprar primero?"
+  },
+  {
+    "id": "visitante.30",
+    "tanda": "visitante",
+    "question": "¿Cómo comercio con otros jugadores?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "No tengo datos exactos, pero sé que el oro no se comercia y puedes consultar la web oficial para más info.\n\n• Lo poco que sí tengo: el oro no se puede comerciar entre jugadores (nota de poe2db), y qué hace cada moneda («¿Para qué sirve un Orbe regio?»).\n• Dónde mirar: la web oficial del juego, pathofexile2.com."
+  }
+]

@@ -126,7 +126,7 @@ describe("preguntas que el Mentor no supo contestar", () => {
     const question = "tengo un arma unica pero no se si esta bien de daño me lo cambio por una varita amarilla?";
     const before = (await stored()).length;
     const answer = await ask(question);
-    expect(answer.answer).toContain("«¿Cuál de estas dos es mejor?»");
+    expect(answer.answer).toContain("«Compara una pieza»");
     expect(answer.answer).not.toMatch(/no veo una causa clara/);
     expect(await stored()).toHaveLength(before);
   });

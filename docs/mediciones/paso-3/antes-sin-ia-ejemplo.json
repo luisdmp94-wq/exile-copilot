@@ -1,0 +1,212 @@
+[
+  {
+    "id": "ejemplo.1",
+    "tanda": "ejemplo",
+    "question": "¿Qué clase es mejor para empezar?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.2",
+    "tanda": "ejemplo",
+    "question": "Soy nuevo, ¿por dónde empiezo?",
+    "intent": "next_improvement",
+    "answer": "Lo siguiente que haría: Revisar los huecos que no he visto. Un hueco vacío es vida, resistencias o daño que no recibes. Solo lo sé seguro si me enseñas la pieza."
+  },
+  {
+    "id": "ejemplo.3",
+    "tanda": "ejemplo",
+    "question": "¿Qué build me hago para empezar?",
+    "intent": "conversation",
+    "answer": "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.\n• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. Llevas ballesta: el juego tiene 25 habilidades de ballesta.\n• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de ballesta?».\n• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a Esquirlas galvánicas?» o «¿por qué combina … con …?».\n• Paso 4, comprueba que todo vale con tu arma: «¿mi build me vale con mi arma?».\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nEsto dice qué puedes usar y por qué, no cuánto daño hace: eso no lo calculo. Sale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.4",
+    "tanda": "ejemplo",
+    "question": "¿Qué clases nuevas trae la 1.0?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.5",
+    "tanda": "ejemplo",
+    "question": "¿Qué arma me conviene usar?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.6",
+    "tanda": "ejemplo",
+    "question": "¿Qué habilidad me cojo?",
+    "intent": "conversation",
+    "answer": "Llevas ballesta: el juego tiene 25 habilidades de ballesta, y solo valen con esa arma en la mano. Las que más se parecen a lo que ya usas:\n• Granada explosiva (nivel de gema 1): Dispara una granada que rebota y provoca una explosión ardiente devastadora cuando se consume su mecha.\n• Saetas de escarcha permanente (nivel de gema 1): Carga tu ballesta con saetas heladas que se fragmentan durante el vuelo e infligen daño a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n• Saetas de fragmentación (nivel de gema 1): Carga tu ballesta con saetas perforantes que se fragmentan durante el vuelo.\n• Saetas perforadoras de armadura (nivel de gema 1): Cargas tu ballesta con una reserva de saetas que se pueden disparar rápidamente y que rompen la armadura de los enemigos.\n• Disparo incendiario (nivel de gema 3): Carga tu ballesta con saetas ardientes que se fragmentan durante el vuelo e infligen daño y queman a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n\nHay 19 más. Para verlas todas y elegir con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\n«Nivel de gema» es el nivel de la gema de habilidad sin tallar que hace falta para tallarla. Sale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.7",
+    "tanda": "ejemplo",
+    "question": "Me ha caído una gema de habilidad sin tallar, ¿qué hago con ella?",
+    "intent": "conversation",
+    "answer": "No me dices de qué nivel es tu gema de habilidad sin tallar (lo pone en la propia gema): puedes tallar cualquier habilidad de ese nivel de gema o menos. Te enseño las más bajas, hasta nivel de gema 1. Hay más de nivel de gema 3, 5, 7, 9, 11, 13: dime el nivel de tu gema y te enseño también esas. Las que mejor encajan con lo que ya llevas (rayo, ataque, proyectil):\n• Flecha de rayo (nivel de gema 1, destreza, arma: arco): Disparas una flecha cargada al objetivo.\n• Pararrayos (nivel de gema 1, destreza, arma: arco): Dispara una flecha que cae desde arriba para crear un estallido de rayo.\n• Saetas de escarcha permanente (nivel de gema 1, arma: ballesta): Carga tu ballesta con saetas heladas que se fragmentan durante el vuelo e infligen daño a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n• Saetas de fragmentación (nivel de gema 1, arma: ballesta): Carga tu ballesta con saetas perforantes que se fragmentan durante el vuelo.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.8",
+    "tanda": "ejemplo",
+    "question": "¿Qué gema de asistencia le pongo a Bola de fuego?",
+    "intent": "conversation",
+    "answer": "Para Bola de fuego, las asistencias que mejor le van son:\n• Destello de maná (grado II, inteligencia): Las habilidades asistidas activan Destello de maná al infligir un impacto crítico.\n• Fuego desatado (grado II, inteligencia): Las quemaduras aplicadas por las habilidades asistidas se propagan a otros enemigos que permanezcan en un radio de 1.5 metros durante 1 segundo.\n• Lanzamiento calculado (grado II, inteligencia): Las habilidades de hechizos asistidas tienen un 15% menos de velocidad de lanzamiento de hechizos.\n\nSolo te enseño hasta grado II. Si tu gema sin tallar es de un grado más alto, dímelo en la pregunta («de grado III»).\n\nSale de los datos del juego y de reglas fijas, sin IA. Para afinarlo con el grado de tu gema sin tallar y tus huecos: Guías → «¿Qué gema de asistencia pongo?»."
+  },
+  {
+    "id": "ejemplo.9",
+    "tanda": "ejemplo",
+    "question": "¿Cómo consigo más huecos para gemas de asistencia?",
+    "intent": "conversation",
+    "answer": "Los huecos (engarces) de asistencia se añaden a cada gema de habilidad con orbes de joyero. Lo que dice cada uno en el juego:\n• Orbe de joyero menor: «Hace que una gema de habilidad tenga 3 engarces para gemas de asistencia».\n• Orbe de joyero superior: «Hace que una gema de habilidad tenga 4 engarces para gemas de asistencia».\n• Orbe de joyero perfecto: «Hace que una gema de habilidad tenga 5 engarces para gemas de asistencia».\n\nCómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo.» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.\n\npoe2db les pone nivel de caída 25, 45, 65, por ese orden. Eres nivel 70: ya puede caerte el orbe de joyero perfecto.\n\nEn qué zona cae cada uno, y con cuántos engarces empieza una gema, no lo tengo en mis datos.\n\nSon los textos del propio juego, tal como los publica poe2db (leídos el 2026-11-24), sin IA."
+  },
+  {
+    "id": "ejemplo.10",
+    "tanda": "ejemplo",
+    "question": "¿Qué es el espíritu?",
+    "intent": "conversation",
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\nLo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n\nTú llevas: Heraldo de trueno (reserva 30 espíritu).\n\nCómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros).\n\nSale del texto del propio juego (poe2db), de los datos de gemas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.11",
+    "tanda": "ejemplo",
+    "question": "No puedo usar una gema, me sale en rojo. ¿Por qué?",
+    "intent": "conversation",
+    "answer": "Una gema o una pieza sale en rojo cuando no cumples algo de lo que pide: un nivel o un atributo. Mira qué línea está en rojo en ella: eso es lo que te falta.\n\nCada gema pide el atributo de su color: roja, fuerza; verde, destreza; azul, inteligencia.\n\nTienes fuerza 95 · destreza 185 · inteligencia 42. Tu atributo más bajo es inteligencia: las gemas azuls son las que antes te saldrán en rojo.\n\nDe tus piezas, no cumples: Doom Song pide 210 de destreza (tienes 185).\n\nCuánto pide cada gema a cada nivel no lo tengo en mis datos: lo pone la propia gema. Para subir un atributo: nodos de atributo del árbol de pasivas, o una pieza que lo dé.\n\nSale de tu personaje y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "ejemplo.12",
+    "tanda": "ejemplo",
+    "question": "¿Por qué muero tanto?",
+    "intent": "explain_priority",
+    "answer": "Si mueres a menudo, lo primero que revisaría es «Cubrir resistencias elementales». Tienes resistencias elementales conocidas por debajo del umbral provisional: hielo 61% (te faltan 14 puntos), rayo 40% (te faltan 35 puntos). Con rayo al 40% recibes 2,4 veces más daño de rayo que con el 75%."
+  },
+  {
+    "id": "ejemplo.13",
+    "tanda": "ejemplo",
+    "question": "¿Cómo subo las resistencias?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.14",
+    "tanda": "ejemplo",
+    "question": "¿Cuánta resistencia necesito?",
+    "intent": "conversation",
+    "answer": "Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un 75 %. El tope normal es un 75 %: por encima no sirve.\n\nCada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %. Lo que hoy te basta se queda corto en el acto siguiente.\n\nTu personaje tiene: fuego 75 %, hielo 61 %, rayo 40 %. Ninguna está por debajo del 30 %.\n\nEstá en Guías → «Acto 1: cómo no morir antes del acto 2» → «Resistencias». Sale de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.15",
+    "tanda": "ejemplo",
+    "question": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "intent": "conversation",
+    "answer": "Ninguna de tus 3 habilidades (Esquirlas galvánicas, Disparo de huida, Heraldo de trueno) usa escudo: con un arma a dos manos no pierdes nada de lo que ya llevas.\n\nLo que no sé decirte con datos es cuánto daño pierdes ni cuánto más aguantas con escudo: esas cifras no las tengo. Un arma a dos manos ocupa las dos manos: es una cosa o la otra.\n\nSi lo que te pasa es que mueres, pregúntame «¿por qué muero?» y miro tu equipo.\n\nSale de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "ejemplo.16",
+    "tanda": "ejemplo",
+    "question": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "intent": "next_improvement",
+    "answer": "Lo siguiente que haría: Revisar los huecos que no he visto. Un hueco vacío es vida, resistencias o daño que no recibes. Solo lo sé seguro si me enseñas la pieza."
+  },
+  {
+    "id": "ejemplo.17",
+    "tanda": "ejemplo",
+    "question": "¿Dónde pongo los puntos de pasiva?",
+    "intent": "conversation",
+    "answer": "No he sabido leer tus pasivas: no son nodos de este árbol (pasa con las escritas a mano). Pega tu código de Path of Building 2 en «Editar personaje» → «Rellénalo rápido» y te digo por dónde seguir."
+  },
+  {
+    "id": "ejemplo.18",
+    "tanda": "ejemplo",
+    "question": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "intent": "conversation",
+    "answer": "No he sabido leer tus pasivas: no son nodos de este árbol (pasa con las escritas a mano). Pega tu código de Path of Building 2 en «Editar personaje» → «Rellénalo rápido» y te digo por dónde seguir."
+  },
+  {
+    "id": "ejemplo.19",
+    "tanda": "ejemplo",
+    "question": "¿Qué subo, fuerza, destreza o inteligencia?",
+    "intent": "conversation",
+    "answer": "Tienes fuerza 95 · destreza 185 · inteligencia 42.\n\nTus gemas: 3 de destreza.\n\nNo cumples: Doom Song pide 210 de destreza (tienes 185).\n\nSube eso primero: una pieza que no te puedes poner no te da nada.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.20",
+    "tanda": "ejemplo",
+    "question": "¿Cuándo elijo la ascendencia?",
+    "intent": "conversation",
+    "answer": "Ya llevas una: Gemling Legionnaire. De cambiarla por otra no tengo datos.\n\nComo Mercenary eliges entre: Estratega, Cazador de brujas, Legionario gemita.\n\nPor lo que usas ahora, contando los nodos oficiales de cada una:\n• Estratega: 2 nodos hablan de proyectiles (2 de tus 3 habilidades).\n• Legionario gemita: 1 nodos hablan de rayo (2 de tus 3 habilidades); 1 nodos hablan de hielo (1 de tus 3 habilidades).\n• Cazador de brujas: ninguno nombra lo que hacen tus habilidades.\n\nSe consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\nCuál es la mejor no lo decido yo: no tengo datos para compararlas. La cuenta solo dice cuál nombra más lo que ya usas.\n\nSale del árbol oficial de pasivas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.21",
+    "tanda": "ejemplo",
+    "question": "¿Qué ascendencia es mejor?",
+    "intent": "conversation",
+    "answer": "Ya llevas una: Gemling Legionnaire. De cambiarla por otra no tengo datos.\n\nComo Mercenary eliges entre: Estratega, Cazador de brujas, Legionario gemita.\n\nPor lo que usas ahora, contando los nodos oficiales de cada una:\n• Estratega: 2 nodos hablan de proyectiles (2 de tus 3 habilidades).\n• Legionario gemita: 1 nodos hablan de rayo (2 de tus 3 habilidades); 1 nodos hablan de hielo (1 de tus 3 habilidades).\n• Cazador de brujas: ninguno nombra lo que hacen tus habilidades.\n\nSe consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\nCuál es la mejor no lo decido yo: no tengo datos para compararlas. La cuenta solo dice cuál nombra más lo que ya usas.\n\nSale del árbol oficial de pasivas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.22",
+    "tanda": "ejemplo",
+    "question": "¿Cómo mato al jefe del acto 1?",
+    "intent": "conversation",
+    "answer": "Jefe final del acto, en la mansión de Ogham. Pega con daño físico y de hielo.\n\n• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela.\n• Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva.\n\nAntes de entrar: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "ejemplo.23",
+    "tanda": "ejemplo",
+    "question": "No puedo con Jamanra, ¿algún consejo?",
+    "intent": "conversation",
+    "answer": "• El jefe final, Jamanra, la Abominación, pega con rayo. En la tormenta de arena, quédate detrás del escudo de la sekhema Asala.\n• Jamanra · fase 1: Rayos y pilares eléctricos. En la tormenta de arena, quédate en la zona del escudo de Asala.\n• Jamanra · desde el 66 %: Tornados, lanzas y orbes de rayo. No te quedes quieto.\n• El parche 0.5.2 le bajó a Jamanra, la Abominación, alrededor de un 17 % de vida. Desde el 0.5.0 está en El Acorazado: si una guía antigua habla de una «vanguardia», ya no existe.\n• Rayo: Jamanra, la Abominación (jefe final).\n\nAntes de entrar: Jamanra, la Abominación, el jefe final, pega con rayo: es la que más importa antes de entrar.\n\nSale de la guía del acto 2 de la web: Guías → acto 2."
+  },
+  {
+    "id": "ejemplo.24",
+    "tanda": "ejemplo",
+    "question": "¿Me he dejado algo importante en el acto 1?",
+    "intent": "conversation",
+    "answer": "Lo esencial del acto 1:\n\n• El jefe final, el conde Geonor, es el muro más nombrado: entra con al menos un 30 % de resistencia al hielo.\n• Al pasar al acto 2 pierdes un 10 % de resistencia al fuego, al hielo y al rayo.\n• Al mejorar el equipo, busca primero velocidad de movimiento y después resistencias.\n• No te saltes las recompensas para siempre: puntos de pasiva de set de arma, vida y espíritu.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "ejemplo.25",
+    "tanda": "ejemplo",
+    "question": "¿Qué hago cuando acabe la campaña?",
+    "intent": "next_improvement",
+    "answer": "Lo siguiente que haría: Revisar los huecos que no he visto. Un hueco vacío es vida, resistencias o daño que no recibes. Solo lo sé seguro si me enseñas la pieza."
+  },
+  {
+    "id": "ejemplo.26",
+    "tanda": "ejemplo",
+    "question": "¿En qué gasto un Orbe exaltado?",
+    "intent": "conversation",
+    "answer": "Orbe exaltado, con las palabras del juego: «Mejora un objeto raro agregándole un nuevo modificador aleatorio». Y: «Los objetos raros pueden tener hasta seis modificadores aleatorios.»\n\nO sea: solo sirve en una pieza rara (amarilla) con menos de 6 modificadores. En una blanca, una azul o una única no hace nada.\n\nPiezas raras tuyas con sitio: Doom Song (3 modificadores), Gale Crown (2 modificadores), Wretch Shell (2 modificadores), Fist Wraps (2 modificadores).\n\n¿Gastarlo ya? Con datos solo sé decirte dónde cabe: en una rara con sitio que vayas a seguir llevando. El modificador sale al azar, y se va con la pieza cuando la cambies. Cuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-24), sin IA."
+  },
+  {
+    "id": "ejemplo.27",
+    "tanda": "ejemplo",
+    "question": "¿Para qué sirve un Orbe regio?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.28",
+    "tanda": "ejemplo",
+    "question": "Me ha caído una pieza amarilla, ¿cómo sé si es mejor que la mía?",
+    "intent": "conversation",
+    "answer": "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «¿Cuál de estas dos es mejor?». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.\n\nQue sea única o amarilla no decide: la comparación mira lo que pone en cada una, línea a línea.\n\nSu límite: compara solo lo que pone en las dos piezas. No calcula el daño por segundo de un arma, ni mira tu árbol de pasivas ni tus gemas."
+  },
+  {
+    "id": "ejemplo.29",
+    "tanda": "ejemplo",
+    "question": "¿En qué gasto el oro?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.30",
+    "tanda": "ejemplo",
+    "question": "¿Cómo comercio con otros jugadores?",
+    "intent": "unsupported",
+    "answer": "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  }
+]

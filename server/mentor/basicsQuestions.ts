@@ -19,11 +19,25 @@ import { isItemSwapQuestion, normalizeQuestion } from "../../shared/mentorIntent
 import { exportClassName } from "../../shared/passiveTree.js";
 import { ASCENDANCY_FROM_SPANISH } from "../../shared/pobBuild.js";
 import { resistanceTargetFor } from "../../shared/quickReview.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import type { AdviceLang, GemAttribute, GemSkill } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill } from "../advice/gemLocale.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { isSkillChoiceQuestion, needsShield, weaponOf } from "./gameQuestions.js";
+import { keywordSentence, loadGameTexts } from "./gameTexts.js";
 import { isSupportSocketQuestion, type GemKnowledge } from "./gemQuestion.js";
+
+/** Las clases del árbol oficial, con el nombre que les da la web en cada idioma. */
+export const CLASS_NAMES: ReadonlyArray<{ exportName: string; es: string; en: string }> = [
+  { exportName: "Warrior", es: "Guerrero", en: "Warrior" },
+  { exportName: "Mercenary", es: "Mercenario", en: "Mercenary" },
+  { exportName: "Ranger", es: "Exploradora", en: "Ranger" },
+  { exportName: "Huntress", es: "Cazadora", en: "Huntress" },
+  { exportName: "Monk", es: "Monje", en: "Monk" },
+  { exportName: "Sorceress", es: "Hechicera", en: "Sorceress" },
+  { exportName: "Witch", es: "Bruja", en: "Witch" },
+  { exportName: "Druid", es: "Druida", en: "Druid" },
+];
 
 // ---------------------------------------------------------------------------
 // Datos con fuente
@@ -143,7 +157,7 @@ const ASCENDANCY_SPANISH_DISPLAY: Record<string, string> = {
   chaman: "Chamán",
 };
 
-function ascendancyInSpanish(english: string): string {
+export function ascendancyInSpanish(english: string): string {
   const key = Object.keys(ASCENDANCY_SPANISH_DISPLAY).find((spanish) => ASCENDANCY_FROM_SPANISH[spanish] === english);
   return key ? ASCENDANCY_SPANISH_DISPLAY[key]! : english;
 }
@@ -210,8 +224,8 @@ export function answerItemCompareQuestion(question: string, profile: CharacterPr
   const q = normalizeQuestion(question);
 
   const where = en
-    ? "That is decided by comparing the two items, and the site does it: Guides → open your act → “Gems and items” → “Which of these two is better?”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
-    : "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «¿Cuál de estas dos es mejor?». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
+    ? "That is decided by comparing the two items, and the site does it: Guides → open your act → “Gems and items” → “Compare an item”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
+    : "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
 
   // La pieza de la que habla, si la web la conoce.
   const asked = SLOT_WORDS.find((entry) => entry.asks.test(q)) ?? null;
@@ -292,11 +306,19 @@ export function answerResistanceQuestion(question: string, profile: CharacterPro
       .map((element) => `${en ? element.en : element.es} ${typeof have![element.key] === "number" ? `${have![element.key]}${en ? "%" : " %"}` : "?"}`)
       .join(", ");
     const low = elements.filter((element) => typeof have![element.key] === "number" && (have![element.key] as number) < target);
+    // Con todas por encima de la referencia de campaña, se dice cuáles no llegan a la de mapas.
+    const shortForMaps = elements.filter((element) => typeof have![element.key] === "number" && (have![element.key] as number) < inMaps);
+    const mapsNote =
+      shortForMaps.length === 0
+        ? ""
+        : en
+          ? ` For maps (${inMaps}%) these fall short: ${shortForMaps.map((element) => element.en).join(", ")}.`
+          : ` Para mapas (${inMaps} %) se quedan cortas: ${shortForMaps.map((element) => element.es).join(", ")}.`;
     const verdict =
       low.length === 0
         ? en
-          ? `None is below ${target}%.`
-          : `Ninguna está por debajo del ${target} %.`
+          ? `None is below ${target}%.${mapsNote}`
+          : `Ninguna está por debajo del ${target} %.${mapsNote}`
         : en
           ? `Below ${target}%: ${low.map((element) => element.en).join(", ")}.`
           : `Por debajo del ${target} %: ${low.map((element) => element.es).join(", ")}.`;
@@ -379,7 +401,7 @@ export function answerRedRequirementQuestion(
     const shown = ATTRIBUTE_ORDER.map((attribute) => `${ATTRIBUTE[lang][attribute]} ${have![ATTRIBUTE_KEY[attribute]] ?? "?"}`).join(" · ");
     mine = en
       ? `You have ${shown}. Your lowest is ${ATTRIBUTE.en[lowest.attribute]}: ${GEM_COLOUR.en[lowest.attribute]} gems are the ones that will turn red first.`
-      : `Tienes ${shown}. Tu atributo más bajo es ${ATTRIBUTE.es[lowest.attribute]}: las gemas ${GEM_COLOUR.es[lowest.attribute]}s son las que antes te saldrán en rojo.`;
+      : `Tienes ${shown}. Tu atributo más bajo es ${ATTRIBUTE.es[lowest.attribute]}: las gemas ${GEM_COLOUR.es[lowest.attribute]}${lowest.attribute === "Int" ? "es" : "s"} son las que antes te saldrán en rojo.`;
   }
 
   // Piezas que piden más de lo que tiene.
@@ -409,7 +431,13 @@ export function answerRedRequirementQuestion(
   const gap = en
     ? "How much each gem asks for at each level isn't in my data: the gem itself says it. To raise an attribute: attribute nodes on the passive tree, or an item that gives it."
     : "Cuánto pide cada gema a cada nivel no lo tengo en mis datos: lo pone la propia gema. Para subir un atributo: nodos de atributo del árbol de pasivas, o una pieza que lo dé.";
-  const source = en ? "This comes from your character and the game's gem data, no AI." : "Sale de tu personaje y de los datos de gemas del juego, sin IA.";
+  const source = known
+    ? en
+      ? "This comes from your character and the game's gem data, no AI."
+      : "Sale de tu personaje y de los datos de gemas del juego, sin IA."
+    : en
+      ? "This comes from the game's gem data, no AI."
+      : "Sale de los datos de gemas del juego, sin IA.";
 
   return join([meaning, colours, named, mine, unmetLine, gap, source]);
 }
@@ -431,7 +459,8 @@ export function answerSupportSocketQuestion(question: string, profile: Character
     ? `How to use it: “${GAME_TEXTS.jewellerUseEn}” It only works on a gem that has fewer sockets than the orb gives. It goes gem by gem: one orb, one skill.`
     : `Cómo se usa: «${GAME_TEXTS.jewellerUseEs}» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.`;
 
-  const level = profile && profile.level > 0 ? profile.level : null;
+  // A quien no tiene personaje no se le dice «eres nivel 1».
+  const level = profile && !isVisitorProfile(profile) && profile.level > 0 ? profile.level : null;
   const dropLevels = orbs.map((orb) => orb.dropLevel);
   const drop = en
     ? `poe2db lists them with drop level ${dropLevels.join(", ")}, in that order.`
@@ -568,7 +597,15 @@ export function answerAscendancyQuestion(
     ? `You get it in the ${trial.trialEn} (act 2). From the site's guide: “${trial.en}” The ${trial.chaosEn} (act 3) gives ascendancy points 3 and 4.`
     : `Se consigue en la ${trial.trialEs} (acto 2). De la guía de la web: «${trial.es}» La ${trial.chaosEs} (acto 3) da los puntos de ascendencia 3 y 4.`;
 
-  const className = exportClassName(profile?.characterClass ?? null);
+  const q = ` ${normalizeQuestion(question)} `;
+  // «¿Cuándo…?» y «¿cómo…?» quieren primero dónde se consigue; «¿cuál es mejor?», que no se elige por él.
+  const asksWhen = /\b(cuando|como|donde|when|how|where)\b/.test(q) && !/\b(mejor|mejores|best|better)\b/.test(q);
+  const asksChange = /\b(cambi\w+|change|switch|swap)\b/.test(q);
+
+  // La clase: la del personaje o, si no la hay, la que nombre la pregunta («¿qué ascendencias tiene la bruja?»).
+  const ownClass = exportClassName(profile?.characterClass ?? null);
+  const askedClass = ownClass ? null : (q.trim().split(" ").map((word) => exportClassName(word)).find((name) => name !== null) ?? null);
+  const className = ownClass ?? askedClass;
   let options: Array<{ name: string; nodeStats: string[] }> = [];
   try {
     options = className ? ascendanciesOfClass(className) : [];
@@ -576,22 +613,44 @@ export function answerAscendancyQuestion(
     options = [];
   }
   const shownName = (name: string) => (en ? name : ascendancyInSpanish(name));
+  const limit = en
+    ? "Which one is best I can't decide: I have no data to compare them."
+    : "Cuál es la mejor no lo decido yo: no tengo datos para compararlas.";
+  const changeText = asksChange
+    ? keywordSentence(loadGameTexts(), "AscendancyPoints", lang, en ? /change your ascendancy|change ascendanc/i : /cambiar de ascendencia/i)
+    : null;
+  const change = changeText
+    ? en
+      ? `To change it, in the game's own words: “${changeText}”`
+      : `Para cambiarla, con las palabras del juego: «${changeText}»`
+    : "";
 
   if (options.length === 0) {
-    const unknown = en
-      ? "I don't know your class, so I can't list your ascendancies: set it in “Edit character”."
-      : "No sé tu clase, así que no puedo decirte qué ascendencias tienes: ponla en «Editar personaje».";
-    return join([unknown, how]);
+    const unknown =
+      profile === null || isVisitorProfile(profile)
+        ? en
+          ? "Which ascendancies you get depends on your class. Ask me about yours (“which ascendancies does the Witch have?”) or show me your character."
+          : "Qué ascendencias tienes depende de tu clase. Pregúntame por la tuya («¿qué ascendencias tiene la bruja?») o enséñame tu personaje."
+        : en
+          ? "I don't know your class, so I can't list your ascendancies: set it in “Edit character”."
+          : "No sé tu clase, así que no puedo decirte qué ascendencias tienes: ponla en «Editar personaje».";
+    return asksWhen ? join([how, unknown, change]) : join([limit, unknown, how, change]);
   }
 
   const already = profile?.ascendancy
     ? en
-      ? `You already have one: ${profile.ascendancy}. I have no data on changing it for another.`
-      : `Ya llevas una: ${profile.ascendancy}. De cambiarla por otra no tengo datos.`
+      ? `You already have one: ${profile.ascendancy}.`
+      : `Ya llevas una: ${shownName(profile.ascendancy)}.`
     : "";
-  const list = en
-    ? `As a ${profile!.characterClass} you choose between: ${options.map((option) => option.name).join(", ")}.`
-    : `Como ${profile!.characterClass} eliges entre: ${options.map((option) => shownName(option.name)).join(", ")}.`;
+  // El nombre de la clase, en el idioma de la página aunque el personaje venga importado en inglés.
+  const classShown = CLASS_NAMES.find((entry) => entry.exportName === className)?.[en ? "en" : "es"] ?? className!;
+  const list = ownClass
+    ? en
+      ? `As a ${classShown} you choose between: ${options.map((option) => option.name).join(", ")}.`
+      : `Como ${classShown} eliges entre: ${options.map((option) => shownName(option.name)).join(", ")}.`
+    : en
+      ? `The ${classShown} chooses between: ${options.map((option) => option.name).join(", ")}.`
+      : `${classShown} elige entre: ${options.map((option) => shownName(option.name)).join(", ")}.`;
 
   // Qué ascendencia nombra más lo que ya usa: se cuenta en los nodos oficiales.
   const own = ownSkills(gems, profile);
@@ -622,8 +681,8 @@ export function answerAscendancyQuestion(
                   .slice(0, 3)
                   .map((hit) =>
                     en
-                      ? `${hit.count} nodes mention ${hit.entry.en} (${ofYours(hit.skills)})`
-                      : `${hit.count} nodos hablan de ${hit.entry.es} (${ofYours(hit.skills)})`,
+                      ? `${hit.count} ${hit.count === 1 ? "node mentions" : "nodes mention"} ${hit.entry.en} (${ofYours(hit.skills)})`
+                      : `${hit.count} ${hit.count === 1 ? "nodo habla" : "nodos hablan"} de ${hit.entry.es} (${ofYours(hit.skills)})`,
                   )
                   .join("; ")}.`
               : en
@@ -633,14 +692,18 @@ export function answerAscendancyQuestion(
           .join("\n")}`
       : "";
 
-  const limit = en
-    ? "Which one is best I can't decide: I have no data to compare them. The count only says which one mentions most what you already use."
-    : "Cuál es la mejor no lo decido yo: no tengo datos para compararlas. La cuenta solo dice cuál nombra más lo que ya usas.";
+  const countNote = fit
+    ? en
+      ? "The count only says which one mentions most what you already use."
+      : "La cuenta solo dice cuál nombra más lo que ya usas."
+    : "";
   const source = en
     ? "This comes from the official passive tree and the site's guides, no AI."
     : "Sale del árbol oficial de pasivas y de las guías de la web, sin IA.";
 
-  return join([already, list, fit, how, limit, source]);
+  return asksWhen
+    ? join([how, already, change, list, fit, [limit, countNote].filter(Boolean).join(" "), source])
+    : join([limit, already, change, list, [fit, countNote].filter(Boolean).join("\n"), how, source]);
 }
 
 // ---------------------------------------------------------------------------
@@ -699,7 +762,8 @@ export function answerExaltedOrbQuestion(question: string, profile: CharacterPro
 // ---------------------------------------------------------------------------
 
 export function isShieldOrTwoHandedQuestion(normalizedQuestion: string): boolean {
-  const q = ` ${normalizedQuestion} `;
+  // «Escudo de energía» es una defensa, no llevar un escudo en la mano.
+  const q = ` ${normalizedQuestion} `.replace(/\bescudos? de energia\b|\benergy shields?\b/g, " ");
   const shield = /\bescudos?\b|\bshields?\b/.test(q);
   const twoHanded = /\b(dos|2) manos\b|\btwo hand(ed)?\b|\b2h\b|\b2 hand(ed)?\b/.test(q);
   const choice = /\b(o|or|vs|conviene|mejor|better|deberia|should)\b/.test(q);

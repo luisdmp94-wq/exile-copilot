@@ -101,7 +101,7 @@ const CASES: ReadonlyArray<[Exclude<RouteTopic, "none">, string, Partial<MentorR
   ["ascendancy", "cuando puedo elegir subclase", {}, /ascendencia/i],
   ["exalted_orb", "para que valen las monedas doradas que meten una linea", {}, /Orbe exaltado/],
   ["shield_or_two_handed", "voy con tabla o con el martillo grande", {}, /escudo/i],
-  ["compare_items", "me ha salido un mazo nuevo, me lo pongo", {}, /¿Cuál de estas dos es mejor\?/],
+  ["compare_items", "me ha salido un mazo nuevo, me lo pongo", {}, /Compara una pieza/],
   ["why_dying", "duro dos telediarios", {}, /revisión rápida|revisi[oó]n/i],
   ["lacks_damage", "los jefes me duran una eternidad", {}, /revisión rápida|revisi[oó]n/i],
   ["next_improvement", "mi personaje va regular, que le toca ya", {}, /revisión rápida|revisi[oó]n/i],
