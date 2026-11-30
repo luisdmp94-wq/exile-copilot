@@ -55,7 +55,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | --- | --- | --- |
 | 29-11 | 0. Punto de vuelta | La web de hoy marcada para poder volver en cinco minutos. Y la prueba con IA que estaba pendiente |
 | 29-11 | 1. Una sola puerta | **Hecho y publicado el 29-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
-| 29-11 | V. La ventanita, en pruebas | **Hecho y publicado el 29-11, menos subir el instalador.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos. **Falta que Luis cree la «release» en GitHub con los tres archivos:** hasta entonces la tarjeta dice «Todavía no está publicada» |
+| 29-11 | V. La ventanita, en pruebas | **Hecho y publicado.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos (29-11). El 30-11 se subió el instalador a GitHub y la tarjeta ya enseña «Descargar para Windows (versión 0.1.1)». Falta que la instale otra persona (paso 4) |
 | 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Queda para el 3 y 4-12 lo que no se tocó (ver el diario) |
 | 5 y 6-12 | 3. Las 30 preguntas del primer día | Lista de lo que preguntará alguien el día 11. Se prueban una a una. Lo que falle se arregla, o el Mentor dice claro «esto aún no lo sé» y a dónde ir |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
@@ -123,9 +123,9 @@ juega, y hoy nadie más puede tenerla.
 ## Lo que le toca a Luis
 
 1. ~~Decir sí o no a este plan y probar la portada nueva.~~ Hecho el 29-11.
-2. Para la ventanita: crear en GitHub la «release» con los tres archivos
-   (pasos en el diario del 29-11, paso V). Es lo único que falta para que
-   salga el botón de descarga.
+2. ~~Para la ventanita: crear en GitHub la «release» con los tres archivos.~~
+   Hecho el 30-11 (la subió Claude con la herramienta `gh`, con la sesión
+   que abrió Luis).
 3. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
    Una de ellas instala la ventanita.
 4. Decidir si se paga una IA con tope el día del lanzamiento.
@@ -281,3 +281,21 @@ lo que no depende de su cuenta de GitHub.
 - **Falta del paso V:** la release (Luis) y que la instale otra persona antes
   del día 11 (paso 4). El icono propio y la firma siguen pendientes.
 - Batería: lint, 1929 pruebas, npm run build y los ocho recorridos en verde, con la IA apagada. Por el camino salió un fallo viejo que solo se daba en desarrollo: cada cambio de área se apuntaba dos veces en el historial y la flecha de volver pedía dos pulsaciones. Arreglado (src/App.tsx, navigateWorkspace).
+
+### 30-11 · La ventanita ya se puede descargar
+
+- Luis pidió que la subiera yo. Se instaló la herramienta oficial de GitHub
+  (`gh`, con winget) y Luis inició sesión una vez. Desde ahora las versiones
+  de la ventanita se publican desde aquí, sin pasos a mano.
+- Publicada la release `ventanita-0.1.1` (rama `ventanita-guia`, marcada como
+  la última, no «pre-release») con los tres archivos.
+- Comprobado en producción, solo mirando: `/api/ventanita` responde
+  `available: true, version 0.1.1`; la tarjeta enseña «Descargar para Windows
+  (versión 0.1.1, unos 120 MB)»; lo que se descarga desde
+  `exilecopilot.com/ventanita/ExileCopilotVentanita-Setup.exe` tiene la misma
+  huella (sha512) que el instalador probado el 29-11.
+- **Publicar una versión nueva:** subir `version` en `overlay/package.json`,
+  `npm run instalador` y
+  `gh release create ventanita-X.Y.Z <los tres archivos> --repo luisdmp94-wq/exile-copilot --target ventanita-guia --title "Ventanita X.Y.Z (en pruebas)" --notes-file <notas> --latest`.
+- **Sigue faltando:** que la instale otra persona con doble clic (el aviso de
+  Windows no se ha visto en otro ordenador), el icono propio y la firma.
