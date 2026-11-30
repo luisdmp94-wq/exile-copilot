@@ -244,6 +244,11 @@ solo sale cuando hay una versión publicada.
   0.1.1; al cerrarla se instala sola y al abrirla otra vez ya es la 0.1.1 y
   dice «al día»; el desinstalador quita el programa y el acceso directo y
   deja la partida.
+- **Probado (1-12-2026), igual, con la 0.1.2:** la 0.1.1 instalada baja la
+  0.1.2, al cerrarla se instala sola y al abrirla otra vez dice «al día» y
+  enseña los textos nuevos; el desinstalador deja la partida. Ojo al probar:
+  si la instalada se cierra en modo captura no instala la versión bajada;
+  hay que cerrarla de forma normal (otra ventanita que le pida el sitio).
 - **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
   aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
   prueba una persona.
