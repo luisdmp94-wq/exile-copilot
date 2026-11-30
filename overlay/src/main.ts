@@ -4,7 +4,7 @@ import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcM
 import { EMPTY_ROSTER, onLog, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
 import { createClipboardCounter, shouldReadClipboard } from "./clipboardWatch";
-import { readAndCompare, sanitizeWorn, wear, wornTip, type CopiedRead, type Tip, type Worn } from "./itemTip";
+import { copyOutcome, sanitizeWorn, type Tip, type Worn } from "./itemTip";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
 import { keepInside } from "./place";
 import {
@@ -41,8 +41,8 @@ const BASE_WIDTH = 340;
 const TEST_KEYS = (process.env.VENTANITA_TECLAS_PRUEBA ?? "").split(",").map((key) => key.trim()).filter(Boolean);
 const KEYS =
   TEST_KEYS.length === 4
-    ? { prev: TEST_KEYS[0]!, next: TEST_KEYS[1]!, reward: TEST_KEYS[2]!, summary: TEST_KEYS[3]!, worn: null }
-    : { prev: "PageUp", next: "PageDown", reward: "End", summary: "Control+Alt+R", worn: "Home" };
+    ? { prev: TEST_KEYS[0]!, next: TEST_KEYS[1]!, reward: TEST_KEYS[2]!, summary: TEST_KEYS[3]! }
+    : { prev: "PageUp", next: "PageDown", reward: "End", summary: "Control+Alt+R" };
 
 /**
  * Qué sabe sacar la ventanita del registro. Si sube, la partida guardada se
@@ -65,7 +65,7 @@ interface Saved {
   /** Huellas de otros jugadores vistos: sus niveles y recompensas no cuentan. */
   others?: string[];
   settings: Settings;
-  /** Lo que lleva puesto cada personaje, apuntado con Inicio: el texto copiado de cada pieza, por hueco. */
+  /** Lo que lleva puesto cada personaje, apuntado al copiarlo: el texto copiado de cada pieza, por hueco. */
   worn?: Record<string, Worn>;
   x?: number;
   y?: number;
@@ -244,11 +244,7 @@ function update(run: Run): void {
 
 function updateSettings(patch: Partial<Settings>): void {
   saved = { ...saved, settings: { ...saved.settings, ...patch } };
-  if ("compare" in patch) {
-    // La tecla Inicio va con la opción: se sueltan las teclas y el siguiente repaso las vuelve a coger.
-    setShortcuts(false);
-    if (!saved.settings.compare) hideTip();
-  }
+  if ("compare" in patch && !saved.settings.compare) hideTip();
   persist();
   render();
   buildTrayMenu();
@@ -349,8 +345,8 @@ let tipTimer: NodeJS.Timeout | null = null;
 /** Cuánto se queda a la vista. */
 const TIP_MS = 9000;
 const TIP_WIDTH = 320;
-/** La última pieza copiada, por si el jugador pulsa Inicio («esta es la que llevo»). */
-let lastCopied: (CopiedRead & { text: string }) | null = null;
+/** La última pieza copiada y cuándo: copiarla otra vez enseguida es «esta es la que llevo». */
+let lastCopied: { text: string; at: number } | null = null;
 const readClipboardCount = createClipboardCounter();
 let clipboardCount = readClipboardCount?.() ?? 0;
 /** Solo en las pruebas: dónde guardar la imagen del cartelito. */
@@ -418,22 +414,17 @@ async function showTip(tip: Tip): Promise<void> {
 
 /** El jugador ha copiado algo en el juego: si es una pieza de equipo, se compara y sale el cartelito. */
 async function onCopied(text: string): Promise<void> {
-  const read = readAndCompare(text, wornNow(), saved.settings.compareStyle, saved.run.charLevel);
-  if (!read) return;
-  lastCopied = { ...read, text };
-  await showTip(read.tip);
-}
-
-/** Tecla Inicio: la última pieza copiada es la que lleva puesta. */
-async function markWorn(): Promise<void> {
-  if (!lastCopied) return;
-  const { worn, slot } = wear(wornNow(), lastCopied, lastCopied.text);
-  saved = { ...saved, worn: { ...(saved.worn ?? {}), [wornKey()]: worn } };
-  persist();
-  const item = lastCopied.item;
-  lastCopied = null;
-  buildTrayMenu();
-  await showTip(wornTip(item, slot));
+  const now = Date.now();
+  const outcome = copyOutcome(text, wornNow(), saved.settings.compareStyle, saved.run.charLevel, lastCopied, now);
+  if (!outcome) return;
+  // Tras apuntarla, una tercera copia seguida no vuelve a contar como «dos veces».
+  lastCopied = outcome.changed ? null : { text, at: now };
+  if (outcome.changed) {
+    saved = { ...saved, worn: { ...(saved.worn ?? {}), [wornKey()]: outcome.worn } };
+    persist();
+    buildTrayMenu();
+  }
+  await showTip(outcome.tip);
 }
 
 function forgetWorn(): void {
@@ -481,8 +472,6 @@ function setShortcuts(on: boolean): void {
     [KEYS.next, () => update(onMove(saved.run, 1, saved.settings.route))],
     [KEYS.reward, () => update(onMarkStep(saved.run))],
     [KEYS.summary, toggleSummary],
-    // Inicio solo se coge con «Comparar piezas» puesto.
-    ...(saved.settings.compare && KEYS.worn ? [[KEYS.worn, () => void markWorn()] as [string, () => void]] : []),
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
   const next = taken.length > 0 ? `Otro programa ya usa ${taken.join(", ")}: esa tecla no funcionará aquí.` : null;
@@ -635,7 +624,7 @@ function buildTrayMenu(): void {
       { type: "separator" },
       { label: "Re Pág / Av Pág: paso anterior / siguiente", enabled: false },
       { label: "Fin: marcar la recompensa, o el jefe que no habla", enabled: false },
-      ...(s.compare ? [{ label: "Inicio: la pieza que acabo de copiar es la que llevo", enabled: false }] : []),
+      ...(s.compare ? [{ label: "Ctrl+C sobre una pieza: la comparo. Dos veces seguidas: es la que llevo", enabled: false }] : []),
       { label: "Para moverla: arrastra el asa ⠿ de la izquierda", enabled: false },
       { type: "separator" },
       { label: "Empezar de cero (personaje nuevo)", click: () => update(NEW_RUN) },
@@ -804,8 +793,6 @@ async function runTestActions(list: string): Promise<void> {
     if (action === "espera") await pause(1000);
     // Lo mismo que copiar una pieza en el juego, pero leyendo el texto de un archivo de prueba.
     if (action.startsWith("copia:")) await onCopied(readFileSync(action.slice(6), "utf8"));
-    // Lo mismo que hace la tecla Inicio.
-    if (action === "llevo") await markWorn();
   }
 }
 

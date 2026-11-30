@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { shouldReadClipboard } from "../../overlay/src/clipboardWatch";
-import { looksLikeItem, readAndCompare, readCopied, sanitizeWorn, styleFor, wear, weaponDps, type Worn } from "../../overlay/src/itemTip";
+import {
+  copyOutcome,
+  DOUBLE_COPY_MS,
+  looksLikeItem,
+  readAndCompare,
+  readCopied,
+  sanitizeWorn,
+  styleFor,
+  wear,
+  weaponDps,
+  type Worn,
+} from "../../overlay/src/itemTip";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "../../overlay/src/settings";
 
 /**
@@ -122,12 +133,22 @@ describe("el daño por segundo del arma sale de su propio texto", () => {
 });
 
 describe("el cartelito", () => {
-  it("sin nada apuntado en ese hueco, lo dice y explica la tecla Inicio", () => {
+  it("sin nada apuntado en ese hueco, lo dice", () => {
     const read = readAndCompare(HELMET_FOUND, {}, "auto")!;
+    expect(read.kind).toBe("sin-apuntar");
     expect(read.tip.tone).toBe("aviso");
     expect(read.tip.title).toBe("Aún no sé qué llevas de casco");
-    expect(read.tip.hint).toContain("pulsa Inicio");
     expect(read.target).toBe("helmet");
+  });
+
+  it("ningún cartelito nombra la tecla Inicio: todo se hace con Ctrl+C", () => {
+    const tips = [
+      readAndCompare(HELMET_FOUND, {}, "auto")!.tip,
+      readAndCompare(HELMET_FOUND, { helmet: HELMET_WORN }, "auto")!.tip,
+      readAndCompare(HELMET_WORN, { helmet: HELMET_WORN }, "auto")!.tip,
+      copyOutcome(HELMET_WORN, {}, "auto", null, null, 0)!.tip,
+    ];
+    for (const tip of tips) expect(`${tip.title} ${tip.hint ?? ""}`).not.toMatch(/Inicio|Home/);
   });
 
   it("con el casco apuntado: mejor, con los números de las dos piezas", () => {
@@ -175,7 +196,52 @@ describe("el cartelito", () => {
   });
 });
 
-describe("apuntar lo que llevas (tecla Inicio)", () => {
+describe("solo con Ctrl+C: la primera es la tuya, las demás se comparan, dos veces seguidas la cambia", () => {
+  it("la primera pieza copiada de un hueco queda apuntada sola", () => {
+    const first = copyOutcome(HELMET_WORN, {}, "auto", null, null, 1000)!;
+    expect(first.changed).toBe(true);
+    expect(first.worn.helmet).toBe(HELMET_WORN);
+    expect(first.tip.title).toBe("Apuntada como tu casco");
+    expect(first.tip.hint).toContain("copia otra del mismo tipo");
+    // Y por si no era la que lleva, dice cómo corregirlo.
+    expect(first.tip.hint).toContain("dos veces seguidas");
+  });
+
+  it("la siguiente se compara y no cambia lo apuntado", () => {
+    const worn: Worn = { helmet: HELMET_WORN };
+    const second = copyOutcome(HELMET_FOUND, worn, "auto", null, { text: HELMET_WORN, at: 1000 }, 3000)!;
+    expect(second.changed).toBe(false);
+    expect(second.worn).toBe(worn);
+    expect(second.tip.tone).toBe("mejor");
+    expect(second.tip.hint).toContain("cópiala otra vez");
+  });
+
+  it("copiar la misma dos veces seguidas la apunta como la que lleva", () => {
+    const worn: Worn = { helmet: HELMET_WORN };
+    const again = copyOutcome(HELMET_FOUND, worn, "auto", null, { text: HELMET_FOUND, at: 3000 }, 5000)!;
+    expect(again.changed).toBe(true);
+    expect(again.worn.helmet).toBe(HELMET_FOUND);
+    expect(again.tip.title).toBe("Apuntada como tu casco");
+  });
+
+  it("si la segunda copia llega tarde, o entre medias copió otra cosa, solo compara", () => {
+    const worn: Worn = { helmet: HELMET_WORN };
+    const late = copyOutcome(HELMET_FOUND, worn, "auto", null, { text: HELMET_FOUND, at: 0 }, DOUBLE_COPY_MS + 1)!;
+    expect(late.changed).toBe(false);
+    const other = copyOutcome(HELMET_FOUND, worn, "auto", null, { text: BOW_FOUND, at: 3000 }, 4000)!;
+    expect(other.changed).toBe(false);
+  });
+
+  it("copiar otra vez la que ya está apuntada no cambia nada, y una gema no saca cartelito", () => {
+    const worn: Worn = { helmet: HELMET_WORN };
+    const same = copyOutcome(HELMET_WORN, worn, "auto", null, { text: HELMET_WORN, at: 1000 }, 2000)!;
+    expect(same.changed).toBe(false);
+    expect(same.tip.title).toContain("Es la que tengo apuntada");
+    expect(copyOutcome(GEM, worn, "auto", null, null, 0)).toBeNull();
+  });
+});
+
+describe("apuntar lo que llevas", () => {
   it("la primera pieza de un hueco se apunta en ese hueco", () => {
     const read = readAndCompare(HELMET_WORN, {}, "auto")!;
     const { worn, slot } = wear({}, read, HELMET_WORN);

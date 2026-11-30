@@ -109,12 +109,14 @@ solo están aquí).
 Se enciende en el icono de la bandeja («Comparar piezas: Ctrl+C sobre la
 pieza») o en los ajustes ⚙. Sin encenderlo, la ventanita no mira nada de esto.
 
-1. **Apunta lo que llevas, una vez.** Abre el inventario, pon el cursor sobre
-   cada pieza que llevas puesta, pulsa **Ctrl+C** (la tecla del propio juego,
-   que copia el texto de la pieza) y después **Inicio**. Sale «Apuntada como
-   tu casco».
-2. **Compara lo que encuentres.** Cursor sobre la pieza nueva y **Ctrl+C**.
-   Junto al cursor sale un cartelito unos segundos:
+Todo se hace con **Ctrl+C**, la tecla del propio juego que copia el texto de
+la pieza. No hay ninguna tecla más.
+
+1. **La primera que copies de cada tipo es la tuya.** Abre el inventario, pon
+   el cursor sobre una pieza que llevas puesta y pulsa **Ctrl+C**. Sale
+   «Apuntada como tu casco». Hazlo con cada pieza que quieras comparar.
+2. **Las siguientes se comparan con ella.** Cursor sobre la pieza nueva y
+   **Ctrl+C**. Junto al cursor sale un cartelito unos segundos:
    - **▲ Mejor / ▼ Peor / ≈ Pareja** con la que llevas en ese hueco.
    - Los números de las dos piezas: «Armadura: 40 → 62 (+55 %)», «Vida máxima:
      nada → +35», y lo que pierdes («▼ Resistencias: …»).
@@ -122,7 +124,10 @@ pieza») o en los ajustes ⚙. Sin encenderlo, la ventanita no mira nada de esto
      (+99 %)»): la media de sus líneas de daño por sus ataques por segundo. Es
      el número de la pieza sola, sin críticos, árbol ni gemas.
    - Si pide más nivel del que tienes, es lo primero que dice.
-3. **Si te la pones, Inicio.** Queda apuntada como la tuya.
+3. **Si te la pones, cópiala dos veces seguidas** (Ctrl+C, Ctrl+C, en menos
+   de ocho segundos). Queda apuntada como la tuya. Vale también para
+   corregir: si la primera que copiaste no era la que llevabas, copia la tuya
+   dos veces.
 
 - Los porcentajes son de cada número (armadura, daño del arma…). **Nunca dice
   «esta pieza es un X % mejor»** entera: eso no se puede calcular con dos textos.
@@ -147,7 +152,6 @@ Ctrl+C y ella lee esa copia, una vez.
 | Re Pág / Av Pág | Paso anterior / siguiente |
 | Fin | Marcar al jefe del paso si no habla; si no, su recompensa; y si el paso no tiene recompensa, su jefe u objetivo |
 | Ctrl+Alt+R | Ver o cerrar las recompensas del acto |
-| Inicio | Solo con «Comparar piezas»: la pieza que acabas de copiar es la que llevas |
 
 **Moverla:** arrastra el asa ⠿ de la izquierda de la cabecera. No se puede
 sacar de la pantalla. Si otro programa ya usa una de las teclas, la ventanita
@@ -206,7 +210,7 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   portapapeles; la ventanita mira ese número (no el contenido) y, cuando
   cambia con PoE2 delante, lee el texto una vez: es tu Ctrl+C. Lo que copies
   con otra ventana delante (una contraseña, un mensaje) no se lee. Si no es
-  una pieza de equipo, se descarta. De las piezas que apuntas con Inicio se
+  una pieza de equipo, se descarta. De las piezas que quedan apuntadas se
   guarda su texto en `estado.json`; nada sale del equipo.
 - La versión instalada, y solo ella, pregunta al arrancar (y cada seis horas)
   si hay versión nueva: baja un archivo pequeño de la dirección de descargas

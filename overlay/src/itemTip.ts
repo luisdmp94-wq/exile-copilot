@@ -7,6 +7,11 @@
  * tiene apuntada para ese hueco. No lee la pantalla, no manda teclas y no
  * toca el juego.
  *
+ * Todo se hace con esa misma tecla (`copyOutcome`): la primera pieza que se
+ * copia de un hueco queda apuntada como la que lleva; las siguientes se
+ * comparan con ella; y copiar dos veces seguidas la misma la apunta como la
+ * nueva. Antes hacía falta otra tecla (Inicio) y Luis no la encontró.
+ *
  * Aquí está solo la cuenta, sin ventanas: leer la pieza, compararla con el
  * comparador de la web (`shared/itemCompare.ts`) y escribir el cartelito.
  * Los porcentajes salen de los números de las dos piezas (daño por segundo
@@ -156,6 +161,8 @@ export interface Tip {
 export interface CopiedRead {
   tip: Tip;
   item: Item;
+  /** Qué ha pasado: es la apuntada, no había ninguna en ese hueco, o se ha comparado. */
+  kind: "misma" | "sin-apuntar" | "comparada";
   /** El hueco de la pieza puesta con la que se ha comparado, o donde iría. */
   target: WornSlot;
 }
@@ -261,7 +268,14 @@ export function readAndCompare(text: string, worn: Worn, chosen: StyleChoice, ch
     return {
       item: found,
       target: same,
-      tip: { tone: "aviso", title: `Es la que tengo apuntada como ${SLOT_NAME[same]}`, subtitle: `«${found.name}»`, lines: [], hint: null },
+      kind: "misma",
+      tip: {
+        tone: "aviso",
+        title: `Es la que tengo apuntada como ${SLOT_NAME[same]}`,
+        subtitle: `«${found.name}»`,
+        lines: [],
+        hint: "Copia otra del mismo tipo (Ctrl+C) y te digo si es mejor.",
+      },
     };
   }
 
@@ -269,12 +283,13 @@ export function readAndCompare(text: string, worn: Worn, chosen: StyleChoice, ch
     return {
       item: found,
       target: first,
+      kind: "sin-apuntar",
       tip: {
         tone: "aviso",
         title: `Aún no sé qué llevas ${SLOT_ASKED[first]}`,
         subtitle: `«${found.name}»`,
         lines: [],
-        hint: "Si es la que llevas puesta, pulsa Inicio y la apunto. Después comparo con ella cada pieza que copies.",
+        hint: "La primera que copies de este tipo la apunto como la tuya.",
       },
     };
   }
@@ -300,15 +315,16 @@ export function readAndCompare(text: string, worn: Worn, chosen: StyleChoice, ch
   return {
     item: found,
     target: match.slot,
+    kind: "comparada",
     tip: {
       tone,
       title,
       subtitle: `«${found.name}» frente a «${match.wornItem.name}»`,
       lines: linesOf(match, found, charLevel),
       hint: freeRing
-        ? "Solo tengo apuntado uno de tus anillos. Inicio: apunto este como el otro."
+        ? "Solo tengo apuntado uno de tus anillos. Si este es el otro, cópialo otra vez (Ctrl+C)."
         : tone === "mejor"
-          ? "Si te la pones, pulsa Inicio y la apunto como la tuya."
+          ? "Si te la pones, cópiala otra vez (Ctrl+C) y la apunto como la tuya."
           : null,
     },
   };
@@ -324,13 +340,55 @@ export function wear(worn: Worn, read: Pick<CopiedRead, "item" | "target">, text
   return { worn: { ...worn, [slot]: text }, slot };
 }
 
-/** Lo que dice el cartelito tras apuntar una pieza. */
-export function wornTip(item: Item, slot: WornSlot): Tip {
+/**
+ * Lo que dice el cartelito tras apuntar una pieza. `first`: se ha apuntado
+ * sola por ser la primera copiada de ese hueco, y puede no ser la que lleva.
+ */
+export function wornTip(item: Item, slot: WornSlot, first = false): Tip {
   return {
     tone: "aviso",
     title: `Apuntada como ${SLOT_NAME[slot]}`,
     subtitle: `«${item.name}»`,
     lines: [],
-    hint: "Desde ahora comparo con ella lo que copies de ese hueco.",
+    hint: first
+      ? "Ahora copia otra del mismo tipo (Ctrl+C) y te digo si es mejor. Si esta no es la que llevas, copia la tuya dos veces seguidas."
+      : "Desde ahora comparo con ella lo que copies de ese tipo.",
   };
+}
+
+/** Dos copias de la misma pieza en menos de esto son «esta es la que llevo». */
+export const DOUBLE_COPY_MS = 8000;
+
+export interface CopyOutcome {
+  tip: Tip;
+  /** Lo apuntado después de esta copia. */
+  worn: Worn;
+  /** Ha cambiado lo apuntado: hay que guardarlo. */
+  changed: boolean;
+}
+
+/**
+ * Lo que pasa al copiar una pieza, solo con Ctrl+C:
+ * - la primera de su hueco queda apuntada como la que lleva;
+ * - si es otra, se compara con la apuntada;
+ * - copiada dos veces seguidas (`previous`: la copia anterior y cuándo fue),
+ *   pasa a ser la apuntada.
+ * null si lo copiado no es una pieza de equipo.
+ */
+export function copyOutcome(
+  text: string,
+  worn: Worn,
+  chosen: StyleChoice,
+  charLevel: number | null,
+  previous: { text: string; at: number } | null,
+  now: number,
+): CopyOutcome | null {
+  const read = readAndCompare(text, worn, chosen, charLevel);
+  if (!read) return null;
+  const again = previous !== null && previous.text.trim() === text.trim() && now - previous.at <= DOUBLE_COPY_MS;
+  if (read.kind === "sin-apuntar" || (read.kind === "comparada" && again)) {
+    const noted = wear(worn, read, text);
+    return { tip: wornTip(read.item, noted.slot, read.kind === "sin-apuntar"), worn: noted.worn, changed: true };
+  }
+  return { tip: read.tip, worn, changed: false };
 }
