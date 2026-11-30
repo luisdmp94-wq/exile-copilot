@@ -169,6 +169,7 @@ function drawSettings(settings: Settings): void {
   };
   toggle("ajuste-compacta", "Compacta", settings.compact);
   toggle("ajuste-solo-juego", "Solo con PoE2 delante", settings.onlyWithGame);
+  toggle("ajuste-comparar", "Comparar piezas (Ctrl+C)", settings.compare);
   toggle("ajuste-versiones", "Buscar versiones nuevas", settings.autoUpdate);
 }
 

@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { BrowserWindow, Menu, Tray, app, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
+import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
 import { EMPTY_ROSTER, onLog, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
+import { createClipboardCounter, shouldReadClipboard } from "./clipboardWatch";
+import { readAndCompare, sanitizeWorn, wear, wornTip, type CopiedRead, type Tip, type Worn } from "./itemTip";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
 import { keepInside } from "./place";
 import {
@@ -28,6 +30,10 @@ import { updateStatus, watchForUpdates } from "./updates";
  * deja pasar los clics al juego. Solo LEE Client.txt: no toca la memoria del
  * juego, no le inyecta nada y no le manda teclas ni clics. Las teclas las
  * escucha esta ventana para cambiar de paso, marcar recompensas y moverse.
+ *
+ * Si el jugador pone «Comparar piezas», lee además el texto que él copia con
+ * Ctrl+C sobre una pieza: una lectura por cada copia suya, y solo con el
+ * juego delante (`clipboardWatch.ts`, `itemTip.ts`).
  */
 
 const BASE_WIDTH = 340;
@@ -35,8 +41,8 @@ const BASE_WIDTH = 340;
 const TEST_KEYS = (process.env.VENTANITA_TECLAS_PRUEBA ?? "").split(",").map((key) => key.trim()).filter(Boolean);
 const KEYS =
   TEST_KEYS.length === 4
-    ? { prev: TEST_KEYS[0]!, next: TEST_KEYS[1]!, reward: TEST_KEYS[2]!, summary: TEST_KEYS[3]! }
-    : { prev: "PageUp", next: "PageDown", reward: "End", summary: "Control+Alt+R" };
+    ? { prev: TEST_KEYS[0]!, next: TEST_KEYS[1]!, reward: TEST_KEYS[2]!, summary: TEST_KEYS[3]!, worn: null }
+    : { prev: "PageUp", next: "PageDown", reward: "End", summary: "Control+Alt+R", worn: "Home" };
 
 /**
  * Qué sabe sacar la ventanita del registro. Si sube, la partida guardada se
@@ -59,6 +65,8 @@ interface Saved {
   /** Huellas de otros jugadores vistos: sus niveles y recompensas no cuentan. */
   others?: string[];
   settings: Settings;
+  /** Lo que lleva puesto cada personaje, apuntado con Inicio: el texto copiado de cada pieza, por hueco. */
+  worn?: Record<string, Worn>;
   x?: number;
   y?: number;
   logPath?: string;
@@ -83,6 +91,9 @@ function loadSaved(): Saved {
       runs,
       others: strings(raw.others),
       settings: sanitizeSettings(raw.settings),
+      worn: Object.fromEntries(
+        Object.entries(raw.worn && typeof raw.worn === "object" ? raw.worn : {}).map(([name, pieces]) => [name, sanitizeWorn(pieces)]),
+      ),
       ...(typeof raw.x === "number" && typeof raw.y === "number" ? { x: raw.x, y: raw.y } : {}),
       ...(typeof raw.logPath === "string" ? { logPath: raw.logPath } : {}),
       ...(typeof raw.logOffset === "number" ? { logOffset: raw.logOffset } : {}),
@@ -233,6 +244,11 @@ function update(run: Run): void {
 
 function updateSettings(patch: Partial<Settings>): void {
   saved = { ...saved, settings: { ...saved.settings, ...patch } };
+  if ("compare" in patch) {
+    // La tecla Inicio va con la opción: se sueltan las teclas y el siguiente repaso las vuelve a coger.
+    setShortcuts(false);
+    if (!saved.settings.compare) hideTip();
+  }
   persist();
   render();
   buildTrayMenu();
@@ -323,6 +339,126 @@ async function chooseLog(): Promise<void> {
 const isStarting = () => Date.now() - startedAt < STARTING_MS;
 const gameInFront = () => isGameExecutable(readForeground?.() ?? null, process.env.VENTANITA_JUEGO ?? null);
 
+// ---------------------------------------------------------------------------
+// Comparar la pieza que el jugador copia en el juego
+// ---------------------------------------------------------------------------
+
+/** El cartelito que sale junto al cursor. Se crea la primera vez que hace falta. */
+let tipWin: BrowserWindow | null = null;
+let tipTimer: NodeJS.Timeout | null = null;
+/** Cuánto se queda a la vista. */
+const TIP_MS = 9000;
+const TIP_WIDTH = 320;
+/** La última pieza copiada, por si el jugador pulsa Inicio («esta es la que llevo»). */
+let lastCopied: (CopiedRead & { text: string }) | null = null;
+const readClipboardCount = createClipboardCounter();
+let clipboardCount = readClipboardCount?.() ?? 0;
+/** Solo en las pruebas: dónde guardar la imagen del cartelito. */
+const TIP_CAPTURE = process.env.VENTANITA_CAPTURA_AVISO;
+
+/** Las piezas apuntadas son de cada personaje; sin nombre aún, van en un cajón común. */
+const wornKey = () => saved.character ?? "";
+const wornNow = (): Worn => saved.worn?.[wornKey()] ?? {};
+
+function hideTip(): void {
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = null;
+  if (tipWin && !tipWin.isDestroyed() && tipWin.isVisible()) tipWin.hide();
+}
+
+async function showTip(tip: Tip): Promise<void> {
+  if (!tipWin || tipWin.isDestroyed()) {
+    tipWin = new BrowserWindow({
+      x: -4000,
+      y: -4000,
+      width: TIP_WIDTH,
+      height: 120,
+      transparent: true,
+      frame: false,
+      resizable: false,
+      maximizable: false,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: false,
+      hasShadow: false,
+      show: false,
+      webPreferences: { contextIsolation: true, sandbox: true },
+    });
+    // Nunca coge clics ni pide a Windows los movimientos del ratón: es solo un cartel.
+    tipWin.setIgnoreMouseEvents(true);
+    await tipWin.loadFile(join(__dirname, "tip.html"));
+  }
+  const tipWindow = tipWin;
+  tipWindow.webContents.setZoomFactor(scale());
+  const size = (await tipWindow.webContents.executeJavaScript(`window.pintarAviso(${JSON.stringify(tip)})`)) as { width: number; height: number };
+  const box = { width: Math.ceil(size.width * scale()), height: Math.ceil(size.height * scale()) };
+  // Junto al cursor, abajo a la derecha, y siempre entero dentro de la pantalla.
+  const cursor = screen.getCursorScreenPoint();
+  const area = screen.getDisplayNearestPoint(cursor).bounds;
+  const spot = CAPTURE ? { x: -4000, y: -3000 } : keepInside({ x: cursor.x + 26, y: cursor.y + 26, ...box }, area);
+  tipWindow.setBounds({ ...spot, ...box });
+  tipWindow.showInactive();
+  tipWindow.setAlwaysOnTop(true, "screen-saver");
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(hideTip, TIP_MS);
+  if (TIP_CAPTURE) {
+    // Solo en las pruebas. Recién movida, la ventana a veces no se deja capturar: se reintenta.
+    writeFileSync(`${TIP_CAPTURE}.json`, JSON.stringify({ tip, bounds: tipWindow.getBounds() }));
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await pause(300);
+      try {
+        writeFileSync(TIP_CAPTURE, (await tipWindow.webContents.capturePage()).toPNG());
+        break;
+      } catch {
+        // Otro intento.
+      }
+    }
+  }
+}
+
+/** El jugador ha copiado algo en el juego: si es una pieza de equipo, se compara y sale el cartelito. */
+async function onCopied(text: string): Promise<void> {
+  const read = readAndCompare(text, wornNow(), saved.settings.compareStyle, saved.run.charLevel);
+  if (!read) return;
+  lastCopied = { ...read, text };
+  await showTip(read.tip);
+}
+
+/** Tecla Inicio: la última pieza copiada es la que lleva puesta. */
+async function markWorn(): Promise<void> {
+  if (!lastCopied) return;
+  const { worn, slot } = wear(wornNow(), lastCopied, lastCopied.text);
+  saved = { ...saved, worn: { ...(saved.worn ?? {}), [wornKey()]: worn } };
+  persist();
+  const item = lastCopied.item;
+  lastCopied = null;
+  buildTrayMenu();
+  await showTip(wornTip(item, slot));
+}
+
+function forgetWorn(): void {
+  const rest = { ...(saved.worn ?? {}) };
+  delete rest[wornKey()];
+  saved = { ...saved, worn: rest };
+  lastCopied = null;
+  persist();
+  hideTip();
+  buildTrayMenu();
+}
+
+/** Cada cuarto de segundo: ¿ha copiado algo el jugador con el juego delante? */
+function watchClipboard(): void {
+  // En una captura de prueba no se mira el portapapeles del jugador.
+  if (!readClipboardCount || CAPTURE) return;
+  const current = readClipboardCount();
+  const inFront = gameInFront();
+  const read = shouldReadClipboard({ previous: clipboardCount, current, enabled: saved.settings.compare, gameInFront: inFront, busy: replaying !== null });
+  clipboardCount = current;
+  if (!inFront) hideTip();
+  // Una lectura, por la copia que acaba de hacer el jugador.
+  if (read) void Promise.resolve(clipboard.readText()).then(onCopied);
+}
+
 /** Cada cuarto de segundo: visible solo con PoE2 delante (si el jugador lo quiere así). */
 /** Las teclas, cogidas o sueltas ahora mismo. */
 let shortcutsOn = false;
@@ -345,6 +481,8 @@ function setShortcuts(on: boolean): void {
     [KEYS.next, () => update(onMove(saved.run, 1, saved.settings.route))],
     [KEYS.reward, () => update(onMarkStep(saved.run))],
     [KEYS.summary, toggleSummary],
+    // Inicio solo se coge con «Comparar piezas» puesto.
+    ...(saved.settings.compare && KEYS.worn ? [[KEYS.worn, () => void markWorn()] as [string, () => void]] : []),
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
   const next = taken.length > 0 ? `Otro programa ya usa ${taken.join(", ")}: esa tecla no funcionará aquí.` : null;
@@ -454,6 +592,30 @@ function buildTrayMenu(): void {
         click: () => updateSettings({ onlyWithGame: !s.onlyWithGame }),
       },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
+      { type: "separator" },
+      {
+        label: "Comparar piezas: Ctrl+C sobre la pieza",
+        type: "checkbox",
+        checked: s.compare,
+        enabled: readClipboardCount !== null,
+        click: () => updateSettings({ compare: !s.compare }),
+      },
+      {
+        label: "Comparar para",
+        enabled: s.compare,
+        submenu: [
+          { label: "Lo que diga mi arma", type: "radio", checked: s.compareStyle === "auto", click: () => updateSettings({ compareStyle: "auto" }) },
+          { label: "Hechizos", type: "radio", checked: s.compareStyle === "caster", click: () => updateSettings({ compareStyle: "caster" }) },
+          { label: "Cuerpo a cuerpo", type: "radio", checked: s.compareStyle === "melee", click: () => updateSettings({ compareStyle: "melee" }) },
+          { label: "A distancia", type: "radio", checked: s.compareStyle === "ranged", click: () => updateSettings({ compareStyle: "ranged" }) },
+        ],
+      },
+      {
+        label: `Olvidar lo que llevo puesto (${Object.keys(wornNow()).length} piezas apuntadas)`,
+        enabled: s.compare && Object.keys(wornNow()).length > 0,
+        click: forgetWorn,
+      },
+      { type: "separator" },
       {
         label: "Aspecto",
         submenu: [
@@ -473,6 +635,7 @@ function buildTrayMenu(): void {
       { type: "separator" },
       { label: "Re Pág / Av Pág: paso anterior / siguiente", enabled: false },
       { label: "Fin: marcar la recompensa, o el jefe que no habla", enabled: false },
+      ...(s.compare ? [{ label: "Inicio: la pieza que acabo de copiar es la que llevo", enabled: false }] : []),
       { label: "Para moverla: arrastra el asa ⠿ de la izquierda", enabled: false },
       { type: "separator" },
       { label: "Empezar de cero (personaje nuevo)", click: () => update(NEW_RUN) },
@@ -586,6 +749,8 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return toggleMinimized();
     case "solo-juego":
       return updateSettings({ onlyWithGame: !s.onlyWithGame });
+    case "comparar":
+      return updateSettings({ compare: !s.compare });
     case "versiones":
       // Quitarlo vale para la próxima vez que se abra; ponerlo, desde ya.
       updateSettings({ autoUpdate: !s.autoUpdate });
@@ -637,6 +802,10 @@ async function runTestActions(list: string): Promise<void> {
     if (action.startsWith("pulsa:")) await mouseForTest(action.slice(6), ["mouseDown"]);
     if (action.startsWith("suelta:")) await mouseForTest(action.slice(7), ["mouseUp"]);
     if (action === "espera") await pause(1000);
+    // Lo mismo que copiar una pieza en el juego, pero leyendo el texto de un archivo de prueba.
+    if (action.startsWith("copia:")) await onCopied(readFileSync(action.slice(6), "utf8"));
+    // Lo mismo que hace la tecla Inicio.
+    if (action === "llevo") await markWorn();
   }
 }
 
@@ -716,7 +885,10 @@ void takeOver().then((mine) => {
       void chooseLog();
     }
 
-    setInterval(syncVisibility, 250);
+    setInterval(() => {
+      syncVisibility();
+      watchClipboard();
+    }, 250);
     // Mirar si hay versión nueva espera al repaso: primero, que la guía esté al día.
     void replay.then(startUpdates);
     // Al terminar el arranque, el aviso «saldrá con PoE2 delante» se va.

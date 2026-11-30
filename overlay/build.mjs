@@ -12,5 +12,7 @@ const common = { bundle: true, logLevel: "warning", target: "es2022", charset: "
 await build({ ...common, entryPoints: [join(here, "src/main.ts")], outfile: join(out, "main.cjs"), platform: "node", format: "cjs", external: ["electron", "koffi", "electron-updater"] });
 await build({ ...common, entryPoints: [join(here, "src/preload.ts")], outfile: join(out, "preload.cjs"), platform: "node", format: "cjs", external: ["electron"] });
 await build({ ...common, entryPoints: [join(here, "src/renderer.ts")], outfile: join(out, "renderer.js"), platform: "browser", format: "iife" });
+await build({ ...common, entryPoints: [join(here, "src/tipPage.ts")], outfile: join(out, "tip.js"), platform: "browser", format: "iife" });
 copyFileSync(join(here, "src/overlay.html"), join(out, "overlay.html"));
+copyFileSync(join(here, "src/tip.html"), join(out, "tip.html"));
 console.log("Ventanita compilada en overlay/dist");

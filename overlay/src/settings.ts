@@ -13,6 +13,10 @@ export interface Settings {
   minimized: boolean;
   /** Solo en la versión instalada: mirar si hay versión nueva e instalarla al cerrar. */
   autoUpdate: boolean;
+  /** Comparar con la que llevas la pieza que copies en el juego (Ctrl+C sobre ella). */
+  compare: boolean;
+  /** Para qué se mira la pieza: lo que diga tu arma, o lo que elijas. */
+  compareStyle: "auto" | "caster" | "melee" | "ranged";
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +27,8 @@ export const DEFAULT_SETTINGS: Settings = {
   onlyWithGame: true,
   minimized: false,
   autoUpdate: true,
+  compare: false,
+  compareStyle: "auto",
 };
 
 export const SIZE_SCALE: Record<Settings["size"], number> = { pequena: 0.9, normal: 1, grande: 1.15 };
@@ -39,5 +45,7 @@ export function sanitizeSettings(value: unknown): Settings {
     onlyWithGame: raw.onlyWithGame !== false,
     minimized: raw.minimized === true,
     autoUpdate: raw.autoUpdate !== false,
+    compare: raw.compare === true,
+    compareStyle: pick(raw.compareStyle, ["auto", "caster", "melee", "ranged"] as const, DEFAULT_SETTINGS.compareStyle),
   };
 }
