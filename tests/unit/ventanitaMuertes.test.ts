@@ -121,9 +121,14 @@ describe("ventanita: qué dice tras morir varias veces", () => {
     const help = deathHelpOf({ deaths: 3, act: 6, step, boss: null, areaLevel: 58, charLevel: 55 })!;
     expect(help.title).toBe("Has muerto 3 veces aquí");
     expect(help.lines).toEqual([
-      `Mira tus resistencias de fuego, hielo y rayo en tu hoja. En este tramo el juego te quita ${resistancePenaltyOf(6)}.`,
+      `Aquí te pegan con caos: mira esa resistencia en tu hoja. En este tramo el juego te quita ${resistancePenaltyOf(6)}.`,
       "Vas 3 niveles por debajo de la zona (nivel 58).",
       "Este paso es opcional: puedes seguir con la historia y volver con más nivel.",
+    ]);
+    // En una zona de paso, donde la guía no dice con qué pegan, se miran las tres.
+    const passing = routeOf(6).find((entry) => entry.zone === "Estanques de Khatal")!;
+    expect(deathHelpOf({ deaths: 2, act: 6, step: passing, boss: null, areaLevel: 58, charLevel: 58 })!.lines).toEqual([
+      `Mira tus resistencias de fuego, hielo y rayo en tu hoja. En este tramo el juego te quita ${resistancePenaltyOf(6)}.`,
     ]);
     // La cifra es la de la guía, no una escrita aquí.
     expect(resistancePenaltyOf(6)).toBe("−40 % a −50 %");

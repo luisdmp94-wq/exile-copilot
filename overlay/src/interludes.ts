@@ -36,15 +36,19 @@ import type { GuideRouteStep, GuideSource } from "../../src/guides/guide";
  *    joya o joyería rara». Se cuenta sin número.
  *  - Niveles de zona: poe2db da 54-56 en los tres interludios; el registro de
  *    Luis da 54-56, 57-60 y 61-64. No se escriben: la ventanita los lee.
- *  - Daño de los jefes: de la ficha de cada monstruo en poe2db (sus
- *    habilidades y a qué convierten el daño), no de la frase de la página
- *    del interludio («physical and cold themed boss»). Esa frase decía
- *    «physical and lightning» de Vornas, y su ficha es de fuego (tipo
- *    FireBeastBoss, todo convierte físico a fuego): Luis lo vio jugando el
- *    30-11-2026. Repasados ese día los diez jefes con «pega con»: solo
- *    fallaba Vornas, y a Lady Elswyth le faltaba el fuego. De Elzarah la
- *    ficha enseña fuego y un golpe de rayo, y caos no; se deja como estaba
- *    (la frase dice «physical, fire and chaos») hasta verlo en el juego.
+ *  - Daño de los jefes: de la ficha de cada monstruo en poe2db (lo que
+ *    hace cada habilidad y a qué convierte el daño), no de la frase de la
+ *    página del interludio («physical and cold themed boss»). Esa frase
+ *    decía «physical and lightning» de Vornas, y su ficha es de fuego (tipo
+ *    FireBeastBoss): Luis lo vio jugando el 30-11-2026. Repasados ese día
+ *    los diecisiete jefes, ficha a ficha. Cambiaron: Vornas (fuego, no
+ *    rayo); Siora (casi todo lo convierte a caos, y parte a rayo); Lady
+ *    Elswyth (también fuego); Elzarah (fuego, y de caos nada; un solo
+ *    golpe pequeño de rayo, que no se cuenta); Lythara (veneno, caos, rayo
+ *    y fuego; de hielo nada); Zelina (físico con sangrado) y Zolin (rayo,
+ *    fuego y caos; de hielo nada). Se añadió el daño de Akthi y Anundr
+ *    (caos y veneno) y del yeti (hielo), que no lo llevaban. Importa dos
+ *    veces: la ayuda al morir saca de este texto qué resistencias mirar.
  *  - Los interludios son provisionales: poe2db dice que desaparecerán cuando
  *    lleguen los actos 5 y 6. Revisar entera al salir la 1.0.
  */
@@ -110,7 +114,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "Las piedras de Serle",
-        text: "Activa los seis megalitos: entonces sale Siora, la Cuchilla de las nieblas. Pega con físico y rayo.",
+        text: "Activa los seis megalitos: entonces sale Siora, la Cuchilla de las nieblas. Pega con físico, caos y rayo.",
         priority: "historia",
         sourceIds: ["poe2db-i1", "registro-luis"],
       },
@@ -163,7 +167,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "El cruce de Khari (Akthi y Anundr)",
-        text: "Misión opcional «Despejar el camino». Al este, tras un punto de control, hay una arena pequeña con Akthi, el Último aguijón, y Anundr, el Gusano de arena. Al vencerlos, habla con Risu en el pueblo: 2 puntos de pasiva de set de arma.",
+        text: "Misión opcional «Despejar el camino». Al este, tras un punto de control, hay una arena pequeña con Akthi, el Último aguijón, y Anundr, el Gusano de arena. Pegan con físico y caos, y además envenenan. Al vencerlos, habla con Risu en el pueblo: 2 puntos de pasiva de set de arma.",
         optional: true,
         priority: "clave",
         reward: "2 puntos de pasiva",
@@ -178,7 +182,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "Santuario de Sel Khari",
-        text: "Elzarah, el Señor de las cobras, pega con físico, fuego y caos. Opcional: busca la Barya de Yoon y la Barya de Rangeen y ponlas en los dos altares enfrentados. Liberas a los djinns y eliges premio: anillo, amuleto o joya raros.",
+        text: "Elzarah, el Señor de las cobras, pega con físico y fuego. Opcional: busca la Barya de Yoon y la Barya de Rangeen y ponlas en los dos altares enfrentados. Liberas a los djinns y eliges premio: anillo, amuleto o joya raros.",
         priority: "recomendable",
         sourceIds: ["poe2db-i2", "maxroll-subida", "registro-luis"],
       },
@@ -220,7 +224,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       {
         zone: "Aldea de Kriar",
         gems: ["Espíritu nv. 14: al usar el cráneo de Lythara"],
-        text: "Lythara, la lanza impredecible, es de la historia: no te la puedes saltar. Pega con todo: físico, fuego, hielo, rayo y caos. Suelta el Cráneo con costra de gemas: úsalo y te da +40 de espíritu para siempre.",
+        text: "Lythara, la lanza impredecible, es de la historia: no te la puedes saltar. Pega con físico, caos, rayo y fuego, y además envenena. Suelta el Cráneo con costra de gemas: úsalo y te da +40 de espíritu para siempre.",
         priority: "clave",
         reward: "+40 de espíritu",
         proof: { kind: "spirit", amount: 40 },
@@ -234,7 +238,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "Cavernas aulladoras",
-        text: "Zona lateral del Lago glacial, opcional. Mata a El abominable yeti, coge los Colmillos helados y llévaselos a Hilda al pueblo: 2 puntos de pasiva de set de arma.",
+        text: "Zona lateral del Lago glacial, opcional. Mata a El abominable yeti, que pega con físico y hielo, coge los Colmillos helados y llévaselos a Hilda al pueblo: 2 puntos de pasiva de set de arma.",
         optional: true,
         priority: "clave",
         reward: "2 puntos de pasiva",
@@ -255,7 +259,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "La cámara Cuachic",
-        text: "El final: Zelina, Sacerdotisa de sangre, y Zolin, Sacerdote de sangre, pegan con físico y hielo. Después invoca a Doryani y habla con él. Vuelve a Marca del rey y habla con El Encapuchado: 2 puntos de pasiva de set de arma. Con eso se acaban los interludios.",
+        text: "El final: Zelina, Sacerdotisa de sangre, pega con físico y te hace sangrar; Zolin, Sacerdote de sangre, pega con físico, rayo, fuego y caos. Después invoca a Doryani y habla con él. Vuelve a Marca del rey y habla con El Encapuchado: 2 puntos de pasiva de set de arma. Con eso se acaban los interludios.",
         priority: "clave",
         reward: "2 puntos de pasiva",
         proof: { kind: "weaponSetPoints", amount: 2 },

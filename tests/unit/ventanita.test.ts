@@ -1513,8 +1513,9 @@ describe("ventanita: el texto del paso, una frase por línea", () => {
         }
       }
     }
-    // Cinco en los actos 1 a 4 y once en los interludios (26-11-2026).
-    expect(hitting).toHaveLength(16);
+    // Cinco en los actos 1 a 4 y trece en los interludios: el 30-11-2026 se
+    // añadió con qué pegan Akthi y Anundr y el yeti, que no lo llevaban.
+    expect(hitting).toHaveLength(18);
   });
 
   it("con la línea «Jefe:» encima, quita la frase que solo repite su nombre", () => {
