@@ -45,6 +45,16 @@ function files(dir: string): string[] {
   });
 }
 
+/**
+ * Las frases enseñadas: las de viñeta. Desde el 30-11-2026 una o dos frases
+ * salen como párrafos, sin viñeta y sin entrada: entonces es todo lo de encima.
+ */
+function cardsOf(parts: string[]): string {
+  const lines = parts.join("\n").split("\n");
+  const bullets = lines.filter((line) => line.startsWith("•"));
+  return (bullets.length > 0 ? bullets : lines).join("\n");
+}
+
 function savedClosings(): SavedClosing[] {
   const found: SavedClosing[] = [];
   for (const path of files(ROOT).sort()) {
@@ -60,12 +70,7 @@ function savedClosings(): SavedClosing[] {
         file: relative(ROOT, path).replace(/\\/g, "/"),
         id: row.id ?? "?",
         question: row.question ?? "",
-        cards: parts
-          .slice(0, -1)
-          .join("\n")
-          .split("\n")
-          .filter((line) => line.startsWith("•"))
-          .join("\n"),
+        cards: cardsOf(parts.slice(0, -1)),
         closing: last,
       });
     }

@@ -72,6 +72,8 @@ export type MentorWriteInput = z.infer<typeof MentorWriteInputSchema>;
 
 /** Cuántas fichas puede enseñar una respuesta. */
 export const MAX_FICHAS_SHOWN = 4;
+/** Desde cuántas fichas se enseñan como lista con viñetas; con menos, como párrafos. */
+export const BULLETS_FROM = 3;
 
 export const MentorWriteDecisionSchema = z.strictObject({
   // Holgado a propósito: lo que sobra se recorta o se descarta al montar la respuesta.
@@ -617,10 +619,19 @@ const NOT_ON_SHEET_RE =
 const ALREADY_TRIED_RE =
   /^¿?\s*(?:y\s+)?ya\s+(?:la|lo|las|los|le)\s+(?:has|habias|tienes|llevas|usas|probaste|pusiste|equipaste)\b|^(?:have you (?:already )?(?:tried|equipped|socketed) (?:it|them|that))\b/;
 
+/**
+ * «¿Qué nivel tiene tu gema principal ahora?»: el nivel de una gema, de una
+ * habilidad o del personaje está en la hoja, y si no está, la respuesta ya
+ * dice «no sé a qué nivel la llevas» y qué hacer (30-11-2026).
+ */
+const LEVEL_OF_RE =
+  /\b(?:que|cual|a que) nivel\b.*\b(?:gemas?|habilidad(?:es)?|hechizos?|personaje)\b|\bnivel (?:de|del) (?:tu|tus|la|las|el)\b.*\b(?:gemas?|habilidad(?:es)?|hechizos?|personaje)\b|\b(?:what|which) level\b.*\b(?:gems?|skills?|spells?|character)\b/;
+
 /** ¿El cierre pregunta algo que el Mentor ya tiene en la hoja del personaje? */
 export function asksWhatIsKnown(closing: string): boolean {
   const folded = foldText(closing).trim();
   if (ALREADY_TRIED_RE.test(folded)) return true;
+  if (LEVEL_OF_RE.test(folded)) return true;
   return SHEET_TOPIC_RE.test(folded) && SHEET_VERB_RE.test(folded) && !NOT_ON_SHEET_RE.test(folded);
 }
 
@@ -823,7 +834,10 @@ export function composeWrittenAnswer(
     !repeatsClosing(asked, mentorTurns) &&
     !strayClosing(asked, turnTopic);
   const closing = worthAsking ? checkWrittenMessage(asked, allowed, vocabulary) : "";
-  const body = shown.map((ficha) => `• ${ficha.texto}`).join("\n");
+  // Una o dos frases se leen como párrafos; las viñetas son para una lista
+  // (tres o más). Dos párrafos largos con «•» delante quedaban secos (30-11-2026).
+  const body =
+    shown.length >= BULLETS_FROM ? shown.map((ficha) => `• ${ficha.texto}`).join("\n") : shown.map((ficha) => ficha.texto).join("\n\n");
   return {
     message: [intro, body, closing].filter((part) => part.length > 0).join("\n\n"),
     origins: new Set(shown.map((ficha) => ficha.origen)),

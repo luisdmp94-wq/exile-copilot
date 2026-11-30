@@ -108,7 +108,7 @@ describe("preguntas que el Mentor no supo contestar", () => {
     expect(questions.find((entry) => entry.question.includes("espectro"))?.reason).toBe("sin-datos");
   });
 
-  it("apunta la respuesta genérica «no veo una causa clara»", async () => {
+  it("apunta la respuesta genérica «no veo nada que arreglar»", async () => {
     const question = "me falta daño y no se por que";
     const { profile } = (await (await fetch(`${base}/character/demo`)).json()) as {
       profile: { items: Array<{ slot: string }>; skills: unknown[]; attributes?: unknown };
@@ -117,7 +117,7 @@ describe("preguntas que el Mentor no supo contestar", () => {
     const answer = await ask(question, {
       profile: { ...profile, items: profile.items.filter((item) => item.slot !== "weapon"), skills: [] },
     });
-    expect(answer.answer).toMatch(/no veo una causa clara/);
+    expect(answer.answer).toMatch(/no veo nada que arreglar/);
     expect((await stored()).find((entry) => entry.question === question)?.reason).toBe("sin-causa");
   });
 

@@ -388,3 +388,33 @@ mal hasta que se arregle esa regla.
 - La tanda con IA del personaje de ejemplo.
 - P2 («acabo de instalar el juego y no sé ni qué hacer») la contesta una
   regla que no es.
+
+## «Me quedo detrás en daño»: la respuesta que no ayudaba (30-11, noche)
+
+Luis preguntó en la web publicada «siento que me estoy quedando detras en
+daño» y mandó la captura con un «wtf». Cuatro cosas flojas, las cuatro
+arregladas con reglas (no se tocan las instrucciones de la IA):
+
+- **Lo primero que leía era «no veo una causa clara».** Ahora empieza por lo
+  que puede hacer: «Lo que más daño da mientras subes es el nivel de tu gema
+  principal. A tu nivel (44) puedes tener Descarga de caos a nivel 11…», con
+  el número que le toca a su nivel. Si la web ya sabe el nivel de la gema y
+  no va atrasada, lo dice y da por dónde seguir (árbol de pasivas y «Compara
+  una pieza»). `damageNothingFoundAnswer`, en `mentorService.ts`.
+- **Media respuesta hablaba de resistencias.** Queda en una línea: «Aparte
+  del daño, veo algo que te mata antes: «Cubrir resistencias elementales».
+  Pregúntame «¿Por qué muero tanto?» y lo vemos.»
+- **Dos párrafos largos con «•» delante.** Una o dos frases salen como
+  párrafos; las viñetas quedan para listas de tres o más (`BULLETS_FROM`, en
+  `mentorWriter.ts`). Vale para todas las respuestas que monta la IA.
+- **Cerraba con «¿qué nivel tiene tu gema principal ahora?».** Un cierre que
+  pregunta el nivel de una gema, de una habilidad o del personaje se borra
+  (`asksWhatIsKnown`): o está en la hoja, o la respuesta ya dice «no sé a qué
+  nivel la llevas» y qué hacer.
+
+Con esto, `mentor-cierres.ts` cuenta 80 cierres y no 81: «¿Qué nivel de caída
+buscas para esas gemas?» ya lo borra el filtro de «lo que el Mentor ya sabe».
+
+Comprobado con pruebas sobre el personaje del caso real (la bruja de caos con
+hielo −42 %). **Sin medir con IA**: lo que cambia es el texto de las reglas y
+el formato; la IA sigue eligiendo qué frases enseñar.

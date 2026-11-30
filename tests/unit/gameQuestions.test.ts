@@ -463,10 +463,45 @@ describe("el Mentor completo contesta estas dudas sin IA", () => {
     expect(asked).toBe(0);
     expect(answer.intent).toBe("explain_priority");
     expect(answer.responseMode).toBe("rules");
-    expect(answer.answer).toContain("no veo una causa clara");
-    // No se calla lo que sí ve, aunque sea de aguante.
-    expect(answer.answer).toContain("No es de daño, pero sí veo otra cosa que te hace morir antes: «");
+    // Empieza por lo que puede hacer, con el número que le toca a su nivel
+    // (30-11-2026: lo primero que leía Luis era «no veo una causa clara»).
+    expect(
+      answer.answer.startsWith(
+        "Lo que más daño da mientras subes es el nivel de tu gema principal. A tu nivel (44) puedes tener Descarga de caos a nivel 11",
+      ),
+    ).toBe(true);
+    expect(answer.answer).toContain("No sé a qué nivel la llevas.");
+    expect(answer.answer).toContain("las asistencias de Descarga de caos y tus atributos) no veo nada que arreglar");
+    expect(answer.answer).not.toContain("no veo una causa clara");
+    // No se calla lo que sí ve de aguante, pero en una línea: ha preguntado por el daño.
+    expect(answer.answer).toContain(
+      "Aparte del daño, veo algo que te mata antes: «Cubrir resistencias elementales». Pregúntame «¿Por qué muero tanto?» y lo vemos.",
+    );
+    expect(answer.answer).not.toMatch(/te faltan \d+ puntos/);
+    expect(answer.answer.split("\n\n")).toHaveLength(3);
     expect(answer.usedRecommendationIds).toHaveLength(1);
+  });
+
+  it("«me falta daño» con la gema ya al nivel que toca: lo dice con su número y da por dónde seguir", async () => {
+    const profile = witch(
+      [
+        { name: "Descarga de caos", supports: ["Lanzamiento rápido I", "Destrucción controlada", "Maestría de caos"], level: 11 },
+        { name: "Drenar esencia" },
+        { name: "Desesperación" },
+      ],
+      {
+        attributes: { str: 7, dex: 25, int: 131 },
+        items: [
+          { id: "arma", name: "La pluma perversa", baseType: "Varita", slot: "weapon", rarity: "unique", itemLevel: 70, requirements: { level: 15 }, modifiers: [], sources: [] },
+        ],
+      },
+    );
+    const answer = await answerMentorQuery({ ...query("siento que me estoy quedando detras en daño"), profile }, { gems });
+    expect(answer.answer).toContain("el nivel de su gema (11, lo que te deja tu nivel): ahí no veo nada que arreglar");
+    expect(answer.answer).toContain("Por dónde seguir para pegar más: el árbol de pasivas");
+    expect(answer.answer).toContain("«Compara una pieza»");
+    // No le manda a mirar un nivel que ya tiene delante.
+    expect(answer.answer).not.toContain("No sé a qué nivel");
   });
 
   it("sin los datos de gemas dice que no sabe, y qué sí sabe contestar", async () => {

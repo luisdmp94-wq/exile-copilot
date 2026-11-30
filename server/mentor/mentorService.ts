@@ -79,6 +79,8 @@ import {
   type WriterVocabulary,
 } from "./mentorWriter.js";
 import type { TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
+import { toSpanishGemName } from "../advice/gemLocale.js";
+import { maxGemLevelFor } from "../../shared/quickReview.js";
 import {
   MentorAiError,
   type MentorAiContext,
@@ -528,20 +530,50 @@ function answerFromRecommendation(
 }
 
 /**
- * «Me falta daño» sin nada que corregir en arma, supports ni atributos. Señala
- * lo que más daño da en campaña y aún no compruebo con equipo: el nivel de la
- * gema principal.
+ * «Me falta daño» sin nada que corregir en arma, asistencias ni atributos.
+ * Empieza por lo que puede hacer (30-11-2026: Luis leyó «no veo una causa
+ * clara» lo primero y no le sirvió): el nivel de la gema principal, con el
+ * número que le toca a su nivel, y por dónde seguir. Lo que no ve, al final.
  */
-function damageNothingFoundAnswer(lang: AnswerLang): string {
-  return lang === "en"
-    ? "In what I can check (your weapon, your main skill's support gems and your attributes) " +
-        "I don't see a clear cause. What usually gives the most damage while levelling is your " +
-        "main skill gem's level: raise it with an uncut gem of a higher level, as far as your " +
-        "character level allows. The quick review tells you if it's behind."
-    : "En lo que puedo revisar (tu arma, los apoyos de tu habilidad principal y tus atributos) " +
-        "no veo una causa clara. Lo que más daño suele dar mientras subes de nivel es el nivel " +
-        "de tu gema principal: súbela con una gema sin tallar de más nivel, hasta donde te deje " +
-        "tu personaje. La revisión rápida te dice si va atrasada.";
+function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | null, gems: GemKnowledge | null): string {
+  const en = lang === "en";
+  const main = profile?.skills[0] ?? null;
+  const rawName = main ? main.mainSkill || main.label : "";
+  const skill = rawName ? (!en && gems ? toSpanishGemName(gems.data, gems.locale, rawName) : rawName) : null;
+  const level = profile && profile.level > 0 && profile.levelSource !== "placeholder" ? profile.level : null;
+  const max = level === null ? null : maxGemLevelFor(level);
+  const gemLevel = main?.level && main.level > 0 ? main.level : null;
+  const supportsOf = skill ? (en ? `${skill}'s support gems` : `las asistencias de ${skill}`) : en ? "your main skill's support gems" : "las asistencias de tu habilidad principal";
+  const tree = en
+    ? "Another way to hit harder: the passive tree. Ask me “Where do I put my passive points?”."
+    : "Otra vía para pegar más: el árbol de pasivas. Pregúntame «¿Dónde pongo los puntos de pasiva?».";
+
+  // Sabe el nivel de la gema y no va atrasada (si lo fuera, lo habría dicho la revisión).
+  if (skill && gemLevel !== null && max !== null) {
+    return en
+      ? `I checked your weapon, ${supportsOf}, your attributes and its gem level (${gemLevel}, as high as your level allows): I see nothing to fix there.\n\n` +
+          `Where to go next to hit harder: the passive tree (ask me “Where do I put my passive points?”) and a better weapon ` +
+          `(when one drops, Guides → “Compare an item” tells you if it beats yours).`
+      : `He revisado tu arma, ${supportsOf}, tus atributos y el nivel de su gema (${gemLevel}, lo que te deja tu nivel): ahí no veo nada que arreglar.\n\n` +
+          `Por dónde seguir para pegar más: el árbol de pasivas (pregúntame «¿Dónde pongo los puntos de pasiva?») y un arma mejor ` +
+          `(cuando te caiga una, Guías → «Compara una pieza» te dice si gana a la tuya).`;
+  }
+  const gemLine =
+    skill && max !== null
+      ? en
+        ? `What gives the most damage while levelling is your main gem's level. At character level ${level} you can have ${skill} at level ${max}: ` +
+          `if yours is lower, level it up with an Uncut Skill Gem of level ${max} or higher (the ↑ arrow next to the skill). I don't know what level yours is.`
+        : `Lo que más daño da mientras subes es el nivel de tu gema principal. A tu nivel (${level}) puedes tener ${skill} a nivel ${max}: ` +
+          `si la llevas por debajo, súbela con una gema sin tallar de nivel ${max} o más (flecha ↑ junto a la habilidad). No sé a qué nivel la llevas.`
+      : en
+        ? "What gives the most damage while levelling is your main gem's level: level it up with a higher Uncut Skill Gem " +
+          "(the ↑ arrow next to the skill), as far as your character level allows."
+        : "Lo que más daño da mientras subes es el nivel de tu gema principal: súbela con una gema sin tallar de más nivel " +
+          "(flecha ↑ junto a la habilidad), hasta donde te deje tu nivel.";
+  const rest = en
+    ? `In the rest of what I can check (your weapon, ${supportsOf} and your attributes) I see nothing to fix. ${tree}`
+    : `En lo demás que puedo revisar (tu arma, ${supportsOf} y tus atributos) no veo nada que arreglar. ${tree}`;
+  return `${gemLine}\n\n${rest}`;
 }
 
 function focusNothingFoundAnswer(
@@ -552,17 +584,20 @@ function focusNothingFoundAnswer(
   focus: MentorQuestionFocus = "survival",
   /** Con foco daño: lo más grave de aguante que sí se ve, para no callárselo. */
   alsoSeen?: Recommendation,
+  /** Con foco daño: de quién se habla, para decir su habilidad y el nivel de gema que le toca. */
+  who: { profile: CharacterProfile | null; gems: GemKnowledge | null } = { profile: null, gems: null },
 ): MentorAnswer {
+  // En una línea: ha preguntado por el daño. El detalle, si lo pide (antes era media respuesta).
   const also =
     focus === "damage" && alsoSeen
       ? lang === "en"
-        ? `\n\nIt isn't damage, but I do see something else that gets you killed sooner: “${alsoSeen.title}”. ${alsoSeen.action}`
-        : `\n\nNo es de daño, pero sí veo otra cosa que te hace morir antes: «${alsoSeen.title}». ${alsoSeen.action}`
+        ? `\n\nBesides damage, I see something that gets you killed sooner: “${alsoSeen.title}”. Ask me “Why do I die so much?” and we go through it.`
+        : `\n\nAparte del daño, veo algo que te mata antes: «${alsoSeen.title}». Pregúntame «¿Por qué muero tanto?» y lo vemos.`
       : "";
   return MentorAnswerSchema.parse({
     intent: "explain_priority",
     normalizedQuestion,
-    answer: focus === "damage" ? damageNothingFoundAnswer(lang) + also : lang === "en"
+    answer: focus === "damage" ? damageNothingFoundAnswer(lang, who.profile, who.gems) + also : lang === "en"
       ? "In what I can check (elemental resistances, chaos resistance, life and empty gear slots) " +
         "I don't find a clear cause for your deaths. It may be something I don't check yet, like " +
         "armour, evasion, energy shield or the exact mechanic that kills you. If you tell me what " +
@@ -1964,6 +1999,7 @@ async function buildAnswer(
       lang,
       "damage",
       result.recommendations.find((candidate) => SURVIVAL_RECOMMENDATION_IDS.has(candidate.id)),
+      { profile: options.profile, gems: deps.gems ?? null },
     );
   }
 
@@ -2025,7 +2061,10 @@ async function buildAnswer(
       const focused = result.recommendations.find((candidate) => allowed.has(candidate.id));
       return focused
         ? answerFromRecommendation(focused, "explain_priority", normalizedQuestion, result, answerMetadata, focus, lang)
-        : focusNothingFoundAnswer(normalizedQuestion, result, answerMetadata, lang, focus);
+        : focusNothingFoundAnswer(normalizedQuestion, result, answerMetadata, lang, focus, undefined, {
+            profile: options.profile,
+            gems: deps.gems ?? null,
+          });
     }
     return answerFromRecommendation(
       recommendation,

@@ -200,7 +200,8 @@ describe("Mentor de equipo: con la IA redactando", () => {
     expect(answer.responseMode).toBe("ai");
     // La frase de entrada de la IA no se enseña: solo las frases de la comparación.
     expect(answer.answer).toBe(
-      "• «Garras del alba» te da destreza: sin ella bajas de 61 a 44, y «Botas del cazador» pide 60. Míralo en el juego antes de cambiarla.\n• Vida máxima: la que llevas da +45 y la encontrada +90.",
+      // Dos frases: dos párrafos, sin viñetas (las viñetas son para listas de tres o más).
+      "«Garras del alba» te da destreza: sin ella bajas de 61 a 44, y «Botas del cazador» pide 60. Míralo en el juego antes de cambiarla.\n\nVida máxima: la que llevas da +45 y la encontrada +90.",
     );
   });
 
@@ -215,7 +216,7 @@ describe("Mentor de equipo: con la IA redactando", () => {
     expect(answer.responseMode).toBe("ai");
     expect(answer.answer).not.toContain("35");
     expect(answer.answer).not.toContain("Ganas un");
-    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.answer.length).toBeGreaterThan(20);
   });
 
   it("si la IA no elige ninguna frase, contestan las reglas", async () => {

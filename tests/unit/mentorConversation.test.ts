@@ -193,11 +193,17 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       vocabulary,
     );
     // La entrada de la IA («Para ese ataque, haz esto.») no se enseña.
-    expect(written.message).toBe("• Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
+    // Una sola frase va sin viñeta.
+    expect(written.message).toBe("Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
     // La entrada fija que pone el servidor, sí.
     expect(
       composeWrittenAnswer({ intro: "Otra cosa.", fichas: ["f2"], cierre: null, enough: true }, fichas, "", vocabulary, [], "Estas no te las había dicho:").message,
-    ).toBe("Estas no te las había dicho:\n\n• Descarga estática: ponte dentro del círculo y no te hace daño.");
+    ).toBe("Estas no te las había dicho:\n\nDescarga estática: ponte dentro del círculo y no te hace daño.");
+    // Dos frases, dos párrafos; tres o más, lista con viñetas.
+    const more = buildFichas([{ origen: "guia", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "guía", texto })) }], 6000);
+    const pick = (ids: string[]) => composeWrittenAnswer({ intro: "", fichas: ids, cierre: null, enough: true }, more, "", vocabulary).message;
+    expect(pick(["f1", "f2"])).toBe("Uno: a.\n\nDos: b.");
+    expect(pick(["f1", "f2", "f3"])).toBe("• Uno: a.\n• Dos: b.\n• Tres: c.");
     // Sin ninguna ficha no hay respuesta, diga lo que diga la entrada.
     expect(() => composeWrittenAnswer({ intro: "Todas las clases son viables.", fichas: [], cierre: null, enough: true }, fichas, "", vocabulary)).toThrow(
       UnverifiedWriting,
@@ -212,7 +218,7 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       "",
       vocabulary,
     );
-    expect(byText.message).toContain("• Impulso (grado II, destreza)");
+    expect(byText.message).toBe("Impulso (grado II, destreza): inflige un 40% más de daño.");
     expect(() =>
       composeWrittenAnswer({ intro: "Esta.", fichas: ["Evita los círculos de descarga estática."], cierre: null, enough: true }, fichas, "", vocabulary),
     ).toThrow(UnverifiedWriting);
@@ -486,7 +492,7 @@ describe("el Mentor conversa", () => {
     });
     const answer = await answerMentorQuery({ ...BASE, question: "como mato al jefe del acto 3?" }, deps(selector));
     expect(offered.some((ficha) => ficha.tema.includes("acto 3"))).toBe(true);
-    expect(answer.answer).toContain("• Descarga estática: ponte dentro del círculo y no te hace daño.");
+    expect(answer.answer).toContain("Descarga estática: ponte dentro del círculo y no te hace daño.");
     expect(answer.responseMode).toBe("ai");
   });
 
@@ -560,7 +566,11 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     );
     const withClosing = (cierre: string, mentorTurns: string[] = []) =>
       composeWrittenAnswer({ intro: "Esto.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary, mentorTurns).message;
-    expect(withClosing("¿Qué arco llevas ahora?")).toBe("• Descarga estática: ponte dentro del círculo.");
+    expect(withClosing("¿Qué arco llevas ahora?")).toBe("Descarga estática: ponte dentro del círculo.");
+    // El nivel de una gema está en la hoja; y si no, la respuesta ya dice qué hacer.
+    expect(withClosing("¿qué nivel tiene tu gema principal ahora?")).toBe("Descarga estática: ponte dentro del círculo.");
+    expect(asksWhatIsKnown("¿A qué nivel llevas la habilidad?")).toBe(true);
+    expect(asksWhatIsKnown("¿Qué atributo o nivel te indica que falta?")).toBe(false);
     expect(withClosing("¿En qué fase te mata?")).toContain("¿En qué fase te mata?");
     const before = ["Sal del círculo.\n\n• Una frase.\n\n¿En qué fase te mata más?"];
     expect(withClosing("¿En qué fase te mata?", before)).not.toContain("¿En qué fase");
@@ -707,7 +717,9 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     const next = await ask("vale, ya le he puesto dos de esas. y ahora que mas hago?", chat, notSupport);
     expect(next.answer.answer).not.toContain("Estas no te las había dicho:");
     expect(next.answer.answer).not.toContain("Mira esto.");
-    expect(bullets(next.answer.answer)).toHaveLength(1);
+    // Una sola frase: sin viñeta.
+    expect(bullets(next.answer.answer)).toHaveLength(0);
+    expect(next.answer.answer.split("\n\n")).toHaveLength(1);
   });
 
   it("«otra» pide otra de lo mismo; «¿qué más hago?» y «¿qué otro jefe hay?», no", () => {
@@ -737,12 +749,15 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     const first = await ask("cual pongo primero?", chat, (fichas) => [
       fichas.find((ficha) => ficha.tema.includes("asistencias que le van a Descarga de caos"))!.id,
     ]);
-    expect(bullets(first.answer.answer)).toHaveLength(1);
+    // Una sola, y por eso sin viñeta.
+    expect(bullets(first.answer.answer)).toHaveLength(0);
+    expect(first.answer.answer.split("\n\n")).toHaveLength(1);
     // Habla de una que ya se dijo: se pregunta por esa, no por más.
     const why = await ask("y por que esa?", chat, (fichas) => [
       fichas.find((ficha) => ficha.tema.startsWith("YA DICHO") && ficha.tema.includes("asistencias que le van"))!.id,
     ]);
-    expect(bullets(why.answer.answer)).toHaveLength(1);
+    expect(bullets(why.answer.answer)).toHaveLength(0);
+    expect(why.answer.answer.split("\n\n")).toHaveLength(1);
   });
 
   it("solo es «dame otra» si pide más: «para que haga más daño» no lo es", () => {

@@ -505,3 +505,22 @@ que gasta IA queda para el 1 y el 2-12. Detalle en
   los controles N y P y las 18 del primer día con IA (2-12).
 - Batería: lint, 1963 pruebas, `npm run build` (salida 0) y los nueve
   recorridos en verde, con la IA apagada.
+
+### 30-11 · «Me falta daño» ya dice qué hacer
+
+Luis lo probó en la web publicada y no le sirvió la respuesta. Detalle en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- A «me quedo detrás en daño», cuando no hay nada roto, el Mentor empieza por
+  lo que se puede hacer (subir la gema principal, con el nivel que le toca a
+  tu personaje) y ya no por «no veo una causa clara».
+- Las resistencias bajas se dicen en una línea, no en media respuesta.
+- Una o dos frases salen como párrafos, sin «•». Las viñetas, para listas.
+- Ya no cierra preguntando el nivel de tu gema.
+- **Ventanita:** comparar piezas se queda apagado y fuera del instalador. Luis
+  quería que leyera sola lo que llevas puesto; no se puede: el juego no lo
+  escribe en ningún sitio que se pueda leer, leer la pantalla sin tecla va
+  contra las normas de GGG y su página de desarrolladores dice que ahora no
+  admiten aplicaciones nuevas para pedir el personaje por la vía oficial.
+- Batería: lint, 1964 pruebas, `npm run build` (salida 0) y los nueve
+  recorridos en verde, con la IA apagada.
