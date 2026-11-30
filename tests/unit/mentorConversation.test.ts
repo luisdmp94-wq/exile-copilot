@@ -11,6 +11,7 @@ import { answerGuideQuestion, guideInQuestion, loadGuideKnowledge, stepsNamedIn 
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import {
   alreadySaid,
+  answerLinesMarked,
   asksForAnother,
   asksForMore,
   asksIfAlreadyDone,
@@ -200,10 +201,27 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       composeWrittenAnswer({ intro: "Otra cosa.", fichas: ["f2"], cierre: null, enough: true }, fichas, "", vocabulary, [], "Estas no te las había dicho:").message,
     ).toBe("Estas no te las había dicho:\n\nDescarga estática: ponte dentro del círculo y no te hace daño.");
     // Dos frases, dos párrafos; tres o más, lista con viñetas.
-    const more = buildFichas([{ origen: "guia", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "guía", texto })) }], 6000);
+    const more = buildFichas([{ origen: "guia", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "guía", texto, grupo: "pelea-final:1" })) }], 6000);
     const pick = (ids: string[]) => composeWrittenAnswer({ intro: "", fichas: ids, cierre: null, enough: true }, more, "", vocabulary).message;
     expect(pick(["f1", "f2"])).toBe("Uno: a.\n\nDos: b.");
     expect(pick(["f1", "f2", "f3"])).toBe("• Uno: a.\n• Dos: b.\n• Tres: c.");
+    // Tres párrafos de la revisión del personaje no son una lista: sin viñetas. Si las reglas los
+    // escribían con «•», sí.
+    const bulleted = buildFichas([{ origen: "reglas", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "reglas", texto, lista: true })) }], 6000);
+    expect(composeWrittenAnswer({ intro: "", fichas: ["f1", "f2", "f3"], cierre: null, enough: true }, bulleted, "", vocabulary).message).toBe(
+      "• Uno: a.\n• Dos: b.\n• Tres: c.",
+    );
+    expect(answerLinesMarked("Lo esencial:\n• Uno.\n2. Dos.\nTres, sin marca.")).toEqual([
+      { texto: "Uno.", lista: true },
+      { texto: "2. Dos.", lista: true },
+      { texto: "Tres, sin marca.", lista: false },
+    ]);
+    const long =
+      "He revisado tu arma, cuántas asistencias lleva Descarga de caos, tus atributos y el nivel de su gema (16, lo que te deja tu nivel): ahí no veo nada que arreglar, y por dónde seguir te lo digo debajo.";
+    const prose = buildFichas([{ origen: "reglas", lines: [long, "Dos: b.", "Tres: c."].map((texto) => ({ tema: "revisión", texto })) }], 6000);
+    expect(composeWrittenAnswer({ intro: "", fichas: ["f1", "f2", "f3"], cierre: null, enough: true }, prose, "", vocabulary).message).toBe(
+      `${long}\n\nDos: b.\n\nTres: c.`,
+    );
     // Sin ninguna ficha no hay respuesta, diga lo que diga la entrada.
     expect(() => composeWrittenAnswer({ intro: "Todas las clases son viables.", fichas: [], cierre: null, enough: true }, fichas, "", vocabulary)).toThrow(
       UnverifiedWriting,
@@ -352,7 +370,8 @@ describe("lo flojo de la charla (tarea 14)", () => {
       },
       deps(selector),
     );
-    expect(answer.answer.startsWith("• ")).toBe(true);
+    // La lista lleva su título (de qué habilidad son y que van por encaje) y luego las gemas.
+    expect(answer.answer.startsWith("Asistencias que le van a Descarga de caos, de más a menos encaje:\n\n• ")).toBe(true);
     expect(answer.answer).not.toContain("Dónde sale no lo sé");
     expect(answer.answer).not.toContain("Entiendo que preguntas");
     // Sin charla detrás, el «no lo sé» de siempre.
@@ -416,7 +435,7 @@ describe("el Mentor conversa", () => {
     expect(supports.length).toBeGreaterThan(3);
     expect(answer.responseMode).toBe("ai");
     expect(answer.model).toBe("ia-de-prueba");
-    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.answer.startsWith("Asistencias que le van a Descarga de caos, de más a menos encaje:\n\n• ")).toBe(true);
     expect(answer.answer).not.toContain("Si esa no la tienes");
     // La asistencia que ya lleva no se le propone.
     expect(supports.some((ficha) => ficha.texto.startsWith("Lanzamiento rápido I"))).toBe(false);
@@ -604,6 +623,9 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     expect(closingOf("f2", "¿qué parte del jefe te resulta más difícil?", "que no me puedo saltar en el acto 2?")).toBe("");
     expect(closingOf("f3", "¿tienes suficiente oro para cambiar el arco ahora?", "y cual de esas pongo primero?")).toBe("");
     expect(closingOf("f4", "¿qué tipo de arma planeas usar con Bola de fuego?", "¿Qué gema de asistencia le pongo a Bola de fuego?")).toBe("");
+    // «¿Qué te está matando?» tras una lista de gemas (charla de Luis, 30-11): fuera. Tras una pelea, sí.
+    expect(closingOf("f4", "¿Qué enemigos te están matando con más frecuencia?", "siento que ya no le pego lo mismo a los bichos")).toBe("");
+    expect(closingOf("f1", "¿Qué es lo que te mata más veces?", "vale, y que hago en la pelea?")).toBe("¿Qué es lo que te mata más veces?");
     // Siguen con lo que se enseña: salen. El tema de la ficha cuenta («la pelea contra el jefe final»).
     expect(closingOf("f1", "¿En qué fase te mata?", "vale, y que hago en la pelea?")).toBe("¿En qué fase te mata?");
     expect(closingOf("f1", "¿qué parte del combate te está costando más?", "el conde me revienta")).toContain("combate");

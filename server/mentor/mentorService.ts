@@ -60,7 +60,7 @@ import {
   adoptSupportGroups,
   alreadySaid,
   anotherSupports,
-  answerLines,
+  answerLinesMarked,
   arrangeSaid,
   asksForAnother,
   asksForMore,
@@ -543,7 +543,15 @@ function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | 
   const level = profile && profile.level > 0 && profile.levelSource !== "placeholder" ? profile.level : null;
   const max = level === null ? null : maxGemLevelFor(level);
   const gemLevel = main?.level && main.level > 0 ? main.level : null;
-  const supportsOf = skill ? (en ? `${skill}'s support gems` : `las asistencias de ${skill}`) : en ? "your main skill's support gems" : "las asistencias de tu habilidad principal";
+  // De las asistencias solo se mira cuántas lleva (regla «enlaces-skill»), no si son las que mejor
+  // le van: decir «las asistencias están bien» y proponer otras en el turno siguiente se contradecía.
+  const supportsOf = skill
+    ? en
+      ? `how many support gems ${skill} has`
+      : `cuántas asistencias lleva ${skill}`
+    : en
+      ? "how many support gems your main skill has"
+      : "cuántas asistencias lleva tu habilidad principal";
   const tree = en
     ? "Another way to hit harder: the passive tree. Ask me “Where do I put my passive points?”."
     : "Otra vía para pegar más: el árbol de pasivas. Pregúntame «¿Dónde pongo los puntos de pasiva?».";
@@ -1383,7 +1391,10 @@ const NOT_A_FACT_RE = /Sale de los datos del juego y de reglas fijas, sin IA\.|T
  */
 function rulesLines(answer: MentorAnswer, tema: string, lang: AnswerLang): TopicLine[] {
   const next = answer.nextAction ? [nextStepLine(answer, lang)] : [];
-  return [...answerLines(answer.answer.replace(NOT_A_FACT_RE, "")), ...next].map((texto) => ({ tema, texto }));
+  return [
+    ...answerLinesMarked(answer.answer.replace(NOT_A_FACT_RE, "")).map((line) => ({ tema, texto: line.texto, ...(line.lista ? { lista: true } : {}) })),
+    ...next.map((texto) => ({ tema, texto })),
+  ];
 }
 
 /**

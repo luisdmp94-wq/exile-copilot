@@ -50,6 +50,8 @@ export type FichaOrigin = "reglas" | "tema" | "guia" | "anterior";
 
 export interface Ficha {
   id: string;
+  /** En la respuesta de las reglas era un elemento de una lista (llevaba «•»). */
+  lista?: boolean;
   /** De qué habla, para que la IA sepa a qué tema pertenece. */
   tema: string;
   /** La frase, tal como se enseña al jugador. */
@@ -173,6 +175,8 @@ export interface TopicLine {
   grupo?: string;
   /** El Mentor ya la enseñó en esta charla (`arrangeSaid`). */
   dicha?: boolean;
+  /** En la respuesta de las reglas era un elemento de una lista (llevaba «•»). */
+  lista?: boolean;
 }
 
 /**
@@ -402,10 +406,15 @@ export function arrangeSaid<Part extends { lines: readonly TopicLine[] }>(
  * («Lo esencial del acto 3:») no dice nada suelto: no es una ficha.
  */
 export function answerLines(text: string): string[] {
+  return answerLinesMarked(text).map((line) => line.texto);
+}
+
+/** Lo mismo, diciendo de cada línea si en las reglas era un elemento de una lista («• …», «1. …»). */
+export function answerLinesMarked(text: string): Array<{ texto: string; lista: boolean }> {
   return text
     .split(/\n+/)
-    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-    .filter((line) => line.length > 0 && !line.endsWith(":"));
+    .map((line) => ({ texto: line.replace(/^[•\-*]\s*/, "").trim(), lista: /^\s*(?:[•\-*]|\d+\.)\s/.test(line) }))
+    .filter((line) => line.texto.length > 0 && !line.texto.endsWith(":"));
 }
 
 /**
@@ -439,6 +448,7 @@ export function buildFichas(
         origen: part.origen,
         ...(line.grupo !== undefined ? { grupo: line.grupo } : {}),
         ...(line.dicha ? { dicha: true } : {}),
+        ...(line.lista ? { lista: true } : {}),
       });
     }
   }
@@ -668,7 +678,11 @@ export function asksIfAlreadyDone(closing: string): boolean {
  * delatan (sin tildes, español e inglés).
  */
 const CLOSING_TOPICS: ReadonlyArray<readonly [string, RegExp]> = [
-  ["pelea", /\b(?:jefes?|boss(?:es)?|fases?|peleas?|combates?|enfrentamientos?|mecanicas?|fights?|phases?|encounters?|mechanics?)\b/],
+  // «¿Qué te está matando más?» también es de pelea: tras una lista de gemas no viene a cuento (30-11-2026).
+  [
+    "pelea",
+    /\b(?:jefes?|boss(?:es)?|fases?|peleas?|combates?|enfrentamientos?|mecanicas?|matan?|matando|mueres?|morir|muertes?|fights?|phases?|encounters?|mechanics?|kills?|killing|killed|die|dies|dying|deaths?)\b/,
+  ],
   ["gemas", /\b(?:gemas?|asistencias?|habilidad(?:es)?|hechizos?|skills?|gems?|supports?|spells?)\b/],
   [
     "arma",
@@ -777,6 +791,38 @@ function findFicha(raw: string, fichas: readonly Ficha[]): Ficha | undefined {
 }
 
 /**
+ * ¿Se enseña como lista con viñetas? Tres o más frases que son de verdad una
+ * lista: las asistencias de una habilidad o las fases de una pelea (comparten
+ * grupo), o líneas que las reglas ya escribían con «•». Tres párrafos de la
+ * revisión del personaje no lo son: con «•» delante quedaban secos
+ * (30-11-2026, charla de Luis).
+ */
+function isList(shown: readonly Ficha[]): boolean {
+  if (shown.length < BULLETS_FROM) return false;
+  const group = shown[0]?.grupo;
+  return (group !== undefined && shown.every((ficha) => ficha.grupo === group)) || shown.every((ficha) => ficha.lista === true || ficha.grupo !== undefined);
+}
+
+const SAID_PREFIX_RE = /^(?:YA DICHO en la charla|ALREADY SAID in the chat) · /;
+const EARLIER_PREFIX_RE = /^(?:tema anterior|earlier topic) «[^»]*»: /;
+
+/**
+ * El título de una lista de asistencias: «Asistencias que le van a Descarga de
+ * caos, de más a menos encaje:». Sale del tema de sus fichas, que escribe el
+ * servidor. Sin él, tres gemas seguidas no decían para qué habilidad eran ni
+ * que el orden es por encaje y no por daño (30-11-2026, charla de Luis).
+ */
+function listHeading(shown: readonly Ficha[]): string {
+  const group = shown[0]?.grupo;
+  if (shown.length < 2 || group === undefined || !group.startsWith(SUPPORT_GROUP)) return "";
+  if (!shown.every((ficha) => ficha.grupo === group)) return "";
+  const topic = (ficha: Ficha) => ficha.tema.replace(SAID_PREFIX_RE, "").replace(EARLIER_PREFIX_RE, "");
+  // Las reglas nombran esas mismas gemas con otro tema: el título es el de la lista.
+  const tema = shown.map(topic).find((entry) => /^(?:asistencias que le van a|supports that fit) /.test(entry));
+  return tema ? `${tema.charAt(0).toUpperCase()}${tema.slice(1)}:` : "";
+}
+
+/**
  * Monta la respuesta: las fichas que eligió la IA, copiadas tal cual, y su
  * pregunta de cierre. El cierre solo puede nombrar lo que esté en las fichas,
  * en el personaje o en lo que escribió el jugador (`extraAllowed`), y solo
@@ -836,10 +882,9 @@ export function composeWrittenAnswer(
   const closing = worthAsking ? checkWrittenMessage(asked, allowed, vocabulary) : "";
   // Una o dos frases se leen como párrafos; las viñetas son para una lista
   // (tres o más). Dos párrafos largos con «•» delante quedaban secos (30-11-2026).
-  const body =
-    shown.length >= BULLETS_FROM ? shown.map((ficha) => `• ${ficha.texto}`).join("\n") : shown.map((ficha) => ficha.texto).join("\n\n");
+  const body = isList(shown) ? shown.map((ficha) => `• ${ficha.texto}`).join("\n") : shown.map((ficha) => ficha.texto).join("\n\n");
   return {
-    message: [intro, body, closing].filter((part) => part.length > 0).join("\n\n"),
+    message: [intro || listHeading(shown), body, closing].filter((part) => part.length > 0).join("\n\n"),
     origins: new Set(shown.map((ficha) => ficha.origen)),
     shown,
   };

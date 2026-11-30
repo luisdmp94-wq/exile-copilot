@@ -471,7 +471,8 @@ describe("el Mentor completo contesta estas dudas sin IA", () => {
       ),
     ).toBe(true);
     expect(answer.answer).toContain("No sé a qué nivel la llevas.");
-    expect(answer.answer).toContain("las asistencias de Descarga de caos y tus atributos) no veo nada que arreglar");
+    // De las asistencias solo se mira cuántas lleva: no se dice que sean las que mejor le van.
+    expect(answer.answer).toContain("cuántas asistencias lleva Descarga de caos y tus atributos) no veo nada que arreglar");
     expect(answer.answer).not.toContain("no veo una causa clara");
     // No se calla lo que sí ve de aguante, pero en una línea: ha preguntado por el daño.
     expect(answer.answer).toContain(

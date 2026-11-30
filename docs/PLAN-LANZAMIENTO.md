@@ -524,3 +524,20 @@ Luis lo probó en la web publicada y no le sirvió la respuesta. Detalle en
   admiten aplicaciones nuevas para pedir el personaje por la vía oficial.
 - Batería: lint, 1964 pruebas, `npm run build` (salida 0) y los nueve
   recorridos en verde, con la IA apagada.
+
+### 30-11 · La charla de Luis: títulos, viñetas y cierres
+
+Luis pegó dos turnos de su charla con la versión recién publicada. Detalle en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- Una lista de gemas lleva ahora su título: de qué habilidad son y que van
+  por encaje, no por daño.
+- Las viñetas son solo para listas de verdad (gemas, fases de una pelea);
+  tres párrafos seguidos ya no llevan «•».
+- Tras una lista de gemas ya no cierra con «¿qué te está matando?».
+- Ya no dice que las asistencias «están bien»: dice que ha mirado cuántas
+  llevas.
+- Sin arreglar: no contesta de frente «¿tengo que cambiar algo del equipo?»,
+  y a la segunda queja de daño solo le queda dar gemas.
+- Batería: lint, 1964 pruebas, `npm run build` (salida 0) y los nueve
+  recorridos en verde, con la IA apagada.

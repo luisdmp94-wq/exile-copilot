@@ -418,3 +418,30 @@ buscas para esas gemas?» ya lo borra el filtro de «lo que el Mentor ya sabe».
 Comprobado con pruebas sobre el personaje del caso real (la bruja de caos con
 hielo −42 %). **Sin medir con IA**: lo que cambia es el texto de las reglas y
 el formato; la IA sigue eligiendo qué frases enseñar.
+
+### La charla de Luis con la versión publicada (30-11, noche)
+
+Con lo anterior ya publicado, Luis pegó dos turnos seguidos de su charla:
+«¿por qué me quedo atrás en daño?» y «siento que ya no le pego lo mismo a los
+bichos». Cuatro cosas más, arregladas con reglas:
+
+- **La lista de gemas salía sin decir de qué habilidad era.** Al quitar la
+  frase de entrada de la IA, tres asistencias seguidas no decían para qué
+  eran ni que el orden es por encaje. Ahora llevan el título que escribe el
+  servidor: «Asistencias que le van a Descarga de caos, de más a menos
+  encaje:» (`listHeading`, en `mentorWriter.ts`).
+- **Tres párrafos largos seguían saliendo con «•».** Las viñetas ya no van
+  por cuántas frases son, sino por qué son: asistencias de una habilidad,
+  fases de una pelea, o líneas que las reglas ya escribían con «•»
+  (`isList`). Lo demás, párrafos.
+- **«¿Qué enemigos te están matando?» tras una lista de gemas.** «Matar» y
+  «morir» cuentan como tema de pelea para el filtro de cierres: si ni la
+  pregunta ni lo enseñado hablan de eso, el cierre se borra.
+- **Decía que las asistencias estaban bien y al turno siguiente proponía
+  otras.** De las asistencias solo se mira cuántas lleva: ahora dice eso
+  («cuántas asistencias lleva Descarga de caos»), no que sean las mejores.
+
+Sin arreglar: preguntó también «¿necesito cambiar algo del equipo?» y la
+respuesta no lo dice de frente (lo que hay que cambiar son las piezas con
+resistencias, y eso va en la última línea). Y a la segunda queja de daño el
+Mentor ya no tiene más que decir que una lista de gemas.
