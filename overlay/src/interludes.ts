@@ -36,7 +36,15 @@ import type { GuideRouteStep, GuideSource } from "../../src/guides/guide";
  *    joya o joyería rara». Se cuenta sin número.
  *  - Niveles de zona: poe2db da 54-56 en los tres interludios; el registro de
  *    Luis da 54-56, 57-60 y 61-64. No se escriben: la ventanita los lee.
- *  - Daño de los jefes: solo poe2db («physical and cold themed boss»).
+ *  - Daño de los jefes: de la ficha de cada monstruo en poe2db (sus
+ *    habilidades y a qué convierten el daño), no de la frase de la página
+ *    del interludio («physical and cold themed boss»). Esa frase decía
+ *    «physical and lightning» de Vornas, y su ficha es de fuego (tipo
+ *    FireBeastBoss, todo convierte físico a fuego): Luis lo vio jugando el
+ *    30-11-2026. Repasados ese día los diez jefes con «pega con»: solo
+ *    fallaba Vornas, y a Lady Elswyth le faltaba el fuego. De Elzarah la
+ *    ficha enseña fuego y un golpe de rayo, y caos no; se deja como estaba
+ *    (la frase dice «physical, fire and chaos») hasta verlo en el juego.
  *  - Los interludios son provisionales: poe2db dice que desaparecerán cuando
  *    lleguen los actos 5 y 6. Revisar entera al salir la 1.0.
  */
@@ -130,7 +138,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "Finca de Holten",
-        text: "El final del interludio: Thane Wulfric pega con físico y fuego, y Lady Elswyth con físico y caos. Después vuelve al pueblo y habla con El Encapuchado para pasar al siguiente interludio.",
+        text: "El final del interludio: Thane Wulfric pega con físico y fuego, y Lady Elswyth con físico, fuego y caos. Después vuelve al pueblo y habla con El Encapuchado para pasar al siguiente interludio.",
         priority: "historia",
         sourceIds: ["poe2db-i1", "registro-luis"],
       },
@@ -176,7 +184,7 @@ export const INTERLUDE_ROUTES: InterludeRoute[] = [
       },
       {
         zone: "Las puertas de Galai",
-        text: "Vornas, la Llama caída, pega con físico y rayo. Coge el punto de ruta.",
+        text: "Vornas, la Llama caída, pega con físico y fuego. Coge el punto de ruta.",
         priority: "historia",
         sourceIds: ["poe2db-i2"],
       },
