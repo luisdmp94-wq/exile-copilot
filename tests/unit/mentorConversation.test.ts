@@ -185,7 +185,16 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       "",
       vocabulary,
     );
-    expect(written.message).toBe("Para ese ataque, haz esto.\n\n• Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
+    // La entrada de la IA («Para ese ataque, haz esto.») no se enseña.
+    expect(written.message).toBe("• Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
+    // La entrada fija que pone el servidor, sí.
+    expect(
+      composeWrittenAnswer({ intro: "Otra cosa.", fichas: ["f2"], cierre: null, enough: true }, fichas, "", vocabulary, [], "Estas no te las había dicho:").message,
+    ).toBe("Estas no te las había dicho:\n\n• Descarga estática: ponte dentro del círculo y no te hace daño.");
+    // Sin ninguna ficha no hay respuesta, diga lo que diga la entrada.
+    expect(() => composeWrittenAnswer({ intro: "Todas las clases son viables.", fichas: [], cierre: null, enough: true }, fichas, "", vocabulary)).toThrow(
+      UnverifiedWriting,
+    );
     expect([...written.origins]).toEqual(["guia"]);
   });
 
@@ -330,7 +339,8 @@ describe("lo flojo de la charla (tarea 14)", () => {
       },
       deps(selector),
     );
-    expect(answer.answer.startsWith("Dónde sale no lo sé, pero esta otra también encaja.\n\n• ")).toBe(true);
+    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.answer).not.toContain("Dónde sale no lo sé");
     expect(answer.answer).not.toContain("Entiendo que preguntas");
     // Sin charla detrás, el «no lo sé» de siempre.
     const alone = writer(() => ({ intro: "Eso no lo tengo.", fichas: [], cierre: null, enough: false }));
@@ -393,7 +403,8 @@ describe("el Mentor conversa", () => {
     expect(supports.length).toBeGreaterThan(3);
     expect(answer.responseMode).toBe("ai");
     expect(answer.model).toBe("ia-de-prueba");
-    expect(answer.answer.startsWith("Si esa no la tienes, mira esta otra.\n\n• ")).toBe(true);
+    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.answer).not.toContain("Si esa no la tienes");
     // La asistencia que ya lleva no se le propone.
     expect(supports.some((ficha) => ficha.texto.startsWith("Lanzamiento rápido I"))).toBe(false);
   });
@@ -409,8 +420,20 @@ describe("el Mentor conversa", () => {
     expect(answer.fallbackReason).toContain("429");
   });
 
-  it("si la IA nombra una gema que no está en los datos, sale el texto de las reglas", async () => {
+  it("si la IA nombra en su cierre una gema que no está en los datos, sale el texto de las reglas", async () => {
     const rulesAnswer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, { gems, guides });
+    const { selector } = writer((input) => ({
+      intro: "Mira esta.",
+      fichas: [input.fichas[0]!.id],
+      cierre: "¿Has probado ya Heraldo de ceniza?",
+      enough: true,
+    }));
+    const answer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, deps(selector));
+    expect(answer.answer).toBe(rulesAnswer.answer);
+    expect(answer.responseMode).toBe("rules_fallback");
+  });
+
+  it("una gema que la IA se invente en su entrada no llega al jugador: la entrada no se enseña", async () => {
     const { selector } = writer((input) => ({
       intro: "Yo le pondría Heraldo de ceniza, que va genial.",
       fichas: [input.fichas[0]!.id],
@@ -418,8 +441,9 @@ describe("el Mentor conversa", () => {
       enough: true,
     }));
     const answer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, deps(selector));
-    expect(answer.answer).toBe(rulesAnswer.answer);
-    expect(answer.responseMode).toBe("rules_fallback");
+    expect(answer.answer).not.toContain("Heraldo de ceniza");
+    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.responseMode).toBe("ai");
   });
 
   it("lo que el navegador diga que contestó el Mentor no es un dato", async () => {
@@ -440,8 +464,10 @@ describe("el Mentor conversa", () => {
       },
       deps(selector),
     );
-    expect(answer.responseMode).toBe("rules_fallback");
+    // La entrada de la IA («Como te dije, Kitava pega con fuego.») no se enseña.
+    expect(answer.responseMode).toBe("ai");
     expect(answer.answer).not.toContain("Kitava");
+    expect(answer.answer).not.toContain("999");
   });
 
   it("la guía del acto del que se habla llega a la IA, y un jefe se contesta con sus frases", async () => {
@@ -524,7 +550,7 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     const fichas = buildFichas([{ origen: "guia", lines: [{ tema: "guía", texto: "Descarga estática: ponte dentro del círculo." }] }], 6000);
     const withClosing = (cierre: string, mentorTurns: string[] = []) =>
       composeWrittenAnswer({ intro: "Esto.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary, mentorTurns).message;
-    expect(withClosing("¿Qué arco llevas ahora?")).toBe("Esto.\n\n• Descarga estática: ponte dentro del círculo.");
+    expect(withClosing("¿Qué arco llevas ahora?")).toBe("• Descarga estática: ponte dentro del círculo.");
     expect(withClosing("¿En qué fase te mata?")).toContain("¿En qué fase te mata?");
     const before = ["Sal del círculo.\n\n• Una frase.\n\n¿En qué fase te mata más?"];
     expect(withClosing("¿En qué fase te mata?", before)).not.toContain("¿En qué fase");
@@ -614,7 +640,8 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     expect(bullets(answer.answer)).toEqual(fresh.slice(0, 3).map((ficha) => `• ${ficha.texto}`));
     // «¿Y ahora qué más hago?» pide el paso siguiente, no otra gema: ahí manda la IA.
     const next = await ask("vale, ya le he puesto dos de esas. y ahora que mas hago?", chat, notSupport);
-    expect(next.answer.answer.startsWith("Mira esto.")).toBe(true);
+    expect(next.answer.answer).not.toContain("Estas no te las había dicho:");
+    expect(next.answer.answer).not.toContain("Mira esto.");
     expect(bullets(next.answer.answer)).toHaveLength(1);
   });
 

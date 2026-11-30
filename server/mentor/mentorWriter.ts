@@ -707,14 +707,24 @@ function findFicha(raw: string, fichas: readonly Ficha[]): Ficha | undefined {
   );
 }
 
-/** La entrada, como mucho así de larga: es una o dos frases, no la respuesta. */
-const MAX_INTRO_CHARS = 420;
-
 /**
- * Monta la respuesta: la entrada de la IA, las fichas que eligió copiadas tal
- * cual y su cierre. La entrada y el cierre solo pueden nombrar lo que esté en
- * las fichas, en el personaje o en lo que escribió el jugador (`extraAllowed`).
- * El cierre solo vale si es una pregunta: un consejo ahí no hay quien lo compruebe.
+ * Monta la respuesta: las fichas que eligió la IA, copiadas tal cual, y su
+ * pregunta de cierre. El cierre solo puede nombrar lo que esté en las fichas,
+ * en el personaje o en lo que escribió el jugador (`extraAllowed`), y solo
+ * vale si es una pregunta: un consejo ahí no hay quien lo compruebe.
+ *
+ * **La frase de entrada que escribe la IA no se enseña** (30-11-2026). Era el
+ * único texto libre que afirmaba cosas: a «¿Qué clase es mejor para empezar?»
+ * escribió «algunas son más cómodas para principiantes», y a quien no tiene
+ * personaje, «mueres porque tus resistencias son bajas». Ni un nombre ni una
+ * cifra que el filtro pudiera ver. Se midió quitarla solo cuando dijera algo
+ * que no está en los datos, comparando palabras, sobre 153 respuestas
+ * guardadas: quitaba 131 y aun así dejaba pasar dos de las malas. No hay forma
+ * fiable de distinguirlas, así que no sale ninguna. La IA sigue eligiendo qué
+ * datos contestan y haciendo la pregunta de cierre.
+ *
+ * `intro` es la entrada fija que pone el servidor en algún caso («Estas no te
+ * las había dicho:»): esa sí se enseña.
  */
 export function composeWrittenAnswer(
   decision: MentorWriteDecision,
@@ -723,6 +733,8 @@ export function composeWrittenAnswer(
   vocabulary: WriterVocabulary,
   /** Lo que el Mentor escribió antes en la charla: para no cerrar dos veces con la misma pregunta. */
   mentorTurns: readonly string[] = [],
+  /** Entrada escrita por el servidor, nunca por la IA. */
+  intro = "",
 ): WrittenAnswer {
   // A veces la IA devuelve la frase entera en vez de su id: vale si es, letra
   // a letra, una ficha. Lo que se enseña es siempre la ficha, nunca su copia.
@@ -733,14 +745,11 @@ export function composeWrittenAnswer(
     if (!chosen.includes(ficha)) chosen.push(ficha);
   }
   const shown = chosen.slice(0, MAX_FICHAS_SHOWN);
-  if (decision.intro.length === 0 && shown.length === 0) {
-    throw new UnverifiedWriting("La IA no redactó una respuesta; se usaron las reglas.");
-  }
-  if (decision.intro.length > MAX_INTRO_CHARS) {
-    throw new UnverifiedWriting("La IA escribió de más por su cuenta; se usaron las reglas.", `${decision.intro.length} caracteres`);
+  // Sin ninguna ficha no hay respuesta: la entrada de la IA sola no es un dato.
+  if (shown.length === 0) {
+    throw new UnverifiedWriting("La IA no enseñó ningún dato; se usaron las reglas.", decision.intro.slice(0, 60));
   }
   const allowed = [...fichas.flatMap((ficha) => [ficha.tema, ficha.texto]), extraAllowed].join("\n");
-  const intro = decision.intro.length > 0 ? checkWrittenMessage(decision.intro, allowed, vocabulary) : "";
   const asked = (decision.cierre ?? "").trim();
   const isQuestion = asked.length > 0 && asked.length <= 200 && /\?$/.test(asked) && (asked.match(/\?/g) ?? []).length === 1;
   const worthAsking = isQuestion && !isOffer(asked) && !asksWhatIsKnown(asked) && !repeatsClosing(asked, mentorTurns);

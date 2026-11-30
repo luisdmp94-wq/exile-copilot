@@ -129,8 +129,8 @@ juega, y hoy nadie más puede tenerla.
 2. ~~Para la ventanita: crear en GitHub la «release» con los tres archivos.~~
    Hecho el 30-11 (la subió Claude con la herramienta `gh`, con la sesión
    que abrió Luis).
-3. Decidir qué se hace con la frase de entrada que escribe la IA (a veces
-   afirma cosas que no están en los datos; ver el diario del 30-11, paso 3).
+3. ~~Decidir qué se hace con la frase de entrada que escribe la IA.~~ Hecho
+   el 30-11: ya no se enseña (ver el diario).
 4. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
    Una de ellas instala la ventanita.
 5. Decidir si se paga una IA con tope el día del lanzamiento.
@@ -447,3 +447,28 @@ La 0.1.1 que se descarga desde la web no lo lleva.
   cae el cartelito respecto al del juego. Eso lo prueba Luis.
 - Detalle en `overlay/README.md` de la rama, «Comparar una pieza con la que
   llevas».
+
+### 30-11 · La frase de entrada de la IA ya no se enseña
+
+Con el «sí, y mídelo» de Luis. Detalle en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- **Lo que se iba a hacer:** quitar la frase de entrada de la IA solo cuando
+  dijera algo que no está en los datos.
+- **Lo que dijo la medición gratis** (153 respuestas con IA ya guardadas):
+  comparando palabras, o se quitaban casi todas (131 de 153) o se colaban
+  algunas de las malas. No hay forma fiable de separarlas.
+- **Lo que se hizo:** no se enseña ninguna. La IA sigue entendiendo la
+  pregunta, eligiendo los datos que la contestan y haciendo la pregunta de
+  cierre; el jugador ve los datos tal cual y esa pregunta. Vale para todo el
+  Mentor, no solo para las preguntas del primer día.
+- **Medido con IA** (control de charlas K, 12 respuestas, segunda pasada del
+  día): 12 bien, frente a 9 bien y 3 a medias el 28-11. Ninguna frase libre
+  que afirme nada. Notas mías y una sola pasada: ±1 es ruido.
+- **Lo que se pierde:** las respuestas empiezan directamente por los datos,
+  más secas. Y se nota más un fallo que ya había: 3 de 12 preguntas de cierre
+  no vienen a cuento.
+- **Para volver atrás:** es un cambio pequeño en un solo sitio
+  (`composeWrittenAnswer`).
+- Batería: lint, 1961 pruebas, `npm run build` y los nueve recorridos en
+  verde, con la IA apagada.

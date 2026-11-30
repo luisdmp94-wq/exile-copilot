@@ -82,7 +82,9 @@ Con el seguro, juntando esas 12 (reglas) y las otras 18 de la pasada (IA):
 Es una cuenta, no una segunda pasada: la IA cambia de una vez a otra (±1 es
 ruido).
 
-**Sin arreglar, a decisión de Luis:** las 18 que siguen pasando por la IA
+**Arreglado el mismo día, con el «sí, y mídelo» de Luis** (ver «La frase de
+entrada de la IA ya no se enseña», más abajo). Lo que sigue es como quedó
+apuntado antes de arreglarlo: las 18 que siguen pasando por la IA
 tienen el mismo riesgo en su frase de entrada, y también todas las demás
 respuestas del Mentor publicado. Arreglo propuesto: que el servidor quite la
 frase de entrada de la IA cuando use palabras que no están en las frases que
@@ -93,6 +95,57 @@ antes de subirlo.
 Otros dos flojos de la pasada, ya conocidos: preguntas de cierre que no
 vienen a cuento («¿Qué nivel de caída buscas para esas gemas?», «¿qué tipo de
 arma planeas usar con Bola de fuego?») y un «Elegís» (voseo) en la 20.
+
+## La frase de entrada de la IA ya no se enseña
+
+Luis dio el sí el 30-11: «Sí, y mídelo».
+
+**Primero se midió gratis lo que se había propuesto:** quitar la entrada solo
+cuando dijera algo que no está en los datos, comparando sus palabras con las
+de las fichas y la pregunta. Sobre las 153 respuestas con IA guardadas en
+`docs/mediciones/`:
+
+- Con el listón suave (dejar pasar una palabra suelta) quitaba casi todas,
+  también las inofensivas («Te guiaré paso a paso…»).
+- Con el listón estricto (todo lo que dice tiene que estar en los datos)
+  quitaba 131 de 153 y, de las 22 que dejaba, dos eran de las malas
+  («Necesitas añadir habilidades primero para saber qué gemas usar»; «…es la
+  mayor palanca de daño»).
+
+Comparando palabras no hay forma fiable de separar una entrada buena de una
+inventada. **Así que no sale ninguna**: el servidor ya no enseña la frase de
+entrada que escribe la IA (`composeWrittenAnswer`, en
+`server/mentor/mentorWriter.ts`).
+
+Qué sigue haciendo la IA: entender la pregunta, elegir qué datos la contestan
+(siguiendo la charla) y hacer la pregunta de cierre. Qué ve el jugador: los
+datos, copiados tal cual, y la pregunta de cierre. Si la IA no elige ningún
+dato, contestan las reglas: una entrada sola ya no es una respuesta.
+
+**Medido con IA** (control de charlas K, 12 respuestas, `gpt-oss-120b`,
+segunda pasada del día; respuestas en
+`docs/mediciones/paso-3/regresion-K-sin-entrada.json`):
+
+| | 28-11 (con entrada) | 30-11 (sin entrada) |
+| --- | --- | --- |
+| Bien | 9 | 12 |
+| A medias | 3 | 0 |
+| Mal | 0 | 0 |
+| Respuestas con una frase libre de la IA delante | 12 | 0 |
+
+Las tres que estaban a medias el 28-11 (K1.1, K1.3 y K4.3) salen bien en
+esta pasada. Notas mías, una sola pasada y un control ya visto: ±1 es ruido,
+y esa mejora puede ser de la pasada, no del cambio. Lo que sí es seguro, por
+cómo está hecho: ya no hay texto libre de la IA que afirme nada.
+
+Flojo, y ahora se nota más porque es lo único que escribe la IA: **3 de 12
+preguntas de cierre no vienen a cuento** («¿qué asistencia quisieras añadir a
+tus habilidades?» tras explicar la pelea del conde; «¿qué parte del jefe te
+resulta más difícil?» sin haber hablado de un jefe; «¿tienes suficiente oro
+para cambiar el arco ahora?»). No afirman nada, pero despistan. Sin tocar.
+
+Y las respuestas empiezan directamente por la lista de datos, sin una frase
+que la presente. Es más seco que antes.
 
 ## Pregunta a pregunta
 
@@ -206,6 +259,7 @@ pregunta 17 pasa de «a medias» a «bien» con el ejemplo.
   palabras. Añadirlos cambia las instrucciones de la IA y hay que medirlo con
   un control nuevo: no se ha tocado.
 - La tanda con IA del personaje de ejemplo.
-- El arreglo de la frase de entrada de la IA (ver «Resultado con la IA
-  encendida»).
+- Las preguntas de cierre que no vienen a cuento (3 de 12 en el control K).
+- Medir con IA sin la frase de entrada los controles N y P y las 18 preguntas
+  del primer día que siguen pasando por la IA (hoy ya van las dos pasadas).
 - El control de charlas (K, N) con IA sigue pendiente desde el 28-11.

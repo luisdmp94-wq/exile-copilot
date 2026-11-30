@@ -1527,9 +1527,11 @@ async function converse(
     // elige ninguna: salen las tres siguientes, con una entrada fija (la suya
     // decía que no había más).
     const another = !firstPick && asksForAnother(options.question) ? anotherSupports(decision.fichas, fichas, listedLast) : null;
+    // La única entrada que se enseña es esta, que escribe el servidor: la de la IA no sale.
+    const serverIntro = another !== null ? (lang === "en" ? "These I had not told you yet:" : "Estas no te las había dicho:") : "";
     const completed =
       another !== null
-        ? { ...decision, intro: lang === "en" ? "These I had not told you yet:" : "Estas no te las había dicho:", fichas: another }
+        ? { ...decision, fichas: another }
         : firstPick || showsNextStep
           ? decision
           : { ...decision, fichas: topUpSupports(decision.fichas, fichas) };
@@ -1539,6 +1541,7 @@ async function converse(
       [JSON.stringify(personaje), ...said].join("\n"),
       vocabularyFor(deps),
       mentorTurns,
+      serverIntro,
     );
     // No hay datos y la IA lo confirma: el «no lo sé» de siempre, que además se apunta.
     // Pero en mitad de una charla, si dice «eso no lo tengo» y enseña lo más
