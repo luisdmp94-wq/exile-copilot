@@ -401,9 +401,9 @@ describe("ventanita: los interludios en marcha", () => {
     expect(onReward(after, "puntos").checked).toEqual(["7:6", "4:3"]);
   });
 
-  it("ocho jefes de la historia se marcan a mano con Fin, y La cámara Cuachic pide jefe y premio", () => {
+  it("cinco jefes de la historia se marcan a mano con Fin, y La cámara Cuachic pide jefe y premio", () => {
     const zones = [5, 6, 7].flatMap((act) => Object.keys(SILENT_BOSSES[act] ?? {}));
-    expect(zones).toHaveLength(8);
+    expect(zones).toHaveLength(5);
     const farm = play([...ACT_FOUR, "P1_Town", "P1_1"]);
     expect(viewOf(farm, "completa").boss).toEqual({ name: "Isolde y Heldra", dead: false, auto: false, label: "Jefe" });
     expect(viewOf(onMarkStep(farm), "completa")).toMatchObject({ boss: { dead: true }, ready: true });
@@ -412,8 +412,10 @@ describe("ventanita: los interludios en marcha", () => {
     expect(bossOf(5, "Fuerte de los lobos")).toBeNull();
     expect(bossOf(7, "Aldea de Kriar")).toBeNull();
     const chamber = play(["P3_7"], serle);
-    expect(viewOf(chamber, "completa")).toMatchObject({ ready: false, reward: { auto: true, checked: false }, boss: { auto: false } });
-    const killed = onMarkStep(chamber);
+    // Zelina y Zolin se marcan solos al rendirse Zolin (1-12-2026); el premio llega después, en Marca del rey.
+    expect(viewOf(chamber, "completa")).toMatchObject({ ready: false, reward: { auto: true, checked: false }, boss: { auto: true } });
+    const surrender = "2026/09/16 10:35:00 1 3ef23348 [INFO Client 20012] Zolin, Sacerdote de sangre: <<set:F>><<set:S>><<set:FS>>¡Suficiente, nos rendimos!";
+    const killed = onLog({ ...EMPTY_ROSTER, current: "Yo", run: chamber }, parseLine(surrender)!).run;
     expect(killed.bosses).toContain("7:6");
     expect(viewOf(killed, "completa").ready).toBe(false);
     expect(viewOf(onReward(play(["G4_town"], killed), "puntos"), "completa").ready).toBe(true);
@@ -440,6 +442,46 @@ describe("ventanita: los interludios en marcha", () => {
     expect(parseLine(speech("Thariel, el Espectro de la umbra", "La niebla permanece..."))).toBeNull();
     // Con el juego en otro idioma la frase no sale: Fin la marca igual.
     expect(viewOf(onMarkStep(serle), "completa")).toMatchObject({ boss: { dead: true }, ready: true });
+  });
+
+  // Líneas del Client.txt de Luis (1-12-2026): lo último que se oye en cada victoria.
+  it("Elzarah, Azmadi y los dos sacerdotes se marcan solos con su última frase", () => {
+    const hear = (run: Run, line: string) => onLog({ ...EMPTY_ROSTER, current: "Yo", run }, parseLine(line)!).run;
+    const ELZARAH = "Elzarah, el Señor de las cobras";
+    const AZMADI = "Azmadi, el Príncipe faridun";
+    const base = play([...ACT_FOUR, "P1_Town", "P1_1", "P2_Town"]);
+
+    const sanctuary = play(["P2_3"], base);
+    expect(viewOf(sanctuary, "completa").boss).toEqual({ name: ELZARAH, dead: false, auto: true, label: "Jefe" });
+    expect(viewOf(hear(sanctuary, speech(ELZARAH, "El Clan de la serpiente se alzará otra vez...")), "completa").boss?.dead).toBe(true);
+    expect(viewOf(hear(sanctuary, speech("Jado", "¡Largo, serpiente inmunda!")), "completa").boss?.dead).toBe(true);
+    for (const shout of ["¡Levántate!", "¡Colmillos y furia!", "¡Mira hacia arriba!", "¡Destrozado!"]) {
+      expect(parseLine(speech(ELZARAH, shout)), shout).toBeNull();
+    }
+    expect(parseLine(speech("Jado", "¡Cuidado con las cobras!"))).toBeNull();
+    // Un ritual de Las puertas de Galai revive a Elzarah y repite su frase: allí no marca nada.
+    const gates = play(["P2_5"], base);
+    expect(hear(gates, speech(ELZARAH, "El Clan de la serpiente se alzará otra vez...")).bosses).toEqual(gates.bosses);
+
+    const reservoir = play(["P2_7"], base);
+    expect(viewOf(reservoir, "completa").boss).toEqual({ name: AZMADI, dead: false, auto: true, label: "Jefe" });
+    for (const last of ["Mi imperio... desmoronado...", "Un príncipe a quien se le niega su trono..."]) {
+      expect(viewOf(hear(reservoir, speech(AZMADI, last)), "completa").boss?.dead, last).toBe(true);
+    }
+    // Lo que dice a mitad de la pelea, y lo que dice cuando gana él, no marca nada.
+    for (const shout of ["No anticipamos esto...", "Así comienza mi legado.", "La primera víctima de mi imperio nuevo.", "¡Los faridun se alzarán!"]) {
+      expect(parseLine(speech(AZMADI, shout)), shout).toBeNull();
+    }
+
+    const chamber = play(["P3_7"], base);
+    expect(viewOf(chamber, "completa").boss).toMatchObject({ name: "Zelina y Zolin", dead: false, auto: true });
+    expect(viewOf(hear(chamber, speech("Zolin, Sacerdote de sangre", "¡Suficiente, nos rendimos!")), "completa").boss?.dead).toBe(true);
+    for (const shout of ["¡Te vengaré, hermana!", "¡Perro vil!", "¡El linaje de los vaal!"]) {
+      expect(parseLine(speech("Zolin, Sacerdote de sangre", shout)), shout).toBeNull();
+    }
+    // Con el juego en otro idioma la frase no sale: Fin marca igual a los que no tienen premio.
+    expect(viewOf(onMarkStep(sanctuary), "completa").boss?.dead).toBe(true);
+    expect(viewOf(onMarkStep(reservoir), "completa").boss?.dead).toBe(true);
   });
 
   it("Isolde y Heldra no dicen nada al caer: ninguno de sus gritos marca la zona", () => {
@@ -1325,8 +1367,8 @@ describe("ventanita: objetivos que se marcan solos", () => {
         count += 1;
       }
     }
-    // 17 de los actos 1-4 y 8 de los interludios (Siora ya se marca sola).
-    expect(count).toBe(25);
+    // 17 de los actos 1-4 y 5 de los interludios (Siora, Elzarah, Azmadi y Zelina y Zolin se marcan solos).
+    expect(count).toBe(22);
   });
 
   it("un personaje nuevo empieza sin nada marcado", () => {

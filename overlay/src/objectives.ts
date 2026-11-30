@@ -290,6 +290,39 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       ],
     },
   },
+  // Interludio 2, mirado en el registro de Luis el 1-12-2026 (cinco personajes).
+  6: {
+    // Siete victorias: Elzarah dice su frase y, siete segundos después, Jado
+    // la suya, que no sale en ningún otro sitio. La de Elzarah se repite sin
+    // Jado cuando un ritual lo revive, en esta zona y en Las puertas de Galai:
+    // por eso solo cuenta en su zona (`onBoss`), y ahí ya estaba muerto.
+    "Santuario de Sel Khari": {
+      boss: "Elzarah, el Señor de las cobras",
+      lines: [
+        ["Elzarah, el Señor de las cobras", "El Clan de la serpiente se alzará otra vez..."],
+        ["Jado", "¡Largo, serpiente inmunda!"],
+      ],
+    },
+    // Cuatro victorias, cada una con su última frase: tres veces «Mi imperio...»
+    // y una «Un príncipe...». Cuando gana él dice otras («Así comienza mi
+    // legado.», «La primera víctima de mi imperio nuevo.»), y «No anticipamos
+    // esto...» es de mitad de la pelea: ninguna de esas cuenta.
+    "Reservorio de Qimah": {
+      boss: "Azmadi, el Príncipe faridun",
+      lines: [
+        ["Azmadi, el Príncipe faridun", "Mi imperio... desmoronado..."],
+        ["Azmadi, el Príncipe faridun", "Un príncipe a quien se le niega su trono..."],
+      ],
+    },
+  },
+  // Interludio 3: cuatro victorias en el registro y las cuatro acaban con Zolin
+  // rindiéndose; la frase no sale en ninguna otra visita.
+  7: {
+    "La cámara Cuachic": {
+      boss: "Zelina y Zolin",
+      lines: [["Zolin, Sacerdote de sangre", "¡Suficiente, nos rendimos!"]],
+    },
+  },
 };
 
 /**
@@ -330,26 +363,24 @@ export const SILENT_BOSSES: Record<number, Record<string, string>> = {
     "Isla de los alcaudones": "el azote de los cielos",
     Arastas: "Torvian, la Mano del Salvador",
   },
-  // Interludios: ocho zonas con jefe de la historia que van a mano. Siora (Las
-  // piedras de Serle) se marca sola: está en `BOSS_SIGNS`. Oswin (Fuerte de los
-  // lobos) y Lythara (Aldea de Kriar) no están: sueltan la recompensa del paso.
-  // Isolde y Heldra están buscadas (26-11-2026, 19 entradas a la zona en el
-  // registro de Luis): no dicen nada al caer, y el juego tampoco escribe nada.
-  // La última línea de cada victoria es un grito de combate cualquiera.
-  // De las otras siete no se han buscado frases todavía.
+  // Interludios: cinco zonas con jefe de la historia que van a mano. Siora,
+  // Elzarah, Azmadi y Zelina y Zolin se marcan solos: están en `BOSS_SIGNS`.
+  // Oswin (Fuerte de los lobos) y Lythara (Aldea de Kriar) no están: sueltan
+  // la recompensa del paso. De estos cinco se buscó frase en el registro de
+  // Luis y no la hay: Isolde y Heldra (26-11-2026, 19 entradas) y Wulfric y
+  // Elswyth (1-12-2026, 19 entradas) solo gritan peleando, y cada victoria
+  // acaba con un grito distinto; Crúor de la tormenta, igual (11 entradas);
+  // Vornas y Rakkar son bestias y no dicen nada.
   5: {
     "Tierras de cultivo calcinadas": "Isolde y Heldra",
     "Finca de Holten": "Wulfric y Elswyth",
   },
   6: {
-    "Santuario de Sel Khari": "Elzarah, el Señor de las cobras",
     "Las puertas de Galai": "Vornas, la Llama caída",
-    "Reservorio de Qimah": "Azmadi, el Príncipe faridun",
   },
   7: {
     "Lago glacial": "Rakkar, la Garra helada",
     "Desfiladero erosionado": "Crúor de la tormenta",
-    "La cámara Cuachic": "Zelina y Zolin",
   },
 };
 

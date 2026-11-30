@@ -28,8 +28,8 @@ solo están aquí).
   («Bruja» → «Liche») en la siguiente subida de nivel. Solo los puntos de la
   Prueba de Caos se marcan a mano (**Fin** o clic).
 - **El jefe de la zona**, cuando el registro deja saber que ha caído (15 de
-  los jefes de los actos 1-4, y Siora en el interludio 1): su casilla también
-  se marca sola.
+  los jefes de los actos 1-4, y cuatro peleas de los interludios): su casilla
+  también se marca sola.
 - **Los jefes que no hablan** (otros 17: el rey del óxido, el verdugo, Tor Gul,
   la reina de la inmundicia, el prisionero…) tienen casilla a mano: **Fin** o
   clic al matarlos, y la zona ya dice «Zona hecha». Fin funciona también con
@@ -42,8 +42,11 @@ solo están aquí).
     espíritu, los 2 puntos de Hilda y los 2 del final, que da El Encapuchado
     en Marca del rey).
   - **Siora** (Las piedras de Serle) se marca sola con su última frase («La
-    niebla permanece...»). Los otros ocho jefes de la historia van a mano:
-    **Fin** al matarlos.
+    niebla permanece...»). Desde el 1-12-2026 también **Elzarah** (con su
+    frase o la de Jado), **Azmadi** («Mi imperio... desmoronado...») y
+    **Zelina y Zolin** («¡Suficiente, nos rendimos!»). Los otros cinco jefes
+    de la historia van a mano, **Fin** al matarlos: Wulfric y Elswyth y Crúor
+    de la tormenta solo gritan peleando, y Vornas y Rakkar son bestias.
   - **Isolde y Heldra** (Tierras de cultivo calcinadas) no se pueden marcar
     solas: el juego no escribe nada cuando caen (mirado en 19 entradas a la
     zona, 26-11-2026). Su última línea es un grito de combate cualquiera.
@@ -260,9 +263,9 @@ solo sale cuando hay una versión publicada.
   juego en español. Los que no hablan (el devorador, el rey del óxido, el
   verdugo, Tor Gul, la reina de la inmundicia, el prisionero…) se marcan a
   mano. Si se te olvida marcar uno, la guía sigue igual: solo esa zona se
-  queda sin su «Zona hecha». De los nueve de los interludios, Siora se marca
-  sola, Isolde y Heldra no dejan línea, y de los otros siete todavía no se
-  han buscado sus frases.
+  queda sin su «Zona hecha». De los nueve de los interludios, cuatro se
+  marcan solos (Siora, Elzarah, Azmadi, y Zelina y Zolin) y los otros cinco
+  no dejan ninguna línea al caer: están buscadas en el registro.
 - **Después de los interludios** la ventanita no tiene más guía. Si vuelves a
   una prueba de ascendencia (acto 2 o 3) enseña ese paso, y al pasar luego por
   Marca del rey cree que llegas al acto 4 y repite su aviso de resistencias.
