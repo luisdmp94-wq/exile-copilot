@@ -37,9 +37,9 @@ es el paso 4 (gente real).
 | Visitante: «aún no lo sé», claro y con a dónde ir | 0 | 2 |
 | Visitante: a medias | 3 | 2 |
 | Visitante: mal | 12 | 0 |
-| Ejemplo: bien | 16 | 26 |
+| Ejemplo: bien | 16 | 27 |
 | Ejemplo: «aún no lo sé», claro y con a dónde ir | 0 | 2 |
-| Ejemplo: a medias | 2 | 2 |
+| Ejemplo: a medias | 2 | 1 |
 | Ejemplo: mal | 12 | 0 |
 
 «Mal» era casi siempre lo mismo: el «no lo sé» genérico sin decir a dónde ir,
@@ -117,7 +117,7 @@ N «aún no lo sé» claro y con a dónde ir.
 | 14 | ¿Cuánta resistencia necesito? | B/M | B/B | Al de nivel alto le dice cuáles no llegan al 75 % de mapas |
 | 15 | ¿Qué es mejor, armadura, evasión o escudo de energía? | X/X | B/B | Que no decide cuál; la definición del juego de cada una |
 | 16 | Me quedo sin frascos de vida en los jefes | X/X | B/B | Cómo se recargan y el punto de control antes del jefe (texto del juego) |
-| 17 | ¿Dónde pongo los puntos de pasiva? | M/M | M/M | Sigue necesitando el árbol. Al visitante ya no le nombra tarjetas que no ve |
+| 17 | ¿Dónde pongo los puntos de pasiva? | M/M | M/B | Sin personaje sigue necesitando el árbol, y ya no nombra tarjetas que el visitante no ve. Con el ejemplo propone tres notables: su árbol era inventado y ahora es de verdad (ver «El árbol del ejemplo») |
 | 18 | Me he equivocado con las pasivas, ¿puedo cambiarlas? | X/X | M/M | Que sí y que cuesta oro. Con quién, desde cuándo y cuánto: «aún no lo sé» |
 | 19 | ¿Qué subo, fuerza, destreza o inteligencia? | B/B | B/B | Sin cambios |
 | 20 | ¿Cuándo elijo la ascendencia? | M/B | B/B | Empieza por dónde se consigue. Ya no manda a «Editar personaje» |
@@ -189,6 +189,14 @@ Las 84 preguntas de las mediciones anteriores, sin IA, antes y después
 - Una se rompía y se arregló antes de subir: «quiero montarme mi propia
   build, ¿por dónde empiezo?» se la quedaba el «soy nuevo» con personaje.
 - El resto, idénticas.
+
+## El árbol del ejemplo (mismo día)
+
+El personaje de ejemplo traía seis pasivas con nombres inventados, y la web
+contestaba «No he sabido leer tus pasivas» a quien preguntaba por el árbol con
+el ejemplo cargado. Ahora tiene 48 pasivas de verdad, elegidas con las reglas
+de la propia web (`npx tsx scripts/build-demo-passives.ts`). Con eso la
+pregunta 17 pasa de «a medias» a «bien» con el ejemplo.
 
 ## Sin hacer
 

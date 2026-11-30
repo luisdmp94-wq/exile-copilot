@@ -4,6 +4,8 @@ import skillsUrl from "@/assets/arbol/skills.webp";
 import skillsOffUrl from "@/assets/arbol/skills-disabled.webp";
 import frameUrl from "@/assets/arbol/frame.webp";
 import {
+  buildTreeGraph,
+  classStartFor,
   nodeName,
   nodeStats,
   treeForClass,
@@ -344,15 +346,21 @@ function draw(
   for (const suggestion of suggestions) {
     const node = data.nodes[suggestion.key];
     if (!node) continue;
-    const x = toX(node.x);
-    const y = toY(node.y) - Math.max(16, (FRAME_UNITS[node.kind] * view.scale) / 2 + 12);
+    const nodeX = toX(node.x);
+    const nodeY = toY(node.y);
+    const lift = Math.max(16, (FRAME_UNITS[node.kind] * view.scale) / 2 + 12);
     // Los nodos pequeños no tienen nombre en español: mejor «Nodo pequeño» que «Melee Damage».
     const shownName = lang === "es" && !node.nameEs ? KIND_NAMES_ES[node.kind] : nodeName(node, lang);
     const text = `${suggestion.label} · ${shownName}`;
-    const width = ctx.measureText(text).width + 14;
+    const pill = ctx.measureText(text).width + 14;
+    // Con el nodo a la vista, su etiqueta se queda entera dentro del mapa: pegada
+    // al borde en vez de cortada («3 · La bolsa o la»), y debajo si arriba no cabe.
+    const inView = nodeX >= 0 && nodeX <= width && nodeY >= 0 && nodeY <= height;
+    const x = inView && pill + 8 <= width ? clamp(nodeX, pill / 2 + 4, width - pill / 2 - 4) : nodeX;
+    const y = inView && nodeY - lift - 10 < 4 ? nodeY + lift : nodeY - lift;
     ctx.fillStyle = COLORS.label;
     ctx.beginPath();
-    ctx.roundRect(x - width / 2, y - 10, width, 20, 10);
+    ctx.roundRect(x - pill / 2, y - 10, pill, 20, 10);
     ctx.fill();
     ctx.fillStyle = COLORS.labelText;
     ctx.textAlign = "center";
@@ -423,10 +431,23 @@ export default function PassiveTreeMap({
     [taken, planned],
   );
 
+  // Sin nada cogido ni propuesto, el árbol entero es una nube de puntos que no
+  // dice nada: si se sabe la clase, se enseña la zona donde empieza.
+  const classStart = useMemo(() => {
+    if (!prepared) return null;
+    const key = classStartFor(buildTreeGraph(prepared.data), characterClass);
+    return key ? (prepared.data.nodes[key] ?? null) : null;
+  }, [prepared, characterClass]);
+
   // Encuadre: lo cogido y lo propuesto, con aire alrededor.
   const fitView = useCallback((): View | null => {
     if (!prepared || size.width === 0) return null;
     const keys = [...allocated, ...suggestions.flatMap((suggestion) => suggestion.path)].filter((key) => prepared.data.nodes[key]);
+    if (keys.length === 0 && classStart) {
+      const reach = 2600;
+      const scale = clamp(Math.min(size.width, size.height) / (reach * 2), MIN_SCALE, 0.35);
+      return { x: classStart.x, y: classStart.y, scale };
+    }
     const box = keys.length > 0
       ? keys.reduce(
           (acc, key) => {
@@ -446,7 +467,7 @@ export default function PassiveTreeMap({
     const height = box.maxY - box.minY + pad * 2;
     const scale = clamp(Math.min(size.width / width, size.height / height), MIN_SCALE, 0.35);
     return { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2, scale };
-  }, [prepared, size.width, size.height, allocated, suggestions]);
+  }, [prepared, size.width, size.height, allocated, suggestions, classStart]);
 
   // Primer encuadre, y otra vez si cambia lo que se enseña.
   const fitKey = keepView

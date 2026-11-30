@@ -392,3 +392,58 @@ y con las fuentes, está en [PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
   [DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md) para poner al día estos textos.
 - Batería: lint, 1953 pruebas, `npm run build` (salida 0) y los nueve
   recorridos en verde, con la IA apagada.
+
+### 30-11 · El árbol de pasivas, repasado
+
+Pedido por Luis («revisa el apartado del árbol, sigue puliendo eso»). No dijo
+qué fallaba: se recorrió como alguien nuevo, con el personaje de ejemplo.
+
+- **El ejemplo enseñaba un error.** Quien pulsa «Cargar ejemplo» veía «No he
+  sabido leer tus 6 pasivas» y el árbol entero sin nada marcado: sus seis
+  pasivas eran nombres inventados. Ahora el ejemplo tiene un árbol de verdad
+  (48 puntos, 10 notables) hecho con las reglas de la propia web
+  (`scripts/build-demo-passives.ts`): la tarjeta dice «Tienes 48 pasivas»,
+  propone tres notables con su porqué y uno de defensa, y los dibuja.
+  El Mentor, a «¿Dónde pongo los puntos de pasiva?» con el ejemplo, ya
+  contesta con esos notables.
+- **Sin nada cogido, el mapa enseñaba una nube de puntos.** Con la clase
+  puesta y ningún nodo leído, ahora se abre sobre la zona donde empieza esa
+  clase (`src/components/PassiveTreeMap.tsx`).
+- **Etiquetas cortadas en el borde del mapa** («3 · La bolsa o la»): se pegan
+  al borde y salen enteras.
+- **Textos en español con restos** (pendiente desde la auditoría del 24-11):
+  51 líneas con marcas («[Infusion|infusiones de rayo]»), 46 líneas internas
+  («Requiere [DNT-UNUSED] Shadow1Notable4») y 39 que empezaban en minúscula.
+  Se limpian al enseñarlas (`nodeStats` en `shared/passiveTree.ts`); los
+  datos no se tocan y el día de la 1.0 se regeneran igual.
+- Sin tocar: «Tus números con Path of Building 2», el editor del árbol y la
+  ruta de pasivas escondida. La mascota tapa la esquina de abajo del mapa en
+  escritorio: es de toda la web, no del árbol; queda apuntado.
+- Batería: lint, 1960 pruebas, `npm run build` y los nueve recorridos en
+  verde, con la IA apagada.
+
+### 30-11 · La ventanita compara piezas (en su rama, sin publicar)
+
+Pedido por Luis: que la ventanita diga en el juego si una pieza es mejor que
+la que lleva. Va contra «herramientas nuevas, no antes del 11-12»: lo pidió él
+y está hecho **en la rama `ventanita-guia`, sin subir y sin instalador nuevo**.
+La 0.1.1 que se descarga desde la web no lo lleva.
+
+- **Cómo funciona.** Apagado de serie («Comparar piezas», en la bandeja o en
+  los ajustes). El jugador pone el cursor sobre una pieza y pulsa **Ctrl+C**,
+  la tecla del propio juego; junto al cursor sale un cartelito: «▲ Mejor que
+  tu casco», «Armadura: 40 → 62 (+55 %)», lo que pierde, y en las armas su
+  daño por segundo con el tanto por ciento. **Inicio** apunta la pieza copiada
+  como la que llevas.
+- **Solo con pasar el cursor no se puede.** Las normas de GGG solo dejan leer
+  lo copiado «una vez por pulsación manual de tecla». La ventanita no pulsa
+  nada: lee la copia que hace el jugador, una vez y solo con PoE2 delante.
+- **Los porcentajes son de cada número** (armadura, daño del arma). No dice
+  «un X % mejor» de la pieza entera: con dos textos no se puede calcular.
+- Reutiliza el lector de piezas y el comparador de la web.
+- Probado: 18 pruebas nuevas (147 de la ventanita en verde) y capturas
+  aisladas del cartelito, sin tocar la ventanita abierta de Luis.
+  **Sin probar en el juego de verdad:** el Ctrl+C real, la tecla Inicio y dónde
+  cae el cartelito respecto al del juego. Eso lo prueba Luis.
+- Detalle en `overlay/README.md` de la rama, «Comparar una pieza con la que
+  llevas».

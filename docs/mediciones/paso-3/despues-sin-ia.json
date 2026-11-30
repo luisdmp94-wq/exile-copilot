@@ -467,7 +467,7 @@
     "responseMode": "rules",
     "model": null,
     "fallbackReason": null,
-    "answer": "No he sabido leer tus pasivas: no son nodos de este árbol (pasa con las escritas a mano). Pega tu código de Path of Building 2 en «Editar personaje» → «Rellénalo rápido» y te digo por dónde seguir."
+    "answer": "Por dónde seguir en tu árbol (para Esquirlas galvánicas, Disparo de huida, Heraldo de trueno):\n1. Pararrayos (14 puntos): 30% de probabilidad de que el daño de rayo de los impactos sea afortunado. Más daño para Esquirlas galvánicas y Heraldo de trueno.\n2. Fuerzas de la naturaleza (2 puntos): El daño de los ataques penetra el 15% de las resistencias elementales de los enemigos. Más daño para Esquirlas galvánicas y Disparo de huida.\n3. La bolsa o la vida (10 puntos): Los proyectiles tienen la bonificación de daño crítico aumentada un 40% contra los enemigos que están a menos de 2 m; Los proyectiles infligen el daño con impactos aumentado un 25% contra enemigos que estén a menos de 2m. Más daño para Esquirlas galvánicas y Disparo de huida. Más críticos para Esquirlas galvánicas y Disparo de huida.\nSi mueres mucho: Desafío (3 puntos desde tu árbol de hoy): Armadura y evasión aumentadas un 20%; Armadura y evasión aumentadas un 80% cuando tienes la vida baja.\n\n- En el árbol del juego, escribe el nombre en «Busca aquí». El camino lo tienes dibujado en «Tu árbol de pasivas»."
   },
   {
     "id": "ejemplo.18",
