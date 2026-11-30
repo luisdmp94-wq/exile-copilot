@@ -743,6 +743,10 @@ describe("ventanita: trozos de mapa del acto 4", () => {
     expect(attacked.notes[0]).toContain("Profundidades abisales");
     expect(viewOf(play([["G4_town", 53], ["G4_3_1", 51], ["G4_3_2", 51], ["G4_town", 53], ["G4_11_1a", 53]]), "completa").notes).toEqual([]);
     expect(viewOf(play(["G1_1"]), "completa").notes).toEqual([]);
+    // Los rituales de los interludios vuelven a sacar al jefe anterior (registro de Luis, 1-12-2026).
+    const gates = viewOf(play(["P2_Town", "P2_5"]), "completa");
+    expect(gates.zone).toBe("Las puertas de Galai");
+    expect(gates.notes).toEqual(["Rituales, opcionales: en sus altares puede salir Elzarah además de lo de la zona."]);
     // Cada nota está en un paso que existe, y es corta: se lee de un vistazo.
     for (const [act, table] of Object.entries(ZONE_NOTES)) {
       for (const [zone, notes] of Object.entries(table)) {

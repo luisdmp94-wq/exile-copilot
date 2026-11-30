@@ -136,12 +136,29 @@ export const NEEDS_PICKUPS: Record<number, Record<string, string>> = {
  * lo vio Luis jugando (25-11-2026) y poe2db lo lleva como propiedad fija de la
  * zona («contains abyss depths with no boss», https://poe2db.tw/sp/Ngakanu).
  * La versión en paz (G4_11_1a) no la tiene.
+ *
+ * Rituales de los interludios (1-12-2026). Luis moría en ellos: «sale más de
+ * un boss». En su registro, la frase de muerte de Elzarah vuelve a salir en
+ * su propia zona después de matarlo y también en Las puertas de Galai (seis
+ * veces, en dos personajes), y Lythara habla en Lago glacial y en Cavernas
+ * aulladoras: los altares sacan otra vez al jefe anterior del interludio.
+ * poe2db lleva «Ritual» en esas cuatro zonas y la misión de completarlos
+ * como opcional («Arenas de ruina», «Muerte en las cordilleras»); qué da esa
+ * misión no lo dice, y aquí tampoco se dice.
  */
 export const ZONE_NOTES: Record<number, Record<string, string[]>> = {
   4: {
     "Ngakanu y El corazón de la tribu": [
       "Opcional: en Ngakanu hay siempre una fosa de Profundidades abisales. No tiene jefe y el botín cambia.",
     ],
+  },
+  6: {
+    "Santuario de Sel Khari": ["Rituales, opcionales: tras matar a Elzarah, sus altares lo sacan otra vez."],
+    "Las puertas de Galai": ["Rituales, opcionales: en sus altares puede salir Elzarah además de lo de la zona."],
+  },
+  7: {
+    "Lago glacial": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
+    "Cavernas aulladoras": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
   },
 };
 
