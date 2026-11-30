@@ -127,47 +127,6 @@ Después vuelve sola a su línea. El botón de minimizar la cierra antes.
   resistencias, el nivel y si es opcional.
 - Se apaga en la bandeja («Ayuda al morir») o en los ajustes ⚙.
 
-## Comparar una pieza con la que llevas (apagado de serie)
-
-Se enciende en el icono de la bandeja («Comparar piezas: Ctrl+C sobre la
-pieza») o en los ajustes ⚙. Sin encenderlo, la ventanita no mira nada de esto.
-
-Todo se hace con **Ctrl+C**, la tecla del propio juego que copia el texto de
-la pieza. No hay ninguna tecla más.
-
-1. **La primera que copies de cada tipo es la tuya.** Abre el inventario, pon
-   el cursor sobre una pieza que llevas puesta y pulsa **Ctrl+C**. Sale
-   «Apuntada como tu casco». Hazlo con cada pieza que quieras comparar.
-2. **Las siguientes se comparan con ella.** Cursor sobre la pieza nueva y
-   **Ctrl+C**. Junto al cursor sale un cartelito unos segundos:
-   - **▲ Mejor / ▼ Peor / ≈ Pareja** con la que llevas en ese hueco.
-   - Los números de las dos piezas: «Armadura: 40 → 62 (+55 %)», «Vida máxima:
-     nada → +35», y lo que pierdes («▼ Resistencias: …»).
-   - En un arma de pegar manda su **daño por segundo** («17,5 → 34,8
-     (+99 %)»): la media de sus líneas de daño por sus ataques por segundo. Es
-     el número de la pieza sola, sin críticos, árbol ni gemas.
-   - Si pide más nivel del que tienes, es lo primero que dice.
-3. **Si te la pones, cópiala dos veces seguidas** (Ctrl+C, Ctrl+C, en menos
-   de ocho segundos). Queda apuntada como la tuya. Vale también para
-   corregir: si la primera que copiaste no era la que llevabas, copia la tuya
-   dos veces.
-
-- Los porcentajes son de cada número (armadura, daño del arma…). **Nunca dice
-  «esta pieza es un X % mejor»** entera: eso no se puede calcular con dos textos.
-- «Mejor» y «peor» lo decide el comparador de la web (`shared/itemCompare.ts`,
-  el de «Compara una pieza»), mirando para hechizos, cuerpo a cuerpo o a
-  distancia según tu arma apuntada. Se cambia en la bandeja: «Comparar para».
-- Con dos anillos apuntados compara con el que sale peor parado.
-- Lo apuntado es de cada personaje y se guarda con la partida. «Olvidar lo que
-  llevo puesto», en la bandeja, lo borra.
-- Gemas, monedas, frascos o un mensaje copiado no sacan nada.
-- Vale también Ctrl+Alt+C (la copia con más detalle) y el juego en inglés.
-
-**Por qué con una tecla y no solo con pasar el cursor.** Las normas de GGG
-solo dejan leer el portapapeles «una vez por pulsación manual de tecla»
-(abajo, «Qué hace y qué no»). La ventanita no pulsa nada por ti: tú copias con
-Ctrl+C y ella lee esa copia, una vez.
-
 ## Teclas
 
 | Tecla | Qué hace |
@@ -229,13 +188,6 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   él: es lo que cuenta este apartado. Por eso los megalitos de Serle o la
   muerte de Isolde y Heldra, que el registro no escribe, no se leen de la
   pantalla.
-- **El portapapeles, solo con «Comparar piezas» encendido y solo lo que
-  copias en el juego.** Windows lleva la cuenta de las veces que cambia el
-  portapapeles; la ventanita mira ese número (no el contenido) y, cuando
-  cambia con PoE2 delante, lee el texto una vez: es tu Ctrl+C. Lo que copies
-  con otra ventana delante (una contraseña, un mensaje) no se lee. Si no es
-  una pieza de equipo, se descarta. De las piezas que quedan apuntadas se
-  guarda su texto en `estado.json`; nada sale del equipo.
 - La versión instalada, y solo ella, pregunta al arrancar (y cada seis horas)
   si hay versión nueva: baja un archivo pequeño de la dirección de descargas
   y, si hace falta, el instalador. No manda nada. Se quita en los ajustes:
@@ -332,10 +284,7 @@ un Client.txt real). `src/progress.ts` elige el paso; `src/run.ts` lleva la
 partida (zonas, recompensas, nivel, lo que te dejas); `src/characters.ts`
 reparte los eventos entre tus personajes; `src/objectives.ts`
 dice cómo se nota en el registro cada recompensa y cada jefe; `src/place.ts`
-la mantiene dentro de la pantalla. `src/clipboardWatch.ts` avisa de que has
-copiado algo y `src/itemTip.ts` compara la pieza y escribe el cartelito, que
-pintan `src/tip.html` y `src/tipPage.ts` en una ventana aparte (tests:
-`tests/unit/ventanitaCompara.test.ts`). `src/interludes.ts` guarda la ruta de los
+la mantiene dentro de la pantalla. `src/interludes.ts` guarda la ruta de los
 tres interludios (19 zonas, con fuentes y sus códigos `P1_1`…`P3_7`). Por
 dentro son tres actos más (5, 6 y 7): `progress.ts` los une a las guías
 (`routeOf`, `actOfCode`, `stageName` da el nombre que ve el jugador) y
