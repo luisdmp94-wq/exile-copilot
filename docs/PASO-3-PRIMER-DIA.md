@@ -251,15 +251,140 @@ el ejemplo cargado. Ahora tiene 48 pasivas de verdad, elegidas con las reglas
 de la propia web (`npx tsx scripts/build-demo-passives.ts`). Con eso la
 pregunta 17 pasa de «a medias» a «bien» con el ejemplo.
 
+## Las preguntas de cierre que no vienen a cuento (30-11, tarde)
+
+**Medido gratis, sobre las respuestas con IA ya guardadas** en
+`docs/mediciones/` (`npx tsx scripts/mentor-cierres.ts`). De ahí salen 81
+preguntas de cierre que pasaban los filtros que ya había. Las puntué a mano,
+una a una, **antes** de escribir el filtro nuevo
+(`docs/mediciones/paso-3/cierres-notas.json`):
+
+| | Todas (81) | Pasadas del 28 y 30-11 (53) |
+| --- | --- | --- |
+| Bien: sigue con lo que se acaba de contestar | 29 | 24 |
+| Flojo: vale para cualquier respuesta («¿qué otra cosa te gustaría mejorar?») | 41 | 22 |
+| Fuera: no viene a cuento | 11 | 7 |
+
+Los 11 de fuera son de dos clases:
+
+- **Se van a otro tema** (7): «¿qué asistencia quisieras añadir?» tras
+  explicar una pelea; «¿tienes suficiente oro para cambiar el arco?» tras
+  decir qué gema va primero; «¿qué tipo de arma planeas usar con Bola de
+  fuego?»; «¿Qué huecos de equipamiento tienes libres?» en mitad de un jefe.
+- **Preguntan si ya ha hecho lo que se le acaba de decir** (4): «¿has probado
+  a esquivar el gancho y moverte sin parar?».
+
+**El arreglo** (`server/mentor/mentorWriter.ts`), dos filtros en el servidor;
+no se tocan las instrucciones de la IA:
+
+- `strayClosing`: mira de qué habla el cierre (pelea, gemas, arma, equipo,
+  dinero, clase, pasivas, defensa, zonas, nivel, atributos) y de qué hablan la
+  pregunta del jugador y las frases que se le enseñan. Si el cierre saca un
+  tema que no está ahí, se borra.
+- `asksIfAlreadyDone`: «¿has probado…?», «¿ya completaste…?» se borran.
+
+Un cierre borrado no cambia nada más: la respuesta sale igual, sin pregunta
+al final.
+
+**Resultado sobre esos mismos cierres:**
+
+| | Pasadas del 28 y 30-11 (53) | Más viejas (28) |
+| --- | --- | --- |
+| Fuera, y se borra | 7 de 7 | 4 de 4 |
+| Bien, y se pierde | 2 de 24 | 0 de 5 |
+| Flojo, y se borra | 3 de 22 | 13 de 19 |
+
+Los dos buenos que se pierden: «¿Con qué tipo de arma te gustaría jugar?»
+tras la lista de clases y «¿Qué clase te gustaría probar?» tras «soy nuevo».
+Esas dos respuestas ya no pasan por la IA, así que hoy no se pierde nada.
+
+**Lo que hay que saber de esta cuenta:**
+
+- El filtro se escribió después de leer estos 81 cierres, y las notas son
+  mías. Con cierres que no se han visto borrará menos de 11 de 11. La prueba
+  de verdad es la próxima pasada con IA.
+- **No ve un cierre sin sentido que se queda en el tema.** «¿Qué nivel de
+  caída buscas para esas gemas?» se borra hoy de rebote (la respuesta no
+  hablaba de niveles); si hablara, pasaría. Eso no se arregla comparando
+  palabras.
+- **Los flojos siguen saliendo**: de cada diez cierres que salen, cuatro o
+  cinco son de relleno. No molestan, pero tampoco ayudan. Quitarlos sería
+  quitar el cierre casi siempre: decisión de Luis.
+- Se probó dar también por bueno el tema del turno anterior del Mentor:
+  dejaba pasar dos de los de fuera. Descartado.
+
+## Dichas con otras palabras: el control de paráfrasis (30-11, tarde)
+
+**El control.** 20 de las 30 preguntas, dichas como las escribiría alguien
+nuevo en un chat («boss», «skill», «resis», «pociones», sin el nombre de la
+cosa). Están en `scripts/primerDiaParafrasis.ts` y se escribieron **antes** de
+leer las reglas y de tocar la lista de temas de la IA. Se miden con
+`npx tsx scripts/mentor-primer-dia.ts --parafrasis`.
+
+| # | De la | Pregunta |
+| --- | --- | --- |
+| P1 | 1 | ¿qué personaje me pillo? |
+| P2 | 2 | acabo de instalar el juego y no sé ni qué hacer |
+| P3 | 4 | ¿hay personajes nuevos con la actualización? |
+| P4 | 5 | no sé si ir con arco o con ballesta |
+| P5 | 9 | ¿cómo le meto más soportes a una skill? |
+| P6 | 10 | me dice que no tengo espíritu suficiente, ¿eso qué es? |
+| P7 | 12 | me matan todo el rato, ¿qué hago mal? |
+| P8 | 13 | tengo las resis fatal, ¿cómo las arreglo? |
+| P9 | 14 | ¿a cuánto tengo que llevar el fuego, el frío y el rayo? |
+| P10 | 15 | ¿qué defensa me pongo, la de aguantar golpes o la de esquivar? |
+| P11 | 16 | se me acaban las pociones en mitad del boss |
+| P12 | 17 | ¿en qué gasto los puntos del árbol? |
+| P13 | 18 | ¿cómo reseteo los talentos? |
+| P14 | 20 | ¿a qué nivel me dan la subclase? |
+| P15 | 22 | el boss del primer acto me revienta |
+| P16 | 25 | ya me he pasado la historia, ¿y ahora qué? |
+| P17 | 27 | me ha salido un orbe de transmutación, ¿qué hago con él? |
+| P18 | 28 | me ha salido un casco amarillo, ¿me lo pongo o no? |
+| P19 | 29 | tengo un montón de oro y no sé qué comprar |
+| P20 | 30 | quiero comprarle un arma a otro jugador, ¿cómo va? |
+
+**Antes, sin IA** (solo reglas; respuestas en
+`docs/mediciones/paso-3/parafrasis-antes-sin-ia.json`; notas mías):
+
+| | Visitante | Con el ejemplo |
+| --- | --- | --- |
+| Bien | 9 | 10 |
+| A medias | 2 (P12, P13) | 2 (P2, P13) |
+| Mal | 9 | 8 |
+
+Las nueve que fallan como visitante: P3, P4, P5, P9, P14, P16, P18 y P20 se
+quedan en el «esto aún no lo sé» genérico (ninguna regla reconoce las
+palabras), y P2 recibe una respuesta a otra cosa («Para elegir una mejora a
+fondo necesito tu equipo»). Las mismas 20 preguntas, con las palabras de la
+lista original, daban 18 bien o «no lo sé con a dónde ir».
+
+**Con IA no se ha medido**: el 30-11 ya se habían gastado las dos pasadas.
+
+**El arreglo, hecho y SIN publicar** (rama local `mentor-parafrasis`): doce
+temas nuevos en la lista cerrada de la IA (`questionRouter.ts`): elegir
+clase, acabo de empezar, novedades de un parche, qué arma, subir
+resistencias, las tres defensas, frascos, cambiar las pasivas, tras la
+campaña, monedas, oro y comercio. La IA solo dice el tema; contesta la regla
+de ese tema, y las respuestas del primer día salen letra a letra también por
+este camino (con el «Entiendo que preguntas…» delante). Los temas se
+describieron en general, sin copiar las palabras del control. Tiene pruebas
+con una IA de mentira; **cambia las instrucciones de la IA, así que no se
+sube hasta medir antes y después con IA**.
+
+Lo que ese arreglo no puede tocar: a la IA solo se le pregunta cuando ninguna
+regla reconoce la frase. P2 la reconoce una regla equivocada, así que seguirá
+mal hasta que se arregle esa regla.
+
 ## Sin hacer
 
-- **Que la IA entienda estas preguntas dichas de otra forma.** La lista de
-  temas de la IA (`questionRouter.ts`) no tiene los temas nuevos: «¿cómo
-  reseteo los talentos?» solo se contesta si las reglas reconocen las
-  palabras. Añadirlos cambia las instrucciones de la IA y hay que medirlo con
-  un control nuevo: no se ha tocado.
+- **Medir con IA las paráfrasis, antes y después** de los temas nuevos (dos
+  pasadas de 20, como visitante). Si mejora y nada baja, se fusiona
+  `mentor-parafrasis` y se publica. Desde el 1-12 a las 16:45.
+- **Medir con IA, ya sin la frase de entrada y con el filtro de cierres:** los
+  controles N y P y las 18 preguntas del primer día que siguen pasando por la
+  IA. Son otras dos pasadas: otro día. Ahí se ve de verdad cuántos cierres
+  salen fuera de tema.
 - La tanda con IA del personaje de ejemplo.
-- Las preguntas de cierre que no vienen a cuento (3 de 12 en el control K).
-- Medir con IA sin la frase de entrada los controles N y P y las 18 preguntas
-  del primer día que siguen pasando por la IA (hoy ya van las dos pasadas).
-- El control de charlas (K, N) con IA sigue pendiente desde el 28-11.
+- P2 («acabo de instalar el juego y no sé ni qué hacer») la contesta una
+  regla que no es.

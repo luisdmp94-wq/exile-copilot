@@ -13,12 +13,14 @@ import {
   alreadySaid,
   asksForAnother,
   asksForMore,
+  asksIfAlreadyDone,
   asksWhatIsKnown,
   buildFichas,
   checkWrittenMessage,
   composeWrittenAnswer,
   isOffer,
   repeatsClosing,
+  strayClosing,
   UnverifiedWriting,
   writerVocabulary,
   type MentorWriteDecision,
@@ -173,7 +175,12 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
   const fichas = buildFichas(
     [
       { origen: "tema", lines: [{ tema: "asistencias", texto: "Impulso (grado II, destreza): inflige un 40% más de daño." }] },
-      { origen: "guia", lines: [{ tema: "guía del acto 3", texto: "Descarga estática: ponte dentro del círculo y no te hace daño." }] },
+      {
+        origen: "guia",
+        lines: [
+          { tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 3)", texto: "Descarga estática: ponte dentro del círculo y no te hace daño." },
+        ],
+      },
     ],
     6000,
   );
@@ -224,7 +231,7 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
 
   it("un cierre que ofrece no se enseña: nadie ha comprobado que el Mentor sepa cumplirlo", () => {
     const withClosing = (cierre: string) =>
-      composeWrittenAnswer({ intro: "Esta.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary).message;
+      composeWrittenAnswer({ intro: "Esta.", fichas: ["f2"], cierre, enough: true }, fichas, "", vocabulary).message;
     expect(withClosing("¿Quieres que te explique cómo enlazarlas?")).not.toContain("enlazarlas");
     expect(withClosing("¿Te interesan también los pasivos que ya tienes?")).not.toContain("pasivos");
     expect(withClosing("¿Te explico cómo llegar?")).not.toContain("llegar");
@@ -425,7 +432,7 @@ describe("el Mentor conversa", () => {
     const { selector } = writer((input) => ({
       intro: "Mira esta.",
       fichas: [input.fichas[0]!.id],
-      cierre: "¿Has probado ya Heraldo de ceniza?",
+      cierre: "¿Cuándo te cayó Heraldo de ceniza?",
       enough: true,
     }));
     const answer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, deps(selector));
@@ -547,7 +554,10 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
   });
 
   it("el cierre no sale si pregunta lo sabido ni si repite el del turno anterior", () => {
-    const fichas = buildFichas([{ origen: "guia", lines: [{ tema: "guía", texto: "Descarga estática: ponte dentro del círculo." }] }], 6000);
+    const fichas = buildFichas(
+      [{ origen: "guia", lines: [{ tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 3)", texto: "Descarga estática: ponte dentro del círculo." }] }],
+      6000,
+    );
     const withClosing = (cierre: string, mentorTurns: string[] = []) =>
       composeWrittenAnswer({ intro: "Esto.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary, mentorTurns).message;
     expect(withClosing("¿Qué arco llevas ahora?")).toBe("• Descarga estática: ponte dentro del círculo.");
@@ -555,6 +565,61 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     const before = ["Sal del círculo.\n\n• Una frase.\n\n¿En qué fase te mata más?"];
     expect(withClosing("¿En qué fase te mata?", before)).not.toContain("¿En qué fase");
     expect(repeatsClosing("¿Cuánto oro puedes gastar?", before)).toBe(false);
+  });
+
+  it("un cierre que se va a otro tema no sale; el que sigue con lo que se enseña, sí (1-12-2026)", () => {
+    const fichas = buildFichas(
+      [
+        {
+          origen: "guia",
+          lines: [
+            { tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 1)", texto: "Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela." },
+            { tema: "lo esencial del acto (guía de la web del acto 2)", texto: "No te saltes las Hermanas de Garukhan (+10 % de rayo para siempre)." },
+          ],
+        },
+        {
+          origen: "tema",
+          lines: [
+            { tema: "cuál poner primero en Flecha de rayo", texto: "Para Flecha de rayo, la primera de la lista es Voltio: es la que mejor encaja por etiquetas." },
+            { tema: "asistencias que le van a Bola de fuego, de más a menos encaje", texto: "Llama eterna I (grado I, fuerza): la quemadura dura más." },
+          ],
+        },
+      ],
+      6000,
+    );
+    const closingOf = (ficha: string, cierre: string, question: string) =>
+      composeWrittenAnswer({ intro: "Esto.", fichas: [ficha], cierre, enough: true }, fichas, question, vocabulary, [], "", question).message.split("\n\n")[1] ?? "";
+    // Los tres del control K del 30-11 y los dos de las 30 preguntas del primer día.
+    expect(closingOf("f1", "¿qué asistencia quisieras añadir a tus habilidades?", "vale, y que hago en la pelea?")).toBe("");
+    expect(closingOf("f2", "¿qué parte del jefe te resulta más difícil?", "que no me puedo saltar en el acto 2?")).toBe("");
+    expect(closingOf("f3", "¿tienes suficiente oro para cambiar el arco ahora?", "y cual de esas pongo primero?")).toBe("");
+    expect(closingOf("f4", "¿qué tipo de arma planeas usar con Bola de fuego?", "¿Qué gema de asistencia le pongo a Bola de fuego?")).toBe("");
+    // Siguen con lo que se enseña: salen. El tema de la ficha cuenta («la pelea contra el jefe final»).
+    expect(closingOf("f1", "¿En qué fase te mata?", "vale, y que hago en la pelea?")).toBe("¿En qué fase te mata?");
+    expect(closingOf("f1", "¿qué parte del combate te está costando más?", "el conde me revienta")).toContain("combate");
+    expect(closingOf("f4", "¿Cuál de esas asistencias te llama más la atención?", "¿Qué gema de asistencia le pongo a Bola de fuego?")).toContain("asistencias");
+    expect(closingOf("f2", "¿qué parte del acto 2 te está costando más?", "que no me puedo saltar en el acto 2?")).toContain("acto 2");
+    // Lo que nombra la pregunta del jugador también es del turno.
+    expect(strayClosing("¿Qué te gustaría comprar primero?", "¿En qué gasto el oro?")).toBe(false);
+    expect(strayClosing("¿Qué te gustaría comprar primero?", "¿Dónde pongo los puntos de pasiva?")).toBe(true);
+    expect(strayClosing("Which phase kills you?", "Geonor · phase 1: roll out of the ice walls.")).toBe(false);
+    expect(strayClosing("Do you have enough gold for a new bow?", "For Lightning Arrow, the first on the list is Volt.")).toBe(true);
+  });
+
+  it("«¿has probado…?» y «¿ya completaste…?» no salen: preguntan por lo que se le acaba de decir", () => {
+    for (const closing of [
+      "¿has probado a esquivar el gancho y moverte sin parar?",
+      "¿Has probado ya mejorar la calidad o añadir mods a la lanza?",
+      "¿Ya completaste alguna de esas misiones?",
+      "¿Ya has llegado a esas zonas?",
+      "¿Ya probaste alguna de esas asistencias?",
+      "Have you tried rolling through the boss?",
+    ]) {
+      expect(asksIfAlreadyDone(closing), closing).toBe(true);
+    }
+    for (const closing of ["¿En qué fase te mata?", "¿Qué otras gemas de asistencia tienes libres?", "¿Qué es lo que más te cuesta de la pelea?"]) {
+      expect(asksIfAlreadyDone(closing), closing).toBe(false);
+    }
   });
 
   it("la IA ve el arma del personaje: no tiene que preguntarla", async () => {

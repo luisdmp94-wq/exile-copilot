@@ -639,6 +639,64 @@ export function repeatsClosing(closing: string, mentorTurns: readonly string[]):
   });
 }
 
+/**
+ * «¿Has probado a esquivar sus muros?», «¿Ya completaste esas misiones?»:
+ * pregunta si ya ha hecho lo que se le acaba de decir, o es un consejo con
+ * signos de interrogación. Pedirlo en las instrucciones no bastó (1-12-2026).
+ */
+const ALREADY_DONE_RE =
+  /\b(?:has|habias|habeis) probado\b|\bya (?:has |habias )?(?:probaste|completaste|visitaste|llegaste|mejoraste|probado|completado|visitado|llegado|mejorado)\b|\bhave you (?:already |ever )?(?:tried|done|visited|completed|reached|upgraded)\b|\bdid you (?:already )?(?:try|complete|visit)\b/;
+
+/** ¿El cierre pregunta si ya ha hecho lo que se le acaba de proponer? */
+export function asksIfAlreadyDone(closing: string): boolean {
+  return ALREADY_DONE_RE.test(foldText(closing));
+}
+
+/**
+ * De qué puede ir un cierre, en gordo. Cada tema, con las palabras que lo
+ * delatan (sin tildes, español e inglés).
+ */
+const CLOSING_TOPICS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["pelea", /\b(?:jefes?|boss(?:es)?|fases?|peleas?|combates?|enfrentamientos?|mecanicas?|fights?|phases?|encounters?|mechanics?)\b/],
+  ["gemas", /\b(?:gemas?|asistencias?|habilidad(?:es)?|hechizos?|skills?|gems?|supports?|spells?)\b/],
+  [
+    "arma",
+    /\b(?:armas?|arcos?|ballestas?|baston(?:es)?|baculos?|lanzas?|mazas?|mazos?|varitas?|cetros?|espadas?|hachas?|dagas?|weapons?|bows?|crossbows?|staff|staves|spears?|maces?|wands?|sceptres?|swords?|axes?)\b/,
+  ],
+  [
+    "equipo",
+    /\b(?:equipo|equipamiento|piezas?|huecos?|ranuras?|cascos?|botas|guantes|cinturon(?:es)?|amuletos?|anillos?|pecheras?|objetos?|calidad|mods?|modificador(?:es)?|estadisticas|gear|slots?|items?|quality|stats?)\b/,
+  ],
+  ["dinero", /\b(?:oro|presupuesto|comprar|compras?|pagar|monedas?|orbes?|gold|budget|buy|afford|currency|orbs?)\b/],
+  ["clase", /\b(?:clases?|ascendencias?|subclases?|class(?:es)?|ascendanc(?:y|ies))\b/],
+  ["pasivas", /\b(?:pasivas?|arbol|talentos?|passives?|tree)\b/],
+  [
+    "defensa",
+    /\b(?:resistencias?|defensas?|armadura|evasion|escudo|vida|frascos?|resistances?|defen[cs]es?|armou?r|energy shield|life|flasks?)\b/,
+  ],
+  ["zonas", /\b(?:zonas?|actos?|act|misiones|mision|mapas?|interludios?|zones?|areas?|acts|quests?|maps?|interludes?)\b/],
+  ["nivel", /\b(?:nivel(?:es)?|levels?)\b/],
+  ["atributos", /\b(?:atributos?|fuerza|destreza|inteligencia|attributes?|strength|dexterity|intelligence)\b/],
+];
+
+/**
+ * ¿El cierre se va a otro tema? Mira de qué habla el cierre (pelea, gemas,
+ * arma, equipo, dinero…) y de qué hablan la pregunta del jugador y las frases
+ * que se le enseñan (`context`): si el cierre saca un tema que no está ahí,
+ * no viene a cuento y se borra. «¿Qué asistencia quisieras añadir?» tras
+ * explicar una pelea; «¿tienes oro para cambiar el arco?» tras decir qué gema
+ * va primero.
+ *
+ * No ve los cierres sin sentido que se quedan en el tema («¿qué nivel de
+ * caída buscas para esas gemas?» pasaría si la respuesta hablara de niveles).
+ * Medido sobre los cierres guardados: `npx tsx scripts/mentor-cierres.ts`.
+ */
+export function strayClosing(closing: string, context: string): boolean {
+  const asked = foldText(closing);
+  const around = foldText(context);
+  return CLOSING_TOPICS.some(([, words]) => words.test(asked) && !words.test(around));
+}
+
 /** Cuántas asistencias nuevas se enseñan, como poco, cuando la respuesta propone alguna. */
 const MIN_SUPPORTS_SHOWN = 3;
 
@@ -735,6 +793,8 @@ export function composeWrittenAnswer(
   mentorTurns: readonly string[] = [],
   /** Entrada escrita por el servidor, nunca por la IA. */
   intro = "",
+  /** Lo que pregunta el jugador AHORA: con las frases enseñadas, dice de qué va el turno (`strayClosing`). */
+  question = "",
 ): WrittenAnswer {
   // A veces la IA devuelve la frase entera en vez de su id: vale si es, letra
   // a letra, una ficha. Lo que se enseña es siempre la ficha, nunca su copia.
@@ -752,7 +812,16 @@ export function composeWrittenAnswer(
   const allowed = [...fichas.flatMap((ficha) => [ficha.tema, ficha.texto]), extraAllowed].join("\n");
   const asked = (decision.cierre ?? "").trim();
   const isQuestion = asked.length > 0 && asked.length <= 200 && /\?$/.test(asked) && (asked.match(/\?/g) ?? []).length === 1;
-  const worthAsking = isQuestion && !isOffer(asked) && !asksWhatIsKnown(asked) && !repeatsClosing(asked, mentorTurns);
+  // De qué va este turno: la pregunta y lo que se enseña. Un cierre que saca otro tema no viene a cuento.
+  // El tema de cada frase cuenta: «la pelea contra el jefe final» no siempre lo dice la frase.
+  const turnTopic = [question, ...shown.flatMap((ficha) => [ficha.tema, ficha.texto])].join("\n");
+  const worthAsking =
+    isQuestion &&
+    !isOffer(asked) &&
+    !asksWhatIsKnown(asked) &&
+    !asksIfAlreadyDone(asked) &&
+    !repeatsClosing(asked, mentorTurns) &&
+    !strayClosing(asked, turnTopic);
   const closing = worthAsking ? checkWrittenMessage(asked, allowed, vocabulary) : "";
   const body = shown.map((ficha) => `• ${ficha.texto}`).join("\n");
   return {

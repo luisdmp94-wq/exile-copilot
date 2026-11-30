@@ -1542,6 +1542,7 @@ async function converse(
       vocabularyFor(deps),
       mentorTurns,
       serverIntro,
+      options.question,
     );
     // No hay datos y la IA lo confirma: el «no lo sé» de siempre, que además se apunta.
     // Pero en mitad de una charla, si dice «eso no lo tengo» y enseña lo más
@@ -1633,6 +1634,8 @@ async function answerAboutGear(
       [JSON.stringify(personaje), ...said].join("\n"),
       vocabularyFor(deps),
       mentorTurns,
+      "",
+      options.question,
     );
     // Sin ninguna frase de la comparación, la entrada sola no es una respuesta.
     if (written.shown.length === 0) return { ...rules, ...metadata("rules_fallback", selector.name, GEAR_NOTHING_CHOSEN[lang]) };

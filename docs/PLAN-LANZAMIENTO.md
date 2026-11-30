@@ -472,3 +472,36 @@ Con el «sí, y mídelo» de Luis. Detalle en
   (`composeWrittenAnswer`).
 - Batería: lint, 1961 pruebas, `npm run build` y los nueve recorridos en
   verde, con la IA apagada.
+
+### 30-11 · Los cierres del Mentor y el control de paráfrasis
+
+Luis pegó el encargo un día antes de la hora (era para el 1-12 a las 16:45):
+el 30-11 ya iban las dos pasadas con IA. Se hizo todo lo que es gratis y lo
+que gasta IA queda para el 1 y el 2-12. Detalle en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md).
+
+- **Preguntas de cierre que no vienen a cuento: arregladas en buena parte, y
+  publicado.** Medido gratis sobre los 81 cierres de las respuestas con IA
+  guardadas, puntuados a mano antes de escribir nada: 29 bien, 41 flojos (de
+  relleno) y 11 fuera de sitio. El servidor borra ahora el cierre que saca un
+  tema que no está ni en la pregunta ni en lo que se enseña, y el «¿has
+  probado…?». Sobre esos mismos cierres: borra los 11 de fuera y pierde 2 de
+  los 29 buenos.
+- **Lo que no arregla, dicho claro:** la cuenta es sobre cierres ya vistos
+  (con nuevos acertará menos); un cierre sin sentido que no cambie de tema
+  pasa; y los de relleno siguen saliendo, cuatro o cinco de cada diez. Fiable
+  del todo no es: comparando palabras no se puede.
+- **Control de paráfrasis, nuevo:** 20 de las 30 preguntas dichas con otras
+  palabras (`scripts/primerDiaParafrasis.ts`), escritas antes de mirar las
+  reglas. **Antes, sin IA:** 9 bien, 2 a medias y 9 mal como visitante (10, 2
+  y 8 con el ejemplo). Casi todo lo que falla es el «esto aún no lo sé»
+  genérico.
+- **El arreglo de las paráfrasis está hecho pero sin subir** (rama local
+  `mentor-parafrasis`): doce temas nuevos en la lista de la IA para que
+  entienda las preguntas del primer día aunque no traigan las palabras de la
+  regla. Cambia las instrucciones de la IA: no se sube sin medir antes y
+  después con IA.
+- **Sin hacer, por el cupo:** las paráfrasis con IA (1-12 desde las 16:45) y
+  los controles N y P y las 18 del primer día con IA (2-12).
+- Batería: lint, 1963 pruebas, `npm run build` (salida 0) y los nueve
+  recorridos en verde, con la IA apagada.

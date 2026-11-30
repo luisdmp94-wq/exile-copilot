@@ -10,6 +10,7 @@
  *   npx tsx scripts/mentor-primer-dia.ts --visitante     (solo sin personaje)
  *   npx tsx scripts/mentor-primer-dia.ts --ejemplo       (solo con el ejemplo)
  *   npx tsx scripts/mentor-primer-dia.ts --solo 13,20    (solo esas preguntas)
+ *   npx tsx scripts/mentor-primer-dia.ts --parafrasis    (el control de 20 dichas con otras palabras)
  *   MEDIR_SALIDA=salida.json npx tsx scripts/mentor-primer-dia.ts
  *
  * Con la IA del `.env` (GASTA CUPO: como mucho dos pasadas al día; cada tanda
@@ -29,10 +30,14 @@ import { answerMentorQuery } from "../server/mentor/mentorService.js";
 import { PoeNinjaClient, PriceService } from "../server/services/poeninja.js";
 import { CharacterProfileSchema, RecommendationMemorySchema } from "../shared/domain.js";
 import { visitorProfile } from "../shared/visitorProfile.js";
+import { PRIMER_DIA_PARAFRASIS } from "./primerDiaParafrasis.js";
 import { PRIMER_DIA } from "./primerDiaPreguntas.js";
 
 const args = process.argv.slice(2);
 const conIa = args.includes("--con-ia");
+/** El control de paráfrasis: mismas preguntas, otras palabras. Se numeran P1 a P20. */
+const parafrasis = args.includes("--parafrasis");
+const preguntas: readonly string[] = parafrasis ? PRIMER_DIA_PARAFRASIS.map((entry) => entry.pregunta) : PRIMER_DIA;
 const soloAt = args.indexOf("--solo");
 const solo = soloAt >= 0 ? new Set((args[soloAt + 1] ?? "").split(",").map(Number)) : null;
 const tandas = [
@@ -79,7 +84,7 @@ const filas: Array<{
 }> = [];
 for (const tanda of tandas) {
   console.log(`\n================ ${tanda.toUpperCase()} ================`);
-  for (const [index, question] of PRIMER_DIA.entries()) {
+  for (const [index, question] of preguntas.entries()) {
     const numero = index + 1;
     if (solo && !solo.has(numero)) continue;
     const profile = tanda === "visitante" ? visitorProfile("0.5.5", "") : ejemplo;
@@ -98,7 +103,7 @@ for (const tanda of tandas) {
       deps,
     );
     filas.push({
-      id: `${tanda}.${numero}`,
+      id: `${tanda}.${parafrasis ? "P" : ""}${numero}`,
       tanda,
       question,
       intent: answer.intent,
