@@ -4,11 +4,11 @@ import { nameId } from "./characters";
 import { bossSignOf, rewardKindOf, type RewardKind } from "./objectives";
 
 /**
- * Lectura de Client.txt, el registro que escribe PoE2. Solo se miran seis
+ * Lectura de Client.txt, el registro que escribe PoE2. Solo se miran siete
  * cosas: el cambio de zona, la subida de nivel, el mensaje de una recompensa
  * para siempre recibida, las frases que ciertos personajes del juego dicen
- * al caer un jefe, la vuelta a la pantalla de entrada y quién se une o sale
- * de tu zona (para no confundir a otro jugador contigo). De tus personajes
+ * al caer un jefe, la vuelta a la pantalla de entrada, quién se une o sale
+ * de tu zona (para no confundir a otro jugador contigo) y cuándo mueres. De tus personajes
  * se usa el nombre; de los demás jugadores, solo una huella. El resto (chat,
  * nombre de cuenta…) se descarta aquí mismo, sin guardarlo ni pasarlo a
  * nadie. Nada sale del equipo.
@@ -26,6 +26,8 @@ const INFO_LINE = /\[INFO Client \d+\] (.+)$/;
 const REWARD_LINE = /^: (?:(\S+) han? recibido|Has recibido|You have received|(\S+) has received) (.+)$/;
 // Otro jugador entra o sale de tu zona.
 const OTHER_LINE = /^: (\S+) (?:se ha unido al área|ha abandonado el área|has joined the area|has left the area)\.$/;
+// «Fulano ha muerto.» en español; «Fulano has been slain.» en inglés.
+const DEATH_LINE = /^: (\S+) (?:ha muerto|has been slain)\.$/;
 // «Quien habla: lo que dice». El chat de otros jugadores empieza por # @ % $ &.
 const SPEECH_LINE = /^([^#@%$&:[][^:]{0,60}): (.+)$/;
 
@@ -39,7 +41,9 @@ export type LogEvent =
   /** Otro jugador pasó por tu zona; solo queda la huella de su nombre. */
   | { kind: "other"; id: string }
   /** Se dijo una frase que solo se oye con el jefe de ese paso ya vencido. */
-  | { kind: "boss"; act: number; zone: string };
+  | { kind: "boss"; act: number; zone: string }
+  /** Alguien murió: `name` dice quién, para no contar las muertes de otro del grupo. */
+  | { kind: "death"; name: string };
 
 export function parseLine(line: string): LogEvent | null {
   const area = AREA_LINE.exec(line);
@@ -56,6 +60,8 @@ export function parseLine(line: string): LogEvent | null {
   }
   const other = OTHER_LINE.exec(text);
   if (other) return { kind: "other", id: nameId(other[1]!) };
+  const death = DEATH_LINE.exec(text);
+  if (death) return { kind: "death", name: death[1]! };
   const speech = SPEECH_LINE.exec(text);
   if (!speech) return null;
   // Solo cuenta si es una de las frases de la tabla; cualquier otra se olvida aquí.

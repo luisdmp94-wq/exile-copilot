@@ -170,6 +170,7 @@ function drawSettings(settings: Settings): void {
   toggle("ajuste-compacta", "Compacta", settings.compact);
   toggle("ajuste-solo-juego", "Solo con PoE2 delante", settings.onlyWithGame);
   toggle("ajuste-comparar", "Comparar piezas (Ctrl+C)", settings.compare);
+  toggle("ajuste-al-morir", "Ayuda al morir", settings.deathHelp);
   toggle("ajuste-versiones", "Buscar versiones nuevas", settings.autoUpdate);
 }
 
@@ -264,6 +265,18 @@ function draw(state: OverlayState): void {
   const resistNotice = state.problem || state.waitingForGame ? null : view.resistances;
   byId("aviso-res-texto").textContent = resistNotice ?? "";
   byId("aviso-res").hidden = !resistNotice;
+
+  // Ha muerto varias veces aquí: cómo pelea el jefe y qué mirar.
+  const died = settings.deathHelp && !outside && !state.problem ? view.deathHelp : null;
+  byId("muerte").hidden = !died;
+  byId("muerte-titulo").textContent = died?.title ?? "";
+  byId("muerte-lineas").replaceChildren(
+    ...(died?.lines ?? []).map((line) => {
+      const item = document.createElement("li");
+      item.textContent = line;
+      return item;
+    }),
+  );
 
   // Los objetivos que el registro deja comprobar: la recompensa para siempre y el jefe.
   const goal = (row: string, box: string, done: boolean) => {

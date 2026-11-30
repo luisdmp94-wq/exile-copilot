@@ -44,6 +44,11 @@
       .aviso.importante { color: #f5c4b3; background: rgba(153, 60, 29, 0.35); border-radius: 4px; padding: 3px 6px; }
       /* Al cambiar de acto: cuánto baja la resistencia. Ámbar, para que no parezca un error. */
       .aviso.resistencias { background: rgba(239, 159, 39, 0.16); border-radius: 4px; padding: 3px 6px; }
+      /* Has muerto varias veces aquí: cómo pelea el jefe y qué mirar. Se lee mientras vuelves a él. */
+      #muerte { margin-top: 5px; background: rgba(153, 60, 29, 0.3); border-left: 3px solid #d85a30; border-radius: 4px; padding: 4px 7px; }
+      #muerte-titulo { font-size: 12px; font-weight: 600; color: #f5c4b3; }
+      #muerte-lineas { margin: 3px 0 0; padding-left: 14px; font-size: 12px; line-height: 1.35; color: #f1ead9; }
+      #muerte-lineas li { margin-top: 2px; }
 
       /* Si la recompensa es larga («+10 % resistencia al hielo»), la nota baja a la línea siguiente. */
       .objetivo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 5px; font-size: 12px; }
@@ -159,6 +164,10 @@
         <span id="aviso-res-texto"></span>
         <span class="cerrar" data-raton data-accion="cerrar-resistencias" title="Quitar este aviso">✕</span>
       </div>
+      <div id="muerte" hidden>
+        <div id="muerte-titulo"></div>
+        <ul id="muerte-lineas"></ul>
+      </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>
         <span class="etq">Para siempre:</span><span id="premio" class="que"></span><span id="premio-nota" class="nota"></span>
@@ -213,6 +222,7 @@
           <button id="ajuste-compacta" data-accion="compacta">Compacta</button>
           <button id="ajuste-solo-juego" data-accion="solo-juego">Solo con PoE2 delante</button>
           <button id="ajuste-comparar" data-accion="comparar">Comparar piezas (Ctrl+C)</button>
+          <button id="ajuste-al-morir" data-accion="al-morir">Ayuda al morir</button>
           <button id="ajuste-versiones" data-accion="versiones" hidden>Buscar versiones nuevas</button>
         </div>
         <div class="fila acciones">

@@ -78,7 +78,8 @@ describe("ventanita: leer Client.txt", () => {
     // Las ascendencias de dos palabras también.
     expect(parseLine("[INFO Client 1] : Exiliada (Cazador de brujas) es ahora nivel 24")).toMatchObject({ className: "Cazador de brujas" });
     expect(parseLine(SCENE_LINE)).toBeNull();
-    expect(parseLine("[INFO Client 1] : Exiliada ha muerto.")).toBeNull();
+    // Desde el 30-11-2026 la muerte se lee: a la segunda en una zona sale la ayuda (ventanitaMuertes.test.ts).
+    expect(parseLine("[INFO Client 1] : Exiliada ha muerto.")).toEqual({ kind: "death", name: "Exiliada" });
     expect(parseLine("[INFO Client 1] Balbala: Libérame… te lo ruego…")).toBeNull();
   });
 

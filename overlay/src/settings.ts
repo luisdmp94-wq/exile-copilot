@@ -17,6 +17,8 @@ export interface Settings {
   compare: boolean;
   /** Para qué se mira la pieza: lo que diga tu arma, o lo que elijas. */
   compareStyle: "auto" | "caster" | "melee" | "ranged";
+  /** Al morir dos veces en la misma zona, se despliega un rato y enseña cómo pelea el jefe y qué mirar. */
+  deathHelp: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoUpdate: true,
   compare: false,
   compareStyle: "auto",
+  deathHelp: true,
 };
 
 export const SIZE_SCALE: Record<Settings["size"], number> = { pequena: 0.9, normal: 1, grande: 1.15 };
@@ -47,5 +50,6 @@ export function sanitizeSettings(value: unknown): Settings {
     autoUpdate: raw.autoUpdate !== false,
     compare: raw.compare === true,
     compareStyle: pick(raw.compareStyle, ["auto", "caster", "melee", "ranged"] as const, DEFAULT_SETTINGS.compareStyle),
+    deathHelp: raw.deathHelp !== false,
   };
 }

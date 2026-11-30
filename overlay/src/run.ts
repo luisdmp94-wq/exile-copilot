@@ -1,4 +1,5 @@
 import type { GuideRoutePriority } from "../../src/guides/guide";
+import { deathHelpOf, type DeathHelp } from "./deaths";
 import {
   BASE_CLASSES,
   BOSS_SIGNS,
@@ -71,6 +72,8 @@ export interface Run {
   leftBehind: LeftBehind | null;
   /** Acaba de pasar de acto (o al interludio 1): cuánto le baja la resistencia. Se va solo tras unas zonas. */
   resistDrop?: ResistDrop | null;
+  /** Cuántas veces ha muerto en la zona donde está (`code`). Se olvida al irse a otra que no sea el pueblo. */
+  deaths?: { code: string; count: number } | null;
 }
 
 /** El acto al que se llega (5 = el interludio 1) y cuántas zonas le quedan al aviso. */
@@ -130,6 +133,7 @@ export const NEW_RUN: Run = {
   hears: false,
   leftBehind: null,
   resistDrop: null,
+  deaths: null,
 };
 
 const LEFT_BEHIND_ZONES = 3;
@@ -258,7 +262,17 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   // El nivel de un pueblo no dice nada de lo duro que es el acto.
   const areaLevel = /_town$/i.test(code) || act === null ? run.areaLevel : level;
   const pickups = provenPickups(run.pickups ?? [], act, code);
-  return { ...run, progress, visited, pickups, area: normalizeCode(code), areaLevel, leftBehind, resistDrop };
+  // Tras morir, el juego vuelve a apuntar la misma zona; y entre intento e intento
+  // se pasa por el pueblo. Las muertes solo se olvidan al entrar en otra zona.
+  const deaths = run.deaths && (run.deaths.code === normalizeCode(code) || /_town$/i.test(code)) ? run.deaths : null;
+  return { ...run, progress, visited, pickups, area: normalizeCode(code), areaLevel, leftBehind, resistDrop, deaths };
+}
+
+/** El personaje ha muerto (línea «Fulano ha muerto.» de Client.txt): una más en la zona donde está. */
+export function onDeath(run: Run): Run {
+  if (!run.area || /_town$/i.test(run.area)) return run;
+  const count = run.deaths?.code === run.area ? run.deaths.count + 1 : 1;
+  return { ...run, deaths: { code: run.area, count } };
 }
 
 /**
@@ -455,6 +469,10 @@ export function sanitizeRun(value: unknown): Run {
     hears: raw.hears === true,
     leftBehind: null,
     resistDrop: null,
+    deaths:
+      raw.deaths && typeof raw.deaths.code === "string" && Number.isInteger(raw.deaths.count) && raw.deaths.count > 0
+        ? { code: raw.deaths.code, count: raw.deaths.count }
+        : null,
   };
 }
 
@@ -537,6 +555,8 @@ export interface StepView {
   leftBehind: LeftBehind | null;
   /** «Acto 3: tus resistencias bajan a −20 %…», recién cambiado de acto; si no, null. */
   resistances: string | null;
+  /** Ha muerto varias veces en esta zona: cómo pelea el jefe y qué mirar. Si no, null. */
+  deathHelp: DeathHelp | null;
   /** Las recompensas para siempre del acto, para el resumen. */
   rewards: RewardRow[];
   /** Lo que se quedó sin coger en los actos anteriores. */
@@ -662,6 +682,25 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
   // entonces la zona está hecha. Sin marcar no cuenta: es opcional.
   const skipDone = Boolean(step.skip) && (run.skips ?? []).includes(key);
   const ready = checked === null && skipDone ? true : checked;
+  // Las muertes cuentan para el paso que se ve solo si es el de la zona donde ha muerto.
+  const diedHere =
+    !progress.outside && run.deaths && run.deaths.code === run.area && codesOfStep(progress.act, progress.index).includes(run.deaths.code)
+      ? run.deaths.count
+      : 0;
+  const lastBossStep = route.map((entry) => bossOf(progress.act, entry.zone) !== null).lastIndexOf(true);
+  const deathHelp =
+    diedHere > 0
+      ? deathHelpOf({
+          deaths: diedHere,
+          act: progress.act,
+          step,
+          boss,
+          finalStep: progress.act <= LAST_STORY_ACT && progress.index === lastBossStep,
+          done: ready === true,
+          areaLevel: run.areaLevel,
+          charLevel: run.charLevel,
+        })
+      : null;
   return {
     act: progress.act,
     number,
@@ -688,6 +727,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     level: levelState(run.areaLevel, run.charLevel),
     leftBehind: run.leftBehind,
     resistances: resistanceNotice(run.resistDrop),
+    deathHelp,
     rewards: rewardRows(run, progress.act),
     missedBefore: earlierActs
       .filter((act) => actSeen(run, act))

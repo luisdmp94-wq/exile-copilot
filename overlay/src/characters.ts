@@ -1,5 +1,5 @@
 import type { LogEvent } from "./clientLog";
-import { NEW_RUN, onArea, onBoss, onLevel, onReward, type Run } from "./run";
+import { NEW_RUN, onArea, onBoss, onDeath, onLevel, onReward, type Run } from "./run";
 
 /**
  * Una partida por personaje. Client.txt no dice con quién entras, pero sí
@@ -62,6 +62,8 @@ function step(run: Run, event: LogEvent, guessNew: boolean): Run {
       return onReward(run, event.reward);
     case "boss":
       return onBoss(run, event.act, event.zone);
+    case "death":
+      return onDeath(run);
     default:
       return run;
   }
@@ -170,6 +172,10 @@ export function onLog(roster: Roster, event: LogEvent): Roster {
         cameFrom: null,
       };
     }
+    case "death":
+      // Solo las del personaje que se sabe que juega: la de otro del grupo no cuenta,
+      // y una muerte no dice quién eres (no pasa por `named`).
+      return roster.current !== null && roster.current === event.name ? here(roster, event) : roster;
     case "level":
       return named(roster, event.name, event);
     case "reward":

@@ -104,6 +104,29 @@ solo están aquí).
 - Fuera de la campaña (actos e interludios) se queda en una línea que dice
   dónde estás: «En tu guarida», «En mapas» o «Fuera de la campaña».
 
+## Ayuda al morir (encendida de serie)
+
+El registro del juego apunta cada muerte («Fulano ha muerto.»). **A la segunda
+muerte en la misma zona**, la ventanita se despliega sola unos 25 segundos,
+aunque la lleves minimizada, y enseña lo que tiene de esa zona:
+
+- **Cómo pelea el jefe**, con las frases de la guía del acto: las fases del
+  jefe final («Desde el 75 %: se vuelve lobo…») o el consejo del jefe de esa
+  zona. Solo si la guía habla de ese jefe; de los demás no se inventa nada.
+- **Con qué te pegan y cuánta resistencia quita ese tramo** («En este tramo el
+  juego te quita −40 % a −50 %»), con la cifra de la guía.
+- **Si vas por debajo del nivel de la zona.**
+- **Si el paso es opcional**, que puedes seguir y volver más tarde.
+
+Después vuelve sola a su línea. El botón de minimizar la cierra antes.
+
+- La cuenta es de la zona donde estás: pasar por el pueblo entre intentos no
+  la borra; irte a otra zona, sí.
+- Solo cuentan tus muertes: las de otro del grupo, no.
+- En los interludios la guía no trae cómo pelea cada jefe: ahí salen las
+  resistencias, el nivel y si es opcional.
+- Se apaga en la bandeja («Ayuda al morir») o en los ajustes ⚙.
+
 ## Comparar una pieza con la que llevas (apagado de serie)
 
 Se enciende en el icono de la bandeja («Comparar piezas: Ctrl+C sobre la
@@ -185,12 +208,13 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
 ## Qué hace y qué no
 
 - Solo **lee** `Client.txt` (carpeta `logs` del juego, Steam o independiente).
-  Mira seis cosas: el cambio de zona (`Generating level 48 area "G1_2"`,
+  Mira siete cosas: el cambio de zona (`Generating level 48 area "G1_2"`,
   igual en cualquier idioma), la subida de nivel («Exiliada (Liche) es ahora
   nivel 51» o «is now level»), el mensaje de una recompensa recibida («ha
   recibido +10% a la resistencia al hielo» o «You have received…»), unas
   pocas frases que ciertos personajes del juego dicen solo al caer un jefe,
-  la vuelta a la pantalla de entrada y quién se une o sale de tu zona. El
+  la vuelta a la pantalla de entrada, quién se une o sale de tu zona y cuándo
+  muere tu personaje («Fulano ha muerto.» o «has been slain»). El
   resto (chat, cuenta) se descarta al leerlo.
 - **Nombres:** guarda el nombre de tus personajes, para tener una partida de
   cada uno. De los demás jugadores no guarda el nombre: solo una huella que

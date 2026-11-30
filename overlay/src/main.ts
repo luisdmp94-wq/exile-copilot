@@ -191,9 +191,29 @@ function persist(): void {
 
 const scale = () => SIZE_SCALE[saved.settings.size];
 
+/** Cuánto se queda desplegada sola tras una muerte: lo que se tarda en volver al jefe. */
+const DEATH_OPEN_MS = 25_000;
+/** Hasta cuándo está desplegada por una muerte, aunque el jugador la lleve minimizada. */
+let deathOpenUntil = 0;
+let deathTimer: NodeJS.Timeout | null = null;
+/** Minimizada de verdad: lo que eligió el jugador, salvo el rato que se abre sola al morir. */
+const minimizedNow = () => saved.settings.minimized && Date.now() >= deathOpenUntil;
+
+/** Una muerte más en la zona, en vivo: si ya hay algo que decir, se despliega un rato. */
+function openOnDeath(): void {
+  if (!saved.settings.deathHelp || !saved.settings.minimized) return;
+  if (viewOf(saved.run, saved.settings.route).deathHelp === null) return;
+  deathOpenUntil = Date.now() + DEATH_OPEN_MS;
+  if (deathTimer) clearTimeout(deathTimer);
+  deathTimer = setTimeout(() => {
+    deathTimer = null;
+    render();
+  }, DEATH_OPEN_MS + 50);
+}
+
 const boxSize = () => ({
   // Minimizada mide lo que su línea; desplegada, el ancho de siempre.
-  width: Math.round((saved.settings.minimized ? Math.min(BASE_WIDTH, Math.max(120, Math.ceil(contentWidth))) : BASE_WIDTH) * scale()),
+  width: Math.round((minimizedNow() ? Math.min(BASE_WIDTH, Math.max(120, Math.ceil(contentWidth))) : BASE_WIDTH) * scale()),
   height: Math.min(600, Math.max(24, Math.ceil(contentHeight * scale()))),
 });
 
@@ -221,7 +241,7 @@ function render(): void {
   applyBounds();
   win.webContents.send("estado", {
     view: viewOf(saved.run, saved.settings.route),
-    settings: saved.settings,
+    settings: { ...saved.settings, minimized: minimizedNow() },
     showSummary: panel === "resumen",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
@@ -271,7 +291,11 @@ async function startTail(path: string, from: number | null): Promise<void> {
     if (isReplay) {
       replayed = onLog(replayed, event);
     } else {
+      const diedBefore = saved.run.deaths?.count ?? 0;
       keepRoster(onLog(roster(), event));
+      if (event.kind === "death" && (saved.run.deaths?.count ?? 0) > diedBefore) openOnDeath();
+      // Al irse a otra zona, lo que se abrió por una muerte se cierra.
+      if (event.kind === "area" && !saved.run.deaths) deathOpenUntil = 0;
       persist();
       render();
     }
@@ -545,6 +569,11 @@ const toggleSummary = () => togglePanel("resumen");
 
 /** Minimizar: se queda en una línea con la zona. Los paneles se cierran. */
 function toggleMinimized(): void {
+  // Abierta sola por una muerte: el botón la vuelve a su línea, no cambia lo que el jugador eligió.
+  if (saved.settings.minimized && !minimizedNow()) {
+    deathOpenUntil = 0;
+    return render();
+  }
   if (!saved.settings.minimized) panel = null;
   updateSettings({ minimized: !saved.settings.minimized });
 }
@@ -579,6 +608,15 @@ function buildTrayMenu(): void {
         type: "checkbox",
         checked: s.onlyWithGame,
         click: () => updateSettings({ onlyWithGame: !s.onlyWithGame }),
+      },
+      {
+        label: "Ayuda al morir: a la segunda muerte en una zona, se abre sola un rato",
+        type: "checkbox",
+        checked: s.deathHelp,
+        click: () => {
+          deathOpenUntil = 0;
+          updateSettings({ deathHelp: !s.deathHelp });
+        },
       },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
       { type: "separator" },
@@ -740,6 +778,9 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return updateSettings({ onlyWithGame: !s.onlyWithGame });
     case "comparar":
       return updateSettings({ compare: !s.compare });
+    case "al-morir":
+      deathOpenUntil = 0;
+      return updateSettings({ deathHelp: !s.deathHelp });
     case "versiones":
       // Quitarlo vale para la próxima vez que se abra; ponerlo, desde ya.
       updateSettings({ autoUpdate: !s.autoUpdate });
