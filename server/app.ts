@@ -125,6 +125,7 @@ import {
   createMentorDecisionSelector,
   type MentorDecisionSelector,
 } from "./mentor/mentorAi.js";
+import { createMentorAiGate } from "./mentor/aiGate.js";
 import { ApiHttpError } from "./errors.js";
 import {
   anonymousSession,
@@ -174,6 +175,7 @@ import {
 import { loadReleaseEvidenceCatalog } from "./releaseEvidenceCatalog.js";
 import { FeaturedBuildCatalogSchema } from "../shared/featuredBuilds.js";
 import {
+  logMentorAiDailyCap,
   logMentorProviderFallback,
   logUnexpectedApiError,
 } from "./operationalLog.js";
@@ -405,6 +407,9 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     options.mentorSelector !== undefined
       ? options.mentorSelector
       : createMentorDecisionSelector(config);
+  // Cuida el cupo gratis: tope de preguntas con IA por persona y respuestas
+  // repetidas guardadas. Con los dos a cero (local y pruebas) no hace nada.
+  const mentorAiGate = createMentorAiGate(mentorSelector, config);
   const screenshotReader =
     options.screenshotReader !== undefined ? options.screenshotReader : createScreenshotReader(config);
   const supportPlanExplainer =
@@ -1838,6 +1843,19 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         );
       }
 
+      // Quien ya gastó sus preguntas con IA de hoy sigue teniendo respuesta:
+      // la de las reglas, como con la IA apagada.
+      const aiTicket = mentorAiGate?.forRequest({
+        session: anonymousSessionId(res.locals as Record<string, unknown>),
+        ip: req.ip ?? req.socket.remoteAddress ?? "unknown",
+      }) ?? { selector: null, capped: false };
+      if (aiTicket.capped) {
+        logMentorAiDailyCap({
+          requestId: publicRequestId(res.locals as Record<string, unknown>),
+          limit: config.mentorAiDailyPerVisitor,
+        });
+      }
+
       const answer = await answerMentorQuery(
         {
           question: body.question,
@@ -1876,7 +1894,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
               }
             : {}),
         },
-        { priceService, selector: mentorSelector, gems: mentorGems, tree: treeKnowledge, guides: guideKnowledge },
+        { priceService, selector: aiTicket.selector, gems: mentorGems, tree: treeKnowledge, guides: guideKnowledge },
       );
 
       // Segunda lectura tras la espera asíncrona: si otra pestaña creó o cerró

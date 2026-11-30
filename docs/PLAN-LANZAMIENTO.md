@@ -108,7 +108,7 @@ juega, y hoy nadie más puede tenerla.
 | Riesgo | Qué se hace |
 | --- | --- |
 | El Mentor no sabe algo el día 11 | Lo dice sin inventar y manda a la guía o a la herramienta. La pregunta queda apuntada |
-| Se acaba la IA gratis (unas 60 respuestas redactadas al día) | El Mentor sigue contestando con las reglas, en frases fijas. Decide Luis si paga una IA con tope de gasto |
+| Se acaba la IA gratis (unas 60 respuestas redactadas al día) | El Mentor sigue contestando con las reglas, en frases fijas. Desde el 30-11 hay tope por persona y las respuestas repetidas se guardan (ver el diario). Luis no puede pagar una IA ahora: se sale con el cupo gratis |
 | La 1.0 cambia gemas, árbol o actos | Ensayado el 25-11: los datos se ponen al día en unos minutos; las guías se repasan a mano |
 | El cambio rompe algo | Vuelta al punto marcado el 29-11 |
 | Windows avisa al instalar la ventanita («Windows protegió su PC») | No está firmada: quitar el aviso cuesta un certificado de pago. La página lo dice antes de descargar y explica cómo seguir. Decide Luis si algún día se paga |
@@ -133,7 +133,9 @@ juega, y hoy nadie más puede tenerla.
    el 30-11: ya no se enseña (ver el diario).
 4. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
    Una de ellas instala la ventanita.
-5. Decidir si se paga una IA con tope el día del lanzamiento.
+5. ~~Decidir si se paga una IA con tope el día del lanzamiento.~~ 30-11: no
+   se paga por ahora; se sale con el cupo gratis, cuidado con tope por
+   persona y respuestas guardadas (ver el diario).
 6. Lo que ya estaba pendiente: la copia de seguridad en R2, el enlace de
    Ko-fi y el repositorio privado para la versión de septiembre.
 
@@ -564,3 +566,40 @@ Dos pendientes que no gastan cupo de IA. Detalle del primero en
   igual antes y después: la contesta la regla.
 - Batería: lint, 1972 pruebas, `npm run build` (salida 0) y los nueve
   recorridos en verde, con la IA apagada.
+
+### 30-11 · El cupo gratis de la IA, cuidado sin pagar
+
+Luis: «ahora mismo no me puedo permitir subir el cupo». No hace falta: en la
+semana del 22-11 hubo 5 preguntas al Mentor y el cupo da para unas 60
+respuestas con IA al día. El riesgo es solo el pico del día 11. Dos seguros,
+en una pieza delante de la IA (`server/mentor/aiGate.ts`); las reglas y las
+instrucciones de la IA no se tocan.
+
+- **Tope por persona.** Cada visitante tiene 10 preguntas con IA cada 24
+  horas. Pasado el tope no ve ningún error: le contestan las reglas, igual que
+  con la IA apagada. Se cuenta por sesión y también por IP (30, porque una IP
+  puede ser una casa entera), para que un bot que tira la cookie no se lo
+  salte. Solo cuenta cuando de verdad se llama a la IA: lo que contestan las
+  reglas solas no gasta.
+- **Respuestas repetidas.** Si a la IA le llega lo mismo que ya contestó
+  (misma pregunta, mismos datos, misma charla), sale lo que dijo, sin gastar
+  cupo ni contar para el tope. Mayúsculas, tildes y signos no cuentan. Pasa
+  sobre todo con quien no tiene personaje y con la primera pregunta de una
+  charla. Se guardan 24 horas, hasta 500.
+- **Solo en la web publicada.** En local y en las pruebas las dos cosas están
+  apagadas, así que las mediciones con IA no cambian: los guiones de medir
+  llaman a la IA directamente, sin pasar por esta pieza.
+- **Se cambia sin tocar código**, con dos variables en el alojamiento:
+  `MENTOR_AI_DAILY_PER_VISITOR` y `MENTOR_AI_CACHE_HOURS` (0 = apagado).
+- **Lo que no hace.** Todo vive en la memoria del servidor: cada publicación
+  lo pone a cero. Las capturas del juego y el reparto de gemas no pasan por
+  esta pieza. Una respuesta floja de la IA se repite a quien haga esa misma
+  pregunta hasta que caduque.
+- **A Luis le afecta:** en la web publicada, él también tiene 10 preguntas
+  con IA cada 24 horas. Para probar a fondo, en local.
+- **No medir con IA desde el 8-12:** mis mediciones gastan el mismo cupo que
+  los visitantes. Así el día 11 llega entero.
+- No está visto en producción con gente: está probado con pruebas
+  automáticas (20 nuevas), no con visitantes de verdad.
+- Batería: lint, 1992 pruebas, `npm run build` y los nueve recorridos en
+  verde, con la IA apagada.
