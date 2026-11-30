@@ -2945,7 +2945,10 @@ export default function App() {
           setContextualCollapsed(true);
           setReportOpen(true);
         }}
-        nextStep={{
+        // En Personaje, «¿Qué mejoro ahora?» ya es la tarjeta de arriba: la
+        // mascota no lo repite ahí. En las demás áreas sigue siendo el camino
+        // de vuelta.
+        nextStep={mascotStepKind === "plan" && tab === "expediente" ? null : {
           kind: mascotStepKind,
           onGo: () => {
             setContextualCollapsed(true);

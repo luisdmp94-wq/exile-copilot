@@ -56,7 +56,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | 29-11 | 0. Punto de vuelta | La web de hoy marcada para poder volver en cinco minutos. Y la prueba con IA que estaba pendiente |
 | 29-11 | 1. Una sola puerta | **Hecho y publicado el 29-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
 | 29-11 | V. La ventanita, en pruebas | **Hecho y publicado.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos (29-11). El 30-11 se subió el instalador a GitHub y la tarjeta ya enseña «Descargar para Windows (versión 0.1.1)». Falta que la instale otra persona (paso 4) |
-| 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Queda para el 3 y 4-12 lo que no se tocó (ver el diario) |
+| 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Lo que no se tocó ese día se repasó el 30-11 (ver el diario) |
 | 5 y 6-12 | 3. Las 30 preguntas del primer día | Lista de lo que preguntará alguien el día 11. Se prueban una a una. Lo que falle se arregla, o el Mentor dice claro «esto aún no lo sé» y a dónde ir |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
 | 7-12 | 5. Arreglos | Lo que haya salido de los pasos 3 y 4 |
@@ -299,3 +299,35 @@ lo que no depende de su cuenta de GitHub.
   `gh release create ventanita-X.Y.Z <los tres archivos> --repo luisdmp94-wq/exile-copilot --target ventanita-guia --title "Ventanita X.Y.Z (en pruebas)" --notes-file <notas> --latest`.
 - **Sigue faltando:** que la instale otra persona con doble clic (el aviso de
   Windows no se ha visto en otro ordenador), el icono propio y la firma.
+
+### 30-11 · Paso 2, repaso de lo que quedó sin tocar
+
+Adelantado del 3 y 4-12. Publicado el 30-11.
+
+- **Crafting, la pieza lo primero.** Al pegar una pieza se aterrizaba en tres
+  tarjetas para elegir modo («Aprender crafting», «Ayuda en vivo», «Taller
+  avanzado») y la pieza quedaba debajo. Ahora, en «Ayuda en vivo» (donde se
+  aterriza), lo primero es la pieza, su lectura y «¿Qué quieres conseguir con
+  esta pieza?». Los tres modos y el «Banco manual» van debajo, bajo «Otras
+  formas de usar Crafting». En los otros dos modos el selector sigue arriba,
+  que es por donde se vuelve (`src/sections/CraftingSection.tsx`).
+- **La mascota no repite «tu siguiente paso» en Personaje.** Ahí la tarjeta
+  «¿Qué mejoro ahora?» ya está arriba. En las demás áreas lo sigue ofreciendo
+  como camino de vuelta (`src/App.tsx`).
+- **Cuatro mensajes de la mascota, en palabras normales.** Decían «caso
+  abierto», «prioridad del diagnóstico» y «condición observable». Ahora: «Aquí
+  están tu equipo y lo que te conviene mejorar ahora», etc.
+  (`src/lib/contextualMentor.ts` y su versión en inglés).
+- **Se quedan como están, a propósito:**
+  - La tarjeta «¿Qué mejoro ahora?»: es el único sitio donde se enseña la
+    recomendación. Su botón sigue llamándose «Generar recomendaciones»;
+    cambiarle el nombre toca todos los recorridos automáticos y no compensa
+    antes de congelar.
+  - «Herramientas avanzadas» (comprobar una decisión, historial y otras
+    posibilidades): ya es una sola línea plegada al final de Personaje.
+    Esconderla del todo se llevaría «Otras posibilidades», que sí se usa tras
+    generar.
+  - En el bocadillo de la mascota, «Analizar este contexto»: en Crafting
+    explica la pieza o el resultado que tienes delante.
+- Batería: lint, 1929 pruebas, `npm run build` y los nueve recorridos en
+  verde, con la IA apagada.

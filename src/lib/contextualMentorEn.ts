@@ -128,14 +128,14 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
           eyebrow: "Change of context",
           title: "You're in Plan & market",
           message:
-            "This is where you decide where to take the build and how much you can spend. Changing these values can change the priority of the diagnosis.",
+            "This is where you say what you want from your build and how much you can spend. Changing it can change what I recommend.",
           question: "What should I improve first with my current goal and budget?",
         };
       }
       return {
         eyebrow: "Change of context",
         title: "You're back at your character",
-        message: "Your real character rules here: gear, memory, the open case and the one next action.",
+        message: "Here are your gear and what's worth improving now.",
         question: "What is my character's main problem right now?",
       };
     case "item": {
@@ -145,7 +145,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         eyebrow: `Inspecting ${slot.toLowerCase()}`,
         title: name,
         message:
-          "Don't judge the item on its own: check which problem it solves, what you'd lose by replacing it and whether it's tied to the open case.",
+          "Don't judge the item on its own: look at what it fixes and what you'd lose by replacing it.",
         question: `I'm looking at ${name} in ${slot}. Why is it related to my priority and what should I check before changing it?`,
       };
     }
@@ -155,7 +155,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         eyebrow: "Item selected",
         title: name,
         message:
-          "First choose what you want to improve. Then decide what you don't want to lose and a visible condition for stopping.",
+          "First choose what you want to improve. Then decide what you don't want to lose and when you'll stop.",
         question: `I'm getting ${name} ready for crafting. Why is it related to my priority and what should I check before spending?`,
       };
     }

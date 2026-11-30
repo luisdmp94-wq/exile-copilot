@@ -58,6 +58,7 @@ const TEXT = texts(
     laboratoryCompact: "Avanzado",
     laboratoryDetail: "Como Ayuda en vivo, pero tú decides qué proteger y cuándo parar.",
     chooserLabel: "Cómo quieres usar Crafting",
+    otherWays: "Otras formas de usar Crafting",
     advancedTools: "Banco manual",
     activeCraftBelow: "Tienes un craft en marcha aquí abajo.",
     pausedCraftBelow: "Tienes un craft guardado aquí abajo.",
@@ -101,6 +102,7 @@ const TEXT = texts(
     laboratoryCompact: "Advanced",
     laboratoryDetail: "Like Live help, but you decide what to protect and when to stop.",
     chooserLabel: "How you want to use Crafting",
+    otherWays: "Other ways to use Crafting",
     advancedTools: "Manual bench",
     activeCraftBelow: "You have a craft in progress below.",
     pausedCraftBelow: "You have a saved craft below.",
@@ -485,6 +487,15 @@ export function CraftingSection({
   );
 
   const chooser = <CraftingModeChooser mode={mode} onSelect={selectMode} />;
+  // Respuesta primero: en «Ayuda en vivo», que es donde se aterriza, lo primero
+  // es la pieza y su lectura. Elegir otra forma de usar Crafting va debajo; en
+  // los otros dos modos el selector sigue arriba, que es por donde se vuelve.
+  const chooserOnTop = mode !== "coach";
+  const otherWaysLabel = (
+    <h2 className="rotulo-seccion text-muted-foreground" data-testid="crafting-otras-formas">
+      {t.otherWays}
+    </h2>
+  );
 
   if (patchCompatibility && !allowsPatchGuidance(patchCompatibility)) {
     return (
@@ -516,7 +527,7 @@ export function CraftingSection({
   if (!profile) {
     return (
       <div className="flex min-w-0 flex-col gap-5">
-        {chooser}
+        {chooserOnTop && chooser}
         {mode === "academy" ? (
           <CraftingAcademy
             key={`academy:${craftingScope ?? "sin-personaje"}`}
@@ -538,7 +549,13 @@ export function CraftingSection({
             </Button>
           </section>
         ) : (
-          coach
+          <>
+            {coach}
+            <div className="flex min-w-0 flex-col gap-2">
+              {otherWaysLabel}
+              {chooser}
+            </div>
+          </>
         )}
       </div>
     );
@@ -546,7 +563,7 @@ export function CraftingSection({
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      {chooser}
+      {chooserOnTop && chooser}
       {mode === "academy" && (
         <CraftingAcademy
           key={`academy:${craftingScope}`}
@@ -556,13 +573,17 @@ export function CraftingSection({
       )}
       <div hidden={mode !== "coach"} className="flex min-w-0 flex-col gap-5">
         {coach}
-        <AdvancedToolsToggle
-          open={advancedVisible}
-          sessionState={
-            activeCrafting !== null ? "active" : pausedCrafts.length > 0 ? "paused" : null
-          }
-          onToggle={() => setAdvancedOpen((current) => !current)}
-        />
+        <div className="flex min-w-0 flex-col gap-2">
+          {otherWaysLabel}
+          {!chooserOnTop && chooser}
+          <AdvancedToolsToggle
+            open={advancedVisible}
+            sessionState={
+              activeCrafting !== null ? "active" : pausedCrafts.length > 0 ? "paused" : null
+            }
+            onToggle={() => setAdvancedOpen((current) => !current)}
+          />
+        </div>
       </div>
       <div
         id="crafting-workspace"
