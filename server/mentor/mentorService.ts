@@ -1523,6 +1523,9 @@ async function converse(
     if ("answer" in result) return result.answer;
     const routedRules = await buildAnswer({ ...options, question: result.routed.question }, rulesOnly, true);
     if (routedRules.intent === "unsupported") return understoodNothing(options, normalizedQuestion, selector);
+    // Las respuestas del primer día salen como las escriben las reglas, también
+    // cuando ha sido la IA quien ha entendido la pregunta.
+    if (verbatimAnswers.has(routedRules)) return understoodAnswer(routedRules, result.routed, normalizedQuestion, selector, lang);
     rules = routedRules;
     base = understoodAnswer(routedRules, result.routed, normalizedQuestion, selector, lang);
     topic = gems ? topicLines(gems, result.routed.question, options.profile, lang, firstPick) : [];

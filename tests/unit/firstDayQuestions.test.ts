@@ -470,4 +470,37 @@ describe("con la IA encendida", () => {
     }
     expect(write).not.toHaveBeenCalled();
   });
+
+  it("dichas con otras palabras: la IA dice el tema y la respuesta sale igual, sin redactar", async () => {
+    // Frases que ninguna regla reconoce. La IA (de mentira) solo dice de qué tema son.
+    const cases = [
+      ["como le paso cosas a un colega", "trade", "¿Cómo comercio con otros jugadores?"],
+      ["han anadido algo al juego hace poco", "patch_news", "que trae de nuevo el ultimo parche"],
+      ["cuando vea los creditos que queda por hacer", "after_campaign", "¿Qué hago cuando acabe la campaña?"],
+      ["la he liado repartiendo, se puede deshacer", "respec", "Me he equivocado con las pasivas, ¿puedo cambiarlas?"],
+    ] as const;
+    for (const [question, topic, canonical] of cases) {
+      const write = vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Mira.", fichas: ["f1"], cierre: "¿Y tú qué opinas?", enough: true }));
+      const route = vi.fn(async () => ({ topic, skill: null, support: null, wish: null }));
+      const selector: MentorDecisionSelector = {
+        name: "ia-de-prueba",
+        select: vi.fn(async () => {
+          throw new MentorAiError("no debería elegir; se usaron las reglas.");
+        }),
+        route,
+        write,
+      };
+      expect((await asVisitor(question)).intent, question).toBe("unsupported");
+      const withAi = await answerMentorQuery(
+        { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },
+        { ...deps, selector },
+      );
+      expect(route, question).toHaveBeenCalledTimes(1);
+      // «Entiendo que preguntas…» y, debajo, la respuesta de las reglas letra a letra.
+      const [understood, ...rest] = withAi.answer.split("\n\n");
+      expect(understood, question).toMatch(/^Entiendo que /);
+      expect(rest.join("\n\n"), question).toBe((await asVisitor(canonical)).answer);
+      expect(write, question).not.toHaveBeenCalled();
+    }
+  });
 });

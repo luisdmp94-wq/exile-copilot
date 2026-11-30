@@ -44,6 +44,20 @@ export const ROUTE_TOPICS = [
   "why_dying",
   "lacks_damage",
   "next_improvement",
+  // Las preguntas del primer día (plan de lanzamiento, paso 3): sus reglas
+  // están en `firstDayQuestions.ts` y `skillChoiceQuestions.ts`.
+  "class_choice",
+  "newcomer",
+  "patch_news",
+  "weapon_choice",
+  "raise_resistances",
+  "defences",
+  "flasks",
+  "respec",
+  "after_campaign",
+  "currencies",
+  "gold",
+  "trade",
   "none",
 ] as const;
 export type RouteTopic = (typeof ROUTE_TOPICS)[number];
@@ -101,21 +115,33 @@ TEMAS:
 - uncut_skill_gem: tiene una gema de habilidad sin tallar y pregunta qué habilidad coger con ella.
 - uncut_spirit_gem: qué gema de espíritu, heraldo o aura ponerse.
 - improve_skill: cómo hacer más fuerte UNA habilidad concreta que nombra.
-- passive_tree: dónde poner los puntos de pasivas, por dónde seguir en el árbol.
+- passive_tree: dónde poner los puntos de pasivas, por dónde seguir en el árbol. Si lo que quiere es deshacer o cambiar los que ya puso, es "respec".
 - attributes: qué atributo subir (fuerza, destreza, inteligencia).
 - curses: qué maldiciones hay o cuál usar.
 - minions: qué esbirros hay o cuáles usar.
-- resistances: cuánta resistencia hace falta o cuál es el tope.
+- resistances: cuánta resistencia hace falta o cuál es el tope. Si pregunta cómo subirlas o de dónde sacarlas, es "raise_resistances".
 - red_requirement: no puede equipar o usar una gema o una pieza (sale en rojo, no cumple requisitos).
 - spirit: qué es el espíritu, para qué sirve o cómo conseguir más.
 - ascendancy: qué ascendencia elegir, cuándo o cómo se consigue.
-- exalted_orb: para qué sirve un orbe exaltado o cuándo gastarlo. Solo el orbe exaltado: otras monedas son "none".
-- shield_or_two_handed: escudo o arma a dos manos.
+- exalted_orb: para qué sirve un orbe exaltado o cuándo gastarlo. Solo el orbe exaltado: otras monedas son "currencies".
+- shield_or_two_handed: escudo o arma a dos manos. Solo esa duda: otras dudas de arma son "weapon_choice".
 - compare_items: cuál de dos piezas de equipo es mejor, o si cambiarse la que lleva por otra.
 - why_dying: muere mucho o aguanta poco, sin preguntar por algo de arriba.
 - lacks_damage: hace poco daño o los enemigos tardan en morir, sin nombrar una habilidad concreta.
 - next_improvement: qué mejorar primero en su personaje, en general.
-- none: cualquier otra cosa (builds, farmeo, oro, comercio, jefes, zonas, historia, otros juegos, charla).
+- class_choice: qué clase elegir para empezar, cuál es mejor o más fácil, o qué clases hay.
+- newcomer: acaba de empezar a jugar y pregunta por dónde empezar o qué hacer primero, sin preguntar por algo de arriba.
+- patch_news: qué trae de nuevo un parche, una actualización o una versión del juego.
+- weapon_choice: qué arma o qué tipo de arma usar, o duda entre dos tipos de arma.
+- raise_resistances: cómo subir las resistencias o de dónde sacarlas.
+- defences: armadura, evasión o escudo de energía: qué son, en qué se diferencian o cuál elegir.
+- flasks: los frascos de vida o de maná: se le acaban, cómo se recargan o cómo funcionan.
+- respec: deshacer o cambiar las pasivas que ya puso, o recuperar esos puntos.
+- after_campaign: qué hay o qué hacer al terminar la campaña (los actos): lo que viene después.
+- currencies: para qué sirve o en qué gastar una moneda u orbe que no sea el exaltado, o las monedas en general.
+- gold: para qué sirve el oro o en qué gastarlo.
+- trade: cómo comprar, vender o intercambiar con otros jugadores.
+- none: cualquier otra cosa (builds de otra gente, dónde farmear, precios, un jefe o una zona concretos, el argumento del juego, otros juegos, charla).
 
 Devuelve exclusivamente el objeto JSON solicitado.`;
 
@@ -141,6 +167,24 @@ const UNDERSTOOD: Record<Exclude<RouteTopic, "none">, { es: string; en: string }
   why_dying: { es: "Entiendo que mueres demasiado.", en: "I take it you're dying too much." },
   lacks_damage: { es: "Entiendo que te falta daño.", en: "I take it you lack damage." },
   next_improvement: { es: "Entiendo que preguntas qué mejorar ahora.", en: "I take it you're asking what to improve now." },
+  class_choice: { es: "Entiendo que preguntas qué clase elegir.", en: "I take it you're asking which class to pick." },
+  newcomer: { es: "Entiendo que acabas de empezar y preguntas por dónde seguir.", en: "I take it you've just started and ask where to begin." },
+  patch_news: { es: "Entiendo que preguntas qué trae de nuevo un parche.", en: "I take it you're asking what a patch brings." },
+  weapon_choice: { es: "Entiendo que preguntas qué arma usar.", en: "I take it you're asking which weapon to use." },
+  raise_resistances: { es: "Entiendo que preguntas cómo subir las resistencias.", en: "I take it you're asking how to raise your resistances." },
+  defences: {
+    es: "Entiendo que preguntas por las defensas (armadura, evasión, escudo de energía).",
+    en: "I take it you're asking about defences (armour, evasion, energy shield).",
+  },
+  flasks: { es: "Entiendo que preguntas por los frascos.", en: "I take it you're asking about flasks." },
+  respec: {
+    es: "Entiendo que preguntas si puedes cambiar las pasivas que ya pusiste.",
+    en: "I take it you're asking whether you can change the passives you already picked.",
+  },
+  after_campaign: { es: "Entiendo que preguntas qué hay después de la campaña.", en: "I take it you're asking what comes after the campaign." },
+  currencies: { es: "Entiendo que preguntas para qué sirven las monedas.", en: "I take it you're asking what the currency items are for." },
+  gold: { es: "Entiendo que preguntas en qué gastar el oro.", en: "I take it you're asking what to spend gold on." },
+  trade: { es: "Entiendo que preguntas cómo comerciar con otros jugadores.", en: "I take it you're asking how to trade with other players." },
 };
 
 export function understoodLine(topic: Exclude<RouteTopic, "none">, lang: "es" | "en"): string {
@@ -304,6 +348,31 @@ export function routedQuestion(
       return to("lacks_damage", "me falta dano");
     case "next_improvement":
       return to("next_improvement", "que mejoro primero");
+    // Primer día: la pregunta tal como la reconoce su regla (las de `primerDiaPreguntas.ts`).
+    case "class_choice":
+      return to("class_choice", "que clase es mejor para empezar");
+    case "newcomer":
+      return to("newcomer", "soy nuevo por donde empiezo");
+    case "patch_news":
+      return to("patch_news", "que trae de nuevo el ultimo parche");
+    case "weapon_choice":
+      return to("weapon_choice", "que arma me conviene usar");
+    case "raise_resistances":
+      return to("raise_resistances", "como subo las resistencias");
+    case "defences":
+      return to("defences", "que es mejor armadura evasion o escudo de energia");
+    case "flasks":
+      return to("flasks", "me quedo sin frascos de vida en los jefes que hago");
+    case "respec":
+      return to("respec", "me he equivocado con las pasivas puedo cambiarlas");
+    case "after_campaign":
+      return to("after_campaign", "que hago cuando acabe la campana");
+    case "currencies":
+      return to("currencies", "para que sirven los orbes");
+    case "gold":
+      return to("gold", "en que gasto el oro");
+    case "trade":
+      return to("trade", "como comercio con otros jugadores");
   }
 }
 
