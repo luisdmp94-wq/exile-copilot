@@ -291,6 +291,9 @@ solo sale cuando hay una versión publicada.
 - **Probado (1-12-2026, 02:00), igual, con la 0.1.3:** la 0.1.2 instalada
   baja la 0.1.3, al cerrarla se instala sola y al abrirla otra vez dice «al
   día»; el desinstalador deja la partida.
+- **Probado (1-12-2026, 13:45), igual, con la 0.1.4:** la 0.1.3 instalada
+  baja la 0.1.4, al cerrarla se instala sola y al abrirla otra vez dice «al
+  día»; el desinstalador deja la partida.
 - **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
   aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
   prueba una persona.
