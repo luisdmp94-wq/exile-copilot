@@ -1,4 +1,13 @@
-# Ventanita guía (prototipo)
+# Overlay de Exile Copilot (antes «ventanita guía»)
+
+> **Nombre (1-12-2026):** a Luis no le gustaba «ventanita». Desde la 0.1.8 el
+> jugador lee siempre «Overlay»: el programa es «Exile Copilot Overlay», el
+> instalador `ExileCopilotOverlay-Setup.exe` y la web dice «Overlay de Exile
+> Copilot» (`exilecopilot.com/overlay`). Por dentro no se ha tocado nada: la
+> rama, `ventanita.cmd`, las variables `VENTANITA_*`, la carpeta de la partida
+> (`exile-copilot-ventanita`), el `appId` y la dirección de versiones
+> (`exilecopilot.com/ventanita`) siguen igual, para no perder partidas ni
+> romper la actualización. Este documento sigue diciendo «ventanita».
 
 Una ventana pequeña encima de Path of Exile 2, al estilo de las guías de
 leveo de WoW (Polestar): sigue la zona donde estás y te dice el paso de la
@@ -304,8 +313,8 @@ solo sale cuando hay una versión publicada.
 
 - **Hacerlo:** en `overlay/`, `npm run instalador`. Salen tres archivos en
   `release/` (fuera de git), siempre con el mismo nombre:
-  `ExileCopilotVentanita-Setup.exe` (unos 120 MB), su `.blockmap` y
-  `latest.yml`. `npm run empaquetar` deja solo la carpeta
+  `ExileCopilotOverlay-Setup.exe` (unos 120 MB; hasta la 0.1.7,
+  `ExileCopilotVentanita-Setup.exe`), su `.blockmap` y `latest.yml`. `npm run empaquetar` deja solo la carpeta
   `release/win-unpacked`, sin instalador, para probar rápido.
 - **Publicar una versión:** subir `version` en `package.json`, hacer el
   instalador y crear en GitHub una «release» nueva del repositorio
@@ -313,8 +322,9 @@ solo sale cuando hay una versión publicada.
   última («latest»). Nada más: la web redirige
   `exilecopilot.com/ventanita/<archivo>` a la última release
   (`shared/ventanita.ts` y `server/ventanita.ts`, en `main`), y a los diez
-  minutos la tarjeta enseña la versión nueva. Los nombres de los archivos no
-  se cambian: la web solo deja pasar esos tres.
+  minutos la tarjeta enseña la versión nueva. La web solo deja pasar esos
+  nombres (los nuevos y los de hasta la 0.1.7) y ofrece el instalador que
+  nombra `latest.yml`.
 - **Qué hace el instalador:** se instala para tu usuario (no pide permisos de
   administrador), pone un acceso directo en el escritorio y en el menú Inicio
   y abre la ventanita. Desinstalar no borra la partida.
@@ -361,6 +371,13 @@ solo sale cuando hay una versión publicada.
 - **Probado (1-12-2026, 16:05), igual, con la 0.1.7:** la 0.1.6 instalada
   baja la 0.1.7, al cerrarla se instala sola y al abrirla otra vez dice «al
   día»; el desinstalador deja la partida.
+- **Probado (1-12-2026, 17:20), igual, con la 0.1.8 y el cambio de nombre:**
+  la 0.1.7 instalada («Exile Copilot Ventanita») baja la 0.1.8, al cerrarla se
+  instala sola y queda un solo programa, «Exile Copilot Overlay.exe», en la
+  misma carpeta; los accesos directos del escritorio y del menú Inicio pasan
+  a llamarse «Exile Copilot Overlay» (no queda el viejo); abierta otra vez
+  dice 0.1.8 y «al día»; el desinstalador quita programa y accesos y deja la
+  partida.
 - **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
   aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
   prueba una persona.

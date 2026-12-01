@@ -206,7 +206,7 @@ function drawVersion(state: OverlayState): void {
   // Abierta desde la carpeta del código no se actualiza sola: el botón sobra.
   byId("ajuste-versiones").hidden = !state.installed;
   byId("version").textContent = state.updateReady
-    ? `Versión ${state.version}. La ${state.updateReady} ya está bajada: se instala sola al cerrar la ventanita.`
+    ? `Versión ${state.version}. La ${state.updateReady} ya está bajada: se instala sola al cerrar el overlay.`
     : state.installed
       ? `Versión ${state.version}.`
       : `Versión ${state.version}, abierta desde el código: se actualiza al compilar.`;

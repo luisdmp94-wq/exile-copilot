@@ -506,7 +506,7 @@ function buildTrayMenu(): void {
   const s = saved.settings;
   tray?.setContextMenu(
     Menu.buildFromTemplate([
-      { label: `Exile Copilot · ventanita guía ${app.getVersion()}`, enabled: false },
+      { label: `Exile Copilot · overlay ${app.getVersion()}`, enabled: false },
       ...(updateStatus.ready ? [{ label: `La versión ${updateStatus.ready} se instala al cerrarla`, enabled: false }] : []),
       { type: "separator" },
       { label: "Ruta completa", type: "radio", checked: s.route === "completa", click: () => updateSettings({ route: "completa" }) },
@@ -743,7 +743,7 @@ async function runTestActions(list: string): Promise<void> {
 
 /**
  * La carpeta de la partida, siempre la misma: instalada, el programa se llama
- * «Exile Copilot Ventanita» y Electron guardaría en otra carpeta, perdiendo la
+ * «Exile Copilot Overlay» (antes «Exile Copilot Ventanita») y Electron guardaría en otra carpeta, perdiendo la
  * partida y el sitio de quien venía de abrirla desde el código.
  * Para pruebas: otra carpeta, y no se pisa la del jugador.
  */
@@ -796,7 +796,7 @@ void takeOver().then((mine) => {
     saved = loadSaved();
     await createWindow();
     tray = new Tray(trayIcon());
-    tray.setToolTip("Exile Copilot · ventanita guía");
+    tray.setToolTip("Exile Copilot · overlay");
     // El clic izquierdo abre el mismo menú: en Windows solo salía con el derecho.
     tray.on("click", () => tray?.popUpContextMenu());
     buildTrayMenu();

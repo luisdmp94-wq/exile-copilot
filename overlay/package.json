@@ -1,8 +1,8 @@
 {
   "name": "exile-copilot-ventanita",
   "private": true,
-  "version": "0.1.7",
-  "description": "Ventanita guía de Exile Copilot encima de Path of Exile 2. Solo lee Client.txt.",
+  "version": "0.1.8",
+  "description": "Overlay de Exile Copilot: la guía encima de Path of Exile 2. Solo lee Client.txt.",
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node build.mjs",
@@ -21,7 +21,7 @@
   "author": "Exile Copilot",
   "build": {
     "appId": "com.exilecopilot.ventanita",
-    "productName": "Exile Copilot Ventanita",
+    "productName": "Exile Copilot Overlay",
     "electronDist": "node_modules/electron/dist",
     "directories": {
       "output": "release"
@@ -48,8 +48,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "ExileCopilotVentanita-Setup.${ext}",
-      "shortcutName": "Exile Copilot Ventanita",
+      "artifactName": "ExileCopilotOverlay-Setup.${ext}",
+      "shortcutName": "Exile Copilot Overlay",
       "createDesktopShortcut": true,
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
