@@ -34,6 +34,10 @@ adelanta de enero a antes del lanzamiento.
 
 Nada más en la primera pantalla.
 
+Desde el 1-12 hay una cosa más, pedida por Luis: debajo de «Sigues por aquí»,
+una tarjeta del overlay («Overlay de Exile Copilot · En pruebas», con el botón
+«Ver y descargar»). El Mentor sigue siendo lo primero.
+
 ## Qué pasa con lo que ya hay
 
 Nada se borra. Cambia dónde está.
@@ -55,7 +59,7 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | --- | --- | --- |
 | 29-11 | 0. Punto de vuelta | La web de hoy marcada para poder volver en cinco minutos. Y la prueba con IA que estaba pendiente |
 | 29-11 | 1. Una sola puerta | **Hecho y publicado el 29-11.** Portada nueva. El Mentor contesta aunque no tengas personaje. Pegar una pieza en la caja funciona |
-| 29-11 | V. La ventanita, en pruebas | **Hecho y publicado.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos (29-11). El 30-11 se subió el instalador a GitHub y la tarjeta ya enseña «Descargar para Windows (versión 0.1.1)». Falta que la instale otra persona (paso 4) |
+| 29-11 | V. La ventanita (desde el 1-12, «el overlay»), en pruebas | **Hecho y publicado.** Instalador 0.1.1 probado (instalar, actualizarse y desinstalar) y su tarjeta en la web con los avisos (29-11). El 30-11 se subió el instalador a GitHub y la tarjeta ya enseña «Descargar para Windows (versión 0.1.1)». Falta que la instale otra persona (paso 4) |
 | 29-11 | 2. Quitar lo repetido | **Hecho y publicado el 29-11**, adelantado. Una puerta al Mentor, un solo «¿qué mejoro?», un solo sitio para mirar piezas. Lo que no se tocó ese día se repasó el 30-11 (ver el diario) |
 | 30-11 | 3. Las 30 preguntas del primer día | **Hecho y publicado el 30-11**, adelantado. Sin IA: de 15 bien a 26 bien, 2 «aún no lo sé» con a dónde ir, 2 a medias y ninguna mal. Con IA salió un fallo que queda a decisión de Luis (ver el diario) |
 | 5 al 7-12 | 4. Gente real | Dos o tres personas que no conozcan la web (Gabo, por ejemplo) la usan y Luis mira sin ayudar. Una de ellas instala también la ventanita |
@@ -64,7 +68,14 @@ publica. Si uno no convence, no se publica y la web sigue como está.
 | 11-12 | Día de la 1.0 | Primero los datos del juego al día ([DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md)), después avisar (`docs/promo/lanzamiento-1.0.md`) |
 | 11 al 25-12 | Medir | Cada pregunta que el Mentor no sepa es lo siguiente que se le enseña |
 
-## La ventanita
+## El overlay (hasta el 1-12, «la ventanita»)
+
+**Nombre:** el 1-12 Luis dijo «hay que cambiar lo de ventanita… no me gusta ese
+nombre» y eligió «Overlay». Desde ese día la web, el programa y el instalador
+dicen «Overlay de Exile Copilot» / «Exile Copilot Overlay». Lo escrito antes en
+este documento sigue diciendo «ventanita»: es lo mismo. Por dentro no se
+renombró nada (rama, archivos, carpeta de la partida, dirección de versiones),
+para no perder partidas ni romper la actualización.
 
 Añadida al plan el 29-11 con el «sí, métela» de Luis. Jugando los interludios
 dijo: «lo que más me gusta y estoy usando más es el overlay… porque el mentor
@@ -132,7 +143,9 @@ juega, y hoy nadie más puede tenerla.
 3. ~~Decidir qué se hace con la frase de entrada que escribe la IA.~~ Hecho
    el 30-11: ya no se enseña (ver el diario).
 4. Entre el 5 y el 7-12: buscar dos o tres personas y mirar cómo usan la web.
-   Una de ellas instala la ventanita.
+   Una de ellas instala el overlay.
+   Antes de eso, jugar él con la 0.1.9: desde la 0.1.2 nada del overlay está
+   probado dentro del juego.
 5. ~~Decidir si se paga una IA con tope el día del lanzamiento.~~ 30-11: no
    se paga por ahora; se sale con el cupo gratis, cuidado con tope por
    persona y respuestas guardadas (ver el diario).
@@ -652,3 +665,68 @@ Dos arreglos que no gastan cupo de IA. No se midió nada con IA.
   el texto.
 - Batería: lint, 2008 pruebas, `npm run build` y los nueve recorridos en
   verde, con la IA apagada.
+
+### 1-12 · Las guías, de un vistazo
+
+Luis pidió «ponte a pulir las guías». No dijo qué fallaba, así que se leyeron
+las cuatro como un novato, en escritorio y en móvil. Los actos 1 y 2 estaban
+bien.
+
+- **La ruta del acto 4 era un muro.** 458 palabras, frente a 170 en el acto 1,
+  con pasos de hasta 59. Ahora cada zona enseña una o dos frases y lo demás va
+  plegado en «Más detalle» bajo el paso, como en los otros bloques. No se quitó
+  ningún dato; los cuatro Trozos de mapa siguen a la vista.
+- **Lo mismo en un paso del acto 3** (La cámara fundida).
+- **El Mentor y Google leen el paso entero**, con lo plegado. Abrir «Más
+  detalle» no marca la zona como hecha.
+- **Una prueba lo vigila:** ningún paso de la ruta pasa de 36 palabras a la
+  vista, en español ni en inglés.
+- **En móvil** los cuatro botones de acto no cabían y «Acto 4» caía solo a
+  otra línea. Ya caben.
+- **Detalle:** el resumen de la ruta del acto 3 ponía «(Aggorat (pasado))».
+- **Actos 3 y 4, sin «Borrador sin revisar».** Decisión de Luis, que jugó los
+  dos. El Mentor tampoco añade ya «guía en borrador» al citarlos.
+- **Sin hacer:** contrastar otra vez los datos con las fuentes. Toca el día
+  11, con la 1.0.
+- Publicado y mirado en producción. Batería en verde, 2016 pruebas.
+
+### 1-12 · El overlay: se ve, cambia de nombre y tiene icono
+
+Todo salió de tres frases de Luis.
+
+- **«Casi no se nota».** La descarga era una línea gris en la guía. Ahora es
+  una tarjeta con su icono, una frase y el botón «Descargar para Windows». El
+  botón abre la tarjeta: los avisos (qué lee, lo de Windows, solo español)
+  siguen saliendo antes de la descarga de verdad.
+- **En la portada**, una tarjeta propia debajo de «Sigues por aquí» en vez de
+  un enlace pequeño.
+- **«No me gusta ese nombre».** Pasa a llamarse «Overlay» (ver arriba). El
+  enlace para compartir es `exilecopilot.com/overlay`; el antiguo `/ventanita`
+  sigue valiendo.
+- **Versión 0.1.8:** el programa, la ventana, la bandeja, los accesos directos
+  y el instalador dicen «Exile Copilot Overlay». Quien tenía una versión
+  anterior se actualiza sola y se queda con un solo programa y un solo acceso
+  directo, con su partida.
+- **Versión 0.1.9:** icono propio, el logo de la web, en vez del de Electron.
+  Windows ya lo llama «Exile Copilot Overlay» en el administrador de tareas.
+- **La web ya no hay que tocarla al cambiar el nombre del instalador:** ofrece
+  el archivo que anuncia la última versión.
+- **Probado:** las dos actualizaciones (0.1.7 → 0.1.8 → 0.1.9) en una carpeta
+  aparte, y que lo que se descarga desde la web es el archivo publicado.
+- **Sin probar:** nada dentro del juego (desde la 0.1.2), ni el icono de la
+  bandeja visto en pantalla.
+- **Dos tropiezos, dichos a Luis:**
+  - Al publicar la 0.1.8, el botón de la web apuntó unos doce minutos al
+    archivo viejo y dio error (la web recuerda la versión diez minutos). Con
+    el mismo nombre de archivo, como en la 0.1.9, no pasa.
+  - Una comprobación en producción se hizo con la pestaña «Gemas y piezas»
+    abierta y no valía: Guías recuerda la última pestaña en cada navegador. Se
+    repitió bien. Para mirar una guía en producción, pulsar antes «Guía del
+    acto».
+- **El enlace directo viejo al instalador**
+  (`…/ventanita/ExileCopilotVentanita-Setup.exe`) ya no baja nada.
+- **Pendiente:** la firma de pago (el aviso de Windows al instalar sigue) y
+  renombrar `ventanita.cmd`, que solo usa Luis.
+- Batería de la web en verde en cada publicación (2017 pruebas, `npm run
+  build` y los recorridos, con la IA apagada); las 194 pruebas del overlay,
+  también.
