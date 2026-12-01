@@ -126,12 +126,16 @@ solo están aquí).
   va sola tras tres zonas.
 - **Al acabar el último paso del interludio 3** dice «Campaña acabada: aquí
   termina la guía» y, debajo, lo que te dejaste para siempre. Minimizada:
-  «✓ Campaña acabada · te faltan 2 para siempre».
+  «✓ Campaña acabada · 2 pendientes».
 - **En tu guarida y en el pueblo del final del juego, lo que te dejaste**
   (desde el 1-12-2026): «A Likewow le faltan 2 recompensas para siempre. Aún
   puedes volver a por ellas», y la lista con su zona y su acto (seis como
   mucho; el resto, con Ctrl+Alt+R). Minimizada, la línea dice «En tu guarida ·
-  a Likewow le faltan 2 para siempre». En un mapa, peleando, no sale.
+  Likewow: 2 pendientes» (la misma palabra que en la campaña; el texto de antes,
+  «a Likewow le faltan 2 para siempre», no cabía con nombres largos ni en el
+  pueblo del final: se cortaba 191 de las 448 veces del registro de Luis). Si
+  aun así no cabe, se recorta el sitio, no la cuenta. En un mapa, peleando, no
+  sale.
   - Cuenta hasta donde llegó el personaje, vaya por donde vaya ahora la guía
     (quien ya acabó vuelve a un pueblo del acto 1 a comprar). El paso más
     lejano que ha pisado no cuenta: aún lo está haciendo.

@@ -161,16 +161,23 @@ function drawSummary(view: StepView): void {
 const MAX_MISSED_ROWS = 6;
 
 /**
- * «a Likewow le faltan 3 para siempre» en la línea minimizada; «A Likewow le
- * faltan 3 recompensas para siempre» de título. Lleva el nombre del personaje
- * de esa partida: recién entrado al juego aún no se sabe con cuál juegas, y así
- * la frase es verdad aunque estés con otro. Sin nombre, «te faltan».
+ * «A Likewow le faltan 3 recompensas para siempre», el título de la lista. Lleva
+ * el nombre del personaje de esa partida: recién entrado al juego aún no se sabe
+ * con cuál juegas, y así la frase es verdad aunque estés con otro. Sin nombre,
+ * «Te faltan».
  */
-function missingCount(count: number, character: string | null, long = false): string {
-  const what = long ? (count === 1 ? " recompensa" : " recompensas") : "";
-  const who = character ? `a ${character} le` : "te";
-  const text = `${who} falta${count === 1 ? "" : "n"} ${count}${what} para siempre`;
-  return long ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : text;
+function missingCount(count: number, character: string | null): string {
+  const who = character ? `A ${character} le` : "Te";
+  return `${who} falta${count === 1 ? "" : "n"} ${count} recompensa${count === 1 ? "" : "s"} para siempre`;
+}
+
+/**
+ * Lo mismo en la línea minimizada, con la palabra de la campaña: «· 2 pendientes»,
+ * o «· Likewow: 2 pendientes» donde aún no se sabe con quién juegas. Corto a
+ * propósito: «le faltan 2 para siempre» no cabía y se leía como si ya no tuvieran arreglo.
+ */
+function pendingCount(count: number, character: string | null): string {
+  return `· ${character ? `${character}: ` : ""}${count} pendiente${count === 1 ? "" : "s"}`;
 }
 
 /** Los ajustes: se marca lo elegido para que se vea de un vistazo. */
@@ -287,13 +294,23 @@ function draw(state: OverlayState): void {
       pos.append(behind);
     }
     pos.className = done ? "listo con-cuenta" : "con-cuenta";
+  } else if (settings.minimized) {
+    // Fuera de la campaña o con ella acabada: «En tu guarida · Likewow: 2 pendientes».
+    // Si no cabe se recorta el sitio, no la cuenta.
+    const here = document.createElement("span");
+    here.className = "ya";
+    here.textContent = outside ? view.outsideText : "✓ Campaña acabada";
+    pos.replaceChildren(here);
+    if (missing.length > 0) {
+      const behind = document.createElement("span");
+      behind.className = "atras";
+      behind.textContent = pendingCount(missing.length, outside ? state.character : null);
+      pos.append(behind);
+    }
+    pos.className = done ? "listo con-cuenta" : "con-cuenta";
   } else {
-    pos.textContent = outside
-      ? `${view.outsideText}${settings.minimized && missing.length > 0 ? ` · ${missingCount(missing.length, state.character)}` : ""}`
-      : settings.minimized
-        ? `✓ Campaña acabada${missing.length > 0 ? ` · ${missingCount(missing.length, null)}` : ""}`
-        : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
-    pos.className = settings.minimized && done && !replayText ? "listo" : "";
+    pos.textContent = outside ? view.outsideText : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
+    pos.className = "";
   }
   const minimize = byId("minimizar");
   minimize.textContent = settings.minimized ? "▢" : "–";
@@ -356,7 +373,7 @@ function draw(state: OverlayState): void {
   byId("barra-llena").style.width = `${Math.round((100 * Math.max(0, Math.min(view.total, stepsDone))) / Math.max(1, view.total))}%`;
 
   byId("faltan").hidden = missing.length === 0;
-  byId("faltan-titulo").textContent = `${missingCount(missing.length, state.character, true)}. Aún puedes volver a por ${missing.length === 1 ? "ella" : "ellas"}:`;
+  byId("faltan-titulo").textContent = `${missingCount(missing.length, state.character)}. Aún puedes volver a por ${missing.length === 1 ? "ella" : "ellas"}:`;
   const missingShown = missing.slice(0, MAX_MISSED_ROWS);
   byId("faltan-lista").replaceChildren(
     ...missingShown.map((item) => {
