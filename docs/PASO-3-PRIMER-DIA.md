@@ -212,6 +212,10 @@ Nada es de memoria ni de la IA.
 - Con qué personaje del pueblo se devuelven las pasivas, desde cuándo y
   cuánto cuesta cada punto.
 - Cómo se juegan los interludios y los mapas.
+- Los rituales, las brechas, el delirio, las expediciones y los abismos.
+  Desde el 1-12, si la pregunta nombra uno, lo dice en la primera frase y
+  después da el consejo de siempre (ver el diario de
+  [PLAN-LANZAMIENTO.md](PLAN-LANZAMIENTO.md)).
 - Qué trae la 1.0. El día 11 los datos se ponen al día
   ([DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md), paso «3 bis» para estos textos).
 - Dónde poner las pasivas sin tener el árbol del personaje.

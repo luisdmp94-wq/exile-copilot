@@ -186,7 +186,7 @@ export function GearMentorAsk({ profile, found, worn, style, minions }: GearMent
           className="min-w-0 flex-1"
           data-testid="mentor-equipo-caja"
         />
-        <Button type="submit" size="sm" disabled={busy || draft.trim() === ""} data-testid="mentor-equipo-enviar">
+        <Button type="submit" size="sm" disabled={busy || draft.trim() === ""} data-testid="mentor-equipo-enviar" data-mascot-clear>
           <SendHorizontal className="size-4" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">{t.send}</span>
         </Button>

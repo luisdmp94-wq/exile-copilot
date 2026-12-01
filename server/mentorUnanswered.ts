@@ -9,6 +9,7 @@ import {
   type UnansweredReason,
 } from "../shared/mentorUnanswered.js";
 import { dayOf } from "./analytics.js";
+import { startsWithNoDataNotice } from "./mentor/noDataTopics.js";
 
 /** Preguntas que el Mentor no supo contestar; ver `shared/mentorUnanswered.ts`. */
 export function applyMentorUnansweredSchema(db: DatabaseSync): void {
@@ -53,6 +54,9 @@ export function unansweredReason(
   question: string,
   patchFeatureBlocked: boolean,
 ): UnansweredReason | null {
+  // Nombró algo de lo que no hay datos (rituales, brechas…) y se le dijo: se apunta
+  // para saber qué ficha hace falta, aunque después recibiera un consejo.
+  if (startsWithNoDataNotice(answer.answer)) return "sin-datos";
   if (answer.intent === "unsupported") {
     return answer.responseMode === "rules" ? "no-entendida" : "ia-sin-respuesta";
   }

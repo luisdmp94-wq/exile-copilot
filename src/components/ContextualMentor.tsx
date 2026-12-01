@@ -625,6 +625,64 @@ export function ContextualMentor({
   }, [placement, contentCollapsed, speechVisible]);
 
   /*
+   * En reposo, la mascota plegada no se queda encima de un botón de preguntar
+   * al Mentor (`data-mascot-clear`): al bajar por la página, el «Preguntar» del
+   * chat acababa justo debajo de ella. Mientras el botón cae en su sitio, se
+   * aparta igual que sobre el mapa del árbol (`data-aside`, index.css) y vuelve
+   * cuando el botón sale de ahí. Se mira el sitio donde descansa, no donde
+   * está: apartada se ha movido. Sincronización con el DOM, sin renders.
+   */
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    if (placement !== "floating" || !contentCollapsed) {
+      shell.removeAttribute("data-aside");
+      return;
+    }
+    const MARGIN = 8;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const style = window.getComputedStyle(shell);
+      const right = document.documentElement.clientWidth - (Number.parseFloat(style.right) || 0);
+      const bottom = window.innerHeight - (Number.parseFloat(style.bottom) || 0);
+      const left = right - shell.offsetWidth;
+      const top = bottom - shell.offsetHeight;
+      const covered = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot-clear]")).some((target) => {
+        const box = target.getBoundingClientRect();
+        return (
+          box.width > 0 &&
+          box.height > 0 &&
+          box.left < right + MARGIN &&
+          box.right > left - MARGIN &&
+          box.top < bottom + MARGIN &&
+          box.bottom > top - MARGIN
+        );
+      });
+      if (covered) shell.setAttribute("data-aside", "true");
+      else shell.removeAttribute("data-aside");
+    };
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(check);
+    };
+    schedule();
+    // El botón se mueve al bajar por la página, al cambiar el tamaño de la
+    // ventana y cuando la charla crece.
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    observer.observe(shell);
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      observer.disconnect();
+      shell.removeAttribute("data-aside");
+    };
+  }, [placement, contentCollapsed, speechVisible]);
+
+  /*
    * El Mentor habla solo en momentos que cambian una decisión: resultados,
    * bloqueos y advertencias. El bocadillo usa el resultado canónico que ya
    * existe en pantalla; no dispara una petición de IA por cada interacción.

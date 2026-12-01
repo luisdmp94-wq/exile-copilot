@@ -45,6 +45,7 @@ import {
   isSupportTierQuestion,
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
+import { withNoDataNotice } from "./noDataTopics.js";
 import { answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
 import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
@@ -1357,9 +1358,28 @@ function noSafeAction(
   });
 }
 
-export function answerMentorQuery(
+export async function answerMentorQuery(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies = {},
+): Promise<MentorAnswer> {
+  const answer = await answerQuery(options, deps);
+  // Un botón de la web no es una pregunta escrita: no nombra nada.
+  if (options.intentHint !== undefined) return answer;
+  // «…en los rituales»: de eso no hay datos y se dice antes del consejo, con
+  // reglas y con IA. La respuesta que sigue es la misma de siempre.
+  const noticed = withNoDataNotice(
+    answer.answer,
+    options.question,
+    deps.gems ?? null,
+    langOf(options),
+    answer.intent === "unsupported",
+  );
+  return noticed === answer.answer ? answer : { ...answer, answer: noticed };
+}
+
+function answerQuery(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
 ): Promise<MentorAnswer> {
   const selector = deps.selector ?? null;
   // Pregunta por una comparación de equipo abierta: su propio camino, sin

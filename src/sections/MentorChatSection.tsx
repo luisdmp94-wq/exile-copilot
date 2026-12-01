@@ -610,9 +610,11 @@ export function MentorChatSection({
               </div>
               {/* Alineado a la izquierda, con el campo. Antes vivía en la esquina
                   inferior derecha, justo donde flota el Mentor: la mascota
-                  tapaba el único botón de envío del Mentor. */}
+                  tapaba el único botón de envío del Mentor. En pantallas anchas
+                  queda a la derecha del campo y, al bajar por la página, volvía
+                  a caer debajo de ella: `data-mascot-clear` la aparta. */}
               <div className="flex justify-start sm:shrink-0">
-                <Button type="submit" disabled={!canAsk} data-testid="mentor-preguntar">
+                <Button type="submit" disabled={!canAsk} data-testid="mentor-preguntar" data-mascot-clear>
                   {loading ? (
                     <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   ) : (

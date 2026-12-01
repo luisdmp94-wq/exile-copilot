@@ -101,7 +101,7 @@ export function MentorQuickAsk({
             onPasteItem(pasted);
           }}
         />
-        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"}>
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>

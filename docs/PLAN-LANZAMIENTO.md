@@ -603,3 +603,52 @@ instrucciones de la IA no se tocan.
   automáticas (20 nuevas), no con visitantes de verdad.
 - Batería: lint, 1992 pruebas, `npm run build` y los nueve recorridos en
   verde, con la IA apagada.
+
+### 1-12 · El Mentor dice cuándo no tiene datos, y la mascota deja libre «Preguntar»
+
+Dos arreglos que no gastan cupo de IA. No se midió nada con IA.
+
+- **El caso real (30-11).** Luis preguntó «estoy muriendo contra los bosses en
+  los rituales, sale más de un boss y me es complicado sobrevivir en espacios
+  pequeños» y recibió «sube las resistencias», como si lo hubiera entendido.
+  El Mentor no tiene ni una línea de rituales.
+- **Ahora lo dice primero.** La misma pregunta empieza por «De los rituales no
+  tengo datos todavía. Te contesto con lo que sí sé.» y debajo va el consejo
+  de siempre, sin tocar: las resistencias que le faltan a ese personaje. No se
+  inventa nada de rituales. Vale con personaje, sin personaje, en inglés, con
+  reglas y con IA (el aviso lo pone el servidor, no lo escribe la IA).
+- **Temas que avisan:** rituales, brechas, delirio, expediciones y abismos.
+  Son los que se comprobó que no aparecen en ningún dato de la web. Dos temas
+  en la misma pregunta salen en una sola frase.
+- **Si la pregunta es solo eso** («¿qué son los rituales?»), el «no lo sé» de
+  siempre pasa a nombrarlo: «De los rituales no tengo datos todavía, y no me
+  lo voy a inventar.»
+- **Lo que no avisa, porque sí hay datos:** la gema «Sacrificio ritual», el
+  jefe «Cirio, el Ritual viviente», el ritual opcional del pantano del acto 3
+  y la ascendencia Ritualista. Una prueba recorre todas las gemas y clases
+  para que ninguna se tome por un tema sin datos.
+- **Lo que queda fuera a propósito:** los mapas. El Mentor sabe poco de ellos
+  (cómo se abren y qué resistencias piden), pero algo sabe, y decir «no tengo
+  datos» sería falso. Tampoco los jefes del final del juego por su nombre.
+- **Se apunta.** Estas preguntas entran en la lista de «lo que el Mentor no
+  supo» (en `/stats`) con el motivo «la web no tiene ese dato». Así se ve qué
+  ficha piden más.
+- **Añadir o quitar un tema** es una línea en `server/mentor/noDataTopics.ts`.
+  Cuando los rituales tengan su ficha, se quita de ahí.
+- **La mascota.** En pantallas anchas el botón «Preguntar» del chat queda a
+  la derecha de la caja. Al crecer la charla baja justo al sitio de la
+  mascota, que lo tapaba aunque no estuvieras escribiendo. Ahora, mientras el
+  botón está debajo de ella, la mascota se aparta sola (se desliza y se va,
+  como sobre el mapa del árbol) y vuelve cuando el botón sale de ahí. Vale
+  también para el botón de la portada y el del Mentor de equipo
+  (`data-mascot-clear`; lo vigila `ContextualMentor.tsx`).
+- Mirado en el navegador, en local, a 1024 × 768 con el ejemplo: la pregunta
+  de los rituales contesta con el aviso; con el botón debajo de la mascota,
+  esta desaparece y el clic llega al botón; al subir o bajar la página,
+  vuelve. En un móvil de verdad no se ha probado (ahí el botón va a la
+  izquierda y la mascota a la derecha: no se pisan).
+- Sin hacer: la ficha de rituales. Hace falta una fuente (poe2wiki rechaza
+  las lecturas automáticas y poe2db no explica la mecánica): que Luis pegue
+  el texto.
+- Batería: lint, 2008 pruebas, `npm run build` y los nueve recorridos en
+  verde, con la IA apagada.
