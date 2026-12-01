@@ -15,6 +15,12 @@ export interface Settings {
   autoUpdate: boolean;
   /** Al morir dos veces en la misma zona, se despliega un rato y enseña cómo pelea el jefe y qué mirar. */
   deathHelp: boolean;
+  /** Al llegar a un acto: cuánto baja la resistencia. Se apaga desde el propio aviso («no avisar más»). */
+  resistNotice: boolean;
+  /** Al llegar a un acto: lo que te dejaste para siempre en el anterior. */
+  leftNotice: boolean;
+  /** La línea fija «Pendiente»: lo que quedó sin coger atrás, mientras sigues en la campaña. */
+  pendingLine: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -26,6 +32,9 @@ export const DEFAULT_SETTINGS: Settings = {
   minimized: false,
   autoUpdate: true,
   deathHelp: true,
+  resistNotice: true,
+  leftNotice: true,
+  pendingLine: true,
 };
 
 export const SIZE_SCALE: Record<Settings["size"], number> = { pequena: 0.9, normal: 1, grande: 1.15 };
@@ -43,5 +52,8 @@ export function sanitizeSettings(value: unknown): Settings {
     minimized: raw.minimized === true,
     autoUpdate: raw.autoUpdate !== false,
     deathHelp: raw.deathHelp !== false,
+    resistNotice: raw.resistNotice !== false,
+    leftNotice: raw.leftNotice !== false,
+    pendingLine: raw.pendingLine !== false,
   };
 }

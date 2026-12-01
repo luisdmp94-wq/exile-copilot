@@ -123,6 +123,10 @@ const startedAt = Date.now();
 const STARTING_MS = 8000;
 const readForeground = createForegroundReader();
 let problem: string | null = null;
+/** Lo que se acaba de hacer a petición del jugador («ya no aviso de esto»): se enseña unos segundos. */
+let flash: { text: string; off: string | null } | null = null;
+let flashTimer: NodeJS.Timeout | null = null;
+const FLASH_MS = 8000;
 /**
  * El repaso de Client.txt en marcha, del 0 al 100. Mientras dura, la partida
  * que se ve es la de antes: no se guarda hasta dónde se leyó ni se marcan
@@ -237,6 +241,7 @@ function render(): void {
     installed: app.isPackaged,
     updateReady: updateStatus.ready,
     waitingForGame: !CAPTURE && saved.settings.onlyWithGame && readForeground !== null && isStarting() && !gameInFront(),
+    flash,
   });
 }
 
@@ -260,6 +265,32 @@ function updateSettings(patch: Partial<Settings>): void {
   persist();
   render();
   buildTrayMenu();
+}
+
+/**
+ * «No avisar más», pulsado en el propio aviso: se apaga ese tipo de aviso y se dice dónde
+ * volver a encenderlo, unos segundos. Sin eso parecería que el aviso se ha roto.
+ */
+function say(text: string, off: string | null = null): void {
+  flash = { text, off };
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    flash = null;
+    flashTimer = null;
+    render();
+  }, FLASH_MS);
+}
+
+function silence(patch: Partial<Settings>): void {
+  say("Ya no aviso de esto. Se vuelve a encender en Ajustes (⚙), en «Avisos».");
+  updateSettings(patch);
+}
+
+/** La ✕ de un aviso: se quita y, unos segundos, se ofrece no volver a verlo («Quitado. no avisar más»). */
+function dismiss(action: HandAction, off: string): void {
+  if (replaying !== null) return;
+  say("Quitado.", off);
+  hand(action);
 }
 
 function defaultPosition(): { x: number; y: number } {
@@ -497,6 +528,14 @@ function buildTrayMenu(): void {
           updateSettings({ deathHelp: !s.deathHelp });
         },
       },
+      {
+        label: "Avisos",
+        submenu: [
+          { label: "Resistencias, al llegar a un acto", type: "checkbox", checked: s.resistNotice, click: () => updateSettings({ resistNotice: !s.resistNotice }) },
+          { label: "Lo que te dejas, al llegar a un acto", type: "checkbox", checked: s.leftNotice, click: () => updateSettings({ leftNotice: !s.leftNotice }) },
+          { label: "Pendiente: lo que quedó sin coger atrás", type: "checkbox", checked: s.pendingLine, click: () => updateSettings({ pendingLine: !s.pendingLine }) },
+        ],
+      },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
       {
         label: "Aspecto",
@@ -615,9 +654,9 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "opcional":
       return hand({ do: "skip" });
     case "cerrar-resistencias":
-      return hand({ do: "dismiss-resist" });
+      return dismiss({ do: "dismiss-resist" }, "apagar-resistencias");
     case "cerrar-dejado":
-      return hand({ do: "dismiss-left" });
+      return dismiss({ do: "dismiss-left" }, "apagar-dejado");
     case "ruta":
       return updateSettings(sanitizeSettings({ ...s, route: value }));
     case "tamano":
@@ -633,6 +672,21 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "al-morir":
       deathOpenUntil = 0;
       return updateSettings({ deathHelp: !s.deathHelp });
+    case "aviso-resistencias":
+      return updateSettings({ resistNotice: !s.resistNotice });
+    case "aviso-dejado":
+      return updateSettings({ leftNotice: !s.leftNotice });
+    case "aviso-pendiente":
+      return updateSettings({ pendingLine: !s.pendingLine });
+    case "apagar-resistencias":
+      return silence({ resistNotice: false });
+    case "apagar-dejado":
+      return silence({ leftNotice: false });
+    case "apagar-pendiente":
+      return silence({ pendingLine: false });
+    case "apagar-muerte":
+      deathOpenUntil = 0;
+      return silence({ deathHelp: false });
     case "versiones":
       // Quitarlo vale para la próxima vez que se abra; ponerlo, desde ya.
       updateSettings({ autoUpdate: !s.autoUpdate });

@@ -14,7 +14,11 @@
       html, body { margin: 0; background: transparent; overflow: hidden; }
       body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--texto); -webkit-user-select: none; user-select: none; }
       [hidden] { display: none !important; }
-      .caja { background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px 7px; }
+      .caja { position: relative; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px 7px; }
+      /* Cuánto llevas del acto: una raya fina pegada al borde de abajo. No ocupa sitio: va sobre el margen. */
+      #barra { position: absolute; left: 10px; right: 10px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--raya); overflow: hidden; }
+      #barra-llena { height: 100%; width: 0; border-radius: 1px; background: var(--oro); opacity: 0.85; }
+      body.hecha #barra-llena { background: var(--verde); }
       /* Sombra fina en las letras: sobre nieve o arena, con el fondo «Claro», la caja se queda gris y no se leían. */
       .caja { text-shadow: 0 0 2px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.95), 0 1px 1px rgba(0, 0, 0, 0.6); }
       /* La ✓ es oscura sobre oro: con sombra se emborrona. */
@@ -41,6 +45,11 @@
       /* La ✕ que quita un aviso que ya has leído: si no, se quedaba hasta cambiar tres veces de zona. */
       .aviso .cerrar { margin-left: auto; flex-shrink: 0; width: 16px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; cursor: pointer; opacity: 0.75; }
       .aviso .cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
+      /* «no avisar más»: apaga ese tipo de aviso para siempre; se vuelve a encender en los ajustes. */
+      .apagar { margin-left: 6px; font-size: 10px; color: var(--suave); text-decoration: underline; white-space: nowrap; cursor: pointer; opacity: 0.85; }
+      .apagar:hover { opacity: 1; color: var(--texto); }
+      /* Lo que la ventanita acaba de hacer porque se lo has pedido («ya no aviso de esto»). */
+      .aviso.dicho { color: var(--verde); }
       .aviso.importante { color: #f5c4b3; background: rgba(153, 60, 29, 0.35); border-radius: 4px; padding: 3px 6px; }
       /* Al cambiar de acto: cuánto baja la resistencia. Ámbar, para que no parezca un error. */
       .aviso.resistencias { background: rgba(239, 159, 39, 0.16); border-radius: 4px; padding: 3px 6px; }
@@ -49,6 +58,7 @@
       #muerte-titulo { font-size: 12px; font-weight: 600; color: #f5c4b3; }
       #muerte-lineas { margin: 3px 0 0; padding-left: 14px; font-size: 12px; line-height: 1.35; color: #f1ead9; }
       #muerte-lineas li { margin-top: 2px; }
+      #muerte-pie { text-align: right; line-height: 1.2; }
 
       /* Si la recompensa es larga («+10 % resistencia al hielo»), la nota baja a la línea siguiente. */
       .objetivo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 5px; font-size: 12px; }
@@ -95,6 +105,12 @@
       .nivel { flex-shrink: 0; margin-left: auto; white-space: nowrap; }
       .nivel.bajo { color: var(--oro); }
       .nivel.muy-bajo { color: #f09595; }
+      /* Lo que quedó sin coger atrás: un recordatorio fijo, en pequeño, bajo el pie. */
+      #pendiente { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 1.35; color: var(--suave); margin-top: 2px; }
+      #pendiente-linea { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #pendiente .etq { color: #f0997b; }
+      #pendiente .cerrar { flex-shrink: 0; width: 16px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; cursor: pointer; opacity: 0.6; }
+      #pendiente .cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
 
       /* Paneles: recompensas del acto y ajustes. */
       #resumen, #ajustes { display: none; margin-top: 6px; border-top: 1px solid var(--raya); padding-top: 5px; }
@@ -124,18 +140,19 @@
       button.activo { background: #633806; border-color: var(--borde); color: var(--oro); }
       button.confirmar { background: rgba(153, 60, 29, 0.55); border-color: #f0997b; color: #f5c4b3; }
 
-      body.compacta .objetivo, body.compacta .pie, body.compacta #extras { display: none; }
+      body.compacta .objetivo, body.compacta .pie, body.compacta #extras, body.compacta #pendiente { display: none; }
       body.compacta #ahora { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
       /* Compacta: las frases van seguidas, como antes, para que quepan en dos líneas. */
       body.compacta #ahora.frases .frase { display: inline; padding-left: 0; border-left: 0; margin-top: 0; }
       /* Fuera de la campaña se queda en una línea para no estorbar en mapas y guarida. */
-      body.fuera #zona, body.fuera .objetivo, body.fuera #ahora, body.fuera #extras, body.fuera #hecho, body.fuera #sigue, body.fuera .pie, body.fuera #tag, body.fuera #ruta { display: none; }
+      body.fuera #zona, body.fuera .objetivo, body.fuera #ahora, body.fuera #extras, body.fuera #hecho, body.fuera #sigue, body.fuera .pie, body.fuera #tag, body.fuera #ruta, body.fuera #pendiente { display: none; }
       body.fuera .caja { padding: 5px 12px; }
       body.fuera #minimizar { margin-left: auto; }
       /* Minimizada: una línea con la zona. Solo queda a la vista lo que te dejaste al cambiar de acto. */
       body.minimizada #zona, body.minimizada .objetivo, body.minimizada #ahora, body.minimizada #extras, body.minimizada #hecho,
       body.minimizada #sigue, body.minimizada .pie, body.minimizada #tag, body.minimizada #ruta, body.minimizada #engranaje,
-      body.minimizada #resumen, body.minimizada #ajustes, body.minimizada .aviso:not(.importante):not(.resistencias) { display: none; }
+      body.minimizada #resumen, body.minimizada #ajustes, body.minimizada #pendiente,
+      body.minimizada .aviso:not(.importante):not(.resistencias):not(.dicho) { display: none; }
       /* Ocupa lo que ocupa su línea, hasta el ancho normal; la ventana se ajusta a eso. */
       body.minimizada .caja { padding: 5px 12px; width: max-content; max-width: 340px; box-sizing: border-box; }
       body.minimizada .cabecera { gap: 8px; }
@@ -150,6 +167,8 @@
       body.minimizada #pos.con-cuenta { display: flex; gap: 4px; }
       #pos.con-cuenta .ya { flex: 0 1 auto; min-width: 0; }
       #pos .cuenta { flex: none; }
+      /* «· 1 pendiente»: lo que quedó sin coger atrás, del color de lo dejado. */
+      #pos .atras { flex: none; color: #f0997b; }
       #pos .va { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--oro); }
     </style>
   </head>
@@ -172,9 +191,13 @@
         <span id="aviso-res-texto"></span>
         <span class="cerrar" data-raton data-accion="cerrar-resistencias" title="Quitar este aviso">✕</span>
       </div>
+      <div id="dicho" class="aviso dicho" hidden>
+        <span><span id="dicho-texto"></span><span id="dicho-apagar" class="apagar" data-raton data-accion="" title="Apagar este tipo de aviso; se vuelve a encender en los ajustes" hidden>no avisar más</span></span>
+      </div>
       <div id="muerte" hidden>
         <div id="muerte-titulo"></div>
         <ul id="muerte-lineas"></ul>
+        <div id="muerte-pie"><span class="apagar" data-raton data-accion="apagar-muerte" title="No volver a abrir esta ayuda al morir">no avisar más</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>
@@ -207,6 +230,11 @@
         <span id="luego"></span>
         <span id="nivel" class="nivel" hidden></span>
       </div>
+      <div id="pendiente" hidden>
+        <span id="pendiente-linea"><span class="etq">Pendiente:</span> <span id="pendiente-texto"></span></span>
+        <span class="cerrar" data-raton data-accion="apagar-pendiente" title="No enseñar más lo pendiente; se vuelve a encender en los ajustes">✕</span>
+      </div>
+      <div id="barra" hidden><div id="barra-llena"></div></div>
       <div id="resumen">
         <div id="resumen-titulo" class="panel-titulo"></div>
         <ul id="lista" class="lista"></ul>
@@ -233,8 +261,14 @@
           <span class="etq">Vista</span>
           <button id="ajuste-compacta" data-accion="compacta">Compacta</button>
           <button id="ajuste-solo-juego" data-accion="solo-juego">Solo con PoE2 delante</button>
-          <button id="ajuste-al-morir" data-accion="al-morir">Ayuda al morir</button>
           <button id="ajuste-versiones" data-accion="versiones" hidden>Buscar versiones nuevas</button>
+        </div>
+        <div class="fila">
+          <span class="etq">Avisos</span>
+          <button id="ajuste-av-resistencias" data-accion="aviso-resistencias">Resistencias</button>
+          <button id="ajuste-av-dejado" data-accion="aviso-dejado">Lo que te dejas</button>
+          <button id="ajuste-av-pendiente" data-accion="aviso-pendiente">Pendiente</button>
+          <button id="ajuste-al-morir" data-accion="al-morir">Ayuda al morir</button>
         </div>
         <div class="fila acciones">
           <button data-accion="resumen">Recompensas del acto</button>

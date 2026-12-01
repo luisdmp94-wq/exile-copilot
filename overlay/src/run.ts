@@ -705,6 +705,13 @@ export interface StepView {
    * personaje (`leftInCampaign`). En cualquier otro sitio, null.
    */
   restMissing: Array<{ act: number; zone: string; reward: string }> | null;
+  /**
+   * Lo que quedó sin coger en los actos de antes, mientras sigue en la campaña: el
+   * recordatorio fijo («Pendiente»). Solo actos ya pasados: dentro del acto en curso las
+   * zonas se hacen en cualquier orden (las islas del acto 4) y «pendiente» sería casi todo.
+   * Vacío en la guarida, en mapas y con la campaña acabada: ahí sale la lista entera (`restMissing`).
+   */
+  pending: Array<{ act: number; zone: string; reward: string }>;
   /** El último paso del último interludio está hecho: no hay más guía. */
   campaignDone: boolean;
   /**
@@ -920,6 +927,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     missedBefore,
     unseenActs: earlierActs.filter((act) => !actSeen(run, act)),
     restMissing: campaignDone || (progress.outside && isRestPlace(run.area)) ? leftInCampaign(run) : null,
+    pending: progress.outside || campaignDone ? [] : missedBefore,
     campaignDone,
     afterCampaign: campaignFinished(run) && !(progress.act === LAST_ACT && progress.index === route.length - 1),
   };

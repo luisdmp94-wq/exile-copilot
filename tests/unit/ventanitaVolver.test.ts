@@ -3,6 +3,7 @@ import { EMPTY_ROSTER, onHand, onLog, type Roster } from "../../overlay/src/char
 import { parseLine } from "../../overlay/src/clientLog";
 import { LAST_ACT, routeOf } from "../../overlay/src/progress";
 import { NEW_RUN, frontOf, onArea, onBoss, onReward, sanitizeRun, viewOf, type Run } from "../../overlay/src/run";
+import { sanitizeSettings } from "../../overlay/src/settings";
 
 /**
  * Volver atrás (1-12-2026). La lista de «lo que te dejaste» invita a volver a
@@ -168,6 +169,33 @@ describe("ventanita: con la campaña acabada", () => {
     const back = play(["P3_3", "P3_Town"], unfinished);
     expect(where(back)).toBe(`${LAST_ACT}:Lago glacial`);
     expect(viewOf(back, "completa")).toMatchObject({ campaignDone: false, afterCampaign: false });
+  });
+});
+
+describe("ventanita: lo pendiente, mientras sigues en la campaña", () => {
+  it("recuerda lo que quedó sin coger atrás, sin contar el paso que se ve", () => {
+    // Pasó el acto 1 sin entrar en la Mansión de Ogham.
+    const pending = viewOf(inActThree, "completa").pending;
+    expect(pending).toContainEqual({ act: 1, zone: "Mansión de Ogham", reward: "+20 de vida" });
+    // De vuelta en la mansión, su paso ya lo dice: no se repite como pendiente.
+    const manor = play(["G1_town", "G1_13_2", "G1_14"], inActThree);
+    expect(viewOf(manor, "completa").zone).toBe("Mansión de Ogham");
+    expect(viewOf(manor, "completa").pending.map((item) => item.zone)).not.toContain("Mansión de Ogham");
+    // Cogida, deja de estar pendiente.
+    const got = play(["G3_town"], onReward(play(["G1_15"], manor), "vida"));
+    expect(viewOf(got, "completa").pending.map((item) => item.zone)).not.toContain("Mansión de Ogham");
+  });
+
+  it("un personaje nuevo no tiene nada pendiente, y en la guarida manda la lista entera", () => {
+    expect(viewOf(play(["G1_1", "G1_town", "G1_2"]), "completa").pending).toEqual([]);
+    const home = viewOf(play(["HideoutShoreline"], inActThree), "completa");
+    expect(home.pending).toEqual([]);
+    expect(home.restMissing?.map((item) => item.zone)).toContain("Mansión de Ogham");
+  });
+
+  it("los avisos que se pueden apagar vienen encendidos y lo apagado se queda apagado", () => {
+    expect(sanitizeSettings({})).toMatchObject({ resistNotice: true, leftNotice: true, pendingLine: true, deathHelp: true });
+    expect(sanitizeSettings({ pendingLine: false, resistNotice: false })).toMatchObject({ pendingLine: false, resistNotice: false, leftNotice: true });
   });
 });
 

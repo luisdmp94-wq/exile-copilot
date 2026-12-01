@@ -222,6 +222,25 @@ el nombre y la cuenta se lee siempre: «Páramo de los mastodontes y La llanura
 de … · 8/13». Con la zona hecha manda la siguiente; si de la hecha solo
 quedarían dos letras («✓ L…»), se queda el ✓ solo.
 
+**Cuánto llevas del acto:** una raya fina en el borde de abajo, desplegada y
+minimizada. Cuenta los pasos de antes y, si el paso que ves ya está hecho,
+ese también (paso 6 de 13 sin acabar: 5 de 13). No ocupa sitio: va sobre el
+margen. Fuera de la campaña no sale.
+
+**Pendiente:** mientras sigues en la campaña, una línea pequeña bajo el pie
+recuerda lo que quedó sin coger **en los actos de antes** («Pendiente: +20 de
+vida · Mansión de Ogham (acto 1)»; con varias, «3 recompensas para siempre ·
+Ctrl+Alt+R»). Minimizada: «Keth · 6/13 · 1 pendiente». Del acto en curso no
+dice nada: sus zonas se hacen en cualquier orden y casi todo saldría como
+pendiente (medido con el registro de Luis: en el acto 4 decía cinco). Su ✕ la
+apaga para siempre.
+
+**No avisar más:** al quitar con la ✕ el aviso de resistencias o el de «te
+dejaste…», sale unos segundos «Quitado. no avisar más»: pulsarlo apaga ese
+tipo de aviso para siempre. La ayuda al morir lo lleva en su caja. Todo se
+vuelve a encender en los ajustes (⚙), en la fila «Avisos», o en el icono de
+la bandeja.
+
 **Ajustes:** el engranaje ⚙ de la derecha de la cabecera abre los ajustes en
 la propia ventanita: ruta completa o rápida, tamaño, fondo, compacta, solo con
 PoE2 delante, recompensas del acto, volver a su sitio, elegir Client.txt,

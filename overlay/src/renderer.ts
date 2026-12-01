@@ -18,6 +18,11 @@ interface OverlayState {
   installed: boolean;
   updateReady: string | null;
   waitingForGame: boolean;
+  /**
+   * Lo que la ventanita acaba de hacer a petición del jugador; se va solo. `off`: la orden que
+   * apaga para siempre el aviso que se acaba de quitar («Quitado. no avisar más»).
+   */
+  flash: { text: string; off: string | null } | null;
 }
 
 declare global {
@@ -183,6 +188,9 @@ function drawSettings(settings: Settings): void {
   toggle("ajuste-compacta", "Compacta", settings.compact);
   toggle("ajuste-solo-juego", "Solo con PoE2 delante", settings.onlyWithGame);
   toggle("ajuste-al-morir", "Ayuda al morir", settings.deathHelp);
+  toggle("ajuste-av-resistencias", "Resistencias", settings.resistNotice);
+  toggle("ajuste-av-dejado", "Lo que te dejas", settings.leftNotice);
+  toggle("ajuste-av-pendiente", "Pendiente", settings.pendingLine);
   toggle("ajuste-versiones", "Buscar versiones nuevas", settings.autoUpdate);
 }
 
@@ -201,6 +209,14 @@ function levelText(view: StepView, character: string | null): string | null {
   if (view.areaLevel === null) return null;
   const you = view.charLevel === null ? "" : ` · ${character ?? "tú"} ${view.charLevel}`;
   return `zona nv ${view.areaLevel}${you}`;
+}
+
+/** «Pendiente: +20 de vida · Mansión de Ogham (acto 1)»; con varias, cuántas y cómo verlas. */
+function pendingText(pending: StepView["pending"]): string {
+  const only = pending[0]!;
+  return pending.length === 1
+    ? `${only.reward} · ${only.zone} (${stageName(only.act).toLowerCase()})`
+    : `${pending.length} recompensas para siempre · Ctrl+Alt+R`;
 }
 
 /** Minimizada: por debajo de este ancho, de la zona hecha no se lee nada útil. */
@@ -235,6 +251,8 @@ function draw(state: OverlayState): void {
   // También al acabar el último paso de la campaña: es cuando se decide si volver a por ello.
   const finished = view.campaignDone && !state.showSummary;
   const missing = (outside || finished) && !state.problem && !replayText ? (view.restMissing ?? []) : [];
+  // Lo que quedó sin coger atrás, mientras sigue en la campaña: un recordatorio fijo que se puede apagar.
+  const pending = settings.pendingLine && !outside && !state.problem && !replayText && !state.showSummary ? view.pending : [];
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
     pos.className = "";
@@ -262,6 +280,12 @@ function draw(state: OverlayState): void {
     count.className = "cuenta";
     count.textContent = `· ${view.number}/${view.total}`;
     pos.replaceChildren(here, count);
+    if (pending.length > 0) {
+      const behind = document.createElement("span");
+      behind.className = "atras";
+      behind.textContent = `· ${pending.length} pendiente${pending.length === 1 ? "" : "s"}`;
+      pos.append(behind);
+    }
     pos.className = done ? "listo con-cuenta" : "con-cuenta";
   } else {
     pos.textContent = outside
@@ -288,19 +312,26 @@ function draw(state: OverlayState): void {
       ? `${replayText} Enseguida te digo por dónde vas.`
       : state.waitingForGame
       ? "Lista. Saldrá cuando tengas PoE2 delante."
-      : view.leftBehind
+      : view.leftBehind && settings.leftNotice
         ? `Te dejaste en el ${stageName(view.leftBehind.act).toLowerCase()}: ${view.leftBehind.items.map((item) => `${item.zone} (${item.reward})`).join(", ")}.`
         : !outside && view.level === "muy-bajo" && view.areaLevel !== null && view.charLevel !== null
           ? `Vas ${view.areaLevel - view.charLevel} niveles por debajo de la zona: sube alguno antes del jefe.`
           : null;
-  const leftBehindShown = Boolean(view.leftBehind) && !state.problem && !state.waitingForGame;
+  const leftBehindShown = Boolean(view.leftBehind) && settings.leftNotice && !state.problem && !replayText && !state.waitingForGame;
   byId("aviso-texto").textContent = notice ?? "";
   byId("aviso").hidden = !notice;
   byId("aviso").className = leftBehindShown ? "aviso importante" : "aviso";
   // Solo «te dejaste…» se puede quitar a mano: los demás se van solos al arreglarse.
   byId("aviso-cerrar").hidden = !leftBehindShown;
+  // Lo que se acaba de hacer a petición suya. Recién quitado un aviso con la ✕, además,
+  // «no avisar más»: por si lo que quiere es no verlo nunca.
+  const said = state.problem || replayText ? null : state.flash;
+  byId("dicho").hidden = !said;
+  byId("dicho-texto").textContent = said?.text ?? "";
+  byId("dicho-apagar").hidden = !said?.off;
+  byId("dicho-apagar").dataset.accion = said?.off ?? "";
   // Recién cambiado de acto: cuánto baja la resistencia. Va aparte, para que no lo tape otro aviso.
-  const resistNotice = state.problem || state.waitingForGame ? null : view.resistances;
+  const resistNotice = state.problem || state.waitingForGame || !settings.resistNotice ? null : view.resistances;
   byId("aviso-res-texto").textContent = resistNotice ?? "";
   byId("aviso-res").hidden = !resistNotice;
 
@@ -315,6 +346,14 @@ function draw(state: OverlayState): void {
       return item;
     }),
   );
+
+  byId("pendiente").hidden = pending.length === 0;
+  if (pending.length > 0) byId("pendiente-texto").textContent = pendingText(pending);
+  // Cuánto llevas del acto: los pasos de antes y, si este ya está hecho, este también.
+  const bar = byId("barra");
+  bar.hidden = outside || Boolean(state.problem) || Boolean(replayText) || view.total <= 0;
+  const stepsDone = finished ? view.total : view.number - 1 + (view.ready === true ? 1 : 0);
+  byId("barra-llena").style.width = `${Math.round((100 * Math.max(0, Math.min(view.total, stepsDone))) / Math.max(1, view.total))}%`;
 
   byId("faltan").hidden = missing.length === 0;
   byId("faltan-titulo").textContent = `${missingCount(missing.length, state.character, true)}. Aún puedes volver a por ${missing.length === 1 ? "ella" : "ellas"}:`;
