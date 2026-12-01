@@ -140,6 +140,24 @@ solo están aquí).
     con otro.
   - De un personaje viejo puede listar algo que sí cogió: solo sabe lo que el
     juego escribió en Client.txt. Se quita marcándolo a mano en su paso.
+- **Volver atrás no lía la guía** (desde el 1-12-2026). La ventanita recuerda
+  hasta dónde llegó cada personaje (su último paso en el acto más lejano):
+  - Una zona vieja **con paso** (vuelves a la Mansión de Ogham a por el +20 de
+    vida) enseña ese paso. «Luego» dice lo que aún te falta para siempre más
+    adelante en ese acto y, si no queda nada, «Luego: vuelve a Qimah
+    (Interludio 2)»: donde ibas.
+  - Un pueblo viejo o una zona de paso de un acto ya pasado, sin estar haciendo
+    nada en ese acto (vas a comprar), no mueve la guía. Antes la ponía en
+    «Acto 2 · paso 1».
+  - Al regresar al acto donde ibas, la guía sigue donde la dejaste, y **no
+    repite** «Acto 3: la penalización…» ni «te dejaste atrás…»: esos avisos
+    solo salen al llegar más lejos que nunca.
+  - Con la campaña acabada, un pueblo viejo o Marca del rey enseñan «Campaña
+    acabada» y lo que te dejaste; una prueba de ascendencia enseña su paso y,
+    de vuelta en la guarida, la guía vuelve a su sitio.
+  - En el registro de Luis esto pasaba de verdad: el 25-11-2026, en pleno
+    acto 4, fue al pueblo del acto 2 y la guía saltó a «Acto 2 · paso 1» y, al
+    volver, repitió el aviso de resistencias del acto 4.
 
 ## Ayuda al morir (encendida de serie)
 
@@ -301,9 +319,17 @@ solo sale cuando hay una versión publicada.
 ## Límites conocidos
 
 - El registro no dice con qué personaje entras: lo nombra cuando sube de
-  nivel o recibe una recompensa. Hasta entonces (los primeros minutos tras
-  entrar) la ventanita enseña la partida del personaje anterior; en cuanto
-  sale el nombre, lo andado pasa a la partida correcta.
+  nivel, recibe una recompensa o muere. Hasta entonces (los primeros minutos
+  tras entrar) la ventanita lo supone: enseña la partida del personaje
+  anterior, salvo que aparezcas en la zona de la campaña donde se quedó otro
+  personaje tuyo (y solo uno): entonces enseña la de ese. La guarida, los
+  sitios de la liga y la orilla del río no dicen nada. En cuanto sale el
+  nombre, lo andado pasa a la partida correcta. Medido con el registro de
+  Luis (617 entradas en las que después salió el nombre): creer siempre en el
+  anterior acertaba 530 veces; así, 565. Lo que falla es casi todo entrar en
+  la guarida con varios personajes que ya acabaron. Una suposición que no se
+  llega a confirmar no guarda nada: al volver a la pantalla de entrada queda
+  todo como estaba.
 - Con el juego en un idioma que no sea español o inglés no hay nombres: una
   sola partida, y volver a la orilla del río desde un acto posterior cuenta
   como personaje nuevo.
@@ -317,8 +343,8 @@ solo sale cuando hay una versión publicada.
   marcan solos (Siora, Elzarah, Azmadi, y Zelina y Zolin) y los otros cinco
   no dejan ninguna línea al caer: están buscadas en el registro.
 - **Después de los interludios** la ventanita no tiene más guía. Si vuelves a
-  una prueba de ascendencia (acto 2 o 3) enseña ese paso, y al pasar luego por
-  Marca del rey cree que llegas al acto 4 y repite su aviso de resistencias.
+  una prueba de ascendencia (acto 2 o 3) enseña el paso de la campaña, que
+  habla de la primera vez que la hiciste.
 - Una sesión entera sin subir de nivel ni recibir una recompensa no nombra al
   personaje: si después vuelves a la pantalla de entrada, las zonas de esa
   sesión no quedan apuntadas (pasa más en los interludios, donde se sube poco).

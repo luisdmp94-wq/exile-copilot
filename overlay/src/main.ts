@@ -40,9 +40,11 @@ const KEYS =
  * 8: Siora, en Las piedras de Serle, se marca sola con su última frase;
  * 9: lo andado ya no se tira al volver a la pantalla de entrada sin haber
  * subido de nivel, y una muerte tuya dice quién juega; 10: se apunta si el
- * personaje ya pisó los mapas, para avisar de sus resistencias solo la primera vez).
+ * personaje ya pisó los mapas, para avisar de sus resistencias solo la primera vez; 11: se apunta
+ * hasta dónde llegó cada personaje, para que volver atrás no mueva la guía de
+ * sitio, y al entrar al juego la primera zona dice con quién se juega).
  */
-const LOG_FORMAT = 10;
+const LOG_FORMAT = 11;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */

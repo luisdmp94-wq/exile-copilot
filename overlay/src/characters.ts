@@ -3,6 +3,7 @@ import { actOfCode, normalizeCode, type RouteMode } from "./progress";
 import {
   MAPS_STAGE,
   NEW_RUN,
+  frontOf,
   onArea,
   onBoss,
   onDeath,
@@ -57,7 +58,16 @@ export interface Roster {
    * Desde que se entró al juego no se sabe quién juega: quién era, su partida
    * entonces, lo ocurrido desde entonces y la primera zona en la que apareció.
    */
-  unsure: { name: string | null; run: Run; events: RunEvent[]; firstArea?: string | null } | null;
+  unsure: {
+    name: string | null;
+    run: Run;
+    events: RunEvent[];
+    firstArea?: string | null;
+    /** `name` no es el personaje de antes: se supuso por la zona en la que apareció. */
+    guessed?: boolean;
+    /** El personaje que se creía antes de suponer, por si la suposición no llega a confirmarse. */
+    guessedFrom?: string;
+  } | null;
   /** De qué personaje se vino en el último cambio, por si el nombre nuevo resulta ser de otro jugador. */
   cameFrom: string | null;
 }
@@ -131,8 +141,48 @@ function step(run: Run, event: RunEvent, guessNew: boolean): Run {
   }
 }
 
+/**
+ * Recién entrado al juego, la primera zona dice mucho de quién juega: se
+ * aparece donde se quedó el personaje. Si no es donde se quedó el que se creía
+ * y sí donde se quedó otro tuyo, y solo uno, se pasa a creer que es ese. Sigue
+ * siendo una suposición: el nombre, cuando salga, manda.
+ *
+ * Solo cuentan las zonas de la campaña. La guarida y los sitios de la liga son
+ * los mismos para todos tus personajes; y en la orilla del río quien aparece
+ * casi siempre acaba de nacer.
+ *
+ * Medido el 1-12-2026 con un registro real de dos años (617 entradas en las que
+ * después salió el nombre): creer siempre en el anterior acertaba 530; con
+ * esto, 565.
+ *
+ * Sirve para lo que se enseña, no para lo que se guarda: si se vuelve a la
+ * pantalla de entrada sin que haya salido el nombre, lo andado se tira y se
+ * vuelve a creer en el de antes, como si no se hubiera supuesto nada. De las
+ * suposiciones que luego se pudieron comprobar acertaron 26 y fallaron 3: poco
+ * para apuntar zonas a un personaje para siempre (`walkedFits` falla 3 de 320).
+ */
+function guessedAtFirstZone(roster: Roster, event: RunEvent): Roster {
+  const pending = roster.unsure;
+  if (!pending || pending.name === null || event.kind !== "area" || (pending.firstArea ?? null) !== null) return roster;
+  const first = normalizeCode(event.code);
+  if (actOfCode(first) === null || first === "G1_1" || pending.run.area === first) return roster;
+  const others = Object.entries(roster.runs).filter(([name, run]) => name !== pending.name && run.area === first);
+  if (others.length !== 1) return roster;
+  const [name, theirs] = others[0]!;
+  // Lo poco apuntado desde la entrada (una tecla en la pantalla de personajes) se va con él.
+  return {
+    ...roster,
+    current: name,
+    run: replay(pending.events, theirs),
+    runs: { ...without(roster.runs, name), [pending.name]: pending.run },
+    unsure: { ...pending, name, run: theirs, guessed: true, guessedFrom: pending.name },
+    cameFrom: null,
+  };
+}
+
 /** Apunta el evento en la partida que se ve y, si aún no se sabe quién juega, lo recuerda. */
-function here(roster: Roster, event: RunEvent): Roster {
+function here(seen: Roster, event: RunEvent): Roster {
+  const roster = guessedAtFirstZone(seen, event);
   const unsure = roster.unsure
     ? {
         ...roster.unsure,
@@ -171,10 +221,17 @@ function mergeRuns(mine: Run, strayed: Run): Run {
       ]),
     ),
     bosses: union(mine.bosses, strayed.bosses),
+    front: laterFront(mine, strayed),
     charLevel: mine.charLevel,
     className: mine.className,
     hears: mine.hears || strayed.hears,
   };
+}
+
+/** De dos partidas del mismo personaje, lo más lejos que llegó cualquiera. */
+function laterFront(a: Run, b: Run): { act: number; index: number } {
+  const [one, two] = [frontOf(a), frontOf(b)];
+  return one.act > two.act || (one.act === two.act && one.index >= two.index) ? one : two;
 }
 
 function without(runs: Record<string, Run>, name: string | null): Record<string, Run> {
@@ -241,6 +298,7 @@ function named(roster: Roster, name: string, event: LogEvent): Roster {
  */
 function walkedFits(pending: NonNullable<Roster["unsure"]>): boolean {
   const { firstArea, run, events } = pending;
+  if (pending.guessed === true) return false;
   if (!firstArea || run.area === null || normalizeCode(firstArea) !== normalizeCode(run.area)) return false;
   const base = run.progress.act;
   return events.every((event) => {
@@ -259,6 +317,18 @@ export function onLog(roster: Roster, event: LogEvent): Roster {
   switch (event.kind) {
     case "login": {
       const pending = roster.unsure;
+      // Se supuso otro personaje por la primera zona y no llegó a salir el nombre: como si nada.
+      if (pending?.guessed === true && pending.name !== null && pending.guessedFrom !== undefined) {
+        const was = pending.guessedFrom;
+        const run = roster.runs[was] ?? NEW_RUN;
+        return {
+          ...roster,
+          current: was,
+          run,
+          runs: { ...without(roster.runs, was), [pending.name]: pending.run },
+          unsure: { name: was, run, events: [], firstArea: null },
+        };
+      }
       // Dos entradas seguidas sin nombre: lo andado se queda si era suyo (`walkedFits`);
       // si no, se parte otra vez de la última partida segura.
       const base =

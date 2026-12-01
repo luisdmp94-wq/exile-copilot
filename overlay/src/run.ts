@@ -29,6 +29,7 @@ import {
   routeOf,
   sanitize,
   skippedInFastRoute,
+  stageName,
   stepsForCode,
   type Progress,
   type RouteMode,
@@ -76,6 +77,25 @@ export interface Run {
   deaths?: { code: string; count: number } | null;
   /** Ya pisó un mapa o el pueblo del final del juego: el aviso de sus resistencias sale solo la primera vez. */
   mapsSeen?: boolean;
+  /**
+   * Hasta dónde llegó: su último paso en el acto más lejano que ha pisado. La
+   * guía puede estar más atrás (ha vuelto a por algo que se dejó); al regresar
+   * a ese acto sigue desde aquí.
+   */
+  front?: { act: number; index: number };
+}
+
+/** Hasta dónde llegó (`Run.front`); en una partida que aún no lo tiene apuntado, donde va la guía. */
+export function frontOf(run: Pick<Run, "progress" | "front">): { act: number; index: number } {
+  const front = run.front;
+  if (front && (front.act > run.progress.act || (front.act === run.progress.act && front.index === run.progress.index))) return front;
+  // En el mismo acto la guía manda (zonas en otro orden, una tecla); y nunca va por delante de lo más lejano.
+  return { act: run.progress.act, index: run.progress.index };
+}
+
+/** Con la guía donde está, hasta dónde ha llegado: lo de antes, o el paso de ahora si está igual de lejos o más. */
+function frontAfter(front: { act: number; index: number }, progress: Progress): { act: number; index: number } {
+  return progress.act >= front.act ? { act: progress.act, index: progress.index } : front;
 }
 
 /** «Acto» que hace de los mapas en el aviso de resistencias: el que va tras el último interludio. */
@@ -259,8 +279,23 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     // El nivel se sabrá con su primera subida; hasta entonces, en blanco.
     return onArea(NEW_RUN, code, level);
   }
-  const progress = enterZoneKnowing(run.progress, code, (stepAct, index) => stepReady(run, stepAct, index) === true);
   const act = actOfCode(code);
+  const front = frontOf(run);
+  const isDone = (stepAct: number, index: number) => stepReady(run, stepAct, index) === true;
+  const frontProgress: Progress = { ...front, outside: false };
+  // Ha vuelto atrás (a por una recompensa que se dejó, a una prueba de ascendencia) y la guía se fue con él:
+  // - al regresar al acto donde iba, sigue desde donde lo dejó, no desde su primer paso;
+  // - en un pueblo o una zona de paso de un acto ya pasado, sin estar haciendo nada en ese acto, también;
+  // - y en su guarida, en un mapa o en el pueblo del final, lo mismo: lo de atrás ya está hecho.
+  const behind = run.progress.act < front.act;
+  const progress =
+    act === null
+      ? { ...(behind && (isEndgamePlace(code) || isRestPlace(code)) ? frontProgress : run.progress), outside: true }
+      : act === front.act && behind
+        ? enterZoneKnowing(frontProgress, code, isDone)
+        : act < front.act && act !== run.progress.act && (/_town$/i.test(code) || stepsForCode(act, code).length === 0)
+          ? frontProgress
+          : enterZoneKnowing(run.progress, code, isDone);
   const visited =
     act !== null && !run.visited.includes(normalizeCode(code)) ? [...run.visited, normalizeCode(code)] : run.visited;
 
@@ -271,11 +306,12 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   // cualquier zona suya (el pueblo, casi siempre): se avisa una vez y de lo
   // que quedó en el tramo de justo antes.
   const firstOfItsAct = act !== null && !run.visited.some((seen) => actOfCode(seen) === act);
+  // Solo al llegar más lejos que nunca: volver a un acto por el que ya pasó no es llegar a él.
   const leftAct =
-    act === null || act <= run.progress.act
+    act === null || act <= front.act
       ? null
       : act <= LAST_STORY_ACT
-        ? run.progress.act
+        ? front.act
         : firstOfItsAct
           ? act - 1
           : null;
@@ -305,8 +341,11 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   if (inEndgame && run.mapsSeen !== true && resistancePenalty(MAPS_STAGE)) {
     resistDrop = { into: MAPS_STAGE, zonesLeft: RESIST_DROP_ZONES };
   }
-  // El nivel de un pueblo no dice nada de lo duro que es el acto.
-  const areaLevel = /_town$/i.test(code) || act === null ? run.areaLevel : level;
+  // El nivel de un pueblo no dice nada de lo duro que es el acto: se queda el de la última zona.
+  // Salvo que el pueblo sea de otro acto que esa zona (vuelves de la mansión del acto 1 al
+  // interludio): ese nivel ya no viene a cuento, y no se enseña ninguno hasta la zona siguiente.
+  const sameActAsBefore = run.area !== null && actOfCode(run.area) === act;
+  const areaLevel = act === null ? run.areaLevel : /_town$/i.test(code) ? (sameActAsBefore ? run.areaLevel : null) : level;
   const pickups = provenPickups(run.pickups ?? [], act, code);
   // Tras morir, el juego vuelve a apuntar la misma zona; y entre intento e intento
   // se pasa por el pueblo. Las muertes solo se olvidan al entrar en otra zona.
@@ -325,6 +364,7 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     resistDrop,
     deaths,
     ...(inEndgame || run.mapsSeen === true ? { mapsSeen: true } : {}),
+    front: act === null ? front : frontAfter(front, progress),
   };
 }
 
@@ -480,7 +520,9 @@ export function onLevel(run: Run, level: number, className: string | null = null
 }
 
 export function onMove(run: Run, delta: 1 | -1, mode: RouteMode): Run {
-  return { ...run, progress: moveStep(run.progress, delta, mode) };
+  const progress = moveStep(run.progress, delta, mode);
+  // Corregir la guía a mano hacia delante mueve también hasta dónde llegó; hojear hacia atrás, no.
+  return { ...run, progress, front: frontAfter(frontOf(run), progress) };
 }
 
 /** Marca o desmarca la recompensa del paso que se ve. */
@@ -506,6 +548,13 @@ export function onDismissNotice(run: Run): Run {
   return { ...run, leftBehind: null, resistDrop: null };
 }
 
+function validFront(value: unknown): value is { act: number; index: number } {
+  const front = value as { act?: unknown; index?: unknown } | null | undefined;
+  const act = Number(front?.act);
+  const index = Number(front?.index);
+  return Number.isInteger(act) && Number.isInteger(index) && index >= 0 && index < routeOf(act).length;
+}
+
 /** Una partida guardada que ya no encaja vuelve a empezar sin romper nada. */
 export function sanitizeRun(value: unknown): Run {
   const raw = (value ?? {}) as Partial<Run> & { progress?: unknown };
@@ -529,6 +578,7 @@ export function sanitizeRun(value: unknown): Run {
     className: typeof raw.className === "string" ? raw.className : null,
     hears: raw.hears === true,
     ...(raw.mapsSeen === true ? { mapsSeen: true } : {}),
+    ...(validFront(raw.front) ? { front: { act: raw.front.act, index: raw.front.index } } : {}),
     leftBehind: null,
     resistDrop: null,
     deaths:
@@ -606,8 +656,11 @@ export interface StepView {
   skipDone: boolean;
   /** Cosas fijas de la zona que la guía no cuenta (una fosa abisal que siempre está), una frase por línea. */
   notes: string[];
-  /** El paso siguiente: la zona y, si la tiene, su recompensa para siempre. */
-  next: { zone: string; reward: string | null } | null;
+  /**
+   * El paso siguiente: la zona y, si la tiene, su recompensa para siempre.
+   * `back`: no es el siguiente de la lista, es donde ibas antes de volver atrás («Interludio 2»).
+   */
+  next: { zone: string; reward: string | null; back?: string } | null;
   outside: boolean;
   /** Qué decir en esa única línea de «fuera»: interludio, guarida, mapas… */
   outsideText: string;
@@ -693,7 +746,9 @@ export function unseenSentence(acts: number[]): string {
 
 export function rewardRows(run: Run, act: number): RewardRow[] {
   const visited = new Set(run.visited);
-  const ahead = (index: number) => act > run.progress.act || (act === run.progress.act && index > run.progress.index);
+  // «Más adelante» se mide desde lo más lejos que llegó, no desde donde está ahora la guía.
+  const far = frontOf(run);
+  const ahead = (index: number) => act > far.act || (act === far.act && index > far.index);
   return routeOf(act).flatMap((step, index) => {
     if (step.priority !== "clave" || !step.reward) return [];
     const state: RewardRow["state"] = run.checked.includes(stepKey(act, index))
@@ -716,7 +771,16 @@ export function rewardRows(run: Run, act: number): RewardRow[] {
  * desde Lodazal, lo siguiente es El bosque singular, no otra vez Lodazal. Si
  * no queda ninguno así, el siguiente de la lista sin más.
  */
-function nextToDo(run: Run, mode: RouteMode): { act: number; index: number } | null {
+function nextToDo(run: Run, mode: RouteMode): { act: number; index: number; back?: boolean } | null {
+  const front = frontOf(run);
+  if (run.progress.act < front.act) {
+    // Ha vuelto atrás. Lo siguiente es lo que aún le falta para siempre en este acto, si queda
+    // algo más adelante; si no, volver a donde iba (salvo que ya lo acabara todo).
+    const missing = new Set(missedRewards(run, run.progress.act).map((item) => item.zone));
+    const index = routeOf(run.progress.act).findIndex((step, at) => at > run.progress.index && missing.has(step.zone));
+    if (index >= 0) return { act: run.progress.act, index };
+    return campaignFinished(run) ? null : { ...front, back: true };
+  }
   const first = nextShown(run.progress, mode);
   const visited = new Set(run.visited);
   let at = first;
@@ -726,6 +790,12 @@ function nextToDo(run: Run, mode: RouteMode): { act: number; index: number } | n
     at = nextShown({ act: at.act, index: at.index, outside: false }, mode);
   }
   return first;
+}
+
+/** Lo más lejos que llegó es el último paso del último interludio, y está hecho. */
+function campaignFinished(run: Run): boolean {
+  const front = frontOf(run);
+  return front.act === LAST_ACT && front.index === routeOf(LAST_ACT).length - 1 && stepReady(run, front.act, front.index) === true;
 }
 
 export function viewOf(run: Run, mode: RouteMode): StepView {
@@ -814,7 +884,9 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     skip: step.skip ?? null,
     skipDone,
     notes: ZONE_NOTES[progress.act]?.[step.zone] ?? [],
-    next: nextStep ? { zone: nextStep.zone, reward: nextStep.reward ?? null } : null,
+    next: nextStep
+      ? { zone: nextStep.zone, reward: nextStep.reward ?? null, ...(next?.back ? { back: stageName(next.act) } : {}) }
+      : null,
     outside: progress.outside,
     outsideText: outsideSentence(run.area),
     areaLevel: run.areaLevel,

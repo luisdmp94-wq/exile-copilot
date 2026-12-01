@@ -335,9 +335,11 @@ describe("ventanita: los interludios en marcha", () => {
 
   it("con el registro cortado, el pueblo de un interludio coloca la guía en su primer paso", () => {
     expect(play(["P2_Town"]).progress).toEqual({ act: 6, index: 0, outside: false });
-    // Pero no si la guía ya iba por algún sitio: de vuelta de la Prueba de Caos (acto 3), el pueblo no la mueve.
-    const trial = play([...ACT_FOUR, "P1_Town", "P1_1", "G3_10"]);
-    expect(play(["P1_Town"], trial).progress).toEqual(trial.progress);
+    // Pero no si la guía ya iba por algún sitio: de vuelta de la Prueba de Caos (acto 3), en el pueblo
+    // sigue donde iba en el interludio, no en su primer paso por serlo ni en la Prueba.
+    const trial = play([...ACT_FOUR, "P1_Town", "P1_1", "P1_2", "G3_10"]);
+    expect(zoneOf(trial)).toBe("Prueba de Caos");
+    expect(play(["P1_Town"], trial).progress).toEqual({ act: 5, index: 1, outside: false });
   });
 
   it("Re Pág y Av Pág siguen de largo del acto 4 al interludio 1 y hasta el final del 3", () => {

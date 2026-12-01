@@ -375,11 +375,14 @@ function draw(state: OverlayState): void {
   // Zona hecha: la siguiente pasa de la letra pequeña del pie a una línea grande.
   const nextBig = done ? view.next : null;
   byId("sigue").hidden = !nextBig;
-  byId("sigue-zona").textContent = nextBig?.zone ?? "";
-  byId("sigue-premio").textContent = nextBig?.reward ? `(${nextBig.reward})` : "";
+  // Volvió atrás a por algo y ya lo tiene: lo siguiente es regresar a donde iba.
+  byId("sigue-zona").textContent = nextBig ? (nextBig.back ? `vuelve a ${nextBig.zone}` : nextBig.zone) : "";
+  byId("sigue-premio").textContent = nextBig?.back ? `(${nextBig.back})` : nextBig?.reward ? `(${nextBig.reward})` : "";
   byId("luego").hidden = Boolean(nextBig);
   byId("luego").textContent = view.next
-    ? `Luego: ${view.next.zone}${view.next.reward ? ` (${view.next.reward})` : ""}`
+    ? view.next.back
+      ? `Luego: vuelve a ${view.next.zone} (${view.next.back})`
+      : `Luego: ${view.next.zone}${view.next.reward ? ` (${view.next.reward})` : ""}`
     : "Fin de la guía (actos e interludios)";
 
   const level = byId("nivel");
