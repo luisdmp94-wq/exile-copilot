@@ -13,4 +13,5 @@ await build({ ...common, entryPoints: [join(here, "src/main.ts")], outfile: join
 await build({ ...common, entryPoints: [join(here, "src/preload.ts")], outfile: join(out, "preload.cjs"), platform: "node", format: "cjs", external: ["electron"] });
 await build({ ...common, entryPoints: [join(here, "src/renderer.ts")], outfile: join(out, "renderer.js"), platform: "browser", format: "iife" });
 copyFileSync(join(here, "src/overlay.html"), join(out, "overlay.html"));
-console.log("Ventanita compilada en overlay/dist");
+copyFileSync(join(here, "src/icono-bandeja.png"), join(out, "icono-bandeja.png"));
+console.log("Overlay compilado en overlay/dist");

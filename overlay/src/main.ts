@@ -488,8 +488,13 @@ function toggleMinimized(): void {
   updateSettings({ minimized: !saved.settings.minimized });
 }
 
-/** Un círculo ámbar de 16 px para la bandeja, sin archivos de imagen. */
+/**
+ * El icono de la bandeja: el logo de Exile Copilot (el mismo del programa y de
+ * la web). Si el archivo faltase, el círculo ámbar de siempre.
+ */
 function trayIcon(): Electron.NativeImage {
+  const logo = nativeImage.createFromPath(join(__dirname, "icono-bandeja.png"));
+  if (!logo.isEmpty()) return logo;
   const size = 16;
   const pixels = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y += 1) {

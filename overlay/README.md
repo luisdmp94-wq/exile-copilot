@@ -331,9 +331,15 @@ solo sale cuando hay una versión publicada.
 - **Sin firmar:** Windows enseña «Windows protegió su PC» la primera vez
   (Más información → Ejecutar de todas formas). Quitarlo cuesta un
   certificado de firma de código, de pago.
-- **Sin icono propio:** el `.exe` lleva el de Electron
-  (`signAndEditExecutable: false`, que además evita una descarga que falla en
-  Windows sin modo desarrollador). Pendiente.
+- **Icono propio (desde la 0.1.9):** el logo de la web (`public/favicon.svg`,
+  el rombo dorado con las dos espadas) en `build/icon.ico` (16 a 256 px) y en
+  `src/icono-bandeja.png` (32 px, la bandeja). Se dibujan con un guion de
+  Python y Pillow (`icono.py`, scratchpad de la sesión del 1-12-2026; si no
+  está, recrearlo: en 16-32 px van trazos más gruesos y sin las puntas). El
+  `.exe` lo lleva con `signExecutable: false`: electron-builder 26 edita el
+  icono y el nombre con `resedit`, sin descargar nada (lo que fallaba sin modo
+  desarrollador era la descarga de `signAndEditExecutable`). De paso Windows
+  ya lo llama «Exile Copilot Overlay» y no «Electron».
 - **Versiones nuevas:** la instalada mira `publish.url` de `package.json`
   (`https://exilecopilot.com/ventanita`). Mientras no haya release, la
   búsqueda falla en silencio. Cada versión nueva baja el instalador entero
@@ -378,6 +384,12 @@ solo sale cuando hay una versión publicada.
   a llamarse «Exile Copilot Overlay» (no queda el viejo); abierta otra vez
   dice 0.1.8 y «al día»; el desinstalador quita programa y accesos y deja la
   partida.
+- **Probado (1-12-2026, 18:30), igual, con la 0.1.9 y el icono:** el `.exe`
+  empaquetado enseña el icono nuevo (sacado con `ExtractAssociatedIcon`) y
+  dice «Exile Copilot Overlay» 0.1.9; la 0.1.8 instalada baja la 0.1.9, al
+  cerrarla se instala sola, dice «al día» y sigue habiendo un solo acceso
+  directo; el desinstalador deja la partida. La bandeja no se puede capturar:
+  sin mirar en pantalla.
 - **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
   aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
   prueba una persona.
