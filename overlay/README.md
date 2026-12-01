@@ -358,6 +358,9 @@ solo sale cuando hay una versión publicada.
 - **Probado (1-12-2026, 15:40), igual, con la 0.1.6:** la 0.1.5 instalada
   baja la 0.1.6, al cerrarla se instala sola y al abrirla otra vez dice «al
   día»; el desinstalador deja la partida.
+- **Probado (1-12-2026, 16:05), igual, con la 0.1.7:** la 0.1.6 instalada
+  baja la 0.1.7, al cerrarla se instala sola y al abrirla otra vez dice «al
+  día»; el desinstalador deja la partida.
 - **Sin probar:** instalarla con doble clic en un equipo que no sea este (el
   aviso de Windows, el acceso directo, que se abra sola al acabar). Eso lo
   prueba una persona.
