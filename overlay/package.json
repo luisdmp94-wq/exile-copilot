@@ -1,7 +1,7 @@
 {
   "name": "exile-copilot-ventanita",
   "private": true,
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Ventanita guía de Exile Copilot encima de Path of Exile 2. Solo lee Client.txt.",
   "main": "dist/main.cjs",
   "scripts": {
