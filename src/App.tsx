@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, PictureInPicture2, RefreshCw } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -2123,10 +2123,12 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    className="inline-flex items-center gap-1.5 text-foreground/90 underline-offset-4 hover:text-primary hover:underline"
                     data-testid="portada-ventanita"
                     onClick={openVentanita}
                   >
+                    {/* Era un enlace gris más: con su icono se ve que es otra cosa (una descarga). */}
+                    <PictureInPicture2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
                     {t.doorOverlay}
                   </button>
                 </div>

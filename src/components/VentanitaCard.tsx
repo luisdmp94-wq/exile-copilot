@@ -8,7 +8,8 @@ import { api } from "@/lib/api";
 const TEXT = texts(
   {
     title: "Ventanita para jugar",
-    hook: "estos pasos, encima del juego",
+    hook: "Los pasos de esta guía, encima del juego mientras juegas.",
+    open: "Descargar para Windows",
     testing: "En pruebas",
     lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía: actos 1 a 4 y los tres interludios.",
     points: [
@@ -25,7 +26,8 @@ const TEXT = texts(
   },
   {
     title: "In-game overlay",
-    hook: "these steps, on top of the game",
+    hook: "This guide's steps, on top of the game while you play.",
+    open: "Download for Windows",
     testing: "In testing",
     lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step: acts 1 to 4 and the three interludes.",
     points: [
@@ -45,7 +47,7 @@ const TEXT = texts(
 /**
  * La ventanita (el overlay), ofrecida como descarga «en pruebas» (plan de
  * lanzamiento, paso V). Vive en la guía del acto, porque es esa guía encima
- * del juego. Cerrada es una línea; abierta, los avisos van antes del botón:
+ * del juego. Cerrada es una tarjeta con su botón; abierta, los avisos van antes del botón:
  * qué lee, que no está firmada y que solo está en español. El botón solo sale
  * si hay una versión publicada; la web lo pregunta a su propio servidor, y
  * solo cuando alguien abre la tarjeta.
@@ -73,19 +75,35 @@ export function VentanitaCard({ openRequest = 0 }: { openRequest?: number }) {
 
   return (
     <details
-      className="group scroll-mt-24 rounded-xl border border-border/70 bg-card/40"
+      className="group scroll-mt-24 rounded-xl border border-primary/45 bg-primary/[0.06]"
       data-testid="ventanita"
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-sm marker:content-none">
-        <PictureInPicture2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span className="font-semibold text-foreground">{t.title}</span>
-        <span className="text-muted-foreground">· {t.hook}</span>
-        <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
-          {t.testing}
-        </Badge>
-        <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+      {/* Luis, 1-12-2026: «casi no se nota». Cerrada era una línea gris; ahora es
+          una tarjeta con su icono y un botón a la vista. El botón abre la tarjeta:
+          los avisos siguen yendo antes de la descarga de verdad. */}
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl px-4 py-3 marker:content-none sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <PictureInPicture2 className="size-5" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1 basis-48">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-base font-semibold text-foreground">{t.title}</span>
+            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
+              {t.testing}
+            </Badge>
+          </span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">{t.hook}</span>
+        </span>
+        <span
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors group-open:hidden hover:bg-primary/90 sm:w-auto"
+          data-testid="ventanita-abrir"
+        >
+          <Download className="size-4 shrink-0" aria-hidden="true" />
+          {t.open}
+        </span>
+        <ChevronDown className="ml-auto hidden size-5 shrink-0 rotate-180 text-muted-foreground group-open:block" aria-hidden="true" />
       </summary>
       <div className="border-t border-border/60 px-4 pb-4 pt-3 sm:px-5">
         <p className="text-sm text-muted-foreground">{t.lead}</p>
