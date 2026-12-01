@@ -50,6 +50,8 @@ export function renderGuideArticle(guide: ActGuide): string {
         .map(
           (step) =>
             `<li><strong>${escapeHtml(step.zone)} (${ROUTE_PRIORITY_LABEL[step.priority]}):</strong> ${escapeHtml(step.text)}${
+              step.detail ? ` ${escapeHtml(step.detail)}` : ""
+            }${
               step.gems?.length ? ` Gemas seguras: ${step.gems.map(escapeHtml).join("; ")}.` : ""
             }${step.skip ? ` Te puedes saltar: ${escapeHtml(step.skip)}.` : ""}</li>`,
         )

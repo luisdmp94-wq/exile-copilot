@@ -63,7 +63,14 @@ export type GuideRewardProof =
 
 export interface GuideRouteStep {
   zone: string;
+  /** Lo que se ve sin desplegar: una o dos frases cortas, lo que hay que hacer. */
   text: string;
+  /**
+   * Lo que no cabe en esas dos frases (cifras, lo opcional, el porqué): va
+   * plegado en «Más detalle» bajo el paso. El Mentor y la versión para
+   * buscadores leen el paso entero (`routeStepFullText`).
+   */
+  detail?: string;
   /** Se puede saltar sin bloquear la historia. */
   optional?: boolean;
   priority: GuideRoutePriority;
@@ -80,6 +87,11 @@ export interface GuideRouteStep {
   /** Solo en las zonas clave: cómo se nota en el juego que la recompensa está cogida. */
   proof?: GuideRewardProof;
   sourceIds: string[];
+}
+
+/** El paso entero, con lo plegado: lo que leen el Mentor y los buscadores. */
+export function routeStepFullText(step: Pick<GuideRouteStep, "text" | "detail">): string {
+  return step.detail ? `${step.text} ${step.detail}` : step.text;
 }
 
 export interface ActGuide {

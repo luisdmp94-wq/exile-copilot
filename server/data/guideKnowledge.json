@@ -514,7 +514,7 @@
     },
     {
      "zone": "La cámara fundida",
-     "text": "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: llévaselo a Oswald al pueblo y abres la Mesa de reforja (tres objetos iguales por uno nuevo). También da una gema de habilidad sin tallar de nivel 10. Es una carrera contra el reloj: si te falta daño, vuelve después del acto.",
+     "text": "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: con él abres la Mesa de reforja. Es una carrera contra el reloj: si te falta daño, vuelve después del acto. Lleva el martillo a Oswald, al pueblo. La Mesa de reforja cambia tres objetos iguales por uno nuevo. Mektul también da una gema de habilidad sin tallar de nivel 10.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -644,35 +644,35 @@
    "route": [
     {
      "zone": "Marca del rey",
-     "text": "El pueblo del acto. Desde aquí navegas a las islas: primero a Bahía de las anclas y, después, a las demás en el orden que quieras.",
+     "text": "El pueblo del acto. Desde aquí navegas a las islas: primero Bahía de las anclas y luego las demás, en el orden que quieras.",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Bahía de las anclas y El final del viaje",
-     "text": "Tu primer viaje: el juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. Abre el cofre de la bahía: guarda un Trozo de mapa rasgado (1 de 4).",
+     "text": "El juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. En el cofre de la bahía hay un Trozo de mapa rasgado (1 de 4).",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Isla del clan y Madrigueras volcánicas",
-     "text": "Krutog, Señor del clan, pega con rayo. La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4).",
+     "text": "Krutog, Señor del clan, pega con rayo. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4). La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija.",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "El final del viaje",
-     "text": "Misión opcional: hay que volver con Dannig y luego pelear contra Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
+     "text": "Misión opcional: vuelve con Dannig y vence a Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
      "optional": true,
      "priority": "clave",
      "reward": "2 puntos de pasiva"
     },
     {
      "zone": "Prisión abandonada y Confinamiento solitario",
-     "text": "El prisionero se cura al 50 %, al 25 % y al 10 % de vida: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
+     "text": "El prisionero se cura tres veces: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir una mejora de frascos. El prisionero se cura al 50 %, al 25 % y al 10 % de vida. La Diosa de la justicia da a elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -686,7 +686,7 @@
     },
     {
      "zone": "Isla Whakapanu",
-     "text": "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
+     "text": "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre. A elegir: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
      "optional": true,
      "priority": "clave",
      "reward": "mejora de defensa"
@@ -721,7 +721,7 @@
     },
     {
      "zone": "Punta del botín",
-     "text": "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado: Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
+     "text": "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado. Los cuatro Trozos están en Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -1265,7 +1265,7 @@
     },
     {
      "zone": "The Molten Vault",
-     "text": "Mektul, the Forgemaster, drops The Hammer of Kamasa: take it to Oswald in town and you unlock the Reforging Bench (three identical items for a new one). He also gives a level 10 Uncut Skill Gem. It's a race against the clock: if you lack damage, come back after the act.",
+     "text": "Mektul, the Forgemaster, drops The Hammer of Kamasa: it unlocks the Reforging Bench. It's a race against the clock: if you lack damage, come back after the act. Take the hammer to Oswald in town. The Reforging Bench trades three identical items for a new one. Mektul also gives a level 10 Uncut Skill Gem.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -1402,14 +1402,14 @@
     },
     {
      "zone": "Kedge Bay and Journey's End",
-     "text": "Your first trip: the game sends you here before any other island. Captain Hartlin waits in Journey's End. Open the chest in the bay: it holds a Torn Map Piece (1 of 4).",
+     "text": "The game sends you here before any other island. Captain Hartlin waits in Journey's End. The chest in the bay holds a Torn Map Piece (1 of 4).",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Isle of Kin and Volcanic Warrens",
-     "text": "Krutog, Lord of Kin, hits with lightning. The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward. On the shore, a sailor's body drops a Torn Map Piece (2 of 4).",
+     "text": "Krutog, Lord of Kin, hits with lightning. On the shore, a sailor's body drops a Torn Map Piece (2 of 4). The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward.",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -1423,7 +1423,7 @@
     },
     {
      "zone": "Abandoned Prison and Solitary Confinement",
-     "text": "The Prisoner heals at 50%, 25% and 10% life: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick +30% flask life or mana recovery (you can change it).",
+     "text": "The Prisoner heals three times: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick a flask buff. The Prisoner heals at 50%, 25% and 10% life. The Goddess of Justice offers +30% flask life or mana recovery (you can change it).",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -1437,7 +1437,7 @@
     },
     {
      "zone": "Whakapanu Island",
-     "text": "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
+     "text": "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff. Your choice: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
      "optional": true,
      "priority": "clave",
      "reward": "defence buff"
@@ -1472,7 +1472,7 @@
     },
     {
      "zone": "Plunder's Point",
-     "text": "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces: Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
+     "text": "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces. The four Pieces are in Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
      "optional": true,
      "priority": "recomendable",
      "reward": null

@@ -121,7 +121,9 @@ export const ACT_THREE_GUIDE_EN: ActGuide = {
     {
       zone: "The Molten Vault",
       gems: ["Skill lvl 10: Mektul, the Forgemaster (optional)"],
-      text: "Mektul, the Forgemaster, drops The Hammer of Kamasa: take it to Oswald in town and you unlock the Reforging Bench (three identical items for a new one). He also gives a level 10 Uncut Skill Gem. It's a race against the clock: if you lack damage, come back after the act.",
+      text: "Mektul, the Forgemaster, drops The Hammer of Kamasa: it unlocks the Reforging Bench. It's a race against the clock: if you lack damage, come back after the act.",
+      detail:
+        "Take the hammer to Oswald in town. The Reforging Bench trades three identical items for a new one. Mektul also gives a level 10 Uncut Skill Gem.",
       optional: true,
       priority: "recomendable",
       skip: "Mektul, the Forgemaster",

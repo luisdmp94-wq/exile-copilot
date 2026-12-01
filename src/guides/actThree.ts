@@ -139,7 +139,9 @@ export const ACT_THREE_GUIDE: ActGuide = {
     {
       zone: "La cámara fundida",
       gems: ["Habilidad nv. 10: Mektul, el Maestro de la forja (opcional)"],
-      text: "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: llévaselo a Oswald al pueblo y abres la Mesa de reforja (tres objetos iguales por uno nuevo). También da una gema de habilidad sin tallar de nivel 10. Es una carrera contra el reloj: si te falta daño, vuelve después del acto.",
+      text: "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: con él abres la Mesa de reforja. Es una carrera contra el reloj: si te falta daño, vuelve después del acto.",
+      detail:
+        "Lleva el martillo a Oswald, al pueblo. La Mesa de reforja cambia tres objetos iguales por uno nuevo. Mektul también da una gema de habilidad sin tallar de nivel 10.",
       optional: true,
       priority: "recomendable",
       skip: "Mektul, el Maestro de la forja",

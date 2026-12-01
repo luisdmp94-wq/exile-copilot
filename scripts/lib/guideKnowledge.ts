@@ -5,7 +5,7 @@
  * con `npm run data:guides`. Una prueba falla si el archivo se queda atrás.
  */
 import { GUIDES, GUIDES_EN } from "../../src/guides/index.js";
-import type { ActGuide } from "../../src/guides/guide.js";
+import { routeStepFullText, type ActGuide } from "../../src/guides/guide.js";
 import type { GuideKnowledge, GuideKnowledgeAct } from "../../server/mentor/guideKnowledge.js";
 
 function actKnowledge(guide: ActGuide): GuideKnowledgeAct {
@@ -33,7 +33,8 @@ function actKnowledge(guide: ActGuide): GuideKnowledgeAct {
     })),
     route: (guide.route ?? []).map((step) => ({
       zone: step.zone,
-      text: step.text,
+      // Con lo plegado en «Más detalle»: el Mentor sabe lo mismo que la página entera.
+      text: routeStepFullText(step),
       optional: step.optional === true,
       priority: step.priority,
       reward: step.reward ?? null,

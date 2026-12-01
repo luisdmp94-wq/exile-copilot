@@ -248,7 +248,8 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
           {keySteps.length > 0 && (
             <p>
               <strong className="font-semibold text-amber-200">{t.mostImportant}</strong>{" "}
-              {keySteps.map((step) => `${step.reward ?? step.zone} (${step.zone})`).join(" · ")}.
+              {/* «Aggorat (pasado)» entre paréntesis daba «(Aggorat (pasado))»: aquí basta el nombre. */}
+              {keySteps.map((step) => `${step.reward ?? step.zone} (${step.zone.replace(/\s*\([^)]*\)$/, "")})`).join(" · ")}.
             </p>
           )}
           {skippable.length > 0 && (
@@ -279,7 +280,9 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 onChange={() => toggle(keyOf(index))}
                 className="mt-1 size-4 shrink-0 accent-primary"
               />
-              <label htmlFor={id} className={cn("min-w-0 flex-1 cursor-pointer text-sm leading-relaxed", checked && "opacity-55")}>
+              {/* El desplegable va fuera de la etiqueta: dentro, abrirlo marcaría la zona como hecha. */}
+              <div className={cn("min-w-0 flex-1 text-sm leading-relaxed", checked && "opacity-55")}>
+              <label htmlFor={id} className="block cursor-pointer">
                 <span className="font-semibold text-foreground">
                   {index + 1}. {step.zone}
                 </span>
@@ -315,6 +318,16 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                   <span className="block text-xs text-muted-foreground">{t.canSkipOne(step.skip)}</span>
                 )}
               </label>
+              {step.detail && (
+                <details className="group mt-0.5" data-testid="guia-ruta-detalle">
+                  <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    {t.moreDetail}
+                  </summary>
+                  <p className="mt-0.5 text-foreground/85">{step.detail}</p>
+                </details>
+              )}
+              </div>
             </li>
           );
         })}
@@ -462,7 +475,8 @@ export function GuidesSection({
             <strong className="font-semibold text-foreground">Exile Copilot</strong> {t.intro}
           </p>
         )}
-        <nav aria-label={t.guidesNav} className="flex flex-wrap items-center gap-2" hidden={view === "herramientas"}>
+        {/* En un móvil de 390 px los cuatro actos no cabían y «Acto 4» caía solo a otra línea. */}
+        <nav aria-label={t.guidesNav} className="flex flex-wrap items-center gap-1.5 sm:gap-2" hidden={view === "herramientas"}>
           <span className="text-sm text-muted-foreground">{t.guides}</span>
           {guides.map((item) => {
             const active = item.slug === guide.slug;
@@ -476,7 +490,7 @@ export function GuidesSection({
                 }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                  "rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors sm:px-3.5",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-secondary text-foreground hover:border-primary/70 hover:text-primary",
