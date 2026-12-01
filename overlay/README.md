@@ -118,6 +118,15 @@ solo están aquí).
   Punta del botín, y dice qué jefes sin premio puedes saltarte.
 - Fuera de la campaña (actos e interludios) se queda en una línea que dice
   dónde estás: «En tu guarida», «En mapas» o «Fuera de la campaña».
+- **La primera vez que llegas a los mapas** (un mapa o el pueblo del final
+  del juego), el aviso de resistencias: «Mapas: la penalización de
+  resistencias es ya de −60 %. Mira tus resistencias de fuego, hielo y rayo
+  en tu hoja». La cifra es la de la guía del acto 1. No dice a cuánto
+  apuntar: la guía no lo dice de los mapas. Sale una vez por personaje y se
+  va sola tras tres zonas.
+- **Al acabar el último paso del interludio 3** dice «Campaña acabada: aquí
+  termina la guía» y, debajo, lo que te dejaste para siempre. Minimizada:
+  «✓ Campaña acabada · te faltan 2 para siempre».
 - **En tu guarida y en el pueblo del final del juego, lo que te dejaste**
   (desde el 1-12-2026): «A Likewow le faltan 2 recompensas para siempre. Aún
   puedes volver a por ellas», y la lista con su zona y su acto (seis como
@@ -153,6 +162,11 @@ Después vuelve sola a su línea. El botón de minimizar la cierra antes.
 - Solo cuentan tus muertes: las de otro del grupo, no.
 - En los interludios la guía no trae cómo pelea cada jefe: ahí salen las
   resistencias, el nivel y si es opcional.
+- **En un mapa** (desde el 1-12-2026), a la segunda muerte en el mismo mapa
+  recuerda las resistencias y lo que quitan los mapas (−60 %, de la guía).
+  Nada más: de los jefes y las mecánicas de los mapas no hay datos, y no se
+  inventan. Volver al mismo mapa pasando por la guarida no borra la cuenta
+  (es lo que pasa 88 de cada 143 veces en el registro de Luis); otro mapa, sí.
 - Se apaga en la bandeja («Ayuda al morir») o en los ajustes ⚙.
 
 ## Teclas

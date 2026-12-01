@@ -229,7 +229,9 @@ function draw(state: OverlayState): void {
   const goingTo = settings.minimized && done && !replayText ? view.next : null;
   // En la guarida, con la campaña atrás: lo que quedó sin coger para siempre.
   // Mientras se repasa el registro no se dice: la partida que se ve es la de antes.
-  const missing = outside && !state.problem && !replayText ? (view.restMissing ?? []) : [];
+  // También al acabar el último paso de la campaña: es cuando se decide si volver a por ello.
+  const finished = view.campaignDone && !state.showSummary;
+  const missing = (outside || finished) && !state.problem && !replayText ? (view.restMissing ?? []) : [];
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
   } else if (goingTo) {
@@ -244,7 +246,9 @@ function draw(state: OverlayState): void {
     pos.textContent = outside
       ? `${view.outsideText}${settings.minimized && missing.length > 0 ? ` · ${missingCount(missing.length, state.character)}` : ""}`
       : settings.minimized
-        ? `${view.ready ? "✓ " : ""}${view.zone} · ${view.number}/${view.total}`
+        ? finished
+          ? `✓ Campaña acabada${missing.length > 0 ? ` · ${missingCount(missing.length, null)}` : ""}`
+          : `${view.ready ? "✓ " : ""}${view.zone} · ${view.number}/${view.total}`
         : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
   }
   pos.className = goingTo ? "listo con-luego" : settings.minimized && done && !replayText ? "listo" : "";
@@ -282,7 +286,7 @@ function draw(state: OverlayState): void {
   byId("aviso-res").hidden = !resistNotice;
 
   // Ha muerto varias veces aquí: cómo pelea el jefe y qué mirar.
-  const died = settings.deathHelp && !outside && !state.problem ? view.deathHelp : null;
+  const died = settings.deathHelp && !state.problem ? view.deathHelp : null;
   byId("muerte").hidden = !died;
   byId("muerte-titulo").textContent = died?.title ?? "";
   byId("muerte-lineas").replaceChildren(
@@ -355,7 +359,13 @@ function draw(state: OverlayState): void {
   }
   setText(
     "hecho",
-    view.ready !== true ? null : view.boss ? "✓ Zona hecha: puedes seguir." : "✓ Ya tienes lo de esta zona: puedes seguir.",
+    view.ready !== true
+      ? null
+      : view.campaignDone
+        ? "✓ Campaña acabada: aquí termina la guía."
+        : view.boss
+          ? "✓ Zona hecha: puedes seguir."
+          : "✓ Ya tienes lo de esta zona: puedes seguir.",
   );
 
   // Con la línea «Jefe:» a la vista, la frase que solo repite su nombre sobra.

@@ -39,9 +39,10 @@ const KEYS =
  * 7: los interludios son tres actos más, con sus zonas P y sus recompensas;
  * 8: Siora, en Las piedras de Serle, se marca sola con su última frase;
  * 9: lo andado ya no se tira al volver a la pantalla de entrada sin haber
- * subido de nivel, y una muerte tuya dice quién juega).
+ * subido de nivel, y una muerte tuya dice quién juega; 10: se apunta si el
+ * personaje ya pisó los mapas, para avisar de sus resistencias solo la primera vez).
  */
-const LOG_FORMAT = 9;
+const LOG_FORMAT = 10;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */
@@ -340,7 +341,9 @@ async function chooseLog(): Promise<void> {
   const path = result.filePaths[0];
   if (result.canceled || !path) return;
   // Otro archivo: se repasa entero, y ya no vale hasta dónde se leyó el anterior.
-  const { logPath: _oldPath, logOffset: _oldOffset, ...rest } = saved;
+  const rest = { ...saved };
+  delete rest.logPath;
+  delete rest.logOffset;
   saved = { ...rest, run: NEW_RUN };
   void startTail(path, null);
 }

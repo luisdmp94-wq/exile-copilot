@@ -1,5 +1,5 @@
 import type { GuideRoutePriority } from "../../src/guides/guide";
-import { deathHelpOf, type DeathHelp } from "./deaths";
+import { deathHelpOf, mapDeathHelp, mapsResistancePenalty, type DeathHelp } from "./deaths";
 import {
   BASE_CLASSES,
   BOSS_SIGNS,
@@ -74,7 +74,12 @@ export interface Run {
   resistDrop?: ResistDrop | null;
   /** Cuántas veces ha muerto en la zona donde está (`code`). Se olvida al irse a otra que no sea el pueblo. */
   deaths?: { code: string; count: number } | null;
+  /** Ya pisó un mapa o el pueblo del final del juego: el aviso de sus resistencias sale solo la primera vez. */
+  mapsSeen?: boolean;
 }
+
+/** «Acto» que hace de los mapas en el aviso de resistencias: el que va tras el último interludio. */
+export const MAPS_STAGE = LAST_ACT + 1;
 
 /** El acto al que se llega (5 = el interludio 1) y cuántas zonas le quedan al aviso. */
 export interface ResistDrop {
@@ -88,6 +93,7 @@ export interface ResistDrop {
  * el 2 y el 3 no hay tarjeta, luego no hay aviso.
  */
 function resistanceCard(into: number): string | null {
+  if (into === MAPS_STAGE) return "Mapas";
   const interlude = interludeOf(into);
   if (interlude === null) return `Acto ${into}`;
   return interlude === 1 ? "Interludios" : null;
@@ -98,6 +104,7 @@ function resistanceCard(into: number): string | null {
  * Sale de sus tarjetas de «Resistencias»: aquí no se escribe ninguna cifra.
  */
 function resistancePenalty(into: number): string | null {
+  if (into === MAPS_STAGE) return mapsResistancePenalty();
   const cards = GUIDES.flatMap((guide) => guide.blocks).find((block) => block.id === "resistencias")?.cards ?? [];
   const title = resistanceCard(into);
   return title === null ? null : (cards.find((card) => card.title === title)?.text ?? null);
@@ -114,7 +121,11 @@ export function resistanceNotice(drop: ResistDrop | null | undefined): string | 
   if (!penalty) return null;
   const target = GUIDES[0]?.check.elemental;
   const where = resistanceCard(drop.into);
-  const aim = typeof target === "number" ? ` Mira tu hoja: apunta a un ${target} % en fuego, hielo y rayo.` : " Mira tu hoja de personaje.";
+  // El «apunta a un 30 %» de la guía es para la campaña: de los mapas no da cifra, y no se inventa.
+  const aim =
+    typeof target === "number" && drop.into !== MAPS_STAGE
+      ? ` Mira tu hoja: apunta a un ${target} % en fuego, hielo y rayo.`
+      : " Mira tus resistencias de fuego, hielo y rayo en tu hoja.";
   return `${where}: la penalización de resistencias es ya de ${penalty}.${aim}`;
 }
 
@@ -289,18 +300,38 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   if (leftAct !== null && act !== null) {
     resistDrop = resistancePenalty(act) ? { into: act, zonesLeft: RESIST_DROP_ZONES } : null;
   }
+  // Lo mismo la primera vez que llega al final del juego (un mapa o su pueblo): ahí quita más que nunca.
+  const inEndgame = act === null && isEndgamePlace(code);
+  if (inEndgame && run.mapsSeen !== true && resistancePenalty(MAPS_STAGE)) {
+    resistDrop = { into: MAPS_STAGE, zonesLeft: RESIST_DROP_ZONES };
+  }
   // El nivel de un pueblo no dice nada de lo duro que es el acto.
   const areaLevel = /_town$/i.test(code) || act === null ? run.areaLevel : level;
   const pickups = provenPickups(run.pickups ?? [], act, code);
   // Tras morir, el juego vuelve a apuntar la misma zona; y entre intento e intento
   // se pasa por el pueblo. Las muertes solo se olvidan al entrar en otra zona.
-  const deaths = run.deaths && (run.deaths.code === normalizeCode(code) || /_town$/i.test(code)) ? run.deaths : null;
-  return { ...run, progress, visited, pickups, area: normalizeCode(code), areaLevel, leftBehind, resistDrop, deaths };
+  // En un mapa lo que hay entre intento e intento es la guarida (88 de 143 muertes en mapas del
+  // registro real; las otras vuelven al mismo mapa).
+  const between = /_town$/i.test(code) || (run.deaths !== null && run.deaths !== undefined && isMap(run.deaths.code) && /^Hideout/i.test(code));
+  const deaths = run.deaths && (run.deaths.code === normalizeCode(code) || between) ? run.deaths : null;
+  return {
+    ...run,
+    progress,
+    visited,
+    pickups,
+    area: normalizeCode(code),
+    areaLevel,
+    leftBehind,
+    resistDrop,
+    deaths,
+    ...(inEndgame || run.mapsSeen === true ? { mapsSeen: true } : {}),
+  };
 }
 
 /** El personaje ha muerto (línea «Fulano ha muerto.» de Client.txt): una más en la zona donde está. */
 export function onDeath(run: Run): Run {
-  if (!run.area || /_town$/i.test(run.area)) return run;
+  // En el pueblo o en la guarida no se muere peleando: no cuenta.
+  if (!run.area || /_town$/i.test(run.area) || /^Hideout/i.test(run.area)) return run;
   const count = run.deaths?.code === run.area ? run.deaths.count + 1 : 1;
   return { ...run, deaths: { code: run.area, count } };
 }
@@ -497,6 +528,7 @@ export function sanitizeRun(value: unknown): Run {
     charLevel: level(raw.charLevel),
     className: typeof raw.className === "string" ? raw.className : null,
     hears: raw.hears === true,
+    ...(raw.mapsSeen === true ? { mapsSeen: true } : {}),
     leftBehind: null,
     resistDrop: null,
     deaths:
@@ -594,11 +626,13 @@ export interface StepView {
   /** Actos anteriores de los que el registro no dice nada: de esos no se afirma que falte algo. */
   unseenActs: number[];
   /**
-   * En la guarida o en el pueblo del final del juego: todo lo que quedó sin
-   * coger hasta donde llegó el personaje (`leftInCampaign`). En cualquier otro
-   * sitio, null.
+   * En la guarida o en el pueblo del final del juego, y al acabar el último
+   * paso de la campaña: todo lo que quedó sin coger hasta donde llegó el
+   * personaje (`leftInCampaign`). En cualquier otro sitio, null.
    */
   restMissing: Array<{ act: number; zone: string; reward: string }> | null;
+  /** El último paso del último interludio está hecho: no hay más guía. */
+  campaignDone: boolean;
 }
 
 /**
@@ -620,6 +654,13 @@ export function actSeen(run: Pick<Run, "visited">, act: number): boolean {
  * guarida y el pueblo del final del juego (`G_Endgame_Town` en Client.txt).
  * Ahí la ventanita recuerda lo que te dejaste; en un mapa, peleando, no.
  */
+const isMap = (code: string) => /^Map/i.test(code);
+
+/** El final del juego: un mapa o su pueblo. Ahí las resistencias bajan más que en toda la campaña. */
+export function isEndgamePlace(code: string): boolean {
+  return isMap(code) || /^G_Endgame_Town$/i.test(code);
+}
+
 export function isRestPlace(code: string | null): boolean {
   return code !== null && (/^Hideout/i.test(code) || /^G_Endgame_Town$/i.test(code));
 }
@@ -733,8 +774,13 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
       ? run.deaths.count
       : 0;
   const lastBossStep = route.map((entry) => bossOf(progress.act, entry.zone) !== null).lastIndexOf(true);
+  // En un mapa no hay paso de guía: solo se sabe cuánta resistencia quitan los mapas.
+  const diedInMap =
+    progress.outside && run.deaths && run.area !== null && isMap(run.area) && run.deaths.code === run.area ? run.deaths.count : 0;
   const deathHelp =
-    diedHere > 0
+    diedInMap > 0
+      ? mapDeathHelp(diedInMap)
+      : diedHere > 0
       ? deathHelpOf({
           deaths: diedHere,
           act: progress.act,
@@ -746,6 +792,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
           charLevel: run.charLevel,
         })
       : null;
+  const campaignDone = !progress.outside && progress.act === LAST_ACT && progress.index === route.length - 1 && ready === true;
   const missedBefore = earlierActs
     .filter((act) => actSeen(run, act))
     .flatMap((act) => missedRewards(run, act).map((item) => ({ act, ...item })));
@@ -779,6 +826,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     rewards: rewardRows(run, progress.act),
     missedBefore,
     unseenActs: earlierActs.filter((act) => !actSeen(run, act)),
-    restMissing: progress.outside && isRestPlace(run.area) ? leftInCampaign(run) : null,
+    restMissing: campaignDone || (progress.outside && isRestPlace(run.area)) ? leftInCampaign(run) : null,
+    campaignDone,
   };
 }

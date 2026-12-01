@@ -85,11 +85,34 @@ export function fightTips(act: number, boss: string | null, finalStep = false): 
   ].slice(0, MAX_FIGHT_LINES);
 }
 
+/** La cifra de una tarjeta de «Resistencias» de la guía («Acto 2», «Interludios», «Mapas»), o null. */
+function resistanceCardText(title: string): string | null {
+  const cards = GUIDES.flatMap((guide) => guide.blocks).find((block) => block.id === "resistencias")?.cards ?? [];
+  return cards.find((card) => card.title === title)?.text ?? null;
+}
+
 /** Cuánta resistencia quita ese tramo, tal como lo dice la guía («−20 %»), o null. */
 export function resistancePenaltyOf(act: number): string | null {
-  const cards = GUIDES.flatMap((guide) => guide.blocks).find((block) => block.id === "resistencias")?.cards ?? [];
-  const title = interludeOf(act) === null ? `Acto ${act}` : "Interludios";
-  return cards.find((card) => card.title === title)?.text ?? null;
+  return resistanceCardText(interludeOf(act) === null ? `Acto ${act}` : "Interludios");
+}
+
+/** Cuánta resistencia quitan los mapas, según la misma guía («−60 %»), o null. */
+export function mapsResistancePenalty(): string | null {
+  return resistanceCardText("Mapas");
+}
+
+/**
+ * Has muerto varias veces en el mismo mapa. De los mapas la guía solo sabe
+ * cuánta resistencia quitan: eso se dice, y nada más (ni jefes ni mecánicas).
+ */
+export function mapDeathHelp(deaths: number): DeathHelp | null {
+  const penalty = mapsResistancePenalty();
+  if (deaths < DEATHS_TO_HELP || !penalty) return null;
+  return {
+    deaths,
+    title: `Has muerto ${deaths} veces en este mapa`,
+    lines: [`Mira tus resistencias de fuego, hielo y rayo en tu hoja. En mapas el juego te quita ${penalty}.`],
+  };
 }
 
 const RESISTANCE_NAME: Partial<Record<Element, string>> = { fuego: "fuego", hielo: "hielo", rayo: "rayo", caos: "caos" };

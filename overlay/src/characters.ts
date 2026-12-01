@@ -1,6 +1,7 @@
 import type { LogEvent } from "./clientLog";
 import { actOfCode, normalizeCode, type RouteMode } from "./progress";
 import {
+  MAPS_STAGE,
   NEW_RUN,
   onArea,
   onBoss,
@@ -139,7 +140,16 @@ function here(roster: Roster, event: RunEvent): Roster {
         firstArea: roster.unsure.firstArea ?? (event.kind === "area" ? event.code : null),
       }
     : null;
-  return { ...roster, run: step(roster.run, event, roster.unsure !== null || roster.current === null), unsure };
+  const run = step(roster.run, event, roster.unsure !== null || roster.current === null);
+  // Recién entrado al juego y en un mapa, cuando el personaje que se creía nunca los
+  // había pisado y otro tuyo sí: lo más probable es que juegues con ese otro. El aviso
+  // de «primera vez en mapas» no sale; saldría en cada sesión hasta saberse quién es.
+  const guessedMaps =
+    roster.unsure !== null &&
+    run.resistDrop?.into === MAPS_STAGE &&
+    roster.unsure.run.mapsSeen !== true &&
+    Object.values(roster.runs).some((other) => other.mapsSeen === true);
+  return { ...roster, run: guessedMaps ? { ...run, resistDrop: null } : run, unsure };
 }
 
 /** Lo ocurrido desde que se entró al juego, apuntado a la partida de quien resultó ser. */
