@@ -11,9 +11,19 @@ import {
   answerFirstDayQuestion,
   answerRespecQuestion,
   isGoldQuestion,
+  isPatchNewsQuestion,
+  isRespecQuestion,
   isTradeQuestion,
 } from "../../server/mentor/firstDayQuestions.js";
-import { loadGameTexts } from "../../server/mentor/gameTexts.js";
+import { goldRespecAt, loadGameTexts } from "../../server/mentor/gameTexts.js";
+import {
+  ANNOUNCED_1_0,
+  DUELIST_PRESS,
+  HOODED_ONE_QUEST,
+  RESPEC_PATCH_NOTES,
+  TRADE_FAQ,
+  TRADE_PATCH_NOTES,
+} from "../../server/mentor/officialSources.js";
 import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
@@ -73,6 +83,57 @@ describe("los textos del juego que cita el Mentor", () => {
 
   it("el orbe exaltado dice lo mismo que la cita que ya usaba el Mentor", () => {
     expect(texts.currencies.Exalted_Orb!.es.effect).toBe("Mejora un objeto raro agregándole un nuevo modificador aleatorio");
+  });
+
+  it("trae la tabla de cuánto oro cuesta devolver una pasiva, nivel a nivel y siempre a más", () => {
+    const table = texts.goldRespec!;
+    expect(table.byLevel.length).toBeGreaterThanOrEqual(100);
+    expect(table.ascendancyTimes).toBeGreaterThan(1);
+    table.byLevel.forEach((gold, index) => {
+      if (index > 0) expect(gold, `nivel ${index + 1}`).toBeGreaterThan(table.byLevel[index - 1]!);
+    });
+    expect(goldRespecAt(texts, 1)).toBe(table.byLevel[0]);
+    expect(goldRespecAt(texts, 0)).toBeNull();
+    expect(goldRespecAt(texts, 500)).toBeNull();
+    expect(goldRespecAt(null, 10)).toBeNull();
+  });
+});
+
+describe("lo que se cita del foro oficial", () => {
+  // Las respuestas resumen estas frases en español: si una frase cambia, hay que releer la respuesta.
+  it("cada dato de las respuestas está en la frase de GGG que se guarda", () => {
+    expect(ANNOUNCED_1_0.quote).toContain("master two new classes, Shadow and Duelist");
+    expect(ANNOUNCED_1_0.quote).toContain("the new Acts 5 and 6");
+    expect(ANNOUNCED_1_0.quote).toContain("goes free-to-play on December 11 (PST)");
+    expect(ANNOUNCED_1_0.quote).toContain(ANNOUNCED_1_0.league);
+    expect(DUELIST_PRESS.quotes.join(" ")).toMatch(/sword-focused melee class.*first sword-wielding class.*sword and shield/);
+    expect(TRADE_FAQ.quotes.goldCost).toContain("The buyer pays a Gold cost");
+    expect(TRADE_FAQ.quotes.goldCost).toContain("no Gold cost for the seller");
+    expect(TRADE_FAQ.quotes.earnings).toMatch(/Ange in your hideout.*Manage Shop.*Earnings Tab/);
+    expect(TRADE_FAQ.quotes.price).toContain("40 points");
+    expect(TRADE_FAQ.quotes.freeTab).toContain("No.");
+    expect(TRADE_FAQ.quotes.currency).toContain("Currency Exchange");
+    expect(TRADE_FAQ.quotes.ssf).toContain("SSF");
+    expect(TRADE_PATCH_NOTES.search.quote).toContain("Shift-Alt Clicking on an item");
+    expect(TRADE_PATCH_NOTES.both.quotes.join(" ")).toMatch(/Trade website.*in-game trade market/);
+    expect(RESPEC_PATCH_NOTES.who.quote).toContain("The Hooded One");
+    expect(RESPEC_PATCH_NOTES.who.quote).toContain("Identify Items and Refund Passive options");
+    expect(RESPEC_PATCH_NOTES.cost.quote).toContain("more expensive with character level");
+    expect(HOODED_ONE_QUEST.es.done).toContain("revivir al Encapuchado");
+  });
+
+  it("todas las fuentes son del foro oficial o de poe2db", () => {
+    const sources = [
+      ANNOUNCED_1_0.source,
+      DUELIST_PRESS.source,
+      TRADE_FAQ.source,
+      TRADE_PATCH_NOTES.search.source,
+      TRADE_PATCH_NOTES.both.source,
+      RESPEC_PATCH_NOTES.who.source,
+      RESPEC_PATCH_NOTES.cost.source,
+    ];
+    for (const source of sources) expect(source).toMatch(/^https:\/\/www\.pathofexile\.com\/forum\/view-thread\/\d+$/);
+    expect(HOODED_ONE_QUEST.source).toMatch(/^https:\/\/poe2db\.tw\//);
   });
 });
 
@@ -168,15 +229,79 @@ describe("resistencias, defensas y frascos: con las palabras del juego", () => {
 });
 
 describe("pasivas, ascendencia y campaña", () => {
-  it("cambiar las pasivas no acaba en «enséñame tu árbol»: dice lo que sabe y lo que no", async () => {
+  it("cambiar las pasivas: con quién, desde cuándo y cuánto, cada cosa con su fuente", async () => {
     for (const ask of [asVisitor, withExample]) {
       const answer = (await ask("Me he equivocado con las pasivas, ¿puedo cambiarlas?")).answer;
-      expect(answer).toContain("devolver puntos de pasiva cuesta oro");
-      expect(answer).toContain("esto aún no lo sé, y no me lo invento");
+      expect(answer.startsWith("Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.")).toBe(true);
+      expect(answer).toContain("• Con quién: con el Encapuchado");
+      expect(answer).toContain("«Refund Passive»");
+      expect(answer).toContain(`• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto 1. Es la misión «${HOODED_ONE_QUEST.es.quest}»`);
+      expect(answer).toContain(`«${HOODED_ONE_QUEST.es.step}»`);
+      expect(answer).toContain(`${goldRespecAt(texts, 10)} de oro a nivel 10`);
+      expect(answer).toContain(`${goldRespecAt(texts, 90)} a nivel 90`);
+      expect(answer).toContain(`Los puntos de ascendencia, ${texts.goldRespec!.ascendancyTimes} veces más.`);
+      // La tabla no dice «por punto»: se dice que es una lectura.
+      expect(answer).toContain("yo la leo así, y no lo puedo comprobar");
+      expect(answer).toContain("notas oficiales de los parches 0.3.0 y 0.1.0e");
+      expect(answer).not.toContain("esto aún no lo sé");
     }
     // «¿Dónde pongo los puntos?» sigue siendo del árbol.
     expect(answerRespecQuestion(normalizeQuestion("¿Dónde pongo los puntos de pasiva?"), { guides, profile: null, lang: "es", patch: "0.5.5" })).toBeNull();
     expect((await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer).toContain("«Enseñarle mi personaje»");
+  });
+
+  it("cambiar las pasivas: con personaje dice lo que cuesta a su nivel; sin él, no", async () => {
+    const mine = (await withExample("Me he equivocado con las pasivas, ¿puedo cambiarlas?")).answer;
+    expect(mine).toContain(`A tu nivel (${example.level}): ${goldRespecAt(texts, example.level)}.`);
+    expect((await asVisitor("¿cómo reseteo las pasivas?")).answer).not.toContain("A tu nivel");
+    // Un personaje recién creado lleva el nivel 1 de relleno: no se le da por bueno.
+    const blank = CharacterProfileSchema.parse({ ...example, level: 1, levelSource: "placeholder" });
+    const unknown = answerRespecQuestion(normalizeQuestion("¿puedo cambiar las pasivas?"), { guides, profile: blank, lang: "es", patch: "0.5.5" })!;
+    expect(unknown).not.toContain("A tu nivel");
+  });
+
+  it("cambiar las pasivas: sin la tabla no da cifras, y en inglés sale con las palabras del juego en inglés", () => {
+    const { goldRespec: _table, ...withoutTable } = texts;
+    const noTable = answerRespecQuestion(normalizeQuestion("¿puedo cambiar las pasivas?"), { guides, profile: null, lang: "es", patch: "0.5.5", texts: withoutTable })!;
+    expect(noTable).toContain("• Con quién: con el Encapuchado");
+    expect(noTable).toContain("La cifra, esto aún no lo sé, y no me lo invento.");
+    expect(noTable).not.toMatch(/\d+ de oro a nivel/);
+    expect(noTable).not.toContain("yo la leo así");
+    const english = answerRespecQuestion(normalizeQuestion("I messed up my passives, can I change them?"), { guides, profile: null, lang: "en", patch: "0.5.5" })!;
+    expect(english).toContain("• Who: the Hooded One.");
+    expect(english).toContain(`“${HOODED_ONE_QUEST.en.step}”`);
+    expect(english).toContain(`${goldRespecAt(texts, 10)} gold at level 10`);
+    expect(isRespecQuestion(normalizeQuestion("where do I put my passive points?"))).toBe(false);
+  });
+
+  it("¿dónde pongo los puntos? sin personaje: pide clase y habilidad, y con las dos contesta los primeros notables", async () => {
+    const bare = (await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer;
+    expect(bare.startsWith("Depende de dos cosas: tu clase")).toBe(true);
+    expect(bare).toContain("«Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?»");
+    expect(bare).not.toContain("Tu árbol de pasivas");
+
+    // La frase de ejemplo que se le propone tiene que funcionar.
+    const both = (await asVisitor("Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?")).answer;
+    expect(both.startsWith("Desde la salida de la Bruja, para Bola de fuego:\n1. ")).toBe(true);
+    expect(both).toMatch(/\n1\. .+ \(\d+ puntos?\): .+/);
+    expect(both).toContain("Los puntos se cuentan desde cero");
+    expect(both).toContain("Sale del árbol oficial de pasivas");
+    const merc = (await asVisitor("juego con un mercenario y esquirlas galvánicas, ¿qué notables cojo primero?")).answer;
+    expect(merc.startsWith("Desde la salida del Mercenario, para Esquirlas galvánicas:")).toBe(true);
+
+    const onlyClass = (await asVisitor("soy monje, ¿qué pasivas cojo?")).answer;
+    expect(onlyClass).toContain("Para el Monje me falta la habilidad con la que haces daño.");
+    const onlySkill = (await asVisitor("uso chispa, ¿dónde pongo los puntos del árbol?")).answer;
+    expect(onlySkill).toContain("Para Chispa me falta tu clase.");
+
+    const english = (await asVisitor("I'm a witch and I use Fireball, where do I put my passive points?", "en")).answer;
+    expect(english.startsWith("From the Witch's start, for Fireball:\n1. ")).toBe(true);
+  });
+
+  it("con personaje, la pregunta del árbol sigue contestando desde su árbol", async () => {
+    const answer = (await withExample("¿Dónde pongo los puntos de pasiva?")).answer;
+    expect(answer.startsWith("Por dónde seguir en tu árbol (para ")).toBe(true);
+    expect(answer).toContain("«Tu árbol de pasivas»");
   });
 
   it("al visitante no lo manda a «Editar personaje» para la ascendencia", async () => {
@@ -229,19 +354,68 @@ describe("monedas, oro y comercio", () => {
     expect((await asVisitor("donde farmeo oro rapido")).intent).toBe("unsupported");
   });
 
-  it("el comercio: «esto aún no lo sé», y a dónde ir", async () => {
-    const answer = (await asVisitor("¿Cómo comercio con otros jugadores?")).answer;
-    expect(answer.startsWith("Esto aún no lo sé")).toBe(true);
-    expect(answer).toContain("pathofexile2.com");
+  it("el comercio: comprar, vender y monedas según el foro oficial, y lo que sigue sin saber", async () => {
+    for (const ask of [asVisitor, withExample]) {
+      const answer = (await ask("¿Cómo comercio con otros jugadores?")).answer;
+      expect(answer.startsWith("Hay dos sitios, según el foro oficial del juego")).toBe(true);
+      expect(answer).toContain("• Comprar una pieza:");
+      expect(answer).toContain("las monedas (orbes) por el «Currency Exchange»");
+      expect(answer).toContain("Pagas además un coste en oro.");
+      expect(answer).toContain("• Vender una pieza: hace falta una pestaña de mercader («Merchant's Tab»)");
+      expect(answer).toContain("(40 puntos; gratis no dan ninguna)");
+      expect(answer).toContain("cobras hablando con Ange en tu guarida («Manage Shop»)");
+      expect(answer).toContain("Mayús + Alt + clic");
+      // Lo que no se ha podido comprobar se dice, y no hay precios.
+      expect(answer).toContain("Lo que aún no sé: desde dónde se abre el mercado dentro del juego");
+      expect(answer).toContain("Aquí no tengo precios.");
+      expect(answer).toContain("(25-8-2025)");
+      // Corta: el visitante la lee en una caja de chat pequeña.
+      expect(answer.length).toBeLessThan(1000);
+    }
+    expect((await asVisitor("How do I trade with other players?", "en")).answer).toContain("• Selling an item: you need a Merchant's Tab, bought in the game's shop");
     // Preguntar un precio no es preguntar cómo se comercia.
     expect(isTradeQuestion(" cuanto vale mi arma en el mercado ")).toBe(false);
   });
 
-  it("lo que trae un parche: «esto aún no lo sé», con el parche de los datos", async () => {
-    const answer = (await asVisitor("¿Qué clases nuevas trae la 1.0?")).answer;
+  it("la 1.0: lo anunciado por GGG, dicho como anuncio, y lo que no se sabe", async () => {
+    for (const ask of [asVisitor, withExample]) {
+      const answer = (await ask("¿Qué clases nuevas trae la 1.0?")).answer;
+      expect(answer).toContain("dos clases nuevas, Sombra y Duelista («Shadow» y «Duelist»)");
+      expect(answer).toContain("«master two new classes, Shadow and Duelist»");
+      expect(answer).toContain("los actos 5 y 6");
+      expect(answer).toContain("Qué ascendencias y habilidades tendrán, esto aún no lo sé");
+      expect(answer).toContain("pathofexile.com/forum");
+      // Ni una ascendencia de las clases nuevas: no se ha leído en una fuente oficial.
+      expect(answer).not.toMatch(/Asesin|Assassin|Infiltr|Knight|Caballero|Master-at-Arms/i);
+    }
+    expect((await asVisitor("¿hay clases nuevas?")).answer).toContain("Sombra y Duelista");
+    expect((await asVisitor("What new classes does 1.0 bring?", "en")).answer).toContain("two new classes, Shadow and Duelist");
+  });
+
+  it("la 1.0: «aún no jugable» solo hasta el día que sale, y nada de anuncio con los datos ya en la 1.0", () => {
+    const ask = (patch: string, day: string) =>
+      answerFirstDayQuestion(normalizeQuestion("¿Qué clases nuevas trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T12:00:00Z`) })!;
+    expect(ask("0.5.5", "2026-12-10").startsWith("Anunciado, aún no jugable: la 1.0 trae dos clases nuevas")).toBe(true);
+    const launchDay = ask("0.5.5", "2026-12-11");
+    expect(launchDay.startsWith("Anunciado para la 1.0, que salía el 11 de diciembre")).toBe(true);
+    expect(launchDay).not.toContain("aún no jugable");
+    expect(launchDay).toContain("Mis datos aún son del parche 0.5.5");
+    // Con los datos de la web ya en la 1.0, el anuncio sobra: vuelve el «esto aún no lo sé» de siempre.
+    const after = ask("1.0.0", "2026-12-12");
+    expect(after.startsWith("Esto aún no lo sé")).toBe(true);
+    expect(after).not.toContain("Anunciado");
+  });
+
+  it("un parche que ya salió no es la 1.0: «esto aún no lo sé», con el parche de los datos y lo próximo", async () => {
+    const answer = (await asVisitor("¿Qué cambió en el último parche?")).answer;
     expect(answer.startsWith("Esto aún no lo sé")).toBe(true);
     expect(answer).toContain("parche 0.5.5");
+    expect(answer).toContain("Pregúntame «¿Qué trae la 1.0?».");
     expect(answer).toContain("pathofexile2.com");
+    expect((await asVisitor("¿Qué trae la 1.0?")).answer).toContain("Sombra y Duelista");
+    // «Nueva» de «nuevo para mí» no es una novedad del parche.
+    expect(isPatchNewsQuestion(normalizeQuestion("¿hay alguna clase buena para nuevos?"))).toBe(false);
+    expect(isPatchNewsQuestion(normalizeQuestion("¿qué clase nueva me recomiendas para empezar?"))).toBe(false);
   });
 });
 
@@ -283,6 +457,9 @@ describe("con la IA encendida", () => {
       "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
       "¿Cómo comercio con otros jugadores?",
       "¿Por qué muero tanto?",
+      "¿Qué clases nuevas trae la 1.0?",
+      "¿Dónde pongo los puntos de pasiva?",
+      "Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?",
     ]) {
       const withAi = await answerMentorQuery(
         { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },

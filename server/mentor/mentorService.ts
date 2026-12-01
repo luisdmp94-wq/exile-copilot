@@ -1880,7 +1880,10 @@ async function buildAnswer(
   // «¿Por dónde sigo en el árbol?»: las mismas reglas que la tarjeta del árbol.
   if (deps.tree && options.intentHint === undefined) {
     const treeAnswer = answerPassiveTreeQuestion(deps.tree, options.question, options.profile, lang);
-    if (treeAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, treeAnswer);
+    // Al visitante se le contesta tal cual (1-12-2026): es una respuesta del primer día, con su «depende de» delante.
+    if (treeAnswer !== null) {
+      return (isVisitorProfile(options.profile) ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, treeAnswer);
+    }
   }
 
   // «Necesito ayuda para mejorar Drenar esencia»: el nivel de su gema, el árbol

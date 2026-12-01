@@ -99,6 +99,9 @@ npm run data:texts
 npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.test.ts
 ```
 
+- Desde el 1-12 trae también la tabla de cuánto oro cuesta devolver una
+  pasiva a cada nivel (la respuesta a «¿puedo cambiar las pasivas?»). Si
+  poe2db la quita o la cambia de sitio, el script falla y lo dice.
 - Escribe `server/data/gameTexts.json` (18 monedas y 16 palabras clave, en
   español y en inglés). Si una moneda o una palabra clave ya no existe, el
   script falla y dice cuál: quitarla de la lista de `scripts/refresh-game-texts.ts`
@@ -111,6 +114,25 @@ npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.t
   (`POE2DB_GOLD_NOTES`, con su fecha).
 - Después, gratis: `npx tsx scripts/mentor-primer-dia.ts` y leer las 30
   respuestas.
+
+**3 ter. Lo que el Mentor cita del foro oficial** (`server/mentor/officialSources.ts`:
+el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
+
+- **«¿Qué clases nuevas trae la 1.0?»** contesta hoy «anunciado». Desde el
+  11-12 dice sola «que salía el 11 de diciembre»; cuando el parche de la web
+  pase a 1.x deja de salir el anuncio y vuelve el «esto aún no lo sé». Ese día
+  hay que escribirla de nuevo con datos: las clases ya estarán en el árbol
+  (paso 2) y hay que añadirlas a `CLASS_NAMES` (`basicsQuestions.ts`), a
+  `CLASS_EXPORT_NAME` (`shared/passiveTree.ts`) y a `CLASS_ASKS`
+  (`treeQuestion.ts`).
+- **El comercio** sale de unas preguntas frecuentes de agosto de 2025. Leer
+  las notas de la 1.0 en pathofexile.com/forum: si cambian el precio de la
+  pestaña de mercader, si dan una gratis o dónde se cobra, corregir la
+  respuesta (`answerTrade`) y su fuente.
+- **Devolver pasivas:** comprobar en las notas que sigue siendo el
+  Encapuchado y que su misión sigue en el acto 1.
+- El foro se lee sin navegador (`curl` con un `User-Agent` de navegador);
+  pathofexile2.com no, pide JavaScript.
 
 **4. Path of Building 2 en la web** («Tus números con PoB2», el editor del
 árbol y «Exportar a PoB2»). Cuando PoB2 publique su versión para la 1.0

@@ -14,13 +14,23 @@
  *  - el personaje del jugador.
  * Lo que ninguna trae se dice claro: «esto aún no lo sé», y a dónde ir.
  */
-import type { CharacterProfile } from "../../shared/domain.js";
+import { readCharacterLevel, type CharacterProfile } from "../../shared/domain.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion } from "./basicsQuestions.js";
-import { keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
+import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import type { GuideKnowledge } from "./guideKnowledge.js";
+import {
+  ANNOUNCED_1_0,
+  DUELIST_PRESS,
+  HOODED_ONE_QUEST,
+  OFFICIAL_FORUM,
+  OFFICIAL_READ_AT,
+  RESPEC_PATCH_NOTES,
+  TRADE_FAQ,
+  TRADE_PATCH_NOTES,
+} from "./officialSources.js";
 
 export interface FirstDayContext {
   guides: GuideKnowledge | null;
@@ -30,6 +40,8 @@ export interface FirstDayContext {
   patch: string;
   /** Solo para las pruebas: otros textos del juego (o ninguno). */
   texts?: GameTexts | null;
+  /** Solo para las pruebas: qué día es hoy. */
+  now?: Date;
 }
 
 /** Notas de la ficha del oro en poe2db (apartado de su comunidad, en inglés), leídas el 30-11-2026. */
@@ -47,6 +59,11 @@ const join = (parts: Array<string | null | undefined | false>) => parts.filter(B
 const quote = (text: string, lang: AdviceLang) => (lang === "en" ? `“${text}”` : `«${text}»`);
 const textsOf = (ctx: FirstDayContext) => (ctx.texts !== undefined ? ctx.texts : loadGameTexts());
 const visitorOf = (ctx: FirstDayContext) => ctx.profile === null || isVisitorProfile(ctx.profile);
+/** «2026-11-06» → «6-11-2026» en español; en inglés se deja como está. */
+const shownDate = (iso: string, lang: AdviceLang) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return lang === "en" ? iso : `${day}-${month}-${year}`;
+};
 
 function gameSource(texts: GameTexts, lang: AdviceLang, plural = true): string {
   return lang === "en"
@@ -116,6 +133,8 @@ const NEWS = new RegExp(
     "\\bacceso anticipado\\b|\\bearly access\\b",
     `\\bnuev[oa]s? ${THING}\\b.*\\b(?:trae|traen|hay|vienen|salen|sale|mete|meten|tiene)\\b`,
     `\\b${THING} nuev[oa]s? (?:trae|traen|hay|vienen|salen|sale|mete|meten|tiene|del? (?:parche|lanzamiento))\\b`,
+    // «¿Hay clases nuevas?»: el verbo delante. Solo con lo que no se confunde con «nuevo para mí».
+    "\\b(?:hay|habra|trae|traen|vienen|salen|meten|meter|sacar)\\b.*\\b(?:clases?|ascendencias?|actos?|ligas?|contenido) nuev[oa]s?\\b",
     "\\bque (?:ha )?cambi(?:a|o|ado) (?:en|con) (?:el|la) (?:parche|version|lanzamiento)\\b",
     "\\bpatch notes\\b|\\bnew patch\\b|\\blatest patch\\b|\\bwhat s new\\b|\\bwhats new\\b",
     "\\bnew (?:class|classes|ascendancy|ascendancies|skills|acts?|league|content)\\b",
@@ -126,17 +145,72 @@ export function isPatchNewsQuestion(q: string): boolean {
   return NEWS.test(q);
 }
 
+/** Nombra la 1.0 o el lanzamiento. */
+const NAMES_1_0 = /\b1 0\b|\bversion 1\b|\blanzamiento\b|\bacceso anticipado\b|\bearly access\b|\bfull release\b|\blaunch\b/;
+/** Pregunta por un parche que ya ha salido: de esos no hay notas en los datos. */
+const PAST_PATCH = /\bultimo parche\b|\bnotas del? parche\b|\bpatch notes\b|\blatest patch\b|\bque (?:ha )?cambi(?:a|o|ado)\b/;
+
+/**
+ * Lo anunciado para la 1.0 (1-12-2026). Solo vale mientras los datos de la
+ * web sean de antes de la 1.0: el día que se pongan al día, el anuncio sobra
+ * y vuelve el «esto aún no lo sé» de siempre hasta que se escriba otra cosa.
+ */
+function announced10(ctx: FirstDayContext): string | null {
+  if (!/^0\./.test(ctx.patch.trim())) return null;
+  const en = ctx.lang === "en";
+  const out = (ctx.now ?? new Date()).toISOString().slice(0, 10) >= ANNOUNCED_1_0.releaseDate;
+  const [shadow, duelist] = ANNOUNCED_1_0.classes;
+  const today = classList(ctx.lang).length;
+  const lead = en
+    ? out
+      ? `Announced for 1.0, due out on December 11 (Pacific time): two new classes, ${shadow.en} and ${duelist.en}. My data is still from patch ${ctx.patch}, so all I know about them is the announcement.`
+      : `Announced, not playable yet: 1.0 brings two new classes, ${shadow.en} and ${duelist.en}. It comes out on December 11 (Pacific time).`
+    : out
+      ? `Anunciado para la 1.0, que salía el 11 de diciembre (hora del Pacífico): dos clases nuevas, ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»). Mis datos aún son del parche ${ctx.patch}, así que de ellas solo sé el anuncio.`
+      : `Anunciado, aún no jugable: la 1.0 trae dos clases nuevas, ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»). Sale el 11 de diciembre (hora del Pacífico).`;
+  return en
+    ? join([
+        lead,
+        `Grinding Gear Games says so in its ExileCon announcement (${shownDate(ANNOUNCED_1_0.postedAt, "en")}): “master two new classes, Shadow and Duelist”. About the Duelist, its press release (${shownDate(DUELIST_PRESS.postedAt, "en")}) says it is a sword-focused melee class, the game's first with a sword, and a master of sword and shield.`,
+        `From the same announcement: Acts 5 and 6, which complete the campaign; a new endgame storyline; the “${ANNOUNCED_1_0.league}” league; massive balance changes; and the game becomes free to play.`,
+        `Which ascendancies and skills they'll have I don't know yet: I haven't read it in an official source, and I won't make it up. ${
+          today > 0 ? `What I have is patch ${ctx.patch}, with today's ${today} classes: ask me “Which class is best to start?” and I'll show them.` : ""
+        }`.trim(),
+        `Source: the official forum, ${OFFICIAL_FORUM} (read on ${OFFICIAL_READ_AT}), no AI. For the rest: ${OFFICIAL_SITE}.`,
+      ])
+    : join([
+        lead,
+        `Lo dice Grinding Gear Games en su anuncio de la ExileCon (${shownDate(ANNOUNCED_1_0.postedAt, "es")}): «master two new classes, Shadow and Duelist». Del Duelista, su nota de prensa (${shownDate(DUELIST_PRESS.postedAt, "es")}) dice que es una clase de cuerpo a cuerpo centrada en la espada, la primera del juego que la lleva, y que maneja espada y escudo.`,
+        `Del mismo anuncio: los actos 5 y 6, que completan la campaña; una historia nueva para el final del juego; la liga «${ANNOUNCED_1_0.league}»; cambios de balance grandes; y el juego pasa a ser gratis.`,
+        `Qué ascendencias y habilidades tendrán, esto aún no lo sé: no lo he leído en una fuente oficial, y no me lo invento. ${
+          today > 0 ? `Lo que tengo es el parche ${ctx.patch}, con las ${today} clases de hoy: pregúntame «¿Qué clase es mejor para empezar?» y te las enseño.` : ""
+        }`.trim(),
+        `Fuente: el foro oficial, ${OFFICIAL_FORUM} (leído el ${shownDate(OFFICIAL_READ_AT, "es")}), sin IA. Para lo demás: ${OFFICIAL_SITE}.`,
+      ]);
+}
+
 function answerPatchNews(q: string, ctx: FirstDayContext): string | null {
   if (!isPatchNewsQuestion(q)) return null;
-  return ctx.lang === "en"
+  const en = ctx.lang === "en";
+  const announced = announced10(ctx);
+  // «¿Qué clases nuevas trae la 1.0?», «¿hay clases nuevas?»: lo anunciado. «¿Qué cambió en el último parche?» no es eso.
+  if (announced && (NAMES_1_0.test(q) || !PAST_PATCH.test(q))) return announced;
+  const next = announced
+    ? en
+      ? "What comes next is announced, though: 1.0, on December 11. Ask me “What does 1.0 bring?”."
+      : "Lo próximo sí está anunciado: la 1.0, el 11 de diciembre. Pregúntame «¿Qué trae la 1.0?»."
+    : "";
+  return en
     ? join([
         "I don't know this yet: what a patch brings isn't in my data, and I won't make it up.",
         `What I have is the game as it is in patch ${ctx.patch}: gems, the passive tree and the act guides. When a patch comes out, the site's data is brought up to date.`,
+        next,
         `Where to look: Grinding Gear Games publishes news and patch notes on ${OFFICIAL_SITE}.`,
       ])
     : join([
         "Esto aún no lo sé: qué trae de nuevo un parche no está en mis datos, y no me lo invento.",
         `Lo que tengo es el juego tal como está en el parche ${ctx.patch}: gemas, árbol de pasivas y guías de los actos. Cuando sale un parche, los datos de la web se ponen al día.`,
+        next,
         `Dónde mirar: Grinding Gear Games publica las noticias y las notas del parche en ${OFFICIAL_SITE}.`,
       ]);
 }
@@ -382,7 +456,7 @@ export function isRespecQuestion(normalizedQuestion: string): boolean {
   return (
     /\b(?:cambiar(?:l[oa]s?)?|cambio|reasign\w*|resete\w*|reinici\w*|rehacer|rehago|deshacer|deshago|quitar(?:l[oa]s?)?|quito|devolver|devuelvo|recuperar|recupero|reembols\w*|respec\w*|redistribu\w*|borrar)\b/.test(q) ||
     /\bme (?:he )?equivo\w+/.test(q) ||
-    /\b(?:refund\w*|reset\w*|undo|reallocat\w*|respec\w*|take back|change my)\b/.test(q)
+    /\b(?:refund\w*|reset\w*|undo|reallocat\w*|respec\w*|take back|change (?:my|them|it)|messed up|mistake)\b/.test(q)
   );
 }
 
@@ -394,20 +468,61 @@ export function answerRespecQuestion(question: string, ctx: FirstDayContext): st
   const ascendancy = /\bascendencias?\b|\bascendanc/.test(q)
     ? keywordSentence(texts, "AscendancyPoints", ctx.lang, en ? /change your ascendancy|change ascendanc/i : /cambiar de ascendencia/i)
     : null;
+  const quest = HOODED_ONE_QUEST[ctx.lang];
+  const who = en
+    ? `• Who: ${quest.npc}. The official 0.3.0 patch notes name his two options: identifying items and refunding passives (“Refund Passive”).`
+    : `• Con quién: con ${quest.npc}. Las notas oficiales del parche 0.3.0 nombran sus dos opciones: identificar objetos y devolver pasivas («Refund Passive»).`;
+  const since = en
+    ? `• From when: he is in the towns once you revive him, in act ${HOODED_ONE_QUEST.act}. It's the quest “${quest.quest}”; in the game's own words: ${quote(quest.step, "en")}`
+    : `• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto ${HOODED_ONE_QUEST.act}. Es la misión «${quest.quest}»; con las palabras del juego: ${quote(quest.step, "es")}`;
+
+  // Cuánto: la tabla de poe2db, con cuatro niveles de muestra y el del personaje si se sabe.
+  const table = texts?.goldRespec ?? null;
+  const reading = ctx.profile && !visitorOf(ctx) ? readCharacterLevel(ctx.profile) : null;
+  const mine = reading?.known ? goldRespecAt(texts, reading.level) : null;
+  const samples = [10, 30, 60, 90].flatMap((level) => {
+    const gold = goldRespecAt(texts, level);
+    return gold === null ? [] : [{ level, gold }];
+  });
+  let cost: string;
+  if (table && samples.length > 0) {
+    const shown = samples.map((entry, index) =>
+      en
+        ? `${entry.gold} gold at level ${entry.level}`
+        : index === 0
+          ? `${entry.gold} de oro a nivel ${entry.level}`
+          : `${entry.gold} a nivel ${entry.level}`,
+    );
+    const listed = en
+      ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`
+      : `${shown.slice(0, -1).join(", ")} y ${shown.at(-1)}`;
+    const yours = mine !== null && reading?.known ? (en ? ` At your level (${reading.level}): ${mine}.` : ` A tu nivel (${reading.level}): ${mine}.`) : "";
+    cost = en
+      ? `• How much: it goes up with your level. poe2db's “Gold Respec” table lists ${listed}.${yours} Ascendancy points, ${table.ascendancyTimes} times as much.`
+      : `• Cuánto: sube con tu nivel. La tabla «Gold Respec» de poe2db pone ${listed}.${yours} Los puntos de ascendencia, ${table.ascendancyTimes} veces más.`;
+  } else {
+    cost = en
+      ? "• How much: it goes up with your level (official 0.1.0e patch notes). The exact figure I don't know yet, and I won't make it up."
+      : "• Cuánto: sube con tu nivel (notas oficiales del parche 0.1.0e). La cifra, esto aún no lo sé, y no me lo invento.";
+  }
+  const perPoint =
+    table && samples.length > 0
+      ? en
+        ? "The table doesn't say in so many words that the price is per point: that's how I read it, and I can't check it."
+        : "La tabla no dice con esas palabras que el precio sea por cada punto: yo la leo así, y no lo puedo comprobar."
+      : "";
+
   return join([
-    en
-      ? "Yes, they can be changed: taking back passive points costs gold."
-      : "Sí, se pueden cambiar: devolver puntos de pasiva cuesta oro.",
-    en
-      ? `It comes from poe2db's gold page, which lists passive respec among the uses of gold (read on ${POE2DB_GOLD_NOTES.fetchedAt}).`
-      : `Sale de la ficha del oro en poe2db, que pone devolver pasivas («passive respec») entre los usos del oro (leída el ${POE2DB_GOLD_NOTES.fetchedAt}).`,
-    en
-      ? "Which character in town does it, from when and how much each point costs: I don't know yet, and I won't make it up."
-      : "Con qué personaje del pueblo se hace, desde cuándo y cuánto cuesta cada punto: esto aún no lo sé, y no me lo invento.",
+    en ? "Yes, they can be changed: taking back a passive point costs gold." : "Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.",
+    [who, since, cost].join("\n"),
+    perPoint,
     ascendancy ? `${en ? "The ascendancy, in the game's own words:" : "La ascendencia, con las palabras del juego:"} ${quote(ascendancy, ctx.lang)}` : "",
     en
       ? "Before undoing anything: ask me “Where do I put my passive points?” and I'll tell you where to go next."
       : "Antes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir.",
+    en
+      ? `Source: the official patch notes for ${RESPEC_PATCH_NOTES.who.patch} and ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}) and poe2db's pages for gold and for the quest, read on ${HOODED_ONE_QUEST.fetchedAt}. No AI.`
+      : `Fuente: las notas oficiales de los parches ${RESPEC_PATCH_NOTES.who.patch} y ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}) y las fichas del oro y de la misión en poe2db, leídas el ${shownDate(HOODED_ONE_QUEST.fetchedAt, "es")}. Sin IA.`,
   ]);
 }
 
@@ -597,16 +712,29 @@ export function isTradeQuestion(q: string): boolean {
 
 function answerTrade(q: string, ctx: FirstDayContext): string | null {
   if (!isTradeQuestion(q)) return null;
-  return ctx.lang === "en"
+  const en = ctx.lang === "en";
+  const faq = shownDate(TRADE_FAQ.postedAt, ctx.lang);
+  const { search, both } = TRADE_PATCH_NOTES;
+  return en
     ? join([
-        "I don't know this yet: I have no data on how trading between players works, and I won't make it up.",
-        "The little I do have: gold can't be traded between players (a note on poe2db), and what each currency does (“What is a Regal Orb for?”).",
-        `Where to look: the game's official site, ${OFFICIAL_SITE}.`,
+        "There are two places, going by the game's official forum: items go through the trade market, and currency (orbs) through the Currency Exchange.",
+        [
+          "• Buying an item: search for it in the in-game trade market or on the official trade website (pathofexile.com, “Trade”). You also pay a gold cost.",
+          "• Selling an item: you need a Merchant's Tab, bought in the game's shop (40 points; none is given for free). You price each item and collect what you earn by talking to Ange in your hideout (“Manage Shop”).",
+          "• Seeing prices: Shift + Alt + click on an item of yours fills in the market search with it.",
+        ].join("\n"),
+        "What I don't know yet: where you open the market from inside the game, and what your item is worth. I have no prices here.",
+        `Source: Grinding Gear Games' trade FAQ (${faq}) and the patch notes for ${search.patch} and ${both.patch}, on ${OFFICIAL_FORUM}. No AI.`,
       ])
     : join([
-        "Esto aún no lo sé: de cómo se comercia entre jugadores no tengo datos, y no me lo invento.",
-        "Lo poco que sí tengo: el oro no se puede comerciar entre jugadores (nota de poe2db), y qué hace cada moneda («¿Para qué sirve un Orbe regio?»).",
-        `Dónde mirar: la web oficial del juego, ${OFFICIAL_SITE}.`,
+        "Hay dos sitios, según el foro oficial del juego: las piezas van por el mercado y las monedas (orbes) por el «Currency Exchange».",
+        [
+          "• Comprar una pieza: búscala en el mercado del propio juego o en la web oficial de comercio (pathofexile.com, apartado «Trade»). Pagas además un coste en oro.",
+          "• Vender una pieza: hace falta una pestaña de mercader («Merchant's Tab»), que se compra en la tienda del juego (40 puntos; gratis no dan ninguna). Pones precio a cada pieza y cobras hablando con Ange en tu guarida («Manage Shop»).",
+          "• Ver precios: Mayús + Alt + clic sobre una pieza tuya rellena la búsqueda del mercado con ella.",
+        ].join("\n"),
+        "Lo que aún no sé: desde dónde se abre el mercado dentro del juego, ni cuánto vale tu pieza. Aquí no tengo precios. Los nombres van en inglés, como los escribe GGG.",
+        `Fuente: las preguntas frecuentes del comercio de Grinding Gear Games (${faq}) y las notas de los parches ${search.patch} y ${both.patch}, en ${OFFICIAL_FORUM}. Sin IA.`,
       ]);
 }
 

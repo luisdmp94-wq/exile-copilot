@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   buildTreeGraph,
+  classStartFor,
   readAllocated,
   exportClassName,
   treeForClass,
@@ -60,6 +61,11 @@ export interface TreeKnowledge {
   tree: PassiveTreeData;
   gems: GemData;
   locale: GemLocale;
+}
+
+/** El nodo donde empieza una clase en el árbol, o null si la clase no se reconoce. */
+export function classStartKey(tree: PassiveTreeData, characterClass: string | null): string | null {
+  return classStartFor(graphFor(tree, characterClass), characterClass);
 }
 
 export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTreeAdviceRequest): PassiveTreeAdviceResponse {

@@ -42,6 +42,11 @@ es el paso 4 (gente real).
 | Ejemplo: a medias | 2 | 1 |
 | Ejemplo: mal | 12 | 0 |
 
+**Desde el 1-12** (ver «Las cuatro que quedaban», al final): las dos «aún no
+lo sé» (4 y 30) y las «a medias» (17 y 18) pasan a «bien». Quedan 30 de 30
+como visitante y 30 de 30 con el ejemplo, con el mismo aviso de arriba: las
+notas son mías y las reglas se escribieron mirando estas preguntas.
+
 «Mal» era casi siempre lo mismo: el «no lo sé» genérico sin decir a dónde ir,
 o una respuesta a otra cosa («¿qué es mejor, armadura, evasión o escudo de
 energía?» hablaba de llevar escudo; «me quedo sin frascos» y «¿qué hago
@@ -152,12 +157,14 @@ que la presente. Es más seco que antes.
 V = visitante, E = con el personaje de ejemplo. B bien · M a medias · X mal ·
 N «aún no lo sé» claro y con a dónde ir.
 
+Las filas 4, 17, 18 y 30 son del 1-12; el resto, del 30-11.
+
 | # | Pregunta | Antes V/E | Ahora V/E | Qué contesta ahora |
 | --- | --- | --- | --- | --- |
 | 1 | ¿Qué clase es mejor para empezar? | X/X | B/B | Que cuál es mejor no lo sabe con datos; qué decide la clase y las 8 clases con sus ascendencias (árbol oficial) |
 | 2 | Soy nuevo, ¿por dónde empiezo? | B/X | B/B | Tres primeros pasos; con personaje, otros tres |
 | 3 | ¿Qué build me hago para empezar? | B/B | B/B | Sin cambios |
-| 4 | ¿Qué clases nuevas trae la 1.0? | X/X | N/N | «Esto aún no lo sé», de qué parche son sus datos y la web oficial |
+| 4 | ¿Qué clases nuevas trae la 1.0? | X/X | B/B | «Anunciado, aún no jugable»: Sombra y Duelista, con la frase de GGG, y lo demás del anuncio (actos 5 y 6, liga, gratis). Las ascendencias: «aún no lo sé» |
 | 5 | ¿Qué arma me conviene usar? | X/X | B/B | Que no calcula daño; el arma decide los ataques, con cuántas habilidades tiene cada una |
 | 6 | ¿Qué habilidad me cojo? | B/B | B/B | Sin cambios |
 | 7 | Me ha caído una gema de habilidad sin tallar… | B/B | B/B | Sin cambios |
@@ -170,8 +177,8 @@ N «aún no lo sé» claro y con a dónde ir.
 | 14 | ¿Cuánta resistencia necesito? | B/M | B/B | Al de nivel alto le dice cuáles no llegan al 75 % de mapas |
 | 15 | ¿Qué es mejor, armadura, evasión o escudo de energía? | X/X | B/B | Que no decide cuál; la definición del juego de cada una |
 | 16 | Me quedo sin frascos de vida en los jefes | X/X | B/B | Cómo se recargan y el punto de control antes del jefe (texto del juego) |
-| 17 | ¿Dónde pongo los puntos de pasiva? | M/M | M/B | Sin personaje sigue necesitando el árbol, y ya no nombra tarjetas que el visitante no ve. Con el ejemplo propone tres notables: su árbol era inventado y ahora es de verdad (ver «El árbol del ejemplo») |
-| 18 | Me he equivocado con las pasivas, ¿puedo cambiarlas? | X/X | M/M | Que sí y que cuesta oro. Con quién, desde cuándo y cuánto: «aún no lo sé» |
+| 17 | ¿Dónde pongo los puntos de pasiva? | M/M | B/B | Sin personaje pide las dos cosas que hacen falta (clase y habilidad) y, si se las dices en el chat, da los primeros notables desde la salida de esa clase. Con el ejemplo, tres notables desde su árbol |
+| 18 | Me he equivocado con las pasivas, ¿puedo cambiarlas? | X/X | B/B | Con quién (el Encapuchado), desde cuándo (acto 1, su misión) y cuánto (tabla de poe2db por nivel; con personaje, la cifra de su nivel). Dice que «por cada punto» es su lectura de la tabla |
 | 19 | ¿Qué subo, fuerza, destreza o inteligencia? | B/B | B/B | Sin cambios |
 | 20 | ¿Cuándo elijo la ascendencia? | M/B | B/B | Empieza por dónde se consigue. Ya no manda a «Editar personaje» |
 | 21 | ¿Qué ascendencia es mejor? | X/B | B/B | Empieza por «no lo decido yo»; «¿qué ascendencias tiene la bruja?» las lista |
@@ -183,7 +190,7 @@ N «aún no lo sé» claro y con a dónde ir.
 | 27 | ¿Para qué sirve un Orbe regio? | X/X | B/B | El texto del juego, cómo se usa y el consejo de la guía. Vale para 16 monedas básicas |
 | 28 | Me ha caído una pieza amarilla… | B/B | B/B | Nombre del comparador al día («Compara una pieza») |
 | 29 | ¿En qué gasto el oro? | X/X | B/B | El texto del juego, las notas de poe2db y los consejos de vendedor de las guías |
-| 30 | ¿Cómo comercio con otros jugadores? | X/X | N/N | «Esto aún no lo sé» y la web oficial |
+| 30 | ¿Cómo comercio con otros jugadores? | X/X | B/B | Comprar, vender (pestaña de mercader y Ange) y monedas, según el foro oficial. Lo que no sabe lo dice: desde dónde se abre el mercado en el juego, y precios |
 
 ## De dónde sale cada dato
 
@@ -200,25 +207,34 @@ Nada es de memoria ni de la IA.
 - **Árbol oficial de pasivas**: las clases y sus ascendencias.
 - **Ficha del oro en poe2db** (notas de su comunidad, leídas el 30-11): que
   el oro paga apuestas, devolver pasivas e intercambio de monedas, y que no se
-  comercia entre jugadores. Es la única fuente de «devolver pasivas cuesta
-  oro»; por eso esa respuesta dice lo que no sabe.
+  comercia entre jugadores. Desde el 1-12 también su tabla «Gold Respec»
+  (cuánto oro cuesta devolver una pasiva a cada nivel), que trae
+  `npm run data:texts`.
+- **Foro oficial de Grinding Gear Games** (pathofexile.com/forum, desde el
+  1-12): el anuncio de la 1.0, las preguntas frecuentes del comercio y cuatro
+  notas de parche. Cada hilo, con su fecha y su frase en inglés, está en
+  `server/mentor/officialSources.ts`.
 
 ## Lo que el Mentor sigue sin saber (y lo dice)
 
 - Qué clase, qué arma o qué ascendencia es **mejor**. No hay datos para
   compararlas. Dice qué decide cada cosa y qué hay.
-- Cómo se comercia entre jugadores. Se intentó leer la wiki del juego
-  (poe2wiki.net): rechaza las lecturas automáticas. No se inventó nada.
-- Con qué personaje del pueblo se devuelven las pasivas, desde cuándo y
-  cuánto cuesta cada punto.
+- ~~Cómo se comercia entre jugadores.~~ Contestado el 1-12 con el foro
+  oficial. Sigue sin saber desde dónde se abre el mercado dentro del juego,
+  cuánto oro cuesta cada compra y cuánto vale una pieza.
+- ~~Con qué personaje del pueblo se devuelven las pasivas, desde cuándo y
+  cuánto cuesta cada punto.~~ Contestado el 1-12. Lo único sin comprobar: que
+  el precio de la tabla sea por cada punto (la respuesta lo dice).
 - Cómo se juegan los interludios y los mapas.
 - Los rituales, las brechas, el delirio, las expediciones y los abismos.
   Desde el 1-12, si la pregunta nombra uno, lo dice en la primera frase y
   después da el consejo de siempre (ver el diario de
   [PLAN-LANZAMIENTO.md](PLAN-LANZAMIENTO.md)).
-- Qué trae la 1.0. El día 11 los datos se ponen al día
-  ([DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md), paso «3 bis» para estos textos).
-- Dónde poner las pasivas sin tener el árbol del personaje.
+- De la 1.0, todo lo que no está en el anuncio de GGG: las ascendencias y
+  las habilidades de las dos clases nuevas, qué cambia en el balance. El día
+  11 los datos se ponen al día ([DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md), pasos
+  «3 bis» y «3 ter»).
+- Dónde poner las pasivas si no se dice ni la clase ni la habilidad.
 
 ## Reglas nuevas
 
@@ -469,3 +485,81 @@ a fondo necesito tu equipo», cuando aún no tiene ni personaje.
 - **P2 deja de ser pregunta de control**: se arregló mirándola. El control
   limpio son las otras 19. En la medición con IA del 1-12 sale igual antes y
   después, porque la contesta la regla y no llega a la IA.
+
+## Las cuatro que quedaban (1-12)
+
+Las dos «aún no lo sé» (4 y 30) y las dos «a medias» (17 y 18). Sin IA y sin
+gastar cupo. Medido antes y después con `npx tsx scripts/mentor-primer-dia.ts`
+(respuestas en `docs/mediciones/paso-3/cuatro-antes-sin-ia.json` y
+`cuatro-despues-sin-ia.json`).
+
+**De dónde sale cada dato.** Solo de dos sitios: el foro oficial de GGG, que
+se deja leer (pathofexile2.com no: pide JavaScript), y poe2db.
+
+| Pregunta | Dato | Fuente |
+| --- | --- | --- |
+| 4 | Dos clases nuevas, Shadow y Duelist; actos 5 y 6; liga «Conquerors of Wraeclast»; gratis el 11-12 | Anuncio de la ExileCon, GGG, 6-11-2026 (hilo 4012710) |
+| 4 | El Duelista: cuerpo a cuerpo, de espada, con escudo | Nota de prensa de GGG, 25-8-2026 (hilo 3999509) |
+| 4 | Que en español son «Sombra» y «Duelista» | Sus fichas en poe2db en español |
+| 18 | Lo hace el Encapuchado («Refund Passive») y está en los pueblos | Notas del parche 0.3.0, GGG, 21-8-2025 (hilo 3826682) |
+| 18 | Se le revive en el acto 1, misión «La sombra misteriosa» | Ficha de la misión en poe2db (textos del juego) |
+| 18 | El precio sube con el nivel del personaje | Notas del parche 0.1.0e, GGG, 18-12-2024 (hilo 3645467) |
+| 18 | Cuánto a cada nivel, y la ascendencia 5 veces más | Tabla «Gold Respec» de la ficha del oro en poe2db |
+| 30 | Pestaña de mercader, 40 puntos, ninguna gratis, Ange, quién paga el oro, monedas por el «Currency Exchange» | Preguntas frecuentes del comercio, GGG, 25-8-2025 (hilo 3828185) |
+| 30 | Mercado dentro del juego, web de comercio, Mayús + Alt + clic | Notas de los parches 0.5.0 (22-5-2026) y 0.5.5 (3-9-2026), GGG |
+
+**Lo que no se pudo comprobar y no entra:**
+
+- Las ascendencias de las dos clases nuevas. La prensa las nombra; en el foro
+  oficial no las encontré. La respuesta dice «aún no lo sé».
+- Que el precio de la tabla sea por cada punto. La respuesta dice que es su
+  lectura.
+- Desde dónde se abre el mercado dentro del juego, y cómo se llaman en el
+  juego en español la pestaña de mercader y sus menús. Van en inglés, como los
+  escribe GGG, y la respuesta lo dice.
+- Las preguntas frecuentes del comercio son de agosto de 2025. Las notas del
+  0.5.0 y del 0.5.5 siguen hablando de lo mismo, pero el precio de la pestaña
+  o lo de «ninguna gratis» pueden cambiar con la 1.0. La respuesta lleva la
+  fecha.
+
+**La 17, sin personaje.** Antes: «necesito tu personaje y su árbol». Ahora
+pide las dos cosas que hacen falta, clase y habilidad, y pone un ejemplo de
+frase. Con esa frase («Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos
+de pasiva?») contesta tres notables desde la salida de la Bruja y uno de
+defensa, con sus puntos, con las mismas reglas que la tarjeta del árbol. Si
+solo dice la clase o solo la habilidad, le pide la otra. Los puntos se cuentan
+desde cero y la respuesta lo dice. Con la IA encendida sale tal cual, como las
+demás del primer día.
+
+**La 4 tiene fecha de caducidad, y la lleva puesta.** «Aún no jugable» solo
+sale hasta el 10-12; desde el 11 dice «que salía el 11 de diciembre» y que sus
+datos aún son del parche viejo. Cuando los datos de la web pasen a la 1.0, el
+anuncio deja de salir solo y vuelve el «esto aún no lo sé» hasta que se
+escriba la respuesta con datos de verdad (paso «3 ter» del día de la 1.0).
+«¿Qué cambió en el último parche?» no es la 1.0: sigue en «aún no lo sé», con
+un «lo próximo sí está anunciado».
+
+**Las otras 26 no cambian.** De las 60 respuestas (30 como visitante y 30 con
+el ejemplo) cambian 7: las de estas cuatro preguntas (la 17 con el ejemplo ya
+estaba bien y sale igual). Las otras 53 salen letra por letra, salvo la fecha
+de lectura de poe2db, que pasa del 30-11 al 1-12.
+
+**Lo de antes tampoco.** Las 84 preguntas de las mediciones viejas, sin IA,
+antes y después: cambia una, «¿cómo vendo cosas a otros jugadores?», que pasa
+del «aún no lo sé» a la respuesta del comercio. En el control de paráfrasis
+mejoran dos, las que estaban a medias: P12 («¿en qué gasto los puntos del
+árbol?») y P13 («¿cómo reseteo los talentos?»). P3 y P20 siguen en el «no lo
+sé» genérico: son de control y no se tocaron mirándolas.
+
+**Visto en el navegador** (local, sin IA, como visitante): las cuatro, en
+escritorio (1280 × 900) y en móvil (375 × 812).
+
+**Un fallo que salió al mirarlas, arreglado:** cuando una respuesta era más
+alta que la caja del chat, el chat bajaba hasta el final y lo primero que se
+leía era la última línea («Fuente: …»). En el móvil pasaba con casi todas las
+respuestas largas. Ahora una respuesta más alta que la caja se enseña desde su
+primera línea; las que caben, como siempre. La respuesta del comercio se
+acortó además de 1.360 a 940 letras.
+
+**Sin medir con IA.** Las cuatro salen tal cual con la IA encendida (hay
+prueba), así que no pasan por ella.

@@ -1,7 +1,8 @@
 /**
  * Textos del propio juego que cita el Mentor (plan de lanzamiento, paso 3,
  * 30-11-2026): qué hace cada moneda básica y las definiciones de palabras
- * clave (armadura, evasión, frascos, resistencias…).
+ * clave (armadura, evasión, frascos, resistencias…). Desde el 1-12-2026,
+ * también la tabla de cuánto oro cuesta devolver una pasiva a cada nivel.
  *
  * Fuente: poe2db.tw/sp y poe2db.tw/us, que publican los textos del cliente en
  * español y en inglés. No se interpreta nada: se copia el texto tal cual.
@@ -127,11 +128,32 @@ for (const id of KEYWORDS) {
   console.log(`palabra ${id}: ${es.text.slice(0, 60)}…`);
 }
 
+/**
+ * Cuánto oro cuesta devolver una pasiva, por nivel del personaje: la tabla
+ * «Gold Respec» de la ficha del oro (datos del cliente que publica poe2db).
+ * Encima de la tabla pone por cuánto se multiplica para la ascendencia.
+ */
+function parseGoldRespec(page: string, url: string): { source: string; byLevel: number[]; ascendancyTimes: number } {
+  const pane = /<div id="GoldRespec"[\s\S]*?<\/table>/.exec(page)?.[0];
+  if (!pane) throw new Error(`Sin tabla «Gold Respec» en ${url}`);
+  const rows = [...pane.matchAll(/<tr><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
+  const ascendancy = /Ascendancy:\s*Gold\*(\d+(?:\.\d+)?)/.exec(pane)?.[1];
+  if (rows.length < 90 || !ascendancy) throw new Error(`Tabla «Gold Respec» incompleta en ${url}`);
+  rows.forEach(([level], index) => {
+    if (level !== index + 1) throw new Error(`Tabla «Gold Respec» desordenada en ${url} (fila ${index + 1})`);
+  });
+  return { source: url, byLevel: rows.map(([, gold]) => gold), ascendancyTimes: Number(ascendancy) };
+}
+
+const goldRespec = parseGoldRespec(await get(`${BASE}/us/Gold`), `${BASE}/us/Gold`);
+console.log(`devolver pasivas: ${goldRespec.byLevel.length} niveles (nivel 1 = ${goldRespec.byLevel[0]} de oro)`);
+
 const out = {
   source: `${BASE}/sp/ y ${BASE}/us/ (textos del cliente del juego)`,
   fetchedAt: new Date().toISOString().slice(0, 10),
   currencies,
   keywords,
+  goldRespec,
 };
 const target = fileURLToPath(new URL("../server/data/gameTexts.json", import.meta.url));
 writeFileSync(target, `${JSON.stringify(out, null, 2)}\n`);

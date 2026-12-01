@@ -178,13 +178,21 @@ async function preguntar(page, texto) {
  */
 const HOLGURA_SCROLL = 8;
 
-/** Espera a que el desplazamiento suave del hilo termine en el último turno. */
+/**
+ * Espera a que el desplazamiento suave del hilo termine en el último turno:
+ * abajo del todo o, si la última respuesta es más alta que la caja, con su
+ * principio arriba (desde el 1-12-2026 una respuesta larga se enseña desde su
+ * primera línea).
+ */
 async function esperarHiloAbajo(page) {
   await page.waitForFunction(
     (holgura) => {
       const cont = document.querySelector('[data-testid="mentor-hilo"]');
       if (cont === null) return false;
-      return cont.scrollTop + cont.clientHeight >= cont.scrollHeight - holgura;
+      if (cont.scrollTop + cont.clientHeight >= cont.scrollHeight - holgura) return true;
+      const ultimo = cont.lastElementChild;
+      if (ultimo === null || ultimo.getAttribute("data-testid") !== "mentor-turno-mentor") return false;
+      return Math.abs(ultimo.getBoundingClientRect().top - cont.getBoundingClientRect().top) <= holgura;
     },
     HOLGURA_SCROLL,
     { timeout: 15000 },
@@ -631,9 +639,11 @@ async function runFlow(mode, port) {
       return {
         turnos: turnos.length,
         desbordado: cont.scrollHeight > cont.clientHeight + 1,
-        // El final del último mensaje entra en la parte visible del contenedor.
+        // El final del último mensaje entra en la parte visible del contenedor;
+        // si el mensaje es más alto que la caja, lo que se ve es su principio.
         ultimoVisible:
-          cajaUltimo.bottom <= caja.bottom + holgura && cajaUltimo.bottom > caja.top,
+          (cajaUltimo.bottom <= caja.bottom + holgura && cajaUltimo.bottom > caja.top) ||
+          Math.abs(cajaUltimo.top - caja.top) <= holgura,
         paginaY: window.scrollY,
       };
     }, HOLGURA_SCROLL);

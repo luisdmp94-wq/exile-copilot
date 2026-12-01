@@ -17,6 +17,10 @@ const GameTextsSchema = z.object({
   fetchedAt: z.string(),
   currencies: z.record(z.string(), z.object({ source: z.string(), es: CurrencyTextSchema, en: CurrencyTextSchema })),
   keywords: z.record(z.string(), z.object({ es: KeywordTextSchema, en: KeywordTextSchema })),
+  /** Oro por devolver una pasiva a cada nivel del personaje (el primero es el nivel 1). Tabla «Gold Respec» de poe2db. */
+  goldRespec: z
+    .object({ source: z.string(), byLevel: z.array(z.number().int().positive()).min(1), ascendancyTimes: z.number().positive() })
+    .optional(),
 });
 export type GameTexts = z.infer<typeof GameTextsSchema>;
 
@@ -53,4 +57,10 @@ export function keywordLead(texts: GameTexts | null, id: string, lang: "es" | "e
   const text = keywordText(texts, id, lang);
   if (!text) return null;
   return sentencesOf(text).slice(0, count).join(" ");
+}
+
+/** Oro que cuesta devolver una pasiva a ese nivel, según la tabla de poe2db; null si la tabla no llega. */
+export function goldRespecAt(texts: GameTexts | null, level: number): number | null {
+  if (!Number.isInteger(level) || level < 1) return null;
+  return texts?.goldRespec?.byLevel[level - 1] ?? null;
 }

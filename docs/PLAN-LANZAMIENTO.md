@@ -730,3 +730,45 @@ Todo salió de tres frases de Luis.
 - Batería de la web en verde en cada publicación (2017 pruebas, `npm run
   build` y los recorridos, con la IA apagada); las 194 pruebas del overlay,
   también.
+
+### 1-12 · Las cuatro preguntas del primer día que quedaban
+
+De las 30 preguntas del primer día, dos decían «aún no lo sé» y dos se
+quedaban a medias. Las cuatro contestan ya. Sin IA y sin gastar cupo. El
+detalle, con la fuente de cada dato, en
+[PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md) («Las cuatro que quedaban»).
+
+- **«¿Qué clases nuevas trae la 1.0?»** «Anunciado, aún no jugable»: dos
+  clases, Sombra y Duelista, con la frase de GGG; y lo demás de su anuncio
+  (actos 5 y 6, liga nueva, el juego pasa a ser gratis). Las ascendencias no
+  están en una fuente oficial que yo haya podido leer: ahí dice «aún no lo sé».
+- **«¿Cómo comercio con otros jugadores?»** Comprar, vender y monedas, según
+  las preguntas frecuentes de GGG y las notas de parche. Dice lo que no sabe:
+  desde dónde se abre el mercado dentro del juego, y precios.
+- **«¿Puedo cambiar las pasivas?»** Con quién (el Encapuchado), desde cuándo
+  (acto 1, su misión) y cuánto (la tabla de poe2db; con personaje, la cifra de
+  su nivel).
+- **«¿Dónde pongo los puntos de pasiva?»** sin personaje: pide clase y
+  habilidad, y si se las dices en el chat da los primeros notables desde la
+  salida de esa clase. Antes solo decía «enséñame tu personaje».
+- **Fuente nueva:** el foro oficial de GGG se deja leer; pathofexile2.com no.
+  Todo lo citado está en `server/mentor/officialSources.ts`, con hilo y fecha.
+- **Medido gratis, antes y después.** De las 60 respuestas (30 como visitante,
+  30 con el ejemplo) cambian solo las de estas cuatro preguntas. Las 84
+  preguntas de las mediciones viejas: cambia una, a mejor (la del comercio).
+  Paráfrasis: mejoran dos (P12 y P13); ninguna empeora.
+- **Notas mías:** 30 de 30 «bien» como visitante y con el ejemplo. Vale el
+  aviso de siempre: las reglas se escribieron mirando estas preguntas.
+- **Un fallo que salió al mirarlas en el navegador, arreglado:** una respuesta
+  más alta que la caja del chat se enseñaba por el final («Fuente: …»). Ahora
+  empieza por su primera línea. En el móvil afectaba a casi todas las largas.
+- **Caduca el 11-12:** la respuesta de la 1.0 cambia sola de «aún no jugable»
+  a «que salía el 11», y deja de salir cuando los datos de la web sean de la
+  1.0. El comercio hay que repasarlo con las notas de la 1.0. Está apuntado en
+  [DIA-DE-LA-1.0.md](DIA-DE-LA-1.0.md), paso «3 ter».
+- **De paso:** el anuncio oficial dice «la campaña completa con los actos 5 y
+  6». De los interludios no dice nada.
+- Mirado en el navegador, en local y sin IA, como visitante: las cuatro, en
+  escritorio y en móvil.
+- Batería: lint, 2026 pruebas, `npm run build` y los recorridos en verde, con
+  la IA apagada.
