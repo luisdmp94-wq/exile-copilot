@@ -772,3 +772,5 @@ detalle, con la fuente de cada dato, en
   escritorio y en móvil.
 - Batería: lint, 2026 pruebas, `npm run build` y los recorridos en verde, con
   la IA apagada.
+- Publicado (addeb10). En producción se miró una, la del comercio: sale la
+  respuesta nueva.
