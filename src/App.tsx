@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, PictureInPicture2, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -53,6 +53,7 @@ import {
   type PlanResolution,
 } from "@shared/passiveRegistry.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -344,7 +345,10 @@ const APP_TEXT = texts(
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
     doorCharacter: "Enseñarle mi personaje",
     doorGuide: "Guía de tu acto",
-    doorOverlay: "Ventanita para jugar",
+    doorOverlay: "Overlay de Exile Copilot",
+    doorOverlayTesting: "En pruebas",
+    doorOverlayHook: "La guía de tu acto, encima del juego mientras juegas. Solo Windows.",
+    doorOverlayGo: "Ver y descargar",
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
     askGem: "¿Qué gema de asistencia pongo?",
@@ -420,7 +424,10 @@ const APP_TEXT = texts(
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
     doorCharacter: "Show it my character",
     doorGuide: "Your act's guide",
-    doorOverlay: "In-game overlay",
+    doorOverlay: "Exile Copilot overlay",
+    doorOverlayTesting: "In testing",
+    doorOverlayHook: "Your act's guide, on top of the game while you play. Windows only, in Spanish for now.",
+    doorOverlayGo: "See and download",
     doorMore: "More tools",
     askBuild: "Build your own",
     askGem: "Which support gem should I use?",
@@ -2098,6 +2105,38 @@ export default function App() {
                   />
                 </MentorBriefing>
                 <ResumeBanner onContinue={continueGuide} />
+                {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
+                    enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
+                    a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
+                <section
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  aria-label={t.doorOverlay}
+                  data-testid="portada-ventanita-tarjeta"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <PictureInPicture2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
+                        {t.doorOverlay}
+                        <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
+                          {t.doorOverlayTesting}
+                        </Badge>
+                      </p>
+                      <p className="text-sm text-muted-foreground">{t.doorOverlayHook}</p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0 self-start sm:self-center"
+                    data-testid="portada-ventanita"
+                    onClick={openVentanita}
+                  >
+                    <Download className="size-4" aria-hidden="true" />
+                    {t.doorOverlayGo}
+                  </Button>
+                </section>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
@@ -2120,16 +2159,6 @@ export default function App() {
                     }}
                   >
                     {t.doorGuide}
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 text-foreground/90 underline-offset-4 hover:text-primary hover:underline"
-                    data-testid="portada-ventanita"
-                    onClick={openVentanita}
-                  >
-                    {/* Era un enlace gris más: con su icono se ve que es otra cosa (una descarga). */}
-                    <PictureInPicture2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                    {t.doorOverlay}
                   </button>
                 </div>
                 <details

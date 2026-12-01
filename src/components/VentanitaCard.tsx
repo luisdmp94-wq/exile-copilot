@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, PictureInPicture2 } from "lucide-react";
-import { VENTANITA_DOWNLOAD_PATH, type VentanitaStatus } from "@shared/ventanita.js";
+import { overlayDownloadPath, type VentanitaStatus } from "@shared/ventanita.js";
 import { Badge } from "@/components/ui/badge";
 import { texts, useText } from "@/i18n/lang";
 import { api } from "@/lib/api";
 
 const TEXT = texts(
   {
-    title: "Ventanita para jugar",
+    title: "Overlay de Exile Copilot",
     hook: "Los pasos de esta guía, encima del juego mientras juegas.",
     open: "Descargar para Windows",
     testing: "En pruebas",
@@ -17,15 +17,15 @@ const TEXT = texts(
       "No manda nada tuyo. Solo pregunta aquí, de vez en cuando, si hay una versión nueva.",
       "Solo para Windows y, de momento, solo en español.",
     ],
-    warningTitle: "Windows te avisará al instalarla",
-    warning: "No está firmada, así que sale «Windows protegió su PC». Pulsa «Más información» y después «Ejecutar de todas formas».",
+    warningTitle: "Windows te avisará al instalarlo",
+    warning: "No está firmado, así que sale «Windows protegió su PC». Pulsa «Más información» y después «Ejecutar de todas formas».",
     download: (version: string) => `Descargar para Windows (versión ${version}, unos 120 MB)`,
-    notYet: "Todavía no está publicada. Vuelve en unos días.",
+    notYet: "Todavía no está publicado. Vuelve en unos días.",
     checking: "Mirando si hay una versión publicada…",
     feedback: "Está en pruebas: si algo falla, cuéntalo con «Avisar de un problema», al pie de la página.",
   },
   {
-    title: "In-game overlay",
+    title: "Exile Copilot overlay",
     hook: "This guide's steps, on top of the game while you play.",
     open: "Download for Windows",
     testing: "In testing",
@@ -45,7 +45,8 @@ const TEXT = texts(
 );
 
 /**
- * La ventanita (el overlay), ofrecida como descarga «en pruebas» (plan de
+ * El overlay (antes «la ventanita»: el nombre visible cambió el 1-12-2026;
+ * por dentro los archivos y los `data-testid` conservan el viejo), ofrecido como descarga «en pruebas» (plan de
  * lanzamiento, paso V). Vive en la guía del acto, porque es esa guía encima
  * del juego. Cerrada es una tarjeta con su botón; abierta, los avisos van antes del botón:
  * qué lee, que no está firmada y que solo está en español. El botón solo sale
@@ -70,7 +71,7 @@ export function VentanitaCard({ openRequest = 0 }: { openRequest?: number }) {
     api
       .ventanitaStatus()
       .then(setStatus)
-      .catch(() => setStatus({ available: false, version: null }));
+      .catch(() => setStatus({ available: false, version: null, file: null }));
   }, [open]);
 
   return (
@@ -121,7 +122,7 @@ export function VentanitaCard({ openRequest = 0 }: { openRequest?: number }) {
             <p className="text-sm text-muted-foreground">{t.checking}</p>
           ) : status.available && status.version !== null ? (
             <a
-              href={VENTANITA_DOWNLOAD_PATH}
+              href={overlayDownloadPath(status.file)}
               className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               data-testid="ventanita-descargar"
             >

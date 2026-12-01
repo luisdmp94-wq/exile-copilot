@@ -5,9 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApiApp } from "../../server/app.js";
 import { createVentanitaStatus, ventanitaRoutes } from "../../server/ventanita.js";
 import {
-  VENTANITA_DOWNLOAD_PATH,
   VENTANITA_FILES,
+  VENTANITA_INSTALLERS,
   VENTANITA_RELEASE_BASE,
+  overlayDownloadPath,
+  ventanitaInstallerOf,
   ventanitaTarget,
   ventanitaVersionOf,
 } from "../../shared/ventanita.js";
@@ -33,9 +35,17 @@ describe("descarga de la ventanita: a dónde lleva cada archivo", () => {
     expect(ventanitaTarget("")).toBeNull();
   });
 
-  it("el botón de la web baja el instalador, que es uno de los tres", () => {
-    expect(VENTANITA_DOWNLOAD_PATH).toBe("/ventanita/ExileCopilotVentanita-Setup.exe");
-    expect(ventanitaTarget(VENTANITA_DOWNLOAD_PATH.replace("/ventanita/", ""))).not.toBeNull();
+  it("el botón de la web baja el instalador que nombra latest.yml, y es uno de los conocidos", () => {
+    expect(ventanitaInstallerOf(LATEST_YML)).toBe("ExileCopilotVentanita-Setup.exe");
+    const renamed = LATEST_YML.replace(/ExileCopilotVentanita/g, "ExileCopilotOverlay");
+    expect(ventanitaInstallerOf(renamed)).toBe("ExileCopilotOverlay-Setup.exe");
+    expect(ventanitaInstallerOf(renamed.replace(/\n/g, "\r\n"))).toBe("ExileCopilotOverlay-Setup.exe");
+    // Un nombre que la web no deja pasar no se ofrece: se baja el de siempre.
+    expect(ventanitaInstallerOf("version: 9.9.9\npath: otra-cosa.exe\n")).toBeNull();
+    expect(ventanitaInstallerOf("<html>Not Found</html>")).toBeNull();
+    expect(overlayDownloadPath(null)).toBe("/overlay/ExileCopilotVentanita-Setup.exe");
+    expect(overlayDownloadPath("ExileCopilotOverlay-Setup.exe")).toBe("/overlay/ExileCopilotOverlay-Setup.exe");
+    for (const file of VENTANITA_INSTALLERS) expect(ventanitaTarget(file)).not.toBeNull();
   });
 
   it("lee la versión de latest.yml y no se inventa una", () => {
@@ -60,9 +70,9 @@ describe("¿hay ventanita publicada?", () => {
         return { ok: true, text: async () => LATEST_YML };
       },
     });
-    expect(await status()).toEqual({ available: true, version: "0.1.1" });
+    expect(await status()).toEqual({ available: true, version: "0.1.1", file: "ExileCopilotVentanita-Setup.exe" });
     clock = 9 * 60 * 1000;
-    expect(await status()).toEqual({ available: true, version: "0.1.1" });
+    expect(await status()).toEqual({ available: true, version: "0.1.1", file: "ExileCopilotVentanita-Setup.exe" });
     expect(calls).toBe(1);
     clock = 11 * 60 * 1000;
     await status();
@@ -79,7 +89,7 @@ describe("¿hay ventanita publicada?", () => {
         return { ok: false, text: async () => "Not Found" };
       },
     });
-    expect(await status()).toEqual({ available: false, version: null });
+    expect(await status()).toEqual({ available: false, version: null, file: null });
     clock = 60 * 1000;
     await status();
     expect(calls).toBe(1);
@@ -94,7 +104,7 @@ describe("¿hay ventanita publicada?", () => {
         throw new Error("sin red");
       },
     });
-    expect(await status()).toEqual({ available: false, version: null });
+    expect(await status()).toEqual({ available: false, version: null, file: null });
   });
 
   it("dos visitas a la vez hacen una sola consulta", async () => {
@@ -121,7 +131,7 @@ describe("direcciones de la ventanita en el servidor", () => {
       createApiApp({
         dbPath: ":memory:",
         config: { poeNinjaOffline: true },
-        ventanitaStatus: async () => ({ available: true, version: "0.1.1" }),
+        ventanitaStatus: async () => ({ available: true, version: "0.1.1", file: "ExileCopilotVentanita-Setup.exe" }),
       }),
     );
     app.use(ventanitaRoutes());
@@ -150,6 +160,18 @@ describe("direcciones de la ventanita en el servidor", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
+  it("/overlay y /overlay/<archivo> hacen lo mismo con el nombre nuevo", async () => {
+    const card = await fetch(`${base}/overlay`, { redirect: "manual" });
+    expect(card.status).toBe(302);
+    expect(card.headers.get("location")).toBe("/?open=overlay");
+    for (const file of VENTANITA_FILES) {
+      const response = await fetch(`${base}/overlay/${file}`, { redirect: "manual" });
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(`${VENTANITA_RELEASE_BASE}/${file}`);
+    }
+    expect((await fetch(`${base}/overlay/otra-cosa.exe`, { redirect: "manual" })).status).toBe(404);
+  });
+
   it("/ventanita, a secas, lleva a su tarjeta", async () => {
     const response = await fetch(`${base}/ventanita`, { redirect: "manual" });
     expect(response.status).toBe(302);
@@ -159,7 +181,7 @@ describe("direcciones de la ventanita en el servidor", () => {
   it("/api/ventanita dice si hay versión publicada", async () => {
     const response = await fetch(`${base}/api/ventanita`);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ available: true, version: "0.1.1" });
+    expect(await response.json()).toEqual({ available: true, version: "0.1.1", file: "ExileCopilotVentanita-Setup.exe" });
   });
 });
 

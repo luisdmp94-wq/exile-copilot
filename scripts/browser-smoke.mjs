@@ -2113,7 +2113,7 @@ async function runFlow(mode, port) {
       (await overlayCard.evaluate((card) => card.open)) &&
         (await overlayCard.innerText()).includes("Client.txt") &&
         (overlayAvailable === "true"
-          ? (await page.getByTestId("ventanita-descargar").getAttribute("href")) === "/ventanita/ExileCopilotVentanita-Setup.exe"
+          ? /^\/overlay\/ExileCopilot(Overlay|Ventanita)-Setup\.exe$/.test((await page.getByTestId("ventanita-descargar").getAttribute("href")) ?? "")
           : await page.getByTestId("ventanita-sin-publicar").isVisible()),
     );
     // Se vuelve con la flecha de la cabecera, para dejar el historial de áreas como estaba.

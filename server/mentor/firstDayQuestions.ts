@@ -447,8 +447,8 @@ function answerAfterCampaign(q: string, ctx: FirstDayContext): string | null {
     penalties,
     waystone ? `${en ? "Maps are opened with waystones. In the game's own words:" : "Los mapas se abren con piedras guía. Con las palabras del juego:"} ${quote(waystone, ctx.lang)}` : "",
     en
-      ? `How the Interludes and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. The in-game overlay (in testing, Windows, Spanish only) does follow the three Interludes step by step.`
-      : `Cómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. La ventanita para jugar (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.`,
+      ? `How the Interludes and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. The Exile Copilot overlay (in testing, Windows, Spanish only) does follow the three Interludes step by step.`
+      : `Cómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. El overlay de Exile Copilot (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.`,
     en ? "This comes from the site's guides and the game's own text (poe2db), no AI." : "Sale de las guías de la web y del texto del propio juego (poe2db), sin IA.",
   ]);
 }
