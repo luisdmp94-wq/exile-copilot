@@ -213,6 +213,12 @@ Con la zona hecha enseña adónde vas: «✓ La excavación → Ngakanu y El cor
 de la tribu». **▢** la despliega. Minimizada solo enseña lo que te dejaste al
 cambiar de acto.
 
+La línea no pasa del ancho normal de la ventanita. Si el nombre no cabe (7 de
+los 76 pasos: «Páramo de los mastodontes y La llanura de huesos»…), se recorta
+el nombre y la cuenta se lee siempre: «Páramo de los mastodontes y La llanura
+de … · 8/13». Con la zona hecha manda la siguiente; si de la hecha solo
+quedarían dos letras («✓ L…»), se queda el ✓ solo.
+
 **Ajustes:** el engranaje ⚙ de la derecha de la cabecera abre los ajustes en
 la propia ventanita: ruta completa o rápida, tamaño, fondo, compacta, solo con
 PoE2 delante, recompensas del acto, volver a su sitio, elegir Client.txt,

@@ -203,6 +203,9 @@ function levelText(view: StepView, character: string | null): string | null {
   return `zona nv ${view.areaLevel}${you}`;
 }
 
+/** Minimizada: por debajo de este ancho, de la zona hecha no se lee nada útil. */
+const TOO_SHORT_PX = 48;
+
 function draw(state: OverlayState): void {
   const { view, settings } = state;
   const outside = view.outside && !state.showSummary;
@@ -234,6 +237,7 @@ function draw(state: OverlayState): void {
   const missing = (outside || finished) && !state.problem && !replayText ? (view.restMissing ?? []) : [];
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
+    pos.className = "";
   } else if (goingTo) {
     const here = document.createElement("span");
     here.className = "ya";
@@ -242,16 +246,31 @@ function draw(state: OverlayState): void {
     there.className = "va";
     there.textContent = `→ ${goingTo.zone}`;
     pos.replaceChildren(here, there);
+    pos.className = "listo con-luego";
+    // Si la siguiente es tan larga que de la zona hecha solo quedarían dos letras («✓ L…»),
+    // se deja el ✓ solo: se lee mejor y la siguiente gana sitio.
+    if (here.scrollWidth > here.clientWidth && here.clientWidth < TOO_SHORT_PX) {
+      here.textContent = "✓";
+      here.classList.add("solo");
+    }
+  } else if (settings.minimized && !outside && !finished) {
+    // «Zona · 8/13»: si el nombre no cabe se recorta el nombre, no la cuenta.
+    const here = document.createElement("span");
+    here.className = "ya";
+    here.textContent = `${view.ready ? "✓ " : ""}${view.zone}`;
+    const count = document.createElement("span");
+    count.className = "cuenta";
+    count.textContent = `· ${view.number}/${view.total}`;
+    pos.replaceChildren(here, count);
+    pos.className = done ? "listo con-cuenta" : "con-cuenta";
   } else {
     pos.textContent = outside
       ? `${view.outsideText}${settings.minimized && missing.length > 0 ? ` · ${missingCount(missing.length, state.character)}` : ""}`
       : settings.minimized
-        ? finished
-          ? `✓ Campaña acabada${missing.length > 0 ? ` · ${missingCount(missing.length, null)}` : ""}`
-          : `${view.ready ? "✓ " : ""}${view.zone} · ${view.number}/${view.total}`
+        ? `✓ Campaña acabada${missing.length > 0 ? ` · ${missingCount(missing.length, null)}` : ""}`
         : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
+    pos.className = settings.minimized && done && !replayText ? "listo" : "";
   }
-  pos.className = goingTo ? "listo con-luego" : settings.minimized && done && !replayText ? "listo" : "";
   const minimize = byId("minimizar");
   minimize.textContent = settings.minimized ? "▢" : "–";
   minimize.title = settings.minimized ? "Desplegar" : "Minimizar";

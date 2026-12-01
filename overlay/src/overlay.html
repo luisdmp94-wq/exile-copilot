@@ -145,6 +145,11 @@
       /* Zona hecha: «✓ zona → la siguiente». Si no cabe, encoge la hecha y la siguiente se lee entera. */
       body.minimizada #pos.con-luego { display: flex; gap: 6px; }
       #pos .ya { flex: 0 1000 auto; min-width: 2.5em; overflow: hidden; text-overflow: ellipsis; }
+      #pos .ya.solo { min-width: 0; flex-shrink: 0; }
+      /* Sin acabar: «zona · 8/13». Si no cabe, se recorta el nombre; la cuenta se lee siempre. */
+      body.minimizada #pos.con-cuenta { display: flex; gap: 4px; }
+      #pos.con-cuenta .ya { flex: 0 1 auto; min-width: 0; }
+      #pos .cuenta { flex: none; }
       #pos .va { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--oro); }
     </style>
   </head>
