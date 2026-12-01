@@ -82,6 +82,18 @@ solo están aquí).
   si vas 6.
 - **Una partida por personaje:** al cambiar de personaje, la ventanita sigue
   la suya (zonas, recompensas, jefes) y guarda la del anterior.
+  - El juego no escribe con qué personaje entras. La ventanita lo sabe cuando
+    ese personaje sube de nivel, recibe algo o **muere** (desde el 1-12-2026).
+    Hasta entonces enseña la partida de antes y apunta lo que pasa.
+  - **Lo que marcas a mano** (Fin, las casillas, Re Pág y Av Pág) se apunta
+    igual: ya no se desmarca solo en la primera subida de nivel de la sesión.
+  - **Si sales a la pantalla de personajes sin haber subido de nivel**, lo
+    andado se queda cuando apareciste en la misma zona donde te quedaste y no
+    saliste de tu acto. Antes se tiraba siempre: en el registro de Luis pasó
+    cinco veces en noviembre de 2026 (la última, del paso 6 al 4 del
+    interludio 2). La regla se midió con ese registro, dos años y 37
+    personajes: acertó 328 veces y falló 3. Si no encaja (apareces en otra
+    zona), se sigue tirando: puede ser otro personaje.
 - **Lo que te dejas:** al pasar de acto avisa de las zonas con algo para
   siempre que no pisaste («Te dejaste en el acto 1: Villafrey (+30 de
   espíritu)»). Se va solo tras tres zonas. También al llegar a cada interludio
@@ -106,6 +118,19 @@ solo están aquí).
   Punta del botín, y dice qué jefes sin premio puedes saltarte.
 - Fuera de la campaña (actos e interludios) se queda en una línea que dice
   dónde estás: «En tu guarida», «En mapas» o «Fuera de la campaña».
+- **En tu guarida y en el pueblo del final del juego, lo que te dejaste**
+  (desde el 1-12-2026): «A Likewow le faltan 2 recompensas para siempre. Aún
+  puedes volver a por ellas», y la lista con su zona y su acto (seis como
+  mucho; el resto, con Ctrl+Alt+R). Minimizada, la línea dice «En tu guarida ·
+  a Likewow le faltan 2 para siempre». En un mapa, peleando, no sale.
+  - Cuenta hasta donde llegó el personaje, vaya por donde vaya ahora la guía
+    (quien ya acabó vuelve a un pueblo del acto 1 a comprar). El paso más
+    lejano que ha pisado no cuenta: aún lo está haciendo.
+  - Lleva el nombre del personaje porque, recién entrado al juego, la
+    ventanita aún no sabe con cuál juegas: la frase es verdad aunque estés
+    con otro.
+  - De un personaje viejo puede listar algo que sí cogió: solo sabe lo que el
+    juego escribió en Client.txt. Se quita marcándolo a mano en su paso.
 
 ## Ayuda al morir (encendida de serie)
 

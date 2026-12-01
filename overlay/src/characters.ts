@@ -1,5 +1,22 @@
 import type { LogEvent } from "./clientLog";
-import { NEW_RUN, onArea, onBoss, onDeath, onLevel, onReward, type Run } from "./run";
+import { actOfCode, normalizeCode, type RouteMode } from "./progress";
+import {
+  NEW_RUN,
+  onArea,
+  onBoss,
+  onDeath,
+  onDismissLeftBehind,
+  onDismissResistNotice,
+  onLevel,
+  onMarkStep,
+  onMove,
+  onReward,
+  onToggleBoss,
+  onTogglePickup,
+  onToggleReward,
+  onToggleSkip,
+  type Run,
+} from "./run";
 
 /**
  * Una partida por personaje. Client.txt no dice con quién entras, pero sí
@@ -11,6 +28,14 @@ import { NEW_RUN, onArea, onBoss, onDeath, onLevel, onReward, type Run } from ".
  * - En cuanto sale un nombre: si es el mismo, se confirma; si es otro
  *   personaje tuyo, lo apuntado desde que entraste pasa a su partida y la del
  *   anterior queda como estaba.
+ * - Si muere quien se creía que jugaba, ya se sabe: el registro nombra a quien
+ *   muere, y dos personajes de la misma cuenta no juegan a la vez.
+ * - Lo que el jugador marca a mano (Fin, las casillas, Re Pág y Av Pág) se
+ *   apunta igual que lo que escribe el juego: así no se pierde al confirmarse
+ *   quién juega.
+ * - Si se vuelve a la pantalla de entrada sin haberse sabido quién jugaba, lo
+ *   andado se queda cuando encaja con el personaje que se creía (ver
+ *   `walkedFits`); si no, se tira.
  * - Los demás jugadores (los que el registro dice que se unen o salen de tu
  *   zona) no cuentan: ni su nivel ni sus recompensas. De ellos solo se guarda
  *   una huella del nombre, no el nombre.
@@ -27,11 +52,22 @@ export interface Roster {
   runs: Record<string, Run>;
   /** Huellas de otros jugadores vistos. */
   others: string[];
-  /** Desde que se entró al juego no se sabe quién juega: quién era, su partida entonces y lo ocurrido desde entonces. */
-  unsure: { name: string | null; run: Run; events: LogEvent[] } | null;
+  /**
+   * Desde que se entró al juego no se sabe quién juega: quién era, su partida
+   * entonces, lo ocurrido desde entonces y la primera zona en la que apareció.
+   */
+  unsure: { name: string | null; run: Run; events: RunEvent[]; firstArea?: string | null } | null;
   /** De qué personaje se vino en el último cambio, por si el nombre nuevo resulta ser de otro jugador. */
   cameFrom: string | null;
 }
+
+/** Lo que el jugador hace a mano en la ventanita, con una tecla o con el ratón. */
+export type HandAction =
+  | { do: "move"; delta: 1 | -1; mode: RouteMode }
+  | { do: "mark" | "reward" | "boss" | "pickup" | "skip" | "dismiss-resist" | "dismiss-left" | "reset" };
+
+/** Lo que cambia una partida: lo que escribe el juego y lo que marca el jugador. */
+export type RunEvent = LogEvent | { kind: "hand"; action: HandAction };
 
 export const EMPTY_ROSTER: Roster = { current: null, run: NEW_RUN, runs: {}, others: [], unsure: null, cameFrom: null };
 
@@ -52,8 +88,33 @@ export function nameId(name: string): string {
  * Un evento del juego sobre una partida. `guessNew`: mientras no se sabe quién
  * juega, la orilla del río desde un acto posterior se toma por personaje nuevo.
  */
-function step(run: Run, event: LogEvent, guessNew: boolean): Run {
+function byHand(run: Run, action: HandAction): Run {
+  switch (action.do) {
+    case "move":
+      return onMove(run, action.delta, action.mode);
+    case "mark":
+      return onMarkStep(run);
+    case "reward":
+      return onToggleReward(run);
+    case "boss":
+      return onToggleBoss(run);
+    case "pickup":
+      return onTogglePickup(run);
+    case "skip":
+      return onToggleSkip(run);
+    case "dismiss-resist":
+      return onDismissResistNotice(run);
+    case "dismiss-left":
+      return onDismissLeftBehind(run);
+    case "reset":
+      return NEW_RUN;
+  }
+}
+
+function step(run: Run, event: RunEvent, guessNew: boolean): Run {
   switch (event.kind) {
+    case "hand":
+      return byHand(run, event.action);
     case "area":
       return onArea(run, event.code, event.level, guessNew);
     case "level":
@@ -70,13 +131,19 @@ function step(run: Run, event: LogEvent, guessNew: boolean): Run {
 }
 
 /** Apunta el evento en la partida que se ve y, si aún no se sabe quién juega, lo recuerda. */
-function here(roster: Roster, event: LogEvent): Roster {
-  const unsure = roster.unsure ? { ...roster.unsure, events: [...roster.unsure.events, event].slice(-MAX_EVENTS) } : null;
+function here(roster: Roster, event: RunEvent): Roster {
+  const unsure = roster.unsure
+    ? {
+        ...roster.unsure,
+        events: [...roster.unsure.events, event].slice(-MAX_EVENTS),
+        firstArea: roster.unsure.firstArea ?? (event.kind === "area" ? event.code : null),
+      }
+    : null;
   return { ...roster, run: step(roster.run, event, roster.unsure !== null || roster.current === null), unsure };
 }
 
 /** Lo ocurrido desde que se entró al juego, apuntado a la partida de quien resultó ser. */
-const replay = (events: LogEvent[], onto: Run) => events.reduce((run, event) => step(run, event, false), onto);
+const replay = (events: RunEvent[], onto: Run) => events.reduce((run, event) => step(run, event, false), onto);
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
@@ -150,12 +217,47 @@ function named(roster: Roster, name: string, event: LogEvent): Roster {
   return { ...roster, others: addOther(roster.others, nameId(name)) };
 }
 
+/**
+ * Se vuelve a la pantalla de entrada sin haberse sabido quién jugaba. ¿Lo
+ * andado desde la entrada anterior era del personaje que se creía? Se da por
+ * bueno si apareció en la misma zona donde ese personaje se quedó y no pisó
+ * nada de otro acto que el suyo o el siguiente.
+ *
+ * Medido el 1-12-2026 con un registro real de dos años y 37 personajes, usando
+ * de árbitro el nombre que salió después: acertó 328 veces y falló 3. Mirar
+ * solo el acto fallaba 54 (varios personajes en el acto 1 a la vez). Antes se
+ * tiraba siempre: a nivel alto, donde se sube poco, una sesión entera sin
+ * subir de nivel se perdía al salir a cambiar de personaje.
+ */
+function walkedFits(pending: NonNullable<Roster["unsure"]>): boolean {
+  const { firstArea, run, events } = pending;
+  if (!firstArea || run.area === null || normalizeCode(firstArea) !== normalizeCode(run.area)) return false;
+  const base = run.progress.act;
+  return events.every((event) => {
+    if (event.kind !== "area") return true;
+    const act = actOfCode(event.code);
+    return act === null || act === base || act === base + 1;
+  });
+}
+
+/** El jugador marca algo a mano: cambia la partida que se ve y queda apuntado. */
+export function onHand(roster: Roster, action: HandAction): Roster {
+  return here(roster, { kind: "hand", action });
+}
+
 export function onLog(roster: Roster, event: LogEvent): Roster {
   switch (event.kind) {
     case "login": {
-      // Si ya no se sabía quién jugaba, se parte otra vez de la última partida segura.
-      const base = roster.unsure ?? { name: roster.current, run: roster.run };
-      return { ...roster, run: base.run, unsure: { name: base.name, run: base.run, events: [] } };
+      const pending = roster.unsure;
+      // Dos entradas seguidas sin nombre: lo andado se queda si era suyo (`walkedFits`);
+      // si no, se parte otra vez de la última partida segura.
+      const base =
+        pending === null
+          ? { name: roster.current, run: roster.run }
+          : walkedFits(pending)
+            ? { name: pending.name, run: roster.run }
+            : pending;
+      return { ...roster, run: base.run, unsure: { name: base.name, run: base.run, events: [], firstArea: null } };
     }
     case "other": {
       const others = addOther(roster.others, event.id);
@@ -172,10 +274,15 @@ export function onLog(roster: Roster, event: LogEvent): Roster {
         cameFrom: null,
       };
     }
-    case "death":
-      // Solo las del personaje que se sabe que juega: la de otro del grupo no cuenta,
-      // y una muerte no dice quién eres (no pasa por `named`).
-      return roster.current !== null && roster.current === event.name ? here(roster, event) : roster;
+    case "death": {
+      // Solo las tuyas: la de otro del grupo no cuenta.
+      const believed = roster.current !== null && roster.current === event.name;
+      // Tras entrar al juego puede morir otro personaje tuyo, uno que ya se conocía.
+      const anotherOfYours = roster.unsure !== null && Object.hasOwn(roster.runs, event.name);
+      if (!believed && !anotherOfYours) return roster;
+      // El registro nombra a quien muere: si aún no se sabía quién jugaba, ya se sabe.
+      return roster.unsure ? named(roster, event.name, event) : here(roster, event);
+    }
     case "level":
       return named(roster, event.name, event);
     case "reward":

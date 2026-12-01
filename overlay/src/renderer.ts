@@ -155,6 +155,19 @@ function drawSummary(view: StepView): void {
 
 const MAX_MISSED_ROWS = 6;
 
+/**
+ * «a Likewow le faltan 3 para siempre» en la línea minimizada; «A Likewow le
+ * faltan 3 recompensas para siempre» de título. Lleva el nombre del personaje
+ * de esa partida: recién entrado al juego aún no se sabe con cuál juegas, y así
+ * la frase es verdad aunque estés con otro. Sin nombre, «te faltan».
+ */
+function missingCount(count: number, character: string | null, long = false): string {
+  const what = long ? (count === 1 ? " recompensa" : " recompensas") : "";
+  const who = character ? `a ${character} le` : "te";
+  const text = `${who} falta${count === 1 ? "" : "n"} ${count}${what} para siempre`;
+  return long ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : text;
+}
+
 /** Los ajustes: se marca lo elegido para que se vea de un vistazo. */
 function drawSettings(settings: Settings): void {
   const chosen: Record<string, string> = { ruta: settings.route, tamano: settings.size, fondo: settings.opacity };
@@ -214,6 +227,9 @@ function draw(state: OverlayState): void {
   // Mientras repasa Client.txt lo que se ve es la partida de antes: se dice, para que no parezca colgada.
   const replayText = state.replaying === null ? null : `Repasando Client.txt… ${state.replaying} %`;
   const goingTo = settings.minimized && done && !replayText ? view.next : null;
+  // En la guarida, con la campaña atrás: lo que quedó sin coger para siempre.
+  // Mientras se repasa el registro no se dice: la partida que se ve es la de antes.
+  const missing = outside && !state.problem && !replayText ? (view.restMissing ?? []) : [];
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
   } else if (goingTo) {
@@ -226,7 +242,7 @@ function draw(state: OverlayState): void {
     pos.replaceChildren(here, there);
   } else {
     pos.textContent = outside
-      ? view.outsideText
+      ? `${view.outsideText}${settings.minimized && missing.length > 0 ? ` · ${missingCount(missing.length, state.character)}` : ""}`
       : settings.minimized
         ? `${view.ready ? "✓ " : ""}${view.zone} · ${view.number}/${view.total}`
         : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
@@ -275,6 +291,19 @@ function draw(state: OverlayState): void {
       item.textContent = line;
       return item;
     }),
+  );
+
+  byId("faltan").hidden = missing.length === 0;
+  byId("faltan-titulo").textContent = `${missingCount(missing.length, state.character, true)}. Aún puedes volver a por ${missing.length === 1 ? "ella" : "ellas"}:`;
+  const missingShown = missing.slice(0, MAX_MISSED_ROWS);
+  byId("faltan-lista").replaceChildren(
+    ...missingShown.map((item) => {
+      const row = rewardLine("dejada", item.reward, `${item.zone} · ${stageName(item.act).toLowerCase()}`);
+      // Un punto, no el circulito del resumen: aquí no hay leyenda y parecería una casilla.
+      row.firstElementChild!.textContent = "•";
+      return row;
+    }),
+    ...(missing.length > missingShown.length ? [line("…", `y ${missing.length - missingShown.length} más (Ctrl+Alt+R)`, "resto")] : []),
   );
 
   // Los objetivos que el registro deja comprobar: la recompensa para siempre y el jefe.

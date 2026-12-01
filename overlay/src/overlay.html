@@ -100,6 +100,9 @@
       #resumen, #ajustes { display: none; margin-top: 6px; border-top: 1px solid var(--raya); padding-top: 5px; }
       body.con-resumen #resumen, body.con-ajustes #ajustes { display: block; }
       .panel-titulo { font-size: 11px; color: var(--suave); margin-bottom: 4px; }
+      /* En la guarida: lo que quedó sin coger en la campaña. Minimizada solo sale la cuenta, en la cabecera. */
+      #faltan { margin-top: 5px; border-top: 1px solid var(--raya); padding-top: 5px; }
+      #faltan[hidden], body.minimizada #faltan { display: none; }
       .lista { list-style: none; margin: 0; padding: 0; font-size: 12px; }
       .lista li { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; }
       .lista .marca { width: 10px; flex-shrink: 0; text-align: center; color: var(--suave); }
@@ -167,6 +170,10 @@
       <div id="muerte" hidden>
         <div id="muerte-titulo"></div>
         <ul id="muerte-lineas"></ul>
+      </div>
+      <div id="faltan" hidden>
+        <div id="faltan-titulo" class="panel-titulo"></div>
+        <ul id="faltan-lista" class="lista"></ul>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>

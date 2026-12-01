@@ -1,21 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BrowserWindow, Menu, Tray, app, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
-import { EMPTY_ROSTER, onLog, type Roster } from "./characters";
+import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
-  onDismissLeftBehind,
   onDismissNotice,
-  onDismissResistNotice,
-  onMove,
-  onMarkStep,
-  onToggleBoss,
-  onTogglePickup,
-  onToggleSkip,
-  onToggleReward,
   sanitizeRun,
   viewOf,
   type Run,
@@ -45,9 +37,11 @@ const KEYS =
  * en varias entregas, como los tres tatuajes; 6: Punta del botín se marca
  * sola con la frase de Farrow y entrar en ella da por cogidos los trozos;
  * 7: los interludios son tres actos más, con sus zonas P y sus recompensas;
- * 8: Siora, en Las piedras de Serle, se marca sola con su última frase).
+ * 8: Siora, en Las piedras de Serle, se marca sola con su última frase;
+ * 9: lo andado ya no se tira al volver a la pantalla de entrada sin haber
+ * subido de nivel, y una muerte tuya dice quién juega).
  */
-const LOG_FORMAT = 8;
+const LOG_FORMAT = 9;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */
@@ -243,10 +237,17 @@ function render(): void {
   });
 }
 
-function update(run: Run): void {
+/**
+ * Lo que el jugador marca a mano (teclas, casillas, cambiar de paso). Pasa por
+ * los personajes, igual que lo que escribe el juego: mientras no se sabe quién
+ * juega queda apuntado, y no se pierde cuando por fin sale su nombre. Antes
+ * solo cambiaba la partida que se ve, y un jefe marcado con Fin se desmarcaba
+ * solo en la primera subida de nivel de la sesión.
+ */
+function hand(action: HandAction): void {
   // Durante el repaso la partida es la de antes: lo que se marcara se perdería al acabar.
   if (replaying !== null) return;
-  saved = { ...saved, run };
+  keepRoster(onHand(roster(), action));
   persist();
   render();
 }
@@ -365,9 +366,9 @@ function setShortcuts(on: boolean): void {
     return;
   }
   const shortcuts: Array<[string, () => void]> = [
-    [KEYS.prev, () => update(onMove(saved.run, -1, saved.settings.route))],
-    [KEYS.next, () => update(onMove(saved.run, 1, saved.settings.route))],
-    [KEYS.reward, () => update(onMarkStep(saved.run))],
+    [KEYS.prev, () => hand({ do: "move", delta: -1, mode: saved.settings.route })],
+    [KEYS.next, () => hand({ do: "move", delta: 1, mode: saved.settings.route })],
+    [KEYS.reward, () => hand({ do: "mark" })],
     [KEYS.summary, toggleSummary],
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
@@ -513,7 +514,7 @@ function buildTrayMenu(): void {
       { label: "Fin: marcar la recompensa, o el jefe que no habla", enabled: false },
       { label: "Para moverla: arrastra el asa ⠿ de la izquierda", enabled: false },
       { type: "separator" },
-      { label: "Empezar de cero (personaje nuevo)", click: () => update(NEW_RUN) },
+      { label: "Empezar de cero (personaje nuevo)", click: () => hand({ do: "reset" }) },
       { label: "Elegir Client.txt…", click: () => void chooseLog() },
       { label: "Salir", click: () => app.quit() },
     ]),
@@ -601,17 +602,17 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "resumen":
       return togglePanel("resumen");
     case "recompensa":
-      return update(onToggleReward(saved.run));
+      return hand({ do: "reward" });
     case "jefe":
-      return update(onToggleBoss(saved.run));
+      return hand({ do: "boss" });
     case "objeto":
-      return update(onTogglePickup(saved.run));
+      return hand({ do: "pickup" });
     case "opcional":
-      return update(onToggleSkip(saved.run));
+      return hand({ do: "skip" });
     case "cerrar-resistencias":
-      return update(onDismissResistNotice(saved.run));
+      return hand({ do: "dismiss-resist" });
     case "cerrar-dejado":
-      return update(onDismissLeftBehind(saved.run));
+      return hand({ do: "dismiss-left" });
     case "ruta":
       return updateSettings(sanitizeSettings({ ...s, route: value }));
     case "tamano":
@@ -634,7 +635,7 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "sitio":
       return resetPosition();
     case "cero":
-      return update(NEW_RUN);
+      return hand({ do: "reset" });
     case "registro":
       return void chooseLog();
     case "salir":
@@ -664,11 +665,11 @@ async function mouseForTest(selector: string, steps: Array<"mouseDown" | "mouseU
 /** Solo para pruebas: acciones simuladas antes de una captura. */
 async function runTestActions(list: string): Promise<void> {
   for (const action of list.split(",").map((item) => item.trim())) {
-    if (action === "siguiente") update(onMove(saved.run, 1, saved.settings.route));
-    if (action === "anterior") update(onMove(saved.run, -1, saved.settings.route));
-    if (action === "recompensa") update(onToggleReward(saved.run));
+    if (action === "siguiente") hand({ do: "move", delta: 1, mode: saved.settings.route });
+    if (action === "anterior") hand({ do: "move", delta: -1, mode: saved.settings.route });
+    if (action === "recompensa") hand({ do: "reward" });
     // Lo mismo que hace la tecla Fin.
-    if (action === "fin") update(onMarkStep(saved.run));
+    if (action === "fin") hand({ do: "mark" });
     if (action === "resumen") toggleSummary();
     if (action === "rapida") updateSettings({ route: "rapida" });
     if (action === "compacta") updateSettings({ compact: true });

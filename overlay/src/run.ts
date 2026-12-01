@@ -160,9 +160,12 @@ function wouldBeKnown(run: Pick<Run, "hears">, act: number, zone: string): boole
 export function missedRewards(
   run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial">>,
   act: number,
+  /** Solo hasta este paso: lo de más adelante aún no se ha dejado. Sin él, el acto entero. */
+  upTo?: number,
 ): LeftBehind["items"] {
   const visited = new Set(run.visited);
   return routeOf(act).flatMap((step, index) => {
+    if (upTo !== undefined && index > upTo) return [];
     if (step.priority !== "clave" || !step.reward) return [];
     if (run.checked.includes(stepKey(act, index))) return [];
     const stepped = codesOfStep(act, index).some((code) => visited.has(code));
@@ -173,6 +176,33 @@ export function missedRewards(
     const reward = times > 1 && got > 0 ? `${step.reward}: llevas ${Math.min(got, times)} de ${times}` : step.reward;
     return [{ zone: step.zone, reward }];
   });
+}
+
+/**
+ * Lo que quedó sin coger hasta donde llegó el personaje, vaya por donde vaya
+ * ahora la guía: quien ya acabó vuelve a un pueblo del acto 1 a comprar, y la
+ * guía se va con él. Cuenta los actos de los que el registro sabe algo,
+ * enteros, y el último hasta el paso anterior al más lejano que pisó: ese aún
+ * lo está haciendo. Con la campaña acabada (pisó el último paso del último
+ * interludio), todo.
+ */
+export function leftInCampaign(
+  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial">>,
+): Array<{ act: number; zone: string; reward: string }> {
+  const visited = new Set(run.visited);
+  const acts = Array.from({ length: LAST_ACT - FIRST_ACT + 1 }, (_, offset) => FIRST_ACT + offset).filter((act) =>
+    actSeen(run, act),
+  );
+  const last = acts.at(-1);
+  if (last === undefined) return [];
+  const furthest = routeOf(last).reduce(
+    (far, _, index) => (codesOfStep(last, index).some((code) => visited.has(code)) ? index : far),
+    -1,
+  );
+  const finished = last === LAST_ACT && furthest === routeOf(last).length - 1;
+  return acts.flatMap((act) =>
+    missedRewards(run, act, act !== last || finished ? undefined : furthest - 1).map((item) => ({ act, ...item })),
+  );
 }
 
 /**
@@ -563,6 +593,12 @@ export interface StepView {
   missedBefore: Array<{ act: number; zone: string; reward: string }>;
   /** Actos anteriores de los que el registro no dice nada: de esos no se afirma que falte algo. */
   unseenActs: number[];
+  /**
+   * En la guarida o en el pueblo del final del juego: todo lo que quedó sin
+   * coger hasta donde llegó el personaje (`leftInCampaign`). En cualquier otro
+   * sitio, null.
+   */
+  restMissing: Array<{ act: number; zone: string; reward: string }> | null;
 }
 
 /**
@@ -579,6 +615,15 @@ export function actSeen(run: Pick<Run, "visited">, act: number): boolean {
  * Dónde está el jugador cuando no está en la campaña (actos e interludios),
  * dicho con sus palabras.
  */
+/**
+ * Los sitios donde se para a decidir qué hacer, ya fuera de la campaña: tu
+ * guarida y el pueblo del final del juego (`G_Endgame_Town` en Client.txt).
+ * Ahí la ventanita recuerda lo que te dejaste; en un mapa, peleando, no.
+ */
+export function isRestPlace(code: string | null): boolean {
+  return code !== null && (/^Hideout/i.test(code) || /^G_Endgame_Town$/i.test(code));
+}
+
 export function outsideSentence(code: string | null): string {
   if (code && /^Hideout/i.test(code)) return "En tu guarida";
   if (code && /^Map/i.test(code)) return "En mapas";
@@ -701,6 +746,9 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
           charLevel: run.charLevel,
         })
       : null;
+  const missedBefore = earlierActs
+    .filter((act) => actSeen(run, act))
+    .flatMap((act) => missedRewards(run, act).map((item) => ({ act, ...item })));
   return {
     act: progress.act,
     number,
@@ -729,9 +777,8 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     resistances: resistanceNotice(run.resistDrop),
     deathHelp,
     rewards: rewardRows(run, progress.act),
-    missedBefore: earlierActs
-      .filter((act) => actSeen(run, act))
-      .flatMap((act) => missedRewards(run, act).map((item) => ({ act, ...item }))),
+    missedBefore,
     unseenActs: earlierActs.filter((act) => !actSeen(run, act)),
+    restMissing: progress.outside && isRestPlace(run.area) ? leftInCampaign(run) : null,
   };
 }
