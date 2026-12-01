@@ -356,7 +356,7 @@
    "slug": "acto-3",
    "label": "acto 3",
    "title": "Acto 3: cómo salir vivo de la jungla vaal",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
    "essentials": [
     "No te saltes a Quijada negra (+10 % de fuego para siempre) ni a Ignagduk (+30 de espíritu para siempre).",
@@ -561,7 +561,7 @@
    "slug": "acto-4",
    "label": "acto 4",
    "title": "Acto 4: las islas sin perderte nada",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
    "essentials": [
     "El juego te manda primero a Bahía de las anclas y a El final del viaje. Después, haz las islas en el orden que quieras y deja Arastas y Ngakanu para el final.",
@@ -1107,7 +1107,7 @@
    "slug": "acto-3",
    "label": "act 3",
    "title": "Act 3: how to get out of the Vaal jungle alive",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
    "essentials": [
     "Don't skip Blackjaw (+10% fire for good) or Ignagduk (+30 spirit for good).",
@@ -1312,7 +1312,7 @@
    "slug": "acto-4",
    "label": "act 4",
    "title": "Act 4: the islands without missing anything",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
    "essentials": [
     "The game sends you to Kedge Bay and Journey's End first. After that, do the islands in any order and leave Arastas and Ngakanu for last.",

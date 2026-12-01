@@ -124,7 +124,8 @@ describe("resistencias, defensas y frascos: con las palabras del juego", () => {
     expect(answer).toContain("«Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»");
     expect(answer).toContain("Engarza runas de resistencia en tu equipo");
     expect(answer).toContain("acto 1, Sierraclara (+10 % resistencia al hielo)");
-    expect(answer).toContain("guía en borrador");
+    // Desde el 1-12-2026 ninguna guía está en borrador: la respuesta ya no lo dice.
+    expect(answer).not.toContain("guía en borrador");
     const mine = (await withExample("como subo las resis")).answer;
     expect(mine).toContain("La más baja es rayo");
   });

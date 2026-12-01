@@ -1,7 +1,7 @@
 import type { ActGuide } from "./guide";
 
 /**
- * Guía de supervivencia del acto 3 (BORRADOR, pendiente de revisión de Luis
+ * Guía de supervivencia del acto 3 (revisada: Luis quitó el aviso de borrador el 1-12-2026; se sigue afinando
  * jugando).
  *
  * Redactada el 17-11-2026 a partir de las fuentes de `sources`. Dudas que se
@@ -26,7 +26,7 @@ export const ACT_THREE_GUIDE: ActGuide = {
   description:
     "Guía en español del acto 3 de Path of Exile 2 para novatos: Doryani, resistencias para el acto 4 y recompensas permanentes que no debes saltarte.",
   summary: "Lo justo para llegar vivo al acto 4. Si no tienes tiempo, lee solo el recuadro de abajo.",
-  status: "borrador",
+  status: "revisada",
   checkedPatch: "0.5.5",
   checkedOn: "17-11-2026",
   readMinutes: 4,

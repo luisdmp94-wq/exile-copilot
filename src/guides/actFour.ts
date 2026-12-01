@@ -1,7 +1,7 @@
 import type { ActGuide } from "./guide";
 
 /**
- * Guía de supervivencia del acto 4 (BORRADOR, pendiente de revisión de Luis
+ * Guía de supervivencia del acto 4 (revisada: Luis quitó el aviso de borrador el 1-12-2026; se sigue afinando
  * jugando).
  *
  * Redactada el 21-11-2026 a partir de las fuentes de `sources`. Dudas que se
@@ -43,7 +43,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   description:
     "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo a los interludios.",
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
-  status: "borrador",
+  status: "revisada",
   checkedPatch: "0.5.5",
   checkedOn: "21-11-2026",
   readMinutes: 4,
