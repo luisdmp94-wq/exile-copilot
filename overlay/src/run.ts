@@ -85,12 +85,31 @@ export interface Run {
   front?: { act: number; index: number };
 }
 
+/** El último paso del último interludio está hecho (su jefe y su recompensa): no queda campaña. */
+export function campaignFinished(run: Pick<Run, "checked" | "bosses">): boolean {
+  return stepReady(run, LAST_ACT, routeOf(LAST_ACT).length - 1) === true;
+}
+
 /** Hasta dónde llegó (`Run.front`); en una partida que aún no lo tiene apuntado, donde va la guía. */
-export function frontOf(run: Pick<Run, "progress" | "front">): { act: number; index: number } {
+export function frontOf(run: Pick<Run, "progress" | "front" | "checked" | "bosses">): { act: number; index: number } {
+  // Con la campaña acabada, lo más lejos es el final: aunque la guía vuelva a un paso anterior de
+  // ese mismo interludio (a por una recompensa que se saltó), ya no hay «donde ibas» al que regresar.
+  if (campaignFinished(run)) return { act: LAST_ACT, index: routeOf(LAST_ACT).length - 1 };
   const front = run.front;
   if (front && (front.act > run.progress.act || (front.act === run.progress.act && front.index === run.progress.index))) return front;
   // En el mismo acto la guía manda (zonas en otro orden, una tecla); y nunca va por delante de lo más lejano.
   return { act: run.progress.act, index: run.progress.index };
+}
+
+/**
+ * ¿Va la guía por detrás de lo más lejos que llegó? En un acto anterior, siempre. Dentro del
+ * mismo acto la guía manda y no hay «detrás»… salvo con la campaña acabada: ahí el final es
+ * fijo, y un paso anterior del último interludio es tan «volver atrás» como uno del acto 1.
+ * Caso real (16-9-2026): acabó, volvió a Cavernas aulladoras a por sus 2 puntos y desde
+ * entonces cada pueblo decía «Interludio 3 · paso 4» y cada prueba «vuelve a Cavernas aulladoras».
+ */
+function isBehind(progress: Progress, front: { act: number; index: number }, finished: boolean): boolean {
+  return progress.act < front.act || (finished && progress.act === front.act && progress.index !== front.index);
 }
 
 /** Con la guía donde está, hasta dónde ha llegado: lo de antes, o el paso de ahora si está igual de lejos o más. */
@@ -281,13 +300,15 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   }
   const act = actOfCode(code);
   const front = frontOf(run);
+  const finished = campaignFinished(run);
   const isDone = (stepAct: number, index: number) => stepReady(run, stepAct, index) === true;
   const frontProgress: Progress = { ...front, outside: false };
   // Ha vuelto atrás (a por una recompensa que se dejó, a una prueba de ascendencia) y la guía se fue con él:
   // - al regresar al acto donde iba, sigue desde donde lo dejó, no desde su primer paso;
   // - en un pueblo o una zona de paso de un acto ya pasado, sin estar haciendo nada en ese acto, también;
   // - y en su guarida, en un mapa o en el pueblo del final, lo mismo: lo de atrás ya está hecho.
-  const behind = run.progress.act < front.act;
+  // - con la campaña acabada, igual dentro del último interludio: su pueblo vuelve al final.
+  const behind = isBehind(run.progress, front, finished);
   const progress =
     act === null
       ? { ...(behind && (isEndgamePlace(code) || isRestPlace(code)) ? frontProgress : run.progress), outside: true }
@@ -364,7 +385,7 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     resistDrop,
     deaths,
     ...(inEndgame || run.mapsSeen === true ? { mapsSeen: true } : {}),
-    front: act === null ? front : frontAfter(front, progress),
+    front: act === null || finished ? front : frontAfter(front, progress),
   };
 }
 
@@ -686,6 +707,11 @@ export interface StepView {
   restMissing: Array<{ act: number; zone: string; reward: string }> | null;
   /** El último paso del último interludio está hecho: no hay más guía. */
   campaignDone: boolean;
+  /**
+   * La campaña ya está acabada y el paso que se ve es uno de antes (volvió a por algo):
+   * si no queda «luego», no es que la guía acabe en este paso.
+   */
+  afterCampaign: boolean;
 }
 
 /**
@@ -773,13 +799,14 @@ export function rewardRows(run: Run, act: number): RewardRow[] {
  */
 function nextToDo(run: Run, mode: RouteMode): { act: number; index: number; back?: boolean } | null {
   const front = frontOf(run);
-  if (run.progress.act < front.act) {
+  const finished = campaignFinished(run);
+  if (isBehind(run.progress, front, finished)) {
     // Ha vuelto atrás. Lo siguiente es lo que aún le falta para siempre en este acto, si queda
     // algo más adelante; si no, volver a donde iba (salvo que ya lo acabara todo).
     const missing = new Set(missedRewards(run, run.progress.act).map((item) => item.zone));
     const index = routeOf(run.progress.act).findIndex((step, at) => at > run.progress.index && missing.has(step.zone));
     if (index >= 0) return { act: run.progress.act, index };
-    return campaignFinished(run) ? null : { ...front, back: true };
+    return finished ? null : { ...front, back: true };
   }
   const first = nextShown(run.progress, mode);
   const visited = new Set(run.visited);
@@ -790,12 +817,6 @@ function nextToDo(run: Run, mode: RouteMode): { act: number; index: number; back
     at = nextShown({ act: at.act, index: at.index, outside: false }, mode);
   }
   return first;
-}
-
-/** Lo más lejos que llegó es el último paso del último interludio, y está hecho. */
-function campaignFinished(run: Run): boolean {
-  const front = frontOf(run);
-  return front.act === LAST_ACT && front.index === routeOf(LAST_ACT).length - 1 && stepReady(run, front.act, front.index) === true;
 }
 
 export function viewOf(run: Run, mode: RouteMode): StepView {
@@ -900,5 +921,6 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     unseenActs: earlierActs.filter((act) => !actSeen(run, act)),
     restMissing: campaignDone || (progress.outside && isRestPlace(run.area)) ? leftInCampaign(run) : null,
     campaignDone,
+    afterCampaign: campaignFinished(run) && !(progress.act === LAST_ACT && progress.index === route.length - 1),
   };
 }

@@ -155,6 +155,14 @@ solo están aquí).
   - Con la campaña acabada, un pueblo viejo o Marca del rey enseñan «Campaña
     acabada» y lo que te dejaste; una prueba de ascendencia enseña su paso y,
     de vuelta en la guarida, la guía vuelve a su sitio.
+  - Con la campaña acabada, volver a un paso anterior **del propio interludio
+    3** (a Cavernas aulladoras, a por los 2 puntos que te saltaste) tampoco la
+    hace olvidar que acabaste: en la zona se ve su paso, con «Luego: nada más
+    (campaña acabada)»; en el pueblo, «Campaña acabada» otra vez. Antes, desde
+    esa visita, todos los pueblos decían «Interludio 3 · paso 4» y las pruebas
+    de ascendencia «Luego: vuelve a Cavernas aulladoras». En el registro de
+    Luis pasó con dos de los cuatro personajes que acabaron (20-7 y 16-9-2026).
+    Sin acabar la campaña no cambia nada: dentro de un mismo acto la guía manda.
   - En el registro de Luis esto pasaba de verdad: el 25-11-2026, en pleno
     acto 4, fue al pueblo del acto 2 y la guía saltó a «Acto 2 · paso 1» y, al
     volver, repitió el aviso de resistencias del acto 4.

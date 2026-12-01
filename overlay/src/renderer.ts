@@ -383,7 +383,9 @@ function draw(state: OverlayState): void {
     ? view.next.back
       ? `Luego: vuelve a ${view.next.zone} (${view.next.back})`
       : `Luego: ${view.next.zone}${view.next.reward ? ` (${view.next.reward})` : ""}`
-    : "Fin de la guía (actos e interludios)";
+    : view.afterCampaign
+      ? "Luego: nada más (campaña acabada)"
+      : "Fin de la guía (actos e interludios)";
 
   const level = byId("nivel");
   const levelLabel = levelText(view, state.character);

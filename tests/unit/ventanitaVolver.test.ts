@@ -140,6 +140,35 @@ describe("ventanita: con la campaña acabada", () => {
     expect(view.campaignDone).toBe(true);
     expect(view.restMissing?.map((item) => item.zone)).toContain("Mansión de Ogham");
   });
+
+  // Caso real (16-9-2026): con todo acabado volvió a Cavernas aulladoras a por sus 2 puntos, y desde
+  // entonces cada pueblo decía «Interludio 3 · paso 4» y cada prueba «vuelve a Cavernas aulladoras».
+  it("volver a un paso anterior del último interludio no hace olvidar que la campaña está acabada", () => {
+    const caves = play(["P3_Town", "P3_4"], inMaps);
+    expect(where(caves)).toBe(`${LAST_ACT}:Cavernas aulladoras`);
+    expect(frontOf(caves)).toEqual({ act: LAST_ACT, index: last });
+    // «Luego» no es Las cumbres de Kriar: eso ya lo pasó.
+    expect(viewOf(caves, "completa")).toMatchObject({ next: null, afterCampaign: true, campaignDone: false });
+    // En el pueblo de ese interludio la guía vuelve al final, y la recompensa que dan allí se marca en su paso.
+    const town = onReward(play(["P3_Town"], caves), "puntos");
+    expect(viewOf(town, "completa")).toMatchObject({ act: LAST_ACT, zone: lastZone, campaignDone: true, afterCampaign: false });
+    expect(town.checked).toContain(`${LAST_ACT}:${routeOf(LAST_ACT).findIndex((step) => step.zone === "Cavernas aulladoras")}`);
+    // Y de vuelta en la zona se ve su paso, ya hecho.
+    expect(viewOf(play(["P3_4"], town), "completa")).toMatchObject({ zone: "Cavernas aulladoras", reward: { checked: true }, next: null });
+    // Marca del rey, un pueblo viejo y una prueba de ascendencia: ninguno dice «vuelve a Cavernas aulladoras».
+    expect(viewOf(play(["HideoutShoreline", "G4_town"], town), "completa").campaignDone).toBe(true);
+    expect(viewOf(play(["G1_town"], town), "completa").campaignDone).toBe(true);
+    expect(viewOf(play(["HideoutShoreline", "G2_13"], town), "completa").next?.back).toBeUndefined();
+    // En la guarida, lo mismo que antes de volver.
+    expect(play(["HideoutShoreline"], caves).progress).toEqual({ act: LAST_ACT, index: last, outside: true });
+  });
+
+  it("sin acabar la campaña, dentro del mismo interludio la guía sigue mandando", () => {
+    const unfinished = play(["G4_town", "P1_Town", "P1_1", "P2_Town", "P2_5", "P3_Town", "P3_5", "P3_6"], inActThree);
+    const back = play(["P3_3", "P3_Town"], unfinished);
+    expect(where(back)).toBe(`${LAST_ACT}:Lago glacial`);
+    expect(viewOf(back, "completa")).toMatchObject({ campaignDone: false, afterCampaign: false });
+  });
 });
 
 // ---------------------------------------------------------------------------
