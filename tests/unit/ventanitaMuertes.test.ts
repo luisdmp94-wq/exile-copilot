@@ -166,6 +166,18 @@ describe("ventanita: la ayuda al morir, en lo que se pinta", () => {
     expect(viewOf(onArea(died, codeOf(1, "Pueblo de Ogham"), 15, false), "completa").deathHelp).toBeNull();
   });
 
+  it("si el jefe pega solo con físico, no manda a mirar las resistencias de fuego, hielo y rayo", () => {
+    // Azmadi, el final del interludio 2: el paso dice «pega con físico» y la guía no trae qué hacer contra eso.
+    const step = routeOf(6).find((entry) => entry.zone === "Reservorio de Qimah")!;
+    const boss = { name: "Azmadi, el Príncipe faridun", dead: false };
+    const help = deathHelpOf({ deaths: 2, act: 6, step, boss, areaLevel: 60, charLevel: 62 })!;
+    expect(help.title).toBe("Has muerto 2 veces aquí · Azmadi, el Príncipe faridun");
+    expect(help.lines).toEqual(["Aquí te pegan con físico."]);
+    // Con Azmadi ya muerto, lo que mata es la zona: vuelve la frase de siempre.
+    const after = deathHelpOf({ deaths: 2, act: 6, step, boss: { ...boss, dead: true }, areaLevel: 60, charLevel: 62 })!;
+    expect(after.lines).toEqual([`Mira tus resistencias de fuego, hielo y rayo en tu hoja. En este tramo el juego te quita ${resistancePenaltyOf(6)}.`]);
+  });
+
   it("con lo del paso ya hecho y muriendo en la misma zona: solo resistencias y nivel", () => {
     // El caso del registro de Luis (30-11): cogió los 2 puntos del paso opcional y murió dos veces más allí.
     const step = routeOf(6).find((entry) => entry.zone === "El cruce de Khari (Akthi y Anundr)")!;

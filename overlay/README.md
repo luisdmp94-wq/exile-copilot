@@ -177,7 +177,10 @@ aunque la lleves minimizada, y enseña lo que tiene de esa zona:
   jefe final («Desde el 75 %: se vuelve lobo…») o el consejo del jefe de esa
   zona. Solo si la guía habla de ese jefe; de los demás no se inventa nada.
 - **Con qué te pegan y cuánta resistencia quita ese tramo** («En este tramo el
-  juego te quita −40 % a −50 %»), con la cifra de la guía.
+  juego te quita −40 % a −50 %»), con la cifra de la guía. Si el jefe pega
+  solo con físico (Azmadi, al final del interludio 2) dice «Aquí te pegan con
+  físico» y no manda a mirar fuego, hielo y rayo: contra el daño físico la
+  guía no trae qué hacer, y no se inventa.
 - **Si vas por debajo del nivel de la zona.**
 - **Si el paso es opcional**, que puedes seguir y volver más tarde.
 

@@ -129,6 +129,12 @@ function resistancesHit(text: string): string[] {
   return [...seen];
 }
 
+/** El paso dice con qué te pegan y es solo daño físico: contra eso no hay resistencia que mirar. */
+function hitsOnlyPhysical(text: string): boolean {
+  const elements = stepLines(text).flatMap((pieces) => pieces.flatMap((piece) => piece.element ?? []));
+  return elements.length > 0 && elements.every((element) => element === "fisico");
+}
+
 const listed = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`);
 
 export interface DeathContext {
@@ -168,6 +174,10 @@ export function deathHelpOf(context: DeathContext): DeathHelp | null {
   const lost = penalty ? ` En este tramo el juego te quita ${penalty}.` : "";
   if (hit.length > 0) {
     lines.push(`Aquí te pegan con ${listed(hit)}: mira ${hit.length === 1 ? "esa resistencia" : "esas resistencias"} en tu hoja.${lost}`);
+  } else if (alive && hitsOnlyPhysical(step.text)) {
+    // Azmadi (interludio 2) pega solo con físico: mandar a mirar fuego, hielo y rayo sería despistar.
+    // Se dice lo que dice el paso y nada más: la guía no trae qué hacer contra el daño físico.
+    lines.push("Aquí te pegan con físico.");
   } else if (penalty) {
     lines.push(`Mira tus resistencias de fuego, hielo y rayo en tu hoja.${lost}`);
   }
