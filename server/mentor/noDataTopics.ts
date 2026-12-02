@@ -27,6 +27,10 @@ const TOPICS: readonly NoDataTopic[] = [
   { id: "delirium", pattern: /\bdelirios?\b|\bdelirium\b/, es: "del delirio", en: "delirium" },
   { id: "expedition", pattern: /\bexpedicion(?:es)?\b|\bexpeditions?\b/, es: "de las expediciones", en: "expeditions" },
   { id: "abyss", pattern: /\babismos?\b|\babyss(?:es)?\b/, es: "de los abismos", en: "the abyss" },
+  // 2-12-2026: «Tengo un hueco de joya para mi liche, ¿qué busco en ella?» → la
+  // IA la tomó por una gema y contestó de asistencias. Qué pedirle a una joya
+  // no está en ningún dato de la web (el árbol sabe dónde están los huecos, nada más).
+  { id: "jewel", pattern: /\bjoyas?\b|\bjewels?\b/, es: "de las joyas", en: "jewels" },
 ];
 
 /**

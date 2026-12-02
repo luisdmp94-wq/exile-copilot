@@ -196,7 +196,10 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
       continue;
     }
     if (role === "minion") {
-      add("minion", skill.main || !hasMain ? 1 : 0.6, skill.name);
+      // Si tu daño es un hechizo o un ataque, los esbirros de otra gema son de
+      // apoyo (Exhumar para los cadáveres): sus notables no van los primeros
+      // (2-12-2026: «Enjambre mortal» encabezaba la lista de una Liche de caos).
+      add("minion", skill.main || !hasMain ? 1 : 0.3, skill.name);
       add("spirit", 0.6, skill.name);
       continue;
     }
@@ -319,15 +322,39 @@ export function lineValue(rawLine: string, build: BuildProfile): LineValue {
   }
   const minionLine = /\bminions?\b/.test(line);
   if (requirement === 0) return NONE;
-  return signed(line, scaleConditional(line, lineValueCore(line, build, requirement, minionLine)));
+  return signed(line, scaleConditional(line, scaleSize(line, lineValueCore(line, build, requirement, minionLine))));
+}
+
+/** Las defensas propias que se miden en «X% increased»: cuánto dan cuenta. */
+const SIZED_DEFENCE = new Set<ReasonId>(["life", "energyShield", "armour", "evasion"]);
+
+/**
+ * «+50 % de escudo de energía» vale más que «+25 %» (2-12-2026: a la Liche de
+ * Luis le proponía un notable de 5 puntos con +25 % antes que uno de 3 con
+ * +50 %). Solo la defensa, y solo en porcentajes: 20 % cuenta como antes; la
+ * de un nodo pequeño (8 %), algo más de la mitad; el doble, como mucho.
+ */
+function scaleSize(line: string, value: LineValue): LineValue {
+  if (!value.reasons.some((reason) => SIZED_DEFENCE.has(reason))) return value;
+  const percent = /(\d+)% increased\b/.exec(line);
+  if (!percent) return value;
+  // «…from Equipped Helmet»: es una pieza, no todo el equipo; cuenta como un tercio.
+  const share = /\bfrom equipped\b/.test(line) ? 0.3 : 1;
+  const size = Math.min(2, Math.max(0.6, (Number(percent[1]) * share) / 20));
+  return { ...value, defence: value.defence * size };
 }
 
 /**
  * «Velocidad de ataque reducida un 5 %»: lo que resta cuenta en contra y no
- * se usa para explicar el porqué. «Daño recibido reducido» sí suma.
+ * se usa para explicar el porqué. «Daño recibido reducido» sí suma. Tampoco
+ * suman la recarga del escudo que empieza «más lenta» ni el daño que
+ * «atraviesa» el escudo: son la pega del notable, no escudo (2-12-2026).
  */
 function signed(line: string, value: LineValue): LineValue {
-  const harmful = /\b(reduced|less)\b/.test(line) && !/\bdamage taken\b|\bbreak taken\b|\breduced damage\b|\bless damage\b|\bcost|\breservation\b|\benem(y|ies)\b|\bagainst you\b|\bon you\b/.test(line);
+  const harmful =
+    (/\b(reduced|less|slower)\b/.test(line) &&
+      !/\bdamage taken\b|\bbreak taken\b|\breduced damage\b|\bless damage\b|\bcost|\breservation\b|\benem(y|ies)\b|\bagainst you\b|\bon you\b/.test(line)) ||
+    /\bbypasses energy shield\b/.test(line);
   if (!harmful) return value;
   return { offence: -0.5 * Math.abs(value.offence), defence: -0.5 * Math.abs(value.defence), reasons: [] };
 }
@@ -384,6 +411,11 @@ function lineValueCore(line: string, build: BuildProfile, requirement: number, m
       const base = defenceStyle === "energyShield" ? 1 : defenceStyle === "hybrid" ? 0.6 : 0.1;
       const value = /\brecharge\b/.test(line) ? base * 0.6 : base;
       return { offence: 0, defence: value, reasons: ["energyShield"] };
+    }
+    // «Armour and Evasion Rating»: cuenta por la que use (2-12-2026: al dejar de
+    // contar 300 de armadura junto a 2.200 de evasión, «Desafío» se leía solo como armadura).
+    if (/\barmour\b/.test(line) && /\bevasion\b/.test(line) && ctx.usesEvasion && !ctx.usesArmour) {
+      return { offence: 0, defence: 0.7, reasons: ["evasion"] };
     }
     if (/\barmour\b/.test(line)) return { offence: 0, defence: ctx.usesArmour ? 0.7 : 0.15, reasons: ["armour"] };
     if (/\bevasion\b|\bdeflect/.test(line)) return { offence: 0, defence: ctx.usesEvasion ? 0.7 : 0.15, reasons: ["evasion"] };

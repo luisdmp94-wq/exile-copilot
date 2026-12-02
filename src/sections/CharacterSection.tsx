@@ -109,6 +109,7 @@ const TEXT = texts(
     },
     warningsCount: (count: number) => `${count} aviso(s)`,
     unsavedChanges: "Cambios sin guardar",
+    autoSaving: "Guardando…",
     startOver: "Cambiar o empezar de nuevo",
     loadDemo: "Cargar ejemplo",
     importWarnings: "Avisos de la importación",
@@ -191,6 +192,7 @@ const TEXT = texts(
     },
     warningsCount: (count: number) => (count === 1 ? "1 warning" : `${count} warnings`),
     unsavedChanges: "Unsaved changes",
+    autoSaving: "Saving…",
     startOver: "Change or start over",
     loadDemo: "Load example",
     importWarnings: "Import warnings",
@@ -289,6 +291,9 @@ function inputToOptional(value: string): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+/** Cuánto espera el editor tras el último cambio para guardarse solo. */
+const AUTOSAVE_DELAY_MS = 1500;
+
 const ORIGIN_BADGE_CLASSES = {
   empty: "border-border text-muted-foreground",
   demo: "border-primary/50 bg-primary/10 text-primary",
@@ -321,6 +326,20 @@ export function CharacterSection({
   const asksIfWorn = askIfWorn && character.profile !== null;
 
   const originBadge = { label: t.origin[origin], className: ORIGIN_BADGE_CLASSES[origin] };
+
+  // «Editar personaje» de un personaje ya guardado se guarda solo, un momento
+  // después del último cambio (2-12-2026, Luis: «ya veo a más de uno
+  // olvidándose de guardar»). El ejemplo y el alta de uno nuevo siguen con su
+  // botón: guardarlos crea un personaje.
+  const autoSaves = editorMode === "full" && character.persisted;
+  const { saveCorrections } = character;
+  useEffect(() => {
+    if (!autoSaves || !dirty || busy !== null || restoring || !profile) return;
+    const timer = window.setTimeout(() => {
+      void saveCorrections({ quiet: true });
+    }, AUTOSAVE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoSaves, dirty, busy, restoring, profile, saveCorrections]);
 
   useEffect(() => {
     if (initialFocus === "pob") {
@@ -390,8 +409,8 @@ export function CharacterSection({
               </Badge>
             )}
             {dirty && (
-              <Badge variant="outline" className="text-muted-foreground">
-                {t.unsavedChanges}
+              <Badge variant="outline" className="text-muted-foreground" data-testid="cambios-sin-guardar">
+                {autoSaves ? t.autoSaving : t.unsavedChanges}
               </Badge>
             )}
           </div>
@@ -529,6 +548,7 @@ export function CharacterSection({
             meta={meta}
             onUpdate={character.updateProfile}
             onMutate={character.mutateProfile}
+            autoSaves={autoSaves}
             supportsDrafts={drafts.supports}
             setSupportsDrafts={drafts.setSupports}
           />
@@ -694,6 +714,8 @@ interface ProfileEditorProps {
   meta: MetaResponse | null;
   onUpdate: (patch: Partial<CharacterProfile>) => void;
   onMutate: (updater: (profile: CharacterProfile) => CharacterProfile) => void;
+  /** El editor se guarda solo: lo dicen los avisos de «Rellénalo rápido». */
+  autoSaves: boolean;
   /** Borrador de supports en edición; lo guarda `App` (ver `useEditorDrafts`). */
   supportsDrafts: Record<string, string>;
   setSupportsDrafts: Dispatch<SetStateAction<Record<string, string>>>;
@@ -704,6 +726,7 @@ function ProfileEditor({
   meta,
   onUpdate,
   onMutate,
+  autoSaves,
   supportsDrafts,
   setSupportsDrafts,
 }: ProfileEditorProps) {
@@ -734,7 +757,7 @@ function ProfileEditor({
 
   return (
     <div className="flex flex-col gap-5">
-      <ProfileQuickRead profile={profile} onApply={(next) => onMutate(() => next)} />
+      <ProfileQuickRead profile={profile} onApply={(next) => onMutate(() => next)} autoSaves={autoSaves} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="char-name">{t.name}</Label>

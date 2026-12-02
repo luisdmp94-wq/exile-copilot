@@ -374,3 +374,38 @@ describe("árbol de pasivas: la memoria no depende de lo que escriba un desconoc
     expect(graphCacheKey(null)).toBe("");
   });
 });
+
+describe("la Liche de caos de Luis (2-12-2026)", () => {
+  // Sacaba «Enjambre mortal» (esbirros) el primero y, de defensa, un notable de
+  // 5 puntos con +25 % de escudo antes que uno de 3 con +50 %.
+  const shieldWitch = buildProfile(context([skill("Chaos_Bolt", true), skill("Essence_Drain"), skill("Unearth")], { defence: "energyShield" }));
+
+  it("cuánto escudo da la línea cuenta: +50 % vale más que +25 %, y un casco solo no es todo el equipo", () => {
+    const fifty = lineValue("50% increased maximum Energy Shield", shieldWitch).defence;
+    const quarter = lineValue("25% increased maximum Energy Shield", shieldWitch).defence;
+    const helmet = lineValue("70% increased Energy Shield from Equipped Helmet", shieldWitch).defence;
+    expect(fifty).toBeGreaterThan(quarter);
+    expect(helmet).toBeLessThan(fifty);
+  });
+
+  it("la pega del notable resta: recarga más lenta, daño que atraviesa el escudo", () => {
+    expect(lineValue("Energy Shield Recharge starts 20% slower", shieldWitch).defence).toBeLessThan(0);
+    expect(lineValue("5% of Damage taken bypasses Energy Shield", shieldWitch).defence).toBeLessThan(0);
+    expect(lineValue("10% faster start of Energy Shield Recharge", shieldWitch).defence).toBeGreaterThan(0);
+  });
+
+  it("los esbirros de otra gema, con un hechizo de principal, son de apoyo", () => {
+    expect(shieldWitch.weights.minion).toBe(0.3);
+    const necro = buildProfile(context([skill("Unearth", true), skill("Essence_Drain")]));
+    expect(necro.weights.minion).toBe(1);
+  });
+
+  it("80 de armadura junto a 1.100 de escudo no es usar armadura; armadura y evasión cuenta por la que uses", () => {
+    const request = treeRequestFromProfile(profile({ life: 1130, energyShield: 1104, armour: 80, evasion: 167 }), "es");
+    expect(request.usesArmour).toBe(false);
+    expect(request.usesEvasion).toBe(false);
+    expect(treeRequestFromProfile(profile({ life: 1380, armour: 900, evasion: 1000 }), "es").usesArmour).toBe(true);
+    const evasive = buildProfile(context([skill("Essence_Drain", true)], { usesEvasion: true }));
+    expect(lineValue("20% increased Armour and Evasion Rating", evasive).reasons).toContain("evasion");
+  });
+});

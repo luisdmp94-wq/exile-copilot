@@ -99,6 +99,29 @@ describe("la pregunta nombra algo de lo que no hay datos", () => {
     expect(answer.answer.match(/no tengo datos todavía/g)).toHaveLength(1);
   });
 
+  it("la joya de Luis (2-12-2026): la IA no la manda a otra regla", async () => {
+    // En la web publicada la IA la tomó por una gema y contestó de asistencias.
+    const route = vi.fn(async () => ({ topic: "support_gems" as const, skill: null, support: null, wish: null }));
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route,
+      write: vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Mira.", fichas: ["f1"], cierre: null, enough: true })),
+    };
+    const question = "Tengo un hueco de joya para mi liche que busco en ella?";
+    for (const ask of [askExample(question, {}, selector), askExample(question, { profile: visitorProfile("0.5.5", ""), gameOnly: true }, selector)]) {
+      const answer = await ask;
+      expect(answer.answer).toMatch(/^De las joyas no tengo datos todavía, y no me lo voy a inventar\./);
+      expect(answer.answer).not.toMatch(/asistencia pongo|grado/);
+    }
+    expect(route).not.toHaveBeenCalled();
+    // «Orbe de joyero» no es una joya.
+    expect(noDataTopicsIn("para que sirve el orbe de joyero", gems)).toEqual([]);
+    expect(noDataTopicsIn("what does a jeweller's orb do", gems)).toEqual([]);
+  });
+
   it("un botón de la web no es una pregunta escrita", async () => {
     const answer = await askExample("¿Qué mejoro ahora en los rituales?", { intentHint: "next_improvement" });
     expect(answer.answer).not.toContain("no tengo datos");

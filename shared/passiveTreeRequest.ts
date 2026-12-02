@@ -135,6 +135,16 @@ function defenceStyle(profile: CharacterProfile): DefenceStyle | null {
   return gearDefence(profile.items);
 }
 
+/**
+ * Una defensa que no llega al 30 % de la mayor de las otras es de paso: 80 de
+ * armadura junto a 1.100 de escudo (un cinturón, unas botas híbridas) no hacen
+ * que un nodo de armadura le sirva (2-12-2026, la Liche de Luis). Si no se sabe
+ * la cifra (0), decide el equipo como siempre.
+ */
+function incidental(value: number, others: readonly number[]): boolean {
+  return value > 0 && value < 0.3 * Math.max(0, ...others);
+}
+
 function gearShows(items: readonly Item[], pattern: RegExp): boolean {
   return items.some((item) => pattern.test(item.rawText ?? "") || item.modifiers.some((modifier) => !NOT_FOR_YOU.test(modifier.text) && pattern.test(modifier.text)));
 }
@@ -147,6 +157,9 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     if (kind) weapons.add(kind);
   }
   const skills = profile.skills.map((setup) => setup.mainSkill.trim()).filter((name) => name.length > 0);
+  const armour = profile.armour ?? 0;
+  const evasion = profile.evasion ?? 0;
+  const shield = profile.energyShield ?? 0;
   return {
     characterClass: profile.characterClass || null,
     ascendancy: profile.ascendancy ?? null,
@@ -154,8 +167,12 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     skills: [...new Set(skills)].slice(0, 20),
     weapons: [...weapons].slice(0, 4),
     defence: defenceStyle(profile),
-    usesArmour: (profile.armour ?? 0) > 50 || gearShows(profile.items, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im),
-    usesEvasion: (profile.evasion ?? 0) > 50 || gearShows(profile.items, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im),
+    usesArmour:
+      (armour > 50 || gearShows(profile.items, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im)) &&
+      !incidental(armour, [evasion, shield]),
+    usesEvasion:
+      (evasion > 50 || gearShows(profile.items, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im)) &&
+      !incidental(evasion, [armour, shield]),
     treeVersion: profile.pobImport?.passiveTreeVersion ?? null,
     lang,
   };

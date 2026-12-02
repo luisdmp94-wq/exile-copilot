@@ -368,6 +368,7 @@ const APP_TEXT = texts(
     sheetNewText: "Completa únicamente lo que sabes. Los datos desconocidos pueden quedarse vacíos.",
     sheetImportText: "Trae tu personaje actual desde Path of Building 2. Los archivos .build de objetivo se importan en Plan y mercado.",
     sheetEditText: "Corrige o completa los datos de tu personaje. Los cambios se guardan con «Guardar correcciones».",
+    sheetEditAutoText: "Corrige o completa los datos de tu personaje. Los cambios se guardan solos.",
     editorLoading: "Preparando el editor…",
     affiliation: GGG_AFFILIATION_NOTICE_ES,
   },
@@ -447,6 +448,7 @@ const APP_TEXT = texts(
     sheetNewText: "Fill in only what you know. Anything you don't know can stay empty.",
     sheetImportText: "Bring your current character over from Path of Building 2. Target .build files are imported in Plan & market.",
     sheetEditText: "Correct or complete your character's details. Changes are saved with “Save changes”.",
+    sheetEditAutoText: "Correct or complete your character's details. Changes save on their own.",
     editorLoading: "Getting the editor ready…",
     affiliation: GGG_AFFILIATION_NOTICE,
   },
@@ -2839,7 +2841,9 @@ export default function App() {
                       ? t.sheetNewText
                       : editorPrompt === "import"
                         ? t.sheetImportText
-                        : t.sheetEditText}
+                        : character.persisted
+                          ? t.sheetEditAutoText
+                          : t.sheetEditText}
               </SheetDescription>
             </SheetHeader>
             <div className="px-4 pb-8">

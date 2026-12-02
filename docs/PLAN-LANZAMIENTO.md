@@ -857,3 +857,64 @@ medir. Detalle en [PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md) («Lo flojo del
 - Batería con la IA apagada: lint, 2046 pruebas, `npm run build` y los ocho
   recorridos, en verde. Una prueba vieja usaba «soy nuevo» para probar otra
   cosa de la IA; ahora usa «¿qué es el espíritu?», que sí pasa por ella.
+
+### 2-12 · El árbol y las joyas, con la Liche de Luis
+
+Luis, con su personaje (Bruja Liche 65, caos: Descarga de caos, Drenar
+esencia, Contagio; los espectros, apagados en el juego), preguntó «¿por qué
+me recomienda esto?» al ver la tarjeta del árbol, y luego preguntó al Mentor
+por un hueco de joya. Arreglado con reglas; no toca la IA.
+
+- **La tarjeta del árbol ya no pone primero nodos de esbirros** cuando tu
+  habilidad principal es un hechizo o un ataque y los esbirros son de otra
+  gema (Exhumar, espectros). Antes encabezaba «Enjambre mortal».
+- **La defensa mira cuánto da cada línea.** «+50 % de escudo» vale más que
+  «+25 %», y «+70 % al escudo del casco» es una pieza, no todo. Las pegas
+  restan («la recarga empieza un 20 % más tarde», «el 5 % del daño atraviesa
+  el escudo»): antes sumaban como si dieran escudo.
+- **80 de armadura junto a 1.100 de escudo ya no es «usas armadura».** Una
+  defensa que no llega al 30 % de la mayor de las otras no cuenta. Una línea
+  de «armadura y evasión» cuenta por la que uses.
+- **A Luis:** de «Espiral de depresión» (5 puntos, +25 % de escudo y
+  armadura) pasa a «Escudo amortiguador» (3 puntos, +28 % de escudo y umbral
+  de aturdimiento). Sigue proponiendo «Tiros de honda»: Drenar esencia y
+  Descarga de caos son proyectiles, así que no se tocó (es probable que sí
+  sume; no está comprobado).
+- **Lo que no se arregla:** la web no sabe qué tienes apagado en el juego (el
+  código de PoB marca los espectros como activos). Con la habilidad principal
+  sigue mandando el orden del código; en la tarjeta se puede elegir otra.
+- **Comparado antes y después** con 9 personajes (el ejemplo, el código real
+  de pruebas, el de Luis y los de la base local): cambian 3, los tres en la
+  defensa y hacia la defensa que usa cada uno. El ejemplo sale igual.
+- **Joyas.** «Tengo un hueco de joya para mi liche, ¿qué busco en ella?», con
+  la IA encendida, acababa en gemas de asistencia: la IA la tomó por una gema.
+  Las joyas entran en los temas sin datos (como los rituales) y, de esos
+  temas, la IA ya no busca otra regla: sale «De las joyas no tengo datos
+  todavía, y no me lo voy a inventar». «Orbe de joyero» no cuenta como joya.
+- **«¿No debería actualizarse solo?»** Haría falta el permiso oficial de GGG
+  para leer la cuenta (OAuth), y GGG no acepta aplicaciones nuevas (ROADMAP,
+  sección 4). Sigue siendo pegar el código de PoB2.
+- **Captura que no reconoce:** con la IA caída sale otro aviso («No he podido
+  leer la captura»); a Luis le salió «No reconozco esa pantalla», así que la
+  IA la leyó y no vio ni la hoja ni las habilidades. Falta saber qué imagen era.
+- **«Se pierden los datos cuando doy a F5».** Al pegar el código de PoB2 en
+  «Editar personaje», los datos se rellenaban pero no se guardaban hasta
+  pulsar «Guardar correcciones». Luis no lo pulsó, recargó y volvió el
+  personaje viejo. Pidió que se guarde solo («ya veo a más de uno
+  olvidándose»):
+  - **«Editar personaje» se guarda solo**, un segundo y medio después del
+    último cambio, si el personaje ya estaba guardado. Mientras, la insignia
+    dice «Guardando…»; el botón sigue ahí por si falla. Los avisos dicen «Se
+    guarda solo; revísalo».
+  - **El ejemplo y el alta de un personaje nuevo siguen con su botón:**
+    guardarlos crea un personaje.
+  - **Un código de PoB2 de otra clase** (el de una guía, por ejemplo) ya no
+    cambia nada hasta pulsar «Es mi personaje: cámbialo». Antes el aviso era
+    «si no es tu personaje, cierra sin guardar», que con guardado automático
+    ya no vale.
+  - Con cambios sin guardar, el navegador pregunta antes de recargar o cerrar.
+  - Batería con la IA apagada: lint, 2051 pruebas, `npm run build` y los
+    ocho recorridos, en verde.
+  - **Mirado en local** con un personaje guardado de prueba: código de otra
+    clase → aviso sin cambiar nada → «Es mi personaje» → «Guardando…» → se
+    quita solo → recargar → el personaje sigue cambiado.

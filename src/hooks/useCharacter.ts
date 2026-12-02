@@ -238,7 +238,8 @@ export interface CharacterState {
   replaceItemAndSave: (originalItemId: string, resultItem: Item) => Promise<boolean>;
   /** Quita una pieza del equipo y lo deja guardado. */
   removeItemAndSave: (itemId: string) => Promise<boolean>;
-  saveCorrections: () => Promise<CharacterProfile | null>;
+  /** `quiet`: el guardado automático del editor, sin avisos (si falla, queda el botón). */
+  saveCorrections: (options?: { quiet?: boolean }) => Promise<CharacterProfile | null>;
   /** Limpia el perfil actual y el id guardado en localStorage */
   reset: () => void;
   /** Recupera el último expediente apartado en este mismo navegador. */
@@ -447,6 +448,19 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   useEffect(() => {
     latest.current = { profile, persisted, dirty, busy };
   }, [profile, persisted, dirty, busy]);
+
+  // Con cambios sin guardar, recargar o cerrar la pestaña pregunta antes
+  // (2-12-2026: Luis pegó su código de PoB2, no pulsó «Guardar correcciones»,
+  // dio a F5 y volvió el personaje viejo). El texto lo pone el navegador.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent): void => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   useEffect(() => {
     let cancelled = false;
     let lastCheck = 0;
@@ -1144,11 +1158,20 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     [profile, persisted, persistId, refreshSavedCharacters],
   );
 
-  const saveCorrections = useCallback(async () => {
+  const saveCorrections = useCallback(async (options?: { quiet?: boolean }) => {
     if (!profile) return null;
+    const quiet = options?.quiet === true;
     setBusy("save");
     try {
-      const res = await api.saveCharacter(profile);
+      const sent = profile;
+      const res = await api.saveCharacter(sent);
+      // Si mientras se guardaba el jugador siguió cambiando cosas, se queda lo
+      // suyo y el siguiente guardado automático lo manda.
+      if (quiet && latest.current.profile !== sent) {
+        persistId(res.profile.id);
+        setPersisted(true);
+        return res.profile;
+      }
       setProfile(res.profile);
       persistId(res.profile.id);
       setDirty(false);
@@ -1156,12 +1179,14 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       void refreshSavedCharacters().catch(() => {
         // El guardado es autoritativo aunque el resumen no se refresque ahora.
       });
-      toast.success(tx().fixesSaved);
+      if (!quiet) toast.success(tx().fixesSaved);
       return res.profile;
     } catch (err) {
-      toast.error(tx().fixesError, {
-        description: getErrorMessage(err),
-      });
+      if (!quiet) {
+        toast.error(tx().fixesError, {
+          description: getErrorMessage(err),
+        });
+      }
       return null;
     } finally {
       setBusy(null);

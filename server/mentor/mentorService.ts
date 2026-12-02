@@ -45,7 +45,7 @@ import {
   isSupportTierQuestion,
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
-import { withNoDataNotice } from "./noDataTopics.js";
+import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import { answerAscendancyQuestion, answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
 import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
@@ -1518,7 +1518,10 @@ async function converse(
 
   // Sin nada con lo que redactar: primero, de qué tema es (tarea 12, paso 1).
   if (base.intent === "unsupported" && !hasEarlier && guide === null && topic.length === 0) {
-    if (selector.route === undefined) return base;
+    // De un tema sin datos (rituales, joyas…) la IA no busca otra regla que la
+    // conteste: sale el «no lo sé» con el tema nombrado (2-12-2026, la joya
+    // que acabó en gemas de asistencia).
+    if (selector.route === undefined || noDataTopicsIn(options.question, gems).length > 0) return base;
     const result = await understand(options, deps, selector as WritingSelector & RoutingSelector, normalizedQuestion);
     if ("answer" in result) return result.answer;
     const routedRules = await buildAnswer({ ...options, question: result.routed.question }, rulesOnly, true);
@@ -1973,7 +1976,8 @@ async function buildAnswer(
     options.patchFeatureBlock === undefined &&
     !alreadyUnderstood &&
     selector !== null &&
-    selector.route !== undefined
+    selector.route !== undefined &&
+    noDataTopicsIn(options.question, deps.gems ?? null).length === 0
   ) {
     return answerByUnderstanding(
       options,

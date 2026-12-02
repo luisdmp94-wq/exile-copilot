@@ -19,6 +19,9 @@ const TEXT = texts(
   {
     title: "Rellénalo rápido",
     lead: "Lee los datos del juego en vez de escribirlos. Revisa los números y pulsa «Guardar correcciones».",
+    leadAuto: "Lee los datos del juego en vez de escribirlos. Se guarda solo; revisa los números.",
+    checkSave: "Revísalo y pulsa «Guardar correcciones».",
+    checkAuto: "Se guarda solo; revísalo.",
     shotTitle: "Con una captura",
     shotHint:
       "En el juego abre la hoja del personaje (tecla C) o la ventana de habilidades, pulsa Win+Shift+S, recorta y pégala aquí con Ctrl+V.",
@@ -26,9 +29,9 @@ const TEXT = texts(
     shotReading: "Leyendo tu captura…",
     shotPrivacy: "La captura se manda a la IA solo para leer los números; no la guardamos.",
     shotSheet: (count: number) =>
-      `He rellenado ${count} ${count === 1 ? "dato" : "datos"} de tu hoja. Revísalos y guarda.`,
+      `He rellenado ${count} ${count === 1 ? "dato" : "datos"} de tu hoja.`,
     shotSkills: "He leído tus habilidades. ¿Cuál hace tu daño?",
-    shotSkillsDone: (name: string) => `«${name}» es ahora tu habilidad principal. Revísalo y guarda.`,
+    shotSkillsDone: (name: string) => `«${name}» es ahora tu habilidad principal.`,
     shotOther: "No reconozco esa pantalla. Prueba con la hoja del personaje (tecla C) o la ventana de habilidades.",
     shotNotImage: "Eso no es una imagen. Haz la captura con Win+Shift+S y pégala aquí.",
     pobTitle: "Con un código de Path of Building 2",
@@ -38,14 +41,18 @@ const TEXT = texts(
     pobRead: "Actualizar con PoB2",
     pobReading: "Leyendo el código…",
     pobDone: (items: number, skills: number) =>
-      `Leído del código: ${items} ${items === 1 ? "pieza" : "piezas"}, ${skills} ${skills === 1 ? "habilidad" : "habilidades"} y tus estadísticas. Revísalo y guarda.`,
+      `Leído del código: ${items} ${items === 1 ? "pieza" : "piezas"}, ${skills} ${skills === 1 ? "habilidad" : "habilidades"} y tus estadísticas.`,
     pobOtherClass: (code: string, yours: string) =>
-      `Ojo: el código es de ${code} y tu personaje es ${yours}. Si no es tu personaje, cierra sin guardar.`,
+      `Ojo: el código es de ${code} y tu personaje es ${yours}. Aún no he cambiado nada.`,
+    pobOtherApply: "Es mi personaje: cámbialo",
     pobNothing: "Ese código no trae datos de personaje que pueda usar.",
   },
   {
     title: "Fill it in fast",
-    lead: "Read your data from the game instead of typing it. Check the numbers and press “Save corrections”.",
+    lead: "Read your data from the game instead of typing it. Check the numbers and press “Save changes”.",
+    leadAuto: "Read your data from the game instead of typing it. It saves on its own; check the numbers.",
+    checkSave: "Check it and press “Save changes”.",
+    checkAuto: "It saves on its own; check it.",
     shotTitle: "With a screenshot",
     shotHint:
       "In game, open the character sheet (C key) or the skills window, press Win+Shift+S, crop it and paste it here with Ctrl+V.",
@@ -53,9 +60,9 @@ const TEXT = texts(
     shotReading: "Reading your screenshot…",
     shotPrivacy: "The screenshot is sent to the AI only to read the numbers; we don't keep it.",
     shotSheet: (count: number) =>
-      `I filled in ${count} value${count === 1 ? "" : "s"} from your sheet. Check them and save.`,
+      `I filled in ${count} value${count === 1 ? "" : "s"} from your sheet.`,
     shotSkills: "I read your skills. Which one deals your damage?",
-    shotSkillsDone: (name: string) => `“${name}” is now your main skill. Check it and save.`,
+    shotSkillsDone: (name: string) => `“${name}” is now your main skill.`,
     shotOther: "I don't recognise that screen. Try the character sheet (C key) or the skills window.",
     shotNotImage: "That isn't an image. Take the screenshot with Win+Shift+S and paste it here.",
     pobTitle: "With a Path of Building 2 code",
@@ -65,24 +72,30 @@ const TEXT = texts(
     pobRead: "Update with PoB2",
     pobReading: "Reading the code…",
     pobDone: (items: number, skills: number) =>
-      `Read from the code: ${items} item${items === 1 ? "" : "s"}, ${skills} skill${skills === 1 ? "" : "s"} and your stats. Check it and save.`,
+      `Read from the code: ${items} item${items === 1 ? "" : "s"}, ${skills} skill${skills === 1 ? "" : "s"} and your stats.`,
     pobOtherClass: (code: string, yours: string) =>
-      `Careful: the code is for a ${code} and your character is a ${yours}. If it isn't your character, close without saving.`,
+      `Careful: the code is for a ${code} and your character is a ${yours}. I haven't changed anything yet.`,
+    pobOtherApply: "It's my character: update it",
     pobNothing: "That code has no character data I can use.",
   },
 );
 
 interface ProfileQuickReadProps {
   profile: CharacterProfile;
-  /** Sustituye el borrador del editor; se guarda con «Guardar correcciones». */
+  /** Sustituye el borrador del editor. */
   onApply: (next: CharacterProfile) => void;
+  /**
+   * El editor guarda solo (2-12-2026): los avisos dicen «se guarda solo» en vez
+   * de «pulsa Guardar correcciones», y un código de otra clase pregunta antes.
+   */
+  autoSaves?: boolean;
 }
 
 /**
  * «Rellénalo rápido» dentro de «Editar personaje»: una captura del juego o un
  * código de PoB2 rellenan el MISMO personaje, en vez de escribir campo a campo.
  */
-export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
+export function ProfileQuickRead({ profile, onApply, autoSaves = false }: ProfileQuickReadProps) {
   const t = useText(TEXT);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<"shot" | "pob" | null>(null);
@@ -90,6 +103,9 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
   const [error, setError] = useState<string | null>(null);
   const [skills, setSkills] = useState<ScreenshotSkill[]>([]);
   const [pobCode, setPobCode] = useState("");
+  /** Un código de otra clase, leído y aún sin aplicar: se aplica si el jugador lo confirma. */
+  const [otherClassRead, setOtherClassRead] = useState<ProfileRead | null>(null);
+  const check = autoSaves ? t.checkAuto : t.checkSave;
 
   // Solo cambia el borrador del personaje. La revisión rápida lo ve por la ficha
   // (si la ficha cambia un dato, manda la ficha). Antes se escribía además en el
@@ -117,7 +133,7 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
           return;
         }
         apply(result);
-        setNote(t.shotSheet(result.filled));
+        setNote(`${t.shotSheet(result.filled)} ${check}`);
         return;
       }
       if (read.screen === "skills" && read.skills.length > 0) {
@@ -138,12 +154,13 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
     if (!name) return;
     apply(applySkillsToProfile(profile, skills, index));
     setSkills([]);
-    setNote(t.shotSkillsDone(name));
+    setNote(`${t.shotSkillsDone(name)} ${check}`);
   };
 
   const readPob = async () => {
     setError(null);
     setNote(null);
+    setOtherClassRead(null);
     setReading("pob");
     try {
       const res = await api.importBuild({ content: pobCode.trim(), patch: profile.patch, intent: "character" });
@@ -156,7 +173,6 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
         setError(t.pobNothing);
         return;
       }
-      apply(result);
       setPobCode("");
       // Solo los avisos que cambian lo que debe hacer el jugador; el resto es
       // detalle técnico de la lectura.
@@ -170,10 +186,14 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
         known(res.profile.characterClass) &&
         !sameClass(res.profile.characterClass, profile.characterClass);
       const versionWarning = res.warnings.find((warning) => warning.startsWith("Incompatibilidad de versión"));
+      // Un código de otra clase (el de una guía) no se aplica hasta que el
+      // jugador diga que es suyo: con guardado automático ya no hay «cerrar sin guardar».
+      if (otherClass) setOtherClassRead(result);
+      else apply(result);
       setNote(
         [
           t.pobDone(res.profile.items.length, res.profile.skills.length),
-          otherClass ? t.pobOtherClass(res.profile.characterClass, profile.characterClass) : null,
+          otherClass ? t.pobOtherClass(res.profile.characterClass, profile.characterClass) : check,
           versionWarning ?? null,
         ]
           .filter(Boolean)
@@ -203,7 +223,7 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
         <h3 id="lectura-rapida-titulo" className="text-base font-semibold text-foreground">
           {t.title}
         </h3>
-        <p className="mt-0.5 text-sm text-muted-foreground">{t.lead}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{autoSaves ? t.leadAuto : t.lead}</p>
       </div>
 
       <div
@@ -299,6 +319,21 @@ export function ProfileQuickRead({ profile, onApply }: ProfileQuickReadProps) {
         <p className="text-sm text-emerald-300" role="status" data-testid="lectura-rapida-nota">
           {note}
         </p>
+      )}
+      {otherClassRead && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-fit"
+          data-testid="lectura-rapida-otra-clase"
+          onClick={() => {
+            apply(otherClassRead);
+            setOtherClassRead(null);
+            setNote(check);
+          }}
+        >
+          {t.pobOtherApply}
+        </Button>
       )}
       {error && (
         <p className="text-sm text-rose-300" role="alert" data-testid="lectura-rapida-error">
