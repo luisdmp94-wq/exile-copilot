@@ -4,7 +4,7 @@
  * igual en el navegador que en el Mentor del servidor.
  */
 import { z } from "zod";
-import type { CharacterProfile, Item } from "./domain.js";
+import { countsForAdvice, type CharacterProfile, type Item } from "./domain.js";
 import type { DefenceStyle, WeaponKind } from "./passiveTreeAdvice.js";
 
 export const WEAPON_KINDS = [
@@ -132,7 +132,7 @@ function defenceStyle(profile: CharacterProfile): DefenceStyle | null {
     if (shield >= life * 0.5) return "hybrid";
     return "life";
   }
-  return gearDefence(profile.items);
+  return gearDefence(profile.items.filter(countsForAdvice));
 }
 
 /**
@@ -151,7 +151,9 @@ function gearShows(items: readonly Item[], pattern: RegExp): boolean {
 
 export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "en"): PassiveTreeAdviceRequest {
   const weapons = new Set<WeaponKind>();
-  for (const item of profile.items) {
+  // Solo lo que lleva puesto en el juego de armas 1: el juego 2 no decide el árbol.
+  const worn = profile.items.filter(countsForAdvice);
+  for (const item of worn) {
     if (item.slot !== "weapon" && item.slot !== "offhand") continue;
     const kind = weaponKindOf(item);
     if (kind) weapons.add(kind);
@@ -168,10 +170,10 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     weapons: [...weapons].slice(0, 4),
     defence: defenceStyle(profile),
     usesArmour:
-      (armour > 50 || gearShows(profile.items, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im)) &&
+      (armour > 50 || gearShows(worn, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im)) &&
       !incidental(armour, [evasion, shield]),
     usesEvasion:
-      (evasion > 50 || gearShows(profile.items, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im)) &&
+      (evasion > 50 || gearShows(worn, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im)) &&
       !incidental(evasion, [armour, shield]),
     treeVersion: profile.pobImport?.passiveTreeVersion ?? null,
     lang,

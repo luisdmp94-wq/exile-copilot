@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import type { Item, Recommendation } from "@shared/domain.js";
+import { isEquippedItem, isSecondWeaponSetSlot, type Item, type Recommendation } from "@shared/domain.js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ItemArtwork } from "@/components/ItemArtwork";
@@ -29,6 +29,8 @@ const TEXT = texts(
     quality: "Calidad",
     craft: "Analizar y trabajar esta pieza",
     replace: "Cambiar por otra",
+    secondSetNote: "Está en tu juego de armas 2. Los consejos miran el juego 1.",
+    swapSets: "Pasar este juego al 1",
     remove: "Quitar del equipo",
     removeConfirm: "Sí, quitarla",
     removeCancel: "No, dejarla",
@@ -55,6 +57,8 @@ const TEXT = texts(
     quality: "Quality",
     craft: "Analyse and work on this item",
     replace: "Swap for another",
+    secondSetNote: "It's in your weapon set 2. The advice looks at set 1.",
+    swapSets: "Make this my set 1",
     remove: "Remove from gear",
     removeConfirm: "Yes, remove it",
     removeCancel: "No, keep it",
@@ -111,6 +115,8 @@ interface ItemDetailDialogProps {
   onReplace?: () => void;
   /** Quita la pieza del equipo. */
   onRemove?: (itemId: string) => void;
+  /** Cambia el juego de armas 1 por el 2. Solo se ofrece en una pieza del juego 2. */
+  onSwapWeaponSets?: () => void;
   /**
    * Destino de foco ALTERNATIVO al cerrar, consultado antes que el disparador.
    * Devuelve null en un cierre normal (el foco vuelve al disparador); devuelve
@@ -130,6 +136,7 @@ export function ItemDetailDialog({
   onGoToCrafting,
   onReplace,
   onRemove,
+  onSwapWeaponSets,
   getCloseFocusTarget,
 }: ItemDetailDialogProps) {
   // Accesibilidad del cierre: Radix devuelve el foco al elemento que abrió el
@@ -153,6 +160,7 @@ export function ItemDetailDialog({
           onGoToCrafting={onGoToCrafting}
           onReplace={onReplace}
           onRemove={onRemove}
+          onSwapWeaponSets={onSwapWeaponSets}
           getCloseFocusTarget={getCloseFocusTarget}
         />
       )}
@@ -168,6 +176,7 @@ function ItemDetailContent({
   onGoToCrafting,
   onReplace,
   onRemove,
+  onSwapWeaponSets,
   getCloseFocusTarget,
 }: {
   item: Item;
@@ -177,6 +186,7 @@ function ItemDetailContent({
   onGoToCrafting?: ItemDetailDialogProps["onGoToCrafting"];
   onReplace?: ItemDetailDialogProps["onReplace"];
   onRemove?: ItemDetailDialogProps["onRemove"];
+  onSwapWeaponSets?: ItemDetailDialogProps["onSwapWeaponSets"];
   getCloseFocusTarget?: (() => HTMLElement | null) | undefined;
 }) {
   // Quitar pide un segundo clic: es lo único de este diálogo que no se deshace.
@@ -263,6 +273,20 @@ function ItemDetailContent({
               <dd data-testid="detalle-calidad">{formatQuality(item.quality, lang)}</dd>
             </div>
           </dl>
+
+          {isEquippedItem(item) && isSecondWeaponSetSlot(item.slot) && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-3"
+              data-testid="pieza-juego-2"
+            >
+              <p className="text-sm text-foreground">{t.secondSetNote}</p>
+              {onSwapWeaponSets && (
+                <Button type="button" size="sm" variant="outline" onClick={onSwapWeaponSets} data-testid="pieza-cambiar-juego">
+                  {t.swapSets}
+                </Button>
+              )}
+            </div>
+          )}
 
           {onGoToCrafting && (
             <Button

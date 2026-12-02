@@ -110,6 +110,8 @@ export const GOAL_LABELS: Record<GoalKind, string> = {
 export const SLOT_LABELS: Record<ItemSlot, string> = {
   weapon: "Arma",
   offhand: "Mano secundaria",
+  weapon2: "Arma II",
+  offhand2: "Mano secundaria II",
   helmet: "Casco",
   body: "Pecho",
   gloves: "Guantes",

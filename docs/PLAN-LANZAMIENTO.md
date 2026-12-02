@@ -1212,3 +1212,78 @@ sin IA. Todo en `shared/supportGemAdvice.ts` (`supportDamageGain` y
   de la lectura de capturas en el árbol de trabajo (sin publicar).
 - **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
   lectura de capturas (cinco archivos). Espera tres capturas de Luis.
+
+### 2-12 · Dos juegos de armas, como en el juego (aviso de un jugador)
+
+Aviso del 29-11 (inglés, expediente, Chrome): pegó dos armas, la web le dijo
+que la segunda no se usaría y, quitara lo que quitara, se lo seguía diciendo.
+Pedía además dos juegos de armas, como en el juego.
+
+- **Reproducido antes de tocar** (en inglés, dos armas a dos manos): no hay
+  ningún texto «se ignora». Lo que salía era el diálogo «That slot is already
+  taken · X won't be added and won't replace anything until you choose what to
+  do». Suena a «tu arma se ignora».
+- **La causa real:** solo había un hueco de arma. «Keep both · save as extra»
+  guardaba la segunda como otra arma PUESTA en el mismo hueco: no se veía en el
+  muñeco y, al quitar la visible, saltaba sola a su sitio. Pegar la misma arma
+  otra vez dejaba copias haciendo cola. Por eso «en todos los casos» el hueco
+  seguía ocupado y el diálogo volvía. (No sé seguro qué pasos dio el jugador:
+  con copias escondidas se reproduce tal cual lo cuenta.)
+- **Ahora hay juego de armas 2.** Dos huecos nuevos en el muñeco, «Arma II» y
+  «Mano secundaria II» (`weapon2` y `offhand2` en `shared/domain.ts`). Se ven
+  en cuanto hay un arma en el juego 1 o algo en el 2, con la frase «Se guarda
+  como en el juego. Los consejos miran el juego 1».
+- **El diálogo, con textos nuevos:** «Ese hueco ya está ocupado · ¿Qué hago
+  con X?» y tres botones: «Sustituir Y», «Guardarla en el juego de armas 2»
+  (solo para piezas de las manos y si cabe) y «Guardarla sin ponérmela». Esta
+  última sustituye a «Conservar ambos · guardar como extra»: la pieza queda en
+  «Piezas que solo estás mirando», no cuenta para los consejos y ya no puede
+  saltar a ningún hueco. Con el juego 2 lleno, también deja sustituir lo que
+  hay en él.
+- **Pegar directo al juego 2:** pulsando un hueco vacío del juego 2 (o «Cambiar
+  por otra» en una pieza suya), lo que pegues va ahí sin preguntar.
+- **Ficha de una pieza del juego 2:** dice «Está en tu juego de armas 2. Los
+  consejos miran el juego 1» y trae el botón «Pasar este juego al 1», que
+  intercambia los dos juegos.
+- **Personajes ya guardados:** al abrirlos se ordenan solos (`tidyWeaponSets`):
+  la copia repetida se borra, la segunda arma distinta pasa al juego 2 y, si no
+  cabe, queda guardada sin poner. Comprobado con un personaje viejo de la base
+  de prueba (maza + dos copias del mismo bastón → maza y bastón en el juego 2).
+- **PoB2:** las armas «Weapon 1 Swap» y «Weapon 2 Swap» ya no se tiran: van al
+  juego 2. Si la build tiene marcado «usar el segundo juego», ese pasa a ser el
+  1, que es con el que PoB2 hace sus números.
+- **Qué ignora el juego 2** (`countsForAdvice`): la revisión rápida y las
+  recomendaciones, el Mentor, las resistencias y los requisitos, «¿Me sirve?»,
+  comparar piezas, el árbol y el PoB que se exporta. El overlay no se ha
+  tocado.
+- **Avisos de importación en el idioma de la web.** Los importadores los siguen
+  escribiendo en español (varias pantallas los reconocen por cómo empiezan) y
+  se traducen al enseñarlos: `shared/importWarningText.ts`. Y al quitar una
+  pieza se borran los avisos de la importación anterior.
+- **Textos del lector de piezas, más claros:** «No reconozco la rareza «X»»,
+  «Falta la primera línea, «Clase de objeto». Copia la pieza entera con
+  Ctrl+Alt+C», «No sé en qué hueco va esta pieza. La guardo en «Otros»».
+- **Flojo, sin tocar:**
+  - El aviso de versión que sale al leer una captura sigue en español con la
+    web en inglés: vive en `ProfileQuickRead.tsx`, uno de los cinco archivos
+    sin publicar.
+  - Los consejos no miran el juego 2 nunca. Quien juega de verdad con el 2
+    tiene que pulsar «Pasar este juego al 1».
+  - Los puntos de pasivas por juego de armas no existen en la web.
+  - Un foco o escudo se puede guardar junto a un arma a dos manos (ya pasaba
+    en el juego 1): la web no lo impide.
+- Pruebas nuevas: `tests/unit/weaponSets.test.ts` (12),
+  `tests/unit/importWarningText.test.ts` (6, con avisos de verdad de los tres
+  importadores), 6 en `importedItemPlacement.test.ts` y 2 en `pob.test.ts`;
+  ajustadas las del diálogo, la del lector de piezas y el recorrido de
+  `scripts/browser-smoke.mjs`.
+- Comprobado en el navegador, en inglés, con el servidor de prueba aislado:
+  el recorrido del jugador (quitar las dos armas y pegar una no saca nada),
+  la segunda arma al juego 2, una tercera guardada sin poner (no salta al
+  hueco al quitar la principal), el intercambio de juegos y el aviso de «dos
+  piezas juntas» en inglés.
+- Batería completa con la IA apagada: lint, 2135 pruebas, `npm run build` con
+  salida 0 y los recorridos, todo en verde. Pasó con los cinco archivos de la
+  lectura de capturas en el árbol de trabajo (sin publicar).
+- **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
+  lectura de capturas (cinco archivos). Espera tres capturas de Luis.

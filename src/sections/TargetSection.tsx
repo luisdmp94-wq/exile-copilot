@@ -15,7 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDateTime } from "@/lib/format";
 import { describeAscendancy } from "@/lib/ascendancyDisplay";
 import { ImportPanel } from "@/components/ImportPanel";
-import { texts, useText } from "@/i18n/lang";
+import { texts, useLang, useText } from "@/i18n/lang";
+import { importWarningText } from "@shared/importWarningText.js";
 
 const TEXT = texts(
   {
@@ -137,6 +138,7 @@ export function TargetSection({
   onImportPlan,
 }: TargetSectionProps) {
   const t = useText(TEXT);
+  const { lang } = useLang();
   const [open, setOpen] = useState(draft.plan !== null || warnings.length > 0);
 
   return (
@@ -228,7 +230,7 @@ export function TargetSection({
             <AlertDescription>
               <ul className="list-inside list-disc">
                 {warnings.map((warning, i) => (
-                  <li key={i}>{warning}</li>
+                  <li key={i}>{importWarningText(warning, lang)}</li>
                 ))}
               </ul>
             </AlertDescription>

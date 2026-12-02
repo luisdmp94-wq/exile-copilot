@@ -31,6 +31,7 @@ describe("colocación segura de objetos importados", () => {
       kind: "collision",
       item: expect.objectContaining({ id: "nuevo" }),
       candidates: [equipado],
+      secondSetSlot: null,
     });
   });
 
@@ -81,7 +82,7 @@ describe("colocación segura de objetos importados", () => {
     // La maza que ya llevas, pegada otra vez para corregirla desde Crafting.
     const mace = { ...item("maza", "weapon", "Maza de procesión de victoria"), baseType: "Maza de procesión", itemClass: "Mazas de una mano" };
     const again = { ...mace, id: "maza-pegada-otra-vez" };
-    expect(planImportedItemPlacement([mace], again)).toEqual({ kind: "collision", item: again, candidates: [mace] });
+    expect(planImportedItemPlacement([mace], again)).toEqual({ kind: "collision", item: again, candidates: [mace], secondSetSlot: null });
     // Aunque cambien mayúsculas o espacios al copiar.
     expect(planImportedItemPlacement([mace], { ...again, name: "  maza de procesión de Victoria " }).kind).toBe("collision");
     // Otra maza distinta sí puede ir a la mano libre.
@@ -90,7 +91,7 @@ describe("colocación segura de objetos importados", () => {
     // Si la misma pieza estaba en la secundaria, se pregunta por esa.
     const inOffhand = { ...mace, slot: "offhand" as const };
     const wand = { ...item("varita", "weapon", "Varita"), itemClass: "Varitas" };
-    expect(planImportedItemPlacement([wand, inOffhand], again)).toEqual({ kind: "collision", item: again, candidates: [inOffhand] });
+    expect(planImportedItemPlacement([wand, inOffhand], again)).toEqual({ kind: "collision", item: again, candidates: [inOffhand], secondSetSlot: null });
   });
 
   it("con las dos manos ocupadas pregunta cuál sustituir", () => {
@@ -113,9 +114,90 @@ describe("colocación segura de objetos importados", () => {
       kind: "collision",
       item: expect.objectContaining({ id: "ballesta" }),
       candidates: [varita],
+      secondSetSlot: "weapon2",
     });
     // Con un bastón en la mano, una varita tampoco va a la secundaria.
     expect(planImportedItemPlacement([bastonActual], varita).kind).toBe("collision");
+  });
+
+  describe("juego de armas 2", () => {
+    const maza = { ...item("maza", "weapon", "Doom Crusher"), itemClass: "Two Hand Maces" };
+    const baston = { ...item("baston", "weapon", "Storm Pole"), itemClass: "Quarterstaves" };
+    const arco = { ...item("arco", "weapon", "Gale Bow"), itemClass: "Bows" };
+
+    it("la segunda arma a dos manos choca, pero cabe en el juego 2", () => {
+      const result = planImportedItemPlacement([maza], baston);
+      expect(result).toEqual({ kind: "collision", item: baston, candidates: [maza], secondSetSlot: "weapon2" });
+    });
+
+    it("pegada desde un hueco del juego 2, va ahí sin preguntar", () => {
+      expect(planImportedItemPlacement([maza], baston, { preferSecondSet: true })).toEqual({
+        kind: "append",
+        item: { ...baston, slot: "weapon2" },
+      });
+      // También con el juego 1 vacío: el jugador eligió el hueco.
+      expect(planImportedItemPlacement([], baston, { preferSecondSet: true })).toEqual({
+        kind: "append",
+        item: { ...baston, slot: "weapon2" },
+      });
+      // Lo que no es de las manos no cambia de sitio.
+      expect(planImportedItemPlacement([], item("casco", "helmet"), { preferSecondSet: true })).toEqual({
+        kind: "append",
+        item: expect.objectContaining({ slot: "helmet" }),
+      });
+    });
+
+    it("con el juego 2 lleno, deja sustituir cualquiera de las dos armas", () => {
+      const enJuego2 = { ...baston, slot: "weapon2" as const };
+      const result = planImportedItemPlacement([maza, enJuego2], arco);
+      expect(result).toEqual({ kind: "collision", item: arco, candidates: [maza, enJuego2], secondSetSlot: null });
+      // Desde un hueco del juego 2 solo se pregunta por lo que hay en él.
+      expect(planImportedItemPlacement([maza, enJuego2], arco, { preferSecondSet: true })).toEqual({
+        kind: "collision",
+        item: arco,
+        candidates: [enJuego2],
+        secondSetSlot: null,
+      });
+    });
+
+    it("en el juego 2 valen las mismas manos: dos armas de una mano, o arma y escudo", () => {
+      const varita = { ...item("varita", "weapon"), itemClass: "Wands" };
+      const cetro = { ...item("cetro", "weapon"), itemClass: "Sceptres" };
+      const daga = { ...item("daga", "weapon"), itemClass: "Daggers" };
+      const foco = { ...item("foco", "offhand"), itemClass: "Foci" };
+      const varita2 = { ...item("varita2", "weapon2"), itemClass: "Wands" };
+      const lleno = [varita, cetro, varita2].map((piece, index) =>
+        index === 1 ? { ...piece, slot: "offhand" as const } : piece,
+      );
+      // Tercera arma de una mano: las dos manos del juego 1 están cogidas.
+      const tercera = planImportedItemPlacement(lleno, daga);
+      expect(tercera.kind).toBe("collision");
+      if (tercera.kind === "collision") expect(tercera.secondSetSlot).toBe("offhand2");
+      // Un foco con la secundaria del juego 1 ocupada va a la del juego 2.
+      const otroFoco = planImportedItemPlacement(lleno, foco);
+      expect(otroFoco.kind).toBe("collision");
+      if (otroFoco.kind === "collision") expect(otroFoco.secondSetSlot).toBe("offhand2");
+      // Con un arma a dos manos en el juego 2 no cabe una segunda arma.
+      const conMaza = planImportedItemPlacement([varita, { ...cetro, slot: "offhand" }, { ...maza, slot: "weapon2" }], daga);
+      expect(conMaza.kind).toBe("collision");
+      if (conMaza.kind === "collision") expect(conMaza.secondSetSlot).toBeNull();
+    });
+
+    it("volver a pegar el arma del juego 2 pregunta por ella, no la duplica", () => {
+      const enJuego2 = { ...baston, slot: "weapon2" as const };
+      const again = { ...baston, id: "baston-otra-vez" };
+      expect(planImportedItemPlacement([maza, enJuego2], again)).toEqual({
+        kind: "collision",
+        item: again,
+        candidates: [enJuego2],
+        secondSetSlot: null,
+      });
+    });
+
+    it("una pieza guardada sin poner no ocupa ningún hueco", () => {
+      const guardada = { ...baston, equipped: false };
+      expect(planImportedItemPlacement([guardada], maza)).toEqual({ kind: "append", item: maza });
+    });
   });
 
   it("agrupa frascos y conserva objetos sin hueco sin pedir una sustitución falsa", () => {

@@ -11,7 +11,7 @@
  * Lo usan «Tus números» (el motor de PoB2 en el navegador) y «Exportar a
  * PoB2». Sin DOM ni Node.
  */
-import type { CharacterProfile, Item, ItemSlot } from "./domain.js";
+import { isSecondWeaponSetSlot, type CharacterProfile, type Item, type ItemSlot } from "./domain.js";
 import { itemToEnglish, type ItemTranslations } from "./itemTranslation.js";
 import { exportClassName } from "./passiveTree.js";
 
@@ -308,7 +308,8 @@ interface SkillGroupXml {
 
 function skillGroupsXml(profile: CharacterProfile, data: PobBuildData, notes: PobXmlNotes): SkillGroupXml[] {
   const level = profile.level || 1;
-  const granted = grantedSkills(profile.items, data);
+  // El juego de armas 2 no entra en el cálculo: sus habilidades tampoco.
+  const granted = grantedSkills(profile.items.filter((item) => !isSecondWeaponSetSlot(item.slot)), data);
   const groups: SkillGroupXml[] = [];
   for (const setup of profile.skills) {
     const main = findPobGem(data, setup.mainSkill, setup.mainSkillGemId);

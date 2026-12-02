@@ -95,6 +95,10 @@ export type Modifier = z.infer<typeof ModifierSchema>;
 export const ItemSlot = z.enum([
   "weapon",
   "offhand",
+  // Juego de armas 2 (la tecla X del juego). Se guarda y se enseña, pero los
+  // consejos miran solo el juego 1: ver `countsForAdvice`.
+  "weapon2",
+  "offhand2",
   "helmet",
   "body",
   "gloves",
@@ -197,10 +201,80 @@ export function isEquippedItem(item: Pick<Item, "equipped">): boolean {
   return item.equipped !== false;
 }
 
-/** El mismo personaje con solo las piezas que lleva puestas. */
+/** ¿Es un hueco del juego de armas 2? */
+export function isSecondWeaponSetSlot(slot: ItemSlot): slot is "weapon2" | "offhand2" {
+  return slot === "weapon2" || slot === "offhand2";
+}
+
+/**
+ * ¿Cuenta para los consejos? Solo lo que lleva puesto Y está en el juego de
+ * armas 1. El juego 2 se guarda como en el juego, pero sus números no suman:
+ * mientras no lo empuñas, sus resistencias y atributos no te valen.
+ */
+export function countsForAdvice(item: Pick<Item, "equipped" | "slot">): boolean {
+  return isEquippedItem(item) && !isSecondWeaponSetSlot(item.slot);
+}
+
+/** El mismo personaje con solo las piezas que cuentan para los consejos. */
 export function withEquippedItemsOnly<T extends { items: Item[] }>(profile: T): T {
-  if (profile.items.every(isEquippedItem)) return profile;
-  return { ...profile, items: profile.items.filter(isEquippedItem) };
+  if (profile.items.every(countsForAdvice)) return profile;
+  return { ...profile, items: profile.items.filter(countsForAdvice) };
+}
+
+/** El mismo personaje sin el juego de armas 2 (lo que solo se mira, se queda). */
+export function withoutSecondWeaponSet<T extends { items: Item[] }>(profile: T): T {
+  if (profile.items.every((item) => !isSecondWeaponSetSlot(item.slot))) return profile;
+  return { ...profile, items: profile.items.filter((item) => !isSecondWeaponSetSlot(item.slot)) };
+}
+
+const sameItemLine = (a: string | undefined, b: string | undefined) =>
+  (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+
+/**
+ * Ordena las armas guardadas antes de existir el juego 2. «Conservar ambas»
+ * dejaba la segunda arma como otra pieza puesta en el mismo hueco: no se veía
+ * en el muñeco y, al quitar la visible, saltaba sola a su sitio (aviso de un
+ * jugador, 29-11-2026). Aquí la copia repetida se borra, la segunda arma
+ * distinta pasa al juego 2 y, si ya no cabe, queda como pieza que solo miras.
+ * No toca nada más. Devuelve la misma lista si no había nada que ordenar.
+ */
+export function tidyWeaponSets(items: Item[]): Item[] {
+  let changed = false;
+  const taken = new Set<ItemSlot>();
+  const kept: Item[] = [];
+  for (const item of items) {
+    const hand = item.slot === "weapon" || item.slot === "offhand" ? item.slot : null;
+    if (!isEquippedItem(item) || hand === null) {
+      if (isEquippedItem(item) && isSecondWeaponSetSlot(item.slot)) taken.add(item.slot);
+      kept.push(item);
+      continue;
+    }
+    if (!taken.has(hand)) {
+      taken.add(hand);
+      kept.push(item);
+      continue;
+    }
+    changed = true;
+    const copy = kept.some(
+      (other) =>
+        isEquippedItem(other) &&
+        sameItemLine(other.name, item.name) &&
+        sameItemLine(other.baseType, item.baseType) &&
+        sameItemLine(other.rawText, item.rawText),
+    );
+    if (copy) continue;
+    const second: ItemSlot = hand === "weapon" ? "weapon2" : "offhand2";
+    const free =
+      !taken.has(second) &&
+      !items.some((other) => isEquippedItem(other) && other.slot === second);
+    if (free) {
+      taken.add(second);
+      kept.push({ ...item, slot: second });
+    } else {
+      kept.push({ ...item, equipped: false });
+    }
+  }
+  return changed ? kept : items;
 }
 
 // ---------------------------------------------------------------------------

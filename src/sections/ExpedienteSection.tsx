@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { Info, Pencil } from "lucide-react";
-import type { CharacterProfile, Item, Recommendation } from "@shared/domain.js";
+import { isSecondWeaponSetSlot, type CharacterProfile, type Item, type Recommendation } from "@shared/domain.js";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EquipmentPanel } from "@/components/EquipmentPanel";
@@ -47,10 +47,15 @@ interface ExpedienteSectionProps {
   /** Restaura el contexto de área cuando termina la inspección. */
   onInspectionEnd?: () => void;
   onEditExpediente: () => void;
-  /** Abre «Añadir equipo»: pegar piezas sin pasar por el formulario entero. */
-  onAddGear?: () => void;
+  /**
+   * Abre «Añadir equipo»: pegar piezas sin pasar por el formulario entero.
+   * Con `"second-set"`, la pieza que se pegue va al juego de armas 2.
+   */
+  onAddGear?: (target?: "second-set") => void;
   /** Quita una pieza del equipo y lo guarda. */
   onRemoveItem?: (itemId: string) => Promise<boolean>;
+  /** Cambia el juego de armas 1 por el 2 y lo guarda. */
+  onSwapWeaponSets?: () => Promise<boolean>;
   journal: JournalState;
   profilePersisted: boolean;
   savingProfile: boolean;
@@ -82,6 +87,7 @@ export function ExpedienteSection({
   onEditExpediente,
   onAddGear,
   onRemoveItem,
+  onSwapWeaponSets,
   journal,
   profilePersisted,
   savingProfile,
@@ -212,8 +218,19 @@ export function ExpedienteSection({
         onReplace={
           onAddGear
             ? () => {
+                // Cambiar un arma del juego 2 es pegar otra en el juego 2.
+                const secondSet = selectedItem !== null && isSecondWeaponSetSlot(selectedItem.slot);
                 closeDetail();
-                onAddGear();
+                onAddGear(secondSet ? "second-set" : undefined);
+              }
+            : undefined
+        }
+        onSwapWeaponSets={
+          onSwapWeaponSets
+            ? () => {
+                void onSwapWeaponSets().then((swapped) => {
+                  if (swapped) closeDetail();
+                });
               }
             : undefined
         }

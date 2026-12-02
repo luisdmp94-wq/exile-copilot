@@ -37,8 +37,9 @@ import {
   BuildMemoryEntrySchema,
   JournalEntrySchema,
   PatchVersionSchema,
-  isEquippedItem,
+  countsForAdvice,
   readCharacterLevel,
+  tidyWeaponSets,
   type JournalEntry,
   type BuildMemoryEntry,
   type CharacterProfile,
@@ -428,7 +429,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   const repairStoredProfile = (stored: CharacterProfile): { profile: CharacterProfile; changed: boolean } => {
     const items = repairStoredItemImports(stored);
     const order = repairStoredSkillOrder(mentorGems, items.profile);
-    return { profile: order.profile, changed: items.repairedItemIds.length > 0 || order.changed };
+    // La segunda arma que «Conservar ambas» dejaba escondida pasa al juego 2.
+    const tidy = tidyWeaponSets(order.profile.items);
+    const sets = tidy !== order.profile.items;
+    return {
+      profile: sets ? { ...order.profile, items: tidy } : order.profile,
+      changed: items.repairedItemIds.length > 0 || order.changed || sets,
+    };
   };
   // Tablas de poe2db para enseñar en español los objetos de un código de PoB2.
   // Pesan: se leen la primera vez que alguien importa uno, no al arrancar.
@@ -1079,7 +1086,10 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   app.post("/character", (req, res, next) => {
     try {
       const input = SaveCharacterRequestSchema.parse(req.body);
-      const { profile } = repairStoredItemImports(input.profile);
+      const repaired = repairStoredItemImports(input.profile).profile;
+      // Una pestaña vieja aún puede mandar dos armas en el mismo hueco.
+      const tidy = tidyWeaponSets(repaired.items);
+      const profile = tidy === repaired.items ? repaired : { ...repaired, items: tidy };
       const serialized = JSON.stringify(profile);
       if (Buffer.byteLength(serialized, "utf8") > MAX_STORED_CHARACTER_BYTES) {
         throw new ApiHttpError(
@@ -1879,7 +1889,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
             ...body.profile,
             items: body.profile.items.filter(
               (item) =>
-                isEquippedItem(item) || item.id === body.contextEnvelope?.selectedItem?.id,
+                countsForAdvice(item) || item.id === body.contextEnvelope?.selectedItem?.id,
             ),
           },
           budget: body.budget,

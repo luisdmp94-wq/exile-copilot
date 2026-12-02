@@ -1253,9 +1253,9 @@ async function runFlow(mode, port) {
       `[${mode}] pegar una segunda pieza en un hueco ocupado no la oculta ni sustituye en silencio`,
       (await collisionDialog.getByText("Ese hueco ya está ocupado").isVisible()) &&
         (await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).isVisible()) &&
-        (await collisionDialog
-          .getByRole("button", { name: "Conservar ambos · guardar como extra" })
-          .isVisible()) &&
+        (await collisionDialog.getByRole("button", { name: "Guardarla sin ponérmela" }).isVisible()) &&
+        // Unos guantes no van al juego de armas 2: ese botón es solo para las manos.
+        (await collisionDialog.getByTestId("pieza-al-juego-2").count()) === 0 &&
         (await page.locator("#item-text").inputValue()) === REPLACEMENT_GLOVES,
     );
     await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).click();

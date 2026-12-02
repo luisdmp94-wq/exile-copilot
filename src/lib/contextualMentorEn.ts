@@ -27,6 +27,8 @@ import { englishProfileValue } from "./format";
 const SLOT_LABELS_EN: Record<ItemSlot, string> = {
   weapon: "Weapon",
   offhand: "Off-hand",
+  weapon2: "Weapon II",
+  offhand2: "Off-hand II",
   helmet: "Helmet",
   body: "Body armour",
   gloves: "Gloves",

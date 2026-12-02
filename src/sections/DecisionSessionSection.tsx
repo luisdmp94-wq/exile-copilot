@@ -77,6 +77,7 @@ import {
 } from "@/lib/sessionOutcome";
 import { useFormatLabels } from "@/lib/formatLabels";
 import { pageLang, texts, useLang, useText } from "@/i18n/lang";
+import { importWarningText } from "@shared/importWarningText.js";
 import { ALLOY_RESULT_UNKNOWN_LABEL, ALLOY_RESULT_UNKNOWN_LABEL_EN } from "@shared/craftingAlloys.js";
 import { ESSENCE_RESULT_UNKNOWN_LABEL, ESSENCE_RESULT_UNKNOWN_LABEL_EN } from "@shared/craftingEssences.js";
 
@@ -479,7 +480,7 @@ async function inspectCraftingResult(
     comparison,
     warning:
       imported.warnings.length > 0
-        ? t.importWarnings(imported.warnings.join(" "))
+        ? t.importWarnings(imported.warnings.map((warning) => importWarningText(warning, pageLang())).join(" "))
         : null,
   };
 }

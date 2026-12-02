@@ -38,6 +38,18 @@ export const EQUIPMENT_SLOTS = [
 
 export type EquipmentSlot = (typeof EQUIPMENT_SLOTS)[number];
 
+/**
+ * Juego de armas 2 (la tecla X del juego). Va aparte de los huecos de arriba:
+ * no cuenta como «hueco sin pegar» ni entra en los consejos.
+ */
+export const SECOND_SET_SLOTS = ["weapon2", "offhand2"] as const satisfies readonly ItemSlot[];
+export type SecondSetSlot = (typeof SECOND_SET_SLOTS)[number];
+
+export interface SecondSetCell {
+  slot: SecondSetSlot;
+  item: Item | null;
+}
+
 /** Un hueco del panel: el slot y el objeto que lo ocupa (o null si está vacío). */
 export interface EquipmentCell {
   slot: EquipmentSlot;
@@ -46,6 +58,8 @@ export interface EquipmentCell {
 
 export interface EquipmentLayout {
   cells: EquipmentCell[];
+  /** Los dos huecos del juego de armas 2, estén ocupados o no. */
+  secondSetCells: SecondSetCell[];
   /**
    * TODOS los objetos con `slot: "flask"` del perfil, sin número fijo: si hay
    * varios se agrupan; si no hay ninguno, la lista queda vacía y la interfaz
@@ -78,6 +92,14 @@ export function buildEquipmentLayout(items: readonly Item[]): EquipmentLayout {
     return { slot, item: item ?? null };
   });
 
+  const secondSetCells: SecondSetCell[] = SECOND_SET_SLOTS.map((slot) => {
+    const item = items.find(
+      (candidate) => candidate.slot === slot && isEquippedItem(candidate) && !used.has(candidate.id),
+    );
+    if (item) used.add(item.id);
+    return { slot, item: item ?? null };
+  });
+
   // Frascos y viales (charms) van juntos: no ocupan un hueco del muñeco.
   const flaskItems = items.filter(
     (item) => isEquippedItem(item) && (item.slot === "flask" || item.slot === "charm"),
@@ -85,9 +107,13 @@ export function buildEquipmentLayout(items: readonly Item[]): EquipmentLayout {
   for (const flask of flaskItems) used.add(flask.id);
 
   const extraItems = items.filter((item) => !used.has(item.id));
-  const filledCount = cells.filter((cell) => cell.item !== null).length + flaskItems.length;
+  const filledCount =
+    cells.filter((cell) => cell.item !== null).length +
+    secondSetCells.filter((cell) => cell.item !== null).length +
+    flaskItems.length;
+  // El juego 2 es opcional: sus huecos vacíos no son algo que «falte pegar».
   const emptyCount = cells.filter((cell) => cell.item === null).length;
-  return { cells, flaskItems, extraItems, filledCount, emptyCount };
+  return { cells, secondSetCells, flaskItems, extraItems, filledCount, emptyCount };
 }
 
 // ---------------------------------------------------------------------------
@@ -327,6 +353,7 @@ export function computeEquipmentDiagnostics(
 ): EquipmentDiagnostics {
   const all = [
     ...layout.cells.map((cell) => cell.item).filter((item): item is Item => item !== null),
+    ...layout.secondSetCells.map((cell) => cell.item).filter((item): item is Item => item !== null),
     ...layout.flaskItems,
     ...layout.extraItems,
   ];

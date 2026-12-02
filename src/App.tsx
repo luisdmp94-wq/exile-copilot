@@ -36,7 +36,7 @@ import type {
   Item,
   Recommendation,
 } from "@shared/domain.js";
-import { isEquippedItem, readCharacterLevel } from "@shared/domain.js";
+import { isEquippedItem, readCharacterLevel, withoutSecondWeaponSet } from "@shared/domain.js";
 import { reviewCharacter } from "@shared/quickReview.js";
 import {
   MIN_BROAD_ANALYSIS_EQUIPMENT,
@@ -554,6 +554,8 @@ export default function App() {
   /** true = el alta corta completa el personaje cargado en vez de crear otro. */
   const [quickCompleting, setQuickCompleting] = useState(false);
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
+  /** «Añadir equipo» se abrió desde un hueco del juego de armas 2. */
+  const [gearSecondSet, setGearSecondSet] = useState(false);
   const [mentorBriefingOpen, setMentorBriefingOpen] = useState(false);
   const [moreToolsOpen, setMoreToolsOpen] = useState(readMoreToolsOpen);
   const [mentorQuickQuestion, setMentorQuickQuestion] = useState<{
@@ -663,7 +665,11 @@ export default function App() {
   // El personaje que ven el motor y el Mentor: el guardado más esas respuestas
   // (nivel, habilidad principal, resistencias). Ver `profileWithQuickReview`.
   const engineProfile = useMemo(
-    () => (character.profile ? profileWithQuickReview(character.profile, quickReviewForm) : null),
+    // Los consejos miran el juego de armas 1: el 2 se queda en el expediente.
+    () =>
+      character.profile
+        ? profileWithQuickReview(withoutSecondWeaponSet(character.profile), quickReviewForm)
+        : null,
     [character.profile, quickReviewForm],
   );
   // Lo que más frena según la revisión rápida: sube a la cabecera de Personaje.
@@ -1185,7 +1191,8 @@ export default function App() {
     target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const openEditor = (focusImport = false, prompt: EditorPrompt = null) => {
+  const openEditor = (focusImport = false, prompt: EditorPrompt = null, secondSet = false) => {
+    setGearSecondSet(prompt === "gear" && secondSet);
     setEditorPrompt(focusImport && prompt === null ? "import" : prompt);
     setEditorOpen(true);
     announceMentor({ type: "editor" });
@@ -2393,8 +2400,9 @@ export default function App() {
                     limitations={limitations}
                     focusedItemId={focusedItemId}
                     onFocusHandled={() => setFocusedItemId(null)}
-                    onAddGear={() => openEditor(false, "gear")}
+                    onAddGear={(target) => openEditor(false, "gear", target === "second-set")}
                     onRemoveItem={character.removeItemAndSave}
+                    onSwapWeaponSets={character.swapWeaponSetsAndSave}
                     dialogTriggerRef={dialogTriggerRef}
                     onShowOpenCase={showOpenCase}
                     onInspectItem={(item) => announceMentor({ type: "item", item })}
@@ -2860,6 +2868,7 @@ export default function App() {
                   activePatch={activePatchId || "Desconocido"}
                   drafts={editorDrafts}
                   askIfWorn={editorPrompt === "item"}
+                  preferSecondSet={gearSecondSet}
                   editorMode={
                     editorPrompt === "item" || editorPrompt === "gear"
                       ? "item"

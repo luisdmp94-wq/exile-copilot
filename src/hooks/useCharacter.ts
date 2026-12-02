@@ -19,9 +19,11 @@ import { ApiRequestError, api, getErrorMessage } from "@/lib/api";
 import {
   planImportedItemPlacement,
   replaceImportedItem,
+  type SecondWeaponSetSlot,
 } from "@/lib/importedItemPlacement";
 import { isCraftingExampleProfile } from "@/lib/craftingSimulation";
 import { pageLang, texts } from "@/i18n/lang";
+import { importWarningText } from "@shared/importWarningText.js";
 
 /** Avisos del personaje. Se leen al momento, en el idioma que muestra la página. */
 const TEXT = texts(
@@ -45,8 +47,6 @@ const TEXT = texts(
       `Conservamos lo que sí contiene. Completa ${pending} antes de pedir recomendaciones.`,
     unreadable: "No se pudo interpretar el contenido del archivo",
     importError: "No se pudo importar la build",
-    slotTaken: "Ese hueco ya está ocupado",
-    slotTakenDetail: "Elige qué pieza sustituir o conserva el objeto como extra.",
     itemNotSaved: "Se leyó el objeto, pero no se pudo guardar",
     textInImporter: " El texto sigue en el importador para que puedas reintentarlo.",
     itemWarnings: (name: string) => `Objeto analizado con avisos: ${name}`,
@@ -56,7 +56,9 @@ const TEXT = texts(
     itemError: "No se pudo analizar el objeto",
     replacedGone: "La pieza que querías sustituir ya no está en el personaje",
     replacedSaved: (name: string) => `Pieza sustituida y guardada: ${name}`,
-    extraSaved: (name: string) => `Objeto guardado como extra: ${name}`,
+    extraSaved: (name: string) => `Guardada sin ponértela: ${name}. No cuenta para los consejos.`,
+    secondSetSaved: (name: string) => `Guardada en el juego de armas 2: ${name}`,
+    setsSwapped: "Juegos de armas cambiados: los consejos miran ahora el otro.",
     pieceError: "No se pudo guardar la pieza; el importador sigue abierto",
     replaced: (name: string) => `Pieza sustituida: ${name}`,
     fixesSaved: "Correcciones guardadas",
@@ -89,8 +91,6 @@ const TEXT = texts(
       `We kept what it does contain. Fill in ${pending} before asking for recommendations.`,
     unreadable: "Couldn't read the file's content",
     importError: "Couldn't import the build",
-    slotTaken: "That slot is already taken",
-    slotTakenDetail: "Choose which item to replace, or keep this one as an extra.",
     itemNotSaved: "The item was read, but couldn't be saved",
     textInImporter: " The text is still in the importer so you can try again.",
     itemWarnings: (name: string) => `Item read with warnings: ${name}`,
@@ -100,7 +100,9 @@ const TEXT = texts(
     itemError: "Couldn't read the item",
     replacedGone: "The item you wanted to replace is no longer on your character",
     replacedSaved: (name: string) => `Item replaced and saved: ${name}`,
-    extraSaved: (name: string) => `Item saved as an extra: ${name}`,
+    extraSaved: (name: string) => `Saved without equipping it: ${name}. It doesn't count towards the advice.`,
+    secondSetSaved: (name: string) => `Saved as weapon set 2: ${name}`,
+    setsSwapped: "Weapon sets swapped: the advice now looks at the other one.",
     pieceError: "Couldn't save the item; the importer is still open",
     replaced: (name: string) => `Item replaced: ${name}`,
     fixesSaved: "Fixes saved",
@@ -115,6 +117,9 @@ const TEXT = texts(
   },
 );
 const tx = () => TEXT[pageLang()];
+/** Un aviso de importación, en el idioma que muestra la página. */
+const shown = (warning: string | undefined) =>
+  warning === undefined ? undefined : importWarningText(warning, pageLang());
 
 export type CharacterOrigin = "empty" | "demo" | "imported" | "manual";
 export type CharacterBusy = "demo" | "build" | "item" | "save" | "restore" | null;
@@ -127,6 +132,8 @@ export type CharacterImportOutcome =
 export interface PendingItemImport {
   item: Item;
   candidates: Item[];
+  /** Hueco libre del juego de armas 2 donde cabe; `null` si no se puede ofrecer. */
+  secondSetSlot: SecondWeaponSetSlot | null;
   warnings: string[];
   /** El importador de Crafting se cierra al terminar: debe guardar en el mismo gesto. */
   persistImmediately: boolean;
@@ -139,7 +146,19 @@ interface ItemImportOptions {
    * guarda para trabajar con ella, pero no ocupa un hueco de su equipo.
    */
   equipped?: boolean;
+  /** El jugador pulsó un hueco del juego de armas 2: un arma va ahí sin preguntar. */
+  preferSecondSet?: boolean;
 }
+
+/**
+ * Qué hacer con una pieza cuyo hueco ya está ocupado: sustituir a otra,
+ * mandarla al hueco libre del juego de armas 2 («second-set») o guardarla sin
+ * ponérsela («extra»: ni ocupa hueco ni cuenta para los consejos).
+ */
+export type PendingItemDecision =
+  | { mode: "replace"; targetItemId: string }
+  | { mode: "second-set" }
+  | { mode: "extra" };
 
 const sameItemText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -228,9 +247,7 @@ export interface CharacterState {
     patch: string,
     options?: ItemImportOptions,
   ) => Promise<Item | null>;
-  resolvePendingItemImport: (
-    decision: { mode: "replace"; targetItemId: string } | { mode: "extra" },
-  ) => Promise<Item | null>;
+  resolvePendingItemImport: (decision: PendingItemDecision) => Promise<Item | null>;
   cancelPendingItemImport: () => void;
   updateProfile: (patch: Partial<CharacterProfile>) => void;
   mutateProfile: (updater: (profile: CharacterProfile) => CharacterProfile) => void;
@@ -238,6 +255,8 @@ export interface CharacterState {
   replaceItemAndSave: (originalItemId: string, resultItem: Item) => Promise<boolean>;
   /** Quita una pieza del equipo y lo deja guardado. */
   removeItemAndSave: (itemId: string) => Promise<boolean>;
+  /** Cambia el juego de armas 1 por el 2 (como la tecla X del juego) y lo guarda. */
+  swapWeaponSetsAndSave: () => Promise<boolean>;
   /** `quiet`: el guardado automático del editor, sin avisos (si falla, queda el botón). */
   saveCorrections: (options?: { quiet?: boolean }) => Promise<CharacterProfile | null>;
   /** Limpia el perfil actual y el id guardado en localStorage */
@@ -783,7 +802,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           options?.onPlanImported?.(res.plan, res.warnings, res.resolution ?? null);
           toast.warning(
             tx().planImported,
-            { description: res.warnings[0] },
+            { description: shown(res.warnings[0]) },
           );
           return "plan" as const;
         } else if (res.profile) {
@@ -831,7 +850,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
                 ? tx().plannerFile
                 : tx().draftSaved(readiness.issues.length),
               {
-                description: versionMismatch ?? (pending
+                description: shown(versionMismatch) ?? (pending
                     ? tx().keepWhatItHas(pending)
                     : undefined),
               },
@@ -841,7 +860,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
         } else {
           setWarnings(res.warnings);
           toast.warning(tx().unreadable, {
-            description: res.warnings[0],
+            description: shown(res.warnings[0]),
           });
           return null;
         }
@@ -889,18 +908,19 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
                 kind: "append",
                 item: { ...item, equipped: false, ...(known ? { id: known.id } : {}) },
               } as const)
-            : planImportedItemPlacement(profile.items, item);
+            : planImportedItemPlacement(profile.items, item, {
+                preferSecondSet: importOptions?.preferSecondSet === true,
+              });
           const addedToast = looking ? tx().itemLooking : null;
           if (placement.kind === "collision") {
             setPendingItemImport({
               item: placement.item,
               candidates: placement.candidates,
+              secondSetSlot: placement.secondSetSlot,
               warnings: res.warnings,
               persistImmediately: importOptions?.persistImmediately === true,
             });
-            toast.info(tx().slotTaken, {
-              description: tx().slotTakenDetail,
-            });
+            // El diálogo ya pregunta qué hacer: un aviso más encima solo estorba.
             return null;
           }
           const nextProfile = {
@@ -934,7 +954,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
             });
             if (res.warnings.length > 0) {
               toast.warning(tx().itemWarnings(placement.item.name), {
-                description: res.warnings[0],
+                description: shown(res.warnings[0]),
               });
             } else {
               toast.success((addedToast ?? tx().itemAddedSaved)(placement.item.name));
@@ -964,7 +984,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
             });
             if (res.warnings.length > 0) {
               toast.warning(tx().itemWarnings(placement.item.name), {
-                description: res.warnings[0],
+                description: shown(res.warnings[0]),
               });
             } else {
               toast.success((addedToast ?? tx().itemAdded)(placement.item.name));
@@ -977,7 +997,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           setDirty(true);
           if (res.warnings.length > 0) {
             toast.warning(tx().itemWarnings(placement.item.name), {
-              description: res.warnings[0],
+              description: shown(res.warnings[0]),
             });
           } else {
             toast.success((addedToast ?? tx().itemAdded)(placement.item.name));
@@ -1012,7 +1032,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
         if (!importingStandaloneItem) setDirty(true);
         if (res.warnings.length > 0) {
           toast.warning(tx().itemWarnings(item.name), {
-            description: res.warnings[0],
+            description: shown(res.warnings[0]),
           });
         } else {
           toast.success(tx().itemAdded(item.name));
@@ -1031,7 +1051,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   );
 
   const resolvePendingItemImport = useCallback(
-    async (decision: { mode: "replace"; targetItemId: string } | { mode: "extra" }) => {
+    async (decision: PendingItemDecision) => {
       if (!pendingItemImport || !profile) return null;
 
       let acceptedItem: Item;
@@ -1049,10 +1069,29 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
         }
         acceptedItem = result.replacement;
         nextItems = result.items;
+      } else if (decision.mode === "second-set") {
+        const slot = pendingItemImport.secondSetSlot;
+        if (slot === null || profile.items.some((item) => isEquippedItem(item) && item.slot === slot)) {
+          toast.error(tx().replacedGone);
+          setPendingItemImport(null);
+          return null;
+        }
+        acceptedItem = { ...pendingItemImport.item, slot };
+        nextItems = [...profile.items, acceptedItem];
       } else {
-        acceptedItem = pendingItemImport.item;
+        // «Conservar ambas» guardaba la pieza como otra puesta en el mismo
+        // hueco: no se veía en el muñeco y, al quitar la visible, saltaba sola
+        // a su sitio (aviso de un jugador, 29-11-2026). Ahora se guarda como
+        // pieza que solo miras: ni ocupa hueco ni cuenta para los consejos.
+        acceptedItem = { ...pendingItemImport.item, equipped: false };
         nextItems = [...profile.items, acceptedItem];
       }
+      const doneToast =
+        decision.mode === "replace"
+          ? null
+          : decision.mode === "second-set"
+            ? tx().secondSetSaved(acceptedItem.name)
+            : tx().extraSaved(acceptedItem.name);
 
       const nextProfile = { ...profile, items: nextItems };
       if (pendingItemImport.persistImmediately) {
@@ -1068,11 +1107,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           void refreshSavedCharacters().catch(() => {
             // La sustitución ya está guardada; la lista es una vista auxiliar.
           });
-          toast.success(
-            decision.mode === "replace"
-              ? tx().replacedSaved(acceptedItem.name)
-              : tx().extraSaved(acceptedItem.name),
-          );
+          toast.success(doneToast ?? tx().replacedSaved(acceptedItem.name));
           return acceptedItem;
         } catch (err) {
           toast.error(tx().pieceError, {
@@ -1088,11 +1123,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       setWarnings(pendingItemImport.warnings);
       setDirty(true);
       setPendingItemImport(null);
-      toast.success(
-        decision.mode === "replace"
-          ? tx().replaced(acceptedItem.name)
-          : tx().extraSaved(acceptedItem.name),
-      );
+      toast.success(doneToast ?? tx().replaced(acceptedItem.name));
       return acceptedItem;
     },
     [pendingItemImport, persistId, profile, refreshSavedCharacters],
@@ -1127,6 +1158,9 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
         ...profile,
         items: profile.items.filter((item) => item.id !== itemId),
       };
+      // Los avisos eran de la última pieza pegada: al quitar una ya no dicen
+      // nada cierto del equipo que queda.
+      setWarnings([]);
       // Un personaje que aún no está guardado (el ejemplo) solo cambia aquí.
       if (!persisted) {
         setProfile(nextProfile);
@@ -1157,6 +1191,47 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     },
     [profile, persisted, persistId, refreshSavedCharacters],
   );
+
+  const swapWeaponSetsAndSave = useCallback(async (): Promise<boolean> => {
+    if (!profile) return false;
+    const other: Partial<Record<Item["slot"], Item["slot"]>> = {
+      weapon: "weapon2",
+      offhand: "offhand2",
+      weapon2: "weapon",
+      offhand2: "offhand",
+    };
+    const nextProfile: CharacterProfile = {
+      ...profile,
+      items: profile.items.map((item) => {
+        const slot = isEquippedItem(item) ? other[item.slot] : undefined;
+        return slot ? { ...item, slot } : item;
+      }),
+    };
+    setWarnings([]);
+    if (!persisted) {
+      setProfile(nextProfile);
+      setDirty(true);
+      toast.success(tx().setsSwapped);
+      return true;
+    }
+    setBusy("save");
+    try {
+      const res = await api.saveCharacter(nextProfile);
+      setProfile(res.profile);
+      persistId(res.profile.id);
+      setDirty(false);
+      setPersisted(true);
+      toast.success(tx().setsSwapped);
+      return true;
+    } catch (err) {
+      toast.error(tx().updateError, {
+        description: getErrorMessage(err),
+      });
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }, [profile, persisted, persistId]);
 
   const saveCorrections = useCallback(async (options?: { quiet?: boolean }) => {
     if (!profile) return null;
@@ -1330,6 +1405,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     mutateProfile,
     replaceItemAndSave,
     removeItemAndSave,
+    swapWeaponSetsAndSave,
     saveCorrections,
     reset,
     restorePrevious,

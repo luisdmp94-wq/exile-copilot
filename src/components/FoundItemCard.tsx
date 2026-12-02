@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, HelpCircle, Loader2, PackageSearch, X } from "lucide-react";
-import type { CharacterProfile, Item } from "@shared/domain.js";
+import { countsForAdvice, type CharacterProfile, type Item } from "@shared/domain.js";
 import { weaponInText } from "@shared/skillChoice.js";
 import { attributeRiskText, attributeSwapRisks } from "@shared/gearSwap.js";
 import { GearMentorAsk } from "@/components/GearMentorAsk";
@@ -233,7 +233,7 @@ export function FoundItemCard({ patch, profile, embedded = false }: FoundItemCar
   // «Si me quito esto, ¿se me cae otra cosa?»: el atributo que daba la puesta
   // puede ser el que le hace falta a otra pieza que lleva.
   const risks = useMemo(
-    () => (found && worn ? attributeSwapRisks(worn, found, profile.items, profile.attributes) : []),
+    () => (found && worn ? attributeSwapRisks(worn, found, profile.items.filter(countsForAdvice), profile.attributes) : []),
     [found, worn, profile],
   );
 
