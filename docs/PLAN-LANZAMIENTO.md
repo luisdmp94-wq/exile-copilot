@@ -1287,3 +1287,21 @@ Pedía además dos juegos de armas, como en el juego.
   lectura de capturas en el árbol de trabajo (sin publicar).
 - **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
   lectura de capturas (cinco archivos). Espera tres capturas de Luis.
+
+### 2-12 · La tarjeta del overlay, también en la página del personaje
+
+Luis: «ahora mismo no hay forma de volver a la portada una vez metes el
+personaje». Cierto: con personaje guardado, el botón de inicio lleva al
+expediente. De la portada, lo único que no estaba en el expediente era la
+tarjeta del overlay.
+
+- La misma tarjeta («Overlay de Exile Copilot · En pruebas · Ver y descargar»)
+  sale ahora en la página del personaje, en la columna derecha, debajo del
+  árbol de pasivas. El botón lleva a su tarjeta en Guías, igual que desde la
+  portada.
+- No se ha tocado el botón de inicio: con personaje, el inicio sigue siendo el
+  expediente.
+- Comprobado en el navegador (escritorio y móvil) y con una comprobación nueva
+  en `scripts/browser-smoke.mjs`.
+- Batería completa con la IA apagada: lint, 2135 pruebas, build y recorridos,
+  todo en verde.

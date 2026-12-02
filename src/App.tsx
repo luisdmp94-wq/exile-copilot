@@ -231,6 +231,59 @@ const APP_TITLE_EN = "Exile Copilot · Path of Exile 2 guides and mentor for new
 
 /** «Más herramientas» de la portada: quien la dejó abierta la encuentra abierta. */
 const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
+/**
+ * La puerta al overlay: qué es, que está en pruebas y el botón que lleva a su
+ * tarjeta en la guía. Sale en la portada y en la página del personaje.
+ */
+function OverlayDoorCard({
+  title,
+  testing,
+  hook,
+  go,
+  onOpen,
+  testId,
+}: {
+  title: string;
+  testing: string;
+  hook: string;
+  go: string;
+  onOpen: () => void;
+  /** El botón lleva este id; la tarjeta, el mismo con «-tarjeta». */
+  testId: string;
+}) {
+  return (
+    <section
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      aria-label={title}
+      data-testid={`${testId}-tarjeta`}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <PictureInPicture2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
+            {title}
+            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
+              {testing}
+            </Badge>
+          </p>
+          <p className="text-sm text-muted-foreground">{hook}</p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="shrink-0 self-start sm:self-center"
+        data-testid={testId}
+        onClick={onOpen}
+      >
+        <Download className="size-4" aria-hidden="true" />
+        {go}
+      </Button>
+    </section>
+  );
+}
+
 function readMoreToolsOpen(): boolean {
   try {
     return typeof window !== "undefined" && window.localStorage.getItem(MORE_TOOLS_STORAGE_KEY) === "1";
@@ -2117,35 +2170,14 @@ export default function App() {
                 {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
                     enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
                     a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
-                <section
-                  className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                  aria-label={t.doorOverlay}
-                  data-testid="portada-ventanita-tarjeta"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <PictureInPicture2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
-                        {t.doorOverlay}
-                        <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
-                          {t.doorOverlayTesting}
-                        </Badge>
-                      </p>
-                      <p className="text-sm text-muted-foreground">{t.doorOverlayHook}</p>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 self-start sm:self-center"
-                    data-testid="portada-ventanita"
-                    onClick={openVentanita}
-                  >
-                    <Download className="size-4" aria-hidden="true" />
-                    {t.doorOverlayGo}
-                  </Button>
-                </section>
+                <OverlayDoorCard
+                  title={t.doorOverlay}
+                  testing={t.doorOverlayTesting}
+                  hook={t.doorOverlayHook}
+                  go={t.doorOverlayGo}
+                  onOpen={openVentanita}
+                  testId="portada-ventanita"
+                />
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
@@ -2468,6 +2500,18 @@ export default function App() {
                       onPasteCode={() => openEditor(false, "pob")}
                       onSetSkill={() => openQuickReview()}
                       onSavePassives={character.savePassives}
+                    />
+                  )}
+                  {/* Luis, 2-12-2026: con personaje guardado no se vuelve a la
+                      portada, y la tarjeta del overlay solo estaba allí. */}
+                  {character.profile && (
+                    <OverlayDoorCard
+                      title={t.doorOverlay}
+                      testing={t.doorOverlayTesting}
+                      hook={t.doorOverlayHook}
+                      go={t.doorOverlayGo}
+                      onOpen={openVentanita}
+                      testId="personaje-overlay"
                     />
                   )}
                 </div>

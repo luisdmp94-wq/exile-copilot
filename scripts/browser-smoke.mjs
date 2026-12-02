@@ -1244,6 +1244,13 @@ async function runFlow(mode, port) {
       (await equipmentGrid.locator('[data-slot-state="filled"]').count()) === 2 &&
         (await page.evaluate(() => localStorage.getItem("exile-copilot:characterId"))) === richCharacterId,
     );
+    // Con personaje no se vuelve a la portada: la puerta al overlay está también aquí.
+    check(
+      `[${mode}] la página del personaje enseña la tarjeta del overlay`,
+      (await page.getByTestId("personaje-overlay-tarjeta").isVisible()) &&
+        (await page.getByTestId("personaje-overlay").isVisible()) &&
+        (await page.getByTestId("portada-ventanita").count()) === 0,
+    );
     await abrirEditor(page);
     await page.locator("#item-text").fill(REPLACEMENT_GLOVES);
     await page.getByRole("dialog").getByRole("button", { name: "Analizar objeto" }).click();
