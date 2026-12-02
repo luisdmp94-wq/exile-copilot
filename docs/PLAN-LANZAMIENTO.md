@@ -775,7 +775,7 @@ detalle, con la fuente de cada dato, en
 - Publicado (addeb10). En producción se miró una, la del comercio: sale la
   respuesta nueva.
 
-### 2-12 · Las paráfrasis, medidas con IA: suben cuatro, baja una, sin publicar
+### 2-12 · Las paráfrasis, medidas con IA: suben cuatro, baja una; publicado
 
 Las 20 preguntas del primer día dichas con otras palabras, como visitante, con
 la IA encendida: una pasada en main y otra en la rama `mentor-parafrasis` (los
@@ -792,10 +792,10 @@ medidas con IA»).
 - **Baja una:** «¿a qué nivel me dan la subclase?». No baja por la rama: en las
   dos pasadas a la IA le llegaron las mismas tres frases y eligió otra. Eso ya
   pasa hoy en la web publicada.
-- **No se ha publicado.** La regla era «si mejora y ninguna baja». Mi lectura
-  es que se puede publicar; lo decide Luis. La rama está al día con main, con
-  lint, 2039 pruebas y `npm run build` en verde. Falta la batería completa con
-  los recorridos, que se pasa al publicar.
+- **Publicado el 2-12 a las 03:00, con el «Sí, publícalo» de Luis.** La regla
+  era «si mejora y ninguna baja», así que primero se le contó cuál bajaba y por
+  qué, y decidió él. Batería completa con la IA apagada: lint, 2044 pruebas,
+  `npm run build` y los recorridos, en verde.
 - **Visto en el navegador**, en local y con la IA encendida: tres de las que
   cambian, en escritorio y en móvil. Fueron tres preguntas más a la IA, de las
   pequeñas (solo decir el tema).

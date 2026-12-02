@@ -401,8 +401,7 @@ mal hasta que se arregle esa regla.
 
 - ~~**Medir con IA las paráfrasis, antes y después** de los temas nuevos.~~
   Medido el 2-12 (ver al final): suben cuatro y baja una, que no baja por el
-  cambio. **`mentor-parafrasis` sigue sin publicar, a la espera del sí de
-  Luis.**
+  cambio. Publicado ese día con el sí de Luis.
 - **Medir con IA, ya sin la frase de entrada y con el filtro de cierres:** los
   controles N y P y las 18 preguntas del primer día que siguen pasando por la
   IA. Son otras dos pasadas: otro día. Ahí se ve de verdad cuántos cierres
@@ -603,9 +602,10 @@ esto ya pasa hoy en la web publicada, a veces sí y a veces no.
 las reglas, sin IA). En P5, P6, P9, P15 y P18 cambia la pregunta de cierre o
 cuántas frases enseña la IA, no el contenido.
 
-**Decisión:** la regla era «si mejora y ninguna baja, se publica». Ha bajado
-una, así que **no se ha publicado**. Mi lectura es que se puede publicar,
-porque la baja no viene de la rama. Lo decide Luis.
+**Decisión:** la regla era «si mejora y ninguna baja, se publica». Bajó una,
+así que no se publicó sin preguntar. Se le contó a Luis cuál y por qué, con la
+recomendación de publicar porque la baja no viene de la rama, y dijo «Sí,
+publícalo». **Publicado el 2-12 a las 03:00.**
 
 **Visto en el navegador** (local, con la IA encendida, como visitante; tres
 preguntas, una vez cada una): P20, P16 y P4, en escritorio (1280 × 900) y en
@@ -631,5 +631,6 @@ reglas, desde su primera línea, sin desbordar.
 
 **Qué se tocó en la rama al ponerla al día:** nada del código. Tres pruebas
 esperaban las respuestas viejas del comercio y de las pasivas. Lint, 2039
-pruebas y `npm run build` en verde. La batería completa con los recorridos no
-se ha pasado: toca al publicar.
+pruebas y `npm run build` en verde. Al publicar, ya con el arreglo del árbol
+de pasivas en main: batería completa con la IA apagada, 2044 pruebas y los
+recorridos, en verde.
