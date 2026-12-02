@@ -89,6 +89,7 @@ import { sessionIsOpen } from "../shared/decisionSession.js";
 import { importBuild } from "./importers/buildImporter.js";
 import { parseItemText } from "./importers/itemTextParser.js";
 import { repairStoredItemImports } from "./importers/storedItemMigration.js";
+import { repairStoredSkillOrder, withDamageSkillsFirst } from "./importers/mainSkillOrder.js";
 import { PoeNinjaClient, PriceService } from "./services/poeninja.js";
 import { generateRecommendations } from "./engine/engine.js";
 import { getExplainer, type ExplainerProvider } from "./explainers/index.js";
@@ -422,6 +423,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // Un solo objeto para todas las consultas: el vocabulario del Mentor se calcula una vez.
   const mentorGems = { data: gemData, locale: gemLocale };
   const treeKnowledge: TreeKnowledge = { tree: loadPassiveTree(), gems: gemData, locale: gemLocale };
+  // Lo que se arregla solo al abrir un personaje guardado: las piezas leídas
+  // con un importador viejo y el orden de las habilidades de un código de PoB2.
+  const repairStoredProfile = (stored: CharacterProfile): { profile: CharacterProfile; changed: boolean } => {
+    const items = repairStoredItemImports(stored);
+    const order = repairStoredSkillOrder(mentorGems, items.profile);
+    return { profile: order.profile, changed: items.repairedItemIds.length > 0 || order.changed };
+  };
   // Tablas de poe2db para enseñar en español los objetos de un código de PoB2.
   // Pesan: se leen la primera vez que alguien importa uno, no al arrancar.
   let itemTablesCache: { translations: ItemTranslations; gems: Record<string, string> } | null = null;
@@ -827,6 +835,11 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const { content, patch, intent, lang } = ImportBuildRequestSchema.parse(req.body);
       const result = importBuild(content, importDefaults, intent);
+      // La habilidad que hace el daño va la primera: toda la web toma la
+      // primera como «la principal», y PoB2 a veces trae delante la del arma.
+      if (result.detectedFormat === "pob-code" && result.profile !== undefined) {
+        result.profile = withDamageSkillsFirst(mentorGems, result.profile);
+      }
       // PoB2 siempre exporta en inglés. Con la web en español, la base, el
       // nombre del único y los modificadores se guardan en español, como los
       // objetos pegados desde el juego. `rawText` sigue en inglés para PoB2.
@@ -1119,8 +1132,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const row = characterForVisitor(req.params.id, res)!;
       const storedProfile = CharacterProfileSchema.parse(JSON.parse(row.payload));
-      const migration = repairStoredItemImports(storedProfile);
-      if (migration.repairedItemIds.length > 0) {
+      const migration = repairStoredProfile(storedProfile);
+      if (migration.changed) {
         saveCharacter(
           db,
           migration.profile.id,
@@ -1146,8 +1159,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         return;
       }
       const storedProfile = CharacterProfileSchema.parse(JSON.parse(row.payload));
-      const migration = repairStoredItemImports(storedProfile);
-      if (migration.repairedItemIds.length > 0) {
+      const migration = repairStoredProfile(storedProfile);
+      if (migration.changed) {
         saveCharacter(db, migration.profile.id, JSON.stringify(migration.profile), ownerId);
       }
       res.json(RecentCharacterResponseSchema.parse({ profile: migration.profile }));

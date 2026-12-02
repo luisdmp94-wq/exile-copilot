@@ -366,7 +366,7 @@ export function answerSupportGemQuestion(
     const grade = support.grade ? ` ${en ? "tier" : "grado"} ${ROMAN[support.grade] ?? support.grade},` : "";
     // Lo que cuesta ponerla, si lo dice: no se enseña solo la parte buena.
     const cost = shown.effects.find(
-      (text) => text !== effect && /\d menos de |\bless\b|\breduced\b/.test(normalizeQuestion(text)),
+      (text) => text !== effect && /\d menos de |\bganan un costo\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b/.test(normalizeQuestion(text)),
     );
     const tradeOff = cost ? (en ? ` In exchange: ${cost}.` : ` A cambio: ${cost}.`) : "";
     return `• ${shown.name} (${grade.trim()} ${ATTRIBUTE[lang][support.attribute]}): ${effect}.${tradeOff}`.replace("( ", "(");
@@ -390,6 +390,12 @@ export function answerSupportGemQuestion(
   const sayGrade = en
     ? "If your uncut gem is a higher tier, tell me in the question (“tier III”)."
     : "Si tu gema sin tallar es de un grado más alto, dímelo en la pregunta («de grado III»).";
+  // Por encima de grado I se enseña el más alto que ya cae a su nivel (poe2db):
+  // la suya puede ser de un grado más bajo, no más alto.
+  const lower = ROMAN[maxGrade - 1] ?? String(maxGrade - 1);
+  const sayLowerGrade = en
+    ? `If your uncut gem is a lower tier, tell me in the question (“tier ${lower}”).`
+    : `Si tu gema sin tallar es de un grado más bajo, dímelo en la pregunta («de grado ${lower}»).`;
   // Cuando pide algo concreto se enseñan también las que lo hacen en un grado
   // más alto: no se puede decir a la vez «solo te enseño hasta grado II».
   const beyond = picked.filter((support) => (support.grade ?? 0) > maxGrade);
@@ -405,8 +411,8 @@ export function answerSupportGemQuestion(
         ? `I'm only showing tier I${level ? `: at level ${level} those are the ones you can surely engrave` : ""}. ${sayGrade}\n\n`
         : `Solo te enseño las de grado I${level ? `: a nivel ${level} son las que seguro puedes tallar` : ""}. ${sayGrade}\n\n`
       : en
-        ? `I'm only showing up to tier ${upTo}. ${sayGrade}\n\n`
-        : `Solo te enseño hasta grado ${upTo}. ${sayGrade}\n\n`;
+        ? `I'm showing up to tier ${upTo}: at level ${level} it's the highest that drops. ${sayLowerGrade}\n\n`
+        : `Te enseño hasta grado ${upTo}: a nivel ${level} es el más alto que cae. ${sayLowerGrade}\n\n`;
 
   const rules = en ? "This comes from the game's data and fixed rules, no AI." : "Sale de los datos del juego y de reglas fijas, sin IA.";
   return `${lead}${intro}\n${picked.map(line).join("\n")}\n\n${grantedNote}${othersNote}${gradeNote}${rules} ${where}`;

@@ -589,7 +589,9 @@ const REASON_TEXT: Record<ReasonId, Record<TreeLang, (skills: string) => string>
 
 const REASON_FAMILY: Partial<Record<ReasonId, Family[]>> = {
   level: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "minion"],
-  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "dot"],
+  // «Daño de proyectiles» ayuda a las que disparan proyectiles, no a todas
+  // (2-12-2026: «Tiros de honda» decía «más daño para Contagio», que no dispara nada).
+  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "dot"],
   curse: ["curse"],
   duration: ["duration"],
   minion: ["minion"],

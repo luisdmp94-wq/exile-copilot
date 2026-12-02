@@ -146,10 +146,27 @@ describe("no propone lo que el personaje no puede usar todavía", () => {
     expect(answer).not.toMatch(/Armamento elemental|Brío/);
   });
 
-  it("desde nivel 15 enseña hasta grado II, nunca más sin que lo pida", () => {
+  it("enseña hasta el grado que ya cae a su nivel (poe2db: 16, 33, 45 y 55), y lo dice", () => {
+    // Nivel 44: ya caen las de grado III; las de grado IV, desde 45.
     const answer = ask("¿Qué gema de asistencia le pongo a Contagio?")!;
-    expect(grades(answer).every((grade) => grade === "I" || grade === "II")).toBe(true);
-    expect(answer).toContain("Solo te enseño hasta grado II.");
+    expect(grades(answer).every((grade) => ["I", "II", "III"].includes(grade))).toBe(true);
+    expect(answer).toContain("Te enseño hasta grado III: a nivel 44 es el más alto que cae.");
+    expect(answer).toContain("Si tu gema sin tallar es de un grado más bajo, dímelo en la pregunta («de grado II»).");
+    // Nivel 20: grado II, como antes.
+    const early = ask("¿Qué gema de asistencia le pongo a Contagio?", novice(20, ["Contagio"]))!;
+    expect(grades(early).every((grade) => grade === "I" || grade === "II")).toBe(true);
+    expect(early).toContain("Te enseño hasta grado II: a nivel 20 es el más alto que cae.");
+    // El caso real (2-12-2026): a nivel 65 decía «solo te enseño hasta grado II».
+    const late = ask("¿Qué gema de asistencia le pongo a Contagio?", novice(65, ["Contagio"]))!;
+    expect(late).toContain("Te enseño hasta grado V: a nivel 65 es el más alto que cae.");
+    expect(late).not.toContain("Solo te enseño");
+  });
+
+  it("de una asistencia que cobra algo enseña lo que da, y lo que cobra va en «A cambio»", () => {
+    const answer = ask("¿Qué gema de asistencia le pongo a Contagio?", novice(65, ["Contagio"]))!;
+    const line = answer.split("\n").find((text) => text.startsWith("• Enloquecer"));
+    expect(line).toMatch(/Enloquecer \(grado IV, inteligencia\): Las habilidades asistidas infligen un 8% más/);
+    expect(line).toContain("A cambio: Las habilidades asistidas ganan un costo de escudo de energía");
   });
 
   it("si dice el grado de su gema sin tallar, ese manda y no hay aviso", () => {

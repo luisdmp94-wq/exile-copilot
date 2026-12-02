@@ -370,6 +370,12 @@ export const PobImportProvenanceSchema = z.object({
   /** Huella de objetos y gemas al importar: si cambian en la web, se reescriben. */
   itemsDigest: z.string().max(40).optional(),
   skillsDigest: z.string().max(40).optional(),
+  /**
+   * Las habilidades ya están ordenadas con las que hacen el daño delante
+   * (2-12-2026). Ausente en los personajes guardados antes: se ordenan una
+   * vez al abrirlos (`repairStoredSkillOrder`).
+   */
+  damageSkillsFirst: z.boolean().optional(),
 });
 export type PobImportProvenance = z.infer<typeof PobImportProvenanceSchema>;
 

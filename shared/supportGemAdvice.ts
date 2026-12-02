@@ -132,12 +132,24 @@ const NO_THEME: BuildTheme = { elements: [], minions: false, ailments: [], core:
 
 /**
  * Hasta qué grado de asistencia enseñar cuando el jugador no dice el de su
- * gema sin tallar. Al empezar solo hay gemas de grado I; más adelante casi
- * todo el mundo tiene ya alguna de grado II. Los grados altos no se dan por
- * supuestos: los datos del juego no dicen desde qué nivel cae cada uno.
+ * gema sin tallar: el más alto que ya puede caerle a su nivel.
+ *
+ * Dato del juego (poe2db, 2-12-2026): la «Gema de asistencia sin tallar
+ * (nivel N)» tiene su `DropLevel`, el nivel de zona desde el que cae:
+ * 1, 16, 33, 45 y 55 para los grados I a V
+ * (https://poe2db.tw/sp/Uncut_Support_Gem_(Level_2) y sus hermanas).
+ * Antes no pasaba de grado II: a nivel 65 se escondían las de grado III a V.
+ * Es «ya puede caerte», no «ya la tienes»: la respuesta lo avisa.
  */
+export const SUPPORT_GRADE_DROP_LEVELS: readonly number[] = [1, 16, 33, 45, 55];
+
 export function assumedMaxGrade(level: number | null): number {
-  return level !== null && level >= 15 ? 2 : 1;
+  if (level === null) return 1;
+  let grade = 1;
+  SUPPORT_GRADE_DROP_LEVELS.forEach((dropLevel, index) => {
+    if (level >= dropLevel) grade = index + 1;
+  });
+  return grade;
 }
 
 function mentions(labels: readonly string[], name: string): boolean {
@@ -291,7 +303,8 @@ function createsMinions(skill: GemSkill): boolean {
 }
 
 /** Lo que la asistencia quita («no pueden quemar»), en español o en inglés. */
-const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bcannot\b|\bcan't\b|\bdeal no\b/i;
+// También lo que cobra: «ganan un costo de escudo de energía» (Enloquecer) no es lo que da.
+const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bcannot\b|\bcan't\b|\bdeal no\b|\bgain an? [\w ]*cost\b/i;
 
 /**
  * Lo que la asistencia da, en una línea. El primer efecto de la gema es a

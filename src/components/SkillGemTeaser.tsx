@@ -17,7 +17,9 @@ const TEXT = texts(
     also: "También le van",
     tier: (grade: string) => `grado ${grade}`,
     upTo: (grade: string) =>
-      `Te enseño hasta grado ${grade}. Si tu gema sin tallar es de más grado, en el consejero completo salen más.`,
+      grade === "I"
+        ? "Te enseño las de grado I. Si tu gema sin tallar es de más grado, en el consejero completo salen más."
+        : `Te enseño hasta grado ${grade}, el más alto que cae a tu nivel. Si tu gema sin tallar es de otro grado, elígelo en el consejero completo.`,
     open: "Abrir el consejero completo",
   },
   {
@@ -28,7 +30,9 @@ const TEXT = texts(
     also: "These fit too",
     tier: (grade: string) => `tier ${grade}`,
     upTo: (grade: string) =>
-      `Showing up to tier ${grade}. If your uncut gem is a higher tier, the full advisor shows more.`,
+      grade === "I"
+        ? "Showing tier I. If your uncut gem is a higher tier, the full advisor shows more."
+        : `Showing up to tier ${grade}, the highest that drops at your level. If your uncut gem is another tier, pick it in the full advisor.`,
     open: "Open the full advisor",
   },
 );

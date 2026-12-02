@@ -215,7 +215,8 @@ export function answerPassiveTreeQuestion(
   }
 
   const lines: string[] = [];
-  const skills = advice.skills.slice(0, 3).join(es ? ", " : ", ");
+  // Las dos primeras, igual que la tarjeta «Tu árbol de pasivas»: son las que hacen el daño.
+  const skills = advice.skills.slice(0, 2).join(es ? " y " : " and ");
   lines.push(es ? `Por dónde seguir en tu árbol (para ${skills}):` : `Where to go next in your tree (for ${skills}):`);
   lines.push(...offenceLines(advice, es));
   if (advice.defence) {

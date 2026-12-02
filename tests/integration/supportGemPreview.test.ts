@@ -80,11 +80,17 @@ describe("«gemas para tu habilidad»: qué habilidad y qué grado", () => {
     expect(mainSkillOf({ skills: [] })).toBeNull();
   });
 
-  it("al empezar enseña grado I; más adelante, hasta grado II", () => {
+  it("enseña hasta el grado que ya cae a ese nivel (poe2db: 1, 16, 33, 45 y 55)", () => {
     expect(teaserGradeFor(null)).toBe(1);
     expect(teaserGradeFor(6)).toBe(1);
-    expect(teaserGradeFor(15)).toBe(2);
-    expect(teaserGradeFor(90)).toBe(2);
+    expect(teaserGradeFor(15)).toBe(1);
+    expect(teaserGradeFor(16)).toBe(2);
+    expect(teaserGradeFor(32)).toBe(2);
+    expect(teaserGradeFor(33)).toBe(3);
+    expect(teaserGradeFor(45)).toBe(4);
+    expect(teaserGradeFor(54)).toBe(4);
+    expect(teaserGradeFor(55)).toBe(5);
+    expect(teaserGradeFor(90)).toBe(5);
   });
 });
 

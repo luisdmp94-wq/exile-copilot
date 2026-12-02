@@ -1037,3 +1037,81 @@ Contagio. Arreglado con reglas, sin IA.
   de la lectura de capturas en el árbol de trabajo; no van en este cambio.
 - **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
   lectura de capturas (cinco archivos). Espera tres capturas de Luis.
+
+### 2-12 · La habilidad que hace el daño, la primera en toda la web
+
+Quedaban tres sitios que cogían la primera habilidad del personaje: la regla
+del motor «Ponle apoyos a tu habilidad principal», «¿Por dónde sigo en el
+árbol?» y la tarjeta «Tu árbol de pasivas». Con la Liche de Luis, la primera
+del código de PoB2 es Descarga de caos, la que le da la varita. Arreglado con
+un solo cambio de fondo, con reglas y sin IA.
+
+- **El arreglo:** al importar un código de PoB2 (`POST /import/build`), las
+  habilidades se ordenan: delante las que hacen el daño, en el orden de
+  `damageSkillsOf`; el resto, como venía. No cambia nada más: mismas gemas,
+  mismas asistencias, mismos ids. Con el código de Luis queda Drenar esencia,
+  Contagio, Descarga de caos y luego las demás. Código nuevo:
+  `server/importers/mainSkillOrder.ts`.
+- **¿Rompe algo? Mirado antes de tocar, y no:**
+  - La huella del personaje que usan el motor, el diario y las sesiones
+    (`characterSessionFingerprint`) ordena las habilidades antes de calcularse:
+    reordenar no la cambia. Nada guardado se invalida.
+  - Las huellas del código de PoB2 (`pobContentDigests`) tampoco miran el
+    orden: «Tus números» sigue calculando con el XML importado, sin
+    reescribirlo.
+  - La revisión rápida ya trataba la primera como la principal y ya
+    reordenaba cuando el jugador escribe otra. Sigue mandando lo que él
+    escriba.
+  - Comprobado con el código de Luis: las tres huellas salen iguales antes y
+    después.
+- **Los personajes ya guardados** (el de Luis) se ordenan solos una vez, al
+  abrirlos (`repairStoredSkillOrder`, en `GET /character/:id` y en el que
+  recupera el último personaje). Queda apuntado en el personaje
+  (`pobImport.damageSkillsFirst`) para no repetirlo. Si el jugador ya había
+  puesto otra habilidad la primera a mano (su primera no es la primera del
+  código que pegó), se respeta su orden.
+- **Qué cambia con la Liche de Luis:**
+  - Mentor, «¿Por dónde sigo en el árbol?»: antes «para Descarga de caos,
+    Festín de carne, Ritual profano»; ahora «para Drenar esencia y Contagio».
+  - Tarjeta «Tu árbol de pasivas»: «Lo que más ayuda a Drenar esencia y
+    Contagio». Los mismos tres notables que el Mentor, con los mismos puntos y
+    motivos (Tiros de honda, Marchitamiento, Soñador distante), visto en local
+    con su código.
+  - Los notables son los mismos de antes: Descarga de caos, Drenar esencia y
+    Contagio comparten casi todas las etiquetas (caos, hechizo). Lo que cambia
+    es para quién se dicen y que ya no dependen de la habilidad de la varita.
+  - Regla del motor: cuenta las asistencias de Drenar esencia. A Luis no le
+    salía ni le sale (las dos llevan tres), pero ya mira la que toca.
+- **Dos retoques pequeños que salieron al mirarlo:**
+  - El motivo de un notable de «daño de proyectiles» nombraba a todas las
+    habilidades («Más daño para Drenar esencia y Contagio», y Contagio no
+    dispara nada). Ahora solo nombra las que disparan proyectiles.
+  - El Mentor encabezaba con tres habilidades y la tarjeta con dos. Ahora los
+    dos con dos.
+- **El grado de las asistencias.** A nivel 65 el Mentor decía «solo te enseño
+  hasta grado II». Dato del juego, de poe2db: la «Gema de asistencia sin
+  tallar (nivel N)» cae desde nivel de zona 1, 16, 33, 45 y 55 (campo
+  `DropLevel` de cada ficha, p. ej.
+  `poe2db.tw/sp/Uncut_Support_Gem_(Level_3)`). `assumedMaxGrade` usa ahora esos
+  cinco niveles. El aviso dice «Te enseño hasta grado V: a nivel 65 es el más
+  alto que cae. Si tu gema sin tallar es de un grado más bajo, dímelo en la
+  pregunta («de grado IV»)». Es «ya puede caerte», no «ya la tienes». Vale
+  también para «Gemas de asistencia para tu habilidad» y «Monta tu build».
+  Antes el grado II empezaba en nivel 15; el dato dice 16.
+- **De paso:** de «Enloquecer» (grado IV) el Mentor enseñaba solo lo que
+  cobra («ganan un costo de escudo de energía»). Ahora enseña lo que da (8 %
+  más de daño degenerativo por cada 100 de inteligencia) y lo que cobra va en
+  «A cambio».
+- **Sin tocar, y por qué:** «Comprobar mi build» lee el código en el navegador,
+  sin los datos de gemas, y solo dice «la primera habilidad»: no la llama
+  principal. La primera asistencia que sale para Drenar esencia a grado V es
+  «Congelamiento caótico»: encaja por etiquetas, pero no se mide si de verdad
+  es la mejor; el Mentor ya avisa de que no es una medida de daño.
+- Pruebas nuevas: `tests/unit/mainSkillOrder.test.ts` (12) y
+  `tests/integration/mainSkillOrder.test.ts` (2); ajustadas las del grado en
+  `gemQuestion.test.ts` y `supportGemPreview.test.ts`.
+- Batería con la IA apagada: lint, 2099 pruebas, `npm run build` (salida 0) y
+  los nueve recorridos, en verde. Se pasó con los cinco archivos sin publicar
+  de la lectura de capturas en el árbol de trabajo; no van en este cambio.
+- **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
+  lectura de capturas (cinco archivos). Espera tres capturas de Luis.
