@@ -242,6 +242,7 @@ function OverlayDoorCard({
   go,
   onOpen,
   testId,
+  className,
 }: {
   title: string;
   testing: string;
@@ -250,10 +251,14 @@ function OverlayDoorCard({
   onOpen: () => void;
   /** El botón lleva este id; la tarjeta, el mismo con «-tarjeta». */
   testId: string;
+  className?: string;
 }) {
   return (
     <section
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      className={cn(
+        "flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        className,
+      )}
       aria-label={title}
       data-testid={`${testId}-tarjeta`}
     >
@@ -1966,6 +1971,7 @@ export default function App() {
         onBack={goBackWorkspace}
         canGoBack={workspaceHistory.length > 0 || hasProfile}
         backLabel={workspaceHistory.length > 0 ? t.backArea : t.backCharacters}
+        onOpenOverlay={openVentanita}
         onAddCharacter={() => {
           // Igual que la portada: el alta corta, que no pide Path of Building.
           setQuickCompleting(false);
@@ -2503,7 +2509,9 @@ export default function App() {
                     />
                   )}
                   {/* Luis, 2-12-2026: con personaje guardado no se vuelve a la
-                      portada, y la tarjeta del overlay solo estaba allí. */}
+                      portada, y la tarjeta del overlay solo estaba allí. En
+                      ordenador el overlay va fijo en la barra de arriba; esta
+                      tarjeta queda para el móvil, donde ese botón no cabe. */}
                   {character.profile && (
                     <OverlayDoorCard
                       title={t.doorOverlay}
@@ -2512,6 +2520,7 @@ export default function App() {
                       go={t.doorOverlayGo}
                       onOpen={openVentanita}
                       testId="personaje-overlay"
+                      className="sm:hidden"
                     />
                   )}
                 </div>

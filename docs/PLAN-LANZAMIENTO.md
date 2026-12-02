@@ -1305,3 +1305,20 @@ tarjeta del overlay.
   en `scripts/browser-smoke.mjs`.
 - Batería completa con la IA apagada: lint, 2135 pruebas, build y recorridos,
   todo en verde.
+
+### 2-12 · El overlay, fijo en la barra de arriba
+
+Luis, al ver la tarjeta debajo del árbol: «¿no es mejor ponerlo en la barra de
+arriba, fijo?». Sí: ahí se ve en todas las pestañas.
+
+- **Ordenador (640 px o más):** botón «Overlay» en la barra, junto a «Música».
+  Lleva a su tarjeta en Guías, con la descarga. Entre 640 y 768 px se queda en
+  el icono.
+- **Móvil:** el botón no sale (la barra ya va justa y el overlay es solo para
+  Windows). Ahí sigue la tarjeta en la página del personaje.
+- En ordenador la tarjeta de la página del personaje ya no sale, para no
+  repetir. La de la portada (sin personaje) se queda: explica qué es.
+- Comprobado en el navegador a 1280, 768, 640 y 375 px, sin desbordes, y
+  pulsando el botón desde Crafting.
+- Batería completa con la IA apagada: lint, 2135 pruebas, build y recorridos,
+  todo en verde.

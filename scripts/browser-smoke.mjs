@@ -1244,12 +1244,23 @@ async function runFlow(mode, port) {
       (await equipmentGrid.locator('[data-slot-state="filled"]').count()) === 2 &&
         (await page.evaluate(() => localStorage.getItem("exile-copilot:characterId"))) === richCharacterId,
     );
-    // Con personaje no se vuelve a la portada: la puerta al overlay está también aquí.
+    // Con personaje no se vuelve a la portada: el overlay va fijo en la barra de
+    // arriba. En móvil ese botón no cabe y queda su tarjeta en la página.
+    const anchoAntesDelOverlay = page.viewportSize();
+    const overlayEnOrdenador =
+      (await page.getByTestId("cabecera-overlay").isVisible()) &&
+      !(await page.getByTestId("personaje-overlay-tarjeta").isVisible());
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overlayEnMovil =
+      !(await page.getByTestId("cabecera-overlay").isVisible()) &&
+      (await page.getByTestId("personaje-overlay-tarjeta").isVisible());
+    const cabeceraCabe = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    if (anchoAntesDelOverlay) await page.setViewportSize(anchoAntesDelOverlay);
     check(
-      `[${mode}] la página del personaje enseña la tarjeta del overlay`,
-      (await page.getByTestId("personaje-overlay-tarjeta").isVisible()) &&
-        (await page.getByTestId("personaje-overlay").isVisible()) &&
-        (await page.getByTestId("portada-ventanita").count()) === 0,
+      `[${mode}] con personaje, el overlay está en la barra (ordenador) o en su tarjeta (móvil)`,
+      overlayEnOrdenador && overlayEnMovil && cabeceraCabe,
     );
     await abrirEditor(page);
     await page.locator("#item-text").fill(REPLACEMENT_GLOVES);
