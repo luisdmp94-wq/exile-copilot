@@ -918,3 +918,8 @@ por un hueco de joya. Arreglado con reglas; no toca la IA.
   - **Mirado en local** con un personaje guardado de prueba: código de otra
     clase → aviso sin cambiar nada → «Es mi personaje» → «Guardando…» → se
     quita solo → recargar → el personaje sigue cambiado.
+- **La captura que no reconocía era del árbol de pasivas.** La lectura de
+  capturas solo lee la hoja del personaje (tecla C) y la ventana de
+  habilidades, así que «No reconozco esa pantalla» era cierto pero no decía
+  qué hacer. Ahora dice qué pantallas lee y que el árbol y el equipo entran
+  con el código de PoB2. Solo cambia el texto; la IA no se toca.

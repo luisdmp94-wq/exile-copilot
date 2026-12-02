@@ -32,7 +32,8 @@ const TEXT = texts(
       `He rellenado ${count} ${count === 1 ? "dato" : "datos"} de tu hoja.`,
     shotSkills: "He leído tus habilidades. ¿Cuál hace tu daño?",
     shotSkillsDone: (name: string) => `«${name}» es ahora tu habilidad principal.`,
-    shotOther: "No reconozco esa pantalla. Prueba con la hoja del personaje (tecla C) o la ventana de habilidades.",
+    shotOther:
+      "No reconozco esa pantalla: solo leo la hoja del personaje (tecla C) y la ventana de habilidades. El árbol de pasivas y el equipo entran con el código de PoB2, aquí debajo.",
     shotNotImage: "Eso no es una imagen. Haz la captura con Win+Shift+S y pégala aquí.",
     pobTitle: "Con un código de Path of Building 2",
     pobHint:
@@ -63,7 +64,8 @@ const TEXT = texts(
       `I filled in ${count} value${count === 1 ? "" : "s"} from your sheet.`,
     shotSkills: "I read your skills. Which one deals your damage?",
     shotSkillsDone: (name: string) => `“${name}” is now your main skill.`,
-    shotOther: "I don't recognise that screen. Try the character sheet (C key) or the skills window.",
+    shotOther:
+      "I don't recognise that screen: I only read the character sheet (C key) and the skills window. The passive tree and your gear come in with the PoB2 code, below.",
     shotNotImage: "That isn't an image. Take the screenshot with Win+Shift+S and paste it here.",
     pobTitle: "With a Path of Building 2 code",
     pobHint:

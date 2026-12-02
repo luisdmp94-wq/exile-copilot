@@ -80,7 +80,8 @@ const TEXT = texts(
     pasteReading: "Leyendo tu captura…",
     pasteSheet: (count: number) => `He rellenado ${count} dato${count === 1 ? "" : "s"} de tu hoja. Revísalos.`,
     pasteSkills: "He leído tus habilidades. ¿Cuál es la que hace el daño?",
-    pasteOther: "No reconozco esa pantalla. Prueba con la hoja (tecla C) o la ventana de habilidades.",
+    pasteOther:
+      "No reconozco esa pantalla: solo leo la hoja (tecla C) y la ventana de habilidades. El árbol de pasivas y el equipo entran con el código de PoB2, en «Editar personaje».",
     pasteNotImage: "Eso no es una imagen. Haz la captura con Win+Shift+S y pega aquí.",
     pastePrivacy: "La captura se manda a la IA solo para leer los números; no la guardamos.",
     pasteConfirm: "¿Leo esta imagen? Se enviará a la IA para sacar los números. Si no es la captura del juego, descártala.",
@@ -146,7 +147,8 @@ const TEXT = texts(
     pasteReading: "Reading your screenshot…",
     pasteSheet: (count: number) => `I filled in ${count} value${count === 1 ? "" : "s"} from your sheet. Please check them.`,
     pasteSkills: "I read your skills. Which one deals your damage?",
-    pasteOther: "I don't recognise that screen. Try the character sheet (C key) or the skills window.",
+    pasteOther:
+      "I don't recognise that screen: I only read the character sheet (C key) and the skills window. The passive tree and your gear come in with the PoB2 code, in “Edit character”.",
     pasteNotImage: "That isn't an image. Take the screenshot with Win+Shift+S and paste it here.",
     pastePrivacy: "The screenshot is sent to the AI only to read the numbers; we don't keep it.",
     pasteConfirm: "Read this image? It will be sent to the AI to get the numbers. If it isn't your game screenshot, discard it.",
