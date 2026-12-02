@@ -209,6 +209,10 @@ Después vuelve sola a su línea. El botón de minimizar la cierra antes.
   Nada más: de los jefes y las mecánicas de los mapas no hay datos, y no se
   inventan. Volver al mismo mapa pasando por la guarida no borra la cuenta
   (es lo que pasa 88 de cada 143 veces en el registro de Luis); otro mapa, sí.
+- **«Aceptar»** (desde la 0.1.10, pedido por Luis con una captura del juego):
+  la caja tiene dos salidas, «Aceptar» y «no avisar más». «Aceptar» la cierra
+  ya y no se repite en esa zona aunque mueras más; en otra zona vuelve a
+  avisar. «no avisar más» la apaga para siempre.
 - Se apaga en la bandeja («Ayuda al morir») o en los ajustes ⚙.
 
 ## Teclas
