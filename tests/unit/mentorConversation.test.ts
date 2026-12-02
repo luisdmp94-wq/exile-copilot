@@ -17,6 +17,7 @@ import {
   asksIfAlreadyDone,
   asksWhatIsKnown,
   buildFichas,
+  capitalizeClosing,
   checkWrittenMessage,
   composeWrittenAnswer,
   isOffer,
@@ -652,6 +653,14 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     for (const closing of ["¿En qué fase te mata?", "¿Qué otras gemas de asistencia tienes libres?", "¿Qué es lo que más te cuesta de la pelea?"]) {
       expect(asksIfAlreadyDone(closing), closing).toBe(false);
     }
+  });
+
+  it("un cierre en minúscula sale con mayúscula (2-12-2026)", () => {
+    expect(capitalizeClosing("¿qué gema de habilidad quieres reforzar?")).toBe("¿Qué gema de habilidad quieres reforzar?");
+    expect(capitalizeClosing("¿ésa te vale?")).toBe("¿Ésa te vale?");
+    expect(capitalizeClosing("which phase kills you?")).toBe("Which phase kills you?");
+    expect(capitalizeClosing("¿En qué fase te mata?")).toBe("¿En qué fase te mata?");
+    expect(capitalizeClosing("¿Descarga de caos o Bola de fuego?")).toBe("¿Descarga de caos o Bola de fuego?");
   });
 
   it("la IA ve el arma del personaje: no tiene que preguntarla", async () => {

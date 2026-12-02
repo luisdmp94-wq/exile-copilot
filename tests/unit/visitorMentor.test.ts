@@ -127,7 +127,8 @@ describe("cuando la IA redacta", () => {
       route: vi.fn(async () => ({ topic: "none" as const, skill: null, support: null, wish: null })),
       write,
     };
-    const question = "soy nuevo, ¿por dónde empiezo?";
+    // Antes era «soy nuevo, ¿por dónde empiezo?», que desde el 2-12-2026 sale tal cual, sin IA.
+    const question = "¿qué es el espíritu y para qué sirve?";
     const answer = await answerMentorQuery(
       { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true },
       { ...deps, selector },

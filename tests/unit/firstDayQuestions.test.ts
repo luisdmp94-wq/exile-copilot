@@ -460,6 +460,11 @@ describe("con la IA encendida", () => {
       "¿Qué clases nuevas trae la 1.0?",
       "¿Dónde pongo los puntos de pasiva?",
       "Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?",
+      // 2-12-2026: con la IA, de la bienvenida quedaba una línea y de la ascendencia, una frase.
+      "acabo de instalar el juego y no sé ni qué hacer",
+      "Soy nuevo, ¿por dónde empiezo?",
+      "¿Cuándo consigo la ascendencia?",
+      "¿Qué ascendencia me cojo?",
     ]) {
       const withAi = await answerMentorQuery(
         { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },
@@ -478,6 +483,7 @@ describe("con la IA encendida", () => {
       ["han anadido algo al juego hace poco", "patch_news", "que trae de nuevo el ultimo parche"],
       ["cuando vea los creditos que queda por hacer", "after_campaign", "¿Qué hago cuando acabe la campaña?"],
       ["la he liado repartiendo, se puede deshacer", "respec", "Me he equivocado con las pasivas, ¿puedo cambiarlas?"],
+      ["a que nivel me dan la subclase", "ascendancy", "que ascendencia me cojo"],
     ] as const;
     for (const [question, topic, canonical] of cases) {
       const write = vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Mira.", fichas: ["f1"], cierre: "¿Y tú qué opinas?", enough: true }));
@@ -499,8 +505,29 @@ describe("con la IA encendida", () => {
       // «Entiendo que preguntas…» y, debajo, la respuesta de las reglas letra a letra.
       const [understood, ...rest] = withAi.answer.split("\n\n");
       expect(understood, question).toMatch(/^Entiendo que /);
-      expect(rest.join("\n\n"), question).toBe((await asVisitor(canonical)).answer);
+      // El pie «Sin IA.» chocaba con la etiqueta «IA fundamentada» (2-12-2026): dice qué hizo la IA.
+      const aiFooter = "La IA solo ha entendido la pregunta: esta respuesta no la ha escrito ella.";
+      expect(withAi.answer, question).not.toMatch(/Sin IA/);
+      expect(rest.join("\n\n"), question).toBe((await asVisitor(canonical)).answer.replace(/Sin IA\.$/, aiFooter));
       expect(write, question).not.toHaveBeenCalled();
     }
+  });
+
+  it("en inglés, el pie dice lo mismo", async () => {
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "trade" as const, skill: null, support: null, wish: null })),
+      write: vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Look.", fichas: ["f1"], cierre: null, enough: true })),
+    };
+    const withAi = await answerMentorQuery(
+      { question: "how do i give stuff to a mate", profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "en" },
+      { ...deps, selector },
+    );
+    expect(withAi.answer).toMatch(/^I take it /);
+    expect(withAi.answer).not.toMatch(/No AI\./);
+    expect(withAi.answer).toMatch(/The AI only worked out the question: it didn't write this answer\.$/);
   });
 });

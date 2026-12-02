@@ -404,8 +404,10 @@ mal hasta que se arregle esa regla.
   cambio. Publicado ese día con el sí de Luis.
 - **Medir con IA, ya sin la frase de entrada y con el filtro de cierres:** los
   controles N y P y las 18 preguntas del primer día que siguen pasando por la
-  IA. Son otras dos pasadas: otro día. Ahí se ve de verdad cuántos cierres
-  salen fuera de tema.
+  IA. Son otras dos pasadas: desde el 3-12 a las 03:00. Ahí se ve de verdad
+  cuántos cierres salen fuera de tema. Ojo: desde el 2-12 por la mañana la
+  bienvenida y la ascendencia (visitante) salen tal cual, así que ya no pasan
+  por la IA.
 - La tanda con IA del personaje de ejemplo.
 - ~~P2 («acabo de instalar el juego y no sé ni qué hacer») la contesta una
   regla que no es.~~ Arreglado el 30-11 por la noche (ver abajo).
@@ -629,8 +631,51 @@ reglas, desde su primera línea, sin desbordar.
   El tema «qué trae un parche» lleva a la regla del último parche, no a la de
   la 1.0. No se tocó por ser pregunta de control.
 
+**Arreglado el mismo 2-12 por la mañana, con reglas y sin gastar IA** (ver
+«Lo flojo del 2-12, arreglado» más abajo): los cuatro primeros. P3 sigue igual.
+
 **Qué se tocó en la rama al ponerla al día:** nada del código. Tres pruebas
 esperaban las respuestas viejas del comercio y de las pasivas. Lint, 2039
 pruebas y `npm run build` en verde. Al publicar, ya con el arreglo del árbol
 de pasivas en main: batería completa con la IA apagada, 2044 pruebas y los
 recorridos, en verde.
+
+## Lo flojo del 2-12, arreglado (2-12, madrugada)
+
+Los cuatro fallos que salieron al medir las paráfrasis con IA. Con reglas, sin
+tocar las instrucciones de la IA y sin gastar cupo (el del día ya estaba
+gastado). Las dos pasadas con IA que tocaban (controles N y P y las 18 del
+primer día) quedan para el 3-12 desde las 03:00.
+
+- **La bienvenida al recién llegado sale entera.** «Acabo de instalar el juego
+  y no sé ni qué hacer» con la IA encendida se quedaba en una línea («Elige
+  arma y habilidad principal…») y una pregunta de la IA. Ahora sale tal cual,
+  como las demás del primer día: los tres pasos y lo de la clase. Vale también
+  con personaje (la bienvenida con «¿Qué mejoro ahora?»). En
+  `mentorService.ts`, la regla del «soy nuevo» pasa a `verbatimAnswer`.
+- **La ascendencia, al visitante, sale entera.** De tres frases la IA enseñaba
+  una, y en P14 («¿a qué nivel me dan la subclase?») a veces no la que
+  contesta. Ahora, sin personaje, salen las tres: que cuál es mejor no lo
+  decide, que depende de la clase y dónde se consigue (Prueba de las sekhemas,
+  acto 2; puntos 3 y 4 en el acto 3). Con personaje sigue pasando por la IA,
+  como las otras respuestas de lo básico. P14 lleva la de «dónde se consigue»
+  en tercer lugar: no se reordenó por ser pregunta de control.
+- **«Sin IA» ya no choca con «IA fundamentada».** Cuando la IA solo ha dicho
+  de qué tema es la pregunta, el pie «Sin IA.» pasa a «La IA solo ha entendido
+  la pregunta: esta respuesta no la ha escrito ella.» (en inglés, lo mismo).
+  Afecta a las tres respuestas que acaban en «Sin IA.»: comercio, cambiar
+  pasivas y oro. Sin IA siguen diciendo «Sin IA.».
+- **Los cierres empiezan en mayúscula.** «¿qué gema de habilidad quieres
+  reforzar?» sale «¿Qué gema…?» (`capitalizeClosing`, en `mentorWriter.ts`).
+  Solo cambia la primera letra.
+
+**Comprobado gratis:** sin IA, las 60 respuestas del primer día (30 como
+visitante y 30 con el ejemplo) salen letra por letra igual que el 1-12. Con
+una IA de mentira (pruebas): la bienvenida, «Soy nuevo, ¿por dónde empiezo?»,
+«¿Cuándo consigo la ascendencia?» y «¿Qué ascendencia me cojo?» salen igual
+que sin IA y la IA no redacta; P14 dicha con otras palabras sale con
+«Entiendo que…» y la respuesta entera; el pie nuevo, en español y en inglés.
+
+**Sin medir con IA y sin mirar en el navegador:** el cupo del día estaba
+gastado. Lo que cambia es qué respuestas salen tal cual y dos retoques de
+texto; la IA no elige nada nuevo.

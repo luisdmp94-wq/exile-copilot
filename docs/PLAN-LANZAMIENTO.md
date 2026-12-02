@@ -834,3 +834,26 @@ sí están en el código, las dos probadas en local.
   el árbol nuevo (de 47 puntos a 44).
 - **Sin probar:** el navegador de Luis (Opera) descargando la pestaña de
   verdad, y su personaje.
+
+### 2-12 · Lo flojo de la medición, arreglado sin IA
+
+Luis pegó a las 04:30 la tarea del 3-12 (medir con IA los controles N y P y
+las 18 del primer día). El cupo de IA del 2-12 ya estaba gastado, así que
+**las dos pasadas con IA no se hicieron**: quedan para el 3-12 desde las
+03:00. Sí se hizo la parte gratis: los cuatro fallos flojos que salieron al
+medir. Detalle en [PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md) («Lo flojo del
+2-12, arreglado»).
+
+- **«Acabo de instalar el juego»**, con la IA encendida, ya no se queda en una
+  línea: sale la bienvenida entera, como sin IA.
+- **«¿Cuándo me dan la ascendencia?»** sin personaje sale entera (tres frases)
+  y no a trozos.
+- **El pie «Sin IA.»** ya no sale debajo de la etiqueta «IA fundamentada»:
+  cuando la IA solo entendió la pregunta, dice eso.
+- **Los cierres empiezan en mayúscula.**
+- Sin IA no cambia nada: las 60 respuestas del primer día salen igual que el
+  1-12. Con la IA, probado con una IA de mentira; **sin medir con la de
+  verdad** y sin mirar en el navegador (no había cupo).
+- Batería con la IA apagada: lint, 2046 pruebas, `npm run build` y los ocho
+  recorridos, en verde. Una prueba vieja usaba «soy nuevo» para probar otra
+  cosa de la IA; ahora usa «¿qué es el espíritu?», que sí pasa por ella.

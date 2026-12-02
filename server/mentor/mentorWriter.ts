@@ -668,6 +668,14 @@ export function repeatsClosing(closing: string, mentorTurns: readonly string[]):
 const ALREADY_DONE_RE =
   /\b(?:has|habias|habeis) probado\b|\bya (?:has |habias )?(?:probaste|completaste|visitaste|llegaste|mejoraste|probado|completado|visitado|llegado|mejorado)\b|\bhave you (?:already |ever )?(?:tried|done|visited|completed|reached|upgraded)\b|\bdid you (?:already )?(?:try|complete|visit)\b/;
 
+/**
+ * «¿qué gema de habilidad quieres reforzar?» → «¿Qué gema…?». La IA a veces
+ * empieza el cierre en minúscula (2-12-2026).
+ */
+export function capitalizeClosing(closing: string): string {
+  return closing.replace(/^([¿¡«"\s]*)(\p{Ll})/u, (_match, lead: string, first: string) => lead + first.toUpperCase());
+}
+
 /** ¿El cierre pregunta si ya ha hecho lo que se le acaba de proponer? */
 export function asksIfAlreadyDone(closing: string): boolean {
   return ALREADY_DONE_RE.test(foldText(closing));
@@ -879,7 +887,7 @@ export function composeWrittenAnswer(
     !asksIfAlreadyDone(asked) &&
     !repeatsClosing(asked, mentorTurns) &&
     !strayClosing(asked, turnTopic);
-  const closing = worthAsking ? checkWrittenMessage(asked, allowed, vocabulary) : "";
+  const closing = worthAsking ? capitalizeClosing(checkWrittenMessage(asked, allowed, vocabulary)) : "";
   // Una o dos frases se leen como párrafos; las viñetas son para una lista
   // (tres o más). Dos párrafos largos con «•» delante quedaban secos (30-11-2026).
   const body = isList(shown) ? shown.map((ficha) => `• ${ficha.texto}`).join("\n") : shown.map((ficha) => ficha.texto).join("\n\n");

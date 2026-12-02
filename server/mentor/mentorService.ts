@@ -46,7 +46,7 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { withNoDataNotice } from "./noDataTopics.js";
-import { answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
+import { answerAscendancyQuestion, answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
 import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
   answerDyingWithoutCharacter,
@@ -1757,12 +1757,20 @@ function understoodAnswer(
   selector: MentorDecisionSelector,
   lang: AnswerLang,
 ): MentorAnswer {
+  // La etiqueta dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
+  // Las dos cosas son ciertas; se dice qué ha hecho la IA y qué no.
+  const footer = answer.answer.replace(
+    lang === "en" ? /\bNo AI\.$/ : /\bSin IA\.$/,
+    lang === "en"
+      ? "The AI only worked out the question: it didn't write this answer."
+      : "La IA solo ha entendido la pregunta: esta respuesta no la ha escrito ella.",
+  );
   return {
     ...answer,
     normalizedQuestion,
     answer: `${understoodLine(routed.topic, lang)}
 
-${answer.answer}`,
+${footer}`,
     // Si la respuesta ya cuenta un fallo de la IA al redactar, se deja como está.
     ...(answer.responseMode === "rules_fallback" ? {} : metadata("ai", selector.name)),
   };
@@ -1912,7 +1920,8 @@ async function buildAnswer(
   // «Soy nuevo, ¿por dónde empiezo?» desde la portada, sin personaje.
   if (options.intentHint === undefined) {
     const newcomerAnswer = answerNewcomerQuestion(normalizedQuestion, options.profile, lang);
-    if (newcomerAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, newcomerAnswer);
+    // Tal cual (2-12-2026): con la IA encendida, de los pasos solo quedaba uno.
+    if (newcomerAnswer !== null) return verbatimAnswer(options, normalizedQuestion, newcomerAnswer);
   }
 
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
@@ -1930,7 +1939,14 @@ async function buildAnswer(
   // personaje, de las guías de la web y textos del propio juego. Sin IA.
   if (options.intentHint === undefined) {
     const basicsAnswer = answerBasicsQuestion(deps.gems ?? null, options.question, options.profile, lang);
-    if (basicsAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, basicsAnswer);
+    if (basicsAnswer !== null) {
+      // La ascendencia, al visitante, tal cual (2-12-2026): son tres frases y la
+      // IA enseñaba una, no siempre la que contestaba («¿a qué nivel…?»).
+      const ascendancy =
+        isVisitorProfile(options.profile) &&
+        answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer;
+      return (ascendancy ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, basicsAnswer);
+    }
   }
 
   // «¿Cómo mato al jefe del acto 3?»: la guía de ese acto, tal cual. Solo
