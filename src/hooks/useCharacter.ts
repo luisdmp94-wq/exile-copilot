@@ -155,6 +155,8 @@ export function hasRememberedCharacter(): boolean {
 }
 const PREVIOUS_STORAGE_KEY = "exile-copilot:previousCharacter";
 const AUTO_RESTORE_SUPPRESSED_KEY = "exile-copilot:characterAutoRestoreSuppressed";
+/** Al volver a la pestaña se relee el personaje, como mucho una vez cada tanto. */
+const REFRESH_ON_RETURN_GAP_MS = 5_000;
 
 interface PreviousCharacter {
   id: string;
@@ -435,6 +437,50 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       setLoadingSavedCharacters(false);
     }
   }, [loadingSavedCharacters, savedCharacters.length, savedCharactersTotal]);
+
+  // Al volver a esta pestaña se relee el personaje guardado. Cada guardado manda
+  // el personaje entero: una pestaña que se quedó abierta con una copia vieja
+  // (o el móvil) pisaba, al guardar cualquier cosa, lo hecho en otra más tarde;
+  // así volvía, por ejemplo, el árbol de pasivas antiguo. Con cambios sin
+  // guardar o una operación en marcha no se toca nada.
+  const latest = useRef({ profile, persisted, dirty, busy });
+  useEffect(() => {
+    latest.current = { profile, persisted, dirty, busy };
+  }, [profile, persisted, dirty, busy]);
+  useEffect(() => {
+    let cancelled = false;
+    let lastCheck = 0;
+    const refresh = (): void => {
+      if (document.visibilityState !== "visible") return;
+      const asked = latest.current;
+      if (!asked.profile || !asked.persisted || asked.dirty || asked.busy !== null) return;
+      const now = Date.now();
+      if (now - lastCheck < REFRESH_ON_RETURN_GAP_MS) return;
+      lastCheck = now;
+      const askedProfile = asked.profile;
+      void api
+        .getCharacter(askedProfile.id)
+        .then((res) => {
+          if (cancelled) return;
+          const current = latest.current;
+          // Si entretanto esta pestaña guardó, cambió de personaje o empezó a editar, manda ella.
+          if (current.profile !== askedProfile || current.dirty || current.busy !== null) return;
+          const fresh = normalizeStandaloneItemProfile(res.profile);
+          if (JSON.stringify(fresh) === JSON.stringify(askedProfile)) return;
+          setProfile(fresh);
+        })
+        .catch(() => {
+          // Sin conexión o borrado en otra parte: la pestaña sigue como estaba.
+        });
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
 
   const retryRestore = useCallback(() => {
     setRestorationError(null);

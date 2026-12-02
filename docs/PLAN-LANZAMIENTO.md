@@ -805,3 +805,32 @@ medidas con IA»).
   encima; y cierres que empiezan en minúscula.
 - **Cupo:** las dos pasadas del día, gastadas entre las 02:07 y las 02:22. No
   medir más con IA hasta el 3-12 a partir de las 03:00.
+
+### 2-12 · El árbol de pasivas que «volvía al antiguo»
+
+Luis, en la web publicada: «todo el rato el árbol de pasivas se reinicia y se
+pone el antiguo». No supo decir cuándo le pasa. No se pudo reproducir su caso:
+desde aquí no se ve su personaje. Se arreglaron las dos formas de que pase que
+sí están en el código, las dos probadas en local.
+
+- **Lo que marcas ya no se pierde si la página se recarga.** Lo que se va
+  marcando en «Editar mi árbol» vivía solo en la página. Y la página se recarga
+  sin pedirlo: cuando se publica una versión nueva (el 1-12 fueron nueve) y
+  cuando el navegador descarga una pestaña que lleva rato detrás, que es lo que
+  pasa mientras se juega. Al volver se veía el árbol guardado, el de antes.
+  Ahora lo marcado se apunta en la pestaña y, tras la recarga, el editor se
+  abre solo con ello y lo dice: «La página se recargó, pero lo que estabas
+  marcando sigue aquí. Aún no está guardado.» «Deshacer» vuelve al guardado.
+- **Una pestaña vieja ya no pisa lo guardado.** Cada guardado manda el
+  personaje entero. Una pestaña abierta de antes (o el móvil), al guardar
+  cualquier cosa, devolvía el árbol viejo. Ahora, al volver a una pestaña, la
+  web relee el personaje guardado, salvo que haya cambios a medias.
+- **Lo que no se tocó:** pegar otra vez el código de PoB2 sigue cambiando el
+  árbol por el del código. Es a propósito; si a Luis le pasa por ahí, lo
+  siguiente es preguntar antes de cambiarlo.
+- **Probado en local**, con base de pruebas y sin IA: quitar un nodo, recargar
+  sin guardar y ver el editor con el nodo quitado y el aviso (escritorio y
+  móvil); guardar desde «otra pestaña» y ver que la primera, al volver, enseña
+  el árbol nuevo (de 47 puntos a 44).
+- **Sin probar:** el navegador de Luis (Opera) descargando la pestaña de
+  verdad, y su personaje.
