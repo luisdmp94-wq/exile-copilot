@@ -6,6 +6,7 @@ import {
   GemDataSchema,
   findSkill,
   supportCandidates,
+  supportDamageGain,
   type GemAttribute,
 } from "../../shared/supportGemAdvice.js";
 
@@ -469,5 +470,92 @@ describe("supportCandidates — casos de la medición del 24-11-2026", () => {
     expect(top).not.toContain("Brío I");
     // Siguen entre las que valen.
     expect(names("Embate rodante")).toEqual(expect.arrayContaining(["Armamento elemental I", "Brío I"]));
+  });
+});
+
+describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2-12-2026)", () => {
+  const skill = (name: string) => {
+    const found = findSkill(data, name);
+    if (!found) throw new Error(`No existe la habilidad ${name}`);
+    return found;
+  };
+  const support = (name: string) => {
+    const found = data.supports.find((entry) => entry.name === name);
+    if (!found) throw new Error(`No existe la asistencia ${name}`);
+    return found;
+  };
+
+  it("en Drenar esencia y Contagio van primero las que suben el daño siempre, no la que solo ayuda a congelar", () => {
+    for (const name of ["Drenar esencia", "Contagio"]) {
+      const top = names(name, { maxGrade: 5 }).slice(0, 3);
+      expect(top, name).toEqual(["Aflicción veloz II", "Enloquecer", "Maestría de caos"]);
+      // Sigue entre las que valen, por debajo.
+      expect(names(name, { maxGrade: 5 }), name).toContain("Congelamiento caótico");
+    }
+  });
+
+  it("distingue «siempre», «a veces» y «da otra cosa» con el texto de la gema", () => {
+    const drain = skill("Drenar esencia");
+    expect(supportDamageGain(support("Aflicción veloz II"), drain)).toBe("always");
+    expect(supportDamageGain(support("Maestría de caos"), drain)).toBe("always");
+    // «Por cada 100 de inteligencia» es fijo en una gema de inteligencia.
+    expect(supportDamageGain(support("Enloquecer"), drain)).toBe("always");
+    // Solo contra enemigos con la vida llena.
+    expect(supportDamageGain(support("Agonía intensa"), drain)).toBe("sometimes");
+    // Solo ayuda a congelar.
+    expect(supportDamageGain(support("Congelamiento caótico"), drain)).toBe("none");
+    // Consume estados alterados que un hechizo de caos no pone: no llega nunca.
+    expect(supportDamageGain(support("Drenaje de estados alterados"), drain)).toBe("none");
+    // …pero a un hechizo de fuego, que quema, sí le puede llegar.
+    expect(supportDamageGain(support("Drenaje de estados alterados"), skill("Incinerar"))).toBe("sometimes");
+  });
+
+  it("lo que solo mejora el golpe cuenta a medias en una habilidad que vive de su daño por segundo", () => {
+    expect(supportDamageGain(support("Destrucción controlada"), skill("Drenar esencia"))).toBe("sometimes");
+    expect(supportDamageGain(support("Destrucción controlada"), skill("Descarga de caos"))).toBe("always");
+    // Contagio ni golpea: el daño extra no se le cuenta.
+    expect(supportDamageGain(support("Adaptación al caos"), skill("Contagio"))).toBe("none");
+  });
+
+  it("quitar un tipo de daño que la habilidad no hace no cuenta como pega", () => {
+    // Bola de fuego solo hace fuego: «menos de daño de hielo y de rayo» no le quita nada.
+    expect(supportDamageGain(support("Adaptación al fuego"), skill("Bola de fuego"))).toBe("always");
+    expect(names("Bola de fuego", { maxGrade: 5 })[0]).toBe("Adaptación al fuego");
+    // Chispa es de rayo y hielo: darle hielo a cambio de la mitad del rayo no es subirle el daño.
+    expect(supportDamageGain(support("Adaptación al hielo"), skill("Chispa"))).toBe("none");
+    expect(names("Chispa", { maxGrade: 5 }).slice(0, 3)).not.toContain("Adaptación al hielo");
+  });
+
+  it("una mejora a cambio de un enfriamiento largo o de encoger el área no es «siempre»", () => {
+    expect(supportDamageGain(support("Reloj de arena"), skill("Drenar esencia"))).toBe("sometimes");
+    expect(supportDamageGain(support("Área concentrada"), skill("Bola de fuego"))).toBe("sometimes");
+    expect(names("Drenar esencia").slice(0, 3)).not.toContain("Reloj de arena");
+  });
+
+  it("en otras habilidades también manda el daño: fuego, esbirros y un embate", () => {
+    expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 3)).toEqual(["Adaptación al fuego", "Penetración de fuego II", "Maestría de fuego"]);
+    expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 3)).not.toContain("Destello de maná");
+    expect(names("Guerrero esqueleto", { maxGrade: 5 }).slice(0, 2)).toEqual(["Frenesí voraz II", "Maestría de esbirros"]);
+    // «Suelo irregular» mejora unas réplicas que Embate rodante no hace él solo…
+    expect(names("Embate rodante", { maxGrade: 5 })[0]).toBe("Réplica II");
+    expect(names("Embate rodante", { maxGrade: 5 }).slice(0, 3)).not.toContain("Suelo irregular II");
+    // …salvo que ya lleve la asistencia que las da, o que la habilidad las haga (Terremoto).
+    expect(names("Embate rodante", { maxGrade: 5, socketed: ["Réplica II"] }).slice(0, 3)).toContain("Suelo irregular II");
+    expect(names("Terremoto", { maxGrade: 5 }).slice(0, 3)).toContain("Suelo irregular II");
+  });
+
+  it("entre «Maestrías» toca la del tipo que la habilidad nombra antes", () => {
+    expect(names("Chispa", { maxGrade: 5 })).toContain("Maestría de rayo");
+    expect(names("Chispa", { maxGrade: 5 })).not.toContain("Maestría de hielo");
+  });
+
+  it("en lo que no hace daño nada cambia: una señal sigue recibiendo primero lo de señales y un aura su Maestría", () => {
+    expect(names("Señal voltaica", { maxGrade: 5 })[0]).toBe("Señal cargada");
+    expect(names("Señal voltaica", { maxGrade: 5 }).slice(0, 3)).not.toContain("Maestría de rayo");
+    expect(names("Pureza de fuego", { maxGrade: 5 })[0]).toBe("Maestría de fuego");
+  });
+
+  it("un golpe cuerpo a cuerpo no recibe arriba lo que premia pegar de lejos", () => {
+    expect(names("Embate rodante", { maxGrade: 5 }).slice(0, 5)).not.toContain("Tiro largo II");
   });
 });

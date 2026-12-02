@@ -101,6 +101,37 @@ describe("la respuesta a una pregunta de gemas", () => {
     expect(answer).not.toContain("Entiendo que hablas");
   });
 
+  it("a nivel alto van primero las que suben el daño, y la que no lo sube se avisa (caso de Luis del 2-12-2026)", () => {
+    // Liche de nivel 65 que ya lleva las asistencias de daño de grado bajo.
+    const lich = witch(["Drenar esencia", "Contagio"]);
+    lich.level = 65;
+    lich.skills[0].supports = ["Aflicción veloz II", "Lanzamiento calculado"].map((name) => ({ name, gemId: null }));
+    lich.skills[1].supports = ["Agonía intensa", "Obscenidad I"].map((name) => ({ name, gemId: null }));
+    const lines = ask("¿Qué asistencia le pongo a Contagio?", lich)!
+      .split("\n")
+      .filter((text) => text.startsWith("• "));
+    // (Con el arquetipo «de caos» escrito, la de etiqueta Caos pasa delante.)
+    expect(lines[0]).toContain("Maestría de caos");
+    expect(lines[1]).toContain("Enloquecer");
+    expect(lines.slice(0, 2).join(" ")).not.toContain("no sube el daño");
+    // La tercera ya no da daño: sale, pero dicho.
+    expect(lines[2]).toContain("Congelamiento caótico");
+    expect(lines[2]).toContain("Esta no sube el daño directamente: añade otro efecto.");
+
+    // Sin nada puesto, las tres primeras suben el daño y ninguna lleva aviso.
+    const fresh = witch(["Drenar esencia", "Contagio"]);
+    fresh.level = 65;
+    const all = ask("¿Qué asistencia le pongo a Drenar esencia?", fresh)!;
+    expect(all.split("\n").filter((text) => text.startsWith("• ")).map((text) => /• ([^(]+) \(/.exec(text)?.[1]?.trim())).toEqual([
+      "Aflicción veloz II",
+      "Maestría de caos",
+      "Enloquecer",
+    ]);
+    expect(all).not.toContain("no sube el daño");
+    const english = ask("which support do I put on Contagion?", lich, "en")!;
+    expect(english).toContain("This one doesn't raise the damage directly: it adds another effect.");
+  });
+
   it("no propone lo que el personaje ya lleva puesto", () => {
     const base = ask("gema de asistencia para Descarga de caos con más proyectiles")!;
     const first = /• ([^(]+) \(/.exec(base)?.[1]?.trim();

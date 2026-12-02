@@ -1115,3 +1115,100 @@ un solo cambio de fondo, con reglas y sin IA.
   de la lectura de capturas en el árbol de trabajo; no van en este cambio.
 - **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
   lectura de capturas (cinco archivos). Espera tres capturas de Luis.
+
+### 2-12 · Las asistencias: primero las que suben el daño
+
+Desde que el Mentor enseña asistencias hasta grado V, la primera que salía
+para Drenar esencia y Contagio era «Congelamiento caótico», por delante de
+«Aflicción veloz II», «Enloquecer» y «Maestría de caos». Arreglado con reglas,
+sin IA. Todo en `shared/supportGemAdvice.ts` (`supportDamageGain` y
+`scoreSupport`).
+
+- **Lo que estaba flojo, mirado antes de tocar** (Drenar esencia, Contagio,
+  el personaje de ejemplo, Embate rodante, Bola de fuego y los esqueletos):
+  - Las etiquetas pesaban más que el daño. «Congelamiento caótico» comparte
+    «Hechizo» y «Caos» y nombra el daño degenerativo: 7 puntos sin subir el
+    daño. Solo hace que el caos ayude a congelar.
+  - «Con condición» contaba igual que «siempre». «Drenaje de estados
+    alterados» (35 % más solo si el enemigo tenía un estado alterado que
+    consumir; un Liche de caos no pone ninguno) iba por delante de «Aflicción
+    veloz II» (30 % más, siempre).
+  - «+1 al nivel de la habilidad» no contaba como daño: «Maestría de caos»
+    salía sexta, y «Maestría de esbirros» detrás de «Último aliento».
+  - Lo que solo mejora el golpe o el crítico se colaba arriba en habilidades
+    que viven del daño por segundo.
+  - Lo mismo en otras: Bola de fuego → «Destello de maná»; Embate rodante →
+    «Suelo irregular II» (mejora unas réplicas que el embate no hace solo);
+    ejemplo → «Emoción asesina II» (solo tras matar); esqueletos → «Esbirros
+    descomunales» antes que «Frenesí voraz II» (30 % más, siempre).
+- **La regla nueva, en una frase:** primero la asistencia que sube siempre el
+  daño que hace la habilidad; después la que lo sube a veces o solo en parte;
+  al final la que da otra cosa. Se lee del texto de la gema, frase a frase:
+  - **Siempre:** «un 30 % más de daño» del tipo que hace la habilidad, «+1 al
+    nivel», «ganan el 25 % del daño como daño extra», «los impactos ignoran la
+    resistencia». Sin condición en esa frase.
+  - **A veces o en parte:** la frase trae condición (si, mientras, cuando,
+    contra, por cada, hasta, al matar…); o es de crítico, de la magnitud de un
+    estado alterado o de una réplica; o solo mejora el golpe de una habilidad
+    cuya ficha da más daño por segundo que en el golpe; o nombra un solo tipo
+    de daño y la habilidad hace varios; o la asistencia cobra algo gordo
+    (menos daño, la mitad del área, un enfriamiento largo, pedir combo).
+  - **Nada:** no habla de daño, o la mejora no puede llegar (gasta combo o
+    furia que nadie genera, consume estados alterados que nadie pone, daño
+    «de impactos» para algo que no golpea, daño elemental para una de caos).
+  - «Por cada 100 de inteligencia» cuenta como fijo en una gema de
+    inteligencia. «Un 50 % menos de daño que no sea de caos» no es una pega
+    para un hechizo que solo hace caos (sí para un ataque, que pega con el
+    arma).
+- **Puntos:** «siempre» suma 5 (4 si solo sube el nivel: la gema no dice
+  cuánto daño es), «a veces» 2. Ser del mismo tipo de daño (caos, fuego, «por
+  segundo») solo empuja a la que da daño. El resto de pegas ya existentes
+  siguen igual. A igualdad de puntos va antes la que sube el daño siempre; el
+  grado solo desempata después. No se calcula ninguna cifra de daño.
+- **Con la Liche de Luis (nivel 65):**
+  - Con el personaje sin asistencias puestas, Drenar esencia y Contagio:
+    «Aflicción veloz II», «Enloquecer», «Maestría de caos». Antes:
+    «Congelamiento caótico», «Drenaje de estados alterados», «Enloquecer».
+  - Con su código real ya lleva «Aflicción veloz II», «Lanzamiento calculado»,
+    «Agonía intensa» y «Obscenidad I», así que le salen «Enloquecer» y
+    «Maestría de caos»; la tercera es «Adaptación al caos» en Drenar esencia y
+    «Congelamiento caótico» en Contagio, esta con el aviso nuevo.
+- **Aviso nuevo en el Mentor:** si entre las tres hay alguna que sube el daño
+  y otra que no, la que no lo sube lo dice: «Esta no sube el daño
+  directamente: añade otro efecto». No dice que ninguna sea «la mejor».
+- **En la tarjeta «Gemas de asistencia para tu habilidad»:** cuando la primera
+  sube el daño siempre, el motivo ya no dice «es la que más encaja por lo que
+  comparten» sino «Va primero porque hace más fuerte a X siempre, no solo a
+  veces».
+- **En otras habilidades (grado V):** Bola de fuego → «Adaptación al fuego»,
+  «Penetración de fuego II», «Maestría de fuego»; esqueletos → «Frenesí voraz
+  II», «Maestría de esbirros», «Esbirros descomunales»; Embate rodante →
+  «Réplica II», «Combate cercano II», «Estoicismo II»; ejemplo (Esquirlas
+  galvánicas) → «Adaptación al rayo», «Maestría de rayo», «Emoción asesina
+  II».
+- **Cuatro retoques que salieron al comparar las 399 habilidades:**
+  - Entre «Maestrías» toca la del tipo que la habilidad nombra antes: a
+    Chispa (rayo, hielo) le salía la de hielo; ahora, la de rayo.
+  - «Suelo irregular» baja si la habilidad no hace réplicas y no lleva
+    «Réplica» puesta.
+  - Lo que premia pegar a más de 7 metros baja en un golpe cuerpo a cuerpo.
+  - Vaciar el frasco de maná en cada uso («Ambrosia») no va arriba.
+- **Sin cambios a propósito:** el grado por nivel y el orden de las
+  habilidades al importar. En lo que no hace daño (auras, maldiciones,
+  señales) el orden queda como estaba: las señales siguen recibiendo primero
+  lo de señales, y un aura su «Maestría».
+- **Flojo, sin tocar:** en golpes cuerpo a cuerpo sin tipo de daño propio
+  (Embate rodante) casi nada sube el daño «siempre», porque las asistencias de
+  daño físico piden la etiqueta «Físico» y esas habilidades no la llevan en
+  los datos. Y «Rebote III» sale con grado I y un texto que no parece el suyo:
+  la causa está sin mirar (puede ser el dato de origen o la lectura).
+- Pruebas nuevas: 9 en `tests/unit/supportGemAdvice.test.ts` y 1 en
+  `tests/unit/gemQuestion.test.ts`; ajustada una de `gemLocale.test.ts` (para
+  Drenar esencia a grado II con «Aflicción veloz I» puesta ahora sale
+  «Lanzamiento calculado», 35 % más siempre, en vez de «Agonía intensa», solo
+  contra enemigos con la vida llena).
+- Batería completa con la IA apagada: lint, 2109 pruebas, `npm run build` con
+  salida 0 y los nueve recorridos, todo en verde. Pasó con los cinco archivos
+  de la lectura de capturas en el árbol de trabajo (sin publicar).
+- **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
+  lectura de capturas (cinco archivos). Espera tres capturas de Luis.

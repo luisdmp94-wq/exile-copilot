@@ -10,6 +10,7 @@ import {
   supportCandidates,
   supportFamily,
   type BuildContext,
+  type DamageGain,
   type GemAttribute,
   type GemData,
   type GemSkill,
@@ -30,6 +31,8 @@ export interface SupportPair {
   skill: GemSkill;
   support: GemSupport;
   score: number;
+  /** Si la asistencia sube el daño de esa habilidad: para decir por qué va. */
+  gain?: DamageGain;
 }
 
 export interface PlanQuery {
@@ -67,7 +70,7 @@ export function supportPairs(data: GemData, query: PlanQuery): SupportPair[] {
       const count = taken.get(candidate.support.attribute) ?? 0;
       if (count >= PER_SKILL_AND_ATTRIBUTE) continue;
       taken.set(candidate.support.attribute, count + 1);
-      pairs.push({ skill, support: candidate.support, score: candidate.score });
+      pairs.push({ skill, support: candidate.support, score: candidate.score, gain: candidate.gain });
     }
   }
   return pairs;

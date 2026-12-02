@@ -18,6 +18,7 @@ import {
   type GemAttribute,
   type GemData,
   type GemSkill,
+  type DamageGain,
   type GemSupport,
 } from "../../shared/supportGemAdvice.js";
 import {
@@ -238,6 +239,9 @@ export function answerSupportGemQuestion(
   const socketed = (profile?.skills ?? [])
     .flatMap((setup) => setup.supports.map((support) => support.name))
     .map((name) => toSpanishGemName(gems.data, gems.locale, name));
+  // De cada candidata se guarda si sube el daño de la habilidad: la respuesta
+  // avisa de la que no lo sube cuando sale junto a otras que sí.
+  const gainOf = new Map<string, DamageGain>();
   const candidatesUpTo = (maxGrade: number): GemSupport[] =>
     supportCandidates(gems.data, {
       skill: resolved.skill,
@@ -245,7 +249,10 @@ export function answerSupportGemQuestion(
       attributes: ALL_ATTRIBUTES,
       socketed,
       build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
-    }).map((candidate) => candidate.support);
+    }).map((candidate) => {
+      gainOf.set(candidate.support.slug, candidate.gain);
+      return candidate.support;
+    });
   // El grado manda: una asistencia de grado V no le sirve a quien solo puede
   // tallar las de grado I (caso real, 24-11-2026: grados IV y V para un
   // guerrero de nivel 14). Si la pregunta dice el grado, ese. «Mi primera gema
@@ -301,6 +308,9 @@ export function answerSupportGemQuestion(
     }
   }
   const picked = (granted.length > 0 ? granted : candidates).slice(0, SHOWN);
+
+  // Solo cuando no pide algo concreto («que perfore»): ahí lo que cuenta es eso.
+  const someRaiseDamage = granted.length === 0 && picked.some((support) => (gainOf.get(support.slug) ?? "none") !== "none");
 
   const guessed = resolved.how === "main" || resolved.how === "first";
   const lead =
@@ -369,7 +379,14 @@ export function answerSupportGemQuestion(
       (text) => text !== effect && /\d menos de |\bganan un costo\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b/.test(normalizeQuestion(text)),
     );
     const tradeOff = cost ? (en ? ` In exchange: ${cost}.` : ` A cambio: ${cost}.`) : "";
-    return `• ${shown.name} (${grade.trim()} ${ATTRIBUTE[lang][support.attribute]}): ${effect}.${tradeOff}`.replace("( ", "(");
+    // Las de arriba suben el daño y esta no: se dice, para que no parezca lo mismo.
+    const noDamage =
+      someRaiseDamage && gainOf.get(support.slug) === "none"
+        ? en
+          ? " This one doesn't raise the damage directly: it adds another effect."
+          : " Esta no sube el daño directamente: añade otro efecto."
+        : "";
+    return `• ${shown.name} (${grade.trim()} ${ATTRIBUTE[lang][support.attribute]}): ${effect}.${tradeOff}${noDamage}`.replace("( ", "(");
   };
 
   const intro =
