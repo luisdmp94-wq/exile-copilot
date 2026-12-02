@@ -109,18 +109,18 @@ const CASES: ReadonlyArray<[Exclude<RouteTopic, "none">, string, Partial<MentorR
   ["lacks_damage", "los jefes me duran una eternidad", {}, /revisión rápida|revisi[oó]n/i],
   ["next_improvement", "mi personaje va regular, que le toca ya", {}, /revisión rápida|revisi[oó]n/i],
   // Las preguntas del primer día, dichas de forma que su regla no las reconoce (1-12-2026).
-  ["class_choice", "con quien se sufre menos si nunca he jugado a esto", {}, /Guerrero: Titán/],
+  ["class_choice", "con cual se sufre menos de todos los personajes", {}, /Guerrero: Titán/],
   ["newcomer", "primera vez que abro esto, por donde tiro", {}, /Bienvenido/],
   ["patch_news", "que han metido en la ultima actualizacion", {}, /Esto aún no lo sé: qué trae de nuevo un parche/],
   ["weapon_choice", "con que cacharro pego mejor", {}, /arma/i],
   ["raise_resistances", "voy flojo de aguante a los elementos, de donde saco mas", {}, /Las resistencias se pueden mejorar/],
   ["defences", "voy a chapa o a esquiva", {}, /Armadura: «/],
   ["flasks", "las botellitas rojas se me vacian enseguida", {}, /Los frascos no son consumibles/],
-  ["respec", "la he liado repartiendo, se puede deshacer", {}, /devolver puntos de pasiva cuesta oro/],
+  ["respec", "la he liado repartiendo, se puede deshacer", {}, /devolver un punto de pasiva cuesta oro/],
   ["after_campaign", "cuando vea los creditos que queda por hacer", {}, /interludios/],
   ["currencies", "para que valen las bolitas que sueltan los bichos", {}, /Orbe de transmutación/],
   ["gold", "me sobra la pasta amarilla, en que la suelto", {}, /Se puede gastar en los vendedores/],
-  ["trade", "como le paso cosas a un colega", {}, /cómo se comercia entre jugadores/],
+  ["trade", "como le paso cosas a un colega", {}, /las piezas van por el mercado/],
 ];
 
 describe("la IA dice el tema y contesta la regla de ese tema", () => {
