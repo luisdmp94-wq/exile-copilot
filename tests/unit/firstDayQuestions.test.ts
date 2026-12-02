@@ -465,6 +465,7 @@ describe("con la IA encendida", () => {
       "Soy nuevo, ¿por dónde empiezo?",
       "¿Cuándo consigo la ascendencia?",
       "¿Qué ascendencia me cojo?",
+      "¿Para qué sirve la Barya de Rangeen?",
     ]) {
       const withAi = await answerMentorQuery(
         { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },

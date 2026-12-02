@@ -131,6 +131,11 @@ el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
   respuesta (`answerTrade`) y su fuente.
 - **Devolver pasivas:** comprobar en las notas que sigue siendo el
   Encapuchado y que su misión sigue en el acto 1.
+- **Las baryas de Yoon y Rangeen y el vial de agua sagrada**
+  (`server/mentor/questItems.ts`, interludio 2): dejan de contestarse solas
+  cuando el parche de la web pase a 1.x. Si las notas confirman que los
+  interludios se van, borrar el archivo; si se quedan (o pasan al final del
+  juego), repasar dónde están y volver a activarlo.
 - El foro se lee sin navegador (`curl` con un `User-Agent` de navegador);
   pathofexile2.com no, pide JavaScript.
 

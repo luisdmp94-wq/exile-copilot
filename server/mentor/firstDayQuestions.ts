@@ -21,6 +21,7 @@ import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import type { GuideKnowledge } from "./guideKnowledge.js";
+import { answerQuestItemQuestion } from "./questItems.js";
 import {
   ANNOUNCED_1_0,
   DUELIST_PRESS,
@@ -798,6 +799,8 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
 export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDayContext): string | null {
   const q = ` ${normalizedQuestion} `;
   return (
+    // Antes que nada: «vial de agua sagrada» no es una pregunta de monedas aunque dé un orbe.
+    answerQuestItemQuestion(normalizedQuestion, ctx.lang, ctx.patch) ??
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??

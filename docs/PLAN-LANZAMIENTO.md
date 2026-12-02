@@ -923,3 +923,12 @@ por un hueco de joya. Arreglado con reglas; no toca la IA.
   habilidades, así que «No reconozco esa pantalla» era cierto pero no decía
   qué hacer. Ahora dice qué pantallas lee y que el árbol y el equipo entran
   con el código de PoB2. Solo cambia el texto; la IA no se toca.
+- **Objetos de misión del interludio 2.** Luis tenía en el inventario la
+  Barya de Rangeen y un Vial de Agua sagrada, el juego no le dejaba
+  destruirlos y creyó que la misión era obligatoria. No lo es: son premios
+  opcionales (poe2db, «Interlude: The Stolen Barya»). El Mentor ahora
+  contesta «¿para qué sirve la Barya de Rangeen?» (o la de Yoon, o el vial):
+  dónde se usan y qué dan. Sale tal cual, sin IA, y deja de contestar cuando
+  la web pase a datos de la 1.0 (apuntado en DIA-DE-LA-1.0.md, paso «3 ter»).
+  El overlay ya lo decía, como opcional, en «Santuario de Sel Khari» y
+  «Reservorio de Qimah».
