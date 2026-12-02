@@ -689,6 +689,10 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return silence({ leftNotice: false });
     case "apagar-pendiente":
       return silence({ pendingLine: false });
+    case "aceptar-muerte":
+      // Leída: se cierra ya (también lo que se desplegó sola) y no se repite en esta zona.
+      deathOpenUntil = 0;
+      return hand({ do: "accept-death" });
     case "apagar-muerte":
       deathOpenUntil = 0;
       return silence({ deathHelp: false });

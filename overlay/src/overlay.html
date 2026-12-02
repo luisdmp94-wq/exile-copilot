@@ -58,7 +58,10 @@
       #muerte-titulo { font-size: 12px; font-weight: 600; color: #f5c4b3; }
       #muerte-lineas { margin: 3px 0 0; padding-left: 14px; font-size: 12px; line-height: 1.35; color: #f1ead9; }
       #muerte-lineas li { margin-top: 2px; }
-      #muerte-pie { text-align: right; line-height: 1.2; }
+      /* Dos salidas: «Aceptar» (leído, ciérralo) y «no avisar más» (apágalo para siempre). */
+      #muerte-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; line-height: 1.2; }
+      #muerte-aceptar { font-size: 11px; font-weight: 600; color: #f1ead9; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 4px; padding: 2px 10px; cursor: pointer; white-space: nowrap; }
+      #muerte-aceptar:hover { background: rgba(255, 255, 255, 0.26); }
 
       /* Si la recompensa es larga («+10 % resistencia al hielo»), la nota baja a la línea siguiente. */
       .objetivo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 5px; font-size: 12px; }
@@ -197,7 +200,7 @@
       <div id="muerte" hidden>
         <div id="muerte-titulo"></div>
         <ul id="muerte-lineas"></ul>
-        <div id="muerte-pie"><span class="apagar" data-raton data-accion="apagar-muerte" title="No volver a abrir esta ayuda al morir">no avisar más</span></div>
+        <div id="muerte-pie"><span class="apagar" data-raton data-accion="apagar-muerte" title="No volver a abrir esta ayuda al morir">no avisar más</span><span id="muerte-aceptar" data-raton data-accion="aceptar-muerte" title="Leído: cerrar. Aquí no se repite; en otra zona vuelve a avisar">Aceptar</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>

@@ -4,6 +4,7 @@ import {
   MAPS_STAGE,
   NEW_RUN,
   frontOf,
+  onAcceptDeathHelp,
   onArea,
   onBoss,
   onDeath,
@@ -75,7 +76,7 @@ export interface Roster {
 /** Lo que el jugador hace a mano en la ventanita, con una tecla o con el ratón. */
 export type HandAction =
   | { do: "move"; delta: 1 | -1; mode: RouteMode }
-  | { do: "mark" | "reward" | "boss" | "pickup" | "skip" | "dismiss-resist" | "dismiss-left" | "reset" };
+  | { do: "mark" | "reward" | "boss" | "pickup" | "skip" | "dismiss-resist" | "dismiss-left" | "accept-death" | "reset" };
 
 /** Lo que cambia una partida: lo que escribe el juego y lo que marca el jugador. */
 export type RunEvent = LogEvent | { kind: "hand"; action: HandAction };
@@ -117,6 +118,8 @@ function byHand(run: Run, action: HandAction): Run {
       return onDismissResistNotice(run);
     case "dismiss-left":
       return onDismissLeftBehind(run);
+    case "accept-death":
+      return onAcceptDeathHelp(run);
     case "reset":
       return NEW_RUN;
   }

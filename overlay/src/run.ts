@@ -74,7 +74,8 @@ export interface Run {
   /** Acaba de pasar de acto (o al interludio 1): cuánto le baja la resistencia. Se va solo tras unas zonas. */
   resistDrop?: ResistDrop | null;
   /** Cuántas veces ha muerto en la zona donde está (`code`). Se olvida al irse a otra que no sea el pueblo. */
-  deaths?: { code: string; count: number } | null;
+  /** `accepted`: pulsó «Aceptar» en la ayuda al morir; en esta zona no se le repite. */
+  deaths?: { code: string; count: number; accepted?: true } | null;
   /** Ya pisó un mapa o el pueblo del final del juego: el aviso de sus resistencias sale solo la primera vez. */
   mapsSeen?: boolean;
   /**
@@ -393,8 +394,8 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
 export function onDeath(run: Run): Run {
   // En el pueblo o en la guarida no se muere peleando: no cuenta.
   if (!run.area || /_town$/i.test(run.area) || /^Hideout/i.test(run.area)) return run;
-  const count = run.deaths?.code === run.area ? run.deaths.count + 1 : 1;
-  return { ...run, deaths: { code: run.area, count } };
+  const here = run.deaths?.code === run.area ? run.deaths : null;
+  return { ...run, deaths: { code: run.area, count: (here?.count ?? 0) + 1, ...(here?.accepted ? { accepted: true as const } : {}) } };
 }
 
 /**
@@ -560,6 +561,11 @@ export function onDismissResistNotice(run: Run): Run {
   return run.resistDrop ? { ...run, resistDrop: null } : run;
 }
 
+/** «Aceptar» en la ayuda al morir: leída. No vuelve a salir en esta zona; en otra, sí. */
+export function onAcceptDeathHelp(run: Run): Run {
+  return run.deaths && !run.deaths.accepted ? { ...run, deaths: { ...run.deaths, accepted: true } } : run;
+}
+
 /** La ✕ del aviso «te dejaste…»: ya lo ha leído (las recompensas siguen en el resumen del acto). */
 export function onDismissLeftBehind(run: Run): Run {
   return run.leftBehind ? { ...run, leftBehind: null } : run;
@@ -604,7 +610,7 @@ export function sanitizeRun(value: unknown): Run {
     resistDrop: null,
     deaths:
       raw.deaths && typeof raw.deaths.code === "string" && Number.isInteger(raw.deaths.count) && raw.deaths.count > 0
-        ? { code: raw.deaths.code, count: raw.deaths.count }
+        ? { code: raw.deaths.code, count: raw.deaths.count, ...(raw.deaths.accepted === true ? { accepted: true as const } : {}) }
         : null,
   };
 }
@@ -876,7 +882,9 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
   const diedInMap =
     progress.outside && run.deaths && run.area !== null && isMap(run.area) && run.deaths.code === run.area ? run.deaths.count : 0;
   const deathHelp =
-    diedInMap > 0
+    run.deaths?.accepted
+      ? null
+      : diedInMap > 0
       ? mapDeathHelp(diedInMap)
       : diedHere > 0
       ? deathHelpOf({

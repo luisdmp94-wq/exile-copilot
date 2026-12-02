@@ -4,7 +4,7 @@ import { parseLine, type LogEvent } from "../../overlay/src/clientLog";
 import { DEATHS_TO_HELP, deathHelpOf, fightTips, resistancePenaltyOf } from "../../overlay/src/deaths";
 import { INTERLUDE_ZONE_CODES } from "../../overlay/src/interludes";
 import { GUIDES, routeOf } from "../../overlay/src/progress";
-import { NEW_RUN, onArea, onBoss, onDeath, sanitizeRun, viewOf, type Run } from "../../overlay/src/run";
+import { NEW_RUN, onAcceptDeathHelp, onArea, onBoss, onDeath, sanitizeRun, viewOf, type Run } from "../../overlay/src/run";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "../../overlay/src/settings";
 import { ZONE_CODES } from "../../overlay/src/zones";
 
@@ -164,6 +164,27 @@ describe("ventanita: la ayuda al morir, en lo que se pinta", () => {
     // Acto 1, jefe muerto: ni fases, ni «te pegan con hielo», ni resistencia que quitar. Nada que decir.
     expect(viewOf(onBoss(died, 1, "Mansión de Ogham"), "completa").deathHelp).toBeNull();
     expect(viewOf(onArea(died, codeOf(1, "Pueblo de Ogham"), 15, false), "completa").deathHelp).toBeNull();
+  });
+
+  it("«Aceptar» la cierra: no se repite en esa zona aunque muera más, y en otra zona vuelve a avisar", () => {
+    const mansion = codeOf(1, "Mansión de Ogham");
+    const died = onDeath(onDeath(inMansion()));
+    const accepted = onAcceptDeathHelp(died);
+    expect(viewOf(accepted, "completa").deathHelp).toBeNull();
+    // Otra muerte aquí, pasando por el pueblo: sigue cerrada, y la cuenta sigue.
+    const again = onDeath(onArea(onArea(accepted, "G1_town", 15, false), mansion, 16, false));
+    expect(again.deaths).toEqual({ code: mansion, count: 3, accepted: true });
+    expect(viewOf(again, "completa").deathHelp).toBeNull();
+    // Se guarda con la partida.
+    expect(sanitizeRun(JSON.parse(JSON.stringify(again))).deaths).toEqual({ code: mansion, count: 3, accepted: true });
+    // En otra zona la cuenta empieza de cero: a la segunda muerte allí, avisa otra vez.
+    const step = routeOf(6).find((entry) => entry.zone === "Estanques de Khatal")!;
+    let elsewhere = onArea(again, codeOf(6, step.zone), 58, false);
+    expect(elsewhere.deaths ?? null).toBeNull();
+    elsewhere = onDeath(onDeath(elsewhere));
+    expect(viewOf(elsewhere, "completa").deathHelp).not.toBeNull();
+    // Sin muertes no hay nada que aceptar.
+    expect(onAcceptDeathHelp(inMansion())).toEqual(inMansion());
   });
 
   it("si el jefe pega solo con físico, no manda a mirar las resistencias de fuego, hielo y rayo", () => {
