@@ -21,6 +21,7 @@ import { compareItems, contextFromProfile, type CompareResult, type CompareRow, 
 import type { MentorGearAsk } from "../../shared/mentorQuery.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { findSkillAnyLang, localizeSkill } from "../advice/gemLocale.js";
+import { damageSkillsOf } from "./damageSkills.js";
 import type { GemKnowledge } from "./gemQuestion.js";
 import { skillFitLines } from "./gearSkillFit.js";
 import type { TopicLine } from "./mentorWriter.js";
@@ -241,8 +242,13 @@ export function gearReading(
 
   // 5b. Su habilidad principal: qué líneas de daño le llegan y cuáles no. Lo que
   // no le llega de la encontrada va primero: es lo que el jugador no ve solo.
+  // La principal es la que hace su daño; si no se reconoce ninguna (una build
+  // de esbirros), la primera que lleva, como antes.
   const mainSetup = profile.skills.find((setup) => (setup.mainSkill || setup.label).trim() !== "");
-  const mainSkill = gems && mainSetup ? findSkillAnyLang(gems.data, gems.locale, mainSetup.mainSkill || mainSetup.label) : null;
+  const mainSkill = gems
+    ? (damageSkillsOf(gems, profile, lang)[0]?.skill ??
+      (mainSetup ? findSkillAnyLang(gems.data, gems.locale, mainSetup.mainSkill || mainSetup.label) : null))
+    : null;
   const skillName = gems && mainSkill ? localizeSkill(mainSkill, lang, gems.locale).name : null;
   if (mainSkill && skillName) {
     const fit = skillFitLines(skillName, mainSkill.tags, found, worn, lang);

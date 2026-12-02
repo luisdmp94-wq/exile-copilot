@@ -34,6 +34,7 @@ import {
   type PriceLookup,
 } from "../engine/engine.js";
 import { ENGINE_VERSION } from "../engine/rules.js";
+import { damageSkillsOf } from "./damageSkills.js";
 import { answerImproveSkillQuestion, answerSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
 import {
   answerAttributeQuestion,
@@ -564,15 +565,31 @@ function answerFromRecommendation(
  */
 function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | null, gems: GemKnowledge | null): string {
   const en = lang === "en";
-  const main = profile?.skills[0] ?? null;
-  const rawName = main ? main.mainSkill || main.label : "";
-  const skill = rawName ? (!en && gems ? toSpanishGemName(gems.data, gems.locale, rawName) : rawName) : null;
+  const first = profile?.skills[0] ?? null;
+  // La principal es la que hace su daño (`damageSkillsOf`) y es una gema suya,
+  // no la primera del código de PoB2. Si no se reconoce ninguna de daño (una
+  // build de esbirros), la primera, como antes. Si su daño solo viene de una
+  // pieza, no se nombra ninguna: su nivel no se sube con gemas.
+  const damage = gems ? damageSkillsOf(gems, profile, lang) : [];
+  const own = damage.find((entry) => entry.grantedBy === null) ?? null;
+  const rawName = first ? first.mainSkill || first.label : "";
+  const skill =
+    damage.length > 0
+      ? (own?.name ?? null)
+      : rawName
+        ? !en && gems
+          ? toSpanishGemName(gems.data, gems.locale, rawName)
+          : rawName
+        : null;
   const level = profile && profile.level > 0 && profile.levelSource !== "placeholder" ? profile.level : null;
   const max = level === null ? null : maxGemLevelFor(level);
-  const gemLevel = main?.level && main.level > 0 ? main.level : null;
+  const gemLevel = damage.length > 0 ? (own?.level ?? null) : first?.level && first.level > 0 ? first.level : null;
   // De las asistencias solo se mira cuántas lleva (regla «enlaces-skill»), no si son las que mejor
   // le van: decir «las asistencias están bien» y proponer otras en el turno siguiente se contradecía.
-  const supportsOf = skill
+  // Esa regla cuenta las de la primera habilidad: la que hace el daño solo se nombra si lleva al
+  // menos las mismas, que entonces lo revisado vale también para ella.
+  const counted = own === null || own.supports >= (first?.supports.length ?? 0);
+  const supportsOf = skill && counted
     ? en
       ? `how many support gems ${skill} has`
       : `cuántas asistencias lleva ${skill}`

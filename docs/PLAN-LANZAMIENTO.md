@@ -985,3 +985,55 @@ reglas, sin IA y sin tocar el enrutador de la IA.
   siempre («Mejorar el arma»), porque ahí el motor sí ve algo de daño.
 - **Sin publicar, de otra tarea:** la pantalla «árbol» en la lectura de
   capturas (cinco archivos). Espera tres capturas de Luis.
+
+### 2-12 · «Tu principal» es la que hace el daño
+
+Luis preguntó «¿Qué gemas de asistencia pongo?» sin decir habilidad y el
+Mentor contestó «para tu principal, Descarga de caos»: la primera del código
+de PoB2, que es la que le da la varita. Su daño lo hacen Drenar esencia y
+Contagio. Arreglado con reglas, sin IA.
+
+- **Quién es la principal** lo decide `damageSkillsOf` (la misma función de
+  «me falta daño»): las habilidades de daño que llevan asistencias, de más a
+  menos. Se ha afinado una cosa: un heraldo o una barrera (etiqueta
+  «Persistente») ya no cuentan como habilidad de daño. Con el personaje de
+  ejemplo salía «Heraldo de trueno» por delante de Esquirlas galvánicas.
+- **«¿Qué gemas de asistencia pongo?»** sin decir habilidad: contesta para la
+  primera de daño y lo dice («te contesto para Drenar esencia, una de las que
+  hacen tu daño»). Debajo, en una línea, las otras y la pregunta ya escrita:
+  «También haces daño con Contagio y Descarga de caos (te la da tu pieza
+  «Grim Cry», no es una gema tuya). Pregúntame por una: …». Con una sola de
+  daño: «la que hace tu daño, X». Si no reconoce ninguna de daño (solo
+  esbirros): «la primera que llevas, X», sin llamarla principal.
+- **Si la habilidad la da una pieza, lo dice.** Preguntando por ella:
+  «Ojo: Descarga de caos no es una gema tuya, te la da tu pieza «Grim Cry».
+  Si cambias esa pieza, la pierdes». Y «¿Cómo mejoro Descarga de caos?» ya no
+  manda subirla con una gema sin tallar: dice que su nivel no se sube así.
+- **Otros sitios del Mentor que cogían la primera**, arreglados con la misma
+  función: «me falta daño» cuando no ve nada que arreglar (nombraba la
+  primera y miraba el nivel de esa gema), «¿me sirve esta pieza?» (miraba las
+  líneas que le llegan a la primera) y las fichas que recibe la IA para
+  redactar (hablaban de la primera). Esto último se ha comprobado leyendo las
+  fichas, no midiendo con la IA.
+- **Dejados, y por qué:**
+  - La regla del motor «Ponle apoyos a tu habilidad principal» (la revisión de
+    la web, `server/engine/rules.ts`): cuenta las asistencias de la primera.
+    El motor no tiene los datos de gemas y tocarlo cambia sus huellas.
+  - «¿Por dónde sigo en el árbol?» y la tarjeta «Tu árbol de pasivas»: las dos
+    piden lo mismo al mismo sitio y dan por principal la primera. Cambiar solo
+    el Mentor haría que dijera unos notables y la tarjeta dibujara otros.
+  - La revisión rápida y «Comprobar mi build» (navegador): ahí la primera es la
+    que escribe el jugador a mano, y está bien.
+  - El arreglo de fondo para los tres primeros es uno solo: al importar el
+    código de PoB2, poner delante la habilidad que hace el daño. Es la
+    siguiente tarea propuesta.
+- **Visto de paso, sin tocar:** a nivel 65 el Mentor sigue diciendo «solo te
+  enseño hasta grado II» (`assumedMaxGrade` no pasa de II).
+- Código: `server/mentor/damageSkills.ts`, `gemQuestion.ts`, `gearQuestion.ts`,
+  `mentorWriter.ts` y `mentorService.ts`. Pruebas: ocho nuevas en
+  `tests/unit/gearAdvice.test.ts` y `tests/unit/gameQuestions.test.ts`.
+- Batería con la IA apagada: lint, 2084 pruebas, `npm run build` (salida 0) y
+  los nueve recorridos, en verde. Se pasó con los cinco archivos sin publicar
+  de la lectura de capturas en el árbol de trabajo; no van en este cambio.
+- **Sin publicar, de otra tarea:** sigue igual la pantalla «árbol» en la
+  lectura de capturas (cinco archivos). Espera tres capturas de Luis.

@@ -38,6 +38,7 @@ import {
   type GemSupport,
 } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill, localizeSupport, toSpanishGemName } from "../advice/gemLocale.js";
+import { damageSkillsOf } from "./damageSkills.js";
 import { asksGemsForNamedSkill, isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
 import { foldText, guideProperWords, type GuideKnowledge } from "./guideKnowledge.js";
 
@@ -207,7 +208,10 @@ export function topicLines(
       .map((entry) => entry.skill)
       .filter((skill) => skill.tags.includes("Esbirro") && skill.tags.includes("Persistente"))
       .slice(0, 2);
-  } else if ((gemTalk || damageTalk) && own[0]) targets = [own[0].skill];
+  } else if ((gemTalk || damageTalk) && own[0]) {
+    // La que hace su daño, la misma que eligen las reglas: no la primera del código de PoB2.
+    targets = [damageSkillsOf(gems, profile, lang)[0]?.skill ?? own[0].skill];
+  }
   if (targets.length === 0) return [];
 
   const en = lang === "en";

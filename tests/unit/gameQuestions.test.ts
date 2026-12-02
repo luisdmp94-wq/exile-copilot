@@ -506,6 +506,37 @@ describe("el Mentor completo contesta estas dudas sin IA", () => {
     expect(answer.answer).not.toContain("No sé a qué nivel");
   });
 
+  it("«me falta daño» sin nada que arreglar habla de la gema que hace el daño, no de la primera del código", async () => {
+    // La primera es la que da la varita; el daño lo hace Drenar esencia, con sus asistencias y al nivel que toca.
+    const profile = witch(
+      [
+        { name: "Descarga de caos", supports: ["Aceleración de proyectiles I", "Rebote I"], level: 9 },
+        { name: "Drenar esencia", supports: ["Lanzamiento rápido I", "Destrucción controlada", "Maestría de caos"], level: 11 },
+        { name: "Desesperación" },
+      ],
+      {
+        attributes: { str: 7, dex: 25, int: 131 },
+        items: [
+          {
+            id: "arma",
+            name: "La pluma perversa",
+            baseType: "Varita",
+            slot: "weapon",
+            rarity: "unique",
+            itemLevel: 70,
+            requirements: { level: 15 },
+            modifiers: [],
+            sources: [],
+            rawText: "La pluma perversa\nGrants Skill: Level 9 Chaos Bolt",
+          },
+        ],
+      },
+    );
+    const answer = await answerMentorQuery({ ...query("siento que me estoy quedando detras en daño"), profile }, { gems });
+    expect(answer.answer).toContain("cuántas asistencias lleva Drenar esencia, tus atributos y el nivel de su gema (11, lo que te deja tu nivel)");
+    expect(answer.answer).not.toContain("Descarga de caos");
+  });
+
   it("sin los datos de gemas dice que no sabe, y qué sí sabe contestar", async () => {
     const answer = await answerMentorQuery(query(REAL.versus), {});
     expect(answer.unsupported).not.toBeNull();

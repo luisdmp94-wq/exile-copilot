@@ -13,7 +13,10 @@ import {
   isMyResistanceQuestion,
   resistanceStatus,
 } from "../../server/mentor/gearAdvice.js";
+import { gearReading } from "../../server/mentor/gearQuestion.js";
+import { answerImproveSkillQuestion, answerSupportGemQuestion } from "../../server/mentor/gemQuestion.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
+import { topicLines } from "../../server/mentor/mentorWriter.js";
 
 /**
  * Equipo, resistencias y daño con los datos del personaje (2-12-2026): salió
@@ -252,5 +255,72 @@ describe("el Mentor completo, sin IA", () => {
       expect(answer.responseMode, question).toBe("rules");
       expect(answer.unsupported, question).toBeNull();
     }
+  });
+});
+
+/**
+ * «Tu principal» es la que hace el daño (2-12-2026). El Mentor cogía la primera
+ * del código de PoB2, que en la Liche de Luis es la que le da la varita:
+ * «¿Qué gemas de asistencia pongo?» contestaba para Descarga de caos.
+ */
+describe("la principal es la que hace el daño, no la primera del código", () => {
+  const supportsFor = (question: string, profile = character()) => answerSupportGemQuestion(gems, question, profile, "es")!;
+
+  it("sin decir habilidad, contesta para la primera de daño y nombra las otras", () => {
+    const answer = supportsFor("¿Qué gemas de asistencia pongo?");
+    expect(answer).toContain("No dices la habilidad, así que te contesto para Drenar esencia, una de las que hacen tu daño.");
+    expect(answer).toContain("Para Drenar esencia, las asistencias que mejor le van son:");
+    expect(answer).toContain(
+      "También haces daño con Contagio y Descarga de caos (te la da tu pieza «Grim Cry», no es una gema tuya). " +
+        "Pregúntame por una: «¿Qué asistencia le pongo a Contagio?».",
+    );
+    expect(answer).not.toContain("tu principal");
+  });
+
+  it("quien nombra la habilidad recibe la suya, sin la lista de las otras", () => {
+    const answer = supportsFor("¿Qué asistencia le pongo a Contagio?");
+    expect(answer.startsWith("Para Contagio, las asistencias que mejor le van son:")).toBe(true);
+    expect(answer).not.toContain("También haces daño");
+    expect(answer).not.toContain("no es una gema tuya");
+  });
+
+  it("si la habilidad la da una pieza, lo dice", () => {
+    const answer = supportsFor("¿Qué asistencia le pongo a Descarga de caos?");
+    expect(answer).toContain("Ojo: Descarga de caos no es una gema tuya, te la da tu pieza «Grim Cry». Si cambias esa pieza, la pierdes.");
+    const improve = answerImproveSkillQuestion(gems, "¿Cómo mejoro Descarga de caos?", character(), "es")!;
+    expect(improve).toContain("No es una gema tuya: te la da tu pieza «Grim Cry» (nivel 13). Su nivel no se sube con gemas sin tallar.");
+    expect(improve).not.toContain("Súbela con una gema sin tallar");
+    // Dicho una vez, no dos.
+    expect(improve.match(/Grim Cry/g)).toHaveLength(1);
+  });
+
+  it("un heraldo va siempre puesto: no es la habilidad de daño aunque lleve más asistencias", () => {
+    const ranger = character({ items: [] }, [
+      { name: "Heraldo de trueno", supports: ["Impulso", "Encadenamiento II"] },
+      { name: "Esquirlas galvánicas", supports: ["Impulso"] },
+    ]);
+    expect(damageSkillsOf(gems, ranger, "es").map((entry) => entry.name)).toEqual(["Esquirlas galvánicas"]);
+    const answer = supportsFor("¿Qué gemas de asistencia pongo?", ranger);
+    expect(answer).toContain("te contesto para la que hace tu daño, Esquirlas galvánicas.");
+    expect(answer).not.toContain("También haces daño");
+  });
+
+  it("si no reconoce ninguna de daño (solo esbirros), contesta para la primera y no la llama principal", () => {
+    const summoner = character({ items: [] }, [{ name: "Guerrero esqueleto", supports: ["Impulso"] }]);
+    expect(supportsFor("¿Qué gemas de asistencia pongo?", summoner)).toContain(
+      "No dices la habilidad, así que te contesto para la primera que llevas, Guerrero esqueleto.",
+    );
+  });
+
+  it("lo que ve la IA habla de la misma habilidad que las reglas", () => {
+    const temas = topicLines(gems, "¿Qué gemas de asistencia pongo?", character(), "es").map((line) => line.tema);
+    expect(temas).toContain("la habilidad Drenar esencia");
+    expect(temas.join(" | ")).not.toContain("Descarga de caos");
+  });
+
+  it("«¿me sirve esta pieza?» mira las líneas que le llegan a la que hace el daño", () => {
+    const found = piece("Anillo nuevo", "ring1", ["+30 to maximum Life", "Adds 3 to 7 Physical Damage to Attacks"]);
+    const reading = gearReading(character(), { found, wornId: "Tempest Eye", style: "caster", minions: false }, "es", gems);
+    expect(reading.skillName).toBe("Drenar esencia");
   });
 });

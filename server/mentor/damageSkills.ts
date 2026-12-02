@@ -44,6 +44,10 @@ const gemText = (skill: GemSkill) => [skill.description, ...skill.effects].join(
 
 /** ¿Hace daño por sí misma? Un ataque siempre; un hechizo, si su texto lo dice. */
 function dealsDamage(skill: GemSkill): boolean {
+  // Un heraldo o una barrera llevan la etiqueta «Ataque» o «Hechizo», pero van
+  // siempre puestos y acompañan: no son con lo que pega el personaje (2-12-2026,
+  // el personaje de ejemplo: «Heraldo de trueno» salía como su habilidad de daño).
+  if (skill.tags.includes("Persistente")) return false;
   if (skillRole({ name: skill.name, tags: skill.tags, description: gemText(skill), main: false }) !== "damage") return false;
   return skill.tags.includes("Ataque") || DEALS_DAMAGE.test(gemText(skill));
 }
@@ -65,6 +69,11 @@ function grantedSkills(gems: GemKnowledge, items: readonly Item[]): Map<string, 
     }
   }
   return granted;
+}
+
+/** La pieza del personaje que le da esta habilidad, o null si es una gema suya (o no se sabe). */
+export function grantingItemOf(gems: GemKnowledge, profile: CharacterProfile | null, skill: GemSkill): string | null {
+  return profile ? (grantedSkills(gems, profile.items).get(skill.slug) ?? null) : null;
 }
 
 /**
