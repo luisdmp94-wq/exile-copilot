@@ -361,7 +361,8 @@ describe("«me falta daño» con la revisión rápida", () => {
   it("la gema principal atrasada es lo primero", () => {
     const answer = answerDamageQuestion(gems, witch([{ name: "Descarga de caos", level: 3 }, { name: "Desesperación" }]), "es")!;
     expect(answer).toContain("Lo que más te frena el daño");
-    expect(answer).toMatch(/1\. Tu gema principal está a nivel 3 y puedes llevarla a \d+/);
+    // Nombra la gema, no «tu gema principal» (2-12-2026).
+    expect(answer).toMatch(/1\. Descarga de caos está a nivel 3 y puedes llevarla a \d+/);
   });
 
   it("Contagio sin Drenar esencia y Liche sin maldición", () => {

@@ -46,14 +46,21 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
-import { answerAscendancyQuestion, answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
+import {
+  answerAscendancyQuestion,
+  answerBasicsQuestion,
+  answerItemCompareQuestion,
+  isResistanceAmountQuestion,
+} from "./basicsQuestions.js";
 import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
   answerDyingWithoutCharacter,
   answerFirstDayQuestion,
   answerNewcomerWithCharacter,
   answerRespecQuestion,
+  isRaiseResistanceQuestion,
 } from "./firstDayQuestions.js";
+import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
@@ -1927,6 +1934,18 @@ async function buildAnswer(
     if (newcomerAnswer !== null) return verbatimAnswer(options, normalizedQuestion, newcomerAnswer);
   }
 
+  // «Me faltan resistencias» ya en mapas y con sus números a la vista: cuánto
+  // le falta a cada una para el tope, no los consejos de los actos (2-12-2026).
+  if (
+    options.intentHint === undefined &&
+    (isRaiseResistanceQuestion(normalizedQuestion) ||
+      isResistanceAmountQuestion(normalizedQuestion) ||
+      isMyResistanceQuestion(normalizedQuestion))
+  ) {
+    const mine = answerMyResistances(deps.gems ?? null, normalizedQuestion, options.profile, lang);
+    if (mine !== null) return verbatimAnswer(options, normalizedQuestion, mine);
+  }
+
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
   // subir resistencias, defensas, frascos, fin de campaña, monedas, oro,
   // comercio y novedades de un parche. Textos del juego y guías de la web.
@@ -1966,6 +1985,14 @@ async function buildAnswer(
   if (deps.gems && options.intentHint === undefined) {
     const choiceAnswer = answerSkillChoiceTopic(deps.gems, options.question, options.profile, lang);
     if (choiceAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, choiceAnswer);
+  }
+
+  // «¿Qué anillos busco?», «¿qué cambio de mi equipo?»: qué pedirle a cada
+  // hueco con lo que le falta al personaje y cómo buscarlo en el mercado. Va
+  // detrás de todas las reglas anteriores, para no quitarles ninguna pregunta.
+  if (options.intentHint === undefined) {
+    const gearAnswer = answerGearSearchQuestion(deps.gems ?? null, normalizedQuestion, options.profile, lang);
+    if (gearAnswer !== null) return verbatimAnswer(options, normalizedQuestion, gearAnswer);
   }
 
   // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la

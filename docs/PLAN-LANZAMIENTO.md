@@ -932,3 +932,56 @@ por un hueco de joya. Arreglado con reglas; no toca la IA.
   la web pase a datos de la 1.0 (apuntado en DIA-DE-LA-1.0.md, paso «3 ter»).
   El overlay ya lo decía, como opcional, en «Santuario de Sel Khari» y
   «Reservorio de Qimah».
+
+### 2-12 · Resistencias, equipo y daño, con los números del personaje
+
+Luis, con su Liche de nivel 65 ya en mapas, hizo tres preguntas y las tres
+salieron mal: «¿Qué anillos busco?» → «Esto aún no lo sé»; «Me faltan
+resistencias» → los consejos de los actos («anillo de zafiro hacia el nivel
+15»); «Me falta daño en los mapas» → «tu gema principal está a nivel 13»,
+sin nombrarla y mirando solo la primera habilidad del código. Arreglado con
+reglas, sin IA y sin tocar el enrutador de la IA.
+
+- **«Me faltan resistencias», ya en mapas** (por nivel, 65 o más, o porque la
+  pregunta dice «mapas»): cuánto tiene de fuego, hielo y rayo, cuánto le
+  falta a cada una para el 75 % y el total. Dice de dónde salen los números:
+  el código de PoB2 ya descuenta el −60 % de mapas (si el código lleva otra
+  penalización, se hace la cuenta). Luego, por dónde empezar: un hueco de
+  runa vacío, las tres piezas que menos dan y lo que dan sus anillos. Antes
+  de mapas, o sin números, contestan las reglas de siempre. La penalización
+  sale de la misma tarjeta «Resistencias» de las guías que usa el overlay.
+- **«¿Qué anillos busco?»** (y casco, botas, guantes, cinturón, amuleto,
+  armadura, foco, varita, bastón, cetro): lo que lleva en ese hueco y lo que
+  da, qué pedir (resistencia según lo que le falta, y las líneas que le
+  sirven a su forma de pegar), qué no pedir (a quien lanza hechizos: daño a
+  los ataques, precisión y rareza) y los pasos en el buscador oficial con los
+  filtros por su nombre en inglés. Nunca pide menos resistencia de la que ya
+  da la pieza que lleva. No sabe precios y lo dice.
+- **«¿Qué cambio de mi equipo?»**: las tres piezas que menos resistencia y
+  vida dan, por orden, con qué pedir en cada una y las líneas que no le
+  sirven.
+- **«Me falta daño»**: nombra las habilidades que hacen el daño (las que
+  llevan asistencias), dice cuáles van atrasadas de nivel y a cuánto pueden
+  subir, cuenta las líneas de daño del equipo que no le llegan y avisa de la
+  habilidad que da una pieza (su nivel no se sube con gemas sin tallar).
+- **Las runas de una pieza importada de PoB2 ya cuentan** al sumar
+  resistencias (antes se saltaban por la marca `{enchant}{rune}`).
+- **De dónde salen los datos** (leídos el 2-12-2026): las líneas que puede
+  traer cada tipo de pieza, de poe2db; los nombres de los filtros, del
+  buscador oficial (pathofexile.com, «Trade»). Lo que no está comprobado
+  (armas de ataque, escudos y carcajs) se contesta «aún no tengo la lista, y
+  no me la voy a inventar».
+- **Sin personaje**: la regla general de ese hueco y «enséñame tu personaje
+  con tu código de PoB2». Con el ejemplo (ataques, nivel 70) pide lo suyo:
+  daño añadido a los ataques y precisión.
+- Código: `server/mentor/gearAdvice.ts` y `server/mentor/damageSkills.ts`
+  (nuevos), `answerDamageQuestion` en `gameQuestions.ts`, dos enganches en
+  `mentorService.ts`. Pruebas: `tests/unit/gearAdvice.test.ts` (19).
+- Batería con la IA apagada: lint, 2076 pruebas, `npm run build` y los
+  recorridos del navegador y del Mentor, en verde.
+- **Sigue igual, a propósito:** «¿Qué gemas de asistencia pongo?» sin decir
+  habilidad todavía contesta para la primera del código (Descarga de caos, la
+  de la varita). Y con el ejemplo, «me falta daño» sigue con el motor de
+  siempre («Mejorar el arma»), porque ahí el motor sí ve algo de daño.
+- **Sin publicar, de otra tarea:** la pantalla «árbol» en la lectura de
+  capturas (cinco archivos). Espera tres capturas de Luis.

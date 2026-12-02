@@ -188,7 +188,9 @@ describe("resistencias, defensas y frascos: con las palabras del juego", () => {
     // Desde el 1-12-2026 ninguna guía está en borrador: la respuesta ya no lo dice.
     expect(answer).not.toContain("guía en borrador");
     const mine = (await withExample("como subo las resis")).answer;
-    expect(mine).toContain("La más baja es rayo");
+    // El ejemplo ya está en mapas (nivel 70): desde el 2-12-2026 recibe sus números, no los consejos de los actos.
+    expect(mine).toContain("Te faltan 14 de hielo y 35 de rayo: 49 puntos en total.");
+    expect(mine).not.toContain("hacia el nivel 15");
   });
 
   it("cada frase de las guías que cita está en las guías", async () => {
