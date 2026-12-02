@@ -774,3 +774,34 @@ detalle, con la fuente de cada dato, en
   la IA apagada.
 - Publicado (addeb10). En producción se miró una, la del comercio: sale la
   respuesta nueva.
+
+### 2-12 · Las paráfrasis, medidas con IA: suben cuatro, baja una, sin publicar
+
+Las 20 preguntas del primer día dichas con otras palabras, como visitante, con
+la IA encendida: una pasada en main y otra en la rama `mentor-parafrasis` (los
+doce temas nuevos para que la IA entienda la pregunta). El detalle, pregunta a
+pregunta, en [PASO-3-PRIMER-DIA.md](PASO-3-PRIMER-DIA.md) («Las paráfrasis,
+medidas con IA»).
+
+- **Resultado** (19 que cuentan; notas mías, una pasada de cada): de 15 bien,
+  0 a medias y 4 mal a **16 bien, 2 a medias y 1 mal**.
+- **Suben cuatro:** «¿hay personajes nuevos con la actualización?», «no sé si
+  ir con arco o con ballesta», «ya me he pasado la historia, ¿y ahora qué?» y
+  «quiero comprarle un arma a otro jugador, ¿cómo va?». Las dos últimas pasan
+  de «no lo sé» o de una respuesta a otra cosa a la respuesta buena.
+- **Baja una:** «¿a qué nivel me dan la subclase?». No baja por la rama: en las
+  dos pasadas a la IA le llegaron las mismas tres frases y eligió otra. Eso ya
+  pasa hoy en la web publicada.
+- **No se ha publicado.** La regla era «si mejora y ninguna baja». Mi lectura
+  es que se puede publicar; lo decide Luis. La rama está al día con main, con
+  lint, 2039 pruebas y `npm run build` en verde. Falta la batería completa con
+  los recorridos, que se pasa al publicar.
+- **Visto en el navegador**, en local y con la IA encendida: tres de las que
+  cambian, en escritorio y en móvil. Fueron tres preguntas más a la IA, de las
+  pequeñas (solo decir el tema).
+- **Flojo, visto al medir y sin tocar:** con la IA encendida la bienvenida al
+  recién llegado se queda en una línea; la respuesta de la ascendencia sale a
+  trozos; «Sin IA» al final de una respuesta con la etiqueta «IA fundamentada»
+  encima; y cierres que empiezan en minúscula.
+- **Cupo:** las dos pasadas del día, gastadas entre las 02:07 y las 02:22. No
+  medir más con IA hasta el 3-12 a partir de las 03:00.

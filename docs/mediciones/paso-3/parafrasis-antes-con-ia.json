@@ -1,0 +1,202 @@
+[
+  {
+    "id": "visitante.P1",
+    "tanda": "visitante",
+    "question": "¿qué personaje me pillo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "visitante.P2",
+    "tanda": "visitante",
+    "question": "acabo de instalar el juego y no sé ni qué hacer",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso."
+  },
+  {
+    "id": "visitante.P3",
+    "tanda": "visitante",
+    "question": "¿hay personajes nuevos con la actualización?",
+    "intent": "unsupported",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P4",
+    "tanda": "visitante",
+    "question": "no sé si ir con arco o con ballesta",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "No sé qué habilidades llevas, así que no puedo decirte si alguna pide escudo."
+  },
+  {
+    "id": "visitante.P5",
+    "tanda": "visitante",
+    "question": "¿cómo le meto más soportes a una skill?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Orbe de joyero menor: «Hace que una gema de habilidad tenga 3 engarces para gemas de asistencia».\n\nOrbe de joyero superior: «Hace que una gema de habilidad tenga 4 engarces para gemas de asistencia».\n\nOrbe de joyero perfecto: «Hace que una gema de habilidad tenga 5 engarces para gemas de asistencia».\n\nCómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo.» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.\n\n¿qué tipo de gemas de apoyo buscas?"
+  },
+  {
+    "id": "visitante.P6",
+    "tanda": "visitante",
+    "question": "me dice que no tengo espíritu suficiente, ¿eso qué es?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\n¿Qué habilidad te está pidiendo más espíritu?"
+  },
+  {
+    "id": "visitante.P7",
+    "tanda": "visitante",
+    "question": "me matan todo el rato, ¿qué hago mal?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sin ver tu personaje no sé por qué mueres tú. Lo que el propio juego manda mirar primero:\n\n«Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.» «Tus resistencias elementales van disminuyendo a medida que avanzas en el juego.»\n\nDe las guías de la web, cada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %.\n\nY antes de un jefe, toca el punto de control: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nEnséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?»."
+  },
+  {
+    "id": "visitante.P8",
+    "tanda": "visitante",
+    "question": "tengo las resis fatal, ¿cómo las arreglo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3, Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4, Salones de los muertos (+5 % a las 3 resistencias).\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "visitante.P9",
+    "tanda": "visitante",
+    "question": "¿a cuánto tengo que llevar el fuego, el frío y el rayo?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un 75 %. El tope normal es un 75 %: por encima no sirve.\n\n¿En qué nivel de mapa planeas jugar?"
+  },
+  {
+    "id": "visitante.P10",
+    "tanda": "visitante",
+    "question": "¿qué defensa me pongo, la de aguantar golpes o la de esquivar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.P11",
+    "tanda": "visitante",
+    "question": "se me acaban las pociones en mitad del boss",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.P12",
+    "tanda": "visitante",
+    "question": "¿en qué gasto los puntos del árbol?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Depende de dos cosas: tu clase, porque cada una empieza en un sitio del árbol, y la habilidad con la que haces daño.\n\nDímelas en una frase y te digo los primeros notables desde tu salida y cuántos puntos cuesta cada uno. Por ejemplo: «Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?».\n\nSi ya llevas puntos puestos, enséñame tu personaje («Enseñarle mi personaje»): dentro marcas a mano los nodos que tienes, sin ningún programa, y te lo digo desde tu árbol de hoy, con el camino dibujado."
+  },
+  {
+    "id": "visitante.P13",
+    "tanda": "visitante",
+    "question": "¿cómo reseteo los talentos?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.\n\n• Con quién: con el Encapuchado. Las notas oficiales del parche 0.3.0 nombran sus dos opciones: identificar objetos y devolver pasivas («Refund Passive»).\n• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto 1. Es la misión «La sombra misteriosa»; con las palabras del juego: «Llévale el anillo del Conde Lachlann al Campamento de Sierraclara.»\n• Cuánto: sube con tu nivel. La tabla «Gold Respec» de poe2db pone 98 de oro a nivel 10, 470 a nivel 30, 1550 a nivel 60 y 5081 a nivel 90. Los puntos de ascendencia, 5 veces más.\n\nLa tabla no dice con esas palabras que el precio sea por cada punto: yo la leo así, y no lo puedo comprobar.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir.\n\nFuente: las notas oficiales de los parches 0.3.0 y 0.1.0e (pathofexile.com/forum) y las fichas del oro y de la misión en poe2db, leídas el 1-12-2026. Sin IA."
+  },
+  {
+    "id": "visitante.P14",
+    "tanda": "visitante",
+    "question": "¿a qué nivel me dan la subclase?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Se consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4."
+  },
+  {
+    "id": "visitante.P15",
+    "tanda": "visitante",
+    "question": "el boss del primer acto me revienta",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.\n• Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.\n\n¿Cuál de esas fases te está costando más?"
+  },
+  {
+    "id": "visitante.P16",
+    "tanda": "visitante",
+    "question": "ya me he pasado la historia, ¿y ahora qué?",
+    "intent": "next_improvement",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Para elegir una mejora a fondo necesito tu equipo. Mientras tanto te contesta la revisión rápida, con lo que ya sabe de tu personaje.\n\n¿Qué estilo de juego o build te gustaría intentar ahora?"
+  },
+  {
+    "id": "visitante.P17",
+    "tanda": "visitante",
+    "question": "me ha salido un orbe de transmutación, ¿qué hago con él?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe de transmutación, con las palabras del juego: «Mejora un objeto de normal a mágico y le otorga 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Usa orbes de transmutación en botas sin miedo: buscas velocidad.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.P18",
+    "tanda": "visitante",
+    "question": "me ha salido un casco amarillo, ¿me lo pongo o no?",
+    "intent": "conversation",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.\n\nSu límite: compara solo lo que pone en las dos piezas. No calcula el daño por segundo de un arma, ni mira tu árbol de pasivas ni tus gemas."
+  },
+  {
+    "id": "visitante.P19",
+    "tanda": "visitante",
+    "question": "tengo un montón de oro y no sé qué comprar",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "visitante.P20",
+    "tanda": "visitante",
+    "question": "quiero comprarle un arma a otro jugador, ¿cómo va?",
+    "intent": "unsupported",
+    "responseMode": "ai",
+    "model": "openai/gpt-oss-120b",
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  }
+]

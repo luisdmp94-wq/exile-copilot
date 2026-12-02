@@ -379,7 +379,8 @@ palabras), y P2 recibe una respuesta a otra cosa («Para elegir una mejora a
 fondo necesito tu equipo»). Las mismas 20 preguntas, con las palabras de la
 lista original, daban 18 bien o «no lo sé con a dónde ir».
 
-**Con IA no se ha medido**: el 30-11 ya se habían gastado las dos pasadas.
+**Con IA** se midió el 2-12, antes y después: ver «Las paráfrasis, medidas
+con IA» al final.
 
 **El arreglo, hecho y SIN publicar** (rama local `mentor-parafrasis`): doce
 temas nuevos en la lista cerrada de la IA (`questionRouter.ts`): elegir
@@ -398,9 +399,10 @@ mal hasta que se arregle esa regla.
 
 ## Sin hacer
 
-- **Medir con IA las paráfrasis, antes y después** de los temas nuevos (dos
-  pasadas de 20, como visitante). Si mejora y nada baja, se fusiona
-  `mentor-parafrasis` y se publica. Desde el 1-12 a las 16:45.
+- ~~**Medir con IA las paráfrasis, antes y después** de los temas nuevos.~~
+  Medido el 2-12 (ver al final): suben cuatro y baja una, que no baja por el
+  cambio. **`mentor-parafrasis` sigue sin publicar, a la espera del sí de
+  Luis.**
 - **Medir con IA, ya sin la frase de entrada y con el filtro de cierres:** los
   controles N y P y las 18 preguntas del primer día que siguen pasando por la
   IA. Son otras dos pasadas: otro día. Ahí se ve de verdad cuántos cierres
@@ -563,3 +565,71 @@ acortó además de 1.360 a 940 letras.
 
 **Sin medir con IA.** Las cuatro salen tal cual con la IA encendida (hay
 prueba), así que no pasan por ella.
+
+## Las paráfrasis, medidas con IA (2-12)
+
+Las dos pasadas del día, como visitante, con `--parafrasis --con-ia
+--visitante`: una en main (antes) y otra en `mentor-parafrasis` puesta al día
+con main (después). Respuestas en
+`docs/mediciones/paso-3/parafrasis-antes-con-ia.json` y
+`parafrasis-despues-con-ia.json`. Todas las que pasan por la IA, con el modelo
+principal. Notas mías, una pasada de cada. P2 no cuenta: ya no es de control.
+
+| | Antes (main) | Después (la rama) |
+| --- | --- | --- |
+| Bien | 15 | 16 |
+| A medias | 0 | 2 |
+| Mal | 4 | 1 |
+
+**Suben cuatro:**
+
+| # | Pregunta | Antes | Después |
+| --- | --- | --- | --- |
+| P3 | ¿hay personajes nuevos con la actualización? | Mal: «aún no lo sé» genérico | A medias: no sabe qué trae un parche, pero avisa de que la 1.0 está anunciada y qué preguntar |
+| P4 | no sé si ir con arco o con ballesta | Mal: «no sé si alguna habilidad pide escudo» | A medias: no compara las dos, pero dice qué decide el arma y ofrece enseñar las habilidades de cada una |
+| P16 | ya me he pasado la historia, ¿y ahora qué? | Mal: «necesito tu equipo» | Bien: interludios, mapas y resistencias |
+| P20 | quiero comprarle un arma a otro jugador, ¿cómo va? | Mal: «aún no lo sé» genérico | Bien: la respuesta del comercio |
+
+**Baja una, y no por el cambio:** P14, «¿a qué nivel me dan la subclase?».
+Antes: «Se consigue en la Prueba de las sekhemas (acto 2)…». Después: «Qué
+ascendencias tienes depende de tu clase… ¿Qué clase juegas?», que no contesta.
+Comprobado gratis, con una IA de mentira: en las dos pasadas el tema es el
+mismo (la ascendencia, que la rama no toca) y a la IA le llegan las mismas tres
+frases. En una pasada eligió la que contesta y en la otra, otra. La rama no
+cambia ni esas frases ni las instrucciones con las que la IA elige. Es decir:
+esto ya pasa hoy en la web publicada, a veces sí y a veces no.
+
+**Las otras 14 no cambian de nota.** Diez salen letra por letra (las contestan
+las reglas, sin IA). En P5, P6, P9, P15 y P18 cambia la pregunta de cierre o
+cuántas frases enseña la IA, no el contenido.
+
+**Decisión:** la regla era «si mejora y ninguna baja, se publica». Ha bajado
+una, así que **no se ha publicado**. Mi lectura es que se puede publicar,
+porque la baja no viene de la rama. Lo decide Luis.
+
+**Visto en el navegador** (local, con la IA encendida, como visitante; tres
+preguntas, una vez cada una): P20, P16 y P4, en escritorio (1280 × 900) y en
+móvil (375 × 812). Sale «Entiendo que preguntas…» y debajo la respuesta de las
+reglas, desde su primera línea, sin desbordar.
+
+**Flojo, visto al medir. No se ha tocado nada:**
+
+- **La bienvenida se queda en una línea con la IA encendida** (P2, en las dos
+  pasadas). Sin IA salen los cinco pasos. Pasa hoy en la web publicada. La
+  regla de «acabo de empezar» no está entre las que salen letra por letra.
+- **La respuesta de la ascendencia sale a trozos** (P14): de tres frases, la IA
+  enseña una, y no siempre la que toca.
+- **«Sin IA» al final y «IA fundamentada» arriba.** Las respuestas del primer
+  día acaban en «Sin IA»; cuando la IA ha entendido la pregunta, la etiqueta
+  del chat dice «IA fundamentada». Las dos cosas son ciertas, pero juntas
+  chocan.
+- **Cierres que empiezan en minúscula** («¿qué gema de habilidad quieres
+  reforzar?»): P5 y P15.
+- **P3** podría contestar de frente (la respuesta de las clases nuevas existe).
+  El tema «qué trae un parche» lleva a la regla del último parche, no a la de
+  la 1.0. No se tocó por ser pregunta de control.
+
+**Qué se tocó en la rama al ponerla al día:** nada del código. Tres pruebas
+esperaban las respuestas viejas del comercio y de las pasivas. Lint, 2039
+pruebas y `npm run build` en verde. La batería completa con los recorridos no
+se ha pasado: toca al publicar.
