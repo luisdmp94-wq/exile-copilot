@@ -599,7 +599,7 @@ export function GuidesSection({
       </section>
 
       {/* La ventanita es esta misma guía encima del juego: cerrada ocupa una línea. */}
-      <VentanitaCard openRequest={ventanitaRequest} />
+      <VentanitaCard openRequest={ventanitaRequest} profile={profile} />
 
       {guide.route && guide.route.length > 0 && <Route key={`${guide.slug}-${lang}`} guide={guide} t={t} />}
 

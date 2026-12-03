@@ -16,6 +16,20 @@ import { z } from "zod";
  * la 0.1.8 trae el instalador con el nombre nuevo, y el viejo se sigue dejando
  * pasar para las versiones ya publicadas.
  */
+/**
+ * El «código para el overlay» de un personaje (`shared/overlayLink.ts`): lo que
+ * devuelve la web a su dueño para que lo copie y lo pegue en el overlay.
+ */
+export const OverlayLinkResponseSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  level: z.number().int().nullable(),
+  /** Cuántos pendientes y cuántas pasivas lleva dentro, para decirlo al copiar. */
+  todo: z.number().int(),
+  passives: z.number().int(),
+});
+export type OverlayLinkResponse = z.infer<typeof OverlayLinkResponseSchema>;
+
 export const VENTANITA_FILES = [
   "latest.yml",
   "ExileCopilotOverlay-Setup.exe",

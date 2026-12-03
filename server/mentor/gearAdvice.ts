@@ -844,3 +844,64 @@ export function answerGearSearchQuestion(
     .filter(Boolean)
     .join("\n\n");
 }
+
+// ---------------------------------------------------------------------------
+// Lo mismo, en frases sueltas de una línea (para el overlay)
+// ---------------------------------------------------------------------------
+
+const IN_SLOT: Partial<Record<SlotKind, string>> = {
+  helmet: "en el casco",
+  body: "en la armadura",
+  gloves: "en los guantes",
+  boots: "en las botas",
+  offhand: "en la mano secundaria",
+};
+
+export interface GearShortItem {
+  /** Estable mientras la pieza y lo que se le pide no cambien. */
+  id: string;
+  kind: "equipo" | "runa";
+  /** Una línea en español: «Guantes: vida y unos 10 % de resistencia». */
+  text: string;
+}
+
+/**
+ * Lo que «¿qué cambio de mi equipo?» aconseja, sin prosa: el hueco de runa
+ * vacío y las piezas por las que empezar, una línea cada cosa. Mismas piezas y
+ * mismo orden que la respuesta larga; aquí no se decide nada nuevo.
+ *
+ * La línea es más corta que allí, porque tiene que caber en el overlay: lo
+ * imprescindible del hueco (vida, velocidad, la resistencia que falta) y, de
+ * lo demás, solo la vida cuando va corto de ella (`lowLife`). Donde no hay
+ * nada imprescindible, las dos primeras cosas que le sirven.
+ */
+export function gearShortList(gems: GemKnowledge | null, profile: CharacterProfile, lowLife = false): GearShortItem[] {
+  const style = gems ? playStyleOf(gems, profile, damageSkillsOf(gems, profile, "es")) : NO_STYLE;
+  const pieces = piecesOf(profile, style);
+  const status = resistanceStatus(profile);
+  const short = status !== null && status.totalMissing > 0;
+  const list: GearShortItem[] = [];
+  const socket = pieces.find((entry) => entry.emptySockets > 0 && IN_SLOT[entry.kind] !== undefined);
+  if (socket) {
+    // Con resistencias por llenar se dice qué runa; sin eso, solo que el hueco está vacío: qué runa conviene no se sabe.
+    const worst = short ? [...ELEMENTS].sort((a, b) => status.missing[b.key] - status.missing[a.key])[0]! : null;
+    list.push({
+      id: `runa:${socket.kind}:${worst?.key ?? "vacio"}`,
+      kind: "runa",
+      text: worst ? `Runa de ${worst.es} ${IN_SLOT[socket.kind]} (tiene un hueco vacío)` : `Hueco de runa vacío ${IN_SLOT[socket.kind]}`,
+    });
+  }
+  for (const piece of weakestPieces(pieces, style, short)) {
+    const plan = planFor(piece.kind, piece.item, style)!;
+    const ask = resistanceAsk(status, plan, [piece]);
+    const must = present([...wishNames(plan.first, false), ask.target > 0 && `unos ${pct(ask.target, false)} de resistencia`]);
+    const extras = wishNames(plan.extras, false);
+    const life = lowLife && extras.includes(LIFE.es) && !must.includes(LIFE.es) ? [LIFE.es] : [];
+    const want = must.length > 0 || life.length > 0 ? listOf([...must, ...life], false) : listOf(extras.slice(0, 2), false, true);
+    if (!want) continue;
+    // Anillos hay dos: con el nombre se sabe cuál.
+    const which = piece.kind === "ring" ? ` ${quote(piece.item.name, false)}` : "";
+    list.push({ id: `equipo:${piece.item.slot}:${want}`, kind: "equipo", text: `${capital(SLOT_NAME[piece.kind].es)}${which}: ${want}` });
+  }
+  return list;
+}
