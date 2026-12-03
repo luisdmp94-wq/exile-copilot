@@ -1521,3 +1521,41 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   ni Calamidad agonizante.
 - **Comprobado:** lint, 2161 pruebas, `npm run build` y los ocho recorridos
   del navegador en verde, con la IA apagada.
+
+### 3-12 · El consejero del árbol entiende el veneno, las señales y los heraldos
+
+- **De dónde sale:** la arquera de veneno de Luis. Medido antes de tocar: a
+  una exploradora de veneno recién empezada no se le proponía ni un nodo de
+  veneno en doce pasos. «Magnitud del veneno» no contaba nada.
+- **Veneno y sangrado:** la magnitud, la duración, «hace daño más rápido» y
+  «un veneno más a la vez» ya son daño para quien usa ese estado
+  (`ailmentValue` en `shared/passiveTreeAdvice.ts`). Valen menos si solo
+  cuentan para el primer veneno o con críticos. El porqué dice «Tu veneno
+  hace más daño».
+- **Condiciones que el personaje cumple:**
+  - «contra enemigos señalados» cuenta si lleva una señal. Sin señal, no
+    cuenta (antes contaba para cualquiera);
+  - «contra enemigos ralentizados» cuenta si alguna habilidad suya ralentiza,
+    entumece, lisia o enfría;
+  - «mientras estás afectado por Heraldo de plaga» vale entero si lleva ESE
+    heraldo, y nada con otro. Para saberlo, la gema viaja con su nombre
+    interno (`slug`).
+  El porqué lo explica: «Cuenta contra enemigos señalados, y tú llevas Señal
+  del tirador».
+- **Un fallo de paso:** «duración del veneno reducida sobre ti» se leía como
+  daño para una build de veneno. Ahora es un poco de defensa.
+- **Medido antes y después con trece personajes** (`.tmp/luis/arbol-medir.mts`,
+  cuatro tandas de tres notables): nueve reciben exactamente lo mismo (Liche,
+  brujas, hechiceras, guerrero, mercenario, monje, exploradora de rayo). Cambian
+  las dos exploradoras de veneno y la cazadora de sangrado, y solo de la
+  segunda tanda en adelante: entran Toxinas duraderas, Toxinas incapacitantes
+  y Deterioro.
+- **Lo que NO cambia, y es correcto:** a la arquera de Luis (nivel 75, con
+  casi todo el veneno cogido) le siguen saliendo primero Disparo limpio,
+  Cometa en el cielo y Ataques decuplicados. Están a 2-4 puntos; El lobo
+  noble está a 6. Punto por punto ganan los baratos.
+- **Sin hacer:** la quemadura. Las gemas en español dicen «quemadura» y el
+  consejero busca «ignición», así que nunca ve una build de quemadura. El
+  daño no cuenta cuánto da cada línea (15 % vale como 40 %); la defensa sí.
+- **Comprobado:** lint, 2168 pruebas, `npm run build` y los ocho recorridos
+  del navegador en verde, con la IA apagada.

@@ -85,6 +85,7 @@ export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTree
       tags: skill.tags,
       description: [skill.description, ...skill.effects].join(" "),
       main: index === 0,
+      slug: skill.slug,
     });
   });
 
