@@ -1373,3 +1373,33 @@ Contestaban mal 55.
   sale de lo que ya decían las guías.
 - Batería completa con la IA apagada: lint, 2143 pruebas, build y recorridos,
   todo en verde.
+
+### 3-12 · Dos respuestas nuevas del Mentor y el vial de zafiro del acto 1
+
+Salen de dos sitios: las preguntas sin respuesta de `/estadisticas` (2-12) y la
+tercera vuelta de la jugadora de Discord.
+
+- **«¿Qué diferencia hay entre more e increased?»** ya contesta: «increased»
+  suma, «more» multiplica. Lleva la frase de GGG (notas del parche 0.3.0, foro
+  oficial, hilo 3826682), cómo lo escribe el juego en español («aumentado» y
+  «más», de la definición de «calidad» en poe2db) y una cuenta de ejemplo que
+  el Mentor dice que es suya. Sale tal cual, sin IA.
+- **«¿Ese mensaje es automático?» y «¿quién ha diseñado esta página?»** ya
+  contestan: es un programa, de dónde saca los datos, qué hace la IA (elige
+  frases, no añade datos) y que la web la ha hecho un jugador, no GGG. Fija y
+  sin IA. «¿Quién eres?» sigue con su presentación de siempre.
+- **Jefe del acto 1, «Antes de entrar»:** la jugadora avisó de que «Maxroll
+  aconseja tener un anillo de zafiro» hace creer al novato que le hace falta.
+  Tenía razón: Maxroll lo dice con condición y la habíamos quitado. Ahora dice
+  «Si tu hielo se queda en el 10 % de Beira…». Y se añade lo que Maxroll
+  recomienda antes, gratis: el vial de zafiro que da a elegir Finn tras
+  Villafrey.
+- Probado con 33 frases, sin personaje y con él: las nuevas contestan y las
+  parecidas («¿qué es increased item rarity?», «¿quién hizo el juego?»,
+  «is there a bot for trading?») siguen como estaban.
+- Batería completa con la IA apagada: lint, 2151 pruebas, build y recorridos,
+  todo en verde.
+- Apuntado para después de la 1.0, sin decidir: otro desarrollador del mismo
+  canal aconseja sacar los datos de RePoE (datos del juego ya ordenados, PoE2
+  al día) en vez de poe2db. Visto el 3-12: no le he encontrado textos en
+  español, que es lo que hoy sale de poe2db.

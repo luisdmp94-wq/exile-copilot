@@ -122,3 +122,21 @@ export const HOODED_ONE_QUEST = {
     done: "You have found Count Lachlann's ring and helped revive the Hooded One.",
   },
 } as const;
+
+/**
+ * «More» multiplica e «increased» suma (3-12-2026). GGG lo dice con esas
+ * palabras en las notas del 0.3.0, al corregir dos descripciones del juego.
+ */
+export const MORE_VS_INCREASED = {
+  source: "https://www.pathofexile.com/forum/view-thread/3826682",
+  patch: "0.3.0",
+  postedAt: "2025-08-21",
+  readAt: "2026-12-03",
+  quotes: {
+    /** Qué es cada uno. */
+    terms: "described as multiplicative (more) instead of additive (increased)",
+    /** Dos «more» distintos multiplican entre sí. */
+    stacking:
+      "Monster Melee Damage has 33% more Light Stun chance and Heavy Stun buildup, and Monster Physical Damage has 100% more Light Stun chance and Heavy Stun buildup. These bonuses are multiplicative with each other.",
+  },
+} as const;

@@ -11,6 +11,7 @@ import {
   answerFirstDayQuestion,
   answerRespecQuestion,
   isGoldQuestion,
+  isMoreVsIncreasedQuestion,
   isPatchNewsQuestion,
   isRespecQuestion,
   isTradeQuestion,
@@ -20,6 +21,7 @@ import {
   ANNOUNCED_1_0,
   DUELIST_PRESS,
   HOODED_ONE_QUEST,
+  MORE_VS_INCREASED,
   RESPEC_PATCH_NOTES,
   TRADE_FAQ,
   TRADE_PATCH_NOTES,
@@ -532,5 +534,77 @@ describe("con la IA encendida", () => {
     expect(withAi.answer).toMatch(/^I take it /);
     expect(withAi.answer).not.toMatch(/No AI\./);
     expect(withAi.answer).toMatch(/The AI only worked out the question: it didn't write this answer\.$/);
+  });
+});
+
+/** Lo preguntó un visitante el 2-12-2026 y el Mentor no supo. */
+describe("«¿qué diferencia hay entre more e increased?»", () => {
+  const answer = (question: string, lang: "es" | "en" = "es") =>
+    answerFirstDayQuestion(normalizeQuestion(question), { guides, profile: null, lang, patch: "0.5.5" });
+
+  it("lo reconoce con las dos palabras, con «aditivo» o con un «¿qué es increased?» a secas", () => {
+    for (const question of [
+      "¿Que diferencia hay entre more e increased?",
+      "more vs increased",
+      "que es increased?",
+      "que significa more",
+      "diferencia entre aumentado y más",
+      "es aditivo o multiplicativo?",
+      "what's the difference between more and increased?",
+      "what does increased mean?",
+    ]) {
+      expect(isMoreVsIncreasedQuestion(` ${normalizeQuestion(question)} `), question).toBe(true);
+    }
+    for (const question of [
+      "¿qué es increased item rarity?",
+      "quiero más daño",
+      "what gives more damage, bow or crossbow?",
+      "how do I get increased movement speed?",
+      "¿En qué gasto un Orbe exaltado?",
+    ]) {
+      expect(isMoreVsIncreasedQuestion(` ${normalizeQuestion(question)} `), question).toBe(false);
+    }
+  });
+
+  it("dice cuál suma y cuál multiplica, con la frase de GGG y las del juego en español", () => {
+    const es = answer("¿Que diferencia hay entre more e increased?")!;
+    expect(es.startsWith("«Increased» suma. «More» multiplica.")).toBe(true);
+    expect(es).toContain(`«${MORE_VS_INCREASED.quotes.terms}»`);
+    expect(es).toContain("notas del parche 0.3.0 (21-8-2025, en inglés)");
+    // Cómo se lee cada uno en el juego en español: frases de la definición de «calidad».
+    const quality = texts.keywords.Quality!.es.text;
+    for (const sentence of ["Los viales ganan duración aumentada un 1% por cada punto de calidad", "Los frascos ganan un 1% más de recuperación de vida y maná por cada punto de calidad"]) {
+      expect(quality).toContain(sentence);
+      expect(es).toContain(`«${sentence}»`);
+    }
+    // La cuenta es del Mentor y lo dice: 1,3 × 1,3 = 1,69.
+    expect(es).toContain("la cuenta es mía");
+    expect(es).toContain("+69 %");
+    expect(1.3 * 1.3).toBeCloseTo(1.69, 10);
+    expect(es).toContain("Sin IA.");
+  });
+
+  it("en inglés, lo mismo sin las frases en español; sin textos del juego, sigue contestando", () => {
+    const en = answer("what's the difference between more and increased?", "en")!;
+    expect(en.startsWith("“Increased” adds up. “More” multiplies.")).toBe(true);
+    expect(en).toContain(`“${MORE_VS_INCREASED.quotes.terms}”`);
+    expect(en).not.toContain("aumentad");
+    const bare = answerFirstDayQuestion(normalizeQuestion("more vs increased"), { guides, profile: null, lang: "es", patch: "0.5.5", texts: null })!;
+    expect(bare).toContain("«Increased» suma");
+    expect(bare).not.toContain("texto del juego");
+  });
+
+  it("al visitante y con personaje sale tal cual, aunque haya IA", async () => {
+    const write = vi.fn();
+    const selector = { name: "ia-de-prueba", select: vi.fn(), route: vi.fn(), write } as unknown as MentorDecisionSelector;
+    for (const profile of [visitorProfile("0.5.5", ""), example]) {
+      const mentor = await answerMentorQuery(
+        { question: "¿Que diferencia hay entre more e increased?", profile, budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, lang: "es" },
+        { ...deps, selector },
+      );
+      expect(mentor.answer).toBe(answer("¿Que diferencia hay entre more e increased?"));
+      expect(mentor.responseMode).toBe("rules");
+    }
+    expect(write).not.toHaveBeenCalled();
   });
 });

@@ -221,7 +221,12 @@ export const ACT_ONE_GUIDE: ActGuide = {
           sourceIds: ["wiki-resistencias"],
         },
         {
-          text: "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.",
+          text: "Después de Villafrey, Finn te da a elegir un vial como recompensa de misión. Maxroll recomienda el vial de zafiro (hielo) para el jefe final.",
+          bossPrep: true,
+          sourceIds: ["maxroll-subida"],
+        },
+        {
+          text: "Si tu hielo se queda en el 10 % de Beira, Maxroll aconseja ir buscando un anillo de zafiro (hielo) e intentar tener uno hacia el nivel 15.",
           bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },

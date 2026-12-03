@@ -113,6 +113,17 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
     expect((await ask("me matan mucho en el acto 2")).answer).toContain("Sin ver tu personaje");
   });
 
+  // Preguntas de visitantes del 2-12-2026 que acabaron en «esto aún no lo sé».
+  it("«¿ese mensaje es automático?» y «¿quién ha diseñado esta página?» tienen respuesta", async () => {
+    const automatic = await ask("ese mensaje es automatico?");
+    expect(automatic.intent).toBe("conversation");
+    expect(automatic.answer).toContain("soy un programa, no una persona");
+    expect((await ask("quien ha diseñado esta pagina?")).answer).toContain("hecha por un jugador");
+    expect((await ask("who made this site?", "en")).answer).toContain("made by a player");
+    // «¿Quién eres?» sigue con su presentación de siempre.
+    expect((await ask("quien eres")).answer).toContain("Soy el Mentor de Exile Copilot");
+  });
+
   it("lo que pide un personaje no se contesta en general: dice que le falta", async () => {
     const answer = await ask("¿Qué mejoro ahora?");
     expect(answer.intent).toBe("next_improvement");

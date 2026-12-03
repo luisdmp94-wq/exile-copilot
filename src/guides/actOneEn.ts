@@ -215,7 +215,12 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
           sourceIds: ["wiki-resistencias"],
         },
         {
-          text: "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor.",
+          text: "After Freythorn, Finn gives you a choice of charm as a quest reward. Maxroll recommends the Sapphire Charm (cold) for the final boss.",
+          bossPrep: true,
+          sourceIds: ["maxroll-subida"],
+        },
+        {
+          text: "If your cold resistance is only the 10% from Beira, Maxroll says to look for a Sapphire Ring (cold) and try to get one by level 15.",
           bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },

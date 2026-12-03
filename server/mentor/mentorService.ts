@@ -64,6 +64,7 @@ import {
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
+import { answerAboutMentor } from "./aboutMentor.js";
 import { answerFinalBossQuestion, answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
 import {
   adoptSupportGroups,
@@ -1878,6 +1879,12 @@ async function buildAnswer(
     options.contextEnvelope?.activeArea === "crafting" &&
     options.contextEnvelope.craftingState !== null &&
     options.contextEnvelope.craftingState !== undefined;
+
+  // «¿Es automático?», «¿quién ha hecho esta página?»: respuesta fija (3-12-2026).
+  if (options.intentHint === undefined) {
+    const about = answerAboutMentor(normalizedQuestion, lang);
+    if (about !== null) return verbatimAnswer(options, normalizedQuestion, about);
+  }
 
   // La identidad del producto es fija y no depende del personaje ni de un
   // proveedor de IA. Así evitamos que una presentación básica se rechace o

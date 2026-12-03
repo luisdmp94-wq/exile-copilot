@@ -26,6 +26,7 @@ import {
   ANNOUNCED_1_0,
   DUELIST_PRESS,
   HOODED_ONE_QUEST,
+  MORE_VS_INCREASED,
   OFFICIAL_FORUM,
   OFFICIAL_READ_AT,
   RESPEC_PATCH_NOTES,
@@ -699,6 +700,51 @@ function answerGold(q: string, ctx: FirstDayContext): string | null {
 }
 
 // ---------------------------------------------------------------------------
+// «¿Qué diferencia hay entre more e increased?»
+// ---------------------------------------------------------------------------
+
+/**
+ * Lo preguntó un visitante el 2-12-2026 y el Mentor no supo. Vale con las dos
+ * palabras en la frase, con «aditivo» o «multiplicativo», o con un «¿qué es
+ * increased?» a secas. «¿Qué es increased item rarity?» pregunta otra cosa.
+ */
+export function isMoreVsIncreasedQuestion(q: string): boolean {
+  if (/\bmore\b/.test(q) && /\bincreased\b/.test(q)) return true;
+  if (/\b(?:multiplicativ[oa]s?|aditiv[oa]s?|multiplicative|additive)\b/.test(q)) return true;
+  if (/\baumentad[oa]s?\b/.test(q) && /\bmas\b/.test(q) && /\b(?:diferencia|difference)\b/.test(q)) return true;
+  return /^(?:que es|que significa|que quiere decir|what is|whats|what does)(?: eso de| lo de| el| un)? (?:increased|more|aumentad[oa])(?: mean| means)?(?: en (?:el juego|poe|poe2)| in (?:the game|poe|poe2))?$/.test(
+    q.trim(),
+  );
+}
+
+function answerMoreVsIncreased(q: string, ctx: FirstDayContext): string | null {
+  if (!isMoreVsIncreasedQuestion(q)) return null;
+  const en = ctx.lang === "en";
+  const texts = textsOf(ctx);
+  // Cómo escribe cada uno el juego en español: dos frases de la misma definición.
+  const increasedEs = keywordSentence(texts, "Quality", "es", /aumentad[oa]/);
+  const moreEs = keywordSentence(texts, "Quality", "es", /% más de recuperación/);
+  const official = MORE_VS_INCREASED;
+  if (en) {
+    return join([
+      "“Increased” adds up. “More” multiplies.",
+      "• “Increased”: all of them for the same thing are added together.\n• “More”: each one multiplies on its own.",
+      "With numbers (my own sum): two “30% increased” give +60%. Two “30% more” give ×1.3 × 1.3 = ×1.69, that is +69%. So once you already have a lot of “increased”, a “more” of the same size raises more.",
+      `Grinding Gear Games puts it this way in the ${official.patch} patch notes (${official.postedAt}): ${quote(official.quotes.terms, "en")}. No AI.`,
+    ]);
+  }
+  return join([
+    "«Increased» suma. «More» multiplica.",
+    [
+      `• «Increased»: todos los de una misma cosa se suman entre sí.${increasedEs ? ` En español el juego escribe «aumentado»: ${quote(increasedEs.replace(/\.$/, ""), "es")}.` : ""}`,
+      `• «More»: cada uno multiplica por separado.${moreEs ? ` En español es «más»: ${quote(moreEs.replace(/\.$/, ""), "es")}.` : ""}`,
+    ].join("\n"),
+    "Con números (la cuenta es mía): dos «30 % increased» dan +60 %. Dos «30 % more» dan ×1,3 × 1,3 = ×1,69, o sea +69 %. Por eso, cuando ya llevas mucho «increased», un «more» del mismo tamaño sube más.",
+    `Lo dice Grinding Gear Games en las notas del parche ${official.patch} (${shownDate(official.postedAt, "es")}, en inglés): ${quote(official.quotes.terms, "es")}.${increasedEs || moreEs ? " Las frases en español son texto del juego (poe2db)." : ""} Sin IA.`,
+  ]);
+}
+
+// ---------------------------------------------------------------------------
 // «¿Cómo comercio con otros jugadores?»
 // ---------------------------------------------------------------------------
 
@@ -801,6 +847,7 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
   return (
     // Antes que nada: «vial de agua sagrada» no es una pregunta de monedas aunque dé un orbe.
     answerQuestItemQuestion(normalizedQuestion, ctx.lang, ctx.patch) ??
+    answerMoreVsIncreased(q, ctx) ??
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??

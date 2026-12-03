@@ -145,10 +145,10 @@ describe("las guías por acto como datos del Mentor", () => {
       const act = guides[lang].find((guide) => guide.act === 1)!;
       const bosses = act.blocks.find((block) => block.id === "jefes")!;
       const answer = answerGuideQuestion(guides, lang === "en" ? "How do I beat the act 1 boss?" : "¿Cómo mato al jefe del acto 1?", lang)!;
-      // La resistencia y de dónde sale: la cifra, Beira y el anillo de zafiro.
-      expect(bosses.finalPrep).toHaveLength(3);
+      // La resistencia y de dónde sale: la cifra, Beira, el vial gratis y, si aún falta, el anillo.
+      expect(bosses.finalPrep).toHaveLength(4);
       for (const line of bosses.finalPrep) expect(answer).toContain(`• ${line}`);
-      expect(answer).toMatch(lang === "en" ? /30–40% cold resistance[^]*Beira[^]*Sapphire Ring/ : /30–40 % de resistencia al hielo[^]*Beira[^]*anillo de zafiro/);
+      expect(answer).toMatch(lang === "en" ? /30–40% cold resistance[^]*Beira[^]*Sapphire Charm[^]*If your cold resistance is only[^]*Sapphire Ring/ : /30–40 % de resistencia al hielo[^]*Beira[^]*vial de zafiro[^]*Si tu hielo se queda[^]*anillo de zafiro/);
       for (const card of bosses.finalCards) expect(answer).toContain(`• ${card}`);
       expect(answer.indexOf(bosses.finalPrep[0]!)).toBeLessThan(answer.indexOf(bosses.finalCards[0]!));
       expect(answer).toContain(lang === "en" ? "Before you go in:\n• " : "Antes de entrar:\n• ");
