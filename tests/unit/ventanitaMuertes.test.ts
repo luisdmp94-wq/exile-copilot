@@ -22,7 +22,8 @@ const play = (lines: string[], from: Roster = EMPTY_ROSTER) => events(lines).red
 
 /** El código de zona de un paso de la guía, por su nombre. */
 const codeOf = (act: number, zone: string): string => {
-  const codes = act <= GUIDES.length ? ZONE_CODES[act]?.[zone] : INTERLUDE_ZONE_CODES[act - GUIDES.length]?.[zone];
+  const interludes: Record<number, Record<string, string[]>> = INTERLUDE_ZONE_CODES;
+  const codes = act <= GUIDES.length ? ZONE_CODES[act]?.[zone] : interludes[act - GUIDES.length]?.[zone];
   if (!codes?.[0]) throw new Error(`sin código para ${zone}`);
   return codes[0];
 };
