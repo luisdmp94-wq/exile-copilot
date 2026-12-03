@@ -1649,3 +1649,88 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   `ventanita-guia` en 05f2508; `/api/ventanita` dice 0.1.11 y la descarga
   da la huella de `latest.yml`) y la web (main 7dc2641).
 
+### 3-12 · «IA» o «reglas» ya no va de rótulo en cada respuesta
+
+- **Qué:** decisión de Luis tras la noche de Discord («100% written by AI»).
+  El rótulo «IA fundamentada» encima de cada respuesta del Mentor se quita de
+  la vista. Cómo se hizo la respuesta sigue dicho, plegado: en el chat, dentro
+  de «Ver evidencia y limitaciones»; en la mascota, en «Cómo se hizo esta
+  respuesta». No se esconde nada: se deja de poner delante.
+- **Publicado:** main 123650a.
+
+### 3-12 · Los objetos salen del propio juego, no de poe2db (pieza 3 de 5)
+
+- **Qué:** `npm run data:items-en` (la tabla español → inglés con la que la
+  web entiende un objeto pegado y lo pasa a PoB2) ya no visita poe2db. Lee
+  `Mods`, `Stats`, `BaseItemTypes`, `Words`, `UniqueStashLayout`,
+  `SoulCoreStats` y `ClientStrings`, y escribe las frases con
+  `stat_descriptions.csd`. Segundos en vez de 63 páginas.
+- **Cuánto trae:** 4756 plantillas de modificador (antes 1760), 2065 bases
+  (antes 1665) y 1781 únicos (antes 434). El archivo pasa de 312 a 758 KB.
+- **Comparado con lo que había:** bases, 1665 de 1665 iguales. Únicos, 432
+  iguales y 2 nombres que el juego cambió y se conservan («Puñotrueno»).
+  Modificadores: 1611 de 1760 se conservan; 4 se corrigen («Sujeción de
+  hierro» y «Voluntad de hierro» estaban cruzadas); 145 desaparecen (53
+  identificadores internos, 70 «Otorga la habilidad», que ahora traduce el
+  código, y 22 de reliquias y tablillas que PoB2 no usa).
+- **Con 178 objetos de verdad** (los guardados en local, el PoB de Luis y el
+  ejemplo): 172 salen idénticos, 6 mejoran y ninguno empeora.
+- **Un fallo de verdad, arreglado:** «Otorga la habilidad: Descarga de caos
+  de nivel 11», que es como lo copia el juego, no se traducía al exportar a
+  PoB2. Ahora sí (`parseGrantedSkill`, con el diccionario de gemas).
+- **Joyas de radio:** sus 164 líneas no están en las frases; se componen con
+  el marco del juego («Las habilidades pasivas notables dentro del radio
+  también otorgan…»).
+- **Red de seguridad para el día 11:** `npm run data:items-en:poe2db`.
+
+### 3-12 · El árbol de pasivas, en español del propio juego (pieza 4 de 5)
+
+- **Qué:** `npm run data:tree` sigue dibujando con el export oficial de GGG,
+  pero el español ya no sale de tres páginas de poe2db: el nombre es el de la
+  tabla `PassiveSkills` (cada nodo del export lleva el mismo `id`) y los
+  efectos se escriben con `passive_skill_stat_descriptions.csd`.
+- **Lo que gana el jugador:** los 2781 nodos pequeños tienen nombre en
+  español (antes ninguno: «Accuracy» → «Precisión») y 422 que estaban en
+  inglés ya tienen su texto. Los 4092 nodos con efectos casan con el juego:
+  ninguno se queda en inglés.
+- **Comparado con el árbol que había:** posiciones, iconos, conexiones y todo
+  el inglés, idénticos. Notables: 977 de 984 nombres iguales; 7 cambian a
+  como los llama hoy el juego («Choque descomunal» → «Destrozo descomunal»,
+  «Repulsion» → «Repulsión», «Notable de área de embates» → «Behemoth»).
+  Líneas: 883 notables y 2303 pequeños iguales; 101 y 56 cambian, casi todo
+  a mejor: desaparece «Requiere [DNT-UNUSED] Shadow1Notable4», «un objetivo
+  adicional» donde decía «1 objetivos adicionales», «Recuperas el 3% de tu
+  vida máxima al matar», «Precisión» sin «global», y diez frases que venían
+  partidas con un « · » en medio salen seguidas.
+- **Una trampa:** el juego usa el salto de renglón para separar las frases de
+  una clave y también para partir una frase larga, y cada idioma parte por
+  donde quiere. Diez nodos se quedaban sin casar por eso
+  (`joinSpanishPieces`).
+- **El consejero no cambia:** sus reglas leen el inglés. Medido con la tanda
+  de personajes de siempre (la arquera y la liche de Luis y cuatro recién
+  empezados): aconseja los mismos nodos en el mismo orden; solo cambia la
+  redacción de 13 líneas.
+- **Web:** el pie de la tarjeta dice «nombres en español del propio juego».
+- **Red de seguridad para el día 11:** `npm run data:tree:poe2db`.
+
+### 3-12 · Las emociones líquidas salen del propio juego (pieza 5 de 5)
+
+- **Qué:** `npm run data:emotions` lee la tabla `LiquidEmotionOutcomes` (qué
+  modificador pone cada emoción a cada joya, prefijo o sufijo) y escribe el
+  texto con las frases del juego. Antes eran dos páginas de poe2db.
+- **Comparado con lo que había:** las mismas 26 emociones y 96 modificadores,
+  en el mismo orden. 118 de 122 textos idénticos; los 4 que cambian son la
+  redacción actual del juego («Recuperas el (1—2)% de tu vida máxima al
+  matar»).
+- **Web:** la tarjeta dice «Texto leído … de los archivos del juego
+  (0.5.5.10); también se ve en poe2db».
+- **Red de seguridad:** `npm run data:emotions:poe2db`.
+- **Con esto se acaba el cambio:** textos, gemas, objetos, árbol y emociones
+  salen de los archivos del juego. De poe2db solo quedan, a mano, las guías
+  por acto y las notas de los planificadores, y los cinco scripts antiguos de
+  red hasta pasada la 1.0.
+- **Flojo / pendiente:** la frase común de las emociones («Elimina un
+  modificador aleatorio y mejora una joya…») sigue copiada a mano en
+  `shared/craftingEmotions.ts`. Nada de esto se ha probado contra el parche
+  1.0: el día 11 puede cambiar la forma de alguna tabla.
+- **Comprobado:** lint, 2184 pruebas, `npm run build` y los recorridos del navegador en verde (1173 comprobaciones, ningún fallo), con la IA apagada. El árbol se ha mirado en la web local.
