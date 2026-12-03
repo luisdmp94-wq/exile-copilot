@@ -1,12 +1,13 @@
 {
   "name": "exile-copilot-ventanita",
   "private": true,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Overlay de Exile Copilot: la guía encima de Path of Exile 2. Solo lee Client.txt.",
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node build.mjs",
     "start": "node build.mjs && electron .",
+    "datos": "tsx scripts/refresh-game-data.mts",
     "instalador": "node build.mjs && electron-builder --win nsis --publish never",
     "empaquetar": "node build.mjs && electron-builder --win --dir --publish never"
   },

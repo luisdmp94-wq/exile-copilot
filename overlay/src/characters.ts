@@ -14,6 +14,7 @@ import {
   onMarkStep,
   onMove,
   onReward,
+  onToggleAtlas,
   onToggleBoss,
   onTogglePickup,
   onToggleReward,
@@ -76,6 +77,7 @@ export interface Roster {
 /** Lo que el jugador hace a mano en la ventanita, con una tecla o con el ratón. */
 export type HandAction =
   | { do: "move"; delta: 1 | -1; mode: RouteMode }
+  | { do: "atlas"; id: string }
   | { do: "mark" | "reward" | "boss" | "pickup" | "skip" | "dismiss-resist" | "dismiss-left" | "accept-death" | "reset" };
 
 /** Lo que cambia una partida: lo que escribe el juego y lo que marca el jugador. */
@@ -120,6 +122,8 @@ function byHand(run: Run, action: HandAction): Run {
       return onDismissLeftBehind(run);
     case "accept-death":
       return onAcceptDeathHelp(run);
+    case "atlas":
+      return onToggleAtlas(run, action.id);
     case "reset":
       return NEW_RUN;
   }
@@ -224,6 +228,7 @@ function mergeRuns(mine: Run, strayed: Run): Run {
       ]),
     ),
     bosses: union(mine.bosses, strayed.bosses),
+    atlas: union(mine.atlas ?? [], strayed.atlas ?? []),
     front: laterFront(mine, strayed),
     charLevel: mine.charLevel,
     className: mine.className,

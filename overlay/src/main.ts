@@ -1,8 +1,21 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { BrowserWindow, Menu, Tray, app, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
+import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
+import { decodeOverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
+import {
+  ATLAS_IDS,
+  atlasGuide,
+  bossCardOf,
+  levelUpLine,
+  markTodo,
+  relink,
+  sanitizeLinks,
+  todoRows,
+  unmarkTodo,
+  type Linked,
+} from "./endgame";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
 import { keepInside } from "./place";
 import {
@@ -55,6 +68,11 @@ interface Saved {
   runs?: Record<string, Run>;
   /** Huellas de otros jugadores vistos: sus niveles y recompensas no cuentan. */
   others?: string[];
+  /**
+   * Los personajes pegados desde la web («código para el overlay»), por el nombre del
+   * personaje del juego con el que se pegaron («» si aún no se sabía quién jugaba).
+   */
+  links?: Record<string, Linked>;
   settings: Settings;
   x?: number;
   y?: number;
@@ -79,6 +97,7 @@ function loadSaved(): Saved {
       character: typeof raw.character === "string" ? raw.character : null,
       runs,
       others: strings(raw.others),
+      links: sanitizeLinks(raw.links),
       settings: sanitizeSettings(raw.settings),
       ...(typeof raw.x === "number" && typeof raw.y === "number" ? { x: raw.x, y: raw.y } : {}),
       ...(typeof raw.logPath === "string" ? { logPath: raw.logPath } : {}),
@@ -124,9 +143,34 @@ const STARTING_MS = 8000;
 const readForeground = createForegroundReader();
 let problem: string | null = null;
 /** Lo que se acaba de hacer a petición del jugador («ya no aviso de esto»): se enseña unos segundos. */
-let flash: { text: string; off: string | null } | null = null;
+let flash: { text: string; off: string | null; offLabel: string | null } | null = null;
 let flashTimer: NodeJS.Timeout | null = null;
 const FLASH_MS = 8000;
+/** La línea de subir de nivel se queda más: hay que abrir el árbol y buscar el notable. */
+const LEVEL_MS = 20_000;
+/** El último pendiente del Mentor que se marcó o se apagó, por si se pulsa «deshacer». */
+let lastTodo: string | null = null;
+
+/**
+ * Bajo qué nombre está el personaje de la web que toca ahora: el del personaje con el que se
+ * juega o, si ese no tiene, el que se pegó antes de que el registro dijera ningún nombre («»).
+ */
+const linkKey = (): string => {
+  const own = saved.character ?? "";
+  return saved.links?.[own] ? own : "";
+};
+
+/** El personaje de la web pegado para el personaje con el que se juega, si lo hay. */
+const linkedNow = (): Linked | null => saved.links?.[linkKey()] ?? null;
+
+/** Guarda lo marcado del personaje pegado, o lo quita (null). Uno nuevo va con `pasteCharacter`. */
+function keepLinked(next: Linked | null): void {
+  const links = { ...(saved.links ?? {}) };
+  if (next) links[linkKey()] = next;
+  else delete links[linkKey()];
+  saved = { ...saved, links };
+  persist();
+}
 /**
  * El repaso de Client.txt en marcha, del 0 al 100. Mientras dura, la partida
  * que se ve es la de antes: no se guarda hasta dónde se leyó ni se marcan
@@ -186,8 +230,26 @@ const DEATH_OPEN_MS = 25_000;
 /** Hasta cuándo está desplegada por una muerte, aunque el jugador la lleve minimizada. */
 let deathOpenUntil = 0;
 let deathTimer: NodeJS.Timeout | null = null;
-/** Minimizada de verdad: lo que eligió el jugador, salvo el rato que se abre sola al morir. */
-const minimizedNow = () => saved.settings.minimized && Date.now() >= deathOpenUntil;
+/** Cuánto se queda desplegada sola al entrar a un mapa, para leer la ficha de su jefe. */
+const CARD_OPEN_MS = 20_000;
+let cardOpenUntil = 0;
+let cardTimer: NodeJS.Timeout | null = null;
+/** Minimizada de verdad: lo que eligió el jugador, salvo el rato que se abre sola al morir o al entrar a un mapa. */
+const minimizedNow = () => saved.settings.minimized && Date.now() >= deathOpenUntil && Date.now() >= cardOpenUntil;
+
+/** Recién entrado a un mapa con jefe conocido, en vivo: si va minimizada, se despliega un rato con su ficha. */
+function openOnMap(): void {
+  cardOpenUntil = 0;
+  if (cardTimer) clearTimeout(cardTimer);
+  cardTimer = null;
+  if (!saved.settings.bossCard || !saved.settings.minimized) return;
+  if (bossCardOf(saved.run.area, null) === null) return;
+  cardOpenUntil = Date.now() + CARD_OPEN_MS;
+  cardTimer = setTimeout(() => {
+    cardTimer = null;
+    render();
+  }, CARD_OPEN_MS + 50);
+}
 
 /** Una muerte más en la zona, en vivo: si ya hay algo que decir, se despliega un rato. */
 function openOnDeath(): void {
@@ -229,9 +291,17 @@ function render(): void {
   if (!win) return;
   win.webContents.setZoomFactor(scale());
   applyBounds();
+  const view = viewOf(saved.run, saved.settings.route);
+  const s = saved.settings;
+  const linked = linkedNow();
   win.webContents.send("estado", {
-    view: viewOf(saved.run, saved.settings.route),
+    view,
     settings: { ...saved.settings, minimized: minimizedNow() },
+    // El final del juego: la ficha del jefe del mapa, lo que aconseja el Mentor y la guía del atlas.
+    card: s.bossCard && view.outside ? bossCardOf(view.area, linked?.link) : null,
+    todo: s.mentorTodo && view.endgame ? todoRows(linked) : [],
+    atlas: s.atlasGuide && view.atlasPlace ? atlasGuide(view.atlasDone, linked) : null,
+    linked: linked ? { name: linked.link.name, level: linked.link.level, day: linked.link.day } : null,
     showSummary: panel === "resumen",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
@@ -271,14 +341,51 @@ function updateSettings(patch: Partial<Settings>): void {
  * «No avisar más», pulsado en el propio aviso: se apaga ese tipo de aviso y se dice dónde
  * volver a encenderlo, unos segundos. Sin eso parecería que el aviso se ha roto.
  */
-function say(text: string, off: string | null = null): void {
-  flash = { text, off };
+function say(text: string, off: string | null = null, offLabel: string | null = null, ms = FLASH_MS): void {
+  flash = { text, off, offLabel };
   if (flashTimer) clearTimeout(flashTimer);
   flashTimer = setTimeout(() => {
     flash = null;
     flashTimer = null;
     render();
-  }, FLASH_MS);
+  }, ms);
+}
+
+/**
+ * «Pegar mi personaje»: lee el portapapeles, solo ahora que el jugador lo pide, y busca el
+ * código que da la web. No se guarda nada más de lo que hubiera copiado.
+ */
+async function pasteCharacter(): Promise<void> {
+  let text = "";
+  try {
+    // Solo para pruebas: el código viene de un archivo, para no tocar el portapapeles del jugador.
+    const testFile = process.env.VENTANITA_PEGAR;
+    text = testFile ? readFileSync(testFile, "utf8") : await clipboard.readText();
+  } catch {
+    text = "";
+  }
+  const link = decodeOverlayLink(text);
+  if (!link) {
+    say("No veo un personaje en lo que tienes copiado. En exilecopilot.com, abre «Overlay de Exile Copilot» y pulsa «Copiar… para el overlay».", null, null, 15_000);
+    return render();
+  }
+  // Se apunta al personaje con el que se juega: con otro tuyo no se usa.
+  saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(linkedNow(), link) } };
+  persist();
+  const who = saved.character ? ` Lo uso con ${saved.character}.` : "";
+  say(`Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.${who}`);
+  render();
+  buildTrayMenu();
+}
+
+/** Marca un pendiente del Mentor como hecho o lo apaga («no avisar más»); unos segundos se puede deshacer. */
+function todoAction(id: unknown, how: "done" | "muted"): void {
+  const linked = linkedNow();
+  if (!linked || typeof id !== "string" || !linked.link.todo.some((item) => item.id === id)) return;
+  lastTodo = id;
+  keepLinked(markTodo(linked, id, how));
+  say(how === "done" ? "Hecha." : "Ya no aviso de eso.", "deshacer-pendiente", "deshacer");
+  render();
 }
 
 function silence(patch: Partial<Settings>): void {
@@ -308,17 +415,25 @@ async function startTail(path: string, from: number | null): Promise<void> {
   currentLog = path;
   // Repasar desde el principio es reconstruir la partida desde cero;
   // lo que el jugador marcó a mano se conserva.
-  const byHand = { checked: saved.run.checked, bosses: saved.run.bosses, pickups: saved.run.pickups ?? [], skips: saved.run.skips ?? [] };
+  const byHand = { checked: saved.run.checked, bosses: saved.run.bosses, pickups: saved.run.pickups ?? [], skips: saved.run.skips ?? [], atlas: saved.run.atlas ?? [] };
   let replayed = from === null ? EMPTY_ROSTER : roster();
   const mine = new ClientLogTail(path, (event, isReplay) => {
     if (isReplay) {
       replayed = onLog(replayed, event);
     } else {
       const diedBefore = saved.run.deaths?.count ?? 0;
+      const areaBefore = saved.run.area;
       keepRoster(onLog(roster(), event));
       if (event.kind === "death" && (saved.run.deaths?.count ?? 0) > diedBefore) openOnDeath();
       // Al irse a otra zona, lo que se abrió por una muerte se cierra.
       if (event.kind === "area" && !saved.run.deaths) deathOpenUntil = 0;
+      // Al entrar a un mapa (no al volver a él tras morir): la ficha de su jefe.
+      if (event.kind === "area" && saved.run.area !== areaBefore) openOnMap();
+      // Sube de nivel el personaje con el que se juega: la pasiva siguiente, si hay consejo.
+      if (event.kind === "level" && saved.settings.levelLine && saved.character === event.name && saved.run.charLevel === event.level) {
+        const line = levelUpLine(linkedNow(), event.level);
+        if (line) say(line, "apagar-nivel", "no avisar más", LEVEL_MS);
+      }
       persist();
       render();
     }
@@ -350,6 +465,7 @@ async function startTail(path: string, from: number | null): Promise<void> {
         bosses: [...new Set([...run.bosses, ...byHand.bosses])],
         pickups: [...new Set([...(run.pickups ?? []), ...byHand.pickups])],
         skips: [...new Set([...(run.skips ?? []), ...byHand.skips])],
+        ...(byHand.atlas.length > 0 || (run.atlas ?? []).length > 0 ? { atlas: [...new Set([...(run.atlas ?? []), ...byHand.atlas])] } : {}),
       };
     }
     replaying = null;
@@ -479,9 +595,10 @@ const toggleSummary = () => togglePanel("resumen");
 
 /** Minimizar: se queda en una línea con la zona. Los paneles se cierran. */
 function toggleMinimized(): void {
-  // Abierta sola por una muerte: el botón la vuelve a su línea, no cambia lo que el jugador eligió.
+  // Abierta sola por una muerte o al entrar a un mapa: el botón la vuelve a su línea, no cambia lo que el jugador eligió.
   if (saved.settings.minimized && !minimizedNow()) {
     deathOpenUntil = 0;
+    cardOpenUntil = 0;
     return render();
   }
   if (!saved.settings.minimized) panel = null;
@@ -539,7 +656,16 @@ function buildTrayMenu(): void {
           { label: "Resistencias, al llegar a un acto", type: "checkbox", checked: s.resistNotice, click: () => updateSettings({ resistNotice: !s.resistNotice }) },
           { label: "Lo que te dejas, al llegar a un acto", type: "checkbox", checked: s.leftNotice, click: () => updateSettings({ leftNotice: !s.leftNotice }) },
           { label: "Pendiente: lo que quedó sin coger atrás", type: "checkbox", checked: s.pendingLine, click: () => updateSettings({ pendingLine: !s.pendingLine }) },
+          { type: "separator" },
+          { label: "Ficha del jefe, al entrar a un mapa", type: "checkbox", checked: s.bossCard, click: () => updateSettings({ bossCard: !s.bossCard }) },
+          { label: "Pendientes del Mentor, en mapas y en la guarida", type: "checkbox", checked: s.mentorTodo, click: () => updateSettings({ mentorTodo: !s.mentorTodo }) },
+          { label: "Pasiva siguiente, al subir de nivel", type: "checkbox", checked: s.levelLine, click: () => updateSettings({ levelLine: !s.levelLine }) },
+          { label: "Guía del atlas, en la guarida", type: "checkbox", checked: s.atlasGuide, click: () => updateSettings({ atlasGuide: !s.atlasGuide }) },
         ],
+      },
+      {
+        label: linkedNow() ? `Personaje de la web: ${linkedNow()!.link.name} (pegar otra vez)` : "Pegar mi personaje de la web",
+        click: () => void pasteCharacter(),
       },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
       {
@@ -689,6 +815,47 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return silence({ leftNotice: false });
     case "apagar-pendiente":
       return silence({ pendingLine: false });
+    case "aviso-ficha":
+      cardOpenUntil = 0;
+      return updateSettings({ bossCard: !s.bossCard });
+    case "aviso-mentor":
+      return updateSettings({ mentorTodo: !s.mentorTodo });
+    case "aviso-nivel":
+      return updateSettings({ levelLine: !s.levelLine });
+    case "aviso-atlas":
+      return updateSettings({ atlasGuide: !s.atlasGuide });
+    case "apagar-ficha":
+      cardOpenUntil = 0;
+      return silence({ bossCard: false });
+    case "apagar-nivel":
+      return silence({ levelLine: false });
+    case "apagar-atlas":
+      return silence({ atlasGuide: false });
+    case "apagar-pista":
+      return updateSettings({ linkHint: false });
+    case "pegar-personaje":
+      return void pasteCharacter();
+    case "quitar-personaje":
+      if (!linkedNow()) return undefined;
+      keepLinked(null);
+      say("Personaje quitado.");
+      render();
+      return buildTrayMenu();
+    case "pendiente-hecha":
+      return todoAction(value, "done");
+    case "pendiente-callar":
+      return todoAction(value, "muted");
+    case "deshacer-pendiente": {
+      const linked = linkedNow();
+      if (!linked || lastTodo === null) return undefined;
+      keepLinked(unmarkTodo(linked, lastTodo));
+      lastTodo = null;
+      flash = null;
+      return render();
+    }
+    case "atlas":
+      // Solo las misiones de la lista: nada más entra en la partida guardada.
+      return typeof value === "string" && ATLAS_IDS.includes(value) ? hand({ do: "atlas", id: value }) : undefined;
     case "aceptar-muerte":
       // Leída: se cierra ya (también lo que se desplegó sola) y no se repite en esta zona.
       deathOpenUntil = 0;
@@ -743,6 +910,8 @@ async function runTestActions(list: string): Promise<void> {
     if (action === "compacta") updateSettings({ compact: true });
     if (action === "minimizada") updateSettings({ minimized: true });
     if (action === "grande") updateSettings({ size: "grande" });
+    if (action === "clara") updateSettings({ opacity: "clara" });
+    if (action === "pegar") await pasteCharacter();
     if (action.startsWith("clic:")) await mouseForTest(action.slice(5), ["mouseDown", "mouseUp"]);
     if (action.startsWith("pulsa:")) await mouseForTest(action.slice(6), ["mouseDown"]);
     if (action.startsWith("suelta:")) await mouseForTest(action.slice(7), ["mouseUp"]);

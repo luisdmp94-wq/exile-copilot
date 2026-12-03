@@ -13,3 +13,4 @@ overlay/release
 *.db-wal
 server-*.log
 .tmp/
+overlay/release-*

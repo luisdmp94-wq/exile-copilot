@@ -180,6 +180,95 @@ solo están aquí).
     acto 4, fue al pueblo del acto 2 y la guía saltó a «Acto 2 · paso 1» y, al
     volver, repitió el aviso de resistencias del acto 4.
 
+## En mapas y al acabar la campaña (desde la 0.1.11, 3-12-2026)
+
+Pedido por Luis en tres encargos el 3-12-2026. Cuatro cosas, cada una con su
+casilla en los ajustes ⚙ (fila «Mapas») y en la bandeja.
+
+**Ficha del jefe.** Al entrar a un mapa, tres líneas como mucho:
+
+```
+En mapas · Arroyo
+Tierney, el Odioso
+Pega con físico
+⚠ Vida 1872 de 2280.
+```
+
+- Quién es y con qué pega (fuego, hielo, rayo, caos, físico), de su color; si
+  envenena o hace sangrar, lo dice. Con dos jefes, una línea cada uno; con
+  más, los dos primeros y «y 1 más».
+- La tercera línea es **cómo vas tú**, y solo sale con tu personaje pegado
+  (abajo): mira la resistencia de los tipos con los que pega ese jefe y tu
+  vida. «Vas bien: rayo 75 %.» · «Fuego 67 %: te faltan 8.» · «Caos 25 %: te
+  entra el triple · vida 1872 de 2280.» La vida se compara con 30 por nivel,
+  la misma cuenta orientativa del Mentor de la web; con más escudo de energía
+  que vida, no opina de la vida.
+- Minimizada: «Tierney: físico ⚠». **Al entrar en vivo a un mapa con jefe
+  conocido se despliega sola 20 segundos** y vuelve a su línea; al arrancar o
+  al repasar el registro, no.
+- **Si no se sabe el jefe de un mapa, no enseña nada.** Los datos salen de los
+  archivos del juego: 121 mapas con jefe en el parche 0.5.5.10. Las guaridas,
+  las torres y los sitios especiales no traen jefe en esos archivos.
+- Con qué pega se **deduce de sus habilidades** en los archivos del juego
+  (`scripts/lib/bossDamage.ts`): un ataque pega con físico salvo lo que
+  convierta; un hechizo, con su daño base. Un tipo se nombra si lo llevan al
+  menos el 15 % de las habilidades que pegan. No dice cuánto pega cada golpe:
+  eso no se puede saber sin jugarlo. En tres jefes de los interludios (Elzarah,
+  Wulfric, Zolin) el resultado difiere de la ficha antigua de poe2db.
+
+**Tu personaje de la web.** El overlay no habla con la web. El personaje viaja
+en un código corto que copias tú:
+
+1. En la web, con tu personaje cargado: Guías → «Overlay de Exile Copilot» →
+   «Copiar «tu personaje» para el overlay».
+2. En el overlay: ⚙ → fila «Tu pj» → «Pegar mi personaje» (o en la bandeja).
+
+El código (`EC1.…`, `shared/overlayLink.ts`) lleva nombre, nivel,
+resistencias en mapas, vida, hasta 8 consejos y hasta 6 pasivas. Se guarda por
+personaje del juego (el que nombra el registro). Si cambias de equipo, se
+copia y se pega otra vez; lo marcado se conserva en los consejos que sigan
+siendo los mismos. «Quitar» lo borra.
+
+**El Mentor te aconseja.** Mientras juegas mapas (en el mapa, bajo la ficha,
+y en la guarida o el pueblo del final), hasta 3
+consejos del Mentor de la web, una línea cada uno («Amuleto: vida» · «Hueco de
+runa vacío en las botas» · «Árbol: Chacra de vida (3 puntos)»). Cada uno tiene
+✓ (hecho) y ✕ («no avisar más», con «deshacer» unos segundos); al quitar uno
+sube el siguiente. Solo reglas: nada de IA. Sin personaje pegado, nada.
+
+**Al subir de nivel**, una línea 20 segundos: «Nivel 77: un punto. Siguiente:
+Chacra de vida (a 3 puntos).» La pasiva sale del consejero del árbol de la web
+(`shared/passiveTreeAdvice.ts`), que viaja en el código. Los puntos ganados
+desde que copiaste se descuentan en orden; cuando se acaba la lista, pide
+copiar otra vez. Sin personaje pegado o sin consejo de árbol, nada.
+
+**Guía del atlas, en pequeño.** En la guarida o el pueblo del final, con la
+campaña acabada o habiendo pisado ya un mapa:
+
+- «Tu siguiente paso»: subir las resistencias que tengas por debajo del 75 %
+  (si hay personaje pegado) o, si no, la primera misión sin marcar.
+- Las 7 misiones del atlas que tiene un jugador al empezar mapas, con dónde
+  se hacen y una frase de qué dan. **Se marcan a mano** (clic): el registro
+  del juego no escribe cuándo se completa una misión. Las hechas bajan al
+  final, tachadas. Se guardan por personaje.
+- Nombres, orden, sitio y pelea final salen de los archivos del juego. La
+  frase de «qué te da» es lo único escrito a mano: `src/atlasTexts.ts`. Dos
+  misiones («Legado de los precursores» y «Caza de Hilda») no tienen la
+  recompensa en los archivos: enseñan «Final: Derrota a…» con el texto del
+  juego, hasta que Luis pegue la suya.
+- Hecha pequeña a propósito: la 1.0 puede cambiar el final del juego.
+
+**Regenerar los datos** (el día de un parche), desde `overlay/`:
+
+```
+npm run datos                     mapas y misiones, del parche en curso
+npm run datos -- --informe        además lo enseña todo
+npm run datos -- --jefe Vornas    con qué pega un monstruo cualquiera
+```
+
+Escribe `src/data/mapas.ts` y `src/data/atlas.ts` y avisa si una misión de
+`atlasTexts.ts` ya no existe. Después: pruebas, versión nueva y publicar.
+
 ## Ayuda al morir (encendida de serie)
 
 El registro del juego apunta cada muerte («Fulano ha muerto.»). **A la segunda
@@ -206,8 +295,8 @@ Después vuelve sola a su línea. El botón de minimizar la cierra antes.
   resistencias, el nivel y si es opcional.
 - **En un mapa** (desde el 1-12-2026), a la segunda muerte en el mismo mapa
   recuerda las resistencias y lo que quitan los mapas (−60 %, de la guía).
-  Nada más: de los jefes y las mecánicas de los mapas no hay datos, y no se
-  inventan. Volver al mismo mapa pasando por la guarida no borra la cuenta
+  Nada más: de las mecánicas de los mapas no hay datos, y no se inventan (el
+  jefe va en su ficha, arriba). Volver al mismo mapa pasando por la guarida no borra la cuenta
   (es lo que pasa 88 de cada 143 veces en el registro de Luis); otro mapa, sí.
 - **«Aceptar»** (desde la 0.1.10, pedido por Luis con una captura del juego):
   la caja tiene dos salidas, «Aceptar» y «no avisar más». «Aceptar» la cierra
@@ -293,6 +382,10 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   no se puede leer, para no confundir su nivel o sus recompensas con los tuyos.
 - No lee la memoria del juego, no le inyecta nada y no le manda teclas ni
   clics. No pide cuenta ni contraseña. Nada tuyo sale del equipo.
+- **El portapapeles** solo se lee cuando pulsas «Pegar mi personaje», una vez
+  por pulsación, y solo se usa si trae un código `EC1.…` de la web; cualquier
+  otra cosa se descarta sin guardarla. Es lo que dejan las normas de GGG
+  («una vez por pulsación manual»).
 - **No lee la pantalla.** Las normas de GGG para herramientas
   (pathofexile.com/developer/docs, «API Policies and Third-Party
   Requirements», leídas el 26-11-2026) solo dejan leer la pantalla o el
@@ -424,9 +517,17 @@ solo sale cuando hay una versión publicada.
   queda sin su «Zona hecha». De los nueve de los interludios, cuatro se
   marcan solos (Siora, Elzarah, Azmadi, y Zelina y Zolin) y los otros cinco
   no dejan ninguna línea al caer: están buscadas en el registro.
-- **Después de los interludios** la ventanita no tiene más guía. Si vuelves a
+- **Después de los interludios** solo hay la guía pequeña del atlas y la ficha
+  del jefe (apartado «En mapas y al acabar la campaña»). Si vuelves a
   una prueba de ascendencia (acto 2 o 3) enseña el paso de la campaña, que
   habla de la primera vez que la hiciste.
+- **La ficha del jefe no sabe el nivel del mapa ni sus modificadores**: dice
+  con qué pega el jefe, no cuánto. Y «cómo vas» usa lo que copiaste de la web:
+  si cambias de equipo y no copias otra vez, opina con lo viejo (la fecha de
+  la copia se ve en los ajustes).
+- El sitio de «Legado de los maji» sale «Caer Tarth» (el primero de la misión
+  en los archivos); el juego enseña el del paso en que vayas («Quid de la
+  nada» más adelante).
 - Una sesión entera sin subir de nivel ni recibir una recompensa no nombra al
   personaje: si después vuelves a la pantalla de entrada, las zonas de esa
   sesión no quedan apuntadas (pasa más en los interludios, donde se sube poco).
@@ -451,6 +552,16 @@ dentro son tres actos más (5, 6 y 7): `progress.ts` los une a las guías
 (`routeOf`, `actOfCode`, `stageName` da el nombre que ve el jugador) y
 `objectives.ts` lleva sus recompensas y sus jefes. Tests: `tests/unit/ventanita.test.ts`. Tipos:
 `npx tsc -p overlay`.
+
+El final del juego (0.1.11): `src/endgame.ts` (puro) hace la ficha del jefe,
+los pendientes, la línea de nivel y la guía del atlas; `src/data/mapas.ts` y
+`src/data/atlas.ts` son datos generados por `scripts/refresh-game-data.mts`
+(`npm run datos`) con la regla de `scripts/lib/bossDamage.ts`;
+`src/atlasTexts.ts` es lo único escrito a mano. El código del personaje es
+`shared/overlayLink.ts` (lo escribe la web en `server/overlay/overlayLink.ts`).
+Tests: `tests/unit/ventanitaFinal.test.ts` y `tests/unit/overlayLink.test.ts`.
+Para probar sin tocar el portapapeles: `VENTANITA_PEGAR=<archivo con el
+código>` y la acción de prueba `pegar`.
 
 La ventana se coloca siempre con `setBounds` (posición y tamaño juntos): con
 la pantalla al 125 %, `setPosition` la hace crecer un píxel en cada llamada.

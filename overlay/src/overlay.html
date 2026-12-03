@@ -115,6 +115,40 @@
       #pendiente .cerrar { flex-shrink: 0; width: 16px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; cursor: pointer; opacity: 0.6; }
       #pendiente .cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
 
+      /* La ficha del jefe del mapa: quién es, con qué pega y cómo vas. Tres líneas como mucho. */
+      #ficha { margin-top: 4px; font-size: 12px; line-height: 1.4; }
+      #ficha .ficha-fila { display: flex; align-items: baseline; gap: 6px; }
+      #ficha .ficha-linea { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+      #ficha .jefe-nombre { min-width: 0; font-weight: 600; color: var(--oro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #ficha .jefe-unico { font-size: 13px; }
+      #ficha .jefe-dano { flex: none; white-space: nowrap; }
+      #ficha .suave { color: var(--suave); }
+      #ficha .cerrar, #atlas .cerrar, .tareas .cerrar { margin-left: auto; flex-shrink: 0; width: 16px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; cursor: pointer; opacity: 0.6; color: var(--suave); }
+      #ficha .cerrar:hover, #atlas .cerrar:hover, .tareas .cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
+      #ficha-veredicto.bien { color: var(--verde); }
+      #ficha-veredicto.ojo { color: var(--oro); }
+      #ficha-veredicto.mal { color: #f09595; }
+      #ficha-pista { font-size: 11px; color: var(--suave); }
+      /* Lo que aconseja el Mentor de la web y las misiones del atlas: listas con casilla. */
+      #mentor, #atlas { margin-top: 5px; border-top: 1px solid var(--raya); padding-top: 4px; }
+      #sigue-atlas { margin-top: 4px; font-size: 12px; line-height: 1.35; }
+      #sigue-atlas .etq { color: var(--suave); }
+      #sigue-atlas-texto { color: var(--oro); font-weight: 600; }
+      .titulo-fila { display: flex; align-items: baseline; gap: 6px; }
+      .tareas li { align-items: flex-start; gap: 6px; padding: 2px 0; }
+      .tareas .casilla { margin-top: 2px; }
+      .tareas .cuerpo { min-width: 0; flex: 1 1 auto; line-height: 1.3; }
+      #mentor-lista .cuerpo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tareas .nombre { color: var(--texto); }
+      .tareas .lugar { font-size: 10px; color: var(--suave); }
+      .tareas .da { display: block; font-size: 11px; color: var(--suave); }
+      .tareas .hecha .nombre, .tareas .hecha .lugar { color: var(--suave); text-decoration: line-through; text-decoration-color: rgba(180, 178, 169, 0.5); }
+      body.minimizada #ficha, body.minimizada #mentor, body.minimizada #atlas, body.minimizada #sigue-atlas { display: none; }
+      /* Minimizada en un mapa: «Arroyo · Tierney: físico», con el daño de su color. */
+      #pos .dano-corto { flex: none; }
+      #pos .ojo { flex: none; color: var(--oro); }
+      #pos .ojo.mal { color: #f09595; }
+
       /* Paneles: recompensas del acto y ajustes. */
       #resumen, #ajustes { display: none; margin-top: 6px; border-top: 1px solid var(--raya); padding-top: 5px; }
       body.con-resumen #resumen, body.con-ajustes #ajustes { display: block; }
@@ -195,12 +229,21 @@
         <span class="cerrar" data-raton data-accion="cerrar-resistencias" title="Quitar este aviso">✕</span>
       </div>
       <div id="dicho" class="aviso dicho" hidden>
-        <span><span id="dicho-texto"></span><span id="dicho-apagar" class="apagar" data-raton data-accion="" title="Apagar este tipo de aviso; se vuelve a encender en los ajustes" hidden>no avisar más</span></span>
+        <span><span id="dicho-texto"></span><span id="dicho-apagar" class="apagar" data-raton data-accion="" hidden>no avisar más</span></span>
       </div>
       <div id="muerte" hidden>
         <div id="muerte-titulo"></div>
         <ul id="muerte-lineas"></ul>
         <div id="muerte-pie"><span class="apagar" data-raton data-accion="apagar-muerte" title="No volver a abrir esta ayuda al morir">no avisar más</span><span id="muerte-aceptar" data-raton data-accion="aceptar-muerte" title="Leído: cerrar. Aquí no se repite; en otra zona vuelve a avisar">Aceptar</span></div>
+      </div>
+      <div id="ficha" hidden>
+        <div class="ficha-fila">
+          <div id="ficha-1" class="ficha-linea"></div>
+          <span class="cerrar" data-raton data-accion="apagar-ficha" title="No enseñar más la ficha del jefe; se vuelve a encender en los ajustes">✕</span>
+        </div>
+        <div id="ficha-2" class="ficha-linea"></div>
+        <div id="ficha-veredicto" hidden></div>
+        <div id="ficha-pista" hidden>¿Vas bien contra esto? Trae tu personaje de la web: ⚙ → «Pegar mi personaje». <span class="apagar" data-raton data-accion="apagar-pista" title="No enseñar más esta línea">no avisar más</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>
@@ -224,6 +267,18 @@
       <div id="sigue" hidden>
         <span>→</span>
         <span><span id="sigue-zona"></span> <span id="sigue-premio" class="premio"></span></span>
+      </div>
+      <div id="sigue-atlas" hidden><span class="etq">Tu siguiente paso:</span> <span id="sigue-atlas-texto"></span></div>
+      <div id="mentor" hidden>
+        <div id="mentor-titulo" class="panel-titulo"></div>
+        <ul id="mentor-lista" class="lista tareas"></ul>
+      </div>
+      <div id="atlas" hidden>
+        <div class="panel-titulo titulo-fila">
+          <span id="atlas-titulo"></span>
+          <span class="cerrar" data-raton data-accion="apagar-atlas" title="No enseñar más la guía del atlas; se vuelve a encender en los ajustes">✕</span>
+        </div>
+        <ul id="atlas-lista" class="lista tareas"></ul>
       </div>
       <div id="faltan" hidden>
         <div id="faltan-titulo" class="panel-titulo"></div>
@@ -273,6 +328,19 @@
           <button id="ajuste-av-pendiente" data-accion="aviso-pendiente">Pendiente</button>
           <button id="ajuste-al-morir" data-accion="al-morir">Ayuda al morir</button>
         </div>
+        <div class="fila">
+          <span class="etq">Mapas</span>
+          <button id="ajuste-av-ficha" data-accion="aviso-ficha">Ficha del jefe</button>
+          <button id="ajuste-av-mentor" data-accion="aviso-mentor">Pendientes del Mentor</button>
+          <button id="ajuste-av-nivel" data-accion="aviso-nivel">Pasiva al subir de nivel</button>
+          <button id="ajuste-av-atlas" data-accion="aviso-atlas">Guía del atlas</button>
+        </div>
+        <div class="fila">
+          <span class="etq">Tu pj</span>
+          <button data-accion="pegar-personaje">Pegar mi personaje</button>
+          <button id="ajuste-quitar-personaje" data-accion="quitar-personaje" hidden>Quitar</button>
+        </div>
+        <div id="personaje-estado" class="ayuda"></div>
         <div class="fila acciones">
           <button data-accion="resumen">Recompensas del acto</button>
           <button data-accion="sitio">Volver a su sitio</button>

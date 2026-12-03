@@ -21,6 +21,16 @@ export interface Settings {
   leftNotice: boolean;
   /** La línea fija «Pendiente»: lo que quedó sin coger atrás, mientras sigues en la campaña. */
   pendingLine: boolean;
+  /** Al entrar a un mapa: la ficha de su jefe (quién es, con qué pega y cómo vas contra eso). */
+  bossCard: boolean;
+  /** En el final del juego: hasta tres cosas que el Mentor de la web aconseja al personaje pegado. */
+  mentorTodo: boolean;
+  /** Al subir de nivel: una línea con la pasiva siguiente, del consejero del árbol de la web. */
+  levelLine: boolean;
+  /** En la guarida, con los mapas empezados: tu siguiente paso y las misiones del atlas. */
+  atlasGuide: boolean;
+  /** En la ficha del jefe, sin personaje pegado: la línea que dice cómo traerlo de la web. */
+  linkHint: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,6 +45,11 @@ export const DEFAULT_SETTINGS: Settings = {
   resistNotice: true,
   leftNotice: true,
   pendingLine: true,
+  bossCard: true,
+  mentorTodo: true,
+  levelLine: true,
+  atlasGuide: true,
+  linkHint: true,
 };
 
 export const SIZE_SCALE: Record<Settings["size"], number> = { pequena: 0.9, normal: 1, grande: 1.15 };
@@ -55,5 +70,10 @@ export function sanitizeSettings(value: unknown): Settings {
     resistNotice: raw.resistNotice !== false,
     leftNotice: raw.leftNotice !== false,
     pendingLine: raw.pendingLine !== false,
+    bossCard: raw.bossCard !== false,
+    mentorTodo: raw.mentorTodo !== false,
+    levelLine: raw.levelLine !== false,
+    atlasGuide: raw.atlasGuide !== false,
+    linkHint: raw.linkHint !== false,
   };
 }

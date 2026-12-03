@@ -1,3 +1,4 @@
+import { ELEMENT_LABEL, ailmentText, type AtlasView, type BossCard, type BossLine, type TodoRow } from "./endgame";
 import { stageName } from "./progress";
 import { unseenSentence, type RewardRow, type StepView } from "./run";
 import type { Settings } from "./settings";
@@ -22,7 +23,15 @@ interface OverlayState {
    * Lo que la ventanita acaba de hacer a petición del jugador; se va solo. `off`: la orden que
    * apaga para siempre el aviso que se acaba de quitar («Quitado. no avisar más»).
    */
-  flash: { text: string; off: string | null } | null;
+  flash: { text: string; off: string | null; offLabel: string | null } | null;
+  /** La ficha del jefe del mapa donde estás; null si no se sabe su jefe o está apagada. */
+  card: BossCard | null;
+  /** Lo que aconseja el Mentor al personaje pegado desde la web (hasta tres). */
+  todo: TodoRow[];
+  /** La guía del atlas, en la guarida; null en cualquier otro sitio. */
+  atlas: AtlasView | null;
+  /** El personaje de la web pegado para el personaje con el que se juega. */
+  linked: { name: string; level: number | null; day: string } | null;
 }
 
 declare global {
@@ -160,6 +169,111 @@ function drawSummary(view: StepView): void {
 
 const MAX_MISSED_ROWS = 6;
 
+/** «físico y caos», cada tipo de su color, dentro de `into`. */
+function appendDamage(into: HTMLElement, damage: BossLine["damage"], joiner: "y" | ","): void {
+  damage.forEach((kind, at) => {
+    if (at > 0) into.append(joiner === "y" && at === damage.length - 1 ? " y " : ", ");
+    const mark = document.createElement("span");
+    mark.className = `dano ${kind}`;
+    mark.textContent = ELEMENT_LABEL[kind];
+    into.append(mark);
+  });
+}
+
+const span = (className: string, text = ""): HTMLSpanElement => {
+  const element = document.createElement("span");
+  element.className = className;
+  element.textContent = text;
+  return element;
+};
+
+/**
+ * La ficha del jefe: como mucho tres líneas. Con un jefe, su nombre, con qué
+ * pega y cómo vas. Con dos, una línea por jefe («Nombre: físico, caos») y cómo vas.
+ */
+function drawCard(card: BossCard | null, hint: boolean): void {
+  byId("ficha").hidden = !card;
+  if (!card) return;
+  const [first, second] = [byId("ficha-1"), byId("ficha-2")];
+  if (card.bosses.length === 1) {
+    const boss = card.bosses[0]!;
+    first.replaceChildren(span("jefe-nombre jefe-unico", boss.name));
+    const hits = span("jefe-dano", "Pega con ");
+    appendDamage(hits, boss.damage, "y");
+    const also = ailmentText(boss.ailments);
+    second.replaceChildren(hits, ...(also ? [span("suave", `· ${also}`)] : []));
+  } else {
+    const row = (boss: BossLine, extra: string) => {
+      const hits = span("jefe-dano");
+      appendDamage(hits, boss.damage, ",");
+      return [span("jefe-nombre", `${boss.name}:`), hits, ...(extra ? [span("suave", extra)] : [])];
+    };
+    first.replaceChildren(...row(card.bosses[0]!, ""));
+    second.replaceChildren(...row(card.bosses[1]!, card.more > 0 ? `y ${card.more} más` : ""));
+  }
+  const verdict = byId("ficha-veredicto");
+  verdict.hidden = !card.verdict;
+  verdict.className = card.verdict?.tone ?? "";
+  verdict.textContent = card.verdict ? `${card.verdict.tone === "bien" ? "✓" : "⚠"} ${card.verdict.text}` : "";
+  // Sin personaje pegado no se sabe cómo vas: se dice cómo traerlo, hasta que se apague.
+  byId("ficha-pista").hidden = !hint;
+}
+
+/** Una fila con casilla que manda `action` con su `id`. */
+function taskRow(done: boolean, action: string, id: string, body: HTMLElement, closeAction: string | null, closeTitle = ""): HTMLLIElement {
+  const item = document.createElement("li");
+  item.className = done ? "hecha" : "";
+  const box = span(done ? "casilla hecha" : "casilla", done ? "✓" : "");
+  box.dataset.raton = "";
+  box.dataset.accion = action;
+  box.dataset.id = id;
+  item.append(box, body);
+  if (closeAction) {
+    const close = span("cerrar", "✕");
+    close.dataset.raton = "";
+    close.dataset.accion = closeAction;
+    close.dataset.id = id;
+    close.title = closeTitle;
+    item.append(close);
+  }
+  return item;
+}
+
+function drawTodo(todo: TodoRow[]): void {
+  byId("mentor").hidden = todo.length === 0;
+  if (todo.length === 0) return;
+  byId("mentor-titulo").textContent = "El Mentor te aconseja:";
+  byId("mentor-lista").replaceChildren(
+    ...todo.map((row) => {
+      const body = span("cuerpo", row.text);
+      body.title = row.text;
+      return taskRow(false, "pendiente-hecha", row.id, body, "pendiente-callar", "No avisar más de esto");
+    }),
+  );
+}
+
+function drawAtlas(atlas: AtlasView | null): void {
+  byId("sigue-atlas").hidden = !atlas;
+  byId("atlas").hidden = !atlas;
+  if (!atlas) return;
+  byId("sigue-atlas-texto").textContent = atlas.next;
+  byId("atlas-titulo").textContent = `Misiones del atlas · ${atlas.doneCount} de ${atlas.rows.length} · se marcan a mano`;
+  // Las hechas, al final y en una línea: lo que queda por hacer es lo que se lee.
+  const rows = [...atlas.rows.filter((row) => !row.done), ...atlas.rows.filter((row) => row.done)];
+  byId("atlas-lista").replaceChildren(
+    ...rows.map((row) => {
+      const body = span("cuerpo");
+      body.append(span("nombre", row.name));
+      if (row.place) body.append(span("lugar", ` · ${row.place}`));
+      if (row.gives && !row.done) body.append(span("da", row.gives));
+      return taskRow(row.done, "atlas", row.id, body, null);
+    }),
+  );
+}
+
+/** «3-12»: el día en que se copió el personaje, sin el año. */
+const shortDay = (day: string) => `${Number(day.slice(8, 10))}-${Number(day.slice(5, 7))}`;
+
 /**
  * «A Likewow le faltan 3 recompensas para siempre», el título de la lista. Lleva
  * el nombre del personaje de esa partida: recién entrado al juego aún no se sabe
@@ -198,6 +312,10 @@ function drawSettings(settings: Settings): void {
   toggle("ajuste-av-resistencias", "Resistencias", settings.resistNotice);
   toggle("ajuste-av-dejado", "Lo que te dejas", settings.leftNotice);
   toggle("ajuste-av-pendiente", "Pendiente", settings.pendingLine);
+  toggle("ajuste-av-ficha", "Ficha del jefe", settings.bossCard);
+  toggle("ajuste-av-mentor", "Pendientes del Mentor", settings.mentorTodo);
+  toggle("ajuste-av-nivel", "Pasiva al subir de nivel", settings.levelLine);
+  toggle("ajuste-av-atlas", "Guía del atlas", settings.atlasGuide);
   toggle("ajuste-versiones", "Buscar versiones nuevas", settings.autoUpdate);
 }
 
@@ -253,6 +371,12 @@ function draw(state: OverlayState): void {
   // Mientras repasa Client.txt lo que se ve es la partida de antes: se dice, para que no parezca colgada.
   const replayText = state.replaying === null ? null : `Repasando Client.txt… ${state.replaying} %`;
   const goingTo = settings.minimized && done && !replayText ? view.next : null;
+  // El final del juego. Mientras se repasa el registro o hay un problema no se dice: la partida que se ve es la de antes.
+  const calm = !state.problem && !replayText && !state.showSummary;
+  const card = calm ? state.card : null;
+  drawCard(card, card !== null && card.verdict === null && state.linked === null && settings.linkHint);
+  drawTodo(calm ? state.todo : []);
+  drawAtlas(calm ? state.atlas : null);
   // En la guarida, con la campaña atrás: lo que quedó sin coger para siempre.
   // Mientras se repasa el registro no se dice: la partida que se ve es la de antes.
   // También al acabar el último paso de la campaña: es cuando se decide si volver a por ello.
@@ -294,6 +418,15 @@ function draw(state: OverlayState): void {
       pos.append(behind);
     }
     pos.className = done ? "listo con-cuenta" : "con-cuenta";
+  } else if (settings.minimized && outside && card) {
+    // En un mapa con jefe conocido: «Tierney: físico», el nombre sin su título. Si no cabe se recorta el nombre, no el daño.
+    const boss = card.bosses[0]!;
+    const here = span("ya", `${card.bosses.length > 1 ? `${card.bosses.length} jefes` : boss.name.split(",")[0]!}:`);
+    const hits = span("dano-corto");
+    appendDamage(hits, card.damage, ",");
+    pos.replaceChildren(here, hits);
+    if (card.verdict && card.verdict.tone !== "bien") pos.append(span(card.verdict.tone === "mal" ? "ojo mal" : "ojo", "⚠"));
+    pos.className = "con-cuenta";
   } else if (settings.minimized) {
     // Fuera de la campaña o con ella acabada: «En tu guarida · Likewow: 2 pendientes».
     // Si no cabe se recorta el sitio, no la cuenta.
@@ -306,10 +439,13 @@ function draw(state: OverlayState): void {
       behind.className = "atras";
       behind.textContent = pendingCount(missing.length, outside ? state.character : null);
       pos.append(behind);
+    } else if (outside && state.atlas?.nextShort) {
+      // Sin nada pendiente de la campaña: el siguiente paso del atlas.
+      pos.append(span("va", `→ ${state.atlas.nextShort}`));
     }
     pos.className = done ? "listo con-cuenta" : "con-cuenta";
   } else {
-    pos.textContent = outside ? view.outsideText : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
+    pos.textContent = outside ? (card ? `${view.outsideText} · ${card.map}` : view.outsideText) : `${stageName(view.act)} · paso ${view.number} de ${view.total}`;
     pos.className = "";
   }
   const minimize = byId("minimizar");
@@ -347,6 +483,7 @@ function draw(state: OverlayState): void {
   byId("dicho-texto").textContent = said?.text ?? "";
   byId("dicho-apagar").hidden = !said?.off;
   byId("dicho-apagar").dataset.accion = said?.off ?? "";
+  byId("dicho-apagar").textContent = said?.offLabel ?? "no avisar más";
   // Recién cambiado de acto: cuánto baja la resistencia. Va aparte, para que no lo tape otro aviso.
   const resistNotice = state.problem || state.waitingForGame || !settings.resistNotice ? null : view.resistances;
   byId("aviso-res-texto").textContent = resistNotice ?? "";
@@ -471,6 +608,11 @@ function draw(state: OverlayState): void {
   drawSummary(view);
   drawSettings(settings);
   drawVersion(state);
+  // El personaje traído de la web: cuál es y de cuándo, para saber si toca copiarlo otra vez.
+  byId("ajuste-quitar-personaje").hidden = !state.linked;
+  byId("personaje-estado").textContent = state.linked
+    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · copiado el ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}. Si cambias de equipo, cópialo otra vez en la web.`
+    : "Sin personaje. En exilecopilot.com, abre «Overlay de Exile Copilot», pulsa «Copiar… para el overlay» y luego aquí «Pegar mi personaje».";
 }
 
 window.ventanita.onState(draw);
@@ -541,7 +683,8 @@ document.addEventListener("click", (event) => {
   if (!action) return;
   const name = action.dataset.accion ?? "";
   if (name === "cero" && !confirmReset(action)) return;
-  window.ventanita.action(name);
+  // Las filas de una lista (un pendiente, una misión) dicen cuál con su `data-id`.
+  window.ventanita.action(name, action.dataset.id);
 });
 
 // La ventana mide lo que mide la caja, también cuando el texto termina de colocarse.

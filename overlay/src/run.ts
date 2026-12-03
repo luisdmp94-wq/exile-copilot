@@ -78,6 +78,8 @@ export interface Run {
   deaths?: { code: string; count: number; accepted?: true } | null;
   /** Ya pisó un mapa o el pueblo del final del juego: el aviso de sus resistencias sale solo la primera vez. */
   mapsSeen?: boolean;
+  /** Misiones del atlas marcadas a mano como hechas (su id en los archivos del juego). */
+  atlas?: string[];
   /**
    * Hasta dónde llegó: su último paso en el acto más lejano que ha pisado. La
    * guía puede estar más atrás (ha vuelto a por algo que se dejó); al regresar
@@ -556,6 +558,12 @@ export function onToggleReward(run: Run): Run {
   return { ...run, checked };
 }
 
+/** Marca o desmarca a mano una misión del atlas: el registro no dice cuándo se completa. */
+export function onToggleAtlas(run: Run, id: string): Run {
+  const had = run.atlas ?? [];
+  return { ...run, atlas: had.includes(id) ? had.filter((item) => item !== id) : [...had, id] };
+}
+
 /** La ✕ del aviso de resistencias: ya lo ha leído. */
 export function onDismissResistNotice(run: Run): Run {
   return run.resistDrop ? { ...run, resistDrop: null } : run;
@@ -605,6 +613,7 @@ export function sanitizeRun(value: unknown): Run {
     className: typeof raw.className === "string" ? raw.className : null,
     hears: raw.hears === true,
     ...(raw.mapsSeen === true ? { mapsSeen: true } : {}),
+    ...(strings(raw.atlas).length > 0 ? { atlas: strings(raw.atlas).slice(0, 60) } : {}),
     ...(validFront(raw.front) ? { front: { act: raw.front.act, index: raw.front.index } } : {}),
     leftBehind: null,
     resistDrop: null,
@@ -691,6 +700,17 @@ export interface StepView {
   outside: boolean;
   /** Qué decir en esa única línea de «fuera»: interludio, guarida, mapas… */
   outsideText: string;
+  /** El código de la zona donde está, también fuera de la campaña («MapCreek»): con él se busca la ficha del jefe. */
+  area: string | null;
+  /**
+   * En la guarida o en el pueblo del final del juego, con los mapas ya pisados o la campaña
+   * acabada: ahí va la guía del atlas. A mitad de campaña, en la guarida, no.
+   */
+  atlasPlace: boolean;
+  /** Ya juega el final del juego (pisó un mapa o acabó la campaña) y está fuera de la campaña. */
+  endgame: boolean;
+  /** Misiones del atlas que ha marcado como hechas. */
+  atlasDone: string[];
   areaLevel: number | null;
   charLevel: number | null;
   level: LevelState | null;
@@ -899,6 +919,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
         })
       : null;
   const campaignDone = !progress.outside && progress.act === LAST_ACT && progress.index === route.length - 1 && ready === true;
+  const reachedEndgame = run.mapsSeen === true || campaignFinished(run);
   const missedBefore = earlierActs
     .filter((act) => actSeen(run, act))
     .flatMap((act) => missedRewards(run, act).map((item) => ({ act, ...item })));
@@ -925,6 +946,10 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
       : null,
     outside: progress.outside,
     outsideText: outsideSentence(run.area),
+    area: run.area,
+    atlasPlace: progress.outside && isRestPlace(run.area) && reachedEndgame,
+    endgame: progress.outside && reachedEndgame,
+    atlasDone: run.atlas ?? [],
     areaLevel: run.areaLevel,
     charLevel: run.charLevel,
     level: levelState(run.areaLevel, run.charLevel),

@@ -196,6 +196,15 @@ inglés los hereda. Si la 1.0 trae actos nuevos, son guías nuevas.
 
 - La ventanita (rama `ventanita-guia`) usa estas mismas guías: después de
   este paso, llevar los cambios a su rama.
+- **Mapas y atlas del overlay** (desde la 0.1.11). En la rama
+  `ventanita-guia`, desde `overlay/`: `npm run datos`. Rehace el jefe de cada
+  mapa y las misiones del atlas con los archivos del juego y dice cuántos
+  mapas entran y salen. Si avisa de que una misión ya no existe, quitarla de
+  `overlay/src/atlasTexts.ts` (lo único escrito a mano; el informe lista las
+  misiones nuevas: `npm run datos -- --informe`). Si el final del juego ha
+  cambiado mucho, apagar la guía del atlas antes que dejarla mal. Después:
+  `npx vitest run tests/unit/ventanita`, subir la versión y publicar el
+  instalador (README del overlay, «Instalador y versiones nuevas»).
 - La ruta de pasivas «bruja-caos-esbirros» sale en ⚠ pero no se ve en la
   web: puede esperar a después del lanzamiento.
 
