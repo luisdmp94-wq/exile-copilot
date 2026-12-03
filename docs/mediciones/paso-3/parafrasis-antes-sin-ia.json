@@ -1,0 +1,402 @@
+[
+  {
+    "id": "visitante.P1",
+    "tanda": "visitante",
+    "question": "¿qué personaje me pillo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "visitante.P2",
+    "tanda": "visitante",
+    "question": "acabo de instalar el juego y no sé ni qué hacer",
+    "intent": "next_improvement",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Para elegir una mejora a fondo necesito tu equipo. Mientras tanto te contesta la revisión rápida, con lo que ya sabe de tu personaje."
+  },
+  {
+    "id": "visitante.P3",
+    "tanda": "visitante",
+    "question": "¿hay personajes nuevos con la actualización?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P4",
+    "tanda": "visitante",
+    "question": "no sé si ir con arco o con ballesta",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P5",
+    "tanda": "visitante",
+    "question": "¿cómo le meto más soportes a una skill?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P6",
+    "tanda": "visitante",
+    "question": "me dice que no tengo espíritu suficiente, ¿eso qué es?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\nLo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n\nCómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros).\n\nSale del texto del propio juego (poe2db), de los datos de gemas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "visitante.P7",
+    "tanda": "visitante",
+    "question": "me matan todo el rato, ¿qué hago mal?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sin ver tu personaje no sé por qué mueres tú. Lo que el propio juego manda mirar primero:\n\n«Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.» «Tus resistencias elementales van disminuyendo a medida que avanzas en el juego.»\n\nDe las guías de la web, cada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %.\n\nY antes de un jefe, toca el punto de control: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nEnséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?»."
+  },
+  {
+    "id": "visitante.P8",
+    "tanda": "visitante",
+    "question": "tengo las resis fatal, ¿cómo las arreglo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3 (guía en borrador), Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4 (guía en borrador), Salones de los muertos (+5 % a las 3 resistencias).\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "visitante.P9",
+    "tanda": "visitante",
+    "question": "¿a cuánto tengo que llevar el fuego, el frío y el rayo?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P10",
+    "tanda": "visitante",
+    "question": "¿qué defensa me pongo, la de aguantar golpes o la de esquivar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.P11",
+    "tanda": "visitante",
+    "question": "se me acaban las pociones en mitad del boss",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4, guía en borrador) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.P12",
+    "tanda": "visitante",
+    "question": "¿en qué gasto los puntos del árbol?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Para decirte dónde poner los puntos necesito tu personaje y su árbol: cada clase empieza en un sitio distinto.\n\nEnséñamelo («Enseñarle mi personaje»). No hace falta ningún programa: dentro puedes marcar a mano los nodos que ya tienes cogidos. Con eso te digo tus próximos notables, cuántos puntos cuesta llegar a cada uno y el camino dibujado."
+  },
+  {
+    "id": "visitante.P13",
+    "tanda": "visitante",
+    "question": "¿cómo reseteo los talentos?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver puntos de pasiva cuesta oro.\n\nSale de la ficha del oro en poe2db, que pone devolver pasivas («passive respec») entre los usos del oro (leída el 2026-11-30).\n\nCon qué personaje del pueblo se hace, desde cuándo y cuánto cuesta cada punto: esto aún no lo sé, y no me lo invento.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir."
+  },
+  {
+    "id": "visitante.P14",
+    "tanda": "visitante",
+    "question": "¿a qué nivel me dan la subclase?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P15",
+    "tanda": "visitante",
+    "question": "el boss del primer acto me revienta",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Jefe final del acto, en la mansión de Ogham. Pega con daño físico y de hielo.\n\n• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela.\n• Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva.\n\nAntes de entrar: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "visitante.P16",
+    "tanda": "visitante",
+    "question": "ya me he pasado la historia, ¿y ahora qué?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P17",
+    "tanda": "visitante",
+    "question": "me ha salido un orbe de transmutación, ¿qué hago con él?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe de transmutación, con las palabras del juego: «Mejora un objeto de normal a mágico y le otorga 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Usa orbes de transmutación en botas sin miedo: buscas velocidad.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.P18",
+    "tanda": "visitante",
+    "question": "me ha salido un casco amarillo, ¿me lo pongo o no?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "visitante.P19",
+    "tanda": "visitante",
+    "question": "tengo un montón de oro y no sé qué comprar",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "visitante.P20",
+    "tanda": "visitante",
+    "question": "quiero comprarle un arma a otro jugador, ¿cómo va?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. Mientras tanto: las guías por acto, en «Guía de tu acto»."
+  },
+  {
+    "id": "ejemplo.P1",
+    "tanda": "ejemplo",
+    "question": "¿qué personaje me pillo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "ejemplo.P2",
+    "tanda": "ejemplo",
+    "question": "acabo de instalar el juego y no sé ni qué hacer",
+    "intent": "next_improvement",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Lo siguiente que haría: Revisar los huecos que no he visto. Un hueco vacío es vida, resistencias o daño que no recibes. Solo lo sé seguro si me enseñas la pieza."
+  },
+  {
+    "id": "ejemplo.P3",
+    "tanda": "ejemplo",
+    "question": "¿hay personajes nuevos con la actualización?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P4",
+    "tanda": "ejemplo",
+    "question": "no sé si ir con arco o con ballesta",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P5",
+    "tanda": "ejemplo",
+    "question": "¿cómo le meto más soportes a una skill?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P6",
+    "tanda": "ejemplo",
+    "question": "me dice que no tengo espíritu suficiente, ¿eso qué es?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\nLo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n\nTú llevas: Heraldo de trueno (reserva 30 espíritu).\n\nCómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros).\n\nSale del texto del propio juego (poe2db), de los datos de gemas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.P7",
+    "tanda": "ejemplo",
+    "question": "me matan todo el rato, ¿qué hago mal?",
+    "intent": "explain_priority",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Si mueres a menudo, lo primero que revisaría es «Cubrir resistencias elementales». Tienes resistencias elementales conocidas por debajo del umbral provisional: hielo 61% (te faltan 14 puntos), rayo 40% (te faltan 35 puntos). Con rayo al 40% recibes 2,4 veces más daño de rayo que con el 75%."
+  },
+  {
+    "id": "ejemplo.P8",
+    "tanda": "ejemplo",
+    "question": "tengo las resis fatal, ¿cómo las arreglo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3 (guía en borrador), Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4 (guía en borrador), Salones de los muertos (+5 % a las 3 resistencias).\n\nTu personaje tiene: fuego 75 %, hielo 61 %, rayo 40 %. La más baja es rayo: empieza por esa.\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.P9",
+    "tanda": "ejemplo",
+    "question": "¿a cuánto tengo que llevar el fuego, el frío y el rayo?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P10",
+    "tanda": "ejemplo",
+    "question": "¿qué defensa me pongo, la de aguantar golpes o la de esquivar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nTu personaje tiene: armadura 300, evasión 2200.\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "ejemplo.P11",
+    "tanda": "ejemplo",
+    "question": "se me acaban las pociones en mitad del boss",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4, guía en borrador) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "ejemplo.P12",
+    "tanda": "ejemplo",
+    "question": "¿en qué gasto los puntos del árbol?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Por dónde seguir en tu árbol (para Esquirlas galvánicas, Disparo de huida, Heraldo de trueno):\n1. Pararrayos (14 puntos): 30% de probabilidad de que el daño de rayo de los impactos sea afortunado. Más daño para Esquirlas galvánicas y Heraldo de trueno.\n2. Fuerzas de la naturaleza (2 puntos): El daño de los ataques penetra el 15% de las resistencias elementales de los enemigos. Más daño para Esquirlas galvánicas y Disparo de huida.\n3. La bolsa o la vida (10 puntos): Los proyectiles tienen la bonificación de daño crítico aumentada un 40% contra los enemigos que están a menos de 2 m; Los proyectiles infligen el daño con impactos aumentado un 25% contra enemigos que estén a menos de 2m. Más daño para Esquirlas galvánicas y Disparo de huida. Más críticos para Esquirlas galvánicas y Disparo de huida.\nSi mueres mucho: Desafío (3 puntos desde tu árbol de hoy): Armadura y evasión aumentadas un 20%; Armadura y evasión aumentadas un 80% cuando tienes la vida baja.\n\n- En el árbol del juego, escribe el nombre en «Busca aquí». El camino lo tienes dibujado en «Tu árbol de pasivas»."
+  },
+  {
+    "id": "ejemplo.P13",
+    "tanda": "ejemplo",
+    "question": "¿cómo reseteo los talentos?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver puntos de pasiva cuesta oro.\n\nSale de la ficha del oro en poe2db, que pone devolver pasivas («passive respec») entre los usos del oro (leída el 2026-11-30).\n\nCon qué personaje del pueblo se hace, desde cuándo y cuánto cuesta cada punto: esto aún no lo sé, y no me lo invento.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir."
+  },
+  {
+    "id": "ejemplo.P14",
+    "tanda": "ejemplo",
+    "question": "¿a qué nivel me dan la subclase?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P15",
+    "tanda": "ejemplo",
+    "question": "el boss del primer acto me revienta",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Jefe final del acto, en la mansión de Ogham. Pega con daño físico y de hielo.\n\n• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela.\n• Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva.\n\nAntes de entrar: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "ejemplo.P16",
+    "tanda": "ejemplo",
+    "question": "ya me he pasado la historia, ¿y ahora qué?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P17",
+    "tanda": "ejemplo",
+    "question": "me ha salido un orbe de transmutación, ¿qué hago con él?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe de transmutación, con las palabras del juego: «Mejora un objeto de normal a mágico y le otorga 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Usa orbes de transmutación en botas sin miedo: buscas velocidad.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "ejemplo.P18",
+    "tanda": "ejemplo",
+    "question": "me ha salido un casco amarillo, ¿me lo pongo o no?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  },
+  {
+    "id": "ejemplo.P19",
+    "tanda": "ejemplo",
+    "question": "tengo un montón de oro y no sé qué comprar",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "ejemplo.P20",
+    "tanda": "ejemplo",
+    "question": "quiero comprarle un arma a otro jugador, ¿cómo va?",
+    "intent": "unsupported",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde seguir en el árbol."
+  }
+]

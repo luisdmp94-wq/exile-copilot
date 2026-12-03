@@ -416,7 +416,7 @@ function parseSections(sections: string[][], warnings: string[]): ParsedSections
         rarity = parsedRarity;
         rarityDeclared = true;
       } else {
-        warnings.push(`No verificado — rareza no reconocida: "${(rarityMatch[1] ?? "").trim()}"`);
+        warnings.push(`No reconozco la rareza «${(rarityMatch[1] ?? "").trim()}».`);
         rarity = "other";
       }
       continue;
@@ -425,13 +425,15 @@ function parseSections(sections: string[][], warnings: string[]): ParsedSections
     if (line.trim().length > 0) nameLines.push(line.trim());
   }
 
-  if (!itemClass) warnings.push("No verificado — falta 'Item Class'/'Clase de objeto' en la cabecera.");
+  if (!itemClass) {
+    warnings.push("Falta la primera línea, «Clase de objeto». Copia la pieza entera con Ctrl+Alt+C.");
+  }
   if (!rarity) {
-    warnings.push("No verificado — falta 'Rarity'/'Rareza' en la cabecera; se asume 'other'.");
+    warnings.push("Falta la línea «Rareza».");
     rarity = "other";
   }
   if (nameLines.length === 0) {
-    warnings.push("No verificado — no se encontró nombre/base del objeto.");
+    warnings.push("No encuentro el nombre de la pieza.");
     nameLines.push("Objeto sin nombre");
   }
 
@@ -473,7 +475,7 @@ function parseSections(sections: string[][], warnings: string[]): ParsedSections
     if (!pendingAdvanced) return;
     const text = pendingAdvanced.lines.join("\n").trim();
     if (text.length === 0) {
-      warnings.push("No verificado — cabecera avanzada sin texto de modificador.");
+      warnings.push("Hay un modificador sin texto: no lo he guardado.");
       pendingAdvanced = null;
       return;
     }
@@ -771,7 +773,7 @@ export function parseItemText(input: string): ParsedItemText {
   const slot = guessSlot(parsed.itemClass, parsed.baseType);
   if (slot === "other") {
     warnings.push(
-      `No verificado — no se pudo inferir el slot para Item Class "${parsed.itemClass || "?"}" / base "${parsed.baseType}".`,
+      `No sé en qué hueco va esta pieza («${parsed.itemClass || parsed.baseType}»). La guardo en «Otros».`,
     );
   }
 

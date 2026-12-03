@@ -314,14 +314,24 @@ export function MentorChatSection({
   // Cada pregunta, respuesta o estado de carga deja el ÚLTIMO turno a la vista.
   // Se desplaza el CONTENEDOR del hilo (`scrollTo` sobre el propio elemento),
   // nunca la página: la sección no salta bajo el cursor del jugador.
+  //
+  // Una respuesta más alta que la caja se enseña desde su PRINCIPIO (1-12-2026):
+  // bajando hasta el final, lo primero que se leía de una respuesta larga era
+  // su última línea («Fuente: …»), y en el móvil casi todas son más altas.
   useEffect(() => {
     const container = threadRef.current;
     if (container === null) return;
     const reduceMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bottom = container.scrollHeight - container.clientHeight;
+    const last = container.lastElementChild;
+    const answerStart =
+      !loading && last instanceof HTMLElement && last.dataset.testid === "mentor-turno-mentor"
+        ? last.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop
+        : bottom;
     container.scrollTo({
-      top: container.scrollHeight,
+      top: Math.max(0, Math.min(bottom, answerStart)),
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [turns.length, loading]);
@@ -610,9 +620,11 @@ export function MentorChatSection({
               </div>
               {/* Alineado a la izquierda, con el campo. Antes vivía en la esquina
                   inferior derecha, justo donde flota el Mentor: la mascota
-                  tapaba el único botón de envío del Mentor. */}
+                  tapaba el único botón de envío del Mentor. En pantallas anchas
+                  queda a la derecha del campo y, al bajar por la página, volvía
+                  a caer debajo de ella: `data-mascot-clear` la aparta. */}
               <div className="flex justify-start sm:shrink-0">
-                <Button type="submit" disabled={!canAsk} data-testid="mentor-preguntar">
+                <Button type="submit" disabled={!canAsk} data-testid="mentor-preguntar" data-mascot-clear>
                   {loading ? (
                     <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   ) : (

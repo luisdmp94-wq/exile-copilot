@@ -15,11 +15,10 @@ const TEXT = texts(
     ask: "Preguntar",
     examplesLabel: "Preguntas de ejemplo",
     pasteHint: "También puedes pegar aquí una pieza del juego (Ctrl+Alt+C sobre ella) y te digo qué tiene.",
-    // Las tres las reconoce el clasificador del servidor (tests/unit/mentorIntent.test.ts).
-    // Las tres encajan con lo que contesta el Mentor aunque aún no haya equipo
-    // (la revisión rápida: qué te frena). «¿Qué puedes hacer?» se quedaba en
-    // «te la contesto cuando completes el personaje».
-    examples: ["¿Por qué muero tanto?", "¿Qué mejoro ahora?", "¿Cuál es mi principal problema?"],
+    // Tres preguntas distintas, que las reglas contestan con el personaje delante.
+    // Hasta el 30-11-2026 dos de las tres eran la misma («¿Qué mejoro ahora?» y
+    // «¿Cuál es mi principal problema?») y repetían la tarjeta de justo debajo.
+    examples: ["¿Por qué muero tanto?", "¿Qué gema de asistencia pongo?", "¿Qué habilidad me cojo?"],
   },
   {
     label: "Ask the mentor",
@@ -27,7 +26,7 @@ const TEXT = texts(
     ask: "Ask",
     examplesLabel: "Example questions",
     pasteHint: "You can also paste a game item here (Ctrl+Alt+C over it) and I'll tell you what it has.",
-    examples: ["Why do I keep dying?", "What should I improve now?", "What's my main problem?"],
+    examples: ["Why do I keep dying?", "Which support gem should I use?", "What skill should I pick?"],
   },
 );
 
@@ -102,7 +101,7 @@ export function MentorQuickAsk({
             onPasteItem(pasted);
           }}
         />
-        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"}>
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>

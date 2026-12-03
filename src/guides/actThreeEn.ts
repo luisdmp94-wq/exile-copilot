@@ -10,6 +10,7 @@ import { ACT_THREE_GUIDE } from "./actThree";
 export const ACT_THREE_GUIDE_EN: ActGuide = {
   ...ACT_THREE_GUIDE,
   actLabel: "act 3",
+  bossNames: ["Silverfist", "Blackjaw", "Ignagduk", "Mektul", "Ketzuli", "Napuatzi"],
   title: "Act 3: how to get out of the Vaal jungle alive",
   description:
     "Path of Exile 2 act 3 guide for new players: Doryani, resistances for act 4 and the permanent rewards you shouldn't skip.",
@@ -121,7 +122,9 @@ export const ACT_THREE_GUIDE_EN: ActGuide = {
     {
       zone: "The Molten Vault",
       gems: ["Skill lvl 10: Mektul, the Forgemaster (optional)"],
-      text: "Mektul, the Forgemaster, drops The Hammer of Kamasa: take it to Oswald in town and you unlock the Reforging Bench (three identical items for a new one). He also gives a level 10 Uncut Skill Gem. It's a race against the clock: if you lack damage, come back after the act.",
+      text: "Mektul, the Forgemaster, drops The Hammer of Kamasa: it unlocks the Reforging Bench. It's a race against the clock: if you lack damage, come back after the act.",
+      detail:
+        "Take the hammer to Oswald in town. The Reforging Bench trades three identical items for a new one. Mektul also gives a level 10 Uncut Skill Gem.",
       optional: true,
       priority: "recomendable",
       skip: "Mektul, the Forgemaster",
@@ -240,6 +243,7 @@ export const ACT_THREE_GUIDE_EN: ActGuide = {
         },
         {
           text: "Around level 35, vendors can have Prismatic Rings, with resistance to all three.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
         {

@@ -248,7 +248,29 @@ export function nodeName(node: TreeNodeData, lang: "es" | "en"): string {
   return lang === "es" ? (node.nameEs ?? node.nameEn) : node.nameEn;
 }
 
+/**
+ * Líneas que poe2db trae en el texto en español y no son para el jugador: un
+ * requisito interno («Requiere [DNT-UNUSED] Shadow1Notable4») o el nombre
+ * crudo de una estadística («base unaffected by bleeding [1]»). El inglés del
+ * mismo nodo no las tiene.
+ */
+const INTERNAL_STAT = /\[DNT[^\]]*\]| \[-?\d+\]$/;
+
+/**
+ * Una línea del árbol en español, limpia: sin las marcas de palabra clave
+ * («+1 al máximo de [Infusion|infusiones de rayo]» → «…infusiones de rayo»,
+ * «ataques [potenciados]» → «ataques potenciados») y con mayúscula inicial
+ * («armadura y evasión aumentadas un 20%» venía en minúscula). null si la
+ * línea es interna y no se enseña.
+ */
+export function cleanSpanishStat(line: string): string | null {
+  if (INTERNAL_STAT.test(line.trim())) return null;
+  const text = line.replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, "$1").replace(/\s+/g, " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+}
+
 /** Lo que da el nodo en el idioma de la web (inglés si no hay traducción). */
 export function nodeStats(node: TreeNodeData, lang: "es" | "en"): string[] {
-  return lang === "es" ? (node.statsEs ?? node.statsEn) : node.statsEn;
+  if (lang !== "es" || !node.statsEs) return node.statsEn;
+  return node.statsEs.flatMap((line) => cleanSpanishStat(line) ?? []);
 }

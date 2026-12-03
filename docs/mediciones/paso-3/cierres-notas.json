@@ -1,0 +1,569 @@
+[
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.1",
+    "pregunta": "¿Qué clase es mejor para empezar?",
+    "cierre": "¿Con qué tipo de arma te gustaría jugar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.2",
+    "pregunta": "Soy nuevo, ¿por dónde empiezo?",
+    "cierre": "¿Qué clase te gustaría probar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.3",
+    "pregunta": "¿Qué build me hago para empezar?",
+    "cierre": "¿qué tipo de arma prefieres usar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.5",
+    "pregunta": "¿Qué arma me conviene usar?",
+    "cierre": "¿Qué tipo de ataque o habilidad te gustaría usar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.8",
+    "pregunta": "¿Qué gema de asistencia le pongo a Bola de fuego?",
+    "cierre": "¿qué tipo de arma planeas usar con Bola de fuego?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.9",
+    "pregunta": "¿Cómo consigo más huecos para gemas de asistencia?",
+    "cierre": "¿Qué nivel de caída buscas para esas gemas?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.11",
+    "pregunta": "No puedo usar una gema, me sale en rojo. ¿Por qué?",
+    "cierre": "¿Qué atributo o nivel te indica que falta?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.13",
+    "pregunta": "¿Cómo subo las resistencias?",
+    "cierre": "¿Qué resistencia te cuesta más subir?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.15",
+    "pregunta": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "cierre": "¿En qué tipo de contenido piensas usar tu defensa?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.16",
+    "pregunta": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "cierre": "¿Qué tipo de frasco sueles llevar en tus peleas?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.17",
+    "pregunta": "¿Dónde pongo los puntos de pasiva?",
+    "cierre": "¿Puedes mostrarme tu personaje y su árbol de habilidades?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.18",
+    "pregunta": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "cierre": "¿Dónde quieres colocar los puntos de pasiva?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.20",
+    "pregunta": "¿Cuándo elijo la ascendencia?",
+    "cierre": "¿qué clase estás jugando?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.21",
+    "pregunta": "¿Qué ascendencia es mejor?",
+    "cierre": "¿qué clase estás jugando?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.22",
+    "pregunta": "¿Cómo mato al jefe del acto 1?",
+    "cierre": "¿qué fase te resulta más difícil?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.23",
+    "pregunta": "No puedo con Jamanra, ¿algún consejo?",
+    "cierre": "¿en qué parte del combate sueles morir?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.24",
+    "pregunta": "¿Me he dejado algo importante en el acto 1?",
+    "cierre": "¿qué parte del act 1 te cuesta más?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.25",
+    "pregunta": "¿Qué hago cuando acabe la campaña?",
+    "cierre": "¿Qué aspecto de tu personaje quieres mejorar para los interludios?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.26",
+    "pregunta": "¿En qué gasto un Orbe exaltado?",
+    "cierre": "¿qué tipo de objeto raro estás pensando en potenciar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.27",
+    "pregunta": "¿Para qué sirve un Orbe regio?",
+    "cierre": "¿Qué objeto quieres mejorar con él?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.28",
+    "pregunta": "Me ha caído una pieza amarilla, ¿cómo sé si es mejor que la mía?",
+    "cierre": "¿Qué estadísticas tiene tu pieza actual?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/con-ia-visitante-sin-seguro.json",
+    "id": "visitante.29",
+    "pregunta": "¿En qué gasto el oro?",
+    "cierre": "¿Qué te gustaría comprar primero?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K1.1",
+    "pregunta": "que le pongo a terremoto para que pegue mas?",
+    "cierre": "¿Cuál de esas asistencias te llama más la atención?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K1.2",
+    "pregunta": "y por que esa primero?",
+    "cierre": "¿qué otra habilidad te gustaría potenciar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K1.3",
+    "pregunta": "no me suena tenerla, dame otra",
+    "cierre": "¿qué parte del daño de Terremoto te cuesta más mejorar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K2.1",
+    "pregunta": "el conde del acto 1 me revienta",
+    "cierre": "¿qué parte del combate te está costando más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K2.3",
+    "pregunta": "vale, y que hago en la pelea?",
+    "cierre": "¿qué asistencia quisieras añadir a tus habilidades?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K3.1",
+    "pregunta": "que no me puedo saltar en el acto 2?",
+    "cierre": "¿qué parte del jefe te resulta más difícil?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K4.1",
+    "pregunta": "flecha de rayo hace poco daño",
+    "cierre": "¿Qué tipo de arco puedes conseguir en tu presupuesto?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K4.2",
+    "pregunta": "ya llevo aceleracion de proyectiles, otra cosa?",
+    "cierre": "¿qué parte del combate sientes que sigue débil?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "paso-3/regresion-K-sin-entrada.json",
+    "id": "K4.3",
+    "pregunta": "y cual de esas pongo primero?",
+    "cierre": "¿tienes suficiente oro para cambiar el arco ahora?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-13/bruja-despues.json",
+    "id": "B1.3",
+    "pregunta": "esa no la tengo, que otra me vale?",
+    "cierre": "¿Te gusta alguna de estas opciones?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-13/bruja-despues.json",
+    "id": "B3.2",
+    "pregunta": "porque no tengo daño contra bosses",
+    "cierre": "¿Ya has mejorado tu arma o el nivel de daño del hechizo?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-13/bruja-despues.json",
+    "id": "B3.3",
+    "pregunta": "ya, pero que hago exactamente?",
+    "cierre": "¿Ya tienes espacio libre para mejorar tu arma?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-13/control-despues.json",
+    "id": "K2.1",
+    "pregunta": "el conde del acto 1 me revienta",
+    "cierre": "¿Qué parte del enfrentamiento te bloquea más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-13/control-despues.json",
+    "id": "K3.1",
+    "pregunta": "que no me puedo saltar en el acto 2?",
+    "cierre": "¿Ya completaste esas partes?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-13/control-despues.json",
+    "id": "K4.2",
+    "pregunta": "ya llevo aceleracion de proyectiles, otra cosa?",
+    "cierre": "¿Cuál de esas opciones te llama más la atención?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-antes.json",
+    "id": "N1.1",
+    "pregunta": "tavakai me mata una y otra vez",
+    "cierre": "¿has probado a esquivar el gancho y moverte sin parar?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-14/control14-antes.json",
+    "id": "N1.3",
+    "pregunta": "vale, y en la pelea que tengo que hacer?",
+    "cierre": "¿qué parte te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-14/control14-antes.json",
+    "id": "N4.1",
+    "pregunta": "lanza de rayos hace poco daño",
+    "cierre": "¿Cuál de esas te gustaría probar primero?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-despues.json",
+    "id": "N1.2",
+    "pregunta": "y de resistencias voy bien?",
+    "cierre": "¿Qué huecos de equipamiento tienes libres para mejorar resistencias?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-14/control14-despues.json",
+    "id": "N1.3",
+    "pregunta": "vale, y en la pelea que tengo que hacer?",
+    "cierre": "¿Qué huecos de equipamiento tienes libres?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-14/control14-despues.json",
+    "id": "N2.2",
+    "pregunta": "y eso donde esta?",
+    "cierre": "¿Ya has visitado alguna de esas zonas?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-despues.json",
+    "id": "N3.1",
+    "pregunta": "que gemas de asistencia le van a chispa?",
+    "cierre": "¿Ya probaste alguna de esas asistencias?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-despues.json",
+    "id": "N3.2",
+    "pregunta": "cual pongo primero?",
+    "cierre": "¿Has probado ya alguna de esas asistencias en Chispa?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-retoque-N3-N4.json",
+    "id": "N3.1",
+    "pregunta": "que gemas de asistencia le van a chispa?",
+    "cierre": "¿Qué otras habilidades quieres potenciar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/control14-retoque-N3-N4.json",
+    "id": "N4.3",
+    "pregunta": "vale, y de gemas que le pongo?",
+    "cierre": "¿Has probado ya mejorar la calidad o añadir mods a la lanza?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/regresion-K.json",
+    "id": "K1.1",
+    "pregunta": "que le pongo a terremoto para que pegue mas?",
+    "cierre": "¿Qué otras asistencias o habilidades has probado con Terremoto?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/regresion-K.json",
+    "id": "K2.1",
+    "pregunta": "el conde del acto 1 me revienta",
+    "cierre": "¿Has probado a esquivar sus muros de hielo y a moverte sin parar?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-14/regresion-K.json",
+    "id": "K3.1",
+    "pregunta": "que no me puedo saltar en el acto 2?",
+    "cierre": "¿Ya completaste alguna de esas misiones?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-14/regresion-K.json",
+    "id": "K3.2",
+    "pregunta": "y eso donde esta?",
+    "cierre": "¿Ya has llegado a esas zonas?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-P2-P3-28-11.json",
+    "id": "P2.2",
+    "pregunta": "y que hago en esa pelea exactamente?",
+    "cierre": "¿en qué fase sueles morir más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/control15-P2-P3-28-11.json",
+    "id": "P3.1",
+    "pregunta": "que le meto a esquirlas de hielo para que haga mas daño?",
+    "cierre": "¿qué otra cosa te gustaría mejorar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-P2-P3-28-11.json",
+    "id": "P3.2",
+    "pregunta": "no tengo ninguna de esas, dame otra",
+    "cierre": "¿qué parte del uso de Esquirlas de hielo te resulta más difícil?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-P2-P3-28-11.json",
+    "id": "P3.3",
+    "pregunta": "y otra mas?",
+    "cierre": "¿has probado mejorar la calidad de tu ballesta?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-15/control15-antes.json",
+    "id": "P4.2",
+    "pregunta": "quemadura ya la llevo puesta, otra cosa?",
+    "cierre": "¿Has probado ya alguna otra gema de asistencia?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-antes.json",
+    "id": "P4.3",
+    "pregunta": "vale, ya le he puesto dos de esas. y ahora que mas hago?",
+    "cierre": "¿Qué otras gemas de asistencia tienes libres?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P1.1",
+    "pregunta": "no puedo con jamanra, me mata siempre",
+    "cierre": "¿qué fase de Jamanra te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P2.1",
+    "pregunta": "doryani me mata cuando se sube al robot",
+    "cierre": "¿qué parte del movimiento te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P3.1",
+    "pregunta": "que le meto a esquirlas de hielo para que haga mas daño?",
+    "cierre": "¿prefieres enfocarte en mejorar el arma o en otras asistencias?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P3.3",
+    "pregunta": "y otra mas?",
+    "cierre": "¿qué aspecto del daño te resulta más difícil de mejorar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P4.1",
+    "pregunta": "que gemas de asistencia le van bien a bola de fuego?",
+    "cierre": "¿qué parte del combate te cuesta más?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/control15-despues.json",
+    "id": "P4.2",
+    "pregunta": "quemadura ya la llevo puesta, otra cosa?",
+    "cierre": "¿qué tipo de daño te gustaría mejorar más?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K1.1",
+    "pregunta": "que le pongo a terremoto para que pegue mas?",
+    "cierre": "¿qué otra habilidad quieres potenciar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K2.1",
+    "pregunta": "el conde del acto 1 me revienta",
+    "cierre": "¿qué parte de la pelea te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K2.2",
+    "pregunta": "y que resistencia subo?",
+    "cierre": "¿qué otra mecánica del jefe te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K3.1",
+    "pregunta": "que no me puedo saltar en el acto 2?",
+    "cierre": "¿qué parte del acto 2 te está costando más?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K3.2",
+    "pregunta": "y eso donde esta?",
+    "cierre": "¿qué zona del acto 2 te interesa explorar primero?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K3.3",
+    "pregunta": "y el jefe final que tal es?",
+    "cierre": "¿qué fase del jefe te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K4.2",
+    "pregunta": "ya llevo aceleracion de proyectiles, otra cosa?",
+    "cierre": "¿qué aspecto del daño te resulta más difícil?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-15/regresion-K-28-11.json",
+    "id": "K4.3",
+    "pregunta": "y cual de esas pongo primero?",
+    "cierre": "¿qué tipo de mods buscas en el nuevo arco?",
+    "nota": "fuera"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C1",
+    "pregunta": "q habilidad me pillo ahora?",
+    "cierre": "¿qué tipo de enemigos te cuesta más?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C2",
+    "pregunta": "cuales son las habilidades de ballesta?",
+    "cierre": "¿Qué asistencia te gustaría añadir a alguna de esas habilidades?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C4",
+    "pregunta": "no tengo ni idea de que skills coger",
+    "cierre": "¿qué tipo de enemigos sueles enfrentar?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C5",
+    "pregunta": "que ataques hay para baston?",
+    "cierre": "¿Cuál de esos te llama más la atención?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C6",
+    "pregunta": "flecha de rayo sirve con mi baston?",
+    "cierre": "¿qué otra habilidad de bastón te interesa?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C7",
+    "pregunta": "que hechizos puedo elegir?",
+    "cierre": "¿Cuál de esos te llama más la atención?",
+    "nota": "bien"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C8",
+    "pregunta": "bola de fuego me vale con mi baculo?",
+    "cierre": "¿Qué otras habilidades quieres mejorar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C9",
+    "pregunta": "terremoto me sirve si llevo baculo?",
+    "cierre": "¿qué tipo de asistencia te gustaría probar?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C11",
+    "pregunta": "por que combina ataques rapidos con corte giratorio?",
+    "cierre": "¿qué objetivo buscas al usar Corte giratorio?",
+    "nota": "flojo"
+  },
+  {
+    "archivo": "tarea-16/control16-con-ia-28-11.json",
+    "id": "C12",
+    "pregunta": "quiero montarme mi propia build, por donde empiezo?",
+    "cierre": "¿Qué habilidad principal te interesa usar con la lanza?",
+    "nota": "bien"
+  }
+]

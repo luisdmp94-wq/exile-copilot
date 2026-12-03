@@ -10,6 +10,7 @@ import { ACT_ONE_GUIDE } from "./actOne";
 export const ACT_ONE_GUIDE_EN: ActGuide = {
   ...ACT_ONE_GUIDE,
   actLabel: "act 1",
+  bossNames: ["Bloated Miller", "Beira", "Devourer", "Rust King", "Lachlann", "King in the Mists", "Executioner", "Candlemass"],
   title: "Act 1: how not to die before act 2",
   description:
     "Path of Exile 2 act 1 guide for new players: how to beat Count Geonor, which resistances to bring and cheap upgrades.",
@@ -149,9 +150,9 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
       ],
       tips: [
         {
-          lead: "Before going in:",
-          text: "30–40% cold resistance.",
+          text: "Go in with 30–40% cold resistance.",
           finalBoss: true,
+          bossPrep: true,
           sourceIds: ["wiki-geonor", "maxroll-subida"],
         },
       ],
@@ -210,10 +211,17 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
         },
         {
           text: "Beira of the Rotten Pack (Clearfell) drops a trophy that gives +10% cold resistance for good.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias"],
         },
         {
-          text: "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor.",
+          text: "After Freythorn, Finn gives you a choice of charm as a quest reward. Maxroll recommends the Sapphire Charm (cold) for the final boss.",
+          bossPrep: true,
+          sourceIds: ["maxroll-subida"],
+        },
+        {
+          text: "If your cold resistance is only the 10% from Beira, Maxroll says to look for a Sapphire Ring (cold) and try to get one by level 15.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
       ],

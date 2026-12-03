@@ -10,6 +10,7 @@ import { ACT_TWO_GUIDE } from "./actTwo";
 export const ACT_TWO_GUIDE_EN: ActGuide = {
   ...ACT_TWO_GUIDE,
   actLabel: "act 2",
+  bossNames: ["Rathbreaker", "Rudja", "Kabala", "Azarian", "Balbala", "Tor Gul"],
   title: "Act 2: how to cross the desert without dying",
   description:
     "Path of Exile 2 act 2 guide for new players: Rudja and Jamanra, fire and lightning resistance, and rewards you shouldn't skip.",
@@ -228,7 +229,8 @@ export const ACT_TWO_GUIDE_EN: ActGuide = {
         },
         {
           lead: "Sisters of Garukhan:",
-          text: "their shrine is in The Spires of Deshar, before the final boss.",
+          text: "their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],

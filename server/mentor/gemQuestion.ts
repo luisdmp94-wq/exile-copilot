@@ -18,6 +18,7 @@ import {
   type GemAttribute,
   type GemData,
   type GemSkill,
+  type DamageGain,
   type GemSupport,
 } from "../../shared/supportGemAdvice.js";
 import {
@@ -27,6 +28,7 @@ import {
   toSpanishGemName,
   type GemLocale,
 } from "../advice/gemLocale.js";
+import { damageSkillsOf, grantingItemOf, type DamageSkill } from "./damageSkills.js";
 
 export interface GemKnowledge {
   data: GemData;
@@ -106,8 +108,14 @@ const tokensOf = (text: string): string[] =>
 
 interface ResolvedSkill {
   skill: GemSkill;
-  /** `named`: la pregunta la nombra. `similar`: se parece a una del personaje. `main`: su habilidad principal. */
-  how: "named" | "similar" | "main";
+  /**
+   * `named`: la pregunta la nombra. `similar`: se parece a una del personaje.
+   * `main`: no dice ninguna y es la que hace su daño. `first`: no dice ninguna
+   * y no se reconoce cuál hace el daño (una build de esbirros): la primera que lleva.
+   */
+  how: "named" | "similar" | "main" | "first";
+  /** Con `main`: las demás habilidades que hacen su daño, para que pueda preguntar por ellas. */
+  others: DamageSkill[];
 }
 
 /** De qué habilidad habla la pregunta. null si la web no puede saberlo. */
@@ -129,7 +137,7 @@ export function skillInQuestion(
       }
     }
   }
-  if (named) return { skill: named, how: "named" };
+  if (named) return { skill: named, how: "named", others: [] };
 
   // 2) No lo dice bien («disparo de caos»): la del personaje que más palabras comparte.
   const own = (profile?.skills ?? [])
@@ -146,10 +154,14 @@ export function skillInQuestion(
       shared = count;
     }
   }
-  if (similar) return { skill: similar, how: "similar" };
+  if (similar) return { skill: similar, how: "similar", others: [] };
 
-  // 3) Ni eso: su habilidad principal, avisando.
-  return own[0] ? { skill: own[0], how: "main" } : null;
+  // 3) Ni eso: la que de verdad hace su daño, avisando. No la primera del
+  // código de PoB2, que suele ser la que da el arma (2-12-2026, la Liche de
+  // Luis: «tu principal, Descarga de caos», y su daño es Drenar esencia y Contagio).
+  const damage = damageSkillsOf(gems, profile, "es");
+  if (damage[0]) return { skill: damage[0].skill, how: "main", others: damage.slice(1) };
+  return own[0] ? { skill: own[0], how: "first", others: [] } : null;
 }
 
 /**
@@ -190,6 +202,10 @@ const ATTRIBUTE: Record<AdviceLang, Record<GemAttribute, string>> = {
 const ALL_ATTRIBUTES: readonly GemAttribute[] = ["Fue", "Des", "Int"];
 const SHOWN = 3;
 
+/** «A», «A y B», «A, B y C». */
+const joinNames = (names: readonly string[], en: boolean): string =>
+  names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${names[names.length - 1]}`;
+
 /**
  * La respuesta del Mentor a una pregunta de gemas de asistencia, o null si no
  * es una pregunta de ese tipo.
@@ -201,6 +217,8 @@ export function answerSupportGemQuestion(
   lang: AdviceLang,
   /** La pregunta no habla de asistencias, pero quien llama ya sabe que hacen falta. */
   ungated = false,
+  /** Decir que la habilidad la da una pieza. Quien llama puede haberlo dicho ya. */
+  sayGranted = true,
 ): string | null {
   const normalized = normalizeQuestion(question);
   if (!ungated && !isSupportGemQuestion(normalized) && !asksGemsForNamedSkill(gems, normalized)) return null;
@@ -221,6 +239,9 @@ export function answerSupportGemQuestion(
   const socketed = (profile?.skills ?? [])
     .flatMap((setup) => setup.supports.map((support) => support.name))
     .map((name) => toSpanishGemName(gems.data, gems.locale, name));
+  // De cada candidata se guarda si sube el daño de la habilidad: la respuesta
+  // avisa de la que no lo sube cuando sale junto a otras que sí.
+  const gainOf = new Map<string, DamageGain>();
   const candidatesUpTo = (maxGrade: number): GemSupport[] =>
     supportCandidates(gems.data, {
       skill: resolved.skill,
@@ -228,7 +249,10 @@ export function answerSupportGemQuestion(
       attributes: ALL_ATTRIBUTES,
       socketed,
       build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
-    }).map((candidate) => candidate.support);
+    }).map((candidate) => {
+      gainOf.set(candidate.support.slug, candidate.gain);
+      return candidate.support;
+    });
   // El grado manda: una asistencia de grado V no le sirve a quien solo puede
   // tallar las de grado I (caso real, 24-11-2026: grados IV y V para un
   // guerrero de nivel 14). Si la pregunta dice el grado, ese. «Mi primera gema
@@ -285,10 +309,14 @@ export function answerSupportGemQuestion(
   }
   const picked = (granted.length > 0 ? granted : candidates).slice(0, SHOWN);
 
+  // Solo cuando no pide algo concreto («que perfore»): ahí lo que cuenta es eso.
+  const someRaiseDamage = granted.length === 0 && picked.some((support) => (gainOf.get(support.slug) ?? "none") !== "none");
+
+  const guessed = resolved.how === "main" || resolved.how === "first";
   const lead =
     resolved.how === "named"
       ? ""
-      : firstGem && resolved.how === "main"
+      : firstGem && guessed
         ? en
           ? `Put it in your main skill, ${shownSkill}. `
           : `Ponla en tu habilidad principal, ${shownSkill}. `
@@ -296,16 +324,47 @@ export function answerSupportGemQuestion(
           ? en
             ? `I take it you mean ${shownSkill}. `
             : `Entiendo que hablas de ${shownSkill}. `
-          : en
-            ? `I can't tell which skill you mean, so I'm answering for your main one, ${shownSkill}. `
-            : `No sé de qué habilidad hablas, así que te contesto para tu principal, ${shownSkill}. `;
+          : resolved.how === "first"
+            ? en
+              ? `You don't say which skill, so I'm answering for the first one you carry, ${shownSkill}. `
+              : `No dices la habilidad, así que te contesto para la primera que llevas, ${shownSkill}. `
+            : resolved.others.length > 0
+              ? en
+                ? `You don't say which skill, so I'm answering for ${shownSkill}, one of the skills you deal damage with. `
+                : `No dices la habilidad, así que te contesto para ${shownSkill}, una de las que hacen tu daño. `
+              : en
+                ? `You don't say which skill, so I'm answering for the one that deals your damage, ${shownSkill}. `
+                : `No dices la habilidad, así que te contesto para la que hace tu daño, ${shownSkill}. `;
+
+  // Una habilidad que da una pieza no es una gema suya: se dice, no se trata como tal.
+  const piece = (item: string) => (en ? `it comes from your item “${item}”, it isn't a gem of yours` : `te la da tu pieza «${item}», no es una gema tuya`);
+  const grantedBy = sayGranted ? grantingItemOf(gems, profile, resolved.skill) : null;
+  const grantedNote =
+    grantedBy === null
+      ? ""
+      : en
+        ? `Mind that ${shownSkill} isn't a gem of yours: it comes from your item “${grantedBy}”. If you swap that item, you lose the skill.\n\n`
+        : `Ojo: ${shownSkill} no es una gema tuya, te la da tu pieza «${grantedBy}». Si cambias esa pieza, la pierdes.\n\n`;
+  // Las otras que hacen su daño, en una línea, con la pregunta ya escrita. Quien
+  // estrena su primera asistencia no la necesita: bastante tiene con una.
+  const others = firstGem ? [] : resolved.others.slice(0, 3);
+  const otherName = (entry: DamageSkill) => localizeSkill(entry.skill, lang, gems.locale).name;
+  const otherNames = others.map((entry) => (entry.grantedBy === null ? otherName(entry) : `${otherName(entry)} (${piece(entry.grantedBy)})`));
+  const askFor = others.find((entry) => entry.grantedBy === null) ?? others[0];
+  const othersNote =
+    others.length === 0 || !askFor
+      ? ""
+      : en
+        ? `You also deal damage with ${joinNames(otherNames, true)}. Ask me about one: “Which support do I put on ${otherName(askFor)}?”.\n\n`
+        : `También haces daño con ${joinNames(otherNames, false)}. Pregúntame por una: «¿Qué asistencia le pongo a ${otherName(askFor)}?».\n\n`;
 
   if (picked.length === 0) {
     return (
       lead +
       (en
-        ? `I can't find any support that fits ${shownSkill} in the game data I have. ${where}`
-        : `No encuentro ninguna asistencia que encaje con ${shownSkill} en los datos del juego que tengo. ${where}`)
+        ? `I can't find any support that fits ${shownSkill} in the game data I have.`
+        : `No encuentro ninguna asistencia que encaje con ${shownSkill} en los datos del juego que tengo.`) +
+      `\n\n${grantedNote}${othersNote}${where}`
     );
   }
 
@@ -317,10 +376,17 @@ export function answerSupportGemQuestion(
     const grade = support.grade ? ` ${en ? "tier" : "grado"} ${ROMAN[support.grade] ?? support.grade},` : "";
     // Lo que cuesta ponerla, si lo dice: no se enseña solo la parte buena.
     const cost = shown.effects.find(
-      (text) => text !== effect && /\d menos de |\bless\b|\breduced\b/.test(normalizeQuestion(text)),
+      (text) => text !== effect && /\d menos de |\bganan un costo\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b/.test(normalizeQuestion(text)),
     );
     const tradeOff = cost ? (en ? ` In exchange: ${cost}.` : ` A cambio: ${cost}.`) : "";
-    return `• ${shown.name} (${grade.trim()} ${ATTRIBUTE[lang][support.attribute]}): ${effect}.${tradeOff}`.replace("( ", "(");
+    // Las de arriba suben el daño y esta no: se dice, para que no parezca lo mismo.
+    const noDamage =
+      someRaiseDamage && gainOf.get(support.slug) === "none"
+        ? en
+          ? " This one doesn't raise the damage directly: it adds another effect."
+          : " Esta no sube el daño directamente: añade otro efecto."
+        : "";
+    return `• ${shown.name} (${grade.trim()} ${ATTRIBUTE[lang][support.attribute]}): ${effect}.${tradeOff}${noDamage}`.replace("( ", "(");
   };
 
   const intro =
@@ -341,6 +407,12 @@ export function answerSupportGemQuestion(
   const sayGrade = en
     ? "If your uncut gem is a higher tier, tell me in the question (“tier III”)."
     : "Si tu gema sin tallar es de un grado más alto, dímelo en la pregunta («de grado III»).";
+  // Por encima de grado I se enseña el más alto que ya cae a su nivel (poe2db):
+  // la suya puede ser de un grado más bajo, no más alto.
+  const lower = ROMAN[maxGrade - 1] ?? String(maxGrade - 1);
+  const sayLowerGrade = en
+    ? `If your uncut gem is a lower tier, tell me in the question (“tier ${lower}”).`
+    : `Si tu gema sin tallar es de un grado más bajo, dímelo en la pregunta («de grado ${lower}»).`;
   // Cuando pide algo concreto se enseñan también las que lo hacen en un grado
   // más alto: no se puede decir a la vez «solo te enseño hasta grado II».
   const beyond = picked.filter((support) => (support.grade ?? 0) > maxGrade);
@@ -356,11 +428,11 @@ export function answerSupportGemQuestion(
         ? `I'm only showing tier I${level ? `: at level ${level} those are the ones you can surely engrave` : ""}. ${sayGrade}\n\n`
         : `Solo te enseño las de grado I${level ? `: a nivel ${level} son las que seguro puedes tallar` : ""}. ${sayGrade}\n\n`
       : en
-        ? `I'm only showing up to tier ${upTo}. ${sayGrade}\n\n`
-        : `Solo te enseño hasta grado ${upTo}. ${sayGrade}\n\n`;
+        ? `I'm showing up to tier ${upTo}: at level ${level} it's the highest that drops. ${sayLowerGrade}\n\n`
+        : `Te enseño hasta grado ${upTo}: a nivel ${level} es el más alto que cae. ${sayLowerGrade}\n\n`;
 
   const rules = en ? "This comes from the game's data and fixed rules, no AI." : "Sale de los datos del juego y de reglas fijas, sin IA.";
-  return `${lead}${intro}\n${picked.map(line).join("\n")}\n\n${gradeNote}${rules} ${where}`;
+  return `${lead}${intro}\n${picked.map(line).join("\n")}\n\n${grantedNote}${othersNote}${gradeNote}${rules} ${where}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -406,8 +478,14 @@ export function answerImproveSkillQuestion(
   const gemLevel = setup?.level && setup.level > 0 ? setup.level : null;
   const arrow = en ? "press the ↑ arrow next to the skill" : "pulsa la flecha ↑ junto a la habilidad";
 
+  // La da una pieza: no es una gema suya y su nivel no se sube con gemas sin tallar.
+  const grantedBy = grantingItemOf(gems, profile, skill);
   const gemLine =
-    gemLevel !== null && max !== null
+    grantedBy !== null
+      ? en
+        ? `It isn't a gem of yours: it comes from your item “${grantedBy}”${gemLevel !== null ? ` (level ${gemLevel})` : ""}. Its level doesn't go up with uncut gems.`
+        : `No es una gema tuya: te la da tu pieza «${grantedBy}»${gemLevel !== null ? ` (nivel ${gemLevel})` : ""}. Su nivel no se sube con gemas sin tallar.`
+      : gemLevel !== null && max !== null
       ? gemLevel < max
         ? en
           ? `Your gem is level ${gemLevel} and at character level ${level} you can take it to ${max}. Level it up with an Uncut Skill Gem of level ${max} or higher: ${arrow}.`
@@ -427,7 +505,7 @@ export function answerImproveSkillQuestion(
     ? "The “Your passive tree” card sorts the notables by what they add to your main skills. Or ask me “where do I go next on the tree?”."
     : "La tarjeta «Tu árbol de pasivas» ordena los notables por lo que dan a tus habilidades principales. O pregúntame «¿por dónde sigo en el árbol?».";
 
-  const supports = answerSupportGemQuestion(gems, question, profile, lang, true) ?? "";
+  const supports = answerSupportGemQuestion(gems, question, profile, lang, true, false) ?? "";
   const intro = en ? `${shown} gets better in three places:` : `${shown} mejora por tres sitios:`;
   const gemTitle = en ? "1. Its gem level." : "1. El nivel de su gema.";
   const treeTitle = en ? "2. The passive tree." : "2. El árbol de pasivas.";

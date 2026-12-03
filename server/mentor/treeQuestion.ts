@@ -10,9 +10,34 @@ import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { exportClassName } from "../../shared/passiveTree.js";
 import { treeRequestFromProfile } from "../../shared/passiveTreeRequest.js";
-import { advisePassiveTree, type TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
+import type { PassiveTreeAdviceResponse } from "../../shared/passiveTreeRequest.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
+import { localizeSkill } from "../advice/gemLocale.js";
+import { advisePassiveTree, classStartKey, type TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
+import { skillInQuestion } from "./gemQuestion.js";
 
 type Lang = "es" | "en";
+
+/** Las clases, como las dice alguien en una pregunta («soy bruja», «mi brujo», «a ranger»). */
+const CLASS_ASKS: ReadonlyArray<{ asks: RegExp; exportName: string; es: string; esOf: string; en: string }> = [
+  { asks: /\bguerrer[oa]s?\b|\bwarriors?\b/, exportName: "Warrior", es: "el Guerrero", esOf: "del Guerrero", en: "the Warrior" },
+  { asks: /\bmercenari[oa]s?\b|\bmercenary\b/, exportName: "Mercenary", es: "el Mercenario", esOf: "del Mercenario", en: "the Mercenary" },
+  { asks: /\bexplorador(?:a|es|as)?\b|\brangers?\b/, exportName: "Ranger", es: "la Exploradora", esOf: "de la Exploradora", en: "the Ranger" },
+  { asks: /\bcazador(?:a|es|as)?\b|\bhuntress\b/, exportName: "Huntress", es: "la Cazadora", esOf: "de la Cazadora", en: "the Huntress" },
+  { asks: /\bmonjes?\b|\bmonks?\b/, exportName: "Monk", es: "el Monje", esOf: "del Monje", en: "the Monk" },
+  { asks: /\bhechicer[oa]s?\b|\bsorceress\b/, exportName: "Sorceress", es: "la Hechicera", esOf: "de la Hechicera", en: "the Sorceress" },
+  { asks: /\bbruj[oa]s?\b|\bwitch\b/, exportName: "Witch", es: "la Bruja", esOf: "de la Bruja", en: "the Witch" },
+  { asks: /\bdruidas?\b|\bdruids?\b/, exportName: "Druid", es: "la Druida", esOf: "de la Druida", en: "the Druid" },
+];
+
+const EXAMPLE = {
+  es: "«Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?»",
+  en: "“I'm a witch and I use Fireball, where do I put my passive points?”",
+};
+const SHOW_CHARACTER = {
+  es: "Si ya llevas puntos puestos, enséñame tu personaje («Enseñarle mi personaje»): dentro marcas a mano los nodos que tienes, sin ningún programa, y te lo digo desde tu árbol de hoy, con el camino dibujado.",
+  en: "If you already have points spent, show me your character (“Show it my character”): inside you mark by hand the nodes you have, no program needed, and I'll tell you from your tree as it is today, with the path drawn.",
+};
 
 /**
  * «árbol», «pasivas», «qué notable», «puntos de pasiva», «skill tree», «passives».
@@ -36,6 +61,101 @@ function list(items: string[]): string {
   return items.map((line) => `- ${line}`).join("\n");
 }
 
+const pointsOf = (points: number, es: boolean) =>
+  es ? `${points} ${points === 1 ? "punto" : "puntos"}` : `${points} ${points === 1 ? "point" : "points"}`;
+
+/** Los notables propuestos, numerados: lo mismo con el árbol del personaje que desde la salida de una clase. */
+function offenceLines(advice: PassiveTreeAdviceResponse, es: boolean): string[] {
+  return advice.offence.map((step, index) => `${index + 1}. ${step.name} (${pointsOf(step.points, es)}): ${step.stats.join("; ")}. ${step.reasons.join(" ")}`);
+}
+
+/**
+ * Quien pregunta sin personaje (1-12-2026). Antes solo se le decía «enséñame
+ * tu personaje». Ahora, si dice su clase y su habilidad en la misma frase, se
+ * le contestan los primeros notables desde la salida de esa clase, con las
+ * mismas reglas que la tarjeta del árbol. Si falta una de las dos, se le pide
+ * esa.
+ */
+function answerVisitorTreeQuestion(knowledge: TreeKnowledge, question: string, lang: Lang): string {
+  const es = lang === "es";
+  const normalized = normalizeQuestion(question);
+  const named = skillInQuestion({ data: knowledge.gems, locale: knowledge.locale }, normalized, null);
+  const skill = named?.how === "named" ? named.skill : null;
+  // El nombre de la habilidad se quita antes de buscar la clase: «Marca del cazador» no es ser cazador.
+  let rest = ` ${normalized} `;
+  if (skill) {
+    for (const name of [skill.name, localizeSkill(skill, "en", knowledge.locale).name]) rest = rest.replace(` ${normalizeQuestion(name)} `, " ");
+  }
+  const asked = CLASS_ASKS.find((entry) => entry.asks.test(rest)) ?? null;
+  const skillShown = skill ? localizeSkill(skill, lang, knowledge.locale).name : null;
+  const classShown = asked ? (es ? asked.es : asked.en) : null;
+
+  if (asked && skill && skillShown && classShown) {
+    const start = classStartKey(knowledge.tree, asked.exportName);
+    const advice = start
+      ? advisePassiveTree(knowledge, {
+          characterClass: asked.exportName,
+          ascendancy: null,
+          passives: [start],
+          skills: [skill.name],
+          weapons: [],
+          defence: null,
+          usesArmour: false,
+          usesEvasion: false,
+          treeVersion: null,
+          lang,
+        })
+      : null;
+    if (advice && advice.offence.length > 0) {
+      const lines = [
+        es ? `Desde la salida ${asked.esOf}, para ${skillShown}:` : `From ${classShown}'s start, for ${skillShown}:`,
+        ...offenceLines(advice, es),
+      ];
+      if (advice.defence) {
+        const step = advice.defence;
+        lines.push(
+          es
+            ? `Si mueres mucho: ${step.name} (${pointsOf(step.points, es)}): ${step.stats.join("; ")}.`
+            : `If you die a lot: ${step.name} (${pointsOf(step.points, es)}): ${step.stats.join("; ")}.`,
+        );
+      }
+      return [
+        lines.join("\n"),
+        es
+          ? "Los puntos se cuentan desde cero: no sé cuáles tienes ya puestos. En el árbol del juego, escribe el nombre en «Busca aquí»."
+          : "The points are counted from scratch: I don't know which ones you already have. In the game's tree, type the name in the search box.",
+        es ? SHOW_CHARACTER.es : SHOW_CHARACTER.en,
+        es
+          ? "Sale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+          : "This comes from the official passive tree and the game's gem data, no AI.",
+      ].join("\n\n");
+    }
+    return [
+      es
+        ? `Desde la salida ${asked.esOf} no veo ningún notable cerca que ayude a ${skillShown}.`
+        : `From ${classShown}'s start I don't see any nearby notable that helps ${skillShown}.`,
+      es ? SHOW_CHARACTER.es : SHOW_CHARACTER.en,
+    ].join("\n\n");
+  }
+
+  const lead = es
+    ? "Depende de dos cosas: tu clase, porque cada una empieza en un sitio del árbol, y la habilidad con la que haces daño."
+    : "It depends on two things: your class, because each one starts somewhere different on the tree, and the skill you deal damage with.";
+  const ask =
+    asked && classShown
+      ? es
+        ? `Para ${classShown} me falta la habilidad con la que haces daño. Dímela en la misma frase y te digo los primeros notables desde tu salida y cuántos puntos cuesta cada uno. Por ejemplo: ${EXAMPLE.es}.`
+        : `For ${classShown} I'm missing the skill you deal damage with. Tell me in the same sentence and I'll give you the first notables from your start and how many points each one costs. For example: ${EXAMPLE.en}.`
+      : skill && skillShown
+        ? es
+          ? `Para ${skillShown} me falta tu clase. Dímela en la misma frase y te digo los primeros notables desde tu salida y cuántos puntos cuesta cada uno. Por ejemplo: ${EXAMPLE.es}.`
+          : `For ${skillShown} I'm missing your class. Tell me in the same sentence and I'll give you the first notables from your start and how many points each one costs. For example: ${EXAMPLE.en}.`
+        : es
+          ? `Dímelas en una frase y te digo los primeros notables desde tu salida y cuántos puntos cuesta cada uno. Por ejemplo: ${EXAMPLE.es}.`
+          : `Tell me both in one sentence and I'll give you the first notables from your start and how many points each one costs. For example: ${EXAMPLE.en}.`;
+  return [lead, ask, es ? SHOW_CHARACTER.es : SHOW_CHARACTER.en].join("\n\n");
+}
+
 export function answerPassiveTreeQuestion(
   knowledge: TreeKnowledge,
   question: string,
@@ -44,6 +164,9 @@ export function answerPassiveTreeQuestion(
 ): string | null {
   if (!isPassiveTreeQuestion(normalizeQuestion(question))) return null;
   const es = lang === "es";
+
+  // Quien pregunta desde la portada no tiene personaje ni la tarjeta del árbol.
+  if (profile && isVisitorProfile(profile)) return answerVisitorTreeQuestion(knowledge, question, lang);
 
   if (!profile || profile.passives.allocated.length === 0) {
     // Un novato no tiene código de PoB2: la web deja marcar el árbol a mano y
@@ -92,12 +215,10 @@ export function answerPassiveTreeQuestion(
   }
 
   const lines: string[] = [];
-  const skills = advice.skills.slice(0, 3).join(es ? ", " : ", ");
+  // Las dos primeras, igual que la tarjeta «Tu árbol de pasivas»: son las que hacen el daño.
+  const skills = advice.skills.slice(0, 2).join(es ? " y " : " and ");
   lines.push(es ? `Por dónde seguir en tu árbol (para ${skills}):` : `Where to go next in your tree (for ${skills}):`);
-  advice.offence.forEach((step, index) => {
-    const points = es ? `${step.points} ${step.points === 1 ? "punto" : "puntos"}` : `${step.points} ${step.points === 1 ? "point" : "points"}`;
-    lines.push(`${index + 1}. ${step.name} (${points}): ${step.stats.join("; ")}. ${step.reasons.join(" ")}`);
-  });
+  lines.push(...offenceLines(advice, es));
   if (advice.defence) {
     const step = advice.defence;
     lines.push(

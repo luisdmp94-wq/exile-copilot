@@ -90,6 +90,40 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
     expect(answer.answer).toContain(expected);
   });
 
+  // 3-12-2026, aviso de una jugadora: del jefe solo salían las fases, no cómo prepararse.
+  it("el jefe del acto 1, desde la portada: qué resistencia llevar y de dónde sale, antes que las fases", async () => {
+    const es = (await ask("¿Cómo mato al jefe del acto 1?")).answer;
+    expect(es).toMatch(/Antes de entrar:[^]*30–40 % de resistencia al hielo[^]*Beira[^]*anillo de zafiro[^]*La pelea:[^]*Fase 1/);
+    const en = (await ask("How do I beat the act 1 boss?", "en")).answer;
+    expect(en).toMatch(/Before you go in:[^]*30–40% cold resistance[^]*Beira[^]*Sapphire Ring[^]*The fight:[^]*Phase 1/);
+  });
+
+  // Repaso del 3-12-2026: «X me mata» daba «sin ver tu personaje no sé por qué mueres».
+  it("«el verdugo me mata» nombra a un jefe: contesta su guía, no el aviso general de morir", async () => {
+    for (const question of ["el verdugo me mata", "¿cómo mato al verdugo?", "no puedo con el verdugo"]) {
+      const answer = (await ask(question)).answer;
+      expect(answer, question).toContain("guillotina");
+      expect(answer, question).not.toContain("Sin ver tu personaje");
+    }
+    expect((await ask("The Executioner keeps killing me", "en")).answer).toContain("guillotine");
+    expect((await ask("Yama kills me", "en")).answer).toContain("pillars");
+    // El jefe final por su nombre: la respuesta entera, con la preparación.
+    expect((await ask("Geonor me mata")).answer).toMatch(/Antes de entrar:[^]*Beira[^]*La pelea:[^]*Fase 1/);
+    // Sin nombrar a nadie, sigue el aviso de siempre.
+    expect((await ask("me matan mucho en el acto 2")).answer).toContain("Sin ver tu personaje");
+  });
+
+  // Preguntas de visitantes del 2-12-2026 que acabaron en «esto aún no lo sé».
+  it("«¿ese mensaje es automático?» y «¿quién ha diseñado esta página?» tienen respuesta", async () => {
+    const automatic = await ask("ese mensaje es automatico?");
+    expect(automatic.intent).toBe("conversation");
+    expect(automatic.answer).toContain("soy un programa, no una persona");
+    expect((await ask("quien ha diseñado esta pagina?")).answer).toContain("hecha por un jugador");
+    expect((await ask("who made this site?", "en")).answer).toContain("made by a player");
+    // «¿Quién eres?» sigue con su presentación de siempre.
+    expect((await ask("quien eres")).answer).toContain("Soy el Mentor de Exile Copilot");
+  });
+
   it("lo que pide un personaje no se contesta en general: dice que le falta", async () => {
     const answer = await ask("¿Qué mejoro ahora?");
     expect(answer.intent).toBe("next_improvement");
@@ -98,15 +132,16 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
   });
 
   it("lo que no sabe, lo dice sin inventar y sugiere preguntas que un visitante sí puede hacer", async () => {
-    const answer = await ask("¿Qué clase es mejor para empezar?");
+    const answer = await ask("¿Dónde se farmea más rápido?");
     expect(answer.intent).toBe("unsupported");
-    expect(answer.answer).toContain("no me lo voy a inventar");
+    expect(answer.answer).toContain("Esto aún no lo sé, y no me lo voy a inventar");
+    expect(answer.answer).toContain("«Guía de tu acto»");
     expect(answer.unsupported?.examples).toEqual([
       "¿Qué build me hago para empezar?",
       "¿Cómo mato al jefe del acto 1?",
       "¿En qué gasto un Orbe exaltado?",
     ]);
-    expect((await ask("Which class is best to start?", "en")).unsupported?.examples[0]).toBe("What build should I make to start?");
+    expect((await ask("Where do I farm fastest?", "en")).unsupported?.examples[0]).toBe("What build should I make to start?");
   });
 });
 
@@ -126,7 +161,8 @@ describe("cuando la IA redacta", () => {
       route: vi.fn(async () => ({ topic: "none" as const, skill: null, support: null, wish: null })),
       write,
     };
-    const question = "soy nuevo, ¿por dónde empiezo?";
+    // Antes era «soy nuevo, ¿por dónde empiezo?», que desde el 2-12-2026 sale tal cual, sin IA.
+    const question = "¿qué es el espíritu y para qué sirve?";
     const answer = await answerMentorQuery(
       { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true },
       { ...deps, selector },
@@ -163,7 +199,33 @@ describe("la conversación de quien empieza", () => {
     expect(answer.intent).toBe("conversation");
     expect(answer.answer).toContain("Elige arma y habilidad principal");
     expect(answer.answer).toContain("guía del acto 1");
-    expect(answer.answer).toContain("No te digo qué clase es mejor");
+    expect(answer.answer).toContain("Qué clase es mejor no lo sé con datos");
     expect((await ask("I'm new, where do I start?", "en")).answer).toContain("Pick a weapon and a main skill");
+  });
+
+  // Antes caía en «¿qué mejoro?» por el «qué hacer» y pedía «tu equipo» a
+  // quien aún no tiene ni personaje (control de paráfrasis del 30-11, P2).
+  it.each([
+    "acabo de instalar el juego y no sé ni qué hacer",
+    "me acabo de bajar el juego, ¿qué hago?",
+    "acabo de comprarme el poe2 y estoy perdido",
+    "es la primera vez que juego, ayúdame",
+    "nunca he jugado a esto, ¿qué hago primero?",
+    "recién instalado, ¿qué debo hacer?",
+  ])("«%s» recibe los tres primeros pasos, no «necesito tu equipo»", async (question) => {
+    const answer = await ask(question);
+    expect(answer.intent).toBe("conversation");
+    expect(answer.answer).toContain("Elige arma y habilidad principal");
+    expect(answer.answer).not.toContain("necesito tu equipo");
+  });
+
+  it("lo mismo en inglés: «just installed the game», «first time playing»", async () => {
+    expect((await ask("just installed the game and I have no idea what to do", "en")).answer).toContain("Pick a weapon and a main skill");
+    expect((await ask("first time playing, what should I do?", "en")).answer).toContain("Pick a weapon and a main skill");
+  });
+
+  it("comprar o no haber jugado con una cosa no es ser nuevo", async () => {
+    expect((await ask("acabo de comprar un arco, ¿qué hago con él?")).answer).not.toContain("Bienvenido");
+    expect((await ask("nunca he jugado con ballesta, ¿qué habilidades hay?")).answer).not.toContain("Bienvenido");
   });
 });

@@ -11,7 +11,7 @@
  */
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
-import { reviewCharacter } from "../../shared/quickReview.js";
+import { maxGemLevelFor, reviewCharacter } from "../../shared/quickReview.js";
 import type { AdviceLang, GemAttribute, GemSkill, GemSupport } from "../../shared/supportGemAdvice.js";
 import {
   findSkillAnyLang,
@@ -19,6 +19,7 @@ import {
   localizeSupport,
   toSpanishGemName,
 } from "../advice/gemLocale.js";
+import { damageSkillsOf, playStyleOf, wastedGearLines, type DamageSkill } from "./damageSkills.js";
 import { isSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
@@ -822,9 +823,47 @@ export function answerAttributeQuestion(
 /** Los hallazgos de la revisión rápida que hablan de pegar más, no de aguantar. */
 const DAMAGE_FINDINGS = new Set(["weapon", "gem", "contagion", "curse"]);
 
+const listOf = (parts: readonly string[], en: boolean): string =>
+  parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${parts[parts.length - 1]}`;
+
 /**
- * Lo que la revisión rápida ve de daño en este personaje, o null si con lo que
- * sabe no ve nada (entonces contesta el motor de siempre).
+ * Las gemas de daño que van por debajo de lo que deja el nivel del personaje,
+ * dichas por su nombre. Las que da una pieza no entran: no se suben con gemas.
+ */
+function gemLevelFinding(
+  own: readonly DamageSkill[],
+  max: number,
+  en: boolean,
+): { severity: number; text: string } | null {
+  const behind = own.filter((entry) => entry.level !== null && entry.level < max);
+  if (behind.length === 0) return null;
+  const worst = Math.max(...behind.map((entry) => max - (entry.level as number)));
+  const sameLevel = behind.every((entry) => entry.level === behind[0]!.level);
+  const one = behind.length === 1;
+  const names = listOf(
+    behind.map((entry) => (sameLevel ? entry.name : `${entry.name} (${en ? "level" : "nivel"} ${entry.level})`)),
+    en,
+  );
+  const what = en
+    ? sameLevel
+      ? `${names} ${one ? "is" : "are"} at level ${behind[0]!.level} and you can take ${one ? "it" : "them"} to ${max}.`
+      : `${names} are behind: you can take them to ${max}.`
+    : sameLevel
+      ? `${names} ${one ? "está" : "están"} a nivel ${behind[0]!.level} y puedes ${one ? "llevarla" : "llevarlas"} a ${max}.`
+      : `${names} van por debajo: puedes llevarlas a ${max}.`;
+  const how = en
+    ? `Level ${one ? "it" : "them"} up with an Uncut Skill Gem of level ${max} or higher: press the ↑ arrow next to ${one ? "the skill" : "each skill"}. It's free damage.`
+    : `${one ? "Súbela" : "Súbelas"} con una gema sin tallar de nivel ${max} o más: pulsa la flecha ↑ junto a ${one ? "la habilidad" : "cada habilidad"}. Es daño gratis.`;
+  return { severity: worst >= 2 ? Math.min(85, 65 + worst * 5) : 30, text: `${what} ${how}` };
+}
+
+/**
+ * Lo que se ve de daño en este personaje, o null si con lo que se sabe no se ve
+ * nada (entonces contesta el motor de siempre).
+ *
+ * Mira las habilidades que de verdad hacen el daño (`damageSkillsOf`), no la
+ * primera de la lista, y las nombra (2-12-2026). Cuando no reconoce ninguna
+ * habilidad de daño (una build solo de esbirros), mira la primera, como antes.
  */
 export function answerDamageQuestion(
   gems: GemKnowledge,
@@ -833,36 +872,99 @@ export function answerDamageQuestion(
 ): string | null {
   if (!profile || profile.skills.length === 0) return null;
   const en = lang === "en";
+  const damage = damageSkillsOf(gems, profile, lang);
+  const own = damage.filter((entry) => entry.grantedBy === null);
   const main = profile.skills[0]!;
   const weapon = profile.items.find((item) => item.slot === "weapon") ?? null;
   const socketed = socketedNames(gems, profile);
   const usesCurse = curseGems(gems).some((skill) => socketed.has(normalizeQuestion(skill.name)));
+  const level = profile.level > 0 ? profile.level : null;
+  // Con habilidades de daño reconocidas, el nivel de las gemas se mira aquí, una a una.
   const review = reviewCharacter(
     {
-      level: profile.level > 0 ? profile.level : null,
+      level,
       act: null,
-      mainSkill: toSpanishGemName(gems.data, gems.locale, main.mainSkill || main.label),
-      mainSkillGemLevel: main.level ?? null,
+      mainSkill: damage[0]?.skill.name ?? toSpanishGemName(gems.data, gems.locale, main.mainSkill || main.label),
+      mainSkillGemLevel: damage.length > 0 ? null : (main.level ?? null),
       // De un arma única no se juzga el nivel: se lleva por lo que hace, no por su base.
       weaponItemLevel: weapon && weapon.rarity !== "unique" ? (weapon.itemLevel ?? null) : null,
       resistances: { fire: null, cold: null, lightning: null },
       ascendancyPoints: null,
       ascendancy: profile.ascendancy ?? null,
       usesCurse,
-      otherSkills: profile.skills.slice(1).map((setup) => toSpanishGemName(gems.data, gems.locale, setup.mainSkill || setup.label)),
+      otherSkills: profile.skills.map((setup) => toSpanishGemName(gems.data, gems.locale, setup.mainSkill || setup.label)),
     },
     lang,
   );
-  const findings = [...review.top, ...review.rest].filter((finding) => DAMAGE_FINDINGS.has(finding.id));
-  if (findings.length === 0) return null;
+  const findings = [...review.top, ...review.rest]
+    .filter((finding) => DAMAGE_FINDINGS.has(finding.id))
+    .map((finding) => ({ severity: finding.severity, text: `${sentence(finding.title)} ${finding.action}` }));
 
-  const lines = findings.map((finding, index) => `${index + 1}. ${sentence(finding.title)} ${finding.action}`);
-  const blind =
-    main.level === undefined
-      ? en
-        ? "\n\nI don't know your main gem's level: tell me in the quick review and I'll say if it's behind."
-        : "\n\nNo sé el nivel de tu gema principal: dímelo en la revisión rápida y te digo si va atrasada."
-      : "";
+  const gemFinding = level !== null ? gemLevelFinding(own, maxGemLevelFor(level), en) : null;
+  if (gemFinding) findings.push(gemFinding);
+
+  // Líneas de daño del equipo que no le llegan a su forma de pegar.
+  const style = playStyleOf(gems, profile, damage);
+  const wasted = wastedGearLines(profile, style).filter((entry) => entry.reason !== "rarity");
+  if (wasted.length > 0) {
+    const attack = wasted.some((entry) => entry.reason === "attack");
+    const why = en
+      ? attack
+        ? "they're for attacks and you hit with spells"
+        : "they don't apply to how you deal damage"
+      : attack
+        ? "son para ataques y tú pegas con hechizos"
+        : "no se aplican a tu forma de pegar";
+    findings.push({
+      // Detrás de subir una gema, que es gratis: cambiar una pieza cuesta.
+      severity: 25,
+      text: en
+        ? `Your gear has ${wasted.length} damage ${wasted.length === 1 ? "line that doesn't" : "lines that don't"} reach you: ${why}. Ask me “What should I change in my gear?”.`
+        : `En tu equipo hay ${wasted.length} ${wasted.length === 1 ? "línea de daño que no te llega" : "líneas de daño que no te llegan"}: ${why}. Pregúntame «¿Qué cambio de mi equipo?».`,
+    });
+  }
+  if (findings.length === 0) return null;
+  findings.sort((a, b) => b.severity - a.severity);
+
+  // Quién hace el daño, dicho antes que nada.
+  const overTime = damage.filter((entry) => entry.overTime);
+  const invested = damage.some((entry) => entry.supports > 0);
+  const who =
+    damage.length === 0
+      ? ""
+      : [
+          en
+            ? `Your damage comes from ${listOf(damage.map((entry) => entry.name), en)}${invested && damage.length > 1 ? ": the ones you put support gems on" : ""}.`
+            : `Tu daño lo ${damage.length === 1 ? "hace" : "hacen"} ${listOf(damage.map((entry) => entry.name), en)}${invested && damage.length > 1 ? ": son las que llevan asistencias" : ""}.`,
+          overTime.length === 0 || damage.length === 1
+            ? ""
+            : en
+              ? `${listOf(overTime.map((entry) => entry.name), en)} ${overTime.length === 1 ? "deals" : "deal"} damage over time.`
+              : `${listOf(overTime.map((entry) => entry.name), en)} ${overTime.length === 1 ? "hace" : "hacen"} daño con el tiempo.`,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+  const lines = findings.map((finding, index) => `${index + 1}. ${finding.text}`);
+  const granted = damage
+    .filter((entry) => entry.grantedBy !== null)
+    .map((entry) =>
+      en
+        ? `${entry.name}${entry.level !== null ? ` (level ${entry.level})` : ""} comes from your item “${entry.grantedBy}”: its level doesn't go up with uncut gems.`
+        : `${entry.name}${entry.level !== null ? ` (nivel ${entry.level})` : ""} te la da tu pieza «${entry.grantedBy}»: su nivel no se sube con gemas sin tallar.`,
+    );
+  const levelKnown = damage.length > 0 ? own.some((entry) => entry.level !== null) || own.length === 0 : main.level !== undefined;
+  const blind = levelKnown
+    ? ""
+    : en
+      ? "I don't know your main gem's level: tell me in the quick review and I'll say if it's behind."
+      : "No sé el nivel de tu gema principal: dímelo en la revisión rápida y te digo si va atrasada.";
+  const more =
+    damage.length === 0
+      ? ""
+      : en
+        ? `To fine-tune one: “How do I improve ${(own[0] ?? damage[0]!).name}?”. How much damage you deal I don't work out.`
+        : `Para afinar una: «¿Cómo mejoro ${(own[0] ?? damage[0]!).name}?». Cuánto daño haces no lo calculo.`;
   const intro = en ? "What's holding your damage back, in order:" : "Lo que más te frena el daño, por orden:";
-  return `${intro}\n${lines.join("\n")}${blind}\n\n${sourceNote(lang)}`;
+  return [who, `${intro}\n${lines.join("\n")}`, granted.join(" "), blind, more, sourceNote(lang)].filter(Boolean).join("\n\n");
 }

@@ -104,6 +104,16 @@ function extractElements(xml: string, tag: string): Array<{ attrs: Record<string
   return elements;
 }
 
+/**
+ * El texto de un <Item> sin sus elementos hijos. Las versiones nuevas de PoB2
+ * guardan dentro «<ModRange id="1" range="0.5"/>», uno por modificador: no son
+ * líneas del objeto (3-12-2026: la arquera de Luis traía 83 de 193 «modificadores»
+ * así, y PoB2 avisaba de 81 líneas que no entendía).
+ */
+function itemTextOnly(body: string): string {
+  return body.replace(/<([A-Za-z]\w*)\b[^<>]*>[\s\S]*?<\/\1>|<[A-Za-z][^<>]*\/>/g, "");
+}
+
 function finiteNumber(value: string | undefined): number | undefined {
   if (value === undefined || value.trim() === "") return undefined;
   const parsed = Number(value);
@@ -128,6 +138,9 @@ function readPlayerStats(buildBody: string): Map<string, number> {
 const SLOT_MAP: Record<string, ItemSlot> = {
   "weapon 1": "weapon",
   "weapon 2": "offhand",
+  // El segundo juego de armas de PoB2.
+  "weapon 1 swap": "weapon2",
+  "weapon 2 swap": "offhand2",
   helmet: "helmet",
   "body armour": "body",
   gloves: "gloves",
@@ -143,6 +156,13 @@ const SLOT_MAP: Record<string, ItemSlot> = {
   "charm 3": "charm",
 };
 
+const HELD_WHEN_SECOND_SET: Partial<Record<ItemSlot, ItemSlot>> = {
+  weapon: "weapon2",
+  offhand: "offhand2",
+  weapon2: "weapon",
+  offhand2: "offhand",
+};
+
 function slotFromPobName(name: string): ItemSlot {
   return SLOT_MAP[name.trim().toLowerCase()] ?? "other";
 }
@@ -151,6 +171,8 @@ function itemClassForSlot(slot: ItemSlot): string {
   const labels: Record<ItemSlot, string> = {
     weapon: "Weapons",
     offhand: "Off Hands",
+    weapon2: "Weapons",
+    offhand2: "Off Hands",
     helmet: "Helmets",
     body: "Body Armours",
     gloves: "Gloves",
@@ -238,17 +260,24 @@ function extractActiveItems(xml: string, warnings: string[]): Item[] {
   const itemBodies = new Map<string, string>();
   for (const element of extractElements(itemsElement.body, "Item")) {
     const id = element.attrs.id;
-    if (id) itemBodies.set(id, decodeXmlText(element.body).trim());
+    if (id) itemBodies.set(id, decodeXmlText(itemTextOnly(element.body)).trim());
   }
   const sets = extractElements(itemsElement.body, "ItemSet");
   const activeSet = sets.find((set) => set.attrs.id === activeId) ?? sets[0];
   if (!activeSet) return [];
 
+  // Con «usar el segundo juego de armas» marcado en PoB2, sus números salen de
+  // ese juego: es el que el jugador empuña, así que va a los huecos principales.
+  const usesSecondSet = /^true$/i.test(
+    activeSet.attrs.useSecondWeaponSet ?? itemsElement.attrs.useSecondWeaponSet ?? "",
+  );
   const result: Item[] = [];
   let parserWarningCount = 0;
   for (const slotElement of extractElements(activeSet.body, "Slot")) {
     const pobSlot = slotElement.attrs.name ?? "";
-    if (/\bswap\b/i.test(pobSlot)) continue;
+    // El segundo juego de armas se guarda en sus dos huecos; cualquier otro
+    // hueco «Swap» que PoB2 añada se sigue dejando fuera.
+    if (/\bswap\b/i.test(pobSlot) && slotFromPobName(pobSlot) === "other") continue;
     const itemId = slotElement.attrs.itemId;
     if (!itemId || itemId === "0") continue;
     const raw = itemBodies.get(itemId);
@@ -256,7 +285,8 @@ function extractActiveItems(xml: string, warnings: string[]): Item[] {
       warnings.push(`No verificado — PoB referencia el objeto ${itemId} en ${pobSlot}, pero no incluye su texto.`);
       continue;
     }
-    const slot = slotFromPobName(pobSlot);
+    const named = slotFromPobName(pobSlot);
+    const slot = usesSecondSet ? (HELD_WHEN_SECOND_SET[named] ?? named) : named;
     const parsed = parseItemText(normalizePobItemText(raw, slot));
     parserWarningCount += parsed.warnings.length;
     parsed.item.slot = slot;

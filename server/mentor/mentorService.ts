@@ -34,6 +34,7 @@ import {
   type PriceLookup,
 } from "../engine/engine.js";
 import { ENGINE_VERSION } from "../engine/rules.js";
+import { damageSkillsOf } from "./damageSkills.js";
 import { answerImproveSkillQuestion, answerSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
 import {
   answerAttributeQuestion,
@@ -45,16 +46,31 @@ import {
   isSupportTierQuestion,
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
-import { answerBasicsQuestion, answerItemCompareQuestion } from "./basicsQuestions.js";
-import { answerSkillChoiceTopic } from "./skillChoiceQuestions.js";
+import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
+import {
+  answerAscendancyQuestion,
+  answerBasicsQuestion,
+  answerItemCompareQuestion,
+  isResistanceAmountQuestion,
+} from "./basicsQuestions.js";
+import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
+import {
+  answerDyingWithoutCharacter,
+  answerFirstDayQuestion,
+  answerNewcomerWithCharacter,
+  answerRespecQuestion,
+  isRaiseResistanceQuestion,
+} from "./firstDayQuestions.js";
+import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
-import { answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
+import { answerAboutMentor } from "./aboutMentor.js";
+import { answerFinalBossQuestion, answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
 import {
   adoptSupportGroups,
   alreadySaid,
   anotherSupports,
-  answerLines,
+  answerLinesMarked,
   arrangeSaid,
   asksForAnother,
   asksForMore,
@@ -73,6 +89,8 @@ import {
   type WriterVocabulary,
 } from "./mentorWriter.js";
 import type { TreeKnowledge } from "../advice/passiveTreeAdvisor.js";
+import { toSpanishGemName } from "../advice/gemLocale.js";
+import { maxGemLevelFor } from "../../shared/quickReview.js";
 import {
   MentorAiError,
   type MentorAiContext,
@@ -180,15 +198,40 @@ const VISITOR_SUGGESTIONS = {
   en: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
 } as const;
 
-const NEWCOMER =
-  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bempiezo de cero\b|\bi ?m new\b|\bi am new\b|\bjust started\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bnew player\b|\bnew to (?:the game|poe|path of exile)\b/;
+/**
+ * Dice que es nuevo, con sus palabras: «soy nuevo», «acabo de instalar el
+ * juego», «es la primera vez que juego». Los verbos de comprar o bajar piden
+ * «el juego» detrás: «acabo de comprar un arco» no es de un recién llegado.
+ */
+const SAYS_NEW_PATTERNS: readonly RegExp[] = [
+  /\bsoy nuev[oa]\b|\bacabo de empezar\b|\bempiezo de cero\b/,
+  /\bacabo de (?:instalar|descargar|bajar|comprar|pillar)(?:me)? (?:el juego|este juego|el poe ?2?|poe ?2?|path of exile)\b/,
+  /\bacabo de (?:instalarlo|instalarmelo|descargarlo|descargarmelo)\b/,
+  /\brecien (?:instalado|empezado|llegado)\b|\brecien empiezo\b|\bmi primer dia\b/,
+  /\bprimera vez (?:que (?:lo )?juego|jugando|en (?:el|este) juego)\b/,
+  /\b(?:nunca he jugado|no he jugado nunca) (?:a esto|a este juego|al juego|al? poe ?2?|al? path of exile)\b/,
+  // Inglés
+  /\bi ?m new\b|\bi am new\b|\bjust started\b|\bnew player\b|\bnew to\b/,
+  /\bjust (?:installed|downloaded|bought|got) (?:it|the game|this game|poe ?2?|path of exile)\b/,
+  /\bfirst time playing\b|\bmy first (?:day|time)\b/,
+  /\bnever played (?:it|this|the game|this game|poe ?2?|path of exile)\b/,
+];
+/** Pregunta por dónde empezar, diga o no que es nuevo. */
+const ASKS_WHERE_TO_START =
+  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b/;
 
 /**
  * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
  * primeros pasos que la web sí puede dar. No dice qué clase es mejor.
  */
 function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterProfile, lang: AnswerLang): string | null {
-  if (!isVisitorProfile(profile) || !NEWCOMER.test(` ${normalizedQuestion} `)) return null;
+  const saysNew = SAYS_NEW_PATTERNS.some((pattern) => pattern.test(normalizedQuestion));
+  if (!saysNew && !ASKS_WHERE_TO_START.test(normalizedQuestion)) return null;
+  if (!isVisitorProfile(profile)) {
+    // Con personaje, solo si dice que es nuevo: «quiero montar mi build, ¿por
+    // dónde empiezo?» es de elegir habilidades, y la contesta esa regla.
+    return saysNew && !/\bbuilds?\b/.test(normalizedQuestion) ? answerNewcomerWithCharacter(lang) : null;
+  }
   return lang === "en"
     ? [
         "Welcome. To get started in Path of Exile 2, in this order:",
@@ -196,7 +239,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
         "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
         "",
-        "I won't tell you which class is best: I can't answer that with data.",
+        "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
       ].join("\n")
     : [
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
@@ -204,7 +247,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
         "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
         "",
-        "No te digo qué clase es mejor: eso no sé contestarlo con datos.",
+        "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
       ].join("\n");
 }
 
@@ -277,18 +320,20 @@ function unsupportedAnswer(
     answer:
       isVisitorProfile(options.profile)
         ? langOf(options) === "en"
-          ? "I can't answer that with data yet, and I won't make it up. What I can tell you: how to put " +
+          ? "I don't know this yet, and I won't make it up. What I can tell you: how to put " +
             "your build together step by step, which skills work with your weapon, which support gem to " +
-            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are."
-          : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
+            "use, how the act bosses fight, what a currency does and what spirit or ascendancy are. " +
+            "Meanwhile: the act guides, under “Your act's guide”."
+          : "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: cómo " +
             "montar tu build paso a paso, qué habilidades valen con tu arma, qué asistencia poner, cómo " +
-            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia."
+            "pelean los jefes de cada acto, qué hace una moneda y qué son el espíritu o la ascendencia. " +
+            "Mientras tanto: las guías por acto, en «Guía de tu acto»."
         : langOf(options) === "en"
-        ? "I can't answer that with data yet, and I won't make it up. What I can tell you: what to " +
+        ? "I don't know this yet, and I won't make it up. What I can tell you: what to " +
           "improve first, why you die or lack damage, which support gem to use, which skill to engrave " +
           "with an uncut gem, which curses and minion gems exist, what to raise in attributes and where " +
           "to go next in the passive tree."
-        : "Eso todavía no sé contestarlo con datos, y no me lo voy a inventar. Lo que sí sé decirte: qué " +
+        : "Esto aún no lo sé, y no me lo voy a inventar. Lo que sí sé decirte: qué " +
           "mejorar primero, por qué mueres o te falta daño, qué asistencia poner, qué habilidad tallar con " +
           "una gema sin tallar, qué maldiciones y gemas de esbirro hay, qué subir en atributos y por dónde " +
           "seguir en el árbol.",
@@ -309,6 +354,21 @@ function unsupportedAnswer(
     model: fallback?.model ?? null,
     fallbackReason: fallback?.reason ?? null,
   });
+}
+
+/**
+ * Respuestas que salen tal cual aunque haya IA (paso 3 del plan de
+ * lanzamiento, 30-11-2026). Las del primer día empiezan por lo que el Mentor
+ * NO sabe («cuál es la mejor no lo sé con datos») y citan el juego entre
+ * comillas. Al redactarlas, la IA quitó esa frase y puso una suya («algunas
+ * clases son más cómodas para principiantes»): un dato inventado. No pasan
+ * por la redacción.
+ */
+const verbatimAnswers = new WeakSet<object>();
+function verbatimAnswer(options: MentorQueryOptions, normalizedQuestion: string, answer: string): MentorAnswer {
+  const built = gemQuestionAnswer(options, normalizedQuestion, answer);
+  verbatimAnswers.add(built);
+  return built;
 }
 
 /** Respuesta a una pregunta de gemas de asistencia: texto de las reglas, sin motor ni IA. */
@@ -499,20 +559,74 @@ function answerFromRecommendation(
 }
 
 /**
- * «Me falta daño» sin nada que corregir en arma, supports ni atributos. Señala
- * lo que más daño da en campaña y aún no compruebo con equipo: el nivel de la
- * gema principal.
+ * «Me falta daño» sin nada que corregir en arma, asistencias ni atributos.
+ * Empieza por lo que puede hacer (30-11-2026: Luis leyó «no veo una causa
+ * clara» lo primero y no le sirvió): el nivel de la gema principal, con el
+ * número que le toca a su nivel, y por dónde seguir. Lo que no ve, al final.
  */
-function damageNothingFoundAnswer(lang: AnswerLang): string {
-  return lang === "en"
-    ? "In what I can check (your weapon, your main skill's support gems and your attributes) " +
-        "I don't see a clear cause. What usually gives the most damage while levelling is your " +
-        "main skill gem's level: raise it with an uncut gem of a higher level, as far as your " +
-        "character level allows. The quick review tells you if it's behind."
-    : "En lo que puedo revisar (tu arma, los apoyos de tu habilidad principal y tus atributos) " +
-        "no veo una causa clara. Lo que más daño suele dar mientras subes de nivel es el nivel " +
-        "de tu gema principal: súbela con una gema sin tallar de más nivel, hasta donde te deje " +
-        "tu personaje. La revisión rápida te dice si va atrasada.";
+function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | null, gems: GemKnowledge | null): string {
+  const en = lang === "en";
+  const first = profile?.skills[0] ?? null;
+  // La principal es la que hace su daño (`damageSkillsOf`) y es una gema suya,
+  // no la primera del código de PoB2. Si no se reconoce ninguna de daño (una
+  // build de esbirros), la primera, como antes. Si su daño solo viene de una
+  // pieza, no se nombra ninguna: su nivel no se sube con gemas.
+  const damage = gems ? damageSkillsOf(gems, profile, lang) : [];
+  const own = damage.find((entry) => entry.grantedBy === null) ?? null;
+  const rawName = first ? first.mainSkill || first.label : "";
+  const skill =
+    damage.length > 0
+      ? (own?.name ?? null)
+      : rawName
+        ? !en && gems
+          ? toSpanishGemName(gems.data, gems.locale, rawName)
+          : rawName
+        : null;
+  const level = profile && profile.level > 0 && profile.levelSource !== "placeholder" ? profile.level : null;
+  const max = level === null ? null : maxGemLevelFor(level);
+  const gemLevel = damage.length > 0 ? (own?.level ?? null) : first?.level && first.level > 0 ? first.level : null;
+  // De las asistencias solo se mira cuántas lleva (regla «enlaces-skill»), no si son las que mejor
+  // le van: decir «las asistencias están bien» y proponer otras en el turno siguiente se contradecía.
+  // Esa regla cuenta las de la primera habilidad: la que hace el daño solo se nombra si lleva al
+  // menos las mismas, que entonces lo revisado vale también para ella.
+  const counted = own === null || own.supports >= (first?.supports.length ?? 0);
+  const supportsOf = skill && counted
+    ? en
+      ? `how many support gems ${skill} has`
+      : `cuántas asistencias lleva ${skill}`
+    : en
+      ? "how many support gems your main skill has"
+      : "cuántas asistencias lleva tu habilidad principal";
+  const tree = en
+    ? "Another way to hit harder: the passive tree. Ask me “Where do I put my passive points?”."
+    : "Otra vía para pegar más: el árbol de pasivas. Pregúntame «¿Dónde pongo los puntos de pasiva?».";
+
+  // Sabe el nivel de la gema y no va atrasada (si lo fuera, lo habría dicho la revisión).
+  if (skill && gemLevel !== null && max !== null) {
+    return en
+      ? `I checked your weapon, ${supportsOf}, your attributes and its gem level (${gemLevel}, as high as your level allows): I see nothing to fix there.\n\n` +
+          `Where to go next to hit harder: the passive tree (ask me “Where do I put my passive points?”) and a better weapon ` +
+          `(when one drops, Guides → “Compare an item” tells you if it beats yours).`
+      : `He revisado tu arma, ${supportsOf}, tus atributos y el nivel de su gema (${gemLevel}, lo que te deja tu nivel): ahí no veo nada que arreglar.\n\n` +
+          `Por dónde seguir para pegar más: el árbol de pasivas (pregúntame «¿Dónde pongo los puntos de pasiva?») y un arma mejor ` +
+          `(cuando te caiga una, Guías → «Compara una pieza» te dice si gana a la tuya).`;
+  }
+  const gemLine =
+    skill && max !== null
+      ? en
+        ? `What gives the most damage while levelling is your main gem's level. At character level ${level} you can have ${skill} at level ${max}: ` +
+          `if yours is lower, level it up with an Uncut Skill Gem of level ${max} or higher (the ↑ arrow next to the skill). I don't know what level yours is.`
+        : `Lo que más daño da mientras subes es el nivel de tu gema principal. A tu nivel (${level}) puedes tener ${skill} a nivel ${max}: ` +
+          `si la llevas por debajo, súbela con una gema sin tallar de nivel ${max} o más (flecha ↑ junto a la habilidad). No sé a qué nivel la llevas.`
+      : en
+        ? "What gives the most damage while levelling is your main gem's level: level it up with a higher Uncut Skill Gem " +
+          "(the ↑ arrow next to the skill), as far as your character level allows."
+        : "Lo que más daño da mientras subes es el nivel de tu gema principal: súbela con una gema sin tallar de más nivel " +
+          "(flecha ↑ junto a la habilidad), hasta donde te deje tu nivel.";
+  const rest = en
+    ? `In the rest of what I can check (your weapon, ${supportsOf} and your attributes) I see nothing to fix. ${tree}`
+    : `En lo demás que puedo revisar (tu arma, ${supportsOf} y tus atributos) no veo nada que arreglar. ${tree}`;
+  return `${gemLine}\n\n${rest}`;
 }
 
 function focusNothingFoundAnswer(
@@ -523,17 +637,20 @@ function focusNothingFoundAnswer(
   focus: MentorQuestionFocus = "survival",
   /** Con foco daño: lo más grave de aguante que sí se ve, para no callárselo. */
   alsoSeen?: Recommendation,
+  /** Con foco daño: de quién se habla, para decir su habilidad y el nivel de gema que le toca. */
+  who: { profile: CharacterProfile | null; gems: GemKnowledge | null } = { profile: null, gems: null },
 ): MentorAnswer {
+  // En una línea: ha preguntado por el daño. El detalle, si lo pide (antes era media respuesta).
   const also =
     focus === "damage" && alsoSeen
       ? lang === "en"
-        ? `\n\nIt isn't damage, but I do see something else that gets you killed sooner: “${alsoSeen.title}”. ${alsoSeen.action}`
-        : `\n\nNo es de daño, pero sí veo otra cosa que te hace morir antes: «${alsoSeen.title}». ${alsoSeen.action}`
+        ? `\n\nBesides damage, I see something that gets you killed sooner: “${alsoSeen.title}”. Ask me “Why do I die so much?” and we go through it.`
+        : `\n\nAparte del daño, veo algo que te mata antes: «${alsoSeen.title}». Pregúntame «¿Por qué muero tanto?» y lo vemos.`
       : "";
   return MentorAnswerSchema.parse({
     intent: "explain_priority",
     normalizedQuestion,
-    answer: focus === "damage" ? damageNothingFoundAnswer(lang) + also : lang === "en"
+    answer: focus === "damage" ? damageNothingFoundAnswer(lang, who.profile, who.gems) + also : lang === "en"
       ? "In what I can check (elemental resistances, chaos resistance, life and empty gear slots) " +
         "I don't find a clear cause for your deaths. It may be something I don't check yet, like " +
         "armour, evasion, energy shield or the exact mechanic that kills you. If you tell me what " +
@@ -1266,9 +1383,28 @@ function noSafeAction(
   });
 }
 
-export function answerMentorQuery(
+export async function answerMentorQuery(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies = {},
+): Promise<MentorAnswer> {
+  const answer = await answerQuery(options, deps);
+  // Un botón de la web no es una pregunta escrita: no nombra nada.
+  if (options.intentHint !== undefined) return answer;
+  // «…en los rituales»: de eso no hay datos y se dice antes del consejo, con
+  // reglas y con IA. La respuesta que sigue es la misma de siempre.
+  const noticed = withNoDataNotice(
+    answer.answer,
+    options.question,
+    deps.gems ?? null,
+    langOf(options),
+    answer.intent === "unsupported",
+  );
+  return noticed === answer.answer ? answer : { ...answer, answer: noticed };
+}
+
+function answerQuery(
+  options: MentorQueryOptions,
+  deps: MentorQueryDependencies,
 ): Promise<MentorAnswer> {
   const selector = deps.selector ?? null;
   // Pregunta por una comparación de equipo abierta: su propio camino, sin
@@ -1319,7 +1455,10 @@ const NOT_A_FACT_RE = /Sale de los datos del juego y de reglas fijas, sin IA\.|T
  */
 function rulesLines(answer: MentorAnswer, tema: string, lang: AnswerLang): TopicLine[] {
   const next = answer.nextAction ? [nextStepLine(answer, lang)] : [];
-  return [...answerLines(answer.answer.replace(NOT_A_FACT_RE, "")), ...next].map((texto) => ({ tema, texto }));
+  return [
+    ...answerLinesMarked(answer.answer.replace(NOT_A_FACT_RE, "")).map((line) => ({ tema, texto: line.texto, ...(line.lista ? { lista: true } : {}) })),
+    ...next.map((texto) => ({ tema, texto })),
+  ];
 }
 
 /**
@@ -1361,6 +1500,8 @@ async function converse(
 
   /** Lo que sale si la IA no llega a redactar. */
   let base = await buildAnswer(options, rulesOnly);
+  // Las respuestas del primer día salen como las escriben las reglas.
+  if (verbatimAnswers.has(base)) return base;
   /** La respuesta de las reglas, sin el «Entiendo que…», como dato. */
   let rules = base;
   let understood = false;
@@ -1402,11 +1543,17 @@ async function converse(
 
   // Sin nada con lo que redactar: primero, de qué tema es (tarea 12, paso 1).
   if (base.intent === "unsupported" && !hasEarlier && guide === null && topic.length === 0) {
-    if (selector.route === undefined) return base;
+    // De un tema sin datos (rituales, joyas…) la IA no busca otra regla que la
+    // conteste: sale el «no lo sé» con el tema nombrado (2-12-2026, la joya
+    // que acabó en gemas de asistencia).
+    if (selector.route === undefined || noDataTopicsIn(options.question, gems).length > 0) return base;
     const result = await understand(options, deps, selector as WritingSelector & RoutingSelector, normalizedQuestion);
     if ("answer" in result) return result.answer;
     const routedRules = await buildAnswer({ ...options, question: result.routed.question }, rulesOnly, true);
     if (routedRules.intent === "unsupported") return understoodNothing(options, normalizedQuestion, selector);
+    // Las respuestas del primer día salen como las escriben las reglas, también
+    // cuando ha sido la IA quien ha entendido la pregunta.
+    if (verbatimAnswers.has(routedRules)) return understoodAnswer(routedRules, result.routed, normalizedQuestion, selector, lang);
     rules = routedRules;
     base = understoodAnswer(routedRules, result.routed, normalizedQuestion, selector, lang);
     topic = gems ? topicLines(gems, result.routed.question, options.profile, lang, firstPick) : [];
@@ -1496,9 +1643,11 @@ async function converse(
     // elige ninguna: salen las tres siguientes, con una entrada fija (la suya
     // decía que no había más).
     const another = !firstPick && asksForAnother(options.question) ? anotherSupports(decision.fichas, fichas, listedLast) : null;
+    // La única entrada que se enseña es esta, que escribe el servidor: la de la IA no sale.
+    const serverIntro = another !== null ? (lang === "en" ? "These I had not told you yet:" : "Estas no te las había dicho:") : "";
     const completed =
       another !== null
-        ? { ...decision, intro: lang === "en" ? "These I had not told you yet:" : "Estas no te las había dicho:", fichas: another }
+        ? { ...decision, fichas: another }
         : firstPick || showsNextStep
           ? decision
           : { ...decision, fichas: topUpSupports(decision.fichas, fichas) };
@@ -1508,6 +1657,8 @@ async function converse(
       [JSON.stringify(personaje), ...said].join("\n"),
       vocabularyFor(deps),
       mentorTurns,
+      serverIntro,
+      options.question,
     );
     // No hay datos y la IA lo confirma: el «no lo sé» de siempre, que además se apunta.
     // Pero en mitad de una charla, si dice «eso no lo tengo» y enseña lo más
@@ -1599,6 +1750,8 @@ async function answerAboutGear(
       [JSON.stringify(personaje), ...said].join("\n"),
       vocabularyFor(deps),
       mentorTurns,
+      "",
+      options.question,
     );
     // Sin ninguna frase de la comparación, la entrada sola no es una respuesta.
     if (written.shown.length === 0) return { ...rules, ...metadata("rules_fallback", selector.name, GEAR_NOTHING_CHOSEN[lang]) };
@@ -1632,12 +1785,20 @@ function understoodAnswer(
   selector: MentorDecisionSelector,
   lang: AnswerLang,
 ): MentorAnswer {
+  // La etiqueta dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
+  // Las dos cosas son ciertas; se dice qué ha hecho la IA y qué no.
+  const footer = answer.answer.replace(
+    lang === "en" ? /\bNo AI\.$/ : /\bSin IA\.$/,
+    lang === "en"
+      ? "The AI only worked out the question: it didn't write this answer."
+      : "La IA solo ha entendido la pregunta: esta respuesta no la ha escrito ella.",
+  );
   return {
     ...answer,
     normalizedQuestion,
     answer: `${understoodLine(routed.topic, lang)}
 
-${answer.answer}`,
+${footer}`,
     // Si la respuesta ya cuenta un fallo de la IA al redactar, se deja como está.
     ...(answer.responseMode === "rules_fallback" ? {} : metadata("ai", selector.name)),
   };
@@ -1719,6 +1880,12 @@ async function buildAnswer(
     options.contextEnvelope.craftingState !== null &&
     options.contextEnvelope.craftingState !== undefined;
 
+  // «¿Es automático?», «¿quién ha hecho esta página?»: respuesta fija (3-12-2026).
+  if (options.intentHint === undefined) {
+    const about = answerAboutMentor(normalizedQuestion, lang);
+    if (about !== null) return verbatimAnswer(options, normalizedQuestion, about);
+  }
+
   // La identidad del producto es fija y no depende del personaje ni de un
   // proveedor de IA. Así evitamos que una presentación básica se rechace o
   // adquiera capacidades inventadas.
@@ -1747,10 +1914,21 @@ async function buildAnswer(
     if (gemAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gemAnswer);
   }
 
+  // «Me he equivocado con las pasivas, ¿puedo cambiarlas?» no pregunta por
+  // dónde seguir: va antes que la regla del árbol, que se la quedaba.
+  const firstDay = { guides: deps.guides ?? null, profile: options.profile, lang, patch: options.patch };
+  if (options.intentHint === undefined) {
+    const respecAnswer = answerRespecQuestion(normalizedQuestion, firstDay);
+    if (respecAnswer !== null) return verbatimAnswer(options, normalizedQuestion, respecAnswer);
+  }
+
   // «¿Por dónde sigo en el árbol?»: las mismas reglas que la tarjeta del árbol.
   if (deps.tree && options.intentHint === undefined) {
     const treeAnswer = answerPassiveTreeQuestion(deps.tree, options.question, options.profile, lang);
-    if (treeAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, treeAnswer);
+    // Al visitante se le contesta tal cual (1-12-2026): es una respuesta del primer día, con su «depende de» delante.
+    if (treeAnswer !== null) {
+      return (isVisitorProfile(options.profile) ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, treeAnswer);
+    }
   }
 
   // «Necesito ayuda para mejorar Drenar esencia»: el nivel de su gema, el árbol
@@ -1776,7 +1954,30 @@ async function buildAnswer(
   // «Soy nuevo, ¿por dónde empiezo?» desde la portada, sin personaje.
   if (options.intentHint === undefined) {
     const newcomerAnswer = answerNewcomerQuestion(normalizedQuestion, options.profile, lang);
-    if (newcomerAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, newcomerAnswer);
+    // Tal cual (2-12-2026): con la IA encendida, de los pasos solo quedaba uno.
+    if (newcomerAnswer !== null) return verbatimAnswer(options, normalizedQuestion, newcomerAnswer);
+  }
+
+  // «Me faltan resistencias» ya en mapas y con sus números a la vista: cuánto
+  // le falta a cada una para el tope, no los consejos de los actos (2-12-2026).
+  if (
+    options.intentHint === undefined &&
+    (isRaiseResistanceQuestion(normalizedQuestion) ||
+      isResistanceAmountQuestion(normalizedQuestion) ||
+      isMyResistanceQuestion(normalizedQuestion))
+  ) {
+    const mine = answerMyResistances(deps.gems ?? null, normalizedQuestion, options.profile, lang);
+    if (mine !== null) return verbatimAnswer(options, normalizedQuestion, mine);
+  }
+
+  // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
+  // subir resistencias, defensas, frascos, fin de campaña, monedas, oro,
+  // comercio y novedades de un parche. Textos del juego y guías de la web.
+  if (options.intentHint === undefined) {
+    const firstDayAnswer =
+      answerFirstDayQuestion(normalizedQuestion, firstDay) ??
+      (deps.gems ? answerWeaponChoiceQuestion(deps.gems, options.question, options.profile, lang) : null);
+    if (firstDayAnswer !== null) return verbatimAnswer(options, normalizedQuestion, firstDayAnswer);
   }
 
   // Lo básico de un novato (huecos de asistencia, gema en rojo, resistencias,
@@ -1784,12 +1985,23 @@ async function buildAnswer(
   // personaje, de las guías de la web y textos del propio juego. Sin IA.
   if (options.intentHint === undefined) {
     const basicsAnswer = answerBasicsQuestion(deps.gems ?? null, options.question, options.profile, lang);
-    if (basicsAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, basicsAnswer);
+    if (basicsAnswer !== null) {
+      // La ascendencia, al visitante, tal cual (2-12-2026): son tres frases y la
+      // IA enseñaba una, no siempre la que contestaba («¿a qué nivel…?»).
+      const ascendancy =
+        isVisitorProfile(options.profile) &&
+        answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer;
+      return (ascendancy ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, basicsAnswer);
+    }
   }
 
   // «¿Cómo mato al jefe del acto 3?»: la guía de ese acto, tal cual. Solo
   // cuando ninguna otra regla la ha reconocido.
   if (deps.guides && intent === "unsupported" && options.intentHint === undefined) {
+    // El jefe final, tal cual (3-12-2026): con la IA encendida salían las tres
+    // fases y la preparación («sube el hielo: Beira, anillo de zafiro») no.
+    const bossAnswer = answerFinalBossQuestion(deps.guides, options.question, lang);
+    if (bossAnswer !== null) return verbatimAnswer(options, normalizedQuestion, bossAnswer);
     const guideAnswer = answerGuideQuestion(deps.guides, options.question, lang);
     if (guideAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, guideAnswer);
   }
@@ -1803,6 +2015,14 @@ async function buildAnswer(
     if (choiceAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, choiceAnswer);
   }
 
+  // «¿Qué anillos busco?», «¿qué cambio de mi equipo?»: qué pedirle a cada
+  // hueco con lo que le falta al personaje y cómo buscarlo en el mercado. Va
+  // detrás de todas las reglas anteriores, para no quitarles ninguna pregunta.
+  if (options.intentHint === undefined) {
+    const gearAnswer = answerGearSearchQuestion(deps.gems ?? null, normalizedQuestion, options.profile, lang);
+    if (gearAnswer !== null) return verbatimAnswer(options, normalizedQuestion, gearAnswer);
+  }
+
   // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la
   // regla de ese tema. Un área en revisión para este parche se respeta antes.
   if (
@@ -1811,7 +2031,8 @@ async function buildAnswer(
     options.patchFeatureBlock === undefined &&
     !alreadyUnderstood &&
     selector !== null &&
-    selector.route !== undefined
+    selector.route !== undefined &&
+    noDataTopicsIn(options.question, deps.gems ?? null).length === 0
   ) {
     return answerByUnderstanding(
       options,
@@ -1825,6 +2046,18 @@ async function buildAnswer(
   // contestado arriba. Elegir una mejora lo hace allí la revisión rápida: aquí
   // no corre el motor (que apunta al 75 % de resistencias) ni se gasta IA.
   if (options.gameOnly && options.intentHint === undefined) {
+    if (focus === "survival") {
+      // «El verdugo me mata»: nombra a un jefe de una guía, así que contesta
+      // la guía y no el «sin ver tu personaje no sé por qué mueres» (3-12-2026).
+      if (deps.guides && (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0) {
+        const finalBoss = answerFinalBossQuestion(deps.guides, options.question, lang);
+        if (finalBoss !== null) return verbatimAnswer(options, normalizedQuestion, finalBoss);
+        const namedBoss = answerGuideQuestion(deps.guides, options.question, lang);
+        if (namedBoss !== null) return gemQuestionAnswer(options, normalizedQuestion, namedBoss);
+      }
+      const dyingAnswer = answerDyingWithoutCharacter(firstDay);
+      if (dyingAnswer !== null) return verbatimAnswer(options, normalizedQuestion, dyingAnswer);
+    }
     if (intent === "conversation") return conversationFallback(options, normalizedQuestion);
     if (intent === "unsupported") return unsupportedAnswer(options, normalizedQuestion);
     return quickReviewFirstAnswer(options, normalizedQuestion, intent);
@@ -1905,6 +2138,7 @@ async function buildAnswer(
       lang,
       "damage",
       result.recommendations.find((candidate) => SURVIVAL_RECOMMENDATION_IDS.has(candidate.id)),
+      { profile: options.profile, gems: deps.gems ?? null },
     );
   }
 
@@ -1966,7 +2200,10 @@ async function buildAnswer(
       const focused = result.recommendations.find((candidate) => allowed.has(candidate.id));
       return focused
         ? answerFromRecommendation(focused, "explain_priority", normalizedQuestion, result, answerMetadata, focus, lang)
-        : focusNothingFoundAnswer(normalizedQuestion, result, answerMetadata, lang, focus);
+        : focusNothingFoundAnswer(normalizedQuestion, result, answerMetadata, lang, focus, undefined, {
+            profile: options.profile,
+            gems: deps.gems ?? null,
+          });
     }
     return answerFromRecommendation(
       recommendation,

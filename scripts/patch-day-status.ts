@@ -136,13 +136,14 @@ async function main(): Promise<void> {
     ["server/data/gems.es.json", "Gemas (español)"],
     ["server/data/gems.en.json", "Gemas (inglés)"],
   ] as const) {
-    const gems = read(file) as { fetchedAt: string };
+    // Con `patch`, las gemas salen de los archivos del juego; sin él, del script antiguo (poe2db).
+    const gems = read(file) as { fetchedAt: string; patch?: string };
     const fresh = readAfterRelease(gems.fetchedAt);
     row(
       fresh.ok,
       label,
-      `poe2db del ${gems.fetchedAt}${fresh.note}`,
-      `${file.includes(".en.") ? "npm run data:gems -- --en" : "npm run data:gems"} (paso 3; si su resumen dice «sin cambios», poe2db aún no tiene el parche)`,
+      `${gems.patch ? `archivos del juego ${gems.patch}, leídos el` : "poe2db del"} ${gems.fetchedAt}${fresh.note}`,
+      "npm run data:gems (paso 3; escribe los dos idiomas a la vez y dice de qué versión del juego ha leído)",
     );
   }
 

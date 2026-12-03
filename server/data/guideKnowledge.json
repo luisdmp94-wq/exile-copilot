@@ -7,6 +7,16 @@
    "title": "Acto 1: cómo no morir antes del acto 2",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "molinero hinchado",
+    "Beira",
+    "devorador",
+    "rey del óxido",
+    "Lachlann",
+    "rey de las nieblas",
+    "verdugo",
+    "Cirio"
+   ],
    "essentials": [
     "El jefe final, el conde Geonor, es el muro más nombrado: entra con al menos un 30 % de resistencia al hielo.",
     "Al pasar al acto 2 pierdes un 10 % de resistencia al fuego, al hielo y al rayo.",
@@ -25,7 +35,7 @@
       "Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva."
      ],
      "lines": [
-      "Antes de entrar: 30–40 % de resistencia al hielo.",
+      "Entra con un 30–40 % de resistencia al hielo.",
       "Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.",
       "Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.",
       "El parche 0.5.3 le bajó el daño a sus rayos de luna y a sus tajos hacia atrás.",
@@ -38,10 +48,16 @@
       "Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva."
      ],
      "finalLines": [
-      "Antes de entrar: 30–40 % de resistencia al hielo.",
+      "Entra con un 30–40 % de resistencia al hielo.",
       "Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.",
       "Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.",
       "El parche 0.5.3 le bajó el daño a sus rayos de luna y a sus tajos hacia atrás."
+     ],
+     "finalPrep": [
+      "Entra con un 30–40 % de resistencia al hielo.",
+      "Beira, de la manada putrefacta (Sierraclara), suelta un trofeo que da +10 % de resistencia al hielo para siempre.",
+      "Después de Villafrey, Finn te da a elegir un vial como recompensa de misión. Maxroll recomienda el vial de zafiro (hielo) para el jefe final.",
+      "Si tu hielo se queda en el 10 % de Beira, Maxroll aconseja ir buscando un anillo de zafiro (hielo) e intentar tener uno hacia el nivel 15."
      ]
     },
     {
@@ -59,10 +75,12 @@
       "Apunta a un 30 % en las tres. Es la referencia de las guías de la comunidad, no una cifra oficial.",
       "El tope normal es un 75 %: por encima no sirve, salvo que algo te suba el máximo.",
       "Beira, de la manada putrefacta (Sierraclara), suelta un trofeo que da +10 % de resistencia al hielo para siempre.",
-      "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor."
+      "Después de Villafrey, Finn te da a elegir un vial como recompensa de misión. Maxroll recomienda el vial de zafiro (hielo) para el jefe final.",
+      "Si tu hielo se queda en el 10 % de Beira, Maxroll aconseja ir buscando un anillo de zafiro (hielo) e intentar tener uno hacia el nivel 15."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -80,7 +98,8 @@
       "Engarza runas de resistencia en tu equipo para tapar la que te falte."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -177,6 +196,14 @@
    "title": "Acto 2: cómo cruzar el desierto sin morir",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Matajefes",
+    "Rudja",
+    "Kabala",
+    "Azarian",
+    "Balbala",
+    "Tor Gul"
+   ],
    "essentials": [
     "Rudja, Ingeniera del terror (mina Mawdun), es el primer muro: sube la resistencia al fuego y sal del alquitrán antes de que lo encienda.",
     "El jefe final, Jamanra, la Abominación, pega con rayo. En la tormenta de arena, quédate detrás del escudo de la sekhema Asala.",
@@ -209,6 +236,9 @@
      "finalLines": [
       "Salir de la zona segura durante la tormenta de arena mata muy rápido. Mata a los esbirros que aparezcan.",
       "El parche 0.5.2 le bajó a Jamanra, la Abominación, alrededor de un 17 % de vida. Desde el 0.5.0 está en El Acorazado: si una guía antigua habla de una «vanguardia», ya no existe."
+     ],
+     "finalPrep": [
+      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final. Da +10 % de resistencia al rayo para siempre."
      ]
     },
     {
@@ -225,7 +255,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -234,14 +265,15 @@
      "cards": [],
      "lines": [
       "Promesas antiguas: lleva las reliquias de los clanes de Kabala y del sol al medallón del Valle de los titanes. Ganas un espacio más para viales.",
-      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final.",
+      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final. Da +10 % de resistencia al rayo para siempre.",
       "Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.",
       "Las Promesas antiguas también dan, a elegir, +30 % de cargas de viales o +30 % de duración de sus efectos. La elección se puede cambiar luego.",
       "Kabala, Reina constrictora (Keth): suelta un libro de especialización (2 puntos de pasiva de set de arma).",
       "El rhoa abandonado (Deshar): busca la Última carta al pie de las torres y llévasela a Shambrin. Da otro libro de especialización."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -254,7 +286,8 @@
       "La Prueba de las sekhemas (ascendencia): es dura si tu personaje es lento. Puedes volver más tarde, con más nivel."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -356,8 +389,16 @@
    "slug": "acto-3",
    "label": "acto 3",
    "title": "Acto 3: cómo salir vivo de la jungla vaal",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Puñoplateado",
+    "Quijada negra",
+    "Ignagduk",
+    "Mektul",
+    "Ketzuli",
+    "Napuatzi"
+   ],
    "essentials": [
     "No te saltes a Quijada negra (+10 % de fuego para siempre) ni a Ignagduk (+30 de espíritu para siempre).",
     "Hay 4 puntos de pasiva de set de arma: Puñoplateado poderoso y el Corazón sacrificial de Aggorat.",
@@ -391,6 +432,9 @@
      ],
      "finalLines": [
       "Descarga estática: ponte dentro del círculo y no te hace daño. Pinchos en el suelo: no los pises."
+     ],
+     "finalPrep": [
+      "Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres."
      ]
     },
     {
@@ -409,7 +453,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -425,7 +470,8 @@
       "La Prueba de Caos se puede hacer cuando quieras después de vencer a Xyclucian."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -438,7 +484,8 @@
       "Mektul y La cámara fundida no hacen falta para la historia: si te cuesta, vuelve más tarde."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -514,7 +561,7 @@
     },
     {
      "zone": "La cámara fundida",
-     "text": "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: llévaselo a Oswald al pueblo y abres la Mesa de reforja (tres objetos iguales por uno nuevo). También da una gema de habilidad sin tallar de nivel 10. Es una carrera contra el reloj: si te falta daño, vuelve después del acto.",
+     "text": "Mektul, el Maestro de la forja, suelta El martillo de Kamasa: con él abres la Mesa de reforja. Es una carrera contra el reloj: si te falta daño, vuelve después del acto. Lleva el martillo a Oswald, al pueblo. La Mesa de reforja cambia tres objetos iguales por uno nuevo. Mektul también da una gema de habilidad sin tallar de nivel 10.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -561,8 +608,17 @@
    "slug": "acto-4",
    "label": "acto 4",
    "title": "Acto 4: las islas sin perderte nada",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Omnifobia",
+    "gran blanco",
+    "prisionero",
+    "Yama",
+    "Diamora",
+    "Torvian",
+    "Hartlin"
+   ],
    "essentials": [
     "El juego te manda primero a Bahía de las anclas y a El final del viaje. Después, haz las islas en el orden que quieras y deja Arastas y Ngakanu para el final.",
     "En Salones de los muertos elige los tres tatuajes de resistencia (+5 % cada uno), no los de atributo: no se puede cambiar.",
@@ -592,7 +648,10 @@
       "Al 50 % y al 25 %: Cambia de fase y suma fuego, hielo y rayo. Muévete sin parar.",
       "Marca de Kitava: Se cura con el daño que te hace. Cuanto menos te pegue, antes cae."
      ],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": [
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas."
+     ]
     },
     {
      "id": "resistencias",
@@ -610,7 +669,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -624,7 +684,8 @@
       "Arastas y Ngakanu tienen tiendas (hechizos y herrero) que puedes visitar antes de hacerlas."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -638,41 +699,42 @@
       "Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
     {
      "zone": "Marca del rey",
-     "text": "El pueblo del acto. Desde aquí navegas a las islas: primero a Bahía de las anclas y, después, a las demás en el orden que quieras.",
+     "text": "El pueblo del acto. Desde aquí navegas a las islas: primero Bahía de las anclas y luego las demás, en el orden que quieras.",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Bahía de las anclas y El final del viaje",
-     "text": "Tu primer viaje: el juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. Abre el cofre de la bahía: guarda un Trozo de mapa rasgado (1 de 4).",
+     "text": "El juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. En el cofre de la bahía hay un Trozo de mapa rasgado (1 de 4).",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Isla del clan y Madrigueras volcánicas",
-     "text": "Krutog, Señor del clan, pega con rayo. La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4).",
+     "text": "Krutog, Señor del clan, pega con rayo. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4). La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija.",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "El final del viaje",
-     "text": "Misión opcional: hay que volver con Dannig y luego pelear contra Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
+     "text": "Misión opcional: vuelve con Dannig y vence a Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
      "optional": true,
      "priority": "clave",
      "reward": "2 puntos de pasiva"
     },
     {
      "zone": "Prisión abandonada y Confinamiento solitario",
-     "text": "El prisionero se cura al 50 %, al 25 % y al 10 % de vida: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
+     "text": "El prisionero se cura tres veces: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir una mejora de frascos. El prisionero se cura al 50 %, al 25 % y al 10 % de vida. La Diosa de la justicia da a elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -686,7 +748,7 @@
     },
     {
      "zone": "Isla Whakapanu",
-     "text": "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
+     "text": "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre. A elegir: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
      "optional": true,
      "priority": "clave",
      "reward": "mejora de defensa"
@@ -721,7 +783,7 @@
     },
     {
      "zone": "Punta del botín",
-     "text": "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado: Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
+     "text": "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado. Los cuatro Trozos están en Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -758,6 +820,16 @@
    "title": "Act 1: how not to die before act 2",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Bloated Miller",
+    "Beira",
+    "Devourer",
+    "Rust King",
+    "Lachlann",
+    "King in the Mists",
+    "Executioner",
+    "Candlemass"
+   ],
    "essentials": [
     "The final boss, Count Geonor, is the wall people mention most: go in with at least 30% cold resistance.",
     "When you reach act 2 you lose 10% fire, cold and lightning resistance.",
@@ -776,7 +848,7 @@
       "From 50%: He heals to full. Keep moving and, in the mist, just dodge."
      ],
      "lines": [
-      "Before going in: 30–40% cold resistance.",
+      "Go in with 30–40% cold resistance.",
       "Phase 1, hit by hit: his frost thrust (red flash) freezes a lot. If his charge misses, a huge slash behind him follows. With the two ice walls in a V, hit him through the middle.",
       "Wolf phase: he plants his sword surrounded by frost runes and summons werewolves: kill them or move away. At 50% he heals to full; his blood strike can't be blocked. Leave the ice patches before the spikes come out. From 25%, moonbeams fall until the end. In the mist he takes no damage and comes out charging six times.",
       "Patch 0.5.3 lowered the damage of his moonbeams and backward slashes.",
@@ -789,10 +861,16 @@
       "From 50%: He heals to full. Keep moving and, in the mist, just dodge."
      ],
      "finalLines": [
-      "Before going in: 30–40% cold resistance.",
+      "Go in with 30–40% cold resistance.",
       "Phase 1, hit by hit: his frost thrust (red flash) freezes a lot. If his charge misses, a huge slash behind him follows. With the two ice walls in a V, hit him through the middle.",
       "Wolf phase: he plants his sword surrounded by frost runes and summons werewolves: kill them or move away. At 50% he heals to full; his blood strike can't be blocked. Leave the ice patches before the spikes come out. From 25%, moonbeams fall until the end. In the mist he takes no damage and comes out charging six times.",
       "Patch 0.5.3 lowered the damage of his moonbeams and backward slashes."
+     ],
+     "finalPrep": [
+      "Go in with 30–40% cold resistance.",
+      "Beira of the Rotten Pack (Clearfell) drops a trophy that gives +10% cold resistance for good.",
+      "After Freythorn, Finn gives you a choice of charm as a quest reward. Maxroll recommends the Sapphire Charm (cold) for the final boss.",
+      "If your cold resistance is only the 10% from Beira, Maxroll says to look for a Sapphire Ring (cold) and try to get one by level 15."
      ]
     },
     {
@@ -810,10 +888,12 @@
       "Aim for 30% in all three. It's the reference used by community guides, not an official number.",
       "The normal cap is 75%: above that it's wasted, unless something raises your maximum.",
       "Beira of the Rotten Pack (Clearfell) drops a trophy that gives +10% cold resistance for good.",
-      "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor."
+      "After Freythorn, Finn gives you a choice of charm as a quest reward. Maxroll recommends the Sapphire Charm (cold) for the final boss.",
+      "If your cold resistance is only the 10% from Beira, Maxroll says to look for a Sapphire Ring (cold) and try to get one by level 15."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -831,7 +911,8 @@
       "Socket resistance runes into your gear to cover whichever one you're missing."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -928,6 +1009,14 @@
    "title": "Act 2: how to cross the desert without dying",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Rathbreaker",
+    "Rudja",
+    "Kabala",
+    "Azarian",
+    "Balbala",
+    "Tor Gul"
+   ],
    "essentials": [
     "Rudja, the Dread Engineer (Mawdun Mine), is the first wall: raise your fire resistance and get out of the tar before she lights it.",
     "The final boss, Jamanra, the Abomination, hits with lightning. In the sandstorm, stay behind Sekhema Asala's shield.",
@@ -960,6 +1049,9 @@
      "finalLines": [
       "Leaving the safe zone during the sandstorm kills you very fast. Kill the minions that show up.",
       "Patch 0.5.2 lowered Jamanra, the Abomination's life by about 17%. Since 0.5.0 he's in The Dreadnought: if an old guide mentions a “vanguard”, it no longer exists."
+     ],
+     "finalPrep": [
+      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good."
      ]
     },
     {
@@ -976,7 +1068,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -985,14 +1078,15 @@
      "cards": [],
      "lines": [
       "Ancient Vows: bring the relics from Kabala's clan and the sun clan to the medallion in the Valley of the Titans. You get one more charm slot.",
-      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss.",
+      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good.",
       "Around level 30, vendors can have boots with 20% movement speed, colossal flasks and spirit amulets.",
       "Ancient Vows also gives, your choice, +30% charm charges or +30% charm effect duration. You can change the choice later.",
       "Kabala, Constrictor Queen (Keth): drops a Book of Specialisation (2 weapon set passive points).",
       "The Abandoned Rhoa (Deshar): find the Final Letter at the foot of the spires and bring it to Shambrin. Gives another Book of Specialisation."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1005,7 +1099,8 @@
       "The Trial of the Sekhemas (ascendancy): it's hard if your character is slow. You can come back later, with more levels."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1107,8 +1202,16 @@
    "slug": "acto-3",
    "label": "act 3",
    "title": "Act 3: how to get out of the Vaal jungle alive",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Silverfist",
+    "Blackjaw",
+    "Ignagduk",
+    "Mektul",
+    "Ketzuli",
+    "Napuatzi"
+   ],
    "essentials": [
     "Don't skip Blackjaw (+10% fire for good) or Ignagduk (+30 spirit for good).",
     "There are 4 weapon set passive points: Mighty Silverfist and the Sacrificial Heart in Aggorat.",
@@ -1142,6 +1245,9 @@
      ],
      "finalLines": [
       "Static blast: stand inside the circle and it does no damage. Spikes on the floor: don't step on them."
+     ],
+     "finalPrep": [
+      "Around level 35, vendors can have Prismatic Rings, with resistance to all three."
      ]
     },
     {
@@ -1160,7 +1266,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -1176,7 +1283,8 @@
       "You can do the Trial of Chaos whenever you like after beating Xyclucian."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1189,7 +1297,8 @@
       "Mektul and The Molten Vault aren't needed for the story: if he's too hard, come back later."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1265,7 +1374,7 @@
     },
     {
      "zone": "The Molten Vault",
-     "text": "Mektul, the Forgemaster, drops The Hammer of Kamasa: take it to Oswald in town and you unlock the Reforging Bench (three identical items for a new one). He also gives a level 10 Uncut Skill Gem. It's a race against the clock: if you lack damage, come back after the act.",
+     "text": "Mektul, the Forgemaster, drops The Hammer of Kamasa: it unlocks the Reforging Bench. It's a race against the clock: if you lack damage, come back after the act. Take the hammer to Oswald in town. The Reforging Bench trades three identical items for a new one. Mektul also gives a level 10 Uncut Skill Gem.",
      "optional": true,
      "priority": "recomendable",
      "reward": null
@@ -1312,8 +1421,17 @@
    "slug": "acto-4",
    "label": "act 4",
    "title": "Act 4: the islands without missing anything",
-   "draft": true,
+   "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Omniphobia",
+    "Great White One",
+    "Prisoner",
+    "Yama",
+    "Diamora",
+    "Torvian",
+    "Hartlin"
+   ],
    "essentials": [
     "The game sends you to Kedge Bay and Journey's End first. After that, do the islands in any order and leave Arastas and Ngakanu for last.",
     "In the Halls of the Dead pick the three resistance tattoos (+5% each), not the attribute ones: you can't change it.",
@@ -1343,7 +1461,10 @@
       "At 50% and 25%: He changes phase and adds fire, cold and lightning. Keep moving.",
       "Kitava's mark: He heals from the damage he deals to you. The less he hits you, the sooner he falls."
      ],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": [
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can."
+     ]
     },
     {
      "id": "resistencias",
@@ -1361,7 +1482,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -1375,7 +1497,8 @@
       "Arastas and Ngakanu have shops (spells and blacksmith) you can visit before doing them."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1389,7 +1512,8 @@
       "After act 4 come three Interludes before the maps. Each stretch takes away more resistance."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1402,14 +1526,14 @@
     },
     {
      "zone": "Kedge Bay and Journey's End",
-     "text": "Your first trip: the game sends you here before any other island. Captain Hartlin waits in Journey's End. Open the chest in the bay: it holds a Torn Map Piece (1 of 4).",
+     "text": "The game sends you here before any other island. Captain Hartlin waits in Journey's End. The chest in the bay holds a Torn Map Piece (1 of 4).",
      "optional": false,
      "priority": "historia",
      "reward": null
     },
     {
      "zone": "Isle of Kin and Volcanic Warrens",
-     "text": "Krutog, Lord of Kin, hits with lightning. The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward. On the shore, a sailor's body drops a Torn Map Piece (2 of 4).",
+     "text": "Krutog, Lord of Kin, hits with lightning. On the shore, a sailor's body drops a Torn Map Piece (2 of 4). The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward.",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -1423,7 +1547,7 @@
     },
     {
      "zone": "Abandoned Prison and Solitary Confinement",
-     "text": "The Prisoner heals at 50%, 25% and 10% life: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick +30% flask life or mana recovery (you can change it).",
+     "text": "The Prisoner heals three times: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick a flask buff. The Prisoner heals at 50%, 25% and 10% life. The Goddess of Justice offers +30% flask life or mana recovery (you can change it).",
      "optional": false,
      "priority": "historia",
      "reward": null
@@ -1437,7 +1561,7 @@
     },
     {
      "zone": "Whakapanu Island",
-     "text": "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
+     "text": "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff. Your choice: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
      "optional": true,
      "priority": "clave",
      "reward": "defence buff"
@@ -1472,7 +1596,7 @@
     },
     {
      "zone": "Plunder's Point",
-     "text": "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces: Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
+     "text": "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces. The four Pieces are in Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
      "optional": true,
      "priority": "recomendable",
      "reward": null

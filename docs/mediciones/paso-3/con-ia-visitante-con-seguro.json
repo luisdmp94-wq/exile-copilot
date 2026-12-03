@@ -1,0 +1,122 @@
+[
+  {
+    "id": "visitante.1",
+    "tanda": "visitante",
+    "question": "¿Qué clase es mejor para empezar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "visitante.4",
+    "tanda": "visitante",
+    "question": "¿Qué clases nuevas trae la 1.0?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé: qué trae de nuevo un parche no está en mis datos, y no me lo invento.\n\nLo que tengo es el juego tal como está en el parche 0.5.5: gemas, árbol de pasivas y guías de los actos. Cuando sale un parche, los datos de la web se ponen al día.\n\nDónde mirar: Grinding Gear Games publica las noticias y las notas del parche en pathofexile2.com."
+  },
+  {
+    "id": "visitante.5",
+    "tanda": "visitante",
+    "question": "¿Qué arma me conviene usar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos: no calculo el daño.\n\nLo que sí sé: el arma decide qué ataques puedes usar, porque cada ataque solo vale con un tipo de arma. Las que tienen habilidades propias en los datos del juego: maza (23), arco (24), lanza (22), ballesta (25), bastón (21). Los hechizos no piden un arma concreta.\n\nDime una («un arco») y te enseño sus habilidades.\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.12",
+    "tanda": "visitante",
+    "question": "¿Por qué muero tanto?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sin ver tu personaje no sé por qué mueres tú. Lo que el propio juego manda mirar primero:\n\n«Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.» «Tus resistencias elementales van disminuyendo a medida que avanzas en el juego.»\n\nDe las guías de la web, cada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %.\n\nY antes de un jefe, toca el punto de control: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nEnséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?»."
+  },
+  {
+    "id": "visitante.13",
+    "tanda": "visitante",
+    "question": "¿Cómo subo las resistencias?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3 (guía en borrador), Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4 (guía en borrador), Salones de los muertos (+5 % a las 3 resistencias).\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "visitante.15",
+    "tanda": "visitante",
+    "question": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.16",
+    "tanda": "visitante",
+    "question": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4, guía en borrador) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.18",
+    "tanda": "visitante",
+    "question": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver puntos de pasiva cuesta oro.\n\nSale de la ficha del oro en poe2db, que pone devolver pasivas («passive respec») entre los usos del oro (leída el 2026-11-30).\n\nCon qué personaje del pueblo se hace, desde cuándo y cuánto cuesta cada punto: esto aún no lo sé, y no me lo invento.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir."
+  },
+  {
+    "id": "visitante.25",
+    "tanda": "visitante",
+    "question": "¿Qué hago cuando acabe la campaña?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "De la guía del acto 4 de la web (aún en borrador): «Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia.»\n\nLas resistencias bajan más: interludios −40 % a −50 %, mapas −60 %. Súbelas antes de salir del acto 4.\n\nLos mapas se abren con piedras guía. Con las palabras del juego: «Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»\n\nCómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a 4, y no me lo invento. La ventanita para jugar (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.\n\nSale de las guías de la web y del texto del propio juego (poe2db), sin IA."
+  },
+  {
+    "id": "visitante.27",
+    "tanda": "visitante",
+    "question": "¿Para qué sirve un Orbe regio?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe regio, con las palabras del juego: «Mejora un objeto de mágico a raro y le agrega 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los modificadores actuales se mantienen y se agrega uno nuevo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Guarda los orbes regios para tus mejores piezas.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-30), sin IA."
+  },
+  {
+    "id": "visitante.29",
+    "tanda": "visitante",
+    "question": "¿En qué gasto el oro?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3, guía en borrador) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "visitante.30",
+    "tanda": "visitante",
+    "question": "¿Cómo comercio con otros jugadores?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Esto aún no lo sé: de cómo se comercia entre jugadores no tengo datos, y no me lo invento.\n\nLo poco que sí tengo: el oro no se puede comerciar entre jugadores (nota de poe2db), y qué hace cada moneda («¿Para qué sirve un Orbe regio?»).\n\nDónde mirar: la web oficial del juego, pathofexile2.com."
+  }
+]

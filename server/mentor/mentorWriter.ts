@@ -38,6 +38,7 @@ import {
   type GemSupport,
 } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill, localizeSupport, toSpanishGemName } from "../advice/gemLocale.js";
+import { damageSkillsOf } from "./damageSkills.js";
 import { asksGemsForNamedSkill, isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
 import { foldText, guideProperWords, type GuideKnowledge } from "./guideKnowledge.js";
 
@@ -50,6 +51,8 @@ export type FichaOrigin = "reglas" | "tema" | "guia" | "anterior";
 
 export interface Ficha {
   id: string;
+  /** En la respuesta de las reglas era un elemento de una lista (llevaba «•»). */
+  lista?: boolean;
   /** De qué habla, para que la IA sepa a qué tema pertenece. */
   tema: string;
   /** La frase, tal como se enseña al jugador. */
@@ -72,6 +75,8 @@ export type MentorWriteInput = z.infer<typeof MentorWriteInputSchema>;
 
 /** Cuántas fichas puede enseñar una respuesta. */
 export const MAX_FICHAS_SHOWN = 4;
+/** Desde cuántas fichas se enseñan como lista con viñetas; con menos, como párrafos. */
+export const BULLETS_FROM = 3;
 
 export const MentorWriteDecisionSchema = z.strictObject({
   // Holgado a propósito: lo que sobra se recorta o se descarta al montar la respuesta.
@@ -171,6 +176,8 @@ export interface TopicLine {
   grupo?: string;
   /** El Mentor ya la enseñó en esta charla (`arrangeSaid`). */
   dicha?: boolean;
+  /** En la respuesta de las reglas era un elemento de una lista (llevaba «•»). */
+  lista?: boolean;
 }
 
 /**
@@ -201,7 +208,10 @@ export function topicLines(
       .map((entry) => entry.skill)
       .filter((skill) => skill.tags.includes("Esbirro") && skill.tags.includes("Persistente"))
       .slice(0, 2);
-  } else if ((gemTalk || damageTalk) && own[0]) targets = [own[0].skill];
+  } else if ((gemTalk || damageTalk) && own[0]) {
+    // La que hace su daño, la misma que eligen las reglas: no la primera del código de PoB2.
+    targets = [damageSkillsOf(gems, profile, lang)[0]?.skill ?? own[0].skill];
+  }
   if (targets.length === 0) return [];
 
   const en = lang === "en";
@@ -400,10 +410,15 @@ export function arrangeSaid<Part extends { lines: readonly TopicLine[] }>(
  * («Lo esencial del acto 3:») no dice nada suelto: no es una ficha.
  */
 export function answerLines(text: string): string[] {
+  return answerLinesMarked(text).map((line) => line.texto);
+}
+
+/** Lo mismo, diciendo de cada línea si en las reglas era un elemento de una lista («• …», «1. …»). */
+export function answerLinesMarked(text: string): Array<{ texto: string; lista: boolean }> {
   return text
     .split(/\n+/)
-    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-    .filter((line) => line.length > 0 && !line.endsWith(":"));
+    .map((line) => ({ texto: line.replace(/^[•\-*]\s*/, "").trim(), lista: /^\s*(?:[•\-*]|\d+\.)\s/.test(line) }))
+    .filter((line) => line.texto.length > 0 && !line.texto.endsWith(":"));
 }
 
 /**
@@ -437,6 +452,7 @@ export function buildFichas(
         origen: part.origen,
         ...(line.grupo !== undefined ? { grupo: line.grupo } : {}),
         ...(line.dicha ? { dicha: true } : {}),
+        ...(line.lista ? { lista: true } : {}),
       });
     }
   }
@@ -617,10 +633,19 @@ const NOT_ON_SHEET_RE =
 const ALREADY_TRIED_RE =
   /^¿?\s*(?:y\s+)?ya\s+(?:la|lo|las|los|le)\s+(?:has|habias|tienes|llevas|usas|probaste|pusiste|equipaste)\b|^(?:have you (?:already )?(?:tried|equipped|socketed) (?:it|them|that))\b/;
 
+/**
+ * «¿Qué nivel tiene tu gema principal ahora?»: el nivel de una gema, de una
+ * habilidad o del personaje está en la hoja, y si no está, la respuesta ya
+ * dice «no sé a qué nivel la llevas» y qué hacer (30-11-2026).
+ */
+const LEVEL_OF_RE =
+  /\b(?:que|cual|a que) nivel\b.*\b(?:gemas?|habilidad(?:es)?|hechizos?|personaje)\b|\bnivel (?:de|del) (?:tu|tus|la|las|el)\b.*\b(?:gemas?|habilidad(?:es)?|hechizos?|personaje)\b|\b(?:what|which) level\b.*\b(?:gems?|skills?|spells?|character)\b/;
+
 /** ¿El cierre pregunta algo que el Mentor ya tiene en la hoja del personaje? */
 export function asksWhatIsKnown(closing: string): boolean {
   const folded = foldText(closing).trim();
   if (ALREADY_TRIED_RE.test(folded)) return true;
+  if (LEVEL_OF_RE.test(folded)) return true;
   return SHEET_TOPIC_RE.test(folded) && SHEET_VERB_RE.test(folded) && !NOT_ON_SHEET_RE.test(folded);
 }
 
@@ -637,6 +662,76 @@ export function repeatsClosing(closing: string, mentorTurns: readonly string[]):
     const shared = [...words].filter((word) => before.has(word)).length;
     return shared / (words.size + before.size - shared) >= 0.5;
   });
+}
+
+/**
+ * «¿Has probado a esquivar sus muros?», «¿Ya completaste esas misiones?»:
+ * pregunta si ya ha hecho lo que se le acaba de decir, o es un consejo con
+ * signos de interrogación. Pedirlo en las instrucciones no bastó (1-12-2026).
+ */
+const ALREADY_DONE_RE =
+  /\b(?:has|habias|habeis) probado\b|\bya (?:has |habias )?(?:probaste|completaste|visitaste|llegaste|mejoraste|probado|completado|visitado|llegado|mejorado)\b|\bhave you (?:already |ever )?(?:tried|done|visited|completed|reached|upgraded)\b|\bdid you (?:already )?(?:try|complete|visit)\b/;
+
+/**
+ * «¿qué gema de habilidad quieres reforzar?» → «¿Qué gema…?». La IA a veces
+ * empieza el cierre en minúscula (2-12-2026).
+ */
+export function capitalizeClosing(closing: string): string {
+  return closing.replace(/^([¿¡«"\s]*)(\p{Ll})/u, (_match, lead: string, first: string) => lead + first.toUpperCase());
+}
+
+/** ¿El cierre pregunta si ya ha hecho lo que se le acaba de proponer? */
+export function asksIfAlreadyDone(closing: string): boolean {
+  return ALREADY_DONE_RE.test(foldText(closing));
+}
+
+/**
+ * De qué puede ir un cierre, en gordo. Cada tema, con las palabras que lo
+ * delatan (sin tildes, español e inglés).
+ */
+const CLOSING_TOPICS: ReadonlyArray<readonly [string, RegExp]> = [
+  // «¿Qué te está matando más?» también es de pelea: tras una lista de gemas no viene a cuento (30-11-2026).
+  [
+    "pelea",
+    /\b(?:jefes?|boss(?:es)?|fases?|peleas?|combates?|enfrentamientos?|mecanicas?|matan?|matando|mueres?|morir|muertes?|fights?|phases?|encounters?|mechanics?|kills?|killing|killed|die|dies|dying|deaths?)\b/,
+  ],
+  ["gemas", /\b(?:gemas?|asistencias?|habilidad(?:es)?|hechizos?|skills?|gems?|supports?|spells?)\b/],
+  [
+    "arma",
+    /\b(?:armas?|arcos?|ballestas?|baston(?:es)?|baculos?|lanzas?|mazas?|mazos?|varitas?|cetros?|espadas?|hachas?|dagas?|weapons?|bows?|crossbows?|staff|staves|spears?|maces?|wands?|sceptres?|swords?|axes?)\b/,
+  ],
+  [
+    "equipo",
+    /\b(?:equipo|equipamiento|piezas?|huecos?|ranuras?|cascos?|botas|guantes|cinturon(?:es)?|amuletos?|anillos?|pecheras?|objetos?|calidad|mods?|modificador(?:es)?|estadisticas|gear|slots?|items?|quality|stats?)\b/,
+  ],
+  ["dinero", /\b(?:oro|presupuesto|comprar|compras?|pagar|monedas?|orbes?|gold|budget|buy|afford|currency|orbs?)\b/],
+  ["clase", /\b(?:clases?|ascendencias?|subclases?|class(?:es)?|ascendanc(?:y|ies))\b/],
+  ["pasivas", /\b(?:pasivas?|arbol|talentos?|passives?|tree)\b/],
+  [
+    "defensa",
+    /\b(?:resistencias?|defensas?|armadura|evasion|escudo|vida|frascos?|resistances?|defen[cs]es?|armou?r|energy shield|life|flasks?)\b/,
+  ],
+  ["zonas", /\b(?:zonas?|actos?|act|misiones|mision|mapas?|interludios?|zones?|areas?|acts|quests?|maps?|interludes?)\b/],
+  ["nivel", /\b(?:nivel(?:es)?|levels?)\b/],
+  ["atributos", /\b(?:atributos?|fuerza|destreza|inteligencia|attributes?|strength|dexterity|intelligence)\b/],
+];
+
+/**
+ * ¿El cierre se va a otro tema? Mira de qué habla el cierre (pelea, gemas,
+ * arma, equipo, dinero…) y de qué hablan la pregunta del jugador y las frases
+ * que se le enseñan (`context`): si el cierre saca un tema que no está ahí,
+ * no viene a cuento y se borra. «¿Qué asistencia quisieras añadir?» tras
+ * explicar una pelea; «¿tienes oro para cambiar el arco?» tras decir qué gema
+ * va primero.
+ *
+ * No ve los cierres sin sentido que se quedan en el tema («¿qué nivel de
+ * caída buscas para esas gemas?» pasaría si la respuesta hablara de niveles).
+ * Medido sobre los cierres guardados: `npx tsx scripts/mentor-cierres.ts`.
+ */
+export function strayClosing(closing: string, context: string): boolean {
+  const asked = foldText(closing);
+  const around = foldText(context);
+  return CLOSING_TOPICS.some(([, words]) => words.test(asked) && !words.test(around));
 }
 
 /** Cuántas asistencias nuevas se enseñan, como poco, cuando la respuesta propone alguna. */
@@ -707,14 +802,56 @@ function findFicha(raw: string, fichas: readonly Ficha[]): Ficha | undefined {
   );
 }
 
-/** La entrada, como mucho así de larga: es una o dos frases, no la respuesta. */
-const MAX_INTRO_CHARS = 420;
+/**
+ * ¿Se enseña como lista con viñetas? Tres o más frases que son de verdad una
+ * lista: las asistencias de una habilidad o las fases de una pelea (comparten
+ * grupo), o líneas que las reglas ya escribían con «•». Tres párrafos de la
+ * revisión del personaje no lo son: con «•» delante quedaban secos
+ * (30-11-2026, charla de Luis).
+ */
+function isList(shown: readonly Ficha[]): boolean {
+  if (shown.length < BULLETS_FROM) return false;
+  const group = shown[0]?.grupo;
+  return (group !== undefined && shown.every((ficha) => ficha.grupo === group)) || shown.every((ficha) => ficha.lista === true || ficha.grupo !== undefined);
+}
+
+const SAID_PREFIX_RE = /^(?:YA DICHO en la charla|ALREADY SAID in the chat) · /;
+const EARLIER_PREFIX_RE = /^(?:tema anterior|earlier topic) «[^»]*»: /;
 
 /**
- * Monta la respuesta: la entrada de la IA, las fichas que eligió copiadas tal
- * cual y su cierre. La entrada y el cierre solo pueden nombrar lo que esté en
- * las fichas, en el personaje o en lo que escribió el jugador (`extraAllowed`).
- * El cierre solo vale si es una pregunta: un consejo ahí no hay quien lo compruebe.
+ * El título de una lista de asistencias: «Asistencias que le van a Descarga de
+ * caos, de más a menos encaje:». Sale del tema de sus fichas, que escribe el
+ * servidor. Sin él, tres gemas seguidas no decían para qué habilidad eran ni
+ * que el orden es por encaje y no por daño (30-11-2026, charla de Luis).
+ */
+function listHeading(shown: readonly Ficha[]): string {
+  const group = shown[0]?.grupo;
+  if (shown.length < 2 || group === undefined || !group.startsWith(SUPPORT_GROUP)) return "";
+  if (!shown.every((ficha) => ficha.grupo === group)) return "";
+  const topic = (ficha: Ficha) => ficha.tema.replace(SAID_PREFIX_RE, "").replace(EARLIER_PREFIX_RE, "");
+  // Las reglas nombran esas mismas gemas con otro tema: el título es el de la lista.
+  const tema = shown.map(topic).find((entry) => /^(?:asistencias que le van a|supports that fit) /.test(entry));
+  return tema ? `${tema.charAt(0).toUpperCase()}${tema.slice(1)}:` : "";
+}
+
+/**
+ * Monta la respuesta: las fichas que eligió la IA, copiadas tal cual, y su
+ * pregunta de cierre. El cierre solo puede nombrar lo que esté en las fichas,
+ * en el personaje o en lo que escribió el jugador (`extraAllowed`), y solo
+ * vale si es una pregunta: un consejo ahí no hay quien lo compruebe.
+ *
+ * **La frase de entrada que escribe la IA no se enseña** (30-11-2026). Era el
+ * único texto libre que afirmaba cosas: a «¿Qué clase es mejor para empezar?»
+ * escribió «algunas son más cómodas para principiantes», y a quien no tiene
+ * personaje, «mueres porque tus resistencias son bajas». Ni un nombre ni una
+ * cifra que el filtro pudiera ver. Se midió quitarla solo cuando dijera algo
+ * que no está en los datos, comparando palabras, sobre 153 respuestas
+ * guardadas: quitaba 131 y aun así dejaba pasar dos de las malas. No hay forma
+ * fiable de distinguirlas, así que no sale ninguna. La IA sigue eligiendo qué
+ * datos contestan y haciendo la pregunta de cierre.
+ *
+ * `intro` es la entrada fija que pone el servidor en algún caso («Estas no te
+ * las había dicho:»): esa sí se enseña.
  */
 export function composeWrittenAnswer(
   decision: MentorWriteDecision,
@@ -723,6 +860,10 @@ export function composeWrittenAnswer(
   vocabulary: WriterVocabulary,
   /** Lo que el Mentor escribió antes en la charla: para no cerrar dos veces con la misma pregunta. */
   mentorTurns: readonly string[] = [],
+  /** Entrada escrita por el servidor, nunca por la IA. */
+  intro = "",
+  /** Lo que pregunta el jugador AHORA: con las frases enseñadas, dice de qué va el turno (`strayClosing`). */
+  question = "",
 ): WrittenAnswer {
   // A veces la IA devuelve la frase entera en vez de su id: vale si es, letra
   // a letra, una ficha. Lo que se enseña es siempre la ficha, nunca su copia.
@@ -733,21 +874,29 @@ export function composeWrittenAnswer(
     if (!chosen.includes(ficha)) chosen.push(ficha);
   }
   const shown = chosen.slice(0, MAX_FICHAS_SHOWN);
-  if (decision.intro.length === 0 && shown.length === 0) {
-    throw new UnverifiedWriting("La IA no redactó una respuesta; se usaron las reglas.");
-  }
-  if (decision.intro.length > MAX_INTRO_CHARS) {
-    throw new UnverifiedWriting("La IA escribió de más por su cuenta; se usaron las reglas.", `${decision.intro.length} caracteres`);
+  // Sin ninguna ficha no hay respuesta: la entrada de la IA sola no es un dato.
+  if (shown.length === 0) {
+    throw new UnverifiedWriting("La IA no enseñó ningún dato; se usaron las reglas.", decision.intro.slice(0, 60));
   }
   const allowed = [...fichas.flatMap((ficha) => [ficha.tema, ficha.texto]), extraAllowed].join("\n");
-  const intro = decision.intro.length > 0 ? checkWrittenMessage(decision.intro, allowed, vocabulary) : "";
   const asked = (decision.cierre ?? "").trim();
   const isQuestion = asked.length > 0 && asked.length <= 200 && /\?$/.test(asked) && (asked.match(/\?/g) ?? []).length === 1;
-  const worthAsking = isQuestion && !isOffer(asked) && !asksWhatIsKnown(asked) && !repeatsClosing(asked, mentorTurns);
-  const closing = worthAsking ? checkWrittenMessage(asked, allowed, vocabulary) : "";
-  const body = shown.map((ficha) => `• ${ficha.texto}`).join("\n");
+  // De qué va este turno: la pregunta y lo que se enseña. Un cierre que saca otro tema no viene a cuento.
+  // El tema de cada frase cuenta: «la pelea contra el jefe final» no siempre lo dice la frase.
+  const turnTopic = [question, ...shown.flatMap((ficha) => [ficha.tema, ficha.texto])].join("\n");
+  const worthAsking =
+    isQuestion &&
+    !isOffer(asked) &&
+    !asksWhatIsKnown(asked) &&
+    !asksIfAlreadyDone(asked) &&
+    !repeatsClosing(asked, mentorTurns) &&
+    !strayClosing(asked, turnTopic);
+  const closing = worthAsking ? capitalizeClosing(checkWrittenMessage(asked, allowed, vocabulary)) : "";
+  // Una o dos frases se leen como párrafos; las viñetas son para una lista
+  // (tres o más). Dos párrafos largos con «•» delante quedaban secos (30-11-2026).
+  const body = isList(shown) ? shown.map((ficha) => `• ${ficha.texto}`).join("\n") : shown.map((ficha) => ficha.texto).join("\n\n");
   return {
-    message: [intro, body, closing].filter((part) => part.length > 0).join("\n\n"),
+    message: [intro || listHeading(shown), body, closing].filter((part) => part.length > 0).join("\n\n"),
     origins: new Set(shown.map((ficha) => ficha.origen)),
     shown,
   };

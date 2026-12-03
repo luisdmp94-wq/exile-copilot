@@ -6,6 +6,7 @@ import { closeApiApp, createApiApp } from "./app.js";
 import { securityHeaders } from "./security.js";
 import { assertPublicDeploymentConfig } from "./deploymentReadiness.js";
 import { isAppRoute, isPrivateRoute } from "./appRoutes.js";
+import { ventanitaRoutes } from "./ventanita.js";
 import {
   loadR2BackupConfig,
   missingR2BackupVariables,
@@ -30,6 +31,8 @@ app.set("trust proxy", config.trustProxy);
 app.use(securityHeaders(config));
 const apiApp = createApiApp({ dbPath: config.databasePath });
 app.use("/api", apiApp);
+// La descarga de la ventanita: redirige a su «release» (server/ventanita.ts).
+app.use(ventanitaRoutes());
 
 const distDir = resolve(process.cwd(), "dist");
 if (existsSync(distDir)) {

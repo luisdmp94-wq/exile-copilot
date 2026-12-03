@@ -5,6 +5,7 @@ import { loadConfig } from "../../server/config.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
+import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
 import { MentorAiError, ResponsesMentorSelector, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import {
@@ -24,6 +25,7 @@ import {
 
 const gems = { data: loadGemData(), locale: loadEnglishGemLocale() };
 const tree = { tree: loadPassiveTree(), gems: gems.data, locale: gems.locale };
+const guides = loadGuideKnowledge();
 
 const warrior = CharacterProfileSchema.parse({
   id: "guerrero",
@@ -64,7 +66,7 @@ function selector(route: NonNullable<MentorDecisionSelector["route"]>): MentorDe
   return { name: "modelo-prueba", select: vi.fn<MentorDecisionSelector["select"]>(), route };
 }
 
-function ask(question: string, fake: MentorDecisionSelector | null, extra: Record<string, unknown> = {}) {
+function ask(question: string, fake: MentorDecisionSelector | null, extra: Record<string, unknown> = {}, withGuides = false) {
   return answerMentorQuery(
     {
       question,
@@ -79,7 +81,8 @@ function ask(question: string, fake: MentorDecisionSelector | null, extra: Recor
       gameOnly: true,
       ...extra,
     },
-    { selector: fake, gems, tree },
+    // Las guías solo donde la regla las necesita: con ellas, una frase que nombra un acto la contesta la guía.
+    { selector: fake, gems, tree, ...(withGuides ? { guides } : {}) },
   );
 }
 
@@ -101,10 +104,23 @@ const CASES: ReadonlyArray<[Exclude<RouteTopic, "none">, string, Partial<MentorR
   ["ascendancy", "cuando puedo elegir subclase", {}, /ascendencia/i],
   ["exalted_orb", "para que valen las monedas doradas que meten una linea", {}, /Orbe exaltado/],
   ["shield_or_two_handed", "voy con tabla o con el martillo grande", {}, /escudo/i],
-  ["compare_items", "me ha salido un mazo nuevo, me lo pongo", {}, /¿Cuál de estas dos es mejor\?/],
+  ["compare_items", "me ha salido un mazo nuevo, me lo pongo", {}, /Compara una pieza/],
   ["why_dying", "duro dos telediarios", {}, /revisión rápida|revisi[oó]n/i],
   ["lacks_damage", "los jefes me duran una eternidad", {}, /revisión rápida|revisi[oó]n/i],
   ["next_improvement", "mi personaje va regular, que le toca ya", {}, /revisión rápida|revisi[oó]n/i],
+  // Las preguntas del primer día, dichas de forma que su regla no las reconoce (1-12-2026).
+  ["class_choice", "con cual se sufre menos de todos los personajes", {}, /Guerrero: Titán/],
+  ["newcomer", "primera vez que abro esto, por donde tiro", {}, /Bienvenido/],
+  ["patch_news", "que han metido en la ultima actualizacion", {}, /Esto aún no lo sé: qué trae de nuevo un parche/],
+  ["weapon_choice", "con que cacharro pego mejor", {}, /arma/i],
+  ["raise_resistances", "voy flojo de aguante a los elementos, de donde saco mas", {}, /Las resistencias se pueden mejorar/],
+  ["defences", "voy a chapa o a esquiva", {}, /Armadura: «/],
+  ["flasks", "las botellitas rojas se me vacian enseguida", {}, /Los frascos no son consumibles/],
+  ["respec", "la he liado repartiendo, se puede deshacer", {}, /devolver un punto de pasiva cuesta oro/],
+  ["after_campaign", "cuando vea los creditos que queda por hacer", {}, /interludios/],
+  ["currencies", "para que valen las bolitas que sueltan los bichos", {}, /Orbe de transmutación/],
+  ["gold", "me sobra la pasta amarilla, en que la suelto", {}, /Se puede gastar en los vendedores/],
+  ["trade", "como le paso cosas a un colega", {}, /las piezas van por el mercado/],
 ];
 
 describe("la IA dice el tema y contesta la regla de ese tema", () => {
@@ -115,12 +131,13 @@ describe("la IA dice el tema y contesta la regla de ese tema", () => {
   for (const [topic, question, slots, expected] of CASES) {
     it(`${topic}: «${question}»`, async () => {
       // Sin IA, ninguna regla la reconoce: es justo el caso que arregla el paso 1.
-      const before = await ask(question, null);
+      const withGuides = topic === "after_campaign";
+      const before = await ask(question, null, {}, withGuides);
       expect(before.intent, "sin IA").toBe("unsupported");
 
       const route = vi.fn(async () => decision(topic, slots));
       const fake = selector(route);
-      const answer = await ask(question, fake);
+      const answer = await ask(question, fake, {}, withGuides);
 
       expect(route).toHaveBeenCalledTimes(1);
       expect(answer.intent).not.toBe("unsupported");

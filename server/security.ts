@@ -170,6 +170,12 @@ export class BoundedRateBucketStore {
     return this.buckets.size;
   }
 
+  /** Cuánto lleva gastado una clave en su ventana, sin sumar nada. */
+  count(key: string, now: number, windowMs: number): number {
+    const bucket = this.buckets.get(key);
+    return bucket !== undefined && now - bucket.startedAt < windowMs ? bucket.count : 0;
+  }
+
   consume(key: string, now: number, windowMs: number): RateBucket {
     const previous = this.buckets.get(key);
     if (previous !== undefined && now - previous.startedAt < windowMs) {

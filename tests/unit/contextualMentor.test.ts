@@ -27,7 +27,9 @@ describe("mentor contextual", () => {
     const cue = contextualMentorCue({ type: "item", item });
 
     expect(cue.title).toBe("Doom Song");
-    expect(cue.message).toContain("No juzgues la pieza aislada");
+    expect(cue.message).toContain("No mires la pieza sola");
+    // En palabras normales: nada de «caso abierto» en lo que lee el jugador.
+    expect(cue.message).not.toContain("caso abierto");
     expect(cue.ask?.question).toContain("Doom Song");
     expect(cue.ask?.question).toContain("Arma");
   });

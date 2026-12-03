@@ -1244,6 +1244,24 @@ async function runFlow(mode, port) {
       (await equipmentGrid.locator('[data-slot-state="filled"]').count()) === 2 &&
         (await page.evaluate(() => localStorage.getItem("exile-copilot:characterId"))) === richCharacterId,
     );
+    // Con personaje no se vuelve a la portada: el overlay va fijo en la barra de
+    // arriba. En móvil ese botón no cabe y queda su tarjeta en la página.
+    const anchoAntesDelOverlay = page.viewportSize();
+    const overlayEnOrdenador =
+      (await page.getByTestId("cabecera-overlay").isVisible()) &&
+      !(await page.getByTestId("personaje-overlay-tarjeta").isVisible());
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overlayEnMovil =
+      !(await page.getByTestId("cabecera-overlay").isVisible()) &&
+      (await page.getByTestId("personaje-overlay-tarjeta").isVisible());
+    const cabeceraCabe = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    if (anchoAntesDelOverlay) await page.setViewportSize(anchoAntesDelOverlay);
+    check(
+      `[${mode}] con personaje, el overlay está en la barra (ordenador) o en su tarjeta (móvil)`,
+      overlayEnOrdenador && overlayEnMovil && cabeceraCabe,
+    );
     await abrirEditor(page);
     await page.locator("#item-text").fill(REPLACEMENT_GLOVES);
     await page.getByRole("dialog").getByRole("button", { name: "Analizar objeto" }).click();
@@ -1253,9 +1271,9 @@ async function runFlow(mode, port) {
       `[${mode}] pegar una segunda pieza en un hueco ocupado no la oculta ni sustituye en silencio`,
       (await collisionDialog.getByText("Ese hueco ya está ocupado").isVisible()) &&
         (await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).isVisible()) &&
-        (await collisionDialog
-          .getByRole("button", { name: "Conservar ambos · guardar como extra" })
-          .isVisible()) &&
+        (await collisionDialog.getByRole("button", { name: "Guardarla sin ponérmela" }).isVisible()) &&
+        // Unos guantes no van al juego de armas 2: ese botón es solo para las manos.
+        (await collisionDialog.getByTestId("pieza-al-juego-2").count()) === 0 &&
         (await page.locator("#item-text").inputValue()) === REPLACEMENT_GLOVES,
     );
     await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).click();
@@ -1333,7 +1351,8 @@ async function runFlow(mode, port) {
     });
     check(
       `[${mode}] móvil: la caja del Mentor cabe en la primera pantalla, una sola vez y antes que el siguiente paso y el equipo`,
-      mentorFirstScreen.actionLabel === "Abrir Mentor" &&
+      // Con personaje la cabecera no lleva botón del Mentor: la puerta es la tarjeta.
+      mentorFirstScreen.actionLabel === "" &&
         mentorFirstScreen.askCount === 1 &&
         mentorFirstScreen.askBottom < mentorFirstScreen.viewportHeight &&
         mentorFirstScreen.askBottom <= mentorFirstScreen.nextStepTop &&
@@ -1342,14 +1361,14 @@ async function runFlow(mode, port) {
     );
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    await page.getByTestId("cabecera-accion-principal").click();
+    await page.getByTestId("mentor-briefing-toggle").click();
     await page.waitForFunction(
       () => document.querySelector('[data-testid="mentor-briefing"]')?.open === true,
       null,
       { timeout: 10000 },
     );
     check(
-      `[${mode}] «Abrir Mentor» abre y enfoca la conversación real`,
+      `[${mode}] la tarjeta del Mentor abre y enfoca la conversación real`,
       (await page.getByTestId("mentor-briefing").evaluate((details) => details.open)) &&
         (await page.locator("#mentor-pregunta").evaluate((input) => document.activeElement === input)),
     );
@@ -2096,6 +2115,28 @@ async function runFlow(mode, port) {
         (await page.getByTestId("mentor-pregunta-rapida-form").isVisible()) &&
         !(await page.getByTestId("bienvenida").isVisible()),
     );
+    // La ventanita, desde la portada: su tarjeta se abre en la guía y dice la
+    // verdad (botón solo si hay versión publicada; si no, que aún no lo está).
+    await page.getByTestId("portada-ventanita").click();
+    const overlayCard = page.getByTestId("ventanita");
+    await overlayCard.waitFor({ timeout: 15000 });
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid="ventanita-descarga"]')?.getAttribute("data-available") !== "checking",
+      null,
+      { timeout: 15000 },
+    );
+    const overlayAvailable = await page.getByTestId("ventanita-descarga").getAttribute("data-available");
+    check(
+      `[${mode}] la ventanita se abre desde la portada, con sus avisos antes de la descarga`,
+      (await overlayCard.evaluate((card) => card.open)) &&
+        (await overlayCard.innerText()).includes("Client.txt") &&
+        (overlayAvailable === "true"
+          ? /^\/overlay\/ExileCopilot(Overlay|Ventanita)-Setup\.exe$/.test((await page.getByTestId("ventanita-descargar").getAttribute("href")) ?? "")
+          : await page.getByTestId("ventanita-sin-publicar").isVisible()),
+    );
+    // Se vuelve con la flecha de la cabecera, para dejar el historial de áreas como estaba.
+    await page.getByRole("button", { name: "Volver al área anterior" }).click();
+    await page.getByTestId("portada-mentor").waitFor({ timeout: 15000 });
     // Lo que sigue usa la bienvenida de siempre: se abre «Más herramientas».
     await page.evaluate(() => window.sessionStorage.removeItem("recorrido:portada-cerrada"));
     await page.getByTestId("portada-mas").locator("summary").click();

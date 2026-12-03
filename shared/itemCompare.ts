@@ -1,4 +1,4 @@
-import type { CharacterProfile, Item } from "./domain.js";
+import { countsForAdvice, type CharacterProfile, type Item } from "./domain.js";
 import { resistancesFromPastedItems as resistancesFromItems } from "./pastedItemResistances.js";
 
 /**
@@ -326,12 +326,12 @@ export function contextFromProfile(
   const fromSheet = RES_ORDER.some((key) => sheet[key] !== null && sheet[key] !== undefined);
   const resistances = fromSheet
     ? sheet
-    : profile.items.length > 0
-      ? resistancesFromItems(profile.items)
+    : profile.items.some(countsForAdvice)
+      ? resistancesFromItems(profile.items.filter(countsForAdvice))
       : undefined;
   // Con anillos no se sabe cuál de los dos se cambia: no se descuenta ninguno.
   const equipped =
-    slot && slot !== "ring1" && slot !== "ring2" ? (profile.items.find((item) => item.slot === slot) ?? null) : null;
+    slot && slot !== "ring1" && slot !== "ring2" ? (profile.items.find((item) => item.slot === slot && countsForAdvice(item)) ?? null) : null;
   return { ...(resistances ? { resistances } : {}), equipped };
 }
 

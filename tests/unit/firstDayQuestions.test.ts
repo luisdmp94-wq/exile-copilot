@@ -1,0 +1,610 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { MentorAiError, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
+import type { MentorWriteDecision } from "../../server/mentor/mentorWriter.js";
+import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
+import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
+import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
+import { loadConfig } from "../../server/config.js";
+import { createDatabase } from "../../server/db/database.js";
+import {
+  answerFirstDayQuestion,
+  answerRespecQuestion,
+  isGoldQuestion,
+  isMoreVsIncreasedQuestion,
+  isPatchNewsQuestion,
+  isRespecQuestion,
+  isTradeQuestion,
+} from "../../server/mentor/firstDayQuestions.js";
+import { goldRespecAt, loadGameTexts } from "../../server/mentor/gameTexts.js";
+import {
+  ANNOUNCED_1_0,
+  DUELIST_PRESS,
+  HOODED_ONE_QUEST,
+  MORE_VS_INCREASED,
+  RESPEC_PATCH_NOTES,
+  TRADE_FAQ,
+  TRADE_PATCH_NOTES,
+} from "../../server/mentor/officialSources.js";
+import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
+import { answerMentorQuery } from "../../server/mentor/mentorService.js";
+import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
+import { CharacterProfileSchema, RecommendationMemorySchema } from "../../shared/domain.js";
+import { normalizeQuestion } from "../../shared/mentorIntent.js";
+import { visitorProfile } from "../../shared/visitorProfile.js";
+import { PRIMER_DIA } from "../../scripts/primerDiaPreguntas.js";
+
+/**
+ * Las preguntas del primer día (plan de lanzamiento, paso 3). Cada respuesta
+ * sale de textos del juego, de las guías de la web o del árbol oficial, y lo
+ * que no se sabe se dice: «esto aún no lo sé», y a dónde ir.
+ */
+
+const gems = { data: loadGemData(), locale: loadEnglishGemLocale() };
+const guides = loadGuideKnowledge();
+const texts = loadGameTexts()!;
+const config = { ...loadConfig({}), poeNinjaOffline: true };
+const deps = {
+  priceService: new PriceService(new PoeNinjaClient({ db: createDatabase(":memory:"), config })),
+  selector: null,
+  gems,
+  tree: { tree: loadPassiveTree(), gems: gems.data, locale: gems.locale },
+  guides,
+};
+const memory = RecommendationMemorySchema.parse({
+  revision: "journal-memory-v1:0000000000000000",
+  primaryEntry: null,
+  recentCompleted: [],
+});
+const example = CharacterProfileSchema.parse(
+  JSON.parse(readFileSync(new URL("../../server/fixtures/demoSnapshot.json", import.meta.url), "utf8")),
+);
+
+const asVisitor = (question: string, lang: "es" | "en" = "es") =>
+  answerMentorQuery(
+    { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang },
+    deps,
+  );
+const withExample = (question: string, lang: "es" | "en" = "es") =>
+  answerMentorQuery(
+    { question, profile: example, budget: null, goal: { kind: "balanced" }, league: example.league, patch: example.patch, memory, lang },
+    deps,
+  );
+
+describe("los textos del juego que cita el Mentor", () => {
+  it("el archivo trae las monedas básicas y las palabras clave, en los dos idiomas", () => {
+    for (const slug of ["Regal_Orb", "Orb_of_Transmutation", "Orb_of_Augmentation", "Orb_of_Alchemy", "Exalted_Orb", "Chaos_Orb", "Gold"]) {
+      expect(texts.currencies[slug]?.es.name, slug).toBeTruthy();
+      expect(texts.currencies[slug]?.en.name, slug).toBeTruthy();
+    }
+    for (const id of ["Armour", "Evasion", "EnergyShield", "Resistances", "Flask", "Checkpoint", "ItemRarity", "Waystone", "AscendancyPoints"]) {
+      expect(texts.keywords[id]?.es.text.length, id).toBeGreaterThan(20);
+      expect(texts.keywords[id]?.en.text.length, id).toBeGreaterThan(20);
+    }
+  });
+
+  it("el orbe exaltado dice lo mismo que la cita que ya usaba el Mentor", () => {
+    expect(texts.currencies.Exalted_Orb!.es.effect).toBe("Mejora un objeto raro agregándole un nuevo modificador aleatorio");
+  });
+
+  it("trae la tabla de cuánto oro cuesta devolver una pasiva, nivel a nivel y siempre a más", () => {
+    const table = texts.goldRespec!;
+    expect(table.byLevel.length).toBeGreaterThanOrEqual(100);
+    expect(table.ascendancyTimes).toBeGreaterThan(1);
+    table.byLevel.forEach((gold, index) => {
+      if (index > 0) expect(gold, `nivel ${index + 1}`).toBeGreaterThan(table.byLevel[index - 1]!);
+    });
+    expect(goldRespecAt(texts, 1)).toBe(table.byLevel[0]);
+    expect(goldRespecAt(texts, 0)).toBeNull();
+    expect(goldRespecAt(texts, 500)).toBeNull();
+    expect(goldRespecAt(null, 10)).toBeNull();
+  });
+});
+
+describe("lo que se cita del foro oficial", () => {
+  // Las respuestas resumen estas frases en español: si una frase cambia, hay que releer la respuesta.
+  it("cada dato de las respuestas está en la frase de GGG que se guarda", () => {
+    expect(ANNOUNCED_1_0.quote).toContain("master two new classes, Shadow and Duelist");
+    expect(ANNOUNCED_1_0.quote).toContain("the new Acts 5 and 6");
+    expect(ANNOUNCED_1_0.quote).toContain("goes free-to-play on December 11 (PST)");
+    expect(ANNOUNCED_1_0.quote).toContain(ANNOUNCED_1_0.league);
+    expect(DUELIST_PRESS.quotes.join(" ")).toMatch(/sword-focused melee class.*first sword-wielding class.*sword and shield/);
+    expect(TRADE_FAQ.quotes.goldCost).toContain("The buyer pays a Gold cost");
+    expect(TRADE_FAQ.quotes.goldCost).toContain("no Gold cost for the seller");
+    expect(TRADE_FAQ.quotes.earnings).toMatch(/Ange in your hideout.*Manage Shop.*Earnings Tab/);
+    expect(TRADE_FAQ.quotes.price).toContain("40 points");
+    expect(TRADE_FAQ.quotes.freeTab).toContain("No.");
+    expect(TRADE_FAQ.quotes.currency).toContain("Currency Exchange");
+    expect(TRADE_FAQ.quotes.ssf).toContain("SSF");
+    expect(TRADE_PATCH_NOTES.search.quote).toContain("Shift-Alt Clicking on an item");
+    expect(TRADE_PATCH_NOTES.both.quotes.join(" ")).toMatch(/Trade website.*in-game trade market/);
+    expect(RESPEC_PATCH_NOTES.who.quote).toContain("The Hooded One");
+    expect(RESPEC_PATCH_NOTES.who.quote).toContain("Identify Items and Refund Passive options");
+    expect(RESPEC_PATCH_NOTES.cost.quote).toContain("more expensive with character level");
+    expect(HOODED_ONE_QUEST.es.done).toContain("revivir al Encapuchado");
+  });
+
+  it("todas las fuentes son del foro oficial o de poe2db", () => {
+    const sources = [
+      ANNOUNCED_1_0.source,
+      DUELIST_PRESS.source,
+      TRADE_FAQ.source,
+      TRADE_PATCH_NOTES.search.source,
+      TRADE_PATCH_NOTES.both.source,
+      RESPEC_PATCH_NOTES.who.source,
+      RESPEC_PATCH_NOTES.cost.source,
+    ];
+    for (const source of sources) expect(source).toMatch(/^https:\/\/www\.pathofexile\.com\/forum\/view-thread\/\d+$/);
+    expect(HOODED_ONE_QUEST.source).toMatch(/^https:\/\/poe2db\.tw\//);
+  });
+});
+
+describe("las 30 preguntas del primer día", () => {
+  it("son 30", () => {
+    expect(PRIMER_DIA).toHaveLength(30);
+  });
+
+  it("como visitante, ninguna se queda en el «no lo sé» genérico ni en «necesito tu equipo»", async () => {
+    for (const question of PRIMER_DIA) {
+      const answer = await asVisitor(question);
+      expect(answer.intent, question).toBe("conversation");
+      expect(answer.answer, question).not.toContain("necesito tu equipo");
+    }
+  });
+
+  it("con el personaje de ejemplo, ninguna se queda sin respuesta ni acaba en «revisar los huecos»", async () => {
+    for (const question of PRIMER_DIA) {
+      const answer = await withExample(question);
+      expect(answer.intent, question).not.toBe("unsupported");
+      expect(answer.answer, question).not.toContain("Revisar los huecos que no he visto");
+    }
+  });
+});
+
+describe("clase y arma: no elige por el jugador", () => {
+  it("«¿Qué clase es mejor para empezar?» dice que no lo sabe y enseña las clases del árbol oficial", async () => {
+    const answer = (await asVisitor("¿Qué clase es mejor para empezar?")).answer;
+    expect(answer).toContain("Cuál es la mejor no lo sé con datos");
+    expect(answer).toContain("• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.");
+    expect(answer).toContain("• Bruja: Infernalista");
+    expect(answer).toContain("«¿Qué build me hago para empezar?»");
+    expect((await asVisitor("Which class is best to start?", "en")).answer).toContain("• Warrior: Titan");
+  });
+
+  it("«¿Qué arma me conviene usar?» no dice cuál pega más", async () => {
+    const visitor = (await asVisitor("¿Qué arma me conviene usar?")).answer;
+    expect(visitor).toContain("Cuál es la mejor no lo sé con datos");
+    expect(visitor).toMatch(/arco \(\d+\)/);
+    const mine = (await withExample("¿Qué arma me conviene usar?")).answer;
+    expect(mine).toContain("Llevas ballesta");
+    expect(mine).toContain("«Compara una pieza»");
+  });
+});
+
+describe("resistencias, defensas y frascos: con las palabras del juego", () => {
+  it("«¿Cómo subo las resistencias?» cita el juego, las guías y las recompensas para siempre", async () => {
+    const answer = (await asVisitor("¿Cómo subo las resistencias?")).answer;
+    expect(answer).toContain("«Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»");
+    expect(answer).toContain("Engarza runas de resistencia en tu equipo");
+    expect(answer).toContain("acto 1, Sierraclara (+10 % resistencia al hielo)");
+    // Desde el 1-12-2026 ninguna guía está en borrador: la respuesta ya no lo dice.
+    expect(answer).not.toContain("guía en borrador");
+    const mine = (await withExample("como subo las resis")).answer;
+    // El ejemplo ya está en mapas (nivel 70): desde el 2-12-2026 recibe sus números, no los consejos de los actos.
+    expect(mine).toContain("Te faltan 14 de hielo y 35 de rayo: 49 puntos en total.");
+    expect(mine).not.toContain("hacia el nivel 15");
+  });
+
+  it("cada frase de las guías que cita está en las guías", async () => {
+    const answer = (await asVisitor("¿Cómo subo las resistencias?")).answer;
+    const all = guides.es.flatMap((guide) => guide.blocks.flatMap((block) => block.lines)).join("\n");
+    const quoted = answer.split("\n").filter((line) => line.startsWith("• (acto"));
+    expect(quoted.length).toBeGreaterThan(1);
+    for (const line of quoted) expect(all, line).toContain(line.replace(/^• \(acto \d(?:, guía en borrador)?\) /, ""));
+  });
+
+  it("armadura, evasión y escudo de energía: las tres definiciones y ningún veredicto", async () => {
+    const answer = (await withExample("¿Qué es mejor, armadura, evasión o escudo de energía?")).answer;
+    expect(answer).toContain("Cuál es mejor no lo decido");
+    expect(answer).toContain(texts.keywords.Armour!.es.text.split(". ")[0]!);
+    expect(answer).toContain("• Evasión: «");
+    expect(answer).toContain("• Escudo de energía: «");
+    expect(answer).toContain("Tu personaje tiene: armadura 300, evasión 2200.");
+    // «Escudo de energía» ya no se confunde con llevar un escudo.
+    expect(answer).not.toContain("arma a dos manos");
+    expect((await asVisitor("what is energy shield?", "en")).answer).toContain("Energy shield: “");
+  });
+
+  it("los frascos: cómo se recargan y el punto de control antes del jefe", async () => {
+    const answer = (await asVisitor("Me quedo sin frascos de vida en los jefes, ¿qué hago?")).answer;
+    expect(answer).toContain("que se obtienen matando monstruos.»");
+    expect(answer).toContain("puntos de control y los pozos");
+    expect(answer).toContain("Tócalo antes de entrar");
+    expect(answer).toContain("Cuánto cura cada frasco no lo tengo en mis datos");
+  });
+
+  it("«¿Por qué muero tanto?» sin personaje: lo que dice el juego y la oferta de enseñarlo", async () => {
+    const answer = (await asVisitor("¿Por qué muero tanto?")).answer;
+    expect(answer).toContain("Sin ver tu personaje no sé por qué mueres tú");
+    expect(answer).toContain("«Enseñarle mi personaje»");
+    // Con personaje sigue contestando el motor, con sus resistencias.
+    expect((await withExample("¿Por qué muero tanto?")).intent).toBe("explain_priority");
+  });
+});
+
+describe("pasivas, ascendencia y campaña", () => {
+  it("cambiar las pasivas: con quién, desde cuándo y cuánto, cada cosa con su fuente", async () => {
+    for (const ask of [asVisitor, withExample]) {
+      const answer = (await ask("Me he equivocado con las pasivas, ¿puedo cambiarlas?")).answer;
+      expect(answer.startsWith("Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.")).toBe(true);
+      expect(answer).toContain("• Con quién: con el Encapuchado");
+      expect(answer).toContain("«Refund Passive»");
+      expect(answer).toContain(`• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto 1. Es la misión «${HOODED_ONE_QUEST.es.quest}»`);
+      expect(answer).toContain(`«${HOODED_ONE_QUEST.es.step}»`);
+      expect(answer).toContain(`${goldRespecAt(texts, 10)} de oro a nivel 10`);
+      expect(answer).toContain(`${goldRespecAt(texts, 90)} a nivel 90`);
+      expect(answer).toContain(`Los puntos de ascendencia, ${texts.goldRespec!.ascendancyTimes} veces más.`);
+      // La tabla no dice «por punto»: se dice que es una lectura.
+      expect(answer).toContain("yo la leo así, y no lo puedo comprobar");
+      expect(answer).toContain("notas oficiales de los parches 0.3.0 y 0.1.0e");
+      expect(answer).not.toContain("esto aún no lo sé");
+    }
+    // «¿Dónde pongo los puntos?» sigue siendo del árbol.
+    expect(answerRespecQuestion(normalizeQuestion("¿Dónde pongo los puntos de pasiva?"), { guides, profile: null, lang: "es", patch: "0.5.5" })).toBeNull();
+    expect((await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer).toContain("«Enseñarle mi personaje»");
+  });
+
+  it("cambiar las pasivas: con personaje dice lo que cuesta a su nivel; sin él, no", async () => {
+    const mine = (await withExample("Me he equivocado con las pasivas, ¿puedo cambiarlas?")).answer;
+    expect(mine).toContain(`A tu nivel (${example.level}): ${goldRespecAt(texts, example.level)}.`);
+    expect((await asVisitor("¿cómo reseteo las pasivas?")).answer).not.toContain("A tu nivel");
+    // Un personaje recién creado lleva el nivel 1 de relleno: no se le da por bueno.
+    const blank = CharacterProfileSchema.parse({ ...example, level: 1, levelSource: "placeholder" });
+    const unknown = answerRespecQuestion(normalizeQuestion("¿puedo cambiar las pasivas?"), { guides, profile: blank, lang: "es", patch: "0.5.5" })!;
+    expect(unknown).not.toContain("A tu nivel");
+  });
+
+  it("cambiar las pasivas: sin la tabla no da cifras, y en inglés sale con las palabras del juego en inglés", () => {
+    const { goldRespec: _table, ...withoutTable } = texts;
+    const noTable = answerRespecQuestion(normalizeQuestion("¿puedo cambiar las pasivas?"), { guides, profile: null, lang: "es", patch: "0.5.5", texts: withoutTable })!;
+    expect(noTable).toContain("• Con quién: con el Encapuchado");
+    expect(noTable).toContain("La cifra, esto aún no lo sé, y no me lo invento.");
+    expect(noTable).not.toMatch(/\d+ de oro a nivel/);
+    expect(noTable).not.toContain("yo la leo así");
+    const english = answerRespecQuestion(normalizeQuestion("I messed up my passives, can I change them?"), { guides, profile: null, lang: "en", patch: "0.5.5" })!;
+    expect(english).toContain("• Who: the Hooded One.");
+    expect(english).toContain(`“${HOODED_ONE_QUEST.en.step}”`);
+    expect(english).toContain(`${goldRespecAt(texts, 10)} gold at level 10`);
+    expect(isRespecQuestion(normalizeQuestion("where do I put my passive points?"))).toBe(false);
+  });
+
+  it("¿dónde pongo los puntos? sin personaje: pide clase y habilidad, y con las dos contesta los primeros notables", async () => {
+    const bare = (await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer;
+    expect(bare.startsWith("Depende de dos cosas: tu clase")).toBe(true);
+    expect(bare).toContain("«Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?»");
+    expect(bare).not.toContain("Tu árbol de pasivas");
+
+    // La frase de ejemplo que se le propone tiene que funcionar.
+    const both = (await asVisitor("Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?")).answer;
+    expect(both.startsWith("Desde la salida de la Bruja, para Bola de fuego:\n1. ")).toBe(true);
+    expect(both).toMatch(/\n1\. .+ \(\d+ puntos?\): .+/);
+    expect(both).toContain("Los puntos se cuentan desde cero");
+    expect(both).toContain("Sale del árbol oficial de pasivas");
+    const merc = (await asVisitor("juego con un mercenario y esquirlas galvánicas, ¿qué notables cojo primero?")).answer;
+    expect(merc.startsWith("Desde la salida del Mercenario, para Esquirlas galvánicas:")).toBe(true);
+
+    const onlyClass = (await asVisitor("soy monje, ¿qué pasivas cojo?")).answer;
+    expect(onlyClass).toContain("Para el Monje me falta la habilidad con la que haces daño.");
+    const onlySkill = (await asVisitor("uso chispa, ¿dónde pongo los puntos del árbol?")).answer;
+    expect(onlySkill).toContain("Para Chispa me falta tu clase.");
+
+    const english = (await asVisitor("I'm a witch and I use Fireball, where do I put my passive points?", "en")).answer;
+    expect(english.startsWith("From the Witch's start, for Fireball:\n1. ")).toBe(true);
+  });
+
+  it("con personaje, la pregunta del árbol sigue contestando desde su árbol", async () => {
+    const answer = (await withExample("¿Dónde pongo los puntos de pasiva?")).answer;
+    expect(answer.startsWith("Por dónde seguir en tu árbol (para ")).toBe(true);
+    expect(answer).toContain("«Tu árbol de pasivas»");
+  });
+
+  it("al visitante no lo manda a «Editar personaje» para la ascendencia", async () => {
+    const when = (await asVisitor("¿Cuándo elijo la ascendencia?")).answer;
+    expect(when.startsWith("Se consigue en la Prueba de las sekhemas (acto 2)")).toBe(true);
+    expect(when).not.toContain("Editar personaje");
+    const best = (await asVisitor("¿Qué ascendencia es mejor?")).answer;
+    expect(best.startsWith("Cuál es la mejor no lo decido yo")).toBe(true);
+    const witch = (await asVisitor("¿Qué ascendencias tiene la bruja?")).answer;
+    expect(witch).toContain("Bruja elige entre: Infernalista, Maga de sangre, Liche");
+  });
+
+  it("con el ejemplo, la ascendencia sale con los nombres en español", async () => {
+    const answer = (await withExample("¿Qué ascendencia es mejor?")).answer;
+    expect(answer).toContain("Ya llevas una: Legionario gemita.");
+    expect(answer).toContain("Como Mercenario eliges entre");
+    expect(answer).toContain("1 nodo habla de rayo");
+  });
+
+  it("tras la campaña: cita la guía del último acto y dice que de los mapas no tiene guía", async () => {
+    const answer = (await asVisitor("¿Qué hago cuando acabe la campaña?")).answer;
+    expect(answer).toContain("«Después del acto 4 vienen tres interludios antes de los mapas.");
+    expect(answer).toContain("esto aún no lo sé");
+    expect(answer).toContain("«Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»");
+  });
+});
+
+describe("monedas, oro y comercio", () => {
+  it("«¿Para qué sirve un Orbe regio?» cita el juego y la guía", async () => {
+    const answer = (await asVisitor("¿Para qué sirve un Orbe regio?")).answer;
+    expect(answer).toContain(`«${texts.currencies.Regal_Orb!.es.effect}»`);
+    expect(answer).toContain("«Guarda los orbes regios para tus mejores piezas.»");
+    expect(answer).toContain("aquí no tengo precios");
+    expect((await asVisitor("what does a regal orb do?", "en")).answer).toContain(`“${texts.currencies.Regal_Orb!.en.effect}”`);
+  });
+
+  it("«¿Para qué sirven los orbes?» enseña las primeras, y el exaltado conserva su regla", async () => {
+    const all = (await asVisitor("¿Para qué sirven los orbes que me caen?")).answer;
+    expect(all).toContain("• Orbe de transmutación: «");
+    expect(all).toContain("• Orbe regio: «");
+    const exalted = (await withExample("¿En qué gasto un Orbe exaltado?")).answer;
+    expect(exalted).toContain("Piezas raras tuyas con sitio");
+  });
+
+  it("el oro: lo que dice el juego, y solo si se pregunta en qué gastarlo", async () => {
+    const answer = (await asVisitor("¿En qué gasto el oro?")).answer;
+    expect(answer).toContain("«Se puede gastar en los vendedores»");
+    expect(answer).toContain("no se puede comerciar entre jugadores");
+    expect(isGoldQuestion(" donde farmeo oro rapido ")).toBe(false);
+    expect((await asVisitor("donde farmeo oro rapido")).intent).toBe("unsupported");
+  });
+
+  it("el comercio: comprar, vender y monedas según el foro oficial, y lo que sigue sin saber", async () => {
+    for (const ask of [asVisitor, withExample]) {
+      const answer = (await ask("¿Cómo comercio con otros jugadores?")).answer;
+      expect(answer.startsWith("Hay dos sitios, según el foro oficial del juego")).toBe(true);
+      expect(answer).toContain("• Comprar una pieza:");
+      expect(answer).toContain("las monedas (orbes) por el «Currency Exchange»");
+      expect(answer).toContain("Pagas además un coste en oro.");
+      expect(answer).toContain("• Vender una pieza: hace falta una pestaña de mercader («Merchant's Tab»)");
+      expect(answer).toContain("(40 puntos; gratis no dan ninguna)");
+      expect(answer).toContain("cobras hablando con Ange en tu guarida («Manage Shop»)");
+      expect(answer).toContain("Mayús + Alt + clic");
+      // Lo que no se ha podido comprobar se dice, y no hay precios.
+      expect(answer).toContain("Lo que aún no sé: desde dónde se abre el mercado dentro del juego");
+      expect(answer).toContain("Aquí no tengo precios.");
+      expect(answer).toContain("(25-8-2025)");
+      // Corta: el visitante la lee en una caja de chat pequeña.
+      expect(answer.length).toBeLessThan(1000);
+    }
+    expect((await asVisitor("How do I trade with other players?", "en")).answer).toContain("• Selling an item: you need a Merchant's Tab, bought in the game's shop");
+    // Preguntar un precio no es preguntar cómo se comercia.
+    expect(isTradeQuestion(" cuanto vale mi arma en el mercado ")).toBe(false);
+  });
+
+  it("la 1.0: lo anunciado por GGG, dicho como anuncio, y lo que no se sabe", async () => {
+    for (const ask of [asVisitor, withExample]) {
+      const answer = (await ask("¿Qué clases nuevas trae la 1.0?")).answer;
+      expect(answer).toContain("dos clases nuevas, Sombra y Duelista («Shadow» y «Duelist»)");
+      expect(answer).toContain("«master two new classes, Shadow and Duelist»");
+      expect(answer).toContain("los actos 5 y 6");
+      expect(answer).toContain("Qué ascendencias y habilidades tendrán, esto aún no lo sé");
+      expect(answer).toContain("pathofexile.com/forum");
+      // Ni una ascendencia de las clases nuevas: no se ha leído en una fuente oficial.
+      expect(answer).not.toMatch(/Asesin|Assassin|Infiltr|Knight|Caballero|Master-at-Arms/i);
+    }
+    expect((await asVisitor("¿hay clases nuevas?")).answer).toContain("Sombra y Duelista");
+    expect((await asVisitor("What new classes does 1.0 bring?", "en")).answer).toContain("two new classes, Shadow and Duelist");
+  });
+
+  it("la 1.0: «aún no jugable» solo hasta el día que sale, y nada de anuncio con los datos ya en la 1.0", () => {
+    const ask = (patch: string, day: string) =>
+      answerFirstDayQuestion(normalizeQuestion("¿Qué clases nuevas trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T12:00:00Z`) })!;
+    expect(ask("0.5.5", "2026-12-10").startsWith("Anunciado, aún no jugable: la 1.0 trae dos clases nuevas")).toBe(true);
+    const launchDay = ask("0.5.5", "2026-12-11");
+    expect(launchDay.startsWith("Anunciado para la 1.0, que salía el 11 de diciembre")).toBe(true);
+    expect(launchDay).not.toContain("aún no jugable");
+    expect(launchDay).toContain("Mis datos aún son del parche 0.5.5");
+    // Con los datos de la web ya en la 1.0, el anuncio sobra: vuelve el «esto aún no lo sé» de siempre.
+    const after = ask("1.0.0", "2026-12-12");
+    expect(after.startsWith("Esto aún no lo sé")).toBe(true);
+    expect(after).not.toContain("Anunciado");
+  });
+
+  it("un parche que ya salió no es la 1.0: «esto aún no lo sé», con el parche de los datos y lo próximo", async () => {
+    const answer = (await asVisitor("¿Qué cambió en el último parche?")).answer;
+    expect(answer.startsWith("Esto aún no lo sé")).toBe(true);
+    expect(answer).toContain("parche 0.5.5");
+    expect(answer).toContain("Pregúntame «¿Qué trae la 1.0?».");
+    expect(answer).toContain("pathofexile2.com");
+    expect((await asVisitor("¿Qué trae la 1.0?")).answer).toContain("Sombra y Duelista");
+    // «Nueva» de «nuevo para mí» no es una novedad del parche.
+    expect(isPatchNewsQuestion(normalizeQuestion("¿hay alguna clase buena para nuevos?"))).toBe(false);
+    expect(isPatchNewsQuestion(normalizeQuestion("¿qué clase nueva me recomiendas para empezar?"))).toBe(false);
+  });
+});
+
+describe("sin datos, calla", () => {
+  it("si faltan los textos del juego, las reglas que los citan no contestan nada", () => {
+    const ctx = { guides, profile: null, lang: "es" as const, patch: "0.5.5", texts: null };
+    for (const question of ["que es la armadura", "para que sirve un orbe regio", "en que gasto el oro", "me quedo sin frascos que hago"]) {
+      expect(answerFirstDayQuestion(question, ctx), question).toBeNull();
+    }
+  });
+
+  it("si faltan las guías, no se inventa qué hay tras la campaña", () => {
+    expect(answerFirstDayQuestion("que hago cuando acabe la campana", { guides: null, profile: null, lang: "es", patch: "0.5.5" })).toBeNull();
+  });
+});
+
+describe("con la IA encendida", () => {
+  it("las respuestas del primer día salen como las escriben las reglas: la IA no las redacta", async () => {
+    // El 30-11-2026, redactando «¿Qué clase es mejor para empezar?», la IA quitó
+    // el «no lo sé con datos» y escribió «algunas son más cómodas para principiantes».
+    const write = vi.fn(async (): Promise<MentorWriteDecision> => ({
+      intro: "Todas las clases son viables al inicio, pero algunas son más cómodas para principiantes.",
+      fichas: ["f1"],
+      cierre: "¿Con qué tipo de arma te gustaría jugar?",
+      enough: true,
+    }));
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "none" as const, skill: null, support: null, wish: null })),
+      write,
+    };
+    for (const question of [
+      "¿Qué clase es mejor para empezar?",
+      "¿Qué arma me conviene usar?",
+      "¿Cómo subo las resistencias?",
+      "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+      "¿Cómo comercio con otros jugadores?",
+      "¿Por qué muero tanto?",
+      "¿Qué clases nuevas trae la 1.0?",
+      "¿Dónde pongo los puntos de pasiva?",
+      "Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?",
+      // 2-12-2026: con la IA, de la bienvenida quedaba una línea y de la ascendencia, una frase.
+      "acabo de instalar el juego y no sé ni qué hacer",
+      "Soy nuevo, ¿por dónde empiezo?",
+      "¿Cuándo consigo la ascendencia?",
+      "¿Qué ascendencia me cojo?",
+      "¿Para qué sirve la Barya de Rangeen?",
+    ]) {
+      const withAi = await answerMentorQuery(
+        { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },
+        { ...deps, selector },
+      );
+      expect(withAi.answer, question).toBe((await asVisitor(question)).answer);
+      expect(withAi.responseMode, question).toBe("rules");
+    }
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("dichas con otras palabras: la IA dice el tema y la respuesta sale igual, sin redactar", async () => {
+    // Frases que ninguna regla reconoce. La IA (de mentira) solo dice de qué tema son.
+    const cases = [
+      ["como le paso cosas a un colega", "trade", "¿Cómo comercio con otros jugadores?"],
+      ["han anadido algo al juego hace poco", "patch_news", "que trae de nuevo el ultimo parche"],
+      ["cuando vea los creditos que queda por hacer", "after_campaign", "¿Qué hago cuando acabe la campaña?"],
+      ["la he liado repartiendo, se puede deshacer", "respec", "Me he equivocado con las pasivas, ¿puedo cambiarlas?"],
+      ["a que nivel me dan la subclase", "ascendancy", "que ascendencia me cojo"],
+    ] as const;
+    for (const [question, topic, canonical] of cases) {
+      const write = vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Mira.", fichas: ["f1"], cierre: "¿Y tú qué opinas?", enough: true }));
+      const route = vi.fn(async () => ({ topic, skill: null, support: null, wish: null }));
+      const selector: MentorDecisionSelector = {
+        name: "ia-de-prueba",
+        select: vi.fn(async () => {
+          throw new MentorAiError("no debería elegir; se usaron las reglas.");
+        }),
+        route,
+        write,
+      };
+      expect((await asVisitor(question)).intent, question).toBe("unsupported");
+      const withAi = await answerMentorQuery(
+        { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },
+        { ...deps, selector },
+      );
+      expect(route, question).toHaveBeenCalledTimes(1);
+      // «Entiendo que preguntas…» y, debajo, la respuesta de las reglas letra a letra.
+      const [understood, ...rest] = withAi.answer.split("\n\n");
+      expect(understood, question).toMatch(/^Entiendo que /);
+      // El pie «Sin IA.» chocaba con la etiqueta «IA fundamentada» (2-12-2026): dice qué hizo la IA.
+      const aiFooter = "La IA solo ha entendido la pregunta: esta respuesta no la ha escrito ella.";
+      expect(withAi.answer, question).not.toMatch(/Sin IA/);
+      expect(rest.join("\n\n"), question).toBe((await asVisitor(canonical)).answer.replace(/Sin IA\.$/, aiFooter));
+      expect(write, question).not.toHaveBeenCalled();
+    }
+  });
+
+  it("en inglés, el pie dice lo mismo", async () => {
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "trade" as const, skill: null, support: null, wish: null })),
+      write: vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Look.", fichas: ["f1"], cierre: null, enough: true })),
+    };
+    const withAi = await answerMentorQuery(
+      { question: "how do i give stuff to a mate", profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "en" },
+      { ...deps, selector },
+    );
+    expect(withAi.answer).toMatch(/^I take it /);
+    expect(withAi.answer).not.toMatch(/No AI\./);
+    expect(withAi.answer).toMatch(/The AI only worked out the question: it didn't write this answer\.$/);
+  });
+});
+
+/** Lo preguntó un visitante el 2-12-2026 y el Mentor no supo. */
+describe("«¿qué diferencia hay entre more e increased?»", () => {
+  const answer = (question: string, lang: "es" | "en" = "es") =>
+    answerFirstDayQuestion(normalizeQuestion(question), { guides, profile: null, lang, patch: "0.5.5" });
+
+  it("lo reconoce con las dos palabras, con «aditivo» o con un «¿qué es increased?» a secas", () => {
+    for (const question of [
+      "¿Que diferencia hay entre more e increased?",
+      "more vs increased",
+      "que es increased?",
+      "que significa more",
+      "diferencia entre aumentado y más",
+      "es aditivo o multiplicativo?",
+      "what's the difference between more and increased?",
+      "what does increased mean?",
+    ]) {
+      expect(isMoreVsIncreasedQuestion(` ${normalizeQuestion(question)} `), question).toBe(true);
+    }
+    for (const question of [
+      "¿qué es increased item rarity?",
+      "quiero más daño",
+      "what gives more damage, bow or crossbow?",
+      "how do I get increased movement speed?",
+      "¿En qué gasto un Orbe exaltado?",
+    ]) {
+      expect(isMoreVsIncreasedQuestion(` ${normalizeQuestion(question)} `), question).toBe(false);
+    }
+  });
+
+  it("dice cuál suma y cuál multiplica, con la frase de GGG y las del juego en español", () => {
+    const es = answer("¿Que diferencia hay entre more e increased?")!;
+    expect(es.startsWith("«Increased» suma. «More» multiplica.")).toBe(true);
+    expect(es).toContain(`«${MORE_VS_INCREASED.quotes.terms}»`);
+    expect(es).toContain("notas del parche 0.3.0 (21-8-2025, en inglés)");
+    // Cómo se lee cada uno en el juego en español: frases de la definición de «calidad».
+    const quality = texts.keywords.Quality!.es.text;
+    for (const sentence of ["Los viales ganan duración aumentada un 1% por cada punto de calidad", "Los frascos ganan un 1% más de recuperación de vida y maná por cada punto de calidad"]) {
+      expect(quality).toContain(sentence);
+      expect(es).toContain(`«${sentence}»`);
+    }
+    // La cuenta es del Mentor y lo dice: 1,3 × 1,3 = 1,69.
+    expect(es).toContain("la cuenta es mía");
+    expect(es).toContain("+69 %");
+    expect(1.3 * 1.3).toBeCloseTo(1.69, 10);
+    expect(es).toContain("Sin IA.");
+  });
+
+  it("en inglés, lo mismo sin las frases en español; sin textos del juego, sigue contestando", () => {
+    const en = answer("what's the difference between more and increased?", "en")!;
+    expect(en.startsWith("“Increased” adds up. “More” multiplies.")).toBe(true);
+    expect(en).toContain(`“${MORE_VS_INCREASED.quotes.terms}”`);
+    expect(en).not.toContain("aumentad");
+    const bare = answerFirstDayQuestion(normalizeQuestion("more vs increased"), { guides, profile: null, lang: "es", patch: "0.5.5", texts: null })!;
+    expect(bare).toContain("«Increased» suma");
+    expect(bare).not.toContain("texto del juego");
+  });
+
+  it("al visitante y con personaje sale tal cual, aunque haya IA", async () => {
+    const write = vi.fn();
+    const selector = { name: "ia-de-prueba", select: vi.fn(), route: vi.fn(), write } as unknown as MentorDecisionSelector;
+    for (const profile of [visitorProfile("0.5.5", ""), example]) {
+      const mentor = await answerMentorQuery(
+        { question: "¿Que diferencia hay entre more e increased?", profile, budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, lang: "es" },
+        { ...deps, selector },
+      );
+      expect(mentor.answer).toBe(answer("¿Que diferencia hay entre more e increased?"));
+      expect(mentor.responseMode).toBe("rules");
+    }
+    expect(write).not.toHaveBeenCalled();
+  });
+});

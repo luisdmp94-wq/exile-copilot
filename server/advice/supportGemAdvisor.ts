@@ -12,6 +12,7 @@ import {
   supportMainBenefit,
   type BuildContext,
   type BuildTheme,
+  type DamageGain,
   type GemData,
   type GemSkill,
   type GemSupport,
@@ -84,11 +85,20 @@ function option(support: GemSupport): SupportAdviceOption {
   };
 }
 
-/** Motivo de las reglas. `skill` y `support` ya vienen en el idioma de la respuesta. */
-function rulesReason(skill: GemSkill, support: GemSupport, lang: AdviceLang = "es"): string {
+/**
+ * Motivo de las reglas. `skill` y `support` ya vienen en el idioma de la
+ * respuesta; `gain` se calcula antes, con el texto en español.
+ */
+function rulesReason(skill: GemSkill, support: GemSupport, lang: AdviceLang = "es", gain: DamageGain = "none"): string {
   const shared = support.tags.filter((tag) => skill.tags.includes(tag));
   let why: string;
-  if (lang === "en") {
+  if (gain === "always") {
+    // Es la regla que la ha puesto ahí: se dice tal cual, sin llamarla «la mejor».
+    why =
+      lang === "en"
+        ? `It comes first because it makes ${skill.name} stronger all the time, not only sometimes.`
+        : `Va primero porque hace más fuerte a ${skill.name} siempre, no solo a veces.`;
+  } else if (lang === "en") {
     const english = tagsInEnglish(shared);
     why =
       english.length > 0
@@ -200,6 +210,7 @@ export async function adviseSupportGem(
     skill: { name: shownSkill.name, tags: skill.tags },
     sockets: socketsFor(data, skill, build, lang, locale),
     source: data.source,
+    patch: data.patch,
     fetchedAt: data.fetchedAt,
   };
   if (shortlist.length === 0) {
@@ -208,7 +219,7 @@ export async function adviseSupportGem(
 
   // La elección es de las reglas: la primera de la lista. La IA solo la explica.
   const chosen = show(shortlist[0].support);
-  let reason = rulesReason(shownSkill, chosen, lang);
+  let reason = rulesReason(shownSkill, chosen, lang, shortlist[0].gain);
   let mode: SupportAdviceResponse["mode"] = "rules";
   let fallbackReason: string | null = null;
 
@@ -386,7 +397,7 @@ export async function adviseSupportPlan(
     assignments: chosen.map((pair) => ({
       skill: pair.skill.name,
       support: option(pair.support),
-      reason: aiReasons.get(pairKey(pair.skill.name, pair.support.name)) ?? rulesReason(pair.skill, pair.support, lang),
+      reason: aiReasons.get(pairKey(pair.skill.name, pair.support.name)) ?? rulesReason(pair.skill, pair.support, lang, pair.gain),
     })),
     leftover: request.gems - chosen.length,
     unknownSkills,
@@ -397,6 +408,7 @@ export async function adviseSupportPlan(
     mode: aiReasons.size > 0 ? "ai" : "rules",
     fallbackReason,
     source: data.source,
+    patch: data.patch,
     fetchedAt: data.fetchedAt,
   };
 }

@@ -201,6 +201,8 @@ export const CHECK_TEXT: Record<CheckLang, CheckText> = {
     slots: {
       weapon: "Arma",
       offhand: "Mano secundaria",
+      weapon2: "Arma II",
+      offhand2: "Mano secundaria II",
       helmet: "Casco",
       body: "Pecho",
       gloves: "Guantes",
@@ -341,6 +343,8 @@ export const CHECK_TEXT: Record<CheckLang, CheckText> = {
     slots: {
       weapon: "Weapon",
       offhand: "Off hand",
+      weapon2: "Weapon II",
+      offhand2: "Off hand II",
       helmet: "Helmet",
       body: "Body Armour",
       gloves: "Gloves",

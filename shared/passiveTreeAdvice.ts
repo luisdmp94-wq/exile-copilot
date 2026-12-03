@@ -49,7 +49,9 @@ export type Family =
   | "shapeshift"
   | "offering"
   | "trigger"
-  | "spirit";
+  | "spirit"
+  | "mark"
+  | "slow";
 
 export type WeaponKind =
   | "wand"
@@ -79,6 +81,8 @@ export interface TreeSkill {
   /** Descripción y efectos de la gema, en cualquier idioma. */
   description: string;
   main: boolean;
+  /** Nombre interno de la gema («Herald_of_Plague»): dice qué heraldo lleva. */
+  slug?: string;
 }
 
 export interface TreeAdviceContext {
@@ -170,6 +174,8 @@ export interface BuildProfile {
   skillsBy: Partial<Record<Family, string[]>>;
   /** Su daño es sobre todo con el tiempo: los críticos le sirven poco. */
   mostlyDot: boolean;
+  /** Los heraldos que lleva puestos: «herald of plague» → su nombre para el jugador. */
+  heralds: Record<string, string>;
   ctx: TreeAdviceContext;
 }
 
@@ -184,10 +190,19 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
   };
   const hasMain = ctx.skills.some((skill) => skill.main && skillRole(skill) === "damage");
   let dotMain = false;
+  const heralds: Record<string, string> = {};
   for (const skill of ctx.skills) {
     const role = skillRole(skill);
     const tags = skill.tags.map(fold);
     const text = fold(`${skill.name} ${skill.description}`);
+    // Lo que hace que una condición del árbol se cumpla (3-12-2026: la arquera
+    // de veneno de Luis lleva señal, enredaderas y Heraldo de plaga, y el
+    // consejero no contaba ningún nodo «contra señalados» ni «con el heraldo»).
+    // La señal va sobre un solo enemigo, pero es el que importa: el jefe o el raro.
+    if (tags.includes("senal") || tags.includes("marca") || tags.includes("mark")) add("mark", 0.85, skill.name);
+    if (/ralentiz|entumec|lisia|enfria|\bslow|\bhinder|\bmaim|\bchill/.test(text)) add("slow", 0.7, skill.name);
+    const herald = /^herald[_ ]of[_ ]([a-z]+)$/i.exec(skill.slug ?? "");
+    if (herald) heralds[`herald of ${herald[1].toLowerCase()}`] = skill.name;
     if (/ofrenda|offering/.test(fold(skill.name))) add("offering", 1, skill.name);
     // «Lanzar al…» y demás metahabilidades que activan hechizos.
     if (tags.includes("metahabilidad") && /\bactiva|trigger/.test(text)) add("trigger", 0.8, skill.name);
@@ -196,7 +211,10 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
       continue;
     }
     if (role === "minion") {
-      add("minion", skill.main || !hasMain ? 1 : 0.6, skill.name);
+      // Si tu daño es un hechizo o un ataque, los esbirros de otra gema son de
+      // apoyo (Exhumar para los cadáveres): sus notables no van los primeros
+      // (2-12-2026: «Enjambre mortal» encabezaba la lista de una Liche de caos).
+      add("minion", skill.main || !hasMain ? 1 : 0.3, skill.name);
       add("spirit", 0.6, skill.name);
       continue;
     }
@@ -215,7 +233,7 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
     if (/sangrad|bleed/.test(text)) add("bleed", weight, skill.name);
     if (/ignici|ignite/.test(text)) add("ignite", weight, skill.name);
   }
-  return { weights, skillsBy, mostlyDot: dotMain, ctx };
+  return { weights, skillsBy, mostlyDot: dotMain, heralds, ctx };
 }
 
 // ---------------------------------------------------------------------------
@@ -242,6 +260,9 @@ const REQUIRES: Array<[RegExp, Family]> = [
   [/\bmelee\b|\bstrikes?\b/, "melee"],
   [/\bspells?\b|\bcast speed\b/, "spell"],
   [/\bprojectiles?\b/, "projectile"],
+  // «Contra enemigos señalados», «las habilidades de señal»: hace falta una señal.
+  [/\bmark(ed|s)?\b/, "mark"],
+  [/\bslowed enemies\b/, "slow"],
 ];
 
 const WEAPON_WORDS: Array<[RegExp, WeaponKind]> = [
@@ -264,7 +285,7 @@ const WEAPON_WORDS: Array<[RegExp, WeaponKind]> = [
 
 /** Cosas que el consejero no sabe valorar: no se recomiendan. */
 const NEVER =
-  /\bthorns\b|\brage\b|\bfrenzy charge|\bpower charge|\bendurance charge|\bdual wield|\bunarmed\b|\btwo handed\b|\bone handed\b|\bvolatility\b|\bincision\b|\binfusion\b|\bremnants?\b|\binvocat|\bherald\b|\bmeta\b|\bpresence\b|\bsurrounded\b|\bstationary\b|\bwhile moving\b|\bcharm|\bcosts? life\b|\blife costs?\b|\bsacrific/;
+  /\bthorns\b|\brage\b|\bfrenzy charge|\bpower charge|\bendurance charge|\bdual wield|\bunarmed\b|\btwo handed\b|\bone handed\b|\bvolatility\b|\bincision\b|\binfusion\b|\bremnants?\b|\binvocat|\bherald\b|\bmeta\b|\bpresence\b|\bsurrounded\b|\bstationary\b|\bwhile moving\b|\bcharm|\bcosts? life\b|\blife costs?\b|\bsacrific|\bcombo\b/;
 
 const ELEMENTS: Array<[RegExp, Family[]]> = [
   [/\bchaos\b/, ["chaos"]],
@@ -300,34 +321,125 @@ export type ReasonId =
   | "evasion"
   | "spirit"
   | "mana"
-  | "speed";
+  | "speed"
+  | "poison"
+  | "bleed"
+  | "ignite"
+  | "mark"
+  | "slow"
+  | "herald";
 
 const NONE: LineValue = { offence: 0, defence: 0, reasons: [] };
 
+/** Condiciones que el personaje cumple porque lleva la habilidad que las provoca. */
+const MET_CONDITIONS: Array<[RegExp, "mark" | "slow"]> = [
+  [/\bmarked enemies\b|\benemies you mark\b/, "mark"],
+  [/\bslowed enemies\b/, "slow"],
+];
+
 export function lineValue(rawLine: string, build: BuildProfile): LineValue {
-  const line = rawLine.toLowerCase();
+  let line = rawLine.toLowerCase();
   const { weights, ctx } = build;
+  const met: ReasonId[] = [];
+  // «…mientras estás afectado por Heraldo de plaga»: si lo lleva puesto, la
+  // línea vale entera, como si no tuviera condición; si no, nada.
+  const herald = /\s*\bwhile affected by (herald of [a-z]+|a herald)\b/.exec(line);
+  if (herald) {
+    const worn = herald[1] === "a herald" ? Object.keys(build.heralds).length > 0 : herald[1] in build.heralds;
+    if (!worn) return NONE;
+    line = line.replace(herald[0], "");
+    met.push("herald");
+  }
   if (NEVER.test(line)) return NONE;
 
+  // Lo que dura menos o pega menos «sobre ti» es defensa, la uses tú o no.
+  const onYou = /\bon you\b/.test(line);
   // Requisitos: si falta alguno, la línea no sirve.
   let requirement = 1;
   for (const [pattern, family] of REQUIRES) {
-    if (pattern.test(line)) requirement = Math.min(requirement, weights[family] ?? 0);
+    if (!onYou && pattern.test(line)) requirement = Math.min(requirement, weights[family] ?? 0);
   }
+  for (const [pattern, reason] of MET_CONDITIONS) if (pattern.test(line)) met.push(reason);
   for (const [pattern, weapon] of WEAPON_WORDS) {
     if (pattern.test(line) && !ctx.weapons.includes(weapon)) return NONE;
   }
   const minionLine = /\bminions?\b/.test(line);
   if (requirement === 0) return NONE;
-  return signed(line, scaleConditional(line, lineValueCore(line, build, requirement, minionLine)));
+  const value = signed(line, scaleConditional(line, scaleSize(line, lineValueCore(line, build, requirement, minionLine))));
+  // El porqué dice también qué condición cumple el personaje, y con qué.
+  return value.offence > 0 && met.length > 0 ? { ...value, reasons: [...value.reasons, ...met] } : value;
+}
+
+/** Veneno, sangrado y quemadura: el daño con el tiempo que dejan los golpes. */
+const AILMENTS: Array<[RegExp, "poison" | "bleed" | "ignite"]> = [
+  [/\bpoisons?\b/, "poison"],
+  [/\bbleeding\b|\bbleeds?\b/, "bleed"],
+  [/\bignites?\b/, "ignite"],
+];
+
+/**
+ * «Magnitud del veneno que aplicas aumentada un 20 %»: para quien vive del
+ * veneno o del sangrado es lo que más sube su daño, y antes no contaba nada
+ * (una exploradora de veneno recién empezada no recibía ni un nodo de veneno).
+ * Devuelve null si la línea no va de eso o el personaje no usa ese estado.
+ */
+function ailmentValue(line: string, build: BuildProfile): { value: number; reason: ReasonId } | null {
+  // Los que no hacen daño, los elementales y «en las bestias» no son esto.
+  if (/\bnon-damaging\b|\belemental ailments?\b|\bflammability\b|\bthreshold\b|\bon beasts\b/.test(line)) return null;
+  const { weights } = build;
+  const named = AILMENTS.filter(([pattern]) => pattern.test(line)).map(([, family]) => family);
+  // «Estados alterados» a secas: cuenta por el que más use.
+  const pool = named.length > 0 ? named : /\bailments\b/.test(line) ? AILMENTS.map(([, family]) => family) : [];
+  let family: "poison" | "bleed" | "ignite" | null = null;
+  for (const candidate of pool) {
+    if ((weights[candidate] ?? 0) > (family === null ? 0 : (weights[family] ?? 0))) family = candidate;
+  }
+  if (family === null) return null;
+  // Las líneas que nombran el estado ya pasaron por los requisitos; las de «estados» en general, no.
+  const weight = named.length > 0 ? 1 : (weights[family] ?? 0);
+  let base: number;
+  if (/\bcan be affected by \+\d+ of your\b/.test(line)) base = 1.4;
+  else if (/\bmagnitude\b/.test(line)) base = 1.1;
+  else if (/\bdeal damage \d+% faster\b/.test(line)) base = 0.8;
+  else if (/\bduration\b/.test(line)) base = 0.6;
+  else if (/\bchance to\b/.test(line)) base = 0.25;
+  else return null;
+  // Solo el primer veneno de cada enemigo, o solo con críticos: la mitad o menos.
+  if (/\bnot poisoned\b|\bnot bleeding\b/.test(line)) base *= 0.5;
+  if (/\bcritical hits?\b/.test(line)) base *= 0.4;
+  return { value: base * weight, reason: family };
+}
+
+/** Las defensas propias que se miden en «X% increased»: cuánto dan cuenta. */
+const SIZED_DEFENCE = new Set<ReasonId>(["life", "energyShield", "armour", "evasion"]);
+
+/**
+ * «+50 % de escudo de energía» vale más que «+25 %» (2-12-2026: a la Liche de
+ * Luis le proponía un notable de 5 puntos con +25 % antes que uno de 3 con
+ * +50 %). Solo la defensa, y solo en porcentajes: 20 % cuenta como antes; la
+ * de un nodo pequeño (8 %), algo más de la mitad; el doble, como mucho.
+ */
+function scaleSize(line: string, value: LineValue): LineValue {
+  if (!value.reasons.some((reason) => SIZED_DEFENCE.has(reason))) return value;
+  const percent = /(\d+)% increased\b/.exec(line);
+  if (!percent) return value;
+  // «…from Equipped Helmet»: es una pieza, no todo el equipo; cuenta como un tercio.
+  const share = /\bfrom equipped\b/.test(line) ? 0.3 : 1;
+  const size = Math.min(2, Math.max(0.6, (Number(percent[1]) * share) / 20));
+  return { ...value, defence: value.defence * size };
 }
 
 /**
  * «Velocidad de ataque reducida un 5 %»: lo que resta cuenta en contra y no
- * se usa para explicar el porqué. «Daño recibido reducido» sí suma.
+ * se usa para explicar el porqué. «Daño recibido reducido» sí suma. Tampoco
+ * suman la recarga del escudo que empieza «más lenta» ni el daño que
+ * «atraviesa» el escudo: son la pega del notable, no escudo (2-12-2026).
  */
 function signed(line: string, value: LineValue): LineValue {
-  const harmful = /\b(reduced|less)\b/.test(line) && !/\bdamage taken\b|\bbreak taken\b|\breduced damage\b|\bless damage\b|\bcost|\breservation\b|\benem(y|ies)\b|\bagainst you\b|\bon you\b/.test(line);
+  const harmful =
+    (/\b(reduced|less|slower)\b/.test(line) &&
+      !/\bdamage taken\b|\bbreak taken\b|\breduced damage\b|\bless damage\b|\bcost|\breservation\b|\benem(y|ies)\b|\bagainst you\b|\bon you\b/.test(line)) ||
+    /\bbypasses energy shield\b/.test(line);
   if (!harmful) return value;
   return { offence: -0.5 * Math.abs(value.offence), defence: -0.5 * Math.abs(value.defence), reasons: [] };
 }
@@ -364,6 +476,10 @@ function lineValueCore(line: string, build: BuildProfile, requirement: number, m
     }
     // Umbral de aturdimiento o de estados sacado de tu vida o de tu escudo: da umbral, no vida ni escudo.
     if (/\bthreshold\b/.test(line)) return { offence: 0, defence: 0.35, reasons: [] };
+    // El veneno, el sangrado o el enfriamiento que llevas TÚ encima: aguantas algo más.
+    if (/\b(poison|bleeding|ignite|ailments?|chill|shock|freeze)\b.*\bon you\b/.test(line)) {
+      return { offence: 0, defence: 0.15, reasons: [] };
+    }
   }
   // Defensas (las de los esbirros cuentan como ayuda a los esbirros).
   if (!minionLine) {
@@ -385,6 +501,11 @@ function lineValueCore(line: string, build: BuildProfile, requirement: number, m
       const value = /\brecharge\b/.test(line) ? base * 0.6 : base;
       return { offence: 0, defence: value, reasons: ["energyShield"] };
     }
+    // «Armour and Evasion Rating»: cuenta por la que use (2-12-2026: al dejar de
+    // contar 300 de armadura junto a 2.200 de evasión, «Desafío» se leía solo como armadura).
+    if (/\barmour\b/.test(line) && /\bevasion\b/.test(line) && ctx.usesEvasion && !ctx.usesArmour) {
+      return { offence: 0, defence: 0.7, reasons: ["evasion"] };
+    }
     if (/\barmour\b/.test(line)) return { offence: 0, defence: ctx.usesArmour ? 0.7 : 0.15, reasons: ["armour"] };
     if (/\bevasion\b|\bdeflect/.test(line)) return { offence: 0, defence: ctx.usesEvasion ? 0.7 : 0.15, reasons: ["evasion"] };
     if (/\bspirit\b/.test(line)) return { offence: 0, defence: (weights.spirit ?? 0) > 0 ? 0.8 : 0.2, reasons: ["spirit"] };
@@ -398,6 +519,13 @@ function lineValueCore(line: string, build: BuildProfile, requirement: number, m
     if (/\bmana\b/.test(line)) return { offence: (weights.spell ?? 0) > 0 ? 0.25 : 0.05, defence: 0, reasons: ["mana"] };
     if (/\bflask\b|\bstrength\b|\bdexterity\b|\bintelligence\b|\battribute\b/.test(line)) {
       return { offence: 0, defence: 0.12, reasons: [] };
+    }
+  }
+
+  if (!minionLine) {
+    const ailment = ailmentValue(line, build);
+    if (ailment) {
+      return { offence: ailment.value * requirement, defence: 0, reasons: ailment.value >= 0.5 ? [ailment.reason] : [] };
     }
   }
 
@@ -553,17 +681,38 @@ const REASON_TEXT: Record<ReasonId, Record<TreeLang, (skills: string) => string>
   spirit: { es: () => "Más espíritu para tus esbirros y auras.", en: () => "More spirit for your minions and auras." },
   mana: { es: () => "Más maná para lanzar sin parar.", en: () => "More mana to keep casting." },
   speed: { es: () => "Te mueves más rápido.", en: () => "You move faster." },
+  poison: { es: () => "Tu veneno hace más daño.", en: () => "Your poison deals more damage." },
+  bleed: { es: () => "Tu sangrado hace más daño.", en: () => "Your bleeding deals more damage." },
+  ignite: { es: () => "Tu quemadura hace más daño.", en: () => "Your ignite deals more damage." },
+  mark: {
+    es: (s) => `Cuenta contra enemigos señalados, y tú llevas ${s}.`,
+    en: (s) => `It counts against marked enemies, and you use ${s}.`,
+  },
+  slow: {
+    es: (s) => `Cuenta contra enemigos ralentizados, y tú los ralentizas con ${s}.`,
+    en: (s) => `It counts against slowed enemies, and you slow them with ${s}.`,
+  },
+  herald: {
+    es: (s) => `Cuenta mientras llevas ${s}, y ya lo llevas puesto.`,
+    en: (s) => `It counts while ${s} is on, and you already run it.`,
+  },
 };
 
 const REASON_FAMILY: Partial<Record<ReasonId, Family[]>> = {
   level: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "minion"],
-  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "dot"],
+  // «Daño de proyectiles» ayuda a las que disparan proyectiles, no a todas
+  // (2-12-2026: «Tiros de honda» decía «más daño para Contagio», que no dispara nada).
+  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "dot"],
   curse: ["curse"],
   duration: ["duration"],
   minion: ["minion"],
   area: ["area"],
   crit: ["spell", "attack"],
   projectile: ["projectile"],
+  mark: ["mark"],
+  slow: ["slow"],
+  // El heraldo sale de `build.heralds`, no de una familia: ver `skillsFor`.
+  herald: [],
 };
 
 function joinNames(names: string[], lang: TreeLang): string {
@@ -576,6 +725,10 @@ function joinNames(names: string[], lang: TreeLang): string {
 function skillsFor(reason: ReasonId, node: TreeNodeData, build: BuildProfile): string[] {
   const families = REASON_FAMILY[reason] ?? [];
   const text = node.statsEn.join(" ").toLowerCase();
+  if (reason === "herald") {
+    const namedHere = Object.entries(build.heralds).filter(([key]) => text.includes(key));
+    return (namedHere.length > 0 ? namedHere : Object.entries(build.heralds)).map(([, name]) => name);
+  }
   const named = families.filter((family) => {
     if (reason === "level" || reason === "damage") {
       const words: Partial<Record<Family, RegExp>> = {

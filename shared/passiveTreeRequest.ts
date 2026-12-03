@@ -4,7 +4,7 @@
  * igual en el navegador que en el Mentor del servidor.
  */
 import { z } from "zod";
-import type { CharacterProfile, Item } from "./domain.js";
+import { countsForAdvice, type CharacterProfile, type Item } from "./domain.js";
 import type { DefenceStyle, WeaponKind } from "./passiveTreeAdvice.js";
 
 export const WEAPON_KINDS = [
@@ -132,7 +132,17 @@ function defenceStyle(profile: CharacterProfile): DefenceStyle | null {
     if (shield >= life * 0.5) return "hybrid";
     return "life";
   }
-  return gearDefence(profile.items);
+  return gearDefence(profile.items.filter(countsForAdvice));
+}
+
+/**
+ * Una defensa que no llega al 30 % de la mayor de las otras es de paso: 80 de
+ * armadura junto a 1.100 de escudo (un cinturón, unas botas híbridas) no hacen
+ * que un nodo de armadura le sirva (2-12-2026, la Liche de Luis). Si no se sabe
+ * la cifra (0), decide el equipo como siempre.
+ */
+function incidental(value: number, others: readonly number[]): boolean {
+  return value > 0 && value < 0.3 * Math.max(0, ...others);
 }
 
 function gearShows(items: readonly Item[], pattern: RegExp): boolean {
@@ -141,12 +151,17 @@ function gearShows(items: readonly Item[], pattern: RegExp): boolean {
 
 export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "en"): PassiveTreeAdviceRequest {
   const weapons = new Set<WeaponKind>();
-  for (const item of profile.items) {
+  // Solo lo que lleva puesto en el juego de armas 1: el juego 2 no decide el árbol.
+  const worn = profile.items.filter(countsForAdvice);
+  for (const item of worn) {
     if (item.slot !== "weapon" && item.slot !== "offhand") continue;
     const kind = weaponKindOf(item);
     if (kind) weapons.add(kind);
   }
   const skills = profile.skills.map((setup) => setup.mainSkill.trim()).filter((name) => name.length > 0);
+  const armour = profile.armour ?? 0;
+  const evasion = profile.evasion ?? 0;
+  const shield = profile.energyShield ?? 0;
   return {
     characterClass: profile.characterClass || null,
     ascendancy: profile.ascendancy ?? null,
@@ -154,8 +169,12 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     skills: [...new Set(skills)].slice(0, 20),
     weapons: [...weapons].slice(0, 4),
     defence: defenceStyle(profile),
-    usesArmour: (profile.armour ?? 0) > 50 || gearShows(profile.items, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im),
-    usesEvasion: (profile.evasion ?? 0) > 50 || gearShows(profile.items, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im),
+    usesArmour:
+      (armour > 50 || gearShows(worn, /^\s*(armadura|armour)\s*:\s*\d+|armadura aumentad|increased armour/im)) &&
+      !incidental(armour, [evasion, shield]),
+    usesEvasion:
+      (evasion > 50 || gearShows(worn, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im)) &&
+      !incidental(evasion, [armour, shield]),
     treeVersion: profile.pobImport?.passiveTreeVersion ?? null,
     lang,
   };

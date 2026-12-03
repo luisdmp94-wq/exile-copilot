@@ -92,6 +92,19 @@ export function logUnexpectedApiError(event: UnexpectedErrorEvent): void {
   );
 }
 
+/** Alguien llegó a su tope diario de preguntas con IA: le contestan las reglas. */
+export function logMentorAiDailyCap(event: { requestId: string; limit: number }): void {
+  console.warn(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "warn",
+      event: "mentor_ai_daily_cap",
+      requestId: safeRequestId(event.requestId),
+      limit: event.limit,
+    }),
+  );
+}
+
 export function logMentorProviderFallback(event: MentorFallbackEvent): void {
   console.warn(
     JSON.stringify({

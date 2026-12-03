@@ -24,6 +24,13 @@ export interface GuideTip {
    * del acto. El Mentor lo usa para no mezclar jefes (tarea 15).
    */
   finalBoss?: boolean;
+  /**
+   * Preparación para el jefe final: qué llevar o coger ANTES de entrar (una
+   * resistencia, una recompensa, una pieza). Vale en cualquier bloque. El
+   * Mentor lo dice lo primero cuando preguntan cómo matar al jefe (3-12-2026:
+   * una jugadora pidió justo eso y la respuesta solo contaba las fases).
+   */
+  bossPrep?: boolean;
 }
 
 export interface GuideBlock {
@@ -63,7 +70,14 @@ export type GuideRewardProof =
 
 export interface GuideRouteStep {
   zone: string;
+  /** Lo que se ve sin desplegar: una o dos frases cortas, lo que hay que hacer. */
   text: string;
+  /**
+   * Lo que no cabe en esas dos frases (cifras, lo opcional, el porqué): va
+   * plegado en «Más detalle» bajo el paso. El Mentor y la versión para
+   * buscadores leen el paso entero (`routeStepFullText`).
+   */
+  detail?: string;
   /** Se puede saltar sin bloquear la historia. */
   optional?: boolean;
   priority: GuideRoutePriority;
@@ -82,6 +96,11 @@ export interface GuideRouteStep {
   sourceIds: string[];
 }
 
+/** El paso entero, con lo plegado: lo que leen el Mentor y los buscadores. */
+export function routeStepFullText(step: Pick<GuideRouteStep, "text" | "detail">): string {
+  return step.detail ? `${step.text} ${step.detail}` : step.text;
+}
+
 export interface ActGuide {
   slug: string;
   /** Número del acto: fija la penalización de resistencias y el orden entre guías. */
@@ -96,6 +115,15 @@ export interface ActGuide {
   checkedPatch: string;
   checkedOn: string;
   readMinutes: number;
+  /**
+   * Los jefes del acto que no son el final, como los nombra un jugador y sin
+   * artículo: «verdugo», «rey de las nieblas», «Yama». Con esto el Mentor sabe
+   * que «el verdugo me mata» va de esta guía. Sin la lista no reconocía los
+   * que la guía escribe en minúscula, al principio de una frase o con un
+   * nombre corto (repaso del 3-12-2026). Cada nombre tiene que salir tal cual
+   * en algún texto de la guía.
+   */
+  bossNames?: string[];
   /** «Lo esencial»: cuatro líneas que bastan si no lees nada más. */
   essentials: GuideTip[];
   /** Zonas del acto en orden, una línea cada una; se pueden ir marcando. */

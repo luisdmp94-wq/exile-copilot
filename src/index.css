@@ -545,6 +545,31 @@
     transition-delay: 0ms;
   }
 
+  /* Lo mismo sobre un mapa que se arrastra (el árbol de pasivas): plegada
+     tapaba su esquina de abajo y los nodos de debajo no se podían tocar. Se
+     aparta mientras el ratón, el dedo o el teclado están en el mapa
+     (`data-mascot-aside`) y vuelve al salir. El `:hover` solo cuenta con
+     ratón: en una pantalla táctil se queda pegado tras el toque.
+     Y lo mismo en reposo, cuando un botón de preguntar al Mentor cae justo
+     debajo de ella (`data-aside`, lo pone ContextualMentor.tsx). */
+  .mentor-floating-shell[data-collapsed="true"][data-aside="true"]:not(:has(:focus-visible)),
+  body:has([data-mascot-aside]:active) .mentor-floating-shell[data-collapsed="true"]:not(:has(:focus-visible)),
+  body:has([data-mascot-aside] :focus-visible) .mentor-floating-shell[data-collapsed="true"]:not(:has(:focus-visible)) {
+    transform: translateY(calc(100% + 2rem));
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0ms;
+  }
+
+  @media (hover: hover) {
+    body:has([data-mascot-aside]:hover) .mentor-floating-shell[data-collapsed="true"]:not(:has(:focus-visible)) {
+      transform: translateY(calc(100% + 2rem));
+      opacity: 0;
+      pointer-events: none;
+      transition-delay: 0ms;
+    }
+  }
+
   /* Tamaño aprobado del Copiloto plegado; el móvil usa el compacto de abajo. */
   .mentor-floating-shell[data-collapsed="true"] {
     width: 7.4rem;

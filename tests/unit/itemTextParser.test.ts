@@ -56,7 +56,7 @@ describe("itemTextParser", () => {
 
     expect(result.recognized).toBe(false);
     expect(result.item.craftingState).toBeUndefined();
-    expect(result.warnings.join(" ")).toContain("rareza no reconocida");
+    expect(result.warnings.join(" ")).toContain("No reconozco la rareza «Legendario inventado»");
   });
 
   it("parsea el fixture de ballesta rare del juego", () => {

@@ -29,13 +29,15 @@ export function guidePath(slug: string): string {
 
 /**
  * Enlaces que abren directamente una herramienta: `?open=gems` lleva al
- * consejero de gemas, `?open=compare` al comparador de piezas y `?open=build`
- * a «Monta tu build». Sirven para compartir («prueba esto») sin que la persona
- * tenga que encontrar la pestaña.
+ * consejero de gemas, `?open=compare` al comparador de piezas, `?open=build`
+ * a «Monta tu build» y `?open=ventanita` a la descarga de la ventanita. Sirven
+ * para compartir («prueba esto») sin que la persona tenga que encontrar la pestaña.
  */
-export type DirectTool = "gems" | "compare" | "build";
+export type DirectTool = "gems" | "compare" | "build" | "overlay";
 
 const DIRECT_TOOLS: Record<string, DirectTool> = {
+  ventanita: "overlay",
+  overlay: "overlay",
   build: "build",
   monta: "build",
   habilidades: "build",
@@ -55,7 +57,20 @@ export function directToolFromSearch(search: string): DirectTool | null {
 }
 
 /** El elemento de la página al que hay que bajar para cada herramienta. */
-export const DIRECT_TOOL_TEST_ID: Record<DirectTool, string> = { gems: "asistencia", compare: "comparar", build: "monta-build" };
+export const DIRECT_TOOL_TEST_ID: Record<DirectTool, string> = {
+  gems: "asistencia",
+  compare: "comparar",
+  build: "monta-build",
+  overlay: "ventanita",
+};
+
+/** En qué parte de Guías vive cada una: la ventanita va con la guía del acto; las demás, en «Gemas y piezas». */
+export const DIRECT_TOOL_VIEW: Record<DirectTool, "guia" | "herramientas"> = {
+  gems: "herramientas",
+  compare: "herramientas",
+  build: "herramientas",
+  overlay: "guia",
+};
 
 /** Título de la pestaña del navegador a partir del nombre corto del acto. */
 export function pageTitleForAct(actLabel: string, lang: GuideLang = "es"): string {

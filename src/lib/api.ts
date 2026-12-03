@@ -93,6 +93,7 @@ import { pageLang } from "../i18n/lang";
 import { VISIT_OWNER_HEADER, VISIT_SOURCE_HEADER } from "@shared/visitStats.js";
 import { isOwnerBrowser, visitSource } from "./visitBeacon";
 import { ScreenshotReadResponseSchema, type ScreenshotReadResponse } from "@shared/screenshotRead.js";
+import { VentanitaStatusSchema, type VentanitaStatus } from "@shared/ventanita.js";
 
 type SaveCharacterResponse = z.infer<typeof SaveCharacterResponseSchema>;
 
@@ -292,6 +293,9 @@ export const api = {
     request("/api/health", HealthResponseSchema, undefined, STARTUP),
 
   meta: (): Promise<MetaResponse> => request("/api/meta", MetaResponseSchema, undefined, STARTUP),
+
+  /** ¿Hay una versión de la ventanita publicada para descargar? */
+  ventanitaStatus: (): Promise<VentanitaStatus> => request("/api/ventanita", VentanitaStatusSchema, undefined, STARTUP),
 
   importBuild: (payload: ImportBuildRequest): Promise<ImportBuildResponse> =>
     request("/api/import/build", ImportBuildResponseSchema, jsonInit({ ...payload, ...pageLangField() })),

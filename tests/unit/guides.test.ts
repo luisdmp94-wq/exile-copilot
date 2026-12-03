@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACT_FOUR_GUIDE } from "../../src/guides/actFour.js";
 import { ACT_FOUR_GUIDE_EN } from "../../src/guides/actFourEn.js";
-import { GUIDES, findGuide, guideSlugFromPath } from "../../src/guides/index.js";
+import { GUIDES, GUIDES_EN, findGuide, guideSlugFromPath } from "../../src/guides/index.js";
 
 describe("guías por acto", () => {
   it.each(GUIDES.map((guide) => [guide.slug, guide] as const))(
@@ -34,6 +34,18 @@ describe("guías por acto", () => {
         expect(["clave", "recomendable", "historia"], step.zone).toContain(step.priority);
         // Lo clave nombra su recompensa permanente; lo demás no presume de una.
         expect(Boolean(step.reward), step.zone).toBe(step.priority === "clave");
+      }
+    },
+  );
+
+  // Luis, 24-10-2026: «demasiado texto... abruma mucho». La ruta del acto 4
+  // llegó a tener pasos de 59 palabras; lo que no cabe va en `detail`, plegado.
+  it.each([...GUIDES, ...GUIDES_EN].map((guide) => [`${guide.slug} (${guide.title})`, guide] as const))(
+    "%s: cada paso de la ruta se lee de un vistazo",
+    (_name, guide) => {
+      for (const step of guide.route ?? []) {
+        const words = step.text.split(/\s+/).filter(Boolean).length;
+        expect(words, `${step.zone}: ${words} palabras a la vista`).toBeLessThanOrEqual(36);
       }
     },
   );

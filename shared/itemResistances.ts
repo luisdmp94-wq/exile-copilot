@@ -65,7 +65,8 @@ export function resistancesFromItems(items: readonly Item[]): GearResistances {
     if (!EQUIPPED_SLOTS.has(item.slot)) continue;
     for (const modifier of item.modifiers) {
       for (const rawLine of modifier.text.split("\n")) {
-        const line = rawLine.trim();
+        // Las piezas que vienen de PoB2 marcan las líneas de runa: «{enchant}{rune}+18% to Cold Resistance».
+        const line = rawLine.replace(/\{[a-z_]+\}/gi, "").trim();
         if (!line || NOT_FOR_YOU.test(line)) continue;
         let match = ES_SINGLE.exec(line);
         if (match) {

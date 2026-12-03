@@ -24,6 +24,7 @@ export const ACT_TWO_GUIDE: ActGuide = {
   summary: "Lo justo para llegar vivo al acto 3. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["Matajefes", "Rudja", "Kabala", "Azarian", "Balbala", "Tor Gul"],
   checkedOn: "24-10-2026",
   readMinutes: 3,
   check: {
@@ -242,7 +243,8 @@ export const ACT_TWO_GUIDE: ActGuide = {
         },
         {
           lead: "Hermanas de Garukhan:",
-          text: "su santuario está en Las torres de Deshar, antes del jefe final.",
+          text: "su santuario está en Las torres de Deshar, antes del jefe final. Da +10 % de resistencia al rayo para siempre.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],

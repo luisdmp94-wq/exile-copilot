@@ -7,18 +7,22 @@ import { createDatabase } from "../../server/db/database.js";
 import { MentorAiError, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
 import { classifyMentorQuestion } from "../../shared/mentorIntent.js";
 import { answerBasicsQuestion } from "../../server/mentor/basicsQuestions.js";
-import { answerGuideQuestion, guideInQuestion, loadGuideKnowledge, stepsNamedIn } from "../../server/mentor/guideKnowledge.js";
+import { answerFinalBossQuestion, answerGuideQuestion, guideInQuestion, loadGuideKnowledge, stepsNamedIn } from "../../server/mentor/guideKnowledge.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import {
   alreadySaid,
+  answerLinesMarked,
   asksForAnother,
   asksForMore,
+  asksIfAlreadyDone,
   asksWhatIsKnown,
   buildFichas,
+  capitalizeClosing,
   checkWrittenMessage,
   composeWrittenAnswer,
   isOffer,
   repeatsClosing,
+  strayClosing,
   UnverifiedWriting,
   writerVocabulary,
   type MentorWriteDecision,
@@ -135,6 +139,82 @@ describe("las guías por acto como datos del Mentor", () => {
     expect(answerGuideQuestion(guides, "mis esbirros se mueren enseguida", "es")).toBeNull();
   });
 
+  // 3-12-2026, aviso de una jugadora: la respuesta contaba las fases y no cómo prepararse.
+  it("al jefe final: primero cómo prepararse, después la pelea", () => {
+    for (const lang of ["es", "en"] as const) {
+      const act = guides[lang].find((guide) => guide.act === 1)!;
+      const bosses = act.blocks.find((block) => block.id === "jefes")!;
+      const answer = answerGuideQuestion(guides, lang === "en" ? "How do I beat the act 1 boss?" : "¿Cómo mato al jefe del acto 1?", lang)!;
+      // La resistencia y de dónde sale: la cifra, Beira, el vial gratis y, si aún falta, el anillo.
+      expect(bosses.finalPrep).toHaveLength(4);
+      for (const line of bosses.finalPrep) expect(answer).toContain(`• ${line}`);
+      expect(answer).toMatch(lang === "en" ? /30–40% cold resistance[^]*Beira[^]*Sapphire Charm[^]*If your cold resistance is only[^]*Sapphire Ring/ : /30–40 % de resistencia al hielo[^]*Beira[^]*vial de zafiro[^]*Si tu hielo se queda[^]*anillo de zafiro/);
+      for (const card of bosses.finalCards) expect(answer).toContain(`• ${card}`);
+      expect(answer.indexOf(bosses.finalPrep[0]!)).toBeLessThan(answer.indexOf(bosses.finalCards[0]!));
+      expect(answer).toContain(lang === "en" ? "Before you go in:\n• " : "Antes de entrar:\n• ");
+      expect(answer).toContain(lang === "en" ? "The fight:\n• " : "La pelea:\n• ");
+      // La nota del acto diría lo mismo que el «entra con un 30–40 %»: no se repite.
+      expect(answer).not.toContain(act.focusNote!);
+    }
+  });
+
+  it("la preparación de cada acto sale de su guía; sin cifra propia, la abre la nota del acto", () => {
+    for (const act of [2, 3, 4]) {
+      const guide = guides.es.find((entry) => entry.act === act)!;
+      const bosses = guide.blocks.find((block) => block.id === "jefes")!;
+      const answer = answerGuideQuestion(guides, `como mato al jefe del acto ${act}?`, "es")!;
+      expect(bosses.finalPrep.length, `acto ${act}`).toBeGreaterThan(0);
+      const prep = [...(guide.focusNote ? [guide.focusNote] : []), ...bosses.finalPrep];
+      expect(answer).toContain(`Antes de entrar:\n${prep.map((line) => `• ${line}`).join("\n")}\n\nLa pelea:`);
+    }
+  });
+
+  it("por su nombre también es el jefe final; otro jefe sigue con lo que hay de él", () => {
+    const byAct = answerGuideQuestion(guides, "como mato al jefe del acto 1?", "es");
+    expect(answerGuideQuestion(guides, "como mato a geonor", "es")).toBe(byAct);
+    expect(answerGuideQuestion(guides, "el conde geonor me mata", "es")).toBe(byAct);
+    expect(answerFinalBossQuestion(guides, "how do I kill doryani", "en")).toContain("The fight:");
+    // Rudja es del acto 2 pero no es su jefe final: sin «La pelea» de Jamanra.
+    expect(answerFinalBossQuestion(guides, "como mato a rudja", "es")).toBeNull();
+    const rudja = answerGuideQuestion(guides, "como mato a rudja", "es")!;
+    expect(rudja).toContain("Rudja");
+    expect(rudja).not.toContain("Jamanra ·");
+    // Una pregunta por las recompensas del acto no es por el jefe.
+    expect(answerFinalBossQuestion(guides, "que recompensas hay en el acto 1", "es")).toBeNull();
+  });
+
+  // Repaso del 3-12-2026: «el verdugo», «Yama» o «Torvian» no se reconocían.
+  it("cada jefe que lista una guía sale en ella y lleva a su acto", () => {
+    for (const lang of ["es", "en"] as const) {
+      for (const guide of guides[lang]) {
+        expect(guide.bossNames.length, `${lang} acto ${guide.act}`).toBeGreaterThan(0);
+        const text = JSON.stringify({ ...guide, bossNames: [] }).toLowerCase();
+        for (const name of guide.bossNames) {
+          expect(text, `${lang} acto ${guide.act}: ${name}`).toContain(name.toLowerCase());
+          const question = lang === "en" ? `how do I kill ${name}?` : `¿cómo mato a ${name}?`;
+          expect(guideInQuestion(guides, question, lang)?.guide.act, question).toBe(guide.act);
+          const answer = answerGuideQuestion(guides, question, lang);
+          expect(answer, question).toContain(name.split(" ").at(-1)!);
+          // Ninguno es el jefe final: no sale la pelea del final.
+          expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
+        }
+      }
+    }
+  });
+
+  it("de otro jefe, primero lo que la guía dice de su pelea; si no dice nada, se avisa", () => {
+    const silverfist = answerGuideQuestion(guides, "¿cómo mato a Puñoplateado?", "es")!;
+    expect(silverfist.startsWith("• Puñoplateado poderoso (Ruinas de la jungla): rueda hacia ti")).toBe(true);
+    expect(silverfist).not.toContain("no trae consejos");
+    const devourer = answerGuideQuestion(guides, "¿cómo mato al devorador?", "es")!;
+    expect(devourer.startsWith("La guía no trae consejos para esa pelea. Lo que sí dice:\n\n• Lodazal: El devorador")).toBe(true);
+    expect(answerGuideQuestion(guides, "how do I kill The Rust King?", "en")).toContain("The guide has no tips for that fight. What it does say:");
+    // La tarjeta de otro bloque lleva su título: suelta no se entendía.
+    expect(answerGuideQuestion(guides, "como mato a tor gul", "es")).toContain("• Resistencias · Fuego: Rudja, Azarian, Balbala y Tor Gul.");
+    // Sin preguntar por la pelea, no se avisa de nada.
+    expect(answerGuideQuestion(guides, "que da el devorador", "es")).not.toContain("no trae consejos");
+  });
+
   it("sin IA, el Mentor ya no dice «no lo sé» al jefe del acto 3", async () => {
     const answer = await answerMentorQuery({ ...BASE, question: "como mato al jefe del acto 3?" }, { gems, guides });
     expect(answer.intent).toBe("conversation");
@@ -173,7 +253,12 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
   const fichas = buildFichas(
     [
       { origen: "tema", lines: [{ tema: "asistencias", texto: "Impulso (grado II, destreza): inflige un 40% más de daño." }] },
-      { origen: "guia", lines: [{ tema: "guía del acto 3", texto: "Descarga estática: ponte dentro del círculo y no te hace daño." }] },
+      {
+        origen: "guia",
+        lines: [
+          { tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 3)", texto: "Descarga estática: ponte dentro del círculo y no te hace daño." },
+        ],
+      },
     ],
     6000,
   );
@@ -185,7 +270,39 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       "",
       vocabulary,
     );
-    expect(written.message).toBe("Para ese ataque, haz esto.\n\n• Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
+    // La entrada de la IA («Para ese ataque, haz esto.») no se enseña.
+    // Una sola frase va sin viñeta.
+    expect(written.message).toBe("Descarga estática: ponte dentro del círculo y no te hace daño.\n\n¿Te vale?");
+    // La entrada fija que pone el servidor, sí.
+    expect(
+      composeWrittenAnswer({ intro: "Otra cosa.", fichas: ["f2"], cierre: null, enough: true }, fichas, "", vocabulary, [], "Estas no te las había dicho:").message,
+    ).toBe("Estas no te las había dicho:\n\nDescarga estática: ponte dentro del círculo y no te hace daño.");
+    // Dos frases, dos párrafos; tres o más, lista con viñetas.
+    const more = buildFichas([{ origen: "guia", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "guía", texto, grupo: "pelea-final:1" })) }], 6000);
+    const pick = (ids: string[]) => composeWrittenAnswer({ intro: "", fichas: ids, cierre: null, enough: true }, more, "", vocabulary).message;
+    expect(pick(["f1", "f2"])).toBe("Uno: a.\n\nDos: b.");
+    expect(pick(["f1", "f2", "f3"])).toBe("• Uno: a.\n• Dos: b.\n• Tres: c.");
+    // Tres párrafos de la revisión del personaje no son una lista: sin viñetas. Si las reglas los
+    // escribían con «•», sí.
+    const bulleted = buildFichas([{ origen: "reglas", lines: ["Uno: a.", "Dos: b.", "Tres: c."].map((texto) => ({ tema: "reglas", texto, lista: true })) }], 6000);
+    expect(composeWrittenAnswer({ intro: "", fichas: ["f1", "f2", "f3"], cierre: null, enough: true }, bulleted, "", vocabulary).message).toBe(
+      "• Uno: a.\n• Dos: b.\n• Tres: c.",
+    );
+    expect(answerLinesMarked("Lo esencial:\n• Uno.\n2. Dos.\nTres, sin marca.")).toEqual([
+      { texto: "Uno.", lista: true },
+      { texto: "2. Dos.", lista: true },
+      { texto: "Tres, sin marca.", lista: false },
+    ]);
+    const long =
+      "He revisado tu arma, cuántas asistencias lleva Descarga de caos, tus atributos y el nivel de su gema (16, lo que te deja tu nivel): ahí no veo nada que arreglar, y por dónde seguir te lo digo debajo.";
+    const prose = buildFichas([{ origen: "reglas", lines: [long, "Dos: b.", "Tres: c."].map((texto) => ({ tema: "revisión", texto })) }], 6000);
+    expect(composeWrittenAnswer({ intro: "", fichas: ["f1", "f2", "f3"], cierre: null, enough: true }, prose, "", vocabulary).message).toBe(
+      `${long}\n\nDos: b.\n\nTres: c.`,
+    );
+    // Sin ninguna ficha no hay respuesta, diga lo que diga la entrada.
+    expect(() => composeWrittenAnswer({ intro: "Todas las clases son viables.", fichas: [], cierre: null, enough: true }, fichas, "", vocabulary)).toThrow(
+      UnverifiedWriting,
+    );
     expect([...written.origins]).toEqual(["guia"]);
   });
 
@@ -196,7 +313,7 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
       "",
       vocabulary,
     );
-    expect(byText.message).toContain("• Impulso (grado II, destreza)");
+    expect(byText.message).toBe("Impulso (grado II, destreza): inflige un 40% más de daño.");
     expect(() =>
       composeWrittenAnswer({ intro: "Esta.", fichas: ["Evita los círculos de descarga estática."], cierre: null, enough: true }, fichas, "", vocabulary),
     ).toThrow(UnverifiedWriting);
@@ -215,7 +332,7 @@ describe("la respuesta se monta con las fichas copiadas tal cual", () => {
 
   it("un cierre que ofrece no se enseña: nadie ha comprobado que el Mentor sepa cumplirlo", () => {
     const withClosing = (cierre: string) =>
-      composeWrittenAnswer({ intro: "Esta.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary).message;
+      composeWrittenAnswer({ intro: "Esta.", fichas: ["f2"], cierre, enough: true }, fichas, "", vocabulary).message;
     expect(withClosing("¿Quieres que te explique cómo enlazarlas?")).not.toContain("enlazarlas");
     expect(withClosing("¿Te interesan también los pasivos que ya tienes?")).not.toContain("pasivos");
     expect(withClosing("¿Te explico cómo llegar?")).not.toContain("llegar");
@@ -330,7 +447,9 @@ describe("lo flojo de la charla (tarea 14)", () => {
       },
       deps(selector),
     );
-    expect(answer.answer.startsWith("Dónde sale no lo sé, pero esta otra también encaja.\n\n• ")).toBe(true);
+    // La lista lleva su título (de qué habilidad son y que van por encaje) y luego las gemas.
+    expect(answer.answer.startsWith("Asistencias que le van a Descarga de caos, de más a menos encaje:\n\n• ")).toBe(true);
+    expect(answer.answer).not.toContain("Dónde sale no lo sé");
     expect(answer.answer).not.toContain("Entiendo que preguntas");
     // Sin charla detrás, el «no lo sé» de siempre.
     const alone = writer(() => ({ intro: "Eso no lo tengo.", fichas: [], cierre: null, enough: false }));
@@ -393,7 +512,8 @@ describe("el Mentor conversa", () => {
     expect(supports.length).toBeGreaterThan(3);
     expect(answer.responseMode).toBe("ai");
     expect(answer.model).toBe("ia-de-prueba");
-    expect(answer.answer.startsWith("Si esa no la tienes, mira esta otra.\n\n• ")).toBe(true);
+    expect(answer.answer.startsWith("Asistencias que le van a Descarga de caos, de más a menos encaje:\n\n• ")).toBe(true);
+    expect(answer.answer).not.toContain("Si esa no la tienes");
     // La asistencia que ya lleva no se le propone.
     expect(supports.some((ficha) => ficha.texto.startsWith("Lanzamiento rápido I"))).toBe(false);
   });
@@ -409,8 +529,20 @@ describe("el Mentor conversa", () => {
     expect(answer.fallbackReason).toContain("429");
   });
 
-  it("si la IA nombra una gema que no está en los datos, sale el texto de las reglas", async () => {
+  it("si la IA nombra en su cierre una gema que no está en los datos, sale el texto de las reglas", async () => {
     const rulesAnswer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, { gems, guides });
+    const { selector } = writer((input) => ({
+      intro: "Mira esta.",
+      fichas: [input.fichas[0]!.id],
+      cierre: "¿Cuándo te cayó Heraldo de ceniza?",
+      enough: true,
+    }));
+    const answer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, deps(selector));
+    expect(answer.answer).toBe(rulesAnswer.answer);
+    expect(answer.responseMode).toBe("rules_fallback");
+  });
+
+  it("una gema que la IA se invente en su entrada no llega al jugador: la entrada no se enseña", async () => {
     const { selector } = writer((input) => ({
       intro: "Yo le pondría Heraldo de ceniza, que va genial.",
       fichas: [input.fichas[0]!.id],
@@ -418,8 +550,9 @@ describe("el Mentor conversa", () => {
       enough: true,
     }));
     const answer = await answerMentorQuery({ ...BASE, question: GEM_QUESTION }, deps(selector));
-    expect(answer.answer).toBe(rulesAnswer.answer);
-    expect(answer.responseMode).toBe("rules_fallback");
+    expect(answer.answer).not.toContain("Heraldo de ceniza");
+    expect(answer.answer.startsWith("• ")).toBe(true);
+    expect(answer.responseMode).toBe("ai");
   });
 
   it("lo que el navegador diga que contestó el Mentor no es un dato", async () => {
@@ -440,21 +573,45 @@ describe("el Mentor conversa", () => {
       },
       deps(selector),
     );
-    expect(answer.responseMode).toBe("rules_fallback");
+    // La entrada de la IA («Como te dije, Kitava pega con fuego.») no se enseña.
+    expect(answer.responseMode).toBe("ai");
     expect(answer.answer).not.toContain("Kitava");
+    expect(answer.answer).not.toContain("999");
   });
 
-  it("la guía del acto del que se habla llega a la IA, y un jefe se contesta con sus frases", async () => {
+  it("la guía del acto del que se habla llega a la IA, y la pelea se contesta con sus frases", async () => {
     let offered: MentorWriteInput["fichas"] = [];
     const { selector } = writer((input) => {
       offered = input.fichas;
       const circle = input.fichas.find((ficha) => ficha.texto.startsWith("Descarga estática"))!;
       return { intro: "Con Doryani, lo que más salva es esto.", fichas: [circle.id], cierre: null, enough: true };
     });
-    const answer = await answerMentorQuery({ ...BASE, question: "como mato al jefe del acto 3?" }, deps(selector));
+    const answer = await answerMentorQuery(
+      {
+        ...BASE,
+        question: "vale, y que hago en la pelea?",
+        conversation: [
+          { role: "player", text: "como mato al jefe del acto 3?" },
+          { role: "mentor", text: "Doryani, Taumaturgo real, al final, en Las cámaras negras." },
+        ],
+      },
+      deps(selector),
+    );
     expect(offered.some((ficha) => ficha.tema.includes("acto 3"))).toBe(true);
-    expect(answer.answer).toContain("• Descarga estática: ponte dentro del círculo y no te hace daño.");
+    expect(answer.answer).toContain("Descarga estática: ponte dentro del círculo y no te hace daño.");
     expect(answer.responseMode).toBe("ai");
+  });
+
+  // 3-12-2026: con la IA encendida salían las tres fases y la preparación se quedaba fuera.
+  it("«¿cómo mato al jefe del acto 1?» sale entera aunque haya IA: no pasa por el redactor", async () => {
+    const { selector, write } = writer((input) => ({ intro: "x", fichas: [input.fichas[0]!.id], cierre: "¿En qué fase te mata?", enough: true }));
+    const question = "¿Cómo mato al jefe del acto 1?";
+    const answer = await answerMentorQuery({ ...BASE, question }, deps(selector));
+    expect(write).not.toHaveBeenCalled();
+    expect(answer.responseMode).toBe("rules");
+    expect(answer.answer).toBe(answerFinalBossQuestion(guides, question, "es"));
+    expect(answer.answer).toContain("Beira");
+    expect(answer.answer).toContain("Fase 1");
   });
 
   it("los saludos y los botones de la web siguen como estaban: no pasan por el redactor", async () => {
@@ -521,14 +678,87 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
   });
 
   it("el cierre no sale si pregunta lo sabido ni si repite el del turno anterior", () => {
-    const fichas = buildFichas([{ origen: "guia", lines: [{ tema: "guía", texto: "Descarga estática: ponte dentro del círculo." }] }], 6000);
+    const fichas = buildFichas(
+      [{ origen: "guia", lines: [{ tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 3)", texto: "Descarga estática: ponte dentro del círculo." }] }],
+      6000,
+    );
     const withClosing = (cierre: string, mentorTurns: string[] = []) =>
       composeWrittenAnswer({ intro: "Esto.", fichas: ["f1"], cierre, enough: true }, fichas, "", vocabulary, mentorTurns).message;
-    expect(withClosing("¿Qué arco llevas ahora?")).toBe("Esto.\n\n• Descarga estática: ponte dentro del círculo.");
+    expect(withClosing("¿Qué arco llevas ahora?")).toBe("Descarga estática: ponte dentro del círculo.");
+    // El nivel de una gema está en la hoja; y si no, la respuesta ya dice qué hacer.
+    expect(withClosing("¿qué nivel tiene tu gema principal ahora?")).toBe("Descarga estática: ponte dentro del círculo.");
+    expect(asksWhatIsKnown("¿A qué nivel llevas la habilidad?")).toBe(true);
+    expect(asksWhatIsKnown("¿Qué atributo o nivel te indica que falta?")).toBe(false);
     expect(withClosing("¿En qué fase te mata?")).toContain("¿En qué fase te mata?");
     const before = ["Sal del círculo.\n\n• Una frase.\n\n¿En qué fase te mata más?"];
     expect(withClosing("¿En qué fase te mata?", before)).not.toContain("¿En qué fase");
     expect(repeatsClosing("¿Cuánto oro puedes gastar?", before)).toBe(false);
+  });
+
+  it("un cierre que se va a otro tema no sale; el que sigue con lo que se enseña, sí (1-12-2026)", () => {
+    const fichas = buildFichas(
+      [
+        {
+          origen: "guia",
+          lines: [
+            { tema: "la pelea contra el jefe final, fase a fase (guía de la web del acto 1)", texto: "Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela." },
+            { tema: "lo esencial del acto (guía de la web del acto 2)", texto: "No te saltes las Hermanas de Garukhan (+10 % de rayo para siempre)." },
+          ],
+        },
+        {
+          origen: "tema",
+          lines: [
+            { tema: "cuál poner primero en Flecha de rayo", texto: "Para Flecha de rayo, la primera de la lista es Voltio: es la que mejor encaja por etiquetas." },
+            { tema: "asistencias que le van a Bola de fuego, de más a menos encaje", texto: "Llama eterna I (grado I, fuerza): la quemadura dura más." },
+          ],
+        },
+      ],
+      6000,
+    );
+    const closingOf = (ficha: string, cierre: string, question: string) =>
+      composeWrittenAnswer({ intro: "Esto.", fichas: [ficha], cierre, enough: true }, fichas, question, vocabulary, [], "", question).message.split("\n\n")[1] ?? "";
+    // Los tres del control K del 30-11 y los dos de las 30 preguntas del primer día.
+    expect(closingOf("f1", "¿qué asistencia quisieras añadir a tus habilidades?", "vale, y que hago en la pelea?")).toBe("");
+    expect(closingOf("f2", "¿qué parte del jefe te resulta más difícil?", "que no me puedo saltar en el acto 2?")).toBe("");
+    expect(closingOf("f3", "¿tienes suficiente oro para cambiar el arco ahora?", "y cual de esas pongo primero?")).toBe("");
+    expect(closingOf("f4", "¿qué tipo de arma planeas usar con Bola de fuego?", "¿Qué gema de asistencia le pongo a Bola de fuego?")).toBe("");
+    // «¿Qué te está matando?» tras una lista de gemas (charla de Luis, 30-11): fuera. Tras una pelea, sí.
+    expect(closingOf("f4", "¿Qué enemigos te están matando con más frecuencia?", "siento que ya no le pego lo mismo a los bichos")).toBe("");
+    expect(closingOf("f1", "¿Qué es lo que te mata más veces?", "vale, y que hago en la pelea?")).toBe("¿Qué es lo que te mata más veces?");
+    // Siguen con lo que se enseña: salen. El tema de la ficha cuenta («la pelea contra el jefe final»).
+    expect(closingOf("f1", "¿En qué fase te mata?", "vale, y que hago en la pelea?")).toBe("¿En qué fase te mata?");
+    expect(closingOf("f1", "¿qué parte del combate te está costando más?", "el conde me revienta")).toContain("combate");
+    expect(closingOf("f4", "¿Cuál de esas asistencias te llama más la atención?", "¿Qué gema de asistencia le pongo a Bola de fuego?")).toContain("asistencias");
+    expect(closingOf("f2", "¿qué parte del acto 2 te está costando más?", "que no me puedo saltar en el acto 2?")).toContain("acto 2");
+    // Lo que nombra la pregunta del jugador también es del turno.
+    expect(strayClosing("¿Qué te gustaría comprar primero?", "¿En qué gasto el oro?")).toBe(false);
+    expect(strayClosing("¿Qué te gustaría comprar primero?", "¿Dónde pongo los puntos de pasiva?")).toBe(true);
+    expect(strayClosing("Which phase kills you?", "Geonor · phase 1: roll out of the ice walls.")).toBe(false);
+    expect(strayClosing("Do you have enough gold for a new bow?", "For Lightning Arrow, the first on the list is Volt.")).toBe(true);
+  });
+
+  it("«¿has probado…?» y «¿ya completaste…?» no salen: preguntan por lo que se le acaba de decir", () => {
+    for (const closing of [
+      "¿has probado a esquivar el gancho y moverte sin parar?",
+      "¿Has probado ya mejorar la calidad o añadir mods a la lanza?",
+      "¿Ya completaste alguna de esas misiones?",
+      "¿Ya has llegado a esas zonas?",
+      "¿Ya probaste alguna de esas asistencias?",
+      "Have you tried rolling through the boss?",
+    ]) {
+      expect(asksIfAlreadyDone(closing), closing).toBe(true);
+    }
+    for (const closing of ["¿En qué fase te mata?", "¿Qué otras gemas de asistencia tienes libres?", "¿Qué es lo que más te cuesta de la pelea?"]) {
+      expect(asksIfAlreadyDone(closing), closing).toBe(false);
+    }
+  });
+
+  it("un cierre en minúscula sale con mayúscula (2-12-2026)", () => {
+    expect(capitalizeClosing("¿qué gema de habilidad quieres reforzar?")).toBe("¿Qué gema de habilidad quieres reforzar?");
+    expect(capitalizeClosing("¿ésa te vale?")).toBe("¿Ésa te vale?");
+    expect(capitalizeClosing("which phase kills you?")).toBe("Which phase kills you?");
+    expect(capitalizeClosing("¿En qué fase te mata?")).toBe("¿En qué fase te mata?");
+    expect(capitalizeClosing("¿Descarga de caos o Bola de fuego?")).toBe("¿Descarga de caos o Bola de fuego?");
   });
 
   it("la IA ve el arma del personaje: no tiene que preguntarla", async () => {
@@ -614,8 +844,11 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     expect(bullets(answer.answer)).toEqual(fresh.slice(0, 3).map((ficha) => `• ${ficha.texto}`));
     // «¿Y ahora qué más hago?» pide el paso siguiente, no otra gema: ahí manda la IA.
     const next = await ask("vale, ya le he puesto dos de esas. y ahora que mas hago?", chat, notSupport);
-    expect(next.answer.answer.startsWith("Mira esto.")).toBe(true);
-    expect(bullets(next.answer.answer)).toHaveLength(1);
+    expect(next.answer.answer).not.toContain("Estas no te las había dicho:");
+    expect(next.answer.answer).not.toContain("Mira esto.");
+    // Una sola frase: sin viñeta.
+    expect(bullets(next.answer.answer)).toHaveLength(0);
+    expect(next.answer.answer.split("\n\n")).toHaveLength(1);
   });
 
   it("«otra» pide otra de lo mismo; «¿qué más hago?» y «¿qué otro jefe hay?», no", () => {
@@ -645,12 +878,15 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     const first = await ask("cual pongo primero?", chat, (fichas) => [
       fichas.find((ficha) => ficha.tema.includes("asistencias que le van a Descarga de caos"))!.id,
     ]);
-    expect(bullets(first.answer.answer)).toHaveLength(1);
+    // Una sola, y por eso sin viñeta.
+    expect(bullets(first.answer.answer)).toHaveLength(0);
+    expect(first.answer.answer.split("\n\n")).toHaveLength(1);
     // Habla de una que ya se dijo: se pregunta por esa, no por más.
     const why = await ask("y por que esa?", chat, (fichas) => [
       fichas.find((ficha) => ficha.tema.startsWith("YA DICHO") && ficha.tema.includes("asistencias que le van"))!.id,
     ]);
-    expect(bullets(why.answer.answer)).toHaveLength(1);
+    expect(bullets(why.answer.answer)).toHaveLength(0);
+    expect(why.answer.answer.split("\n\n")).toHaveLength(1);
   });
 
   it("solo es «dame otra» si pide más: «para que haga más daño» no lo es", () => {

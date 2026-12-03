@@ -46,7 +46,7 @@ Implicits: 0
     <ItemSet id="2">
       <Slot name="Gloves" itemId="10"/>
       <Slot name="Boots" itemId="11"/>
-      <Slot name="Weapon 1 Swap" itemId="10"/>
+      <Slot name="Weapon 1 Swap Abyssal Socket 1" itemId="10"/>
     </ItemSet>
   </Items>
   <Skills activeSkillSet="2">

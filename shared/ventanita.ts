@@ -1,0 +1,70 @@
+import { z } from "zod";
+
+/**
+ * La descarga de la ventanita (el overlay que acompaña mientras se juega),
+ * ofrecida «en pruebas» desde el 29-11-2026 (plan de lanzamiento, paso V).
+ *
+ * El instalador pesa unos 120 MB y no cabe en el repositorio de la web: vive
+ * en una «release» de GitHub. La web no lo sirve; redirige. Así la dirección
+ * que lleva dentro cada ventanita instalada (`https://exilecopilot.com/ventanita`)
+ * no cambia aunque un día se mude a otro sitio.
+ */
+
+/**
+ * Los únicos archivos que se redirigen: nada más pasa por aquí. Desde el
+ * 1-12-2026 el programa se llama «Overlay» (a Luis no le gustaba «ventanita»):
+ * la 0.1.8 trae el instalador con el nombre nuevo, y el viejo se sigue dejando
+ * pasar para las versiones ya publicadas.
+ */
+export const VENTANITA_FILES = [
+  "latest.yml",
+  "ExileCopilotOverlay-Setup.exe",
+  "ExileCopilotOverlay-Setup.exe.blockmap",
+  "ExileCopilotVentanita-Setup.exe",
+  "ExileCopilotVentanita-Setup.exe.blockmap",
+] as const;
+
+/** Los instaladores que puede nombrar `latest.yml`, el nuevo primero. */
+export const VENTANITA_INSTALLERS = ["ExileCopilotOverlay-Setup.exe", "ExileCopilotVentanita-Setup.exe"] as const;
+
+/** El de las versiones hasta la 0.1.7: lo que se baja si `latest.yml` no dice otro. */
+export const VENTANITA_INSTALLER = "ExileCopilotVentanita-Setup.exe";
+
+/**
+ * Lo que pulsa el jugador en la web: `/overlay/<instalador>`. El instalador es
+ * el que nombra el `latest.yml` de la última versión, así la web no hay que
+ * tocarla al publicar una versión con otro nombre de archivo.
+ */
+export function overlayDownloadPath(file: string | null): string {
+  return `/overlay/${file ?? VENTANITA_INSTALLER}`;
+}
+
+/** El instalador que anuncia `latest.yml` («path: …-Setup.exe»); null si no es uno de los conocidos. */
+export function ventanitaInstallerOf(latestYml: string): string | null {
+  const match = /^path:[ \t]*["']?([^"'\r\n]+?)["']?[ \t]*$/m.exec(latestYml);
+  const file = match?.[1] ?? null;
+  return file !== null && (VENTANITA_INSTALLERS as readonly string[]).includes(file) ? file : null;
+}
+
+/** Donde están hoy los archivos: la última «release» publicada del repositorio. */
+export const VENTANITA_RELEASE_BASE = "https://github.com/luisdmp94-wq/exile-copilot/releases/latest/download";
+
+/** A dónde redirige `/ventanita/<archivo>`; null si no es uno de los tres. */
+export function ventanitaTarget(file: string): string | null {
+  return (VENTANITA_FILES as readonly string[]).includes(file) ? `${VENTANITA_RELEASE_BASE}/${file}` : null;
+}
+
+/** La versión que anuncia `latest.yml` («version: 0.1.1»); null si no la trae. */
+export function ventanitaVersionOf(latestYml: string): string | null {
+  const match = /^version:\s*["']?(\d+\.\d+\.\d+(?:[-+][\w.]+)?)["']?\s*$/m.exec(latestYml);
+  return match ? (match[1] ?? null) : null;
+}
+
+export const VentanitaStatusSchema = z.object({
+  /** Hay una versión publicada que se puede descargar. */
+  available: z.boolean(),
+  version: z.string().nullable(),
+  /** El instalador de esa versión; null si no se sabe (se baja el de siempre). */
+  file: z.string().nullable(),
+});
+export type VentanitaStatus = z.infer<typeof VentanitaStatusSchema>;

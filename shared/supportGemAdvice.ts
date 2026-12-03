@@ -43,6 +43,8 @@ export type GemSupport = z.infer<typeof GemSupportSchema>;
 
 export const GemDataSchema = z.object({
   source: z.string(),
+  /** Versión del juego de la que salen las gemas. Falta en un archivo escrito con el script antiguo (poe2db). */
+  patch: z.string().optional(),
   fetchedAt: z.string(),
   skills: z.array(GemSkillSchema),
   supports: z.array(GemSupportSchema),
@@ -102,7 +104,8 @@ const AILMENTS: readonly Ailment[] = [
   {
     id: "sangrado",
     theme: /sangrado|bleed/,
-    grants: /\d+% de probabilidad de aplicar sangrado|aplican \d+ incision/,
+    // El juego escribe «aplican una incisión»; poe2db escribía «aplican 1 incisiones».
+    grants: /\d+% de probabilidad de aplicar sangrado|aplican (?:\d+|una) incision/,
     tunes:
       /sangrados? (?:de|aplicados? por|que aplican?) las habilidades asistidas|magnitud del sangrado|probabilidad base de (?:aplicar )?sangrado/,
   },
@@ -132,12 +135,24 @@ const NO_THEME: BuildTheme = { elements: [], minions: false, ailments: [], core:
 
 /**
  * Hasta qué grado de asistencia enseñar cuando el jugador no dice el de su
- * gema sin tallar. Al empezar solo hay gemas de grado I; más adelante casi
- * todo el mundo tiene ya alguna de grado II. Los grados altos no se dan por
- * supuestos: los datos del juego no dicen desde qué nivel cae cada uno.
+ * gema sin tallar: el más alto que ya puede caerle a su nivel.
+ *
+ * Dato del juego (poe2db, 2-12-2026): la «Gema de asistencia sin tallar
+ * (nivel N)» tiene su `DropLevel`, el nivel de zona desde el que cae:
+ * 1, 16, 33, 45 y 55 para los grados I a V
+ * (https://poe2db.tw/sp/Uncut_Support_Gem_(Level_2) y sus hermanas).
+ * Antes no pasaba de grado II: a nivel 65 se escondían las de grado III a V.
+ * Es «ya puede caerte», no «ya la tienes»: la respuesta lo avisa.
  */
+export const SUPPORT_GRADE_DROP_LEVELS: readonly number[] = [1, 16, 33, 45, 55];
+
 export function assumedMaxGrade(level: number | null): number {
-  return level !== null && level >= 15 ? 2 : 1;
+  if (level === null) return 1;
+  let grade = 1;
+  SUPPORT_GRADE_DROP_LEVELS.forEach((dropLevel, index) => {
+    if (level >= dropLevel) grade = index + 1;
+  });
+  return grade;
 }
 
 function mentions(labels: readonly string[], name: string): boolean {
@@ -168,10 +183,20 @@ export interface SupportQuery {
   note?: string | null;
 }
 
+/**
+ * Qué le hace la asistencia al daño de esta habilidad, leído de su texto:
+ * `always`, lo sube siempre; `sometimes`, solo con una condición o solo una
+ * parte (el golpe de una habilidad que vive de su daño por segundo); `none`,
+ * da otra cosa. No es una cifra: nadie calcula aquí cuánto daño sale.
+ */
+export type DamageGain = "always" | "sometimes" | "none";
+
 export interface SupportCandidate {
   support: GemSupport;
-  /** Mayor = encaja mejor por etiquetas. Solo ordena; no es una medida de daño. */
+  /** Mayor = va antes. Solo ordena; no es una medida de daño. */
   score: number;
+  /** Lo primero que mira el orden: ¿sube el daño que hace la habilidad? */
+  gain: DamageGain;
 }
 
 /** Etiquetas que describen la asistencia pero no exigen nada a la habilidad. */
@@ -291,7 +316,8 @@ function createsMinions(skill: GemSkill): boolean {
 }
 
 /** Lo que la asistencia quita («no pueden quemar»), en español o en inglés. */
-const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bcannot\b|\bcan't\b|\bdeal no\b/i;
+// También lo que cobra: «ganan un costo de escudo de energía» (Enloquecer) no es lo que da.
+const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bcannot\b|\bcan't\b|\bdeal no\b|\bgain an? [\w ]*cost\b/i;
 
 /**
  * Lo que la asistencia da, en una línea. El primer efecto de la gema es a
@@ -601,10 +627,196 @@ function dealsDamageOverTime(skill: GemSkill): boolean {
   return skill.effects.some((effect) => /de dano .*por segundo/.test(normalizeGemText(effect)));
 }
 
+/** El número más alto que trae una frase de daño: «de (5—138) a (9—257)» → 257. */
+function highestNumber(text: string): number {
+  return Math.max(0, ...(text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));
+}
+
 /**
- * Orden orientativo de las candidatas. Sube lo que da daño de verdad («un 30%
- * más de daño») y lo que encaja con el tipo de daño de la habilidad; baja lo
- * que encarece. No mide daño: solo decide qué se enseña primero.
+ * ¿La habilidad vive de su daño por segundo? Contagio no golpea; Drenar
+ * esencia golpea, pero su ficha da más daño cada segundo que en el golpe. Un
+ * ataque no: pega con el arma, y eso no sale en la ficha de la gema.
+ */
+function livesOnDamageOverTime(skill: GemSkill): boolean {
+  if (skill.tags.includes("Ataque")) return false;
+  const effects = skill.effects.map(normalizeGemText);
+  const overTime = effects.filter((effect) => /de dano .*por segundo/.test(effect));
+  if (overTime.length === 0) return false;
+  const hits = effects.filter((effect) => /inflige de .+ a .+ de dano/.test(effect));
+  if (hits.length === 0) return true;
+  return Math.max(...overTime.map(highestNumber)) >= Math.max(...hits.map(highestNumber));
+}
+
+/** Frases que dicen qué daño es, no cuándo se da: no son una condición. */
+const KIND_OF_DAMAGE =
+  /siempre y cuando no provenga de (?:los )?estados alterados|que no (?:es|sea|son|proviene|provenga) (?:de )?(?:los )?estados alterados/g;
+
+/** La mejora no está siempre: pide algo del enemigo, de ti o del momento. */
+const GAIN_HAS_CONDITION =
+  /\bsi\b|\bmientras\b|\bcuando\b|\bdespues de\b|\bcontra\b|\ba los enemigos\b|\bpor cada\b|\bhasta\b|\bentre un\b|\bpero\b|\bpara infligir\b|recientemente|probabilidad|durante [\d.]+ segundos|\bal (?:infligir|impactar|aturdir|congelar|matar|usar|consumir|aplicar|quemar|electrocutar|empujar)/;
+
+/** «+1 al nivel de las habilidades de caos asistidas»: sube lo que haga la gema, sea daño o no. */
+const RAISES_LEVEL = /^\+\d+ al nivel de las habilidades/;
+
+/**
+ * Lo que una frase de la asistencia le da al daño de la habilidad.
+ *
+ * Cuenta como daño: «un 30% más de daño», «+1 al nivel de las habilidades»,
+ * «ganan el 25% del daño como daño de caos extra» y «los impactos ignoran la
+ * resistencia». La bonificación de crítico y la magnitud de un veneno, un
+ * sangrado o una quemadura cuentan como «a veces»: hace falta el crítico o el
+ * estado alterado.
+ */
+function effectDamageGain(effect: string, skill: GemSkill, theme: BuildTheme): DamageGain {
+  // «Reciben un 15% más de daño» o «como si infligieran más daño» no es pegar más.
+  if (/recib|como si inflig/.test(effect)) return "none";
+  const level = RAISES_LEVEL.test(effect);
+  const more = /% mas del? dano/.test(effect);
+  const extra = /gana[ns]? (?:el|un) \d+% del dano como dano/.test(effect);
+  const ignoresResistance = /ignoran la resistencia/.test(effect);
+  const critical = /% mas de bonificacion de dano critico|bonificacion del dano critico aumentada/.test(effect);
+  const ailment = /% mas de magnitud de(?:l| la) (?:veneno|sangrado|quemadura)/.test(effect);
+  // Una réplica es un golpe más del embate, pero sale por probabilidad o al aturdir.
+  if (/\bcre(?:ar|an) una replica\b/.test(effect)) return "sometimes";
+  if (!level && !more && !extra && !ignoresResistance && !critical && !ailment) return "none";
+  if (level) return "always";
+
+  // ¿Es del daño que hace esta habilidad?
+  const overTime = /degenerativo/.test(effect);
+  if (overTime && !dealsDamageOverTime(skill)) return "none";
+  // Daño elemental para algo que no lo hace: no le llega (y si la build habla
+  // de un elemento, llega solo con el arma que lo traiga).
+  const isElemental = (tag: string) => tag === "Fuego" || tag === "Hielo" || tag === "Rayo";
+  let partly = false;
+  if (/mas de dano elemental/.test(effect) && !skill.tags.some(isElemental)) {
+    if (skill.tags.includes("Caos") || !theme.elements.some(isElemental)) return "none";
+    partly = true;
+  }
+  // Lo que nombra un solo tipo («ignoran la resistencia al fuego») le llega
+  // solo a una parte del daño de una habilidad que hace varios.
+  const named = /resistencia al? (fuego|hielo|rayo|caos)|mas de dano (?:de )?(fuego|hielo|rayo|caos|fisico)/.exec(effect);
+  const namedKind = named?.[1] ?? named?.[2];
+  const kinds = skill.tags.filter((tag) => ELEMENT_TAGS.has(tag)).map(normalizeGemText);
+  if (namedKind !== undefined && kinds.some((kind) => kind !== namedKind)) partly = true;
+  // Lo que solo mejora el golpe: el daño extra, saltarse la resistencia, el
+  // crítico y lo que dice «de impactos». Los datos no dicen si el daño extra
+  // llega al daño por segundo, así que no se da por hecho.
+  const hitOnly = !overTime && (extra || ignoresResistance || critical || /dano (?:\w+ )*(?:de|con)(?: los)? impactos/.test(effect));
+  if (hitOnly) {
+    if (!hitsEnemies(skill) && !createsMinions(skill)) return "none";
+    if (livesOnDamageOverTime(skill)) partly = true;
+  }
+  if (critical || ailment || partly) return "sometimes";
+
+  // Escalar con la inteligencia es fijo para una gema de inteligencia.
+  const plain = (skill.attribute === "Int" ? effect.replace(/por cada \d+ de inteligencia/, "") : effect).replace(KIND_OF_DAMAGE, "");
+  return GAIN_HAS_CONDITION.test(plain) ? "sometimes" : "always";
+}
+
+/**
+ * ¿La mejora pide algo que ni la habilidad ni la build ponen? Gastar combo o
+ * furia que nadie genera, o consumir del enemigo un estado alterado que nadie
+ * le aplica (caso real, 2-12-2026: «Drenaje de estados alterados» salía
+ * segunda para un Liche de caos, que no quema, congela ni envenena). Así el
+ * daño no llega nunca, y no se cuenta.
+ */
+function needsWhatIsMissing(support: GemSupport, skill: GemSkill, theme: BuildTheme): boolean {
+  const text = normalizeGemText(support.effects.join(" | "));
+  const own = skillText(skill);
+  if (/\bcombo\b/.test(text) && !/\bcombo\b/.test(own)) return true;
+  if (/(?:consum|gast)\w+ [^.|]*furia/.test(text) && !/\bfuria\b/.test(own)) return true;
+  return (
+    /consum\w+ [^.|]*estados alterados[^.|]*que tenga el objetivo/.test(text) &&
+    !skill.tags.some((tag) => tag === "Fuego" || tag === "Hielo" || tag === "Rayo") &&
+    !AILMENTS.some((ailment) => ailment.theme.test(own) || theme.ailments.includes(ailment.id))
+  );
+}
+
+/** ¿La asistencia sube el daño que hace la habilidad? Manda su mejor frase. */
+export function supportDamageGain(support: GemSupport, skill: GemSkill, build?: BuildContext | null): DamageGain {
+  const theme = build ? buildTheme(build) : NO_THEME;
+  // Una señal no pega ella: pega lo que desencadena. Solo le cuenta lo que
+  // está hecho para señales (y el nivel, que sube lo que haga cualquier gema).
+  const markOnly = skill.tags.includes("Señal") && !support.tags.includes("Señal");
+  const unreachable = needsWhatIsMissing(support, skill, theme);
+  const gains = support.effects
+    .map((effect) => normalizeGemText(effect))
+    .map((effect) => ((markOnly || unreachable) && !RAISES_LEVEL.test(effect) ? "none" : effectDamageGain(effect, skill, theme)));
+  // Si además le quita daño («un 50% menos de daño»), le encoge el área a toda
+  // la habilidad («Área concentrada») o no la deja usarse hasta cumplir algo
+  // («requieren 5 de combo»), no es «siempre»: es un cambio.
+  const text = normalizeGemText(support.effects.join(" | "));
+  const alsoTakes =
+    support.effects.some((effect) => takesDamageAway(normalizeGemText(effect), skill)) ||
+    SHRINKS_AREA.test(text) ||
+    BLOCKS_USE.test(text) ||
+    // «Reloj de arena»: un 30% más de daño, pero la habilidad pasa a usarse una vez cada 10 segundos.
+    /enfriamiento de \d+ segundos/.test(text);
+  // Darle un tipo de daño a cambio de la mitad de otro que la habilidad sí
+  // hace («Adaptación al hielo» en Chispa, que es de rayo) no es subirle el daño.
+  const swapsKinds = support.effects
+    .map((effect) => normalizeGemText(effect))
+    .some((effect) => /menos de dano (?:que no sea de|de \w+ y de)/.test(effect) && takesDamageAway(effect, skill));
+  if (swapsKinds) return "none";
+  if (gains.includes("always")) return alsoTakes ? "sometimes" : "always";
+  if (gains.includes("sometimes")) return "sometimes";
+  // «Esbirros descomunales»: su efecto solo dice «son gigantes»; que pegan más
+  // (a cambio de más espíritu) lo cuenta su descripción.
+  const told = normalizeGemText(support.description)
+    .split(/(?<=\.)\s+/)
+    .find((sentence) => /inflig\w+ mas dano/.test(sentence));
+  if (told === undefined || markOnly || unreachable) return "none";
+  return GAIN_HAS_CONDITION.test(told) ? "sometimes" : "always";
+}
+
+/**
+ * «Un 50% menos de daño que no sea de caos» no le quita nada a una habilidad
+ * que solo hace caos, ni «menos de daño de hielo y de rayo» a una de fuego.
+ */
+function takesDamageAway(effect: string, skill: GemSkill): boolean {
+  const elements = skill.tags.filter((tag) => ELEMENT_TAGS.has(tag)).map(normalizeGemText);
+  // «No infligen daño de caos» (Brutalidad) sí le quita a una habilidad de físico y caos.
+  if (/no infligen dano de caos/.test(effect) && elements.includes("caos")) return true;
+  if (/no infligen dano elemental/.test(effect) && elements.some((element) => element === "fuego" || element === "hielo" || element === "rayo")) return true;
+  if (!/% menos de dano/.test(effect) || /recib/.test(effect)) return false;
+  const onlyKeeps = /menos de dano que no sea de (\w+)/.exec(effect);
+  // Un ataque pega también con el daño del arma, que casi nunca es de ese tipo.
+  if (onlyKeeps) return skill.tags.includes("Ataque") || !(elements.length > 0 && elements.every((element) => element === onlyKeeps[1]));
+  const loses = /menos de dano de (\w+) y de (\w+)/.exec(effect);
+  if (loses) return elements.includes(loses[1]) || elements.includes(loses[2]);
+  return true;
+}
+
+/** Deja la habilidad sin poder usarse hasta cumplir algo. */
+const BLOCKS_USE = /no se pueden usar (?:hasta|a menos)|requieren \d+ de combo para usarse|se vuelven utilizables/;
+
+/** Encoge el área de toda la habilidad, no solo la de sus réplicas. */
+const SHRINKS_AREA = /asistidas tienen un \d+% menos de area de efecto(?! en las replicas)/;
+
+/**
+ * «+1 al nivel de la habilidad» es fijo, pero la gema no dice cuánto daño es:
+ * va justo detrás de la que lo dice con su cifra («un 30% más de daño»).
+ */
+function onlyRaisesLevel(support: GemSupport): boolean {
+  return support.effects.every((effect) => !/% mas del? dano|del dano como dano|ignoran la resistencia/.test(normalizeGemText(effect)));
+}
+
+/**
+ * Desempate a igualdad de puntos: primero la que sube el daño siempre y dice
+ * cuánto, luego la que sube el nivel. Una «a veces» que ha empatado con una
+ * que no da daño es porque algo la ha bajado (pide combo, furia…): ahí no
+ * pasa delante.
+ */
+function gainRank(candidate: SupportCandidate): number {
+  if (candidate.gain !== "always") return 0;
+  return onlyRaisesLevel(candidate.support) ? 1 : 2;
+}
+
+/**
+ * Orden orientativo de las candidatas. Lo primero que mira es si la
+ * asistencia sube el daño que hace la habilidad: siempre, a veces o nada.
+ * Después, lo que encaja con su tipo de daño y lo que encarece o estorba.
+ * No mide daño: solo decide qué se enseña primero.
  */
 /**
  * Problemas que el jugador suele contar y qué asistencias los arreglan. Si su
@@ -635,7 +847,15 @@ function noteBoost(text: string, note: string): number {
   return NOTE_NEEDS.some(([need, fix]) => need.test(note) && fix.test(text)) ? 4 : 0;
 }
 
-function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, note: string): number {
+function scoreSupport(
+  support: GemSupport,
+  skill: GemSkill,
+  theme: BuildTheme,
+  note: string,
+  gain: DamageGain,
+  /** Lo que dicen las asistencias que el personaje ya lleva, normalizado. */
+  socketedText = "",
+): number {
   const text = normalizeGemText(`${support.description} ${support.effects.join(" ")}`);
   let score = note ? noteBoost(text, note) : 0;
   // En una metahabilidad manda lo que mejora lo que lleva engarzado (la
@@ -644,13 +864,25 @@ function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, n
     if (support.tags.includes("Maldición")) score += 5;
     else if (targetsMeta(support)) score += 3;
   }
+  // Lo primero: ¿sube el daño que hace la habilidad? Siempre pesa más que
+  // «a veces», y las dos más que compartir etiquetas (caso real, 2-12-2026:
+  // «Congelamiento caótico», que solo ayuda a congelar, salía la primera para
+  // Drenar esencia por delante de «Aflicción veloz II», un 30% más de daño).
+  if (gain === "always") score += onlyRaisesLevel(support) ? 4 : 5;
+  else if (gain === "sometimes") score += 2;
+  // Ser de su mismo tipo de daño (caos, fuego, «por segundo») solo empuja a la
+  // que da daño: en las demás la etiqueta cuenta como cualquier otra. En lo
+  // que no hace daño (un aura, una maldición, una señal) no hay daño que
+  // mirar y la etiqueta sigue contando como siempre.
+  const judgedByDamage = dealsDamage(skill) && !skill.tags.includes("Señal");
   for (const tag of support.tags) {
     if (SOFT_TAGS.has(tag) || !skill.tags.includes(tag)) continue;
-    score += ELEMENT_TAGS.has(tag) ? 3 : 1;
+    score += ELEMENT_TAGS.has(tag) && (gain !== "none" || !judgedByDamage) ? 3 : 1;
   }
-  if (/% mas de dano|mas dano/.test(text)) score += 2;
-  if (dealsDamageOverTime(skill) && /degenerativo/.test(text)) score += 3;
-  if (support.costMultiplier) score -= 1;
+  if (gain !== "none" && dealsDamageOverTime(skill) && /degenerativo/.test(text)) score += 3;
+  // Lo que encarece: el multiplicador de coste o un coste nuevo («ganan un
+  // costo de escudo de energía»).
+  if (support.costMultiplier || /\bganan un cost[eo]\b/.test(text)) score -= 1;
   // Una mejora que solo funciona a veces (hace falta un cadáver, el maná lleno,
   // estar quieto, que el enemigo tenga poca vida…) vale menos que una fija.
   if (CONDITIONAL.test(text)) score -= 2;
@@ -666,15 +898,16 @@ function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, n
   // novato, y la web no sabe si las lleva (caso real, 20-11-2026: «Inhibidor»
   // salía la primera para Descarga de caos). Sigue entre las que valen.
   if (/por cada (?:tipo diferente de )?(?:cargas?|infusion[a-z]*)[^.|]*que tengas/.test(text)) score -= 4;
-  // Y una que quita daño a cambio de otra cosa, menos todavía.
-  if (/% menos de dano/.test(text)) score -= 3;
+  // Y una que quita daño a cambio de otra cosa, menos todavía. No cuenta si
+  // lo que quita es un tipo de daño que la habilidad no hace.
+  if (support.effects.some((effect) => takesDamageAway(normalizeGemText(effect), skill))) score -= 3;
   // Encoger el área de toda la habilidad («un 50% menos de área de efecto») es
   // un cambio que se nota en cada uso: más daño en el centro, pero se escapan
   // los grupos. Caso real (20-11-2026): «Área concentrada» salía la primera en
   // casi tres de cada diez habilidades. Sigue entre las que valen; si el
   // jugador pide daño o jefes, su nota la vuelve a subir, y si pide área, baja
   // más. Lo que solo encoge las réplicas o las fisuras ramificadas no cuenta.
-  if (/asistidas tienen un \d+% menos de area de efecto(?! en las replicas)/.test(text)) {
+  if (SHRINKS_AREA.test(text)) {
     score -= 3;
     if (NOTE_NEEDS[4][0].test(note)) score -= 4;
   }
@@ -691,10 +924,25 @@ function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, n
   // Lo mismo, más suave, con las que cambian el coste de maná por vida.
   if (/costos? de mana[^.|]*se convierten? en costos? de vida/.test(text)) score -= 3;
   // En una señal, primero lo que está hecho para señales.
-  if (skill.tags.includes("Señal") && support.tags.includes("Señal")) score += 6;
+  // (8 y no 6: así una «Maestría», que ahora cuenta como daño fijo, no se les cuela delante.)
+  if (skill.tags.includes("Señal") && support.tags.includes("Señal")) score += 8;
   // Lo que premia pegar pegado al enemigo no es para quien dispara de lejos.
   if (/a menos de [\d.]+ metros? de ti/.test(text) && skill.tags.includes("Proyectil") && !skill.tags.includes("Cuerpo a cuerpo")) {
     score -= 4;
+  }
+  // Y al revés: lo que premia pegar de lejos («a más de 7 metros de ti») no es
+  // para un golpe cuerpo a cuerpo.
+  if (/a mas de [\d.]+ metros? de ti/.test(text) && skill.tags.includes("Cuerpo a cuerpo") && !skill.tags.includes("Proyectil")) {
+    score -= 4;
+  }
+  // Vaciar parte del frasco cada vez que usas la habilidad te deja sin frasco
+  // cuando lo necesitas: vale, pero no arriba.
+  if (/consumen un \d+% de las cargas maximas de tu frasco/.test(text)) score -= 2;
+  // Mejorar las réplicas solo sirve si la habilidad las hace o si ya lleva la
+  // asistencia que las da (caso real, 2-12-2026: «Suelo irregular II» salía la
+  // primera para Embate rodante, que no hace réplicas él solo).
+  if (/las replicas (?:provocadas|creadas|de las habilidades)/.test(text) && !/replica/.test(`${skillText(skill)} ${socketedText}`)) {
+    score -= 3;
   }
   // Gastar furia solo sirve si el personaje la genera: sin pistas de eso, abajo.
   if (/(?:consum|gast)\w+ [^.|]*furia/.test(text) && !/\bfuria\b/.test(skillText(skill))) score -= 3;
@@ -703,7 +951,7 @@ function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, n
   if (/\bcombo\b/.test(text) && !/\bcombo\b/.test(skillText(skill))) score -= 3;
   // Y la que deja la habilidad sin poder usarse hasta cumplir algo («requieren
   // 5 de combo para usarse») no puede salir primera para un ataque principal.
-  if (/no se pueden usar (?:hasta|a menos)|requieren \d+ de combo para usarse|se vuelven utilizables/.test(text)) score -= 4;
+  if (BLOCKS_USE.test(text)) score -= 4;
   // Las que mejoran algo a cambio de quitarle a la habilidad una capacidad
   // («no pueden aplicar electrocución», «no pueden quemar») son para montar
   // una combinación con otra habilidad: no lo primero que enseñar a quien empieza.
@@ -745,7 +993,8 @@ function scoreSupport(support: GemSupport, skill: GemSkill, theme: BuildTheme, n
   if (theme.elements.length > 0) {
     for (const tag of support.tags) {
       if (!ELEMENT_TAGS.has(tag)) continue;
-      score += theme.elements.includes(tag) ? 1 : -3;
+      // (Si daba daño fijo baja el doble: es justo ese daño el que la build no usa.)
+      score += theme.elements.includes(tag) ? 1 : gain === "always" ? -6 : -3;
     }
   }
   return score;
@@ -772,12 +1021,36 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
     if (mentions(theme.discarded, support.name) || mentions(theme.discarded, family)) continue;
     if (!supportApplies(support, query.skill, socketedText)) continue;
     // De cada familia, solo la versión más alta que la gema permite tallar.
+    // Entre hermanas del mismo grado (las «Maestrías»), la del tipo que la
+    // habilidad nombra antes: a Chispa (rayo, hielo) le toca la de rayo.
     const current = best.get(family);
-    if (!current || (support.grade ?? 0) > (current.grade ?? 0)) best.set(family, support);
+    const tagPlace = (candidate: GemSupport) => {
+      const places = candidate.tags.map((tag) => query.skill.tags.indexOf(tag)).filter((place) => place >= 0);
+      return places.length > 0 ? Math.min(...places) : Number.MAX_SAFE_INTEGER;
+    };
+    if (
+      !current ||
+      (support.grade ?? 0) > (current.grade ?? 0) ||
+      ((support.grade ?? 0) === (current.grade ?? 0) && tagPlace(support) < tagPlace(current))
+    ) {
+      best.set(family, support);
+    }
   }
   return [...best.values()]
-    .map((support) => ({ support, score: scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? "")) }))
-    .sort((a, b) => b.score - a.score || (b.support.grade ?? 0) - (a.support.grade ?? 0) || a.support.name.localeCompare(b.support.name, "es"));
+    .map((support) => {
+      const gain = supportDamageGain(support, query.skill, query.build);
+      return { support, gain, score: scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? ""), gain, socketedText) };
+    })
+    // A igualdad de puntos va antes la que sube el daño (y, entre las que lo
+    // suben siempre, la que dice cuánto); el grado solo desempata entre las
+    // que quedan iguales también en eso.
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        gainRank(b) - gainRank(a) ||
+        (b.support.grade ?? 0) - (a.support.grade ?? 0) ||
+        a.support.name.localeCompare(b.support.name, "es"),
+    );
 }
 
 /** Busca una habilidad por su nombre en español, sin tildes ni mayúsculas. */
@@ -908,6 +1181,7 @@ export const SupportAdviceResponseSchema = z.object({
   mode: z.enum(["ai", "rules"]),
   fallbackReason: z.string().nullable(),
   source: z.string(),
+  patch: z.string().optional(),
   fetchedAt: z.string(),
 });
 export type SupportAdviceResponse = z.infer<typeof SupportAdviceResponseSchema>;

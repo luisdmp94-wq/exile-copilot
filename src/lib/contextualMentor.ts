@@ -214,7 +214,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
             eyebrow: "Cambio de contexto",
             title: "Estás en Plan y mercado",
             message:
-              "Aquí defines hacia dónde quieres llevar la build y cuánto puedes gastar. Cambiar estos valores puede alterar la prioridad del diagnóstico.",
+              "Aquí dices qué buscas con tu build y cuánto puedes gastar. Si lo cambias, puede cambiar lo que te recomiendo.",
             ask: {
               question: "¿Qué debería mejorar primero con mi objetivo y presupuesto actuales?",
               intent: "next_improvement",
@@ -226,7 +226,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
             eyebrow: "Cambio de contexto",
             title: "Has vuelto al personaje",
             message:
-              "Aquí manda tu personaje real: equipo, memoria, caso abierto y la única próxima acción.",
+              "Aquí están tu equipo y lo que te conviene mejorar ahora.",
             ask: {
               question: "¿Cuál es ahora mismo el principal problema de mi personaje?",
               intent: "explain_priority",
@@ -241,7 +241,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         eyebrow: `Inspeccionando ${slot.toLowerCase()}`,
         title: name,
         message:
-          "No juzgues la pieza aislada: comprueba qué problema resuelve, qué perderías al sustituirla y si está vinculada al caso abierto.",
+          "No mires la pieza sola: fíjate en qué te arregla y en qué perderías al cambiarla.",
         ask: {
           question: `Estoy mirando ${name} en ${slot}. ¿Por qué está relacionada con mi prioridad y qué dato debo comprobar antes de cambiarla?`,
           intent: "explain_priority",
@@ -256,7 +256,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         eyebrow: "Pieza seleccionada",
         title: name,
         message:
-          "Primero elige qué quieres mejorar. Después fija qué no quieres perder y una condición observable para detenerte.",
+          "Primero elige qué quieres mejorar. Después decide qué no quieres perder y cuándo vas a parar.",
         ask: {
           question: `Estoy preparando ${name} para crafting. ¿Por qué está relacionada con mi prioridad y qué debo comprobar antes de gastar?`,
           intent: "explain_priority",

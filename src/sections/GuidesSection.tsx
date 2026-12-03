@@ -15,12 +15,11 @@ import {
 } from "lucide-react";
 import { ItemSchema, type BuildMemoryEntry, type CharacterProfile, type Item } from "@shared/domain.js";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
-import { FoundItemCard } from "@/components/FoundItemCard";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
-import { ItemCompareCard } from "@/components/ItemCompareCard";
+import { PieceCompareTool, type PieceCompareMode } from "@/components/PieceCompareTool";
+import { VentanitaCard } from "@/components/VentanitaCard";
 import { RewardCheckCard } from "@/components/RewardCheckCard";
-import { hasWornGear } from "@/lib/foundItem";
 import type { ActGuide, GuideBlock, GuideRoutePriority, GuideTip } from "@/guides/guide";
 import { UPCOMING_GUIDES, UPCOMING_GUIDES_EN, findGuide, guidesFor } from "@/guides";
 import { cn } from "@/lib/utils";
@@ -73,8 +72,7 @@ const TEXT = texts(
     toolNames: {
       "monta-build": "Monta tu build",
       asistencia: "¿Qué gema de asistencia pongo?",
-      "me-sirve": "¿Me sirve lo que he encontrado?",
-      comparar: "¿Cuál de estas dos es mejor?",
+      "mirar-pieza": "Compara una pieza",
     },
   },
   {
@@ -113,8 +111,7 @@ const TEXT = texts(
     toolNames: {
       "monta-build": "Build your own",
       asistencia: "Which support gem should I use?",
-      "me-sirve": "Is what I found any good?",
-      comparar: "Which of these two is better?",
+      "mirar-pieza": "Compare an item",
     },
   },
 );
@@ -158,7 +155,7 @@ const VIEWS = [
 export type GuideView = (typeof VIEWS)[number]["id"];
 
 /** Las herramientas de «Gemas y piezas», en el orden en que se pintan (su `data-testid`). */
-const TOOL_IDS = ["monta-build", "asistencia", "me-sirve", "comparar"] as const;
+const TOOL_IDS = ["monta-build", "asistencia", "mirar-pieza"] as const;
 
 /** Baja hasta una herramienta dejando su título bajo la cabecera y la barra de áreas, que son fijas. */
 function scrollToTool(id: (typeof TOOL_IDS)[number]) {
@@ -251,7 +248,8 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
           {keySteps.length > 0 && (
             <p>
               <strong className="font-semibold text-amber-200">{t.mostImportant}</strong>{" "}
-              {keySteps.map((step) => `${step.reward ?? step.zone} (${step.zone})`).join(" · ")}.
+              {/* «Aggorat (pasado)» entre paréntesis daba «(Aggorat (pasado))»: aquí basta el nombre. */}
+              {keySteps.map((step) => `${step.reward ?? step.zone} (${step.zone.replace(/\s*\([^)]*\)$/, "")})`).join(" · ")}.
             </p>
           )}
           {skippable.length > 0 && (
@@ -282,7 +280,9 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 onChange={() => toggle(keyOf(index))}
                 className="mt-1 size-4 shrink-0 accent-primary"
               />
-              <label htmlFor={id} className={cn("min-w-0 flex-1 cursor-pointer text-sm leading-relaxed", checked && "opacity-55")}>
+              {/* El desplegable va fuera de la etiqueta: dentro, abrirlo marcaría la zona como hecha. */}
+              <div className={cn("min-w-0 flex-1 text-sm leading-relaxed", checked && "opacity-55")}>
+              <label htmlFor={id} className="block cursor-pointer">
                 <span className="font-semibold text-foreground">
                   {index + 1}. {step.zone}
                 </span>
@@ -318,6 +318,16 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                   <span className="block text-xs text-muted-foreground">{t.canSkipOne(step.skip)}</span>
                 )}
               </label>
+              {step.detail && (
+                <details className="group mt-0.5" data-testid="guia-ruta-detalle">
+                  <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    {t.moreDetail}
+                  </summary>
+                  <p className="mt-0.5 text-foreground/85">{step.detail}</p>
+                </details>
+              )}
+              </div>
             </li>
           );
         })}
@@ -394,6 +404,10 @@ interface GuidesSectionProps {
   viewRequest?: { view: GuideView; seq: number } | null;
   /** Pieza que llega de Crafting para compararla con otra. */
   compareRequest?: { item: Item; seq: number } | null;
+  /** Con qué comparar al abrir «Compara una pieza» desde fuera. Cambia con cada `seq`. */
+  pieceModeRequest?: { mode: PieceCompareMode; seq: number } | null;
+  /** Abrir la tarjeta de la ventanita desde fuera (la portada, un enlace). Cambia con cada petición. */
+  ventanitaRequest?: number;
 }
 
 /**
@@ -411,6 +425,8 @@ export function GuidesSection({
   onAskMentor,
   viewRequest = null,
   compareRequest = null,
+  pieceModeRequest = null,
+  ventanitaRequest = 0,
 }: GuidesSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -459,7 +475,8 @@ export function GuidesSection({
             <strong className="font-semibold text-foreground">Exile Copilot</strong> {t.intro}
           </p>
         )}
-        <nav aria-label={t.guidesNav} className="flex flex-wrap items-center gap-2" hidden={view === "herramientas"}>
+        {/* En un móvil de 390 px los cuatro actos no cabían y «Acto 4» caía solo a otra línea. */}
+        <nav aria-label={t.guidesNav} className="flex flex-wrap items-center gap-1.5 sm:gap-2" hidden={view === "herramientas"}>
           <span className="text-sm text-muted-foreground">{t.guides}</span>
           {guides.map((item) => {
             const active = item.slug === guide.slug;
@@ -473,7 +490,7 @@ export function GuidesSection({
                 }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                  "rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors sm:px-3.5",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-secondary text-foreground hover:border-primary/70 hover:text-primary",
@@ -581,6 +598,9 @@ export function GuidesSection({
         </ol>
       </section>
 
+      {/* La ventanita es esta misma guía encima del juego: cerrada ocupa una línea. */}
+      <VentanitaCard openRequest={ventanitaRequest} />
+
       {guide.route && guide.route.length > 0 && <Route key={`${guide.slug}-${lang}`} guide={guide} t={t} />}
 
       {guide.blocks.map((block) => (
@@ -644,7 +664,7 @@ export function GuidesSection({
       >
         <nav aria-label={t.toolsIndex} className="flex flex-wrap items-center gap-2" data-testid="guia-herramientas-indice">
           <span className="w-full text-sm leading-relaxed text-muted-foreground">{t.toolsLead}</span>
-          {TOOL_IDS.filter((id) => id !== "me-sirve" || (profile !== null && hasWornGear(profile))).map((id) => (
+          {TOOL_IDS.map((id) => (
             <button
               key={id}
               type="button"
@@ -664,9 +684,9 @@ export function GuidesSection({
           onCreateCharacter={onCreateCharacter}
           onOwnSupport={onOwnSupport}
         />
-        {/* Con equipo guardado basta pegar UNA pieza: la otra es la que lleva. */}
-        {profile && hasWornGear(profile) && <FoundItemCard patch={patch} profile={profile} />}
-        <ItemCompareCard patch={patch} profile={profile} preset={compareRequest} />
+        {/* Un solo sitio para mirar una pieza: con equipo guardado basta pegar UNA
+            (la otra es la que lleva); sin él, se pegan las dos. */}
+        <PieceCompareTool patch={patch} profile={profile} preset={compareRequest} modeRequest={pieceModeRequest} />
       </div>
     </article>
   );

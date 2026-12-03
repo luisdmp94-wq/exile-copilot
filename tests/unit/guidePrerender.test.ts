@@ -27,6 +27,8 @@ describe("versión HTML de las guías para buscadores", () => {
       for (const step of guide.route ?? []) {
         expect(html).toContain(step.zone);
         expect(html).toContain(step.text.replace(/"/g, "&quot;"));
+        // Lo plegado bajo el paso también lo lee el buscador.
+        if (step.detail) expect(html).toContain(step.detail.replace(/"/g, "&quot;"));
       }
       for (const block of guide.blocks) {
         for (const tip of [...block.tips, ...(block.more ?? [])]) {

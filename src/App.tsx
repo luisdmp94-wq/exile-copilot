@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, ChevronDown, Compass, FolderOpen, Hammer, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -36,7 +36,7 @@ import type {
   Item,
   Recommendation,
 } from "@shared/domain.js";
-import { isEquippedItem, readCharacterLevel } from "@shared/domain.js";
+import { isEquippedItem, readCharacterLevel, withoutSecondWeaponSet } from "@shared/domain.js";
 import { reviewCharacter } from "@shared/quickReview.js";
 import {
   MIN_BROAD_ANALYSIS_EQUIPMENT,
@@ -53,6 +53,7 @@ import {
   type PlanResolution,
 } from "@shared/passiveRegistry.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -115,6 +116,7 @@ import { JournalSection } from "@/sections/JournalSection";
 import {
   DEFAULT_GUIDE_SLUG,
   DIRECT_TOOL_TEST_ID,
+  DIRECT_TOOL_VIEW,
   directToolFromSearch,
   guidePageTitleFor,
   guidePath,
@@ -229,6 +231,64 @@ const APP_TITLE_EN = "Exile Copilot · Path of Exile 2 guides and mentor for new
 
 /** «Más herramientas» de la portada: quien la dejó abierta la encuentra abierta. */
 const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
+/**
+ * La puerta al overlay: qué es, que está en pruebas y el botón que lleva a su
+ * tarjeta en la guía. Sale en la portada y en la página del personaje.
+ */
+function OverlayDoorCard({
+  title,
+  testing,
+  hook,
+  go,
+  onOpen,
+  testId,
+  className,
+}: {
+  title: string;
+  testing: string;
+  hook: string;
+  go: string;
+  onOpen: () => void;
+  /** El botón lleva este id; la tarjeta, el mismo con «-tarjeta». */
+  testId: string;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn(
+        "flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        className,
+      )}
+      aria-label={title}
+      data-testid={`${testId}-tarjeta`}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <PictureInPicture2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
+            {title}
+            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300">
+              {testing}
+            </Badge>
+          </p>
+          <p className="text-sm text-muted-foreground">{hook}</p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="shrink-0 self-start sm:self-center"
+        data-testid={testId}
+        onClick={onOpen}
+      >
+        <Download className="size-4" aria-hidden="true" />
+        {go}
+      </Button>
+    </section>
+  );
+}
+
 function readMoreToolsOpen(): boolean {
   try {
     return typeof window !== "undefined" && window.localStorage.getItem(MORE_TOOLS_STORAGE_KEY) === "1";
@@ -343,11 +403,14 @@ const APP_TEXT = texts(
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
     doorCharacter: "Enseñarle mi personaje",
     doorGuide: "Guía de tu acto",
+    doorOverlay: "Overlay de Exile Copilot",
+    doorOverlayTesting: "En pruebas",
+    doorOverlayHook: "La guía de tu acto, encima del juego mientras juegas. Solo Windows.",
+    doorOverlayGo: "Ver y descargar",
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
     askGem: "¿Qué gema de asistencia pongo?",
-    askFound: "¿Me sirve lo que he encontrado?",
-    askCompare: "¿Cuál de estas dos piezas es mejor?",
+    askPiece: "Compara una pieza",
     savedStep: "Siguiente paso guardado",
     openFollowUp: "Abrir seguimiento",
     unknownPatch: "Desconocido",
@@ -363,6 +426,7 @@ const APP_TEXT = texts(
     sheetNewText: "Completa únicamente lo que sabes. Los datos desconocidos pueden quedarse vacíos.",
     sheetImportText: "Trae tu personaje actual desde Path of Building 2. Los archivos .build de objetivo se importan en Plan y mercado.",
     sheetEditText: "Corrige o completa los datos de tu personaje. Los cambios se guardan con «Guardar correcciones».",
+    sheetEditAutoText: "Corrige o completa los datos de tu personaje. Los cambios se guardan solos.",
     editorLoading: "Preparando el editor…",
     affiliation: GGG_AFFILIATION_NOTICE_ES,
   },
@@ -419,11 +483,14 @@ const APP_TEXT = texts(
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
     doorCharacter: "Show it my character",
     doorGuide: "Your act's guide",
+    doorOverlay: "Exile Copilot overlay",
+    doorOverlayTesting: "In testing",
+    doorOverlayHook: "Your act's guide, on top of the game while you play. Windows only, in Spanish for now.",
+    doorOverlayGo: "See and download",
     doorMore: "More tools",
     askBuild: "Build your own",
     askGem: "Which support gem should I use?",
-    askFound: "Is what I found any good?",
-    askCompare: "Which of these two items is better?",
+    askPiece: "Compare an item",
     savedStep: "Saved next step",
     openFollowUp: "Open follow-up",
     unknownPatch: "Unknown",
@@ -439,6 +506,7 @@ const APP_TEXT = texts(
     sheetNewText: "Fill in only what you know. Anything you don't know can stay empty.",
     sheetImportText: "Bring your current character over from Path of Building 2. Target .build files are imported in Plan & market.",
     sheetEditText: "Correct or complete your character's details. Changes are saved with “Save changes”.",
+    sheetEditAutoText: "Correct or complete your character's details. Changes save on their own.",
     editorLoading: "Getting the editor ready…",
     affiliation: GGG_AFFILIATION_NOTICE,
   },
@@ -544,6 +612,8 @@ export default function App() {
   /** true = el alta corta completa el personaje cargado en vez de crear otro. */
   const [quickCompleting, setQuickCompleting] = useState(false);
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
+  /** «Añadir equipo» se abrió desde un hueco del juego de armas 2. */
+  const [gearSecondSet, setGearSecondSet] = useState(false);
   const [mentorBriefingOpen, setMentorBriefingOpen] = useState(false);
   const [moreToolsOpen, setMoreToolsOpen] = useState(readMoreToolsOpen);
   const [mentorQuickQuestion, setMentorQuickQuestion] = useState<{
@@ -556,7 +626,9 @@ export default function App() {
   const [guideViewRequest, setGuideViewRequest] = useState<{
     view: "guia" | "comprobar" | "herramientas";
     seq: number;
-  } | null>(() => (REQUESTED_TOOL === null ? null : { view: "herramientas", seq: 1 }));
+  } | null>(() => (REQUESTED_TOOL === null ? null : { view: DIRECT_TOOL_VIEW[REQUESTED_TOOL], seq: 1 }));
+  // La tarjeta de la ventanita, abierta desde la portada o con `?open=ventanita`.
+  const [ventanitaRequest, setVentanitaRequest] = useState(() => (REQUESTED_TOOL === "overlay" ? 1 : 0));
   // `?nocount=1`: se confirma una vez, para que quien lo abre sepa que funcionó.
   useEffect(() => {
     const change = noCountChange();
@@ -573,6 +645,10 @@ export default function App() {
   }, []);
   // «Compararla con otra» desde Crafting: la pieza que viaja a la comparación.
   const [compareRequest, setCompareRequest] = useState<{ item: Item; seq: number } | null>(null);
+  // Con qué se compara al abrir «Compara una pieza»: con la puesta o con otra.
+  const [pieceModeRequest, setPieceModeRequest] = useState<{ mode: "worn" | "two"; seq: number } | null>(() =>
+    REQUESTED_TOOL === "compare" ? { mode: "two", seq: 1 } : null,
+  );
   // Se guarda el último aviso y no su texto: así, al cambiar de idioma, la
   // mascota repite el mismo aviso en el idioma nuevo.
   const [contextualEvent, setContextualEvent] = useState<ContextualMentorEvent>({ type: "welcome" });
@@ -647,7 +723,11 @@ export default function App() {
   // El personaje que ven el motor y el Mentor: el guardado más esas respuestas
   // (nivel, habilidad principal, resistencias). Ver `profileWithQuickReview`.
   const engineProfile = useMemo(
-    () => (character.profile ? profileWithQuickReview(character.profile, quickReviewForm) : null),
+    // Los consejos miran el juego de armas 1: el 2 se queda en el expediente.
+    () =>
+      character.profile
+        ? profileWithQuickReview(withoutSecondWeaponSet(character.profile), quickReviewForm)
+        : null,
     [character.profile, quickReviewForm],
   );
   // Lo que más frena según la revisión rápida: sube a la cabecera de Personaje.
@@ -1016,7 +1096,9 @@ export default function App() {
       });
       setTab((current) => {
         if (current === workspace) return current;
-        setWorkspaceHistory((history) => [...history, current].slice(-12));
+        // Sin repetir la última: en desarrollo React llama dos veces a esta función
+        // y el área se apuntaba doble (la flecha de volver pedía dos pulsaciones).
+        setWorkspaceHistory((history) => (history.at(-1) === current ? history : [...history, current].slice(-12)));
         return workspace;
       });
       // Sin personaje no hay «vuelta al personaje»: la mascota saluda.
@@ -1167,7 +1249,8 @@ export default function App() {
     target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
-  const openEditor = (focusImport = false, prompt: EditorPrompt = null) => {
+  const openEditor = (focusImport = false, prompt: EditorPrompt = null, secondSet = false) => {
+    setGearSecondSet(prompt === "gear" && secondSet);
     setEditorPrompt(focusImport && prompt === null ? "import" : prompt);
     setEditorOpen(true);
     announceMentor({ type: "editor" });
@@ -1229,6 +1312,14 @@ export default function App() {
     scrollToWhenPainted(step === null ? '[data-testid="guia-ruta"]' : `#guia-ruta-${slug}-${step - 1}`);
   };
 
+  /** Abre la tarjeta de la ventanita, que vive en la guía del acto. */
+  const openVentanita = () => {
+    setVentanitaRequest((current) => current + 1);
+    setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+    scrollToWhenPainted('[data-testid="ventanita"]');
+  };
+
   /** Abre el consejero completo de gemas, en Guías. */
   const openGemAdvisor = () => {
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
@@ -1245,6 +1336,7 @@ export default function App() {
 
   /** Abre «¿Cuál de estas dos es mejor?», que vive junto al consejero de gemas. */
   const openItemCompare = () => {
+    setPieceModeRequest((current) => ({ mode: "two", seq: (current?.seq ?? 0) + 1 }));
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="comparar"]');
@@ -1252,6 +1344,7 @@ export default function App() {
 
   /** Abre «¿Me sirve lo que he encontrado?»: una pieza frente a la que lleva puesta. */
   const openFoundItem = () => {
+    setPieceModeRequest((current) => ({ mode: "worn", seq: (current?.seq ?? 0) + 1 }));
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="me-sirve"]');
@@ -1878,12 +1971,12 @@ export default function App() {
         onBack={goBackWorkspace}
         canGoBack={workspaceHistory.length > 0 || hasProfile}
         backLabel={workspaceHistory.length > 0 ? t.backArea : t.backCharacters}
+        onOpenOverlay={openVentanita}
         onAddCharacter={() => {
           // Igual que la portada: el alta corta, que no pide Path of Building.
           setQuickCompleting(false);
           setQuickCreateOpen(true);
         }}
-        onOpenMentor={openMentorConversation}
       />
 
       <main
@@ -2080,6 +2173,17 @@ export default function App() {
                   />
                 </MentorBriefing>
                 <ResumeBanner onContinue={continueGuide} />
+                {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
+                    enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
+                    a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
+                <OverlayDoorCard
+                  title={t.doorOverlay}
+                  testing={t.doorOverlayTesting}
+                  hook={t.doorOverlayHook}
+                  go={t.doorOverlayGo}
+                  onOpen={openVentanita}
+                  testId="portada-ventanita"
+                />
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
@@ -2334,8 +2438,9 @@ export default function App() {
                     limitations={limitations}
                     focusedItemId={focusedItemId}
                     onFocusHandled={() => setFocusedItemId(null)}
-                    onAddGear={() => openEditor(false, "gear")}
+                    onAddGear={(target) => openEditor(false, "gear", target === "second-set")}
                     onRemoveItem={character.removeItemAndSave}
+                    onSwapWeaponSets={character.swapWeaponSetsAndSave}
                     dialogTriggerRef={dialogTriggerRef}
                     onShowOpenCase={showOpenCase}
                     onInspectItem={(item) => announceMentor({ type: "item", item })}
@@ -2363,6 +2468,7 @@ export default function App() {
                     key={character.profile?.id ?? "sin-personaje"}
                     profile={character.profile}
                     onAskMentor={askMentorQuickQuestion}
+                    quietWhenEmpty={profileReadiness.ready}
                   />
                   {character.profile && wornItemCount < MIN_BROAD_ANALYSIS_EQUIPMENT && (
                     <SkillGemTeaser profile={character.profile} onOpenAdvisor={openGemAdvisor} />
@@ -2379,14 +2485,16 @@ export default function App() {
                         <Button type="button" variant="outline" size="sm" onClick={openGemAdvisor}>
                           {t.askGem}
                         </Button>
-                        {/* Solo con equipo guardado: sin él no hay con qué comparar. */}
-                        {wornItemCount > 0 && (
-                          <Button type="button" variant="outline" size="sm" onClick={openFoundItem} data-testid="abrir-me-sirve">
-                            {t.askFound}
-                          </Button>
-                        )}
-                        <Button type="button" variant="outline" size="sm" onClick={openItemCompare}>
-                          {t.askCompare}
+                        {/* Un solo botón para mirar una pieza: con equipo guardado se
+                            compara con la que lleva; sin él, con otra que pegue. */}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={wornItemCount > 0 ? openFoundItem : openItemCompare}
+                          data-testid="abrir-me-sirve"
+                        >
+                          {t.askPiece}
                         </Button>
                       </div>
                     </section>
@@ -2398,6 +2506,21 @@ export default function App() {
                       onPasteCode={() => openEditor(false, "pob")}
                       onSetSkill={() => openQuickReview()}
                       onSavePassives={character.savePassives}
+                    />
+                  )}
+                  {/* Luis, 2-12-2026: con personaje guardado no se vuelve a la
+                      portada, y la tarjeta del overlay solo estaba allí. En
+                      ordenador el overlay va fijo en la barra de arriba; esta
+                      tarjeta queda para el móvil, donde ese botón no cabe. */}
+                  {character.profile && (
+                    <OverlayDoorCard
+                      title={t.doorOverlay}
+                      testing={t.doorOverlayTesting}
+                      hook={t.doorOverlayHook}
+                      go={t.doorOverlayGo}
+                      onOpen={openVentanita}
+                      testId="personaje-overlay"
+                      className="sm:hidden"
                     />
                   )}
                 </div>
@@ -2683,6 +2806,8 @@ export default function App() {
                 guideSlug={guideSlug}
                 viewRequest={guideViewRequest}
                 compareRequest={compareRequest}
+                pieceModeRequest={pieceModeRequest}
+                ventanitaRequest={ventanitaRequest}
                 onSelectGuide={(slug) => {
                   setGuideSlug(slug);
                   window.scrollTo({ top: 0 });
@@ -2777,7 +2902,9 @@ export default function App() {
                       ? t.sheetNewText
                       : editorPrompt === "import"
                         ? t.sheetImportText
-                        : t.sheetEditText}
+                        : character.persisted
+                          ? t.sheetEditAutoText
+                          : t.sheetEditText}
               </SheetDescription>
             </SheetHeader>
             <div className="px-4 pb-8">
@@ -2794,6 +2921,7 @@ export default function App() {
                   activePatch={activePatchId || "Desconocido"}
                   drafts={editorDrafts}
                   askIfWorn={editorPrompt === "item"}
+                  preferSecondSet={gearSecondSet}
                   editorMode={
                     editorPrompt === "item" || editorPrompt === "gear"
                       ? "item"
@@ -2914,7 +3042,10 @@ export default function App() {
           setContextualCollapsed(true);
           setReportOpen(true);
         }}
-        nextStep={{
+        // En Personaje, «¿Qué mejoro ahora?» ya es la tarjeta de arriba: la
+        // mascota no lo repite ahí. En las demás áreas sigue siendo el camino
+        // de vuelta.
+        nextStep={mascotStepKind === "plan" && tab === "expediente" ? null : {
           kind: mascotStepKind,
           onGo: () => {
             setContextualCollapsed(true);

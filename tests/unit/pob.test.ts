@@ -98,6 +98,45 @@ describe("pob adapter — instantánea rica", () => {
   });
 });
 
+describe("pob adapter — segundo juego de armas", () => {
+  const weapon = (id: string, name: string) => `<Item id="${id}">Rarity: RARE
+${name}
+Expert Crackling Quarterstaff
+Item Level: 80
+Implicits: 0
++50 to Strength</Item>`;
+  const xml = (itemsAttrs: string) => `<PathOfBuilding2>
+    <Build level="90" className="Monk" targetVersion="0_1"/>
+    <Tree activeSpec="1"><Spec id="1" treeVersion="0_5" nodes="50459"/></Tree>
+    <Items activeItemSet="1"${itemsAttrs}>
+      ${weapon("1", "Storm Pole")}
+      ${weapon("2", "Doom Crusher")}
+      <ItemSet id="1">
+        <Slot name="Weapon 1" itemId="1"/>
+        <Slot name="Weapon 1 Swap" itemId="2"/>
+        <Slot name="Weapon 2 Swap" itemId="0"/>
+      </ItemSet>
+    </Items>
+  </PathOfBuilding2>`;
+
+  it("guarda las armas «Swap» en el juego 2 en vez de tirarlas", () => {
+    const result = decodePobCode(makePobCode(xml("")));
+    expect(result.ok).toBe(true);
+    expect(result.partial.items.map((item) => [item.name, item.slot])).toEqual([
+      ["Storm Pole", "weapon"],
+      ["Doom Crusher", "weapon2"],
+    ]);
+  });
+
+  it("si la build empuña el segundo juego, ese pasa a ser el 1", () => {
+    const result = decodePobCode(makePobCode(xml(' useSecondWeaponSet="true"')));
+    expect(result.partial.items.map((item) => [item.name, item.slot])).toEqual([
+      ["Storm Pole", "weapon2"],
+      ["Doom Crusher", "weapon"],
+    ]);
+  });
+});
+
 describe("pob adapter — procedencia de versión", () => {
   const defaults = { league: "Runes of Aldur", patch: "0.5.4f" };
 

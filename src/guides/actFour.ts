@@ -1,7 +1,7 @@
 import type { ActGuide } from "./guide";
 
 /**
- * Guía de supervivencia del acto 4 (BORRADOR, pendiente de revisión de Luis
+ * Guía de supervivencia del acto 4 (revisada: Luis quitó el aviso de borrador el 1-12-2026; se sigue afinando
  * jugando).
  *
  * Redactada el 21-11-2026 a partir de las fuentes de `sources`. Dudas que se
@@ -43,8 +43,9 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   description:
     "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo a los interludios.",
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
-  status: "borrador",
+  status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["Omnifobia", "gran blanco", "prisionero", "Yama", "Diamora", "Torvian", "Hartlin"],
   checkedOn: "21-11-2026",
   readMinutes: 4,
   check: {
@@ -74,19 +75,21 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   route: [
     {
       zone: "Marca del rey",
-      text: "El pueblo del acto. Desde aquí navegas a las islas: primero a Bahía de las anclas y, después, a las demás en el orden que quieras.",
+      text: "El pueblo del acto. Desde aquí navegas a las islas: primero Bahía de las anclas y luego las demás, en el orden que quieras.",
       priority: "historia",
       sourceIds: ["poe2db-acto4", "wiki-acto4"],
     },
     {
       zone: "Bahía de las anclas y El final del viaje",
-      text: "Tu primer viaje: el juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. Abre el cofre de la bahía: guarda un Trozo de mapa rasgado (1 de 4).",
+      text: "El juego te manda aquí antes que a ninguna otra isla. El capitán Hartlin espera en El final del viaje. En el cofre de la bahía hay un Trozo de mapa rasgado (1 de 4).",
       priority: "historia",
       sourceIds: ["poe2db-acto4", "maxroll-jefes"],
     },
     {
       zone: "Isla del clan y Madrigueras volcánicas",
-      text: "Krutog, Señor del clan, pega con rayo. La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4).",
+      text: "Krutog, Señor del clan, pega con rayo. En la orilla, el cuerpo de un marinero suelta un Trozo de mapa rasgado (2 de 4).",
+      detail:
+        "La bestia ciega es opcional: suelta una runa que Dannig te cambia por otra. Los Gemelos de magma (dos gólems de roca que salen juntos, en las Madrigueras) también son opcionales: no tienen recompensa fija.",
       priority: "historia",
       skip: "La bestia ciega y los Gemelos de magma",
       sourceIds: ["poe2db-acto4", "maxroll-jefes", "wiki-acto4"],
@@ -94,7 +97,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     {
       zone: "El final del viaje",
       gems: ["Habilidad nv. 13: al vencer a Omnifobia y hablar con Tujen"],
-      text: "Misión opcional: hay que volver con Dannig y luego pelear contra Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
+      text: "Misión opcional: vuelve con Dannig y vence a Omnifobia, Miedo manifiesto. Tujen te da el Tomo envuelto en niebla: 2 puntos de pasiva de set de arma.",
       optional: true,
       priority: "clave",
       reward: "2 puntos de pasiva",
@@ -103,7 +106,9 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     },
     {
       zone: "Prisión abandonada y Confinamiento solitario",
-      text: "El prisionero se cura al 50 %, al 25 % y al 10 % de vida: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
+      text: "El prisionero se cura tres veces: dispárale con la balista para cortarle la cura. En la capilla, la Diosa de la justicia te deja elegir una mejora de frascos.",
+      detail:
+        "El prisionero se cura al 50 %, al 25 % y al 10 % de vida. La Diosa de la justicia da a elegir +30 % de recuperación de vida o de maná con frascos (se puede cambiar).",
       priority: "historia",
       sourceIds: ["poe2db-acto4", "wiki-prision", "maxroll-jefes"],
     },
@@ -115,7 +120,8 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     },
     {
       zone: "Isla Whakapanu",
-      text: "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
+      text: "El gran blanco es un jefe opcional. Lleva su Aleta de tiburón a Kaimana y elige una mejora para siempre.",
+      detail: "A elegir: Lección de Kaom (+30 % de armadura, evasión y escudo de energía) o Lección de Rakiata.",
       optional: true,
       priority: "clave",
       reward: "mejora de defensa",
@@ -158,7 +164,8 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     },
     {
       zone: "Punta del botín",
-      text: "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado: Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
+      text: "Isla opcional de Expedición (nivel 53). Solo se abre cuando tienes los cuatro Trozos de mapa rasgado.",
+      detail: "Los cuatro Trozos están en Bahía de las anclas, Isla del clan, Isla Whakapanu e Isla de los alcaudones.",
       optional: true,
       priority: "recomendable",
       sourceIds: ["poe2db-acto4", "wiki-acto4"],
@@ -244,6 +251,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
         {
           lead: "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis.",
           text: "Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
+          bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],

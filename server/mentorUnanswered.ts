@@ -9,6 +9,7 @@ import {
   type UnansweredReason,
 } from "../shared/mentorUnanswered.js";
 import { dayOf } from "./analytics.js";
+import { startsWithNoDataNotice } from "./mentor/noDataTopics.js";
 
 /** Preguntas que el Mentor no supo contestar; ver `shared/mentorUnanswered.ts`. */
 export function applyMentorUnansweredSchema(db: DatabaseSync): void {
@@ -40,7 +41,7 @@ const NO_DATA_ANSWER =
  * «¿cambio mi arma única por una varita amarilla?» lleva «daño» y recibía esto.
  */
 const NOTHING_FOUND_ANSWER =
-  /no veo una causa clara|no encuentro una causa clara|no encuentro una mejora clara|i don t see a clear cause|i don t find a clear cause|i can t find a clear improvement/;
+  /no veo una causa clara|no veo nada que arreglar|no encuentro una causa clara|no encuentro una mejora clara|i don t see a clear cause|i see nothing to fix|i don t find a clear cause|i can t find a clear improvement/;
 /** De monstruos que se capturan no hay datos: la respuesta solo lista gemas de esbirro. */
 const CAPTURED_MONSTER_QUESTION = /\bespectros?\b|\bspectres?\b|\bbestias?\b|\bbeasts?\b|\bdomar\b|\btame\b/;
 
@@ -53,6 +54,9 @@ export function unansweredReason(
   question: string,
   patchFeatureBlocked: boolean,
 ): UnansweredReason | null {
+  // Nombró algo de lo que no hay datos (rituales, brechas…) y se le dijo: se apunta
+  // para saber qué ficha hace falta, aunque después recibiera un consejo.
+  if (startsWithNoDataNotice(answer.answer)) return "sin-datos";
   if (answer.intent === "unsupported") {
     return answer.responseMode === "rules" ? "no-entendida" : "ia-sin-respuesta";
   }

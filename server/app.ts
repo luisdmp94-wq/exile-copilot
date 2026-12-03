@@ -3,6 +3,7 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { itemToSpanish, type ItemTranslations } from "../shared/itemTranslation.js";
+import { pobContentDigests } from "../shared/pobBuild.js";
 import { ZodError } from "zod";
 import {
   ExportBuildRequestSchema,
@@ -37,8 +38,9 @@ import {
   BuildMemoryEntrySchema,
   JournalEntrySchema,
   PatchVersionSchema,
-  isEquippedItem,
+  countsForAdvice,
   readCharacterLevel,
+  tidyWeaponSets,
   type JournalEntry,
   type BuildMemoryEntry,
   type CharacterProfile,
@@ -89,6 +91,7 @@ import { sessionIsOpen } from "../shared/decisionSession.js";
 import { importBuild } from "./importers/buildImporter.js";
 import { parseItemText } from "./importers/itemTextParser.js";
 import { repairStoredItemImports } from "./importers/storedItemMigration.js";
+import { repairStoredSkillOrder, withDamageSkillsFirst } from "./importers/mainSkillOrder.js";
 import { PoeNinjaClient, PriceService } from "./services/poeninja.js";
 import { generateRecommendations } from "./engine/engine.js";
 import { getExplainer, type ExplainerProvider } from "./explainers/index.js";
@@ -125,6 +128,7 @@ import {
   createMentorDecisionSelector,
   type MentorDecisionSelector,
 } from "./mentor/mentorAi.js";
+import { createMentorAiGate } from "./mentor/aiGate.js";
 import { ApiHttpError } from "./errors.js";
 import {
   anonymousSession,
@@ -160,6 +164,7 @@ import { listUnanswered, recordUnanswered, unansweredReason } from "./mentorUnan
 import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
+import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
 import {
   AreaBeaconSchema,
   UseBeaconSchema,
@@ -173,6 +178,7 @@ import {
 import { loadReleaseEvidenceCatalog } from "./releaseEvidenceCatalog.js";
 import { FeaturedBuildCatalogSchema } from "../shared/featuredBuilds.js";
 import {
+  logMentorAiDailyCap,
   logMentorProviderFallback,
   logUnexpectedApiError,
 } from "./operationalLog.js";
@@ -200,6 +206,8 @@ export interface CreateApiAppOptions {
   supportPlanExplainer?: SupportPlanExplainer | null;
   /** Lector de capturas inyectable; `null` lo apaga (como sin IA configurada). */
   screenshotReader?: ScreenshotReader | null;
+  /** «¿Hay ventanita publicada?» inyectable; en las pruebas no se mira fuera. */
+  ventanitaStatus?: VentanitaStatusReader;
 }
 
 function fixtureUrl(rel: string): URL {
@@ -402,6 +410,9 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     options.mentorSelector !== undefined
       ? options.mentorSelector
       : createMentorDecisionSelector(config);
+  // Cuida el cupo gratis: tope de preguntas con IA por persona y respuestas
+  // repetidas guardadas. Con los dos a cero (local y pruebas) no hace nada.
+  const mentorAiGate = createMentorAiGate(mentorSelector, config);
   const screenshotReader =
     options.screenshotReader !== undefined ? options.screenshotReader : createScreenshotReader(config);
   const supportPlanExplainer =
@@ -414,6 +425,19 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // Un solo objeto para todas las consultas: el vocabulario del Mentor se calcula una vez.
   const mentorGems = { data: gemData, locale: gemLocale };
   const treeKnowledge: TreeKnowledge = { tree: loadPassiveTree(), gems: gemData, locale: gemLocale };
+  // Lo que se arregla solo al abrir un personaje guardado: las piezas leídas
+  // con un importador viejo y el orden de las habilidades de un código de PoB2.
+  const repairStoredProfile = (stored: CharacterProfile): { profile: CharacterProfile; changed: boolean } => {
+    const items = repairStoredItemImports(stored);
+    const order = repairStoredSkillOrder(mentorGems, items.profile);
+    // La segunda arma que «Conservar ambas» dejaba escondida pasa al juego 2.
+    const tidy = tidyWeaponSets(order.profile.items);
+    const sets = tidy !== order.profile.items;
+    return {
+      profile: sets ? { ...order.profile, items: tidy } : order.profile,
+      changed: items.repairedItemIds.length > 0 || order.changed || sets,
+    };
+  };
   // Tablas de poe2db para enseñar en español los objetos de un código de PoB2.
   // Pesan: se leen la primera vez que alguien importa uno, no al arrancar.
   let itemTablesCache: { translations: ItemTranslations; gems: Record<string, string> } | null = null;
@@ -782,6 +806,18 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     }
   });
 
+  // GET /ventanita — ¿hay una versión de la ventanita publicada para descargar?
+  // La web lo pregunta antes de enseñar el botón. No depende del visitante.
+  const ventanitaStatus =
+    options.ventanitaStatus ?? (config.nodeEnv === "test" ? ventanitaNotPublished : createVentanitaStatus());
+  app.get("/ventanita", async (_req, res, next) => {
+    try {
+      res.json(await ventanitaStatus());
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // GET /meta — ligas reales desde poe.ninja (endpoint documentado /economy/leagues),
   // con fallback degradado a fixture si no hay red. Parches desde datos versionados.
   app.get("/meta", async (_req, res, next) => {
@@ -807,12 +843,23 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const { content, patch, intent, lang } = ImportBuildRequestSchema.parse(req.body);
       const result = importBuild(content, importDefaults, intent);
+      // La habilidad que hace el daño va la primera: toda la web toma la
+      // primera como «la principal», y PoB2 a veces trae delante la del arma.
+      if (result.detectedFormat === "pob-code" && result.profile !== undefined) {
+        result.profile = withDamageSkillsFirst(mentorGems, result.profile);
+      }
       // PoB2 siempre exporta en inglés. Con la web en español, la base, el
       // nombre del único y los modificadores se guardan en español, como los
       // objetos pegados desde el juego. `rawText` sigue en inglés para PoB2.
       if (lang !== "en" && result.profile !== undefined) {
         const tables = itemTables();
         result.profile.items = result.profile.items.map((item) => itemToSpanish(item, tables.translations, tables.gems));
+        // La huella del equipo se tomó con las bases en inglés. Sin rehacerla,
+        // todo personaje importado en español parecía «cambiado en la web» y
+        // PoB2 recibía los objetos rehechos en vez de los del código.
+        if (result.profile.pobImport?.itemsDigest) {
+          result.profile.pobImport = { ...result.profile.pobImport, itemsDigest: pobContentDigests(result.profile).items };
+        }
       }
       // Un plan oficial viaja con la resolución de sus ids contra el registro
       // de GGG. La resolución es PARALELA: el `.build` crudo no se toca.
@@ -951,6 +998,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           mode: "rules",
           fallbackReason: null,
           source: gemData.source,
+          patch: gemData.patch,
           fetchedAt: gemData.fetchedAt,
         });
       }
@@ -1046,7 +1094,10 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   app.post("/character", (req, res, next) => {
     try {
       const input = SaveCharacterRequestSchema.parse(req.body);
-      const { profile } = repairStoredItemImports(input.profile);
+      const repaired = repairStoredItemImports(input.profile).profile;
+      // Una pestaña vieja aún puede mandar dos armas en el mismo hueco.
+      const tidy = tidyWeaponSets(repaired.items);
+      const profile = tidy === repaired.items ? repaired : { ...repaired, items: tidy };
       const serialized = JSON.stringify(profile);
       if (Buffer.byteLength(serialized, "utf8") > MAX_STORED_CHARACTER_BYTES) {
         throw new ApiHttpError(
@@ -1099,8 +1150,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const row = characterForVisitor(req.params.id, res)!;
       const storedProfile = CharacterProfileSchema.parse(JSON.parse(row.payload));
-      const migration = repairStoredItemImports(storedProfile);
-      if (migration.repairedItemIds.length > 0) {
+      const migration = repairStoredProfile(storedProfile);
+      if (migration.changed) {
         saveCharacter(
           db,
           migration.profile.id,
@@ -1126,8 +1177,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         return;
       }
       const storedProfile = CharacterProfileSchema.parse(JSON.parse(row.payload));
-      const migration = repairStoredItemImports(storedProfile);
-      if (migration.repairedItemIds.length > 0) {
+      const migration = repairStoredProfile(storedProfile);
+      if (migration.changed) {
         saveCharacter(db, migration.profile.id, JSON.stringify(migration.profile), ownerId);
       }
       res.json(RecentCharacterResponseSchema.parse({ profile: migration.profile }));
@@ -1823,6 +1874,19 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         );
       }
 
+      // Quien ya gastó sus preguntas con IA de hoy sigue teniendo respuesta:
+      // la de las reglas, como con la IA apagada.
+      const aiTicket = mentorAiGate?.forRequest({
+        session: anonymousSessionId(res.locals as Record<string, unknown>),
+        ip: req.ip ?? req.socket.remoteAddress ?? "unknown",
+      }) ?? { selector: null, capped: false };
+      if (aiTicket.capped) {
+        logMentorAiDailyCap({
+          requestId: publicRequestId(res.locals as Record<string, unknown>),
+          limit: config.mentorAiDailyPerVisitor,
+        });
+      }
+
       const answer = await answerMentorQuery(
         {
           question: body.question,
@@ -1833,7 +1897,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
             ...body.profile,
             items: body.profile.items.filter(
               (item) =>
-                isEquippedItem(item) || item.id === body.contextEnvelope?.selectedItem?.id,
+                countsForAdvice(item) || item.id === body.contextEnvelope?.selectedItem?.id,
             ),
           },
           budget: body.budget,
@@ -1861,7 +1925,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
               }
             : {}),
         },
-        { priceService, selector: mentorSelector, gems: mentorGems, tree: treeKnowledge, guides: guideKnowledge },
+        { priceService, selector: aiTicket.selector, gems: mentorGems, tree: treeKnowledge, guides: guideKnowledge },
       );
 
       // Segunda lectura tras la espera asíncrona: si otra pestaña creó o cerró

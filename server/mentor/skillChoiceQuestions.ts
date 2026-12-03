@@ -599,6 +599,68 @@ export function answerOwnBuildQuestion(
   ].join("\n");
 }
 
+// ---------------------------------------------------------------------------
+// «¿Qué arma me conviene usar?»
+// ---------------------------------------------------------------------------
+
+export function isWeaponChoiceQuestion(normalizedQuestion: string): boolean {
+  const q = ` ${normalizedQuestion} `;
+  return (
+    /\b(?:que|cual) (?:tipo de )?armas?\b.*\b(?:conviene|uso|usar|usa|elijo|elegir|cojo|coger|llevar|mejor|recomiendas?|pillo|empiezo|empezar|hay)\b/.test(q) ||
+    /\b(?:mejor|mejores) armas?\b|\barmas? (?:es|son|me) (?:mejor|mejores|conviene)\b/.test(q) ||
+    /\b(?:which|what) weapons?\b|\bbest weapons?\b/.test(q)
+  );
+}
+
+/**
+ * Qué arma usar: el Mentor no sabe cuál pega más, y lo dice. Lo que sí sale
+ * de los datos de gemas es que el arma decide qué ataques se pueden usar.
+ */
+export function answerWeaponChoiceQuestion(
+  gems: GemKnowledge,
+  question: string,
+  profile: CharacterProfile | null,
+  lang: AdviceLang,
+): string | null {
+  if (!isWeaponChoiceQuestion(normalizeQuestion(question))) return null;
+  const en = lang === "en";
+  const count = (group: string) => gems.data.skills.filter((skill) => (skill.cutGroups ?? []).includes(group)).length;
+  const carried = carriedWeapon(gems, profile);
+  const honest = en
+    ? "Which one is best I can't tell you with data: I don't calculate damage."
+    : "Cuál es la mejor no lo sé con datos: no calculo el daño.";
+  const compare = en
+    ? "To see whether another weapon beats yours: Guides → “Compare an item”."
+    : "Para saber si otra arma mejora la tuya: Guías → «Compara una pieza».";
+
+  if (carried.group) {
+    const weapon = label(carried.group, lang);
+    return [
+      en
+        ? `You carry a ${weapon}: the game has ${count(carried.group)} ${weapon} skills, and they only work with that weapon in hand. Changing weapon type means changing attacks.`
+        : `Llevas ${weapon}: el juego tiene ${count(carried.group)} habilidades de ${weapon}, y solo valen con esa arma en la mano. Cambiar de tipo de arma es cambiar de ataques.`,
+      honest,
+      compare,
+      sourceNote(lang),
+    ].join("\n\n");
+  }
+
+  const counts = WEAPON_GROUPS.map((group) => `${label(group, lang)} (${count(group)})`);
+  return [
+    honest,
+    en
+      ? `What I do know: the weapon decides which attacks you can use, because every attack skill only works with one weapon type. The ones with their own skills in the game data: ${counts.join(", ")}. Spells need no particular weapon.`
+      : `Lo que sí sé: el arma decide qué ataques puedes usar, porque cada ataque solo vale con un tipo de arma. Las que tienen habilidades propias en los datos del juego: ${counts.join(", ")}. Los hechizos no piden un arma concreta.`,
+    carried.caster
+      ? compare
+      : en
+        ? "Tell me one (“a bow”) and I'll show you its skills."
+        : "Dime una («un arco») y te enseño sus habilidades.",
+    configuratorLine(lang),
+    sourceNote(lang),
+  ].join("\n\n");
+}
+
 /** Las cuatro, en orden: la más concreta primero. */
 export function answerSkillChoiceTopic(
   gems: GemKnowledge,

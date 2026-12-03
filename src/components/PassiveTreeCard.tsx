@@ -27,6 +27,7 @@ import {
 } from "@shared/passiveTreeRequest.js";
 import { api } from "@/lib/api";
 import { loadPassiveGraph } from "@/lib/passiveTreeData";
+import { clearTreeDraft, readTreeDraft, writeTreeDraft } from "@/lib/treeDraftStore";
 import { Button } from "@/components/ui/button";
 import { PobPanel, type PobPick } from "@/components/PobPanel";
 import { cn } from "@/lib/utils";
@@ -110,6 +111,7 @@ const TEXT = texts(
     attributes: { str: "Fuerza", dex: "Destreza", int: "Inteligencia" } as Record<Attribute, string>,
     preview: "Lo que costaría",
     ascendancyKept: (count: number) => `Tus ${count} nodos de ascendencia se quedan como estaban.`,
+    draftRestored: "La página se recargó, pero lo que estabas marcando sigue aquí. Aún no está guardado.",
   },
   {
     title: "Your passive tree",
@@ -175,6 +177,7 @@ const TEXT = texts(
     attributes: { str: "Strength", dex: "Dexterity", int: "Intelligence" } as Record<Attribute, string>,
     preview: "What it would cost",
     ascendancyKept: (count: number) => `Your ${count} ascendancy nodes stay as they were.`,
+    draftRestored: "The page reloaded, but what you were marking is still here. It isn't saved yet.",
   },
 );
 
@@ -481,6 +484,53 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
     setConfirmCancel(false);
   };
 
+  // Lo marcado y sin guardar sobrevive a una recarga (ver `treeDraftStore`): se
+  // apunta con cada cambio y se recupera al volver, ya en modo edición.
+  const [draftRestored, setDraftRestored] = useState(false);
+  const restoreTried = useRef(false);
+  useEffect(() => {
+    if (restoreTried.current || !graph || !start) return;
+    restoreTried.current = true;
+    const stored = readTreeDraft(profile.id, savedRefs);
+    if (!stored) return;
+    const allocated = new Set(stored.allocated.filter((key) => key in graph.data.nodes));
+    if (!allocated.has(stored.origin)) {
+      clearTreeDraft(profile.id);
+      return;
+    }
+    // Un paso de «Deshacer» de vuelta al árbol guardado: así «Cancelar» pregunta antes de tirarlo.
+    const read = readAllocated(graph, savedRefs, profile.characterClass);
+    const before = new Set(read.allocated);
+    before.add(read.start ?? start);
+    const choices = Object.fromEntries(Object.entries(stored.choices).filter(([key]) => allocated.has(key)));
+    const history = [{ allocated: before, choices: { ...(profile.passives.attributeChoices ?? {}) } }];
+    // Fuera del cuerpo del efecto: se pinta una vez el árbol guardado y enseguida el borrador.
+    queueMicrotask(() => {
+      setDraft((current) => current ?? { keep: stored.keep, origin: stored.origin, allocated, choices, history });
+      setDraftRestored(true);
+    });
+  }, [graph, start, profile.id, profile.characterClass, profile.passives.attributeChoices, savedRefs]);
+
+  useEffect(() => {
+    // Solo con cambios hechos: entrar a mirar y salir no deja nada apuntado.
+    if (!draft || draft.history.length === 0) return;
+    writeTreeDraft(profile.id, {
+      base: savedRefs,
+      keep: draft.keep,
+      origin: draft.origin,
+      allocated: [...draft.allocated],
+      choices: draft.choices,
+    });
+  }, [draft, profile.id, savedRefs]);
+
+  const closeEditor = () => {
+    clearTreeDraft(profile.id);
+    setDraft(null);
+    setSelected(null);
+    setConfirmCancel(false);
+    setDraftRestored(false);
+  };
+
   const pushDraft = (allocated: Set<string>, choices: Record<string, Attribute>) => {
     setDraft((current) =>
       current
@@ -540,10 +590,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
     const choices = Object.fromEntries(Object.entries(draft.choices).filter(([key]) => draft.allocated.has(key)));
     const ok = await onSavePassives(draftRefs, choices, data?.tree.version ?? null);
     setSaving(false);
-    if (ok) {
-      setDraft(null);
-      setSelected(null);
-    }
+    if (ok) closeEditor();
   };
 
   const editPreview: MapSuggestion[] = useMemo(() => {
@@ -873,6 +920,11 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
           <Pencil className="size-4 text-emerald-300" aria-hidden="true" />
           {t.editingTitle}
         </p>
+        {draftRestored && (
+          <p className="mt-1 text-xs font-medium text-emerald-200" data-testid="arbol-recuperado">
+            {t.draftRestored}
+          </p>
+        )}
         <p className="mt-1 text-xs text-muted-foreground">{t.editingHelp}</p>
         {ascendancyRefs.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{t.ascendancyKept(ascendancyRefs.length)}</p>}
       </div>
@@ -909,9 +961,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
                 setConfirmCancel(true);
                 return;
               }
-              setDraft(null);
-              setSelected(null);
-              setConfirmCancel(false);
+              closeEditor();
             }}
             onBlur={() => setConfirmCancel(false)}
           >

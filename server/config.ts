@@ -55,6 +55,13 @@ export interface ServerConfig {
   mentorAiTimeoutMs: number;
   mentorAiMaxOutputTokens: number;
   /**
+   * Preguntas con IA por persona cada 24 horas; pasado el tope contestan las
+   * reglas. 0 = sin tope. Ver `server/mentor/aiGate.ts`.
+   */
+  mentorAiDailyPerVisitor: number;
+  /** Horas que se guarda una respuesta de la IA para no pedirla dos veces. 0 = no se guarda. */
+  mentorAiCacheHours: number;
+  /**
    * Clave para leer el contador de visitas (`GET /api/stats`). Sin ella, o si
    * es corta, el contador sigue sumando pero nadie puede leerlo por la web.
    */
@@ -188,6 +195,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     mentorAiReasoningEffort: reasoningEffort(env.MENTOR_AI_REASONING_EFFORT),
     mentorAiTimeoutMs: boundedInt(env.MENTOR_AI_TIMEOUT_MS, 12_000, 1_000, 30_000),
     mentorAiMaxOutputTokens: boundedInt(env.MENTOR_AI_MAX_OUTPUT_TOKENS, 256, 128, 1_024),
+    // El cupo gratis solo hay que cuidarlo en la web publicada. En local y en
+    // las pruebas, sin tope ni guardado: probar la misma pregunta veinte veces
+    // tiene que llamar veinte veces a la IA.
+    mentorAiDailyPerVisitor: boundedInt(
+      env.MENTOR_AI_DAILY_PER_VISITOR,
+      env.NODE_ENV === "production" ? 10 : 0,
+      0,
+      1_000,
+    ),
+    mentorAiCacheHours: boundedInt(
+      env.MENTOR_AI_CACHE_HOURS,
+      env.NODE_ENV === "production" ? 24 : 0,
+      0,
+      168,
+    ),
     statsToken: statsToken(env.STATS_TOKEN),
   };
 }

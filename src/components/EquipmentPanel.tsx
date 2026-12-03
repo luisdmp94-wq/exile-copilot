@@ -40,6 +40,8 @@ const TEXT = texts(
     others: (count: number) => `Otros objetos (${count})`,
     notWorn: (count: number) => `Piezas que solo estás mirando (${count})`,
     notWornHint: "No las llevas puestas: no cuentan para los consejos.",
+    secondSet: "Juego de armas 2",
+    secondSetHint: "Se guarda como en el juego. Los consejos miran el juego 1.",
     emptySlot: "Ranura vacía",
     addPiece: "Añadir pieza",
     pasteHere: "Pegar pieza",
@@ -65,6 +67,8 @@ const TEXT = texts(
     others: (count: number) => `Other items (${count})`,
     notWorn: (count: number) => `Items you're only looking at (${count})`,
     notWornHint: "You're not wearing them: they don't count towards the advice.",
+    secondSet: "Weapon set 2",
+    secondSetHint: "Saved like in the game. The advice looks at set 1.",
     emptySlot: "Empty slot",
     addPiece: "Add an item",
     pasteHere: "Paste an item",
@@ -78,6 +82,7 @@ import {
   describeItemDataState,
   rarityStyle,
   type EquipmentSlot,
+  type SecondSetSlot,
 } from "@/lib/equipment";
 import { cn } from "@/lib/utils";
 import { ItemArtwork } from "@/components/ItemArtwork";
@@ -96,9 +101,11 @@ import { ItemArtwork } from "@/components/ItemArtwork";
  */
 
 /** Icono abstracto por tipo de hueco. Genérico a propósito: no es arte del juego. */
-const SLOT_ICONS: Record<EquipmentSlot, LucideIcon> = {
+const SLOT_ICONS: Record<EquipmentSlot | SecondSetSlot, LucideIcon> = {
   weapon: Sword,
   offhand: Shield,
+  weapon2: Sword,
+  offhand2: Shield,
   helmet: HardHat,
   body: Shirt,
   gloves: Hand,
@@ -158,8 +165,11 @@ interface EquipmentPanelProps {
   activeItemId?: string | null;
   /** Recibe también el elemento pulsado para devolverle el foco al cerrar. */
   onSelectItem: (item: Item, trigger: HTMLElement) => void;
-  /** Abre «Añadir equipo». Con esto, las ranuras vacías también se pueden pulsar. */
-  onAddItem?: () => void;
+  /**
+   * Abre «Añadir equipo». Con esto, las ranuras vacías también se pueden pulsar.
+   * `"second-set"`: se pulsó un hueco del juego de armas 2 y la pieza va ahí.
+   */
+  onAddItem?: (target?: "second-set") => void;
 }
 
 export function EquipmentPanel({
@@ -172,6 +182,11 @@ export function EquipmentPanel({
   const t = useText(TEXT);
   const layout = buildEquipmentLayout(items);
   const diagnostics = computeEquipmentDiagnostics(layout, highlightedItemIds);
+  // El juego 2 se enseña cuando ya hay un arma (es cuando alguien quiere pegar
+  // la segunda) o cuando ya tiene algo guardado. A quien empieza no le estorba.
+  const showSecondSet =
+    layout.secondSetCells.some((cell) => cell.item !== null) ||
+    layout.cells.some((cell) => cell.slot === "weapon" && cell.item !== null);
 
   return (
     <section
@@ -206,18 +221,39 @@ export function EquipmentPanel({
                   highlighted={cell.item !== null && highlightedItemIds.has(cell.item.id)}
                   active={cell.item !== null && cell.item.id === activeItemId}
                   onSelect={onSelectItem}
-                  onAdd={onAddItem}
+                  onAdd={onAddItem ? () => onAddItem() : undefined}
                 />
               </li>
             ))}
           </ul>
+
+          {showSecondSet && (
+            <div className="mt-3 flex flex-col gap-1.5" data-testid="juego-armas-2">
+              <h4 className="rotulo-seccion text-muted-foreground">{t.secondSet}</h4>
+              <p className="text-[11px] text-muted-foreground">{t.secondSetHint}</p>
+              <ul className="grid grid-cols-2 gap-2">
+                {layout.secondSetCells.map((cell) => (
+                  <li key={cell.slot}>
+                    <EquipmentCellButton
+                      slot={cell.slot}
+                      item={cell.item}
+                      highlighted={cell.item !== null && highlightedItemIds.has(cell.item.id)}
+                      active={cell.item !== null && cell.item.id === activeItemId}
+                      onSelect={onSelectItem}
+                      onAdd={onAddItem ? () => onAddItem("second-set") : undefined}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {onAddItem && (
             <Button
               type="button"
               variant="outline"
               className="mt-3 w-full"
-              onClick={onAddItem}
+              onClick={() => onAddItem()}
               data-testid="equipo-anadir-pieza"
             >
               <Plus className="size-4" aria-hidden="true" />
@@ -240,7 +276,7 @@ export function EquipmentPanel({
                       highlighted={highlightedItemIds.has(flask.id)}
                       active={flask.id === activeItemId}
                       onSelect={onSelectItem}
-                  onAdd={onAddItem}
+                      onAdd={onAddItem ? () => onAddItem() : undefined}
                     />
                   </li>
                 ))}
@@ -311,7 +347,7 @@ export function EquipmentPanel({
                   highlighted={highlightedItemIds.has(item.id)}
                   active={item.id === activeItemId}
                   onSelect={onSelectItem}
-                  onAdd={onAddItem}
+                  onAdd={onAddItem ? () => onAddItem() : undefined}
                 />
               </li>
             ))}
@@ -348,7 +384,7 @@ function DiagnosticRow({
 
 interface EquipmentCellButtonProps {
   /** "flask" para un frasco del grupo; null = objeto fuera de los huecos canónicos. */
-  slot: EquipmentSlot | "flask" | null;
+  slot: EquipmentSlot | SecondSetSlot | "flask" | null;
   item: Item | null;
   highlighted: boolean;
   active: boolean;

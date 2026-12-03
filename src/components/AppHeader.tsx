@@ -1,8 +1,8 @@
 import {
   ArrowLeft,
-  Bot,
   ChevronDown,
   Database,
+  PictureInPicture2,
   Swords,
   UserRoundPlus,
 } from "lucide-react";
@@ -23,10 +23,10 @@ const TEXT = texts(
     tagline: "Mentor de builds y crafting para Path of Exile 2",
     homeLabel: "Ir al inicio de Exile Copilot",
     homeTitle: "Volver al personaje",
-    openMentor: "Abrir Mentor",
     addCharacter: "Añadir personaje",
-    mentorShort: "Mentor",
     addShort: "Añadir",
+    overlay: "Overlay",
+    overlayTitle: "Overlay de Exile Copilot: la guía de tu acto, encima del juego",
     statusLabel: "Ver estado de datos y servicios",
     offline: "Sin conexión",
     patchData: (patch: string) => `Datos de PoE2 ${patch}`,
@@ -45,10 +45,10 @@ const TEXT = texts(
     tagline: "Build and crafting mentor for Path of Exile 2",
     homeLabel: "Go to the Exile Copilot home page",
     homeTitle: "Back to your character",
-    openMentor: "Open Mentor",
     addCharacter: "Add character",
-    mentorShort: "Mentor",
     addShort: "Add",
+    overlay: "Overlay",
+    overlayTitle: "Exile Copilot overlay: your act's guide, on top of the game",
     statusLabel: "See data and service status",
     offline: "Offline",
     patchData: (patch: string) => `PoE2 ${patch} data`,
@@ -75,7 +75,8 @@ interface AppHeaderProps {
   canGoBack: boolean;
   backLabel: string;
   onAddCharacter: () => void;
-  onOpenMentor: () => void;
+  /** Abre la tarjeta del overlay, en Guías. */
+  onOpenOverlay: () => void;
 }
 
 function patchLabel(health: HealthResponse): string {
@@ -124,7 +125,7 @@ export function AppHeader({
   canGoBack,
   backLabel,
   onAddCharacter,
-  onOpenMentor,
+  onOpenOverlay,
 }: AppHeaderProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -189,26 +190,46 @@ export function AppHeader({
               cualquiera de las tres áreas, no confundirse con una pestaña. */}
           <LangToggle />
           <ExperimentalMusicPlayer />
+          {/* Luis, 2-12-2026: con personaje no se vuelve a la portada y el
+              overlay no se encontraba. Aquí se ve en todas las pestañas. En
+              móvil la fila ya va justa y el overlay es solo para Windows: ahí
+              queda su tarjeta en la página del personaje. */}
+          <button
+            type="button"
+            onClick={onOpenOverlay}
+            className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none sm:inline-flex"
+            aria-label={t.overlayTitle}
+            title={t.overlayTitle}
+            data-testid="cabecera-overlay"
+          >
+            <PictureInPicture2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden md:inline">{t.overlay}</span>
+          </button>
 
           {/* El nombre y nivel del personaje ya no se repiten aquí: viven en
               la franja del personaje (CharacterStrip), bajo la navegación. */}
-          <Button
-            type="button"
-            size="sm"
-            variant={profile ? "outline" : "default"}
-            onClick={profile ? onOpenMentor : onAddCharacter}
-            data-testid="cabecera-accion-principal"
-            aria-label={profile ? t.openMentor : t.addCharacter}
-            title={profile ? t.openMentor : t.addCharacter}
-            className="shrink-0 px-2 sm:px-3"
-          >
-            {profile ? <Bot className="size-4 shrink-0" aria-hidden="true" /> : <UserRoundPlus className="size-4 shrink-0" aria-hidden="true" />}
-            <span className="hidden md:inline">{profile ? t.openMentor : t.addCharacter}</span>
-            {/* Por debajo de 440 px el rótulo cede su sitio al nombre del
-                producto: la acción sigue etiquetada por `aria-label` y la
-                página ya ofrece el mismo CTA con texto completo. */}
-            <span className="hidden min-[440px]:inline md:hidden">{profile ? t.mentorShort : t.addShort}</span>
-          </Button>
+          {/* Con personaje no hay botón aquí: la puerta del Mentor es su tarjeta,
+              lo primero de la página (plan de lanzamiento, paso 2). Hasta el
+              30-11-2026 este botón decía «Abrir Mentor» y era la segunda de
+              tres puertas al mismo sitio. */}
+          {!profile && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onAddCharacter}
+              data-testid="cabecera-accion-principal"
+              aria-label={t.addCharacter}
+              title={t.addCharacter}
+              className="shrink-0 px-2 sm:px-3"
+            >
+              <UserRoundPlus className="size-4 shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">{t.addCharacter}</span>
+              {/* Por debajo de 440 px el rótulo cede su sitio al nombre del
+                  producto: la acción sigue etiquetada por `aria-label` y la
+                  página ya ofrece el mismo CTA con texto completo. */}
+              <span className="hidden min-[440px]:inline md:hidden">{t.addShort}</span>
+            </Button>
+          )}
 
           <details className="group relative shrink-0" data-testid="cabecera-estado">
             <summary

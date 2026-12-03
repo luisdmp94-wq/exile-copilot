@@ -198,15 +198,14 @@ describe("Mentor de equipo: con la IA redactando", () => {
     const seen = write.mock.calls[0]![0];
     expect(seen.fichas.every((ficha) => ficha.tema.startsWith("comparación de equipo"))).toBe(true);
     expect(answer.responseMode).toBe("ai");
+    // La frase de entrada de la IA no se enseña: solo las frases de la comparación.
     expect(answer.answer).toBe(
-      [
-        "Te compensa el cambio, pero ojo con la destreza.",
-        "• «Garras del alba» te da destreza: sin ella bajas de 61 a 44, y «Botas del cazador» pide 60. Míralo en el juego antes de cambiarla.\n• Vida máxima: la que llevas da +45 y la encontrada +90.",
-      ].join("\n\n"),
+      // Dos frases: dos párrafos, sin viñetas (las viñetas son para listas de tres o más).
+      "«Garras del alba» te da destreza: sin ella bajas de 61 a 44, y «Botas del cazador» pide 60. Míralo en el juego antes de cambiarla.\n\nVida máxima: la que llevas da +45 y la encontrada +90.",
     );
   });
 
-  it("una cifra que no está en la comparación tira la redacción: salen las reglas", async () => {
+  it("una cifra que la IA se invente en su entrada no llega al jugador: la entrada no se enseña", async () => {
     const { selector } = writer((input) => ({
       intro: "Ganas un 35 % más de daño con esos guantes.",
       fichas: [idOf(input, "lo que GANA")],
@@ -214,9 +213,10 @@ describe("Mentor de equipo: con la IA redactando", () => {
       enough: true,
     }));
     const answer = await answerMentorQuery({ ...BASE, question: "por que?", gear: ask(better) }, deps(selector));
-    expect(answer.responseMode).toBe("rules_fallback");
+    expect(answer.responseMode).toBe("ai");
     expect(answer.answer).not.toContain("35");
-    expect(answer.answer.split("\n")[0]).toBe("«Zarpas de tormenta» te da más resistencias y vida máxima.");
+    expect(answer.answer).not.toContain("Ganas un");
+    expect(answer.answer.length).toBeGreaterThan(20);
   });
 
   it("si la IA no elige ninguna frase, contestan las reglas", async () => {

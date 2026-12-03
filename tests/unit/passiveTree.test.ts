@@ -32,7 +32,7 @@ const keyByName = (name: string) => {
 function skill(slug: string, main = false): TreeSkill {
   const gem = gems.skills.find((candidate) => candidate.slug === slug);
   if (!gem) throw new Error(`No está la gema ${slug}`);
-  return { name: gem.name, tags: gem.tags, description: [gem.description, ...gem.effects].join(" "), main };
+  return { name: gem.name, tags: gem.tags, description: [gem.description, ...gem.effects].join(" "), main, slug };
 }
 
 function context(skills: TreeSkill[], extra: Partial<TreeAdviceContext> = {}): TreeAdviceContext {
@@ -129,6 +129,87 @@ describe("las reglas que valoran cada línea", () => {
     expect(lineValue("Minions deal 15% increased Damage", witchBuild).offence).toBe(0);
     expect(lineValue("20% increased Damage with Bows", witchBuild).offence).toBe(0);
     expect(lineValue("Spells Cast by Totems have 5% increased Cast Speed", witchBuild).offence).toBe(0);
+  });
+
+  // La arquera de veneno de Luis (3-12-2026) recibía «Chacra de impacto»: daño
+  // por cada combo gastado, y el combo es de habilidades de bastón.
+  it("el daño por combo no cuenta: no sabe si el personaje lo acumula", () => {
+    const archer = buildProfile(context([skill("Poisonburst_Arrow", true)], { weapons: ["bow"] }));
+    expect(lineValue("Skills deal 8% increased Damage per Combo consumed, up to 40%", archer).offence).toBe(0);
+    expect(lineValue("5% Chance to build an additional Combo on Hit", archer).offence).toBe(0);
+    expect(lineValue("15% increased Projectile Damage", archer).offence).toBeGreaterThan(0);
+  });
+
+  // La misma arquera: vive del veneno y el consejero no contaba la magnitud del
+  // veneno, ni lo que pide «enemigos señalados» aunque ella lleve una señal.
+  describe("una arquera de veneno con señal, enredaderas y Heraldo de plaga", () => {
+    const poison = buildProfile(
+      context(
+        [skill("Toxic_Growth", true), skill("Poisonburst_Arrow"), skill("Vine_Arrow"), skill("Snipers_Mark"), skill("Herald_of_Plague")],
+        { weapons: ["bow"] },
+      ),
+    );
+    const plain = buildProfile(context([skill("Poisonburst_Arrow", true)], { weapons: ["bow"] }));
+
+    it("la magnitud y la duración del veneno son daño para quien envenena, y nada para quien no", () => {
+      const generic = lineValue("15% increased Projectile Damage", poison).offence;
+      expect(lineValue("25% increased Magnitude of Poison you inflict", poison).offence).toBeGreaterThanOrEqual(generic);
+      expect(lineValue("25% increased Magnitude of Poison you inflict", poison).reasons).toContain("poison");
+      expect(lineValue("40% increased Poison Duration", poison).offence).toBeGreaterThan(0.4);
+      expect(lineValue("20% increased Magnitude of Damaging Ailments you inflict", poison).offence).toBeGreaterThan(0.9);
+      expect(lineValue("25% increased Magnitude of Poison you inflict", witchBuild).offence).toBe(0);
+      expect(lineValue("20% increased Magnitude of Damaging Ailments you inflict", witchBuild).offence).toBeLessThan(0.1);
+    });
+
+    it("solo el primer veneno, o un estado que no hace daño, valen menos", () => {
+      const whole = lineValue("25% increased Magnitude of Poison you inflict", poison).offence;
+      expect(lineValue("60% increased Magnitude of Poison you inflict on targets that are not Poisoned", poison).offence).toBeLessThan(whole);
+      expect(lineValue("30% increased Magnitude of Non-Damaging Ailments you inflict", poison).offence).toBeLessThan(0.1);
+      expect(lineValue("12% reduced Magnitude of Poison you inflict", poison).offence).toBeLessThan(0);
+    });
+
+    it("el veneno que llevas tú encima es defensa, no daño", () => {
+      const onYou = lineValue("40% reduced Poison Duration on you", poison);
+      expect(onYou.offence).toBe(0);
+      expect(onYou.defence).toBeGreaterThan(0);
+    });
+
+    it("«contra enemigos señalados» cuenta si lleva una señal, y lo dice", () => {
+      const line = "25% increased Magnitude of Ailments you inflict against Marked Enemies";
+      expect(lineValue(line, poison).offence).toBeGreaterThan(0.5);
+      expect(lineValue(line, poison).reasons).toContain("mark");
+      expect(lineValue(line, plain).offence).toBe(0);
+      expect(lineValue("Enemies you Mark take 10% increased Damage", plain).offence).toBe(0);
+    });
+
+    it("«contra enemigos ralentizados» cuenta si alguna habilidad suya ralentiza", () => {
+      const line = "40% increased Duration of Poisons you inflict against Slowed Enemies";
+      expect(lineValue(line, poison).offence).toBeGreaterThan(0.3);
+      expect(lineValue(line, poison).reasons).toContain("slow");
+      expect(lineValue(line, plain).offence).toBe(0);
+    });
+
+    it("«mientras estás afectado por Heraldo de plaga» vale entero con ese heraldo y nada con otro", () => {
+      const line = "40% increased Chaos Damage while affected by Herald of Plague";
+      expect(lineValue(line, poison).offence).toBe(lineValue("40% increased Chaos Damage", poison).offence);
+      expect(lineValue(line, poison).reasons).toContain("herald");
+      expect(lineValue(line, plain).offence).toBe(0);
+      expect(lineValue("40% increased Physical Damage while affected by Herald of Blood", poison).offence).toBe(0);
+      // El daño del propio heraldo sigue sin valorarse.
+      expect(lineValue("Herald Skills deal 30% increased Damage", poison).offence).toBe(0);
+    });
+
+    it("con «El lobo noble» a un punto, se lo propone y explica que cuenta por su señal", () => {
+      const graph = buildTreeGraph(treeForClass(tree, "Ranger"));
+      const start = classStartFor(graph, "Ranger")!;
+      const path = pathTo(reachFrom(graph, new Set([start]), start), keyByName("The Noble Wolf"));
+      const allocated = new Set([start, ...path.slice(0, -1)]);
+      const advice = adviseTree(graph, allocated, start, poison.ctx);
+      const wolf = advice.offence.find((step) => step.name === "El lobo noble");
+      expect(wolf?.points).toBe(1);
+      expect(wolf?.reasons.join(" ")).toMatch(/Tu veneno hace más daño/);
+      expect(wolf?.reasons.join(" ")).toMatch(/señalados.*Señal del tirador/);
+    });
   });
 
   it("la vida de las ofrendas no es la vida del personaje", () => {
@@ -372,5 +453,40 @@ describe("árbol de pasivas: la memoria no depende de lo que escriba un desconoc
     const keys = new Set(Array.from({ length: 1000 }, (_, index) => graphCacheKey(`clase-inventada-${index}`)));
     expect([...keys]).toEqual([""]);
     expect(graphCacheKey(null)).toBe("");
+  });
+});
+
+describe("la Liche de caos de Luis (2-12-2026)", () => {
+  // Sacaba «Enjambre mortal» (esbirros) el primero y, de defensa, un notable de
+  // 5 puntos con +25 % de escudo antes que uno de 3 con +50 %.
+  const shieldWitch = buildProfile(context([skill("Chaos_Bolt", true), skill("Essence_Drain"), skill("Unearth")], { defence: "energyShield" }));
+
+  it("cuánto escudo da la línea cuenta: +50 % vale más que +25 %, y un casco solo no es todo el equipo", () => {
+    const fifty = lineValue("50% increased maximum Energy Shield", shieldWitch).defence;
+    const quarter = lineValue("25% increased maximum Energy Shield", shieldWitch).defence;
+    const helmet = lineValue("70% increased Energy Shield from Equipped Helmet", shieldWitch).defence;
+    expect(fifty).toBeGreaterThan(quarter);
+    expect(helmet).toBeLessThan(fifty);
+  });
+
+  it("la pega del notable resta: recarga más lenta, daño que atraviesa el escudo", () => {
+    expect(lineValue("Energy Shield Recharge starts 20% slower", shieldWitch).defence).toBeLessThan(0);
+    expect(lineValue("5% of Damage taken bypasses Energy Shield", shieldWitch).defence).toBeLessThan(0);
+    expect(lineValue("10% faster start of Energy Shield Recharge", shieldWitch).defence).toBeGreaterThan(0);
+  });
+
+  it("los esbirros de otra gema, con un hechizo de principal, son de apoyo", () => {
+    expect(shieldWitch.weights.minion).toBe(0.3);
+    const necro = buildProfile(context([skill("Unearth", true), skill("Essence_Drain")]));
+    expect(necro.weights.minion).toBe(1);
+  });
+
+  it("80 de armadura junto a 1.100 de escudo no es usar armadura; armadura y evasión cuenta por la que uses", () => {
+    const request = treeRequestFromProfile(profile({ life: 1130, energyShield: 1104, armour: 80, evasion: 167 }), "es");
+    expect(request.usesArmour).toBe(false);
+    expect(request.usesEvasion).toBe(false);
+    expect(treeRequestFromProfile(profile({ life: 1380, armour: 900, evasion: 1000 }), "es").usesArmour).toBe(true);
+    const evasive = buildProfile(context([skill("Essence_Drain", true)], { usesEvasion: true }));
+    expect(lineValue("20% increased Armour and Evasion Rating", evasive).reasons).toContain("evasion");
   });
 });

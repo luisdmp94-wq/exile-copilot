@@ -18,6 +18,7 @@ export const ACT_ONE_GUIDE: ActGuide = {
   summary: "Lo justo para llegar vivo al acto 2. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["molinero hinchado", "Beira", "devorador", "rey del óxido", "Lachlann", "rey de las nieblas", "verdugo", "Cirio"],
   checkedOn: "24-10-2026",
   readMinutes: 3,
   check: {
@@ -155,9 +156,9 @@ export const ACT_ONE_GUIDE: ActGuide = {
       ],
       tips: [
         {
-          lead: "Antes de entrar:",
-          text: "30–40 % de resistencia al hielo.",
+          text: "Entra con un 30–40 % de resistencia al hielo.",
           finalBoss: true,
+          bossPrep: true,
           sourceIds: ["wiki-geonor", "maxroll-subida"],
         },
       ],
@@ -216,10 +217,17 @@ export const ACT_ONE_GUIDE: ActGuide = {
         },
         {
           text: "Beira, de la manada putrefacta (Sierraclara), suelta un trofeo que da +10 % de resistencia al hielo para siempre.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias"],
         },
         {
-          text: "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.",
+          text: "Después de Villafrey, Finn te da a elegir un vial como recompensa de misión. Maxroll recomienda el vial de zafiro (hielo) para el jefe final.",
+          bossPrep: true,
+          sourceIds: ["maxroll-subida"],
+        },
+        {
+          text: "Si tu hielo se queda en el 10 % de Beira, Maxroll aconseja ir buscando un anillo de zafiro (hielo) e intentar tener uno hacia el nivel 15.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
       ],

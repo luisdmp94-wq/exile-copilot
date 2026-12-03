@@ -1,0 +1,602 @@
+[
+  {
+    "id": "visitante.1",
+    "tanda": "visitante",
+    "question": "¿Qué clase es mejor para empezar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "visitante.2",
+    "tanda": "visitante",
+    "question": "Soy nuevo, ¿por dónde empiezo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Bienvenido. Para empezar en Path of Exile 2, por este orden:\n• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.\n• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.\n• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.\n\nQué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una."
+  },
+  {
+    "id": "visitante.3",
+    "tanda": "visitante",
+    "question": "¿Qué build me hago para empezar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.\n• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. No sé qué arma llevas.\n• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de arco?».\n• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a mi habilidad?» o «¿por qué combina … con …?».\n• Paso 4, comprueba que todo vale con tu arma: «¿mi build me vale con mi arma?».\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nEsto dice qué puedes usar y por qué, no cuánto daño hace: eso no lo calculo. Sale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.4",
+    "tanda": "visitante",
+    "question": "¿Qué clases nuevas trae la 1.0?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Anunciado, aún no jugable: la 1.0 trae dos clases nuevas, Sombra y Duelista («Shadow» y «Duelist»). Sale el 11 de diciembre (hora del Pacífico).\n\nLo dice Grinding Gear Games en su anuncio de la ExileCon (6-11-2026): «master two new classes, Shadow and Duelist». Del Duelista, su nota de prensa (25-8-2026) dice que es una clase de cuerpo a cuerpo centrada en la espada, la primera del juego que la lleva, y que maneja espada y escudo.\n\nDel mismo anuncio: los actos 5 y 6, que completan la campaña; una historia nueva para el final del juego; la liga «Conquerors of Wraeclast»; cambios de balance grandes; y el juego pasa a ser gratis.\n\nQué ascendencias y habilidades tendrán, esto aún no lo sé: no lo he leído en una fuente oficial, y no me lo invento. Lo que tengo es el parche 0.5.5, con las 8 clases de hoy: pregúntame «¿Qué clase es mejor para empezar?» y te las enseño.\n\nFuente: el foro oficial, pathofexile.com/forum (leído el 1-12-2026), sin IA. Para lo demás: pathofexile2.com."
+  },
+  {
+    "id": "visitante.5",
+    "tanda": "visitante",
+    "question": "¿Qué arma me conviene usar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos: no calculo el daño.\n\nLo que sí sé: el arma decide qué ataques puedes usar, porque cada ataque solo vale con un tipo de arma. Las que tienen habilidades propias en los datos del juego: maza (23), arco (24), lanza (22), ballesta (25), bastón (21). Los hechizos no piden un arma concreta.\n\nDime una («un arco») y te enseño sus habilidades.\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.6",
+    "tanda": "visitante",
+    "question": "¿Qué habilidad me cojo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Para elegir habilidades necesito saber tu arma: cada ataque solo vale con un tipo de arma. Dime cuál llevas (maza (23), arco (24), lanza (22), ballesta (25), bastón (21)) o si lanzas hechizos, que no piden un arma concreta.\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.7",
+    "tanda": "visitante",
+    "question": "Me ha caído una gema de habilidad sin tallar, ¿qué hago con ella?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "No me dices de qué nivel es tu gema de habilidad sin tallar (lo pone en la propia gema): puedes tallar cualquier habilidad de ese nivel de gema o menos. Te enseño las más bajas, hasta nivel de gema 1. Hay más de nivel de gema 3, 5, 7, 9, 11, 13: dime el nivel de tu gema y te enseño también esas. Algunas que puedes coger:\n• Asalto lunar (nivel de gema 1): Te transformas en hombre lobo y arremetes con tus garras para proyectar hacia delante un arco de luz lunar y hielo en forma de media luna.\n• Bomba de escarcha (nivel de gema 1, inteligencia): Creas un orbe pulsante de escarcha.\n• Cascada glacial (nivel de gema 1, arma: bastón): Gira tu bastón hacia arriba para liberar una fisura helada que inflige daño en una serie de estallidos que culminan en un pico grande.\n• Chispa (nivel de gema 1, inteligencia): Lanza una ráfaga de proyectiles de chispas que viajan erráticamente por el suelo hasta que impactan contra un enemigo o expiran.\n\nAún no sé qué habilidades llevas: añádelas a tu personaje y elijo las que encajan con tu build.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.8",
+    "tanda": "visitante",
+    "question": "¿Qué gema de asistencia le pongo a Bola de fuego?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Para Bola de fuego, las asistencias que mejor le van son:\n• Llama eterna I (grado I, fuerza): Las habilidades asistidas tienen la duración de la quemadura en los enemigos aumentada un 100%. A cambio: Las habilidades asistidas tienen un 25% menos de magnitud de inflamabilidad.\n• Quemadura I (grado I, fuerza): Las habilidades asistidas tienen un 100% más de magnitud de inflamabilidad.\n• Destrucción controlada (grado I, inteligencia): Los hechizos asistidos infligen un 25% más de daño de impactos.\n\nSolo te enseño las de grado I: a nivel 1 son las que seguro puedes tallar. Si tu gema sin tallar es de un grado más alto, dímelo en la pregunta («de grado III»).\n\nSale de los datos del juego y de reglas fijas, sin IA. Para afinarlo con el grado de tu gema sin tallar y tus huecos: Guías → «¿Qué gema de asistencia pongo?»."
+  },
+  {
+    "id": "visitante.9",
+    "tanda": "visitante",
+    "question": "¿Cómo consigo más huecos para gemas de asistencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Los huecos (engarces) de asistencia se añaden a cada gema de habilidad con orbes de joyero. Lo que dice cada uno en el juego:\n• Orbe de joyero menor: «Hace que una gema de habilidad tenga 3 engarces para gemas de asistencia».\n• Orbe de joyero superior: «Hace que una gema de habilidad tenga 4 engarces para gemas de asistencia».\n• Orbe de joyero perfecto: «Hace que una gema de habilidad tenga 5 engarces para gemas de asistencia».\n\nCómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo.» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.\n\npoe2db les pone nivel de caída 25, 45, 65, por ese orden.\n\nEn qué zona cae cada uno, y con cuántos engarces empieza una gema, no lo tengo en mis datos.\n\nSon los textos del propio juego, tal como los publica poe2db (leídos el 2026-11-24), sin IA."
+  },
+  {
+    "id": "visitante.10",
+    "tanda": "visitante",
+    "question": "¿Qué es el espíritu?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\nLo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n\nCómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros).\n\nSale del texto del propio juego (poe2db), de los datos de gemas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "visitante.11",
+    "tanda": "visitante",
+    "question": "No puedo usar una gema, me sale en rojo. ¿Por qué?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Una gema o una pieza sale en rojo cuando no cumples algo de lo que pide: un nivel o un atributo. Mira qué línea está en rojo en ella: eso es lo que te falta.\n\nCada gema pide el atributo de su color: roja, fuerza; verde, destreza; azul, inteligencia.\n\nCuánto pide cada gema a cada nivel no lo tengo en mis datos: lo pone la propia gema. Para subir un atributo: nodos de atributo del árbol de pasivas, o una pieza que lo dé.\n\nSale de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "visitante.12",
+    "tanda": "visitante",
+    "question": "¿Por qué muero tanto?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sin ver tu personaje no sé por qué mueres tú. Lo que el propio juego manda mirar primero:\n\n«Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.» «Tus resistencias elementales van disminuyendo a medida que avanzas en el juego.»\n\nDe las guías de la web, cada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %.\n\nY antes de un jefe, toca el punto de control: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nEnséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?»."
+  },
+  {
+    "id": "visitante.13",
+    "tanda": "visitante",
+    "question": "¿Cómo subo las resistencias?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3, Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4, Salones de los muertos (+5 % a las 3 resistencias).\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "visitante.14",
+    "tanda": "visitante",
+    "question": "¿Cuánta resistencia necesito?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un 75 %. El tope normal es un 75 %: por encima no sirve.\n\nCada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %. Lo que hoy te basta se queda corto en el acto siguiente.\n\nNo sé tus resistencias: están en la hoja de tu personaje, en el juego. Ponlas en tu personaje y te digo cuál te falta.\n\nEstá en Guías → «Acto 1: cómo no morir antes del acto 2» → «Resistencias». Sale de las guías de la web, sin IA."
+  },
+  {
+    "id": "visitante.15",
+    "tanda": "visitante",
+    "question": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.16",
+    "tanda": "visitante",
+    "question": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.17",
+    "tanda": "visitante",
+    "question": "¿Dónde pongo los puntos de pasiva?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Depende de dos cosas: tu clase, porque cada una empieza en un sitio del árbol, y la habilidad con la que haces daño.\n\nDímelas en una frase y te digo los primeros notables desde tu salida y cuántos puntos cuesta cada uno. Por ejemplo: «Soy bruja y uso Bola de fuego, ¿dónde pongo los puntos de pasiva?».\n\nSi ya llevas puntos puestos, enséñame tu personaje («Enseñarle mi personaje»): dentro marcas a mano los nodos que tienes, sin ningún programa, y te lo digo desde tu árbol de hoy, con el camino dibujado."
+  },
+  {
+    "id": "visitante.18",
+    "tanda": "visitante",
+    "question": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.\n\n• Con quién: con el Encapuchado. Las notas oficiales del parche 0.3.0 nombran sus dos opciones: identificar objetos y devolver pasivas («Refund Passive»).\n• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto 1. Es la misión «La sombra misteriosa»; con las palabras del juego: «Llévale el anillo del Conde Lachlann al Campamento de Sierraclara.»\n• Cuánto: sube con tu nivel. La tabla «Gold Respec» de poe2db pone 98 de oro a nivel 10, 470 a nivel 30, 1550 a nivel 60 y 5081 a nivel 90. Los puntos de ascendencia, 5 veces más.\n\nLa tabla no dice con esas palabras que el precio sea por cada punto: yo la leo así, y no lo puedo comprobar.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir.\n\nFuente: las notas oficiales de los parches 0.3.0 y 0.1.0e (pathofexile.com/forum) y las fichas del oro y de la misión en poe2db, leídas el 1-12-2026. Sin IA."
+  },
+  {
+    "id": "visitante.19",
+    "tanda": "visitante",
+    "question": "¿Qué subo, fuerza, destreza o inteligencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Regla: primero lo que te falte para ponerte algo (una pieza o una gema que salga en rojo). Aún no sé qué habilidades llevas, así que no puedo decirte qué atributo piden tus gemas.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "visitante.20",
+    "tanda": "visitante",
+    "question": "¿Cuándo elijo la ascendencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Se consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\nQué ascendencias tienes depende de tu clase. Pregúntame por la tuya («¿qué ascendencias tiene la bruja?») o enséñame tu personaje."
+  },
+  {
+    "id": "visitante.21",
+    "tanda": "visitante",
+    "question": "¿Qué ascendencia es mejor?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo decido yo: no tengo datos para compararlas.\n\nQué ascendencias tienes depende de tu clase. Pregúntame por la tuya («¿qué ascendencias tiene la bruja?») o enséñame tu personaje.\n\nSe consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4."
+  },
+  {
+    "id": "visitante.22",
+    "tanda": "visitante",
+    "question": "¿Cómo mato al jefe del acto 1?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Jefe final del acto, en la mansión de Ogham. Pega con daño físico y de hielo.\n\n• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela.\n• Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva.\n\nAntes de entrar: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "visitante.23",
+    "tanda": "visitante",
+    "question": "No puedo con Jamanra, ¿algún consejo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "• El jefe final, Jamanra, la Abominación, pega con rayo. En la tormenta de arena, quédate detrás del escudo de la sekhema Asala.\n• Jamanra · fase 1: Rayos y pilares eléctricos. En la tormenta de arena, quédate en la zona del escudo de Asala.\n• Jamanra · desde el 66 %: Tornados, lanzas y orbes de rayo. No te quedes quieto.\n• El parche 0.5.2 le bajó a Jamanra, la Abominación, alrededor de un 17 % de vida. Desde el 0.5.0 está en El Acorazado: si una guía antigua habla de una «vanguardia», ya no existe.\n• Rayo: Jamanra, la Abominación (jefe final).\n\nAntes de entrar: Jamanra, la Abominación, el jefe final, pega con rayo: es la que más importa antes de entrar.\n\nSale de la guía del acto 2 de la web: Guías → acto 2."
+  },
+  {
+    "id": "visitante.24",
+    "tanda": "visitante",
+    "question": "¿Me he dejado algo importante en el acto 1?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Lo esencial del acto 1:\n\n• El jefe final, el conde Geonor, es el muro más nombrado: entra con al menos un 30 % de resistencia al hielo.\n• Al pasar al acto 2 pierdes un 10 % de resistencia al fuego, al hielo y al rayo.\n• Al mejorar el equipo, busca primero velocidad de movimiento y después resistencias.\n• No te saltes las recompensas para siempre: puntos de pasiva de set de arma, vida y espíritu.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "visitante.25",
+    "tanda": "visitante",
+    "question": "¿Qué hago cuando acabe la campaña?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "De la guía del acto 4 de la web: «Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia.»\n\nLas resistencias bajan más: interludios −40 % a −50 %, mapas −60 %. Súbelas antes de salir del acto 4.\n\nLos mapas se abren con piedras guía. Con las palabras del juego: «Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»\n\nCómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a 4, y no me lo invento. El overlay de Exile Copilot (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.\n\nSale de las guías de la web y del texto del propio juego (poe2db), sin IA."
+  },
+  {
+    "id": "visitante.26",
+    "tanda": "visitante",
+    "question": "¿En qué gasto un Orbe exaltado?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe exaltado, con las palabras del juego: «Mejora un objeto raro agregándole un nuevo modificador aleatorio». Y: «Los objetos raros pueden tener hasta seis modificadores aleatorios.»\n\nO sea: solo sirve en una pieza rara (amarilla) con menos de 6 modificadores. En una blanca, una azul o una única no hace nada.\n\n¿Gastarlo ya? Con datos solo sé decirte dónde cabe: en una rara con sitio que vayas a seguir llevando. El modificador sale al azar, y se va con la pieza cuando la cambies. Cuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-24), sin IA."
+  },
+  {
+    "id": "visitante.27",
+    "tanda": "visitante",
+    "question": "¿Para qué sirve un Orbe regio?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe regio, con las palabras del juego: «Mejora un objeto de mágico a raro y le agrega 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los modificadores actuales se mantienen y se agrega uno nuevo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Guarda los orbes regios para tus mejores piezas.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "visitante.28",
+    "tanda": "visitante",
+    "question": "Me ha caído una pieza amarilla, ¿cómo sé si es mejor que la mía?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.\n\nQue sea única o amarilla no decide: la comparación mira lo que pone en cada una, línea a línea.\n\nSu límite: compara solo lo que pone en las dos piezas. No calcula el daño por segundo de un arma, ni mira tu árbol de pasivas ni tus gemas."
+  },
+  {
+    "id": "visitante.29",
+    "tanda": "visitante",
+    "question": "¿En qué gasto el oro?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "visitante.30",
+    "tanda": "visitante",
+    "question": "¿Cómo comercio con otros jugadores?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Hay dos sitios, según el foro oficial del juego: las piezas van por el mercado y las monedas (orbes) por el «Currency Exchange».\n\n• Comprar una pieza: búscala en el mercado del propio juego o en la web oficial de comercio (pathofexile.com, apartado «Trade»). Pagas además un coste en oro.\n• Vender una pieza: hace falta una pestaña de mercader («Merchant's Tab»), que se compra en la tienda del juego (40 puntos; gratis no dan ninguna). Pones precio a cada pieza y cobras hablando con Ange en tu guarida («Manage Shop»).\n• Ver precios: Mayús + Alt + clic sobre una pieza tuya rellena la búsqueda del mercado con ella.\n\nLo que aún no sé: desde dónde se abre el mercado dentro del juego, ni cuánto vale tu pieza. Aquí no tengo precios. Los nombres van en inglés, como los escribe GGG.\n\nFuente: las preguntas frecuentes del comercio de Grinding Gear Games (25-8-2025) y las notas de los parches 0.5.0 y 0.5.5, en pathofexile.com/forum. Sin IA."
+  },
+  {
+    "id": "ejemplo.1",
+    "tanda": "ejemplo",
+    "question": "¿Qué clase es mejor para empezar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo sé con datos, y no me lo invento. Lo que sí sé:\n• La clase decide dónde empiezas en el árbol de pasivas y qué ascendencias puedes elegir.\n• No decide tus habilidades: en los datos de gemas del juego ninguna pide una clase. Los ataques piden un tipo de arma; los hechizos, ninguna en concreto.\n\nLas clases y sus ascendencias, según el árbol oficial:\n• Guerrero: Titán, Adalid de guerra, Herrero de Kitava.\n• Mercenario: Estratega, Cazador de brujas, Legionario gemita.\n• Exploradora: Tiradora, Rastreadora.\n• Cazadora: Amazona, Caminante espiritual, Ritualista.\n• Monje: Artista marcial, Invocador, Acólito de Chayula.\n• Hechicera: Tejetormentas, Cronomante, Discípula de Varashta.\n• Bruja: Infernalista, Maga de sangre, Liche, Liche abisal.\n• Druida: Oráculo, Chamán.\n\nPara elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».\n\nSale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "ejemplo.2",
+    "tanda": "ejemplo",
+    "question": "Soy nuevo, ¿por dónde empiezo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Bienvenido. Con tu personaje delante, por este orden:\n• Pregúntame «¿Qué mejoro ahora?»: te digo una sola cosa, la que más te frena.\n• Lee «Lo esencial» de la guía de tu acto: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías.\n• Para tu habilidad principal, pregúntame «¿Qué gema de asistencia pongo?»."
+  },
+  {
+    "id": "ejemplo.3",
+    "tanda": "ejemplo",
+    "question": "¿Qué build me hago para empezar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.\n• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. Llevas ballesta: el juego tiene 25 habilidades de ballesta.\n• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de ballesta?».\n• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a Esquirlas galvánicas?» o «¿por qué combina … con …?».\n• Paso 4, comprueba que todo vale con tu arma: «¿mi build me vale con mi arma?».\n\nPara hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\nEsto dice qué puedes usar y por qué, no cuánto daño hace: eso no lo calculo. Sale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.4",
+    "tanda": "ejemplo",
+    "question": "¿Qué clases nuevas trae la 1.0?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Anunciado, aún no jugable: la 1.0 trae dos clases nuevas, Sombra y Duelista («Shadow» y «Duelist»). Sale el 11 de diciembre (hora del Pacífico).\n\nLo dice Grinding Gear Games en su anuncio de la ExileCon (6-11-2026): «master two new classes, Shadow and Duelist». Del Duelista, su nota de prensa (25-8-2026) dice que es una clase de cuerpo a cuerpo centrada en la espada, la primera del juego que la lleva, y que maneja espada y escudo.\n\nDel mismo anuncio: los actos 5 y 6, que completan la campaña; una historia nueva para el final del juego; la liga «Conquerors of Wraeclast»; cambios de balance grandes; y el juego pasa a ser gratis.\n\nQué ascendencias y habilidades tendrán, esto aún no lo sé: no lo he leído en una fuente oficial, y no me lo invento. Lo que tengo es el parche 0.5.4f, con las 8 clases de hoy: pregúntame «¿Qué clase es mejor para empezar?» y te las enseño.\n\nFuente: el foro oficial, pathofexile.com/forum (leído el 1-12-2026), sin IA. Para lo demás: pathofexile2.com."
+  },
+  {
+    "id": "ejemplo.5",
+    "tanda": "ejemplo",
+    "question": "¿Qué arma me conviene usar?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Llevas ballesta: el juego tiene 25 habilidades de ballesta, y solo valen con esa arma en la mano. Cambiar de tipo de arma es cambiar de ataques.\n\nCuál es la mejor no lo sé con datos: no calculo el daño.\n\nPara saber si otra arma mejora la tuya: Guías → «Compara una pieza».\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.6",
+    "tanda": "ejemplo",
+    "question": "¿Qué habilidad me cojo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Llevas ballesta: el juego tiene 25 habilidades de ballesta, y solo valen con esa arma en la mano. Las que más se parecen a lo que ya usas:\n• Granada explosiva (nivel de gema 1): Dispara una granada que rebota y provoca una explosión ardiente devastadora cuando se consume su mecha.\n• Saetas de escarcha permanente (nivel de gema 1): Carga tu ballesta con saetas heladas que se fragmentan durante el vuelo e infligen daño a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n• Saetas de fragmentación (nivel de gema 1): Carga tu ballesta con saetas perforantes que se fragmentan durante el vuelo.\n• Saetas perforadoras de armadura (nivel de gema 1): Cargas tu ballesta con una reserva de saetas que se pueden disparar rápidamente y que rompen la armadura de los enemigos.\n• Disparo incendiario (nivel de gema 3): Carga tu ballesta con saetas ardientes que se fragmentan durante el vuelo e infligen daño y queman a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n\nHay 19 más. Para verlas todas y elegir con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).\n\n«Nivel de gema» es el nivel de la gema de habilidad sin tallar que hace falta para tallarla. Sale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.7",
+    "tanda": "ejemplo",
+    "question": "Me ha caído una gema de habilidad sin tallar, ¿qué hago con ella?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "No me dices de qué nivel es tu gema de habilidad sin tallar (lo pone en la propia gema): puedes tallar cualquier habilidad de ese nivel de gema o menos. Te enseño las más bajas, hasta nivel de gema 1. Hay más de nivel de gema 3, 5, 7, 9, 11, 13: dime el nivel de tu gema y te enseño también esas. Las que mejor encajan con lo que ya llevas (rayo, ataque, proyectil):\n• Flecha de rayo (nivel de gema 1, destreza, arma: arco): Disparas una flecha cargada al objetivo.\n• Pararrayos (nivel de gema 1, destreza, arma: arco): Dispara una flecha que cae desde arriba para crear un estallido de rayo.\n• Saetas de escarcha permanente (nivel de gema 1, arma: ballesta): Carga tu ballesta con saetas heladas que se fragmentan durante el vuelo e infligen daño a los enemigos al impactarlos y en un cono pequeño detrás de su objetivo final.\n• Saetas de fragmentación (nivel de gema 1, arma: ballesta): Carga tu ballesta con saetas perforantes que se fragmentan durante el vuelo.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.8",
+    "tanda": "ejemplo",
+    "question": "¿Qué gema de asistencia le pongo a Bola de fuego?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Para Bola de fuego, las asistencias que mejor le van son:\n• Destello de maná (grado II, inteligencia): Las habilidades asistidas activan Destello de maná al infligir un impacto crítico.\n• Fuego desatado (grado II, inteligencia): Las quemaduras aplicadas por las habilidades asistidas se propagan a otros enemigos que permanezcan en un radio de 1.5 metros durante 1 segundo.\n• Lanzamiento calculado (grado II, inteligencia): Las habilidades de hechizos asistidas tienen un 15% menos de velocidad de lanzamiento de hechizos.\n\nSolo te enseño hasta grado II. Si tu gema sin tallar es de un grado más alto, dímelo en la pregunta («de grado III»).\n\nSale de los datos del juego y de reglas fijas, sin IA. Para afinarlo con el grado de tu gema sin tallar y tus huecos: Guías → «¿Qué gema de asistencia pongo?»."
+  },
+  {
+    "id": "ejemplo.9",
+    "tanda": "ejemplo",
+    "question": "¿Cómo consigo más huecos para gemas de asistencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Los huecos (engarces) de asistencia se añaden a cada gema de habilidad con orbes de joyero. Lo que dice cada uno en el juego:\n• Orbe de joyero menor: «Hace que una gema de habilidad tenga 3 engarces para gemas de asistencia».\n• Orbe de joyero superior: «Hace que una gema de habilidad tenga 4 engarces para gemas de asistencia».\n• Orbe de joyero perfecto: «Hace que una gema de habilidad tenga 5 engarces para gemas de asistencia».\n\nCómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en una gema de habilidad para aplicarlo.» Solo vale en una gema que tenga menos engarces de los que da el orbe. Va gema a gema: un orbe, una habilidad.\n\npoe2db les pone nivel de caída 25, 45, 65, por ese orden. Eres nivel 70: ya puede caerte el orbe de joyero perfecto.\n\nEn qué zona cae cada uno, y con cuántos engarces empieza una gema, no lo tengo en mis datos.\n\nSon los textos del propio juego, tal como los publica poe2db (leídos el 2026-11-24), sin IA."
+  },
+  {
+    "id": "ejemplo.10",
+    "tanda": "ejemplo",
+    "question": "¿Qué es el espíritu?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «El espíritu es una reserva de poder que se usa para activar y mantener habilidades que tienen efectos permanentes. Las habilidades que usan espíritu se gestionan en el panel de habilidades.»\n\nLo gastan las habilidades persistentes (heraldos, auras, esbirros permanentes): mientras una está activa, reserva una parte. De las 62 que hay en los datos del juego, 40 reservan 30 espíritu.\n\nTú llevas: Heraldo de trueno (reserva 30 espíritu).\n\nCómo se consigue, según las guías por acto de la web: El rey de las nieblas da +30 de espíritu para siempre (acto 1). Ignagduk, la Bruja del pantano, da +30 de espíritu para siempre (acto 3, zona opcional). El texto del juego nombra además las armas con espíritu (como los cetros).\n\nSale del texto del propio juego (poe2db), de los datos de gemas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.11",
+    "tanda": "ejemplo",
+    "question": "No puedo usar una gema, me sale en rojo. ¿Por qué?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Una gema o una pieza sale en rojo cuando no cumples algo de lo que pide: un nivel o un atributo. Mira qué línea está en rojo en ella: eso es lo que te falta.\n\nCada gema pide el atributo de su color: roja, fuerza; verde, destreza; azul, inteligencia.\n\nTienes fuerza 95 · destreza 185 · inteligencia 42. Tu atributo más bajo es inteligencia: las gemas azules son las que antes te saldrán en rojo.\n\nDe tus piezas, no cumples: Doom Song pide 210 de destreza (tienes 185).\n\nCuánto pide cada gema a cada nivel no lo tengo en mis datos: lo pone la propia gema. Para subir un atributo: nodos de atributo del árbol de pasivas, o una pieza que lo dé.\n\nSale de tu personaje y de los datos de gemas del juego, sin IA."
+  },
+  {
+    "id": "ejemplo.12",
+    "tanda": "ejemplo",
+    "question": "¿Por qué muero tanto?",
+    "intent": "explain_priority",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Si mueres a menudo, lo primero que revisaría es «Cubrir resistencias elementales». Tienes resistencias elementales conocidas por debajo del umbral provisional: hielo 61% (te faltan 14 puntos), rayo 40% (te faltan 35 puntos). Con rayo al 40% recibes 2,4 veces más daño de rayo que con el 75%."
+  },
+  {
+    "id": "ejemplo.13",
+    "tanda": "ejemplo",
+    "question": "¿Cómo subo las resistencias?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»\n\nCon el equipo, según las guías de la web:\n• (acto 1) Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.\n• (acto 1) Engarza runas de resistencia en tu equipo para tapar la que te falte.\n• (acto 2) La runa desértica da resistencia al fuego (+10 %, +14 % o +18 % según su nivel) engarzada en una armadura.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nPara siempre, por el camino: acto 1, Sierraclara (+10 % resistencia al hielo); acto 2, Las torres de Deshar (+10 % resistencia al rayo); acto 3, Taller de máquinas de Jiquani (+10 % resistencia al fuego); acto 4, Salones de los muertos (+5 % a las 3 resistencias).\n\nTu personaje tiene: fuego 75 %, hielo 61 %, rayo 40 %. La más baja es rayo: empieza por esa.\n\nCuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».\n\nSale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.14",
+    "tanda": "ejemplo",
+    "question": "¿Cuánta resistencia necesito?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Apunta a un 30 % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un 75 %. El tope normal es un 75 %: por encima no sirve.\n\nCada acto te quita más: acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %. Lo que hoy te basta se queda corto en el acto siguiente.\n\nTu personaje tiene: fuego 75 %, hielo 61 %, rayo 40 %. Ninguna está por debajo del 30 %. Para mapas (75 %) se quedan cortas: hielo, rayo.\n\nEstá en Guías → «Acto 1: cómo no morir antes del acto 2» → «Resistencias». Sale de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.15",
+    "tanda": "ejemplo",
+    "question": "¿Qué es mejor, armadura, evasión o escudo de energía?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es mejor no lo decido: no tengo datos para compararlas. Cada una hace una cosa distinta. Con las palabras del juego:\n\n• Armadura: «La armadura reduce el daño recibido de los impactos. Por defecto, la armadura solo se aplica al daño físico.»\n• Evasión: «La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante.»\n• Escudo de energía: «El escudo de energía protege tu vida recibiendo el daño por ella. Se recarga rápidamente si no pierdes escudo de energía durante un breve período de tiempo.»\n\nTu personaje tiene: armadura 300, evasión 2200.\n\nSi lo que te pasa es que mueres, el propio juego manda mirar antes las resistencias: «Las resistencias elementales son una herramienta defensiva vital y deberían ser una de las primeras cosas que compruebes si tienes dificultades para sobrevivir.»\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "ejemplo.16",
+    "tanda": "ejemplo",
+    "question": "Me quedo sin frascos de vida en los jefes, ¿qué hago?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Con las palabras del juego: «Los frascos no son consumibles, pero requieren cargas para poder usarse, que se obtienen matando monstruos.» «También puedes rellenar totalmente los frascos interactuando con los puntos de control y los pozos.»\n\nAntes de un jefe: «Los puntos de control son una forma de guardar tu progreso en Wraeclast y, generalmente, podrás encontrar uno antes de los combates contra los jefes y en los puntos de interés.» Tócalo antes de entrar: «Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»\n\nDe las guías de la web:\n• (acto 1) Frascos: el caldero de la cabaña de la bruja, en el bosque singular, da frascos medianos gratis. Una vende frascos mayores por 80–500 de oro.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 40, en La ciudad sumergida, empieza a buscar frascos mejores.\n• (acto 4) La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.\n\nCuánto cura cada frasco no lo tengo en mis datos: lo pone el propio frasco.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "ejemplo.17",
+    "tanda": "ejemplo",
+    "question": "¿Dónde pongo los puntos de pasiva?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Por dónde seguir en tu árbol (para Esquirlas galvánicas, Disparo de huida, Heraldo de trueno):\n1. Pararrayos (14 puntos): 30% de probabilidad de que el daño de rayo de los impactos sea afortunado. Más daño para Esquirlas galvánicas y Heraldo de trueno.\n2. Fuerzas de la naturaleza (2 puntos): El daño de los ataques penetra el 15% de las resistencias elementales de los enemigos. Más daño para Esquirlas galvánicas y Disparo de huida.\n3. La bolsa o la vida (10 puntos): Los proyectiles tienen la bonificación de daño crítico aumentada un 40% contra los enemigos que están a menos de 2 m; Los proyectiles infligen el daño con impactos aumentado un 25% contra enemigos que estén a menos de 2m. Más daño para Esquirlas galvánicas y Disparo de huida. Más críticos para Esquirlas galvánicas y Disparo de huida.\nSi mueres mucho: Desafío (3 puntos desde tu árbol de hoy): Armadura y evasión aumentadas un 20%; Armadura y evasión aumentadas un 80% cuando tienes la vida baja.\n\n- En el árbol del juego, escribe el nombre en «Busca aquí». El camino lo tienes dibujado en «Tu árbol de pasivas»."
+  },
+  {
+    "id": "ejemplo.18",
+    "tanda": "ejemplo",
+    "question": "Me he equivocado con las pasivas, ¿puedo cambiarlas?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Sí, se pueden cambiar: devolver un punto de pasiva cuesta oro.\n\n• Con quién: con el Encapuchado. Las notas oficiales del parche 0.3.0 nombran sus dos opciones: identificar objetos y devolver pasivas («Refund Passive»).\n• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto 1. Es la misión «La sombra misteriosa»; con las palabras del juego: «Llévale el anillo del Conde Lachlann al Campamento de Sierraclara.»\n• Cuánto: sube con tu nivel. La tabla «Gold Respec» de poe2db pone 98 de oro a nivel 10, 470 a nivel 30, 1550 a nivel 60 y 5081 a nivel 90. A tu nivel (70): 2145. Los puntos de ascendencia, 5 veces más.\n\nLa tabla no dice con esas palabras que el precio sea por cada punto: yo la leo así, y no lo puedo comprobar.\n\nAntes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir.\n\nFuente: las notas oficiales de los parches 0.3.0 y 0.1.0e (pathofexile.com/forum) y las fichas del oro y de la misión en poe2db, leídas el 1-12-2026. Sin IA."
+  },
+  {
+    "id": "ejemplo.19",
+    "tanda": "ejemplo",
+    "question": "¿Qué subo, fuerza, destreza o inteligencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Tienes fuerza 95 · destreza 185 · inteligencia 42.\n\nTus gemas: 3 de destreza.\n\nNo cumples: Doom Song pide 210 de destreza (tienes 185).\n\nSube eso primero: una pieza que no te puedes poner no te da nada.\n\nSale de los datos del juego y de reglas fijas, sin IA."
+  },
+  {
+    "id": "ejemplo.20",
+    "tanda": "ejemplo",
+    "question": "¿Cuándo elijo la ascendencia?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Se consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\nYa llevas una: Legionario gemita.\n\nComo Mercenario eliges entre: Estratega, Cazador de brujas, Legionario gemita.\n\nPor lo que usas ahora, contando los nodos oficiales de cada una:\n• Estratega: 2 nodos hablan de proyectiles (2 de tus 3 habilidades).\n• Legionario gemita: 1 nodo habla de rayo (2 de tus 3 habilidades); 1 nodo habla de hielo (1 de tus 3 habilidades).\n• Cazador de brujas: ninguno nombra lo que hacen tus habilidades.\n\nCuál es la mejor no lo decido yo: no tengo datos para compararlas. La cuenta solo dice cuál nombra más lo que ya usas.\n\nSale del árbol oficial de pasivas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.21",
+    "tanda": "ejemplo",
+    "question": "¿Qué ascendencia es mejor?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Cuál es la mejor no lo decido yo: no tengo datos para compararlas.\n\nYa llevas una: Legionario gemita.\n\nComo Mercenario eliges entre: Estratega, Cazador de brujas, Legionario gemita.\n\nPor lo que usas ahora, contando los nodos oficiales de cada una:\n• Estratega: 2 nodos hablan de proyectiles (2 de tus 3 habilidades).\n• Legionario gemita: 1 nodo habla de rayo (2 de tus 3 habilidades); 1 nodo habla de hielo (1 de tus 3 habilidades).\n• Cazador de brujas: ninguno nombra lo que hacen tus habilidades.\nLa cuenta solo dice cuál nombra más lo que ya usas.\n\nSe consigue en la Prueba de las sekhemas (acto 2). De la guía de la web: «Aquí consigues tu ascendencia. Si se te atraganta, vuelve con más nivel: no caduca.» La Prueba de Caos (acto 3) da los puntos de ascendencia 3 y 4.\n\nSale del árbol oficial de pasivas y de las guías de la web, sin IA."
+  },
+  {
+    "id": "ejemplo.22",
+    "tanda": "ejemplo",
+    "question": "¿Cómo mato al jefe del acto 1?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Jefe final del acto, en la mansión de Ogham. Pega con daño físico y de hielo.\n\n• Fase 1: No te quedes a su espalda. Sal rodando de los muros de hielo.\n• Desde el 75 %: Se vuelve lobo. No pises el círculo de runas: congela.\n• Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva.\n\nAntes de entrar: El conde Geonor pega con hielo: es la que más importa antes de entrar.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "ejemplo.23",
+    "tanda": "ejemplo",
+    "question": "No puedo con Jamanra, ¿algún consejo?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "• El jefe final, Jamanra, la Abominación, pega con rayo. En la tormenta de arena, quédate detrás del escudo de la sekhema Asala.\n• Jamanra · fase 1: Rayos y pilares eléctricos. En la tormenta de arena, quédate en la zona del escudo de Asala.\n• Jamanra · desde el 66 %: Tornados, lanzas y orbes de rayo. No te quedes quieto.\n• El parche 0.5.2 le bajó a Jamanra, la Abominación, alrededor de un 17 % de vida. Desde el 0.5.0 está en El Acorazado: si una guía antigua habla de una «vanguardia», ya no existe.\n• Rayo: Jamanra, la Abominación (jefe final).\n\nAntes de entrar: Jamanra, la Abominación, el jefe final, pega con rayo: es la que más importa antes de entrar.\n\nSale de la guía del acto 2 de la web: Guías → acto 2."
+  },
+  {
+    "id": "ejemplo.24",
+    "tanda": "ejemplo",
+    "question": "¿Me he dejado algo importante en el acto 1?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Lo esencial del acto 1:\n\n• El jefe final, el conde Geonor, es el muro más nombrado: entra con al menos un 30 % de resistencia al hielo.\n• Al pasar al acto 2 pierdes un 10 % de resistencia al fuego, al hielo y al rayo.\n• Al mejorar el equipo, busca primero velocidad de movimiento y después resistencias.\n• No te saltes las recompensas para siempre: puntos de pasiva de set de arma, vida y espíritu.\n\nSale de la guía del acto 1 de la web: Guías → acto 1."
+  },
+  {
+    "id": "ejemplo.25",
+    "tanda": "ejemplo",
+    "question": "¿Qué hago cuando acabe la campaña?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "De la guía del acto 4 de la web: «Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia.»\n\nLas resistencias bajan más: interludios −40 % a −50 %, mapas −60 %. Súbelas antes de salir del acto 4.\n\nLos mapas se abren con piedras guía. Con las palabras del juego: «Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»\n\nCómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a 4, y no me lo invento. El overlay de Exile Copilot (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.\n\nSale de las guías de la web y del texto del propio juego (poe2db), sin IA."
+  },
+  {
+    "id": "ejemplo.26",
+    "tanda": "ejemplo",
+    "question": "¿En qué gasto un Orbe exaltado?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe exaltado, con las palabras del juego: «Mejora un objeto raro agregándole un nuevo modificador aleatorio». Y: «Los objetos raros pueden tener hasta seis modificadores aleatorios.»\n\nO sea: solo sirve en una pieza rara (amarilla) con menos de 6 modificadores. En una blanca, una azul o una única no hace nada.\n\nPiezas raras tuyas con sitio: Doom Song (3 modificadores), Gale Crown (2 modificadores), Wretch Shell (2 modificadores), Fist Wraps (2 modificadores).\n\n¿Gastarlo ya? Con datos solo sé decirte dónde cabe: en una rara con sitio que vayas a seguir llevando. El modificador sale al azar, y se va con la pieza cuando la cambies. Cuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-11-24), sin IA."
+  },
+  {
+    "id": "ejemplo.27",
+    "tanda": "ejemplo",
+    "question": "¿Para qué sirve un Orbe regio?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Orbe regio, con las palabras del juego: «Mejora un objeto de mágico a raro y le agrega 1 modificador». Cómo se usa: «Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico para aplicarlo. Los modificadores actuales se mantienen y se agrega uno nuevo.»\n\nLos colores, según el juego: «Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones).»\n\nDe las guías de la web: «Guarda los orbes regios para tus mejores piezas.»\n\nCuánto vale para comerciar no te lo sé decir: aquí no tengo precios.\n\nLas citas son el texto del propio juego, tal como lo publica poe2db (leído el 2026-12-01), sin IA."
+  },
+  {
+    "id": "ejemplo.28",
+    "tanda": "ejemplo",
+    "question": "Me ha caído una pieza amarilla, ¿cómo sé si es mejor que la mía?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.\n\nQue sea única o amarilla no decide: la comparación mira lo que pone en cada una, línea a línea.\n\nSu límite: compara solo lo que pone en las dos piezas. No calcula el daño por segundo de un arma, ni mira tu árbol de pasivas ni tus gemas."
+  },
+  {
+    "id": "ejemplo.29",
+    "tanda": "ejemplo",
+    "question": "¿En qué gasto el oro?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Oro, con las palabras del juego: «Se puede gastar en los vendedores».\n\nLas notas de poe2db añaden (en inglés) que también paga las apuestas, devolver puntos de pasiva y el intercambio de monedas, y que el oro no se puede comerciar entre jugadores.\n\nMientras subes, de las guías de la web:\n• (acto 1) Mira al vendedor cada vez que vuelvas al campamento.\n• (acto 2) Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.\n• (acto 3) Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.\n\nCuánto cuesta cada cosa y cuánto conviene guardar, esto aún no lo sé.\n\nLa cita es el texto del juego; las notas son de la ficha del oro en poe2db (leída el 2026-11-30). Sin IA."
+  },
+  {
+    "id": "ejemplo.30",
+    "tanda": "ejemplo",
+    "question": "¿Cómo comercio con otros jugadores?",
+    "intent": "conversation",
+    "responseMode": "rules",
+    "model": null,
+    "fallbackReason": null,
+    "answer": "Hay dos sitios, según el foro oficial del juego: las piezas van por el mercado y las monedas (orbes) por el «Currency Exchange».\n\n• Comprar una pieza: búscala en el mercado del propio juego o en la web oficial de comercio (pathofexile.com, apartado «Trade»). Pagas además un coste en oro.\n• Vender una pieza: hace falta una pestaña de mercader («Merchant's Tab»), que se compra en la tienda del juego (40 puntos; gratis no dan ninguna). Pones precio a cada pieza y cobras hablando con Ange en tu guarida («Manage Shop»).\n• Ver precios: Mayús + Alt + clic sobre una pieza tuya rellena la búsqueda del mercado con ella.\n\nLo que aún no sé: desde dónde se abre el mercado dentro del juego, ni cuánto vale tu pieza. Aquí no tengo precios. Los nombres van en inglés, como los escribe GGG.\n\nFuente: las preguntas frecuentes del comercio de Grinding Gear Games (25-8-2025) y las notas de los parches 0.5.0 y 0.5.5, en pathofexile.com/forum. Sin IA."
+  }
+]

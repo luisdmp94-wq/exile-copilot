@@ -36,7 +36,9 @@ describe("adviseSupportGem", () => {
     expect(answer.recommended?.name).toBe("Último aliento");
     expect(answer.recommended?.reason).toContain("Guerrero esqueleto");
     expect(answer.alternatives.map((option) => option.name)).toContain("Ejército elemental");
-    expect(answer.source).toContain("poe2db");
+    // Desde el 3-12-2026 las gemas salen de los archivos del juego y la respuesta dice de qué versión.
+    expect(answer.source).toContain("Archivos del juego");
+    expect(answer.patch).toMatch(/^[0-9]+[.][0-9]+/);
   });
 
   it("la IA solo redacta: la gema elegida es la misma con o sin ella", async () => {

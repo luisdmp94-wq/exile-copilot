@@ -10,6 +10,7 @@ import { ACT_FOUR_GUIDE } from "./actFour";
 export const ACT_FOUR_GUIDE_EN: ActGuide = {
   ...ACT_FOUR_GUIDE,
   actLabel: "act 4",
+  bossNames: ["Omniphobia", "Great White One", "Prisoner", "Yama", "Diamora", "Torvian", "Hartlin"],
   title: "Act 4: the islands without missing anything",
   description:
     "Path of Exile 2 act 4 guide for new players: the resistance tattoos, the weapon set points, Tavakai and how to reach the Interludes alive.",
@@ -45,13 +46,15 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
     },
     {
       zone: "Kedge Bay and Journey's End",
-      text: "Your first trip: the game sends you here before any other island. Captain Hartlin waits in Journey's End. Open the chest in the bay: it holds a Torn Map Piece (1 of 4).",
+      text: "The game sends you here before any other island. Captain Hartlin waits in Journey's End. The chest in the bay holds a Torn Map Piece (1 of 4).",
       priority: "historia",
       sourceIds: ["poe2db-acto4", "maxroll-jefes"],
     },
     {
       zone: "Isle of Kin and Volcanic Warrens",
-      text: "Krutog, Lord of Kin, hits with lightning. The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward. On the shore, a sailor's body drops a Torn Map Piece (2 of 4).",
+      text: "Krutog, Lord of Kin, hits with lightning. On the shore, a sailor's body drops a Torn Map Piece (2 of 4).",
+      detail:
+        "The Blind Beast is optional: it drops a rune Dannig swaps for another. The Magma Twins (two rock golems that come as a pair, in the Warrens) are optional too: no set reward.",
       priority: "historia",
       skip: "The Blind Beast and the Magma Twins",
       sourceIds: ["poe2db-acto4", "maxroll-jefes", "wiki-acto4"],
@@ -68,7 +71,9 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
     },
     {
       zone: "Abandoned Prison and Solitary Confinement",
-      text: "The Prisoner heals at 50%, 25% and 10% life: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick +30% flask life or mana recovery (you can change it).",
+      text: "The Prisoner heals three times: shoot him with the ballista to stop it. In the chapel, the Goddess of Justice lets you pick a flask buff.",
+      detail:
+        "The Prisoner heals at 50%, 25% and 10% life. The Goddess of Justice offers +30% flask life or mana recovery (you can change it).",
       priority: "historia",
       sourceIds: ["poe2db-acto4", "wiki-prision", "maxroll-jefes"],
     },
@@ -80,7 +85,8 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
     },
     {
       zone: "Whakapanu Island",
-      text: "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
+      text: "The Great White One is an optional boss. Bring its Shark Fin to Kaimana and pick a permanent buff.",
+      detail: "Your choice: Kaom's Lesson (+30% armour, evasion and energy shield) or Rakiata's Lesson.",
       optional: true,
       priority: "clave",
       reward: "defence buff",
@@ -123,7 +129,8 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
     },
     {
       zone: "Plunder's Point",
-      text: "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces: Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
+      text: "Optional Expedition island (level 53). It only opens once you have all four Torn Map Pieces.",
+      detail: "The four Pieces are in Kedge Bay, Isle of Kin, Whakapanu Island and Shrike Island.",
       optional: true,
       priority: "recomendable",
       sourceIds: ["poe2db-acto4", "wiki-acto4"],
@@ -209,6 +216,7 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
         {
           lead: "The three Halls of the Dead tattoos give +5% to each resistance, free.",
           text: "Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can.",
+          bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],

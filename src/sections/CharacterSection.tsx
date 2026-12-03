@@ -11,6 +11,7 @@ import {
 import { MAX_ITEM_TEXT_CHARACTERS, type MetaResponse } from "@shared/api.js";
 import {
   PLACEHOLDER_CHARACTER_LEVEL,
+  isSecondWeaponSetSlot,
   readCharacterLevel,
   type Attributes,
   type CharacterProfile,
@@ -18,6 +19,7 @@ import {
   type Resistances,
   type SkillSetup,
 } from "@shared/domain.js";
+import { importWarningText } from "@shared/importWarningText.js";
 import { ProfileQuickRead } from "@/components/ProfileQuickRead";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -79,6 +81,8 @@ interface CharacterSectionProps {
    * equipo: se pregunta si el jugador la lleva puesta en vez de darlo por hecho.
    */
   askIfWorn?: boolean;
+  /** Se abrió desde un hueco del juego de armas 2: el arma que se pegue va ahí. */
+  preferSecondSet?: boolean;
   initialFocus?: "import" | "character" | "item" | "pob" | null;
   /** Notifica una persistencia real para actualizar el mentor contextual. */
   onProfileSaved?: (profile: CharacterProfile) => void;
@@ -109,6 +113,7 @@ const TEXT = texts(
     },
     warningsCount: (count: number) => `${count} aviso(s)`,
     unsavedChanges: "Cambios sin guardar",
+    autoSaving: "Guardando…",
     startOver: "Cambiar o empezar de nuevo",
     loadDemo: "Cargar ejemplo",
     importWarnings: "Avisos de la importación",
@@ -128,10 +133,13 @@ const TEXT = texts(
     wornYes: "Sí, la llevo puesta",
     saveCorrections: "Guardar correcciones",
     slotTakenTitle: "Ese hueco ya está ocupado",
-    slotTakenLead: "no se añadirá ni sustituirá nada hasta que elijas qué hacer.",
+    slotTakenAsk: (name: string) => `¿Qué hago con ${name}?`,
     replaceItem: (name: string) => `Sustituir ${name}`,
-    keepBoth: "Conservar ambos · guardar como extra",
-    cancelAndReview: "Cancelar y revisar",
+    replaceSecondSet: (name: string) => `Sustituir ${name} (juego de armas 2)`,
+    toSecondSet: "Guardarla en el juego de armas 2",
+    keepLooking: "Guardarla sin ponérmela",
+    cancelAndReview: "Cancelar",
+    secondSetTarget: "Lo que pegues ahora va a tu juego de armas 2.",
     // Editor del expediente
     name: "Nombre",
     characterClass: "Clase",
@@ -191,6 +199,7 @@ const TEXT = texts(
     },
     warningsCount: (count: number) => (count === 1 ? "1 warning" : `${count} warnings`),
     unsavedChanges: "Unsaved changes",
+    autoSaving: "Saving…",
     startOver: "Change or start over",
     loadDemo: "Load example",
     importWarnings: "Import warnings",
@@ -209,11 +218,14 @@ const TEXT = texts(
     wornNo: "No, just looking",
     wornYes: "Yes, I'm wearing it",
     saveCorrections: "Save changes",
-    slotTakenTitle: "That slot is already taken",
-    slotTakenLead: "won't be added and won't replace anything until you choose what to do.",
+    slotTakenTitle: "You already have an item in that slot",
+    slotTakenAsk: (name: string) => `What should I do with ${name}?`,
     replaceItem: (name: string) => `Replace ${name}`,
-    keepBoth: "Keep both · save as extra",
-    cancelAndReview: "Cancel and review",
+    replaceSecondSet: (name: string) => `Replace ${name} (weapon set 2)`,
+    toSecondSet: "Save it as weapon set 2",
+    keepLooking: "Keep it without equipping it",
+    cancelAndReview: "Cancel",
+    secondSetTarget: "What you paste now goes to your weapon set 2.",
     // Character editor
     name: "Name",
     characterClass: "Class",
@@ -289,6 +301,9 @@ function inputToOptional(value: string): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+/** Cuánto espera el editor tras el último cambio para guardarse solo. */
+const AUTOSAVE_DELAY_MS = 1500;
+
 const ORIGIN_BADGE_CLASSES = {
   empty: "border-border text-muted-foreground",
   demo: "border-primary/50 bg-primary/10 text-primary",
@@ -304,6 +319,7 @@ export function CharacterSection({
   hideEmptyState,
   editorMode = "full",
   askIfWorn = false,
+  preferSecondSet = false,
   initialFocus = null,
   onProfileSaved,
   onItemImported,
@@ -313,6 +329,7 @@ export function CharacterSection({
   onGoToTargetImport,
 }: CharacterSectionProps) {
   const t = useText(TEXT);
+  const { lang } = useLang();
   const { profile, warnings, origin, busy, restoring, dirty } = character;
   const { itemText, setItemText } = drafts;
   // Por defecto NO: analizar una pieza no es llevarla. Equivocarse hacia «sí»
@@ -321,6 +338,20 @@ export function CharacterSection({
   const asksIfWorn = askIfWorn && character.profile !== null;
 
   const originBadge = { label: t.origin[origin], className: ORIGIN_BADGE_CLASSES[origin] };
+
+  // «Editar personaje» de un personaje ya guardado se guarda solo, un momento
+  // después del último cambio (2-12-2026, Luis: «ya veo a más de uno
+  // olvidándose de guardar»). El ejemplo y el alta de uno nuevo siguen con su
+  // botón: guardarlos crea un personaje.
+  const autoSaves = editorMode === "full" && character.persisted;
+  const { saveCorrections } = character;
+  useEffect(() => {
+    if (!autoSaves || !dirty || busy !== null || restoring || !profile) return;
+    const timer = window.setTimeout(() => {
+      void saveCorrections({ quiet: true });
+    }, AUTOSAVE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoSaves, dirty, busy, restoring, profile, saveCorrections]);
 
   useEffect(() => {
     if (initialFocus === "pob") {
@@ -390,8 +421,8 @@ export function CharacterSection({
               </Badge>
             )}
             {dirty && (
-              <Badge variant="outline" className="text-muted-foreground">
-                {t.unsavedChanges}
+              <Badge variant="outline" className="text-muted-foreground" data-testid="cambios-sin-guardar">
+                {autoSaves ? t.autoSaving : t.unsavedChanges}
               </Badge>
             )}
           </div>
@@ -455,7 +486,7 @@ export function CharacterSection({
             <AlertDescription>
               <ul className="list-inside list-disc">
                 {warnings.map((warning, i) => (
-                  <li key={i}>{warning}</li>
+                  <li key={i}>{importWarningText(warning, lang)}</li>
                 ))}
               </ul>
             </AlertDescription>
@@ -529,6 +560,7 @@ export function CharacterSection({
             meta={meta}
             onUpdate={character.updateProfile}
             onMutate={character.mutateProfile}
+            autoSaves={autoSaves}
             supportsDrafts={drafts.supports}
             setSupportsDrafts={drafts.setSupports}
           />
@@ -539,6 +571,11 @@ export function CharacterSection({
             <Label htmlFor="item-text">
               {t.itemTextLabel}
             </Label>
+            {preferSecondSet && (
+              <p className="text-xs text-muted-foreground" data-testid="pegado-juego-2">
+                {t.secondSetTarget}
+              </p>
+            )}
             <Textarea
               id="item-text"
               value={itemText}
@@ -587,6 +624,7 @@ export function CharacterSection({
                   void character.importItemText(itemText, activePatch, {
                     persistImmediately: editorMode === "item",
                     ...(asksIfWorn ? { equipped: wearingIt } : {}),
+                    ...(preferSecondSet ? { preferSecondSet: true } : {}),
                   }).then((item) => {
                     if (item === null) return;
                     setItemText("");
@@ -639,10 +677,7 @@ export function CharacterSection({
         <AlertDialogHeader>
           <AlertDialogTitle>{t.slotTakenTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong className="text-foreground">
-              {character.pendingItemImport?.item.name}
-            </strong>{" "}
-            {t.slotTakenLead}
+            {t.slotTakenAsk(character.pendingItemImport?.item.name ?? "")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-2">
@@ -662,13 +697,33 @@ export function CharacterSection({
                 });
               }}
             >
-              {t.replaceItem(candidate.name)}
+              {isSecondWeaponSetSlot(candidate.slot)
+                ? t.replaceSecondSet(candidate.name)
+                : t.replaceItem(candidate.name)}
             </Button>
           ))}
+          {character.pendingItemImport?.secondSetSlot != null && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy !== null}
+              data-testid="pieza-al-juego-2"
+              onClick={() => {
+                void character.resolvePendingItemImport({ mode: "second-set" }).then((item) => {
+                  if (!item) return;
+                  setItemText("");
+                  onItemImported?.(item);
+                });
+              }}
+            >
+              {t.toSecondSet}
+            </Button>
+          )}
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             disabled={busy !== null}
+            data-testid="pieza-sin-poner"
             onClick={() => {
               void character.resolvePendingItemImport({ mode: "extra" }).then((item) => {
                 if (!item) return;
@@ -677,7 +732,7 @@ export function CharacterSection({
               });
             }}
           >
-            {t.keepBoth}
+            {t.keepLooking}
           </Button>
         </div>
         <AlertDialogFooter>
@@ -694,6 +749,8 @@ interface ProfileEditorProps {
   meta: MetaResponse | null;
   onUpdate: (patch: Partial<CharacterProfile>) => void;
   onMutate: (updater: (profile: CharacterProfile) => CharacterProfile) => void;
+  /** El editor se guarda solo: lo dicen los avisos de «Rellénalo rápido». */
+  autoSaves: boolean;
   /** Borrador de supports en edición; lo guarda `App` (ver `useEditorDrafts`). */
   supportsDrafts: Record<string, string>;
   setSupportsDrafts: Dispatch<SetStateAction<Record<string, string>>>;
@@ -704,6 +761,7 @@ function ProfileEditor({
   meta,
   onUpdate,
   onMutate,
+  autoSaves,
   supportsDrafts,
   setSupportsDrafts,
 }: ProfileEditorProps) {
@@ -734,7 +792,7 @@ function ProfileEditor({
 
   return (
     <div className="flex flex-col gap-5">
-      <ProfileQuickRead profile={profile} onApply={(next) => onMutate(() => next)} />
+      <ProfileQuickRead profile={profile} onApply={(next) => onMutate(() => next)} autoSaves={autoSaves} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="char-name">{t.name}</Label>
