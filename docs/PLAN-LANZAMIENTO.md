@@ -1503,3 +1503,21 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   navegador en verde, con la IA apagada. El pie nuevo se ve en la web local.
 - **Lo que falta:** objetos (`data:items-en`), árbol de pasivas (`data:tree`)
   y emociones líquidas.
+
+### 3-12 · El consejero del árbol ya no cuenta el daño «por combo»
+
+- **De dónde sale:** Luis pasó su arquera de veneno (Pathfinder, nivel 75) y
+  la web le proponía «Chacra de impacto»: daño por cada combo gastado. Ella
+  no acumula combo.
+- **Qué:** las líneas de combo se suman a lo que el consejero no sabe valorar
+  (`NEVER` en `shared/passiveTreeAdvice.ts`). El notable sigue pudiendo salir
+  por su otra línea (20 % de daño de ataques), pero ya no entre los tres
+  primeros de la arquera: entra «Ataques decuplicados».
+- **Sin hacer (cambio más grande):** el consejero no la trata como build de
+  veneno. No reconoce condiciones que ella cumple: «enemigos señalados»
+  (lleva Señal del tirador), «ralentizados» (Flecha de enredaderas) y
+  «mientras estás afectado por Heraldo de plaga» (la palabra «herald» está
+  entre lo que no valora). Por eso no le propone El lobo noble, Lodo tóxico
+  ni Calamidad agonizante.
+- **Comprobado:** lint, 2161 pruebas, `npm run build` y los ocho recorridos
+  del navegador en verde, con la IA apagada.
