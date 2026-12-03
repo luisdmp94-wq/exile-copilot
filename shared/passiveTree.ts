@@ -249,10 +249,12 @@ export function nodeName(node: TreeNodeData, lang: "es" | "en"): string {
 }
 
 /**
- * Líneas que poe2db trae en el texto en español y no son para el jugador: un
+ * Líneas que poe2db traía en el texto en español y no son para el jugador: un
  * requisito interno («Requiere [DNT-UNUSED] Shadow1Notable4») o el nombre
  * crudo de una estadística («base unaffected by bleeding [1]»). El inglés del
- * mismo nodo no las tiene.
+ * mismo nodo no las tiene. Desde el 3-12-2026 el español sale de los archivos
+ * del juego y ya no las trae; el filtro se queda por si se vuelve al script
+ * antiguo (`data:tree:poe2db`).
  */
 const INTERNAL_STAT = /\[DNT[^\]]*\]| \[-?\d+\]$/;
 

@@ -15,6 +15,7 @@
     "data:gems": "tsx scripts/refresh-gem-data.ts",
     "data:gems:poe2db": "tsx scripts/refresh-gem-data.poe2db.ts",
     "data:tree": "tsx scripts/build-passive-tree.ts",
+    "data:tree:poe2db": "tsx scripts/build-passive-tree.poe2db.ts",
     "data:pob": "tsx scripts/build-pob-engine.ts",
     "data:items-en": "tsx scripts/build-item-translations.ts",
     "data:items-en:poe2db": "tsx scripts/build-item-translations.poe2db.ts",
