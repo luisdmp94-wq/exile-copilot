@@ -17,6 +17,7 @@
     "data:tree": "tsx scripts/build-passive-tree.ts",
     "data:pob": "tsx scripts/build-pob-engine.ts",
     "data:items-en": "tsx scripts/build-item-translations.ts",
+    "data:items-en:poe2db": "tsx scripts/build-item-translations.poe2db.ts",
     "data:status": "tsx scripts/patch-day-status.ts",
     "data:guides": "tsx scripts/build-guide-knowledge.ts",
     "data:texts": "tsx scripts/refresh-game-texts.ts",

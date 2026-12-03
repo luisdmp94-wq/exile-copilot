@@ -29,13 +29,13 @@
 export type DescriptionLang = "English" | "Spanish";
 const LANGS: ReadonlySet<string> = new Set<DescriptionLang>(["English", "Spanish"]);
 
-interface Handler {
+export interface Handler {
   name: string;
   /** A qué estadística de la descripción se aplica (empieza en 0). */
   index: number;
 }
 
-interface Variant {
+export interface Variant {
   conditions: string[];
   text: string;
   handlers: Handler[];
@@ -46,7 +46,7 @@ interface Variant {
   elsewhere: boolean;
 }
 
-interface Description {
+export interface Description {
   stats: string[];
   /** Variantes por idioma. El inglés siempre está. */
   langs: Map<string, Variant[]>;
@@ -152,7 +152,7 @@ export function parseStatDescriptionFile(text: string, where = "descripciones"):
   return parsed;
 }
 
-function conditionHolds(condition: string, value: number): boolean {
+export function conditionHolds(condition: string, value: number): boolean {
   if (condition === "#") return true;
   if (condition.startsWith("!")) return value !== Number(condition.slice(1));
   if (condition.includes("|")) {
@@ -202,7 +202,13 @@ function precision(suffix: string | undefined, fallback: Convert): Convert | nul
 /** Qué hace cada conversor del juego con el número. `null` = no se conoce. */
 export function converter(name: string): Convert | null {
   if (name === "negate") return (value) => -value;
+  // Marca cuál es la estadística principal de la frase: no cambia el número.
+  if (name === "canonical_stat") return (value) => value;
   if (name === "double") return (value) => value * 2;
+  if (name === "add_one") return (value) => value + 1;
+  if (name === "subtract_one") return (value) => value - 1;
+  if (name === "plus_two_hundred") return (value) => value + 200;
+  if (name === "divide_by_twenty_then_double_0dp") return (value) => upTo(0)(value / 20) * 2;
   if (name === "negate_and_double") return (value) => -value * 2;
   if (name === "divide_by_one_hundred_and_negate") return (value) => upTo(4)(-value / 100);
   if (name === "multiplicative_damage_modifier") return (value) => value + 100;
@@ -271,6 +277,22 @@ export class StatTranslator {
       if (description) return { description, order: (this.layers.length - depth) * 1_000_000 + description.index };
     }
     return null;
+  }
+
+  /**
+   * Todas las frases que se enseñan, cada una una vez: la del archivo propio
+   * manda sobre la heredada. Para recorrer el archivo entero (la traducción de
+   * objetos lo hace) en vez de preguntar por unas estadísticas concretas.
+   */
+  descriptions(): Description[] {
+    const found = new Set<Description>();
+    for (const layer of this.layers) {
+      for (const description of layer.byStat.values()) {
+        const shown = this.find(description.stats[0]!);
+        if (shown && shown !== "hidden" && shown.description === description) found.add(description);
+      }
+    }
+    return [...found];
   }
 
   /**

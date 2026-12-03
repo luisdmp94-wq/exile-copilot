@@ -184,9 +184,21 @@ npx vitest run tests/integration/pobEngine.test.ts tests/unit/pobBuild.test.ts
 - Si PoB2 aún no tiene el árbol de la 1.0, el motor sigue con el 0.5 y los
   códigos nuevos dan números raros: esperar a su versión.
 - `data:items-en` rehace la traducción de objetos en español (modificadores,
-  bases y únicos de poe2db). Su resumen dice qué traducciones se pierden: en
-  un parche normal son pocas (el 25-11, 10 modificadores y 2 únicos que
-  poe2db había quitado). Si son cientos, poe2db ha cambiado de formato: no subir.
+  bases y únicos). Desde el 3-12 sale de **los archivos del juego**, no de
+  poe2db: no espera a nadie y tarda unos segundos. La primera línea dice la
+  versión leída; si no es la del parche, `npm run data:items-en -- --patch 1.0.0.X`.
+- Su resumen dice qué traducciones son nuevas y cuáles «ya no están». Las que
+  el juego ha cambiado de redacción se conservan solas mientras su inglés
+  siga existiendo (son objetos que el jugador pegó con el texto de antes).
+  Si las que «ya no están» son cientos, algo ha cambiado en las tablas del
+  juego: no subir. Con `-- --informe` deja el detalle en `.tmp/datos/objetos-*.txt`.
+- Avisos a mirar ese día: **«la clase X tiene N bases y no está en la lista de
+  equipo»** (un tipo de objeto nuevo: añadirlo a `EQUIPMENT` en el script si
+  se equipa) y **«conversor … sin conocer»** (una forma nueva de escribir un
+  número: añadirla a `converter` en `scripts/lib/statDescriptions.ts`).
+- **Si falla con «el esquema aún no conoce este parche»**: como en el paso 3,
+  vale mientras el script antiguo (`npm run data:items-en:poe2db`, 63 páginas
+  de poe2db en dos idiomas, 2 minutos).
 
 **5. Guías por acto.** Jugar cada acto (o mirar poe2db) y comprobar zonas,
 jefes y recompensas. Repasar los dos textos (`actOne.ts` y `actOneEn.ts`, y
