@@ -1586,3 +1586,66 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   únicos). La vida que calcula PoB2 es la misma que antes: 1689.
 - **Comprobado:** lint, 2172 pruebas, `npm run build` y los ocho recorridos
   del navegador en verde, con la IA apagada.
+
+### 3-12 · El overlay en mapas: ficha del jefe, pendientes del Mentor, nivel y atlas (0.1.11)
+
+Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
+
+- **Lo que se comprobó antes de programar:**
+  - El registro del juego **sí** dice el mapa al entrar (`Generating level 76
+    area "MapCreek"`). El overlay ya lo leía.
+  - Los archivos del juego **sí** dicen el jefe de cada mapa (121 mapas con
+    jefe en el 0.5.5.10; guaridas, torres y sitios especiales, no). El tipo
+    de daño no viene escrito: se deduce de las habilidades del jefe.
+  - El overlay **no recibía** el personaje de la web de ninguna forma. Se ha
+    hecho un puente sin red: la web da un código corto y el jugador lo pega.
+  - El registro **sí** avisa de la subida de nivel («es ahora nivel 77»).
+  - De las misiones del atlas salen nombre, orden, sitio y pelea final. **No
+    sale** la recompensa de «Legado de los precursores» ni de «Caza de Hilda».
+  - El registro **no** dice cuándo se completa una misión: se marcan a mano.
+- **Ficha del jefe.** Al entrar a un mapa: nombre, con qué pega (de su color)
+  y, con el personaje pegado, cómo va contra eso. Tres líneas. Se despliega
+  sola 20 segundos al entrar y vuelve a su línea («Tierney: físico ⚠»). Sin
+  jefe conocido, nada. Con la arquera de Luis (nivel 76, 75/75/75, caos 25,
+  vida 1872) en Arroyo: «Tierney, el Odioso · Pega con físico · ⚠ Vida 1872
+  de 2280.»; en Cordillera azmeriana: «⚠ Caos 25 %: te entra el triple · vida
+  1872 de 2280.»
+- **La regla del daño** (`overlay/scripts/lib/bossDamage.ts`): un ataque es
+  físico salvo lo que convierta; un hechizo, lo que diga su daño base. Un
+  tipo se nombra si lo llevan al menos el 15 % de las habilidades que pegan.
+  No dice cuánto pega. En tres jefes de los interludios difiere de la ficha
+  antigua de poe2db (Elzarah y Wulfric salen solo físico; Zolin, físico,
+  fuego y rayo): manda lo que dicen los archivos.
+- **Personaje de la web → overlay.** Botón «Copiar … para el overlay» en la
+  tarjeta del overlay de la web (solo el dueño del personaje). El código
+  (`EC1.…`, `shared/overlayLink.ts`) lleva resistencias en mapas, vida, hasta
+  8 consejos y 6 pasivas. En el overlay: ⚙ → «Pegar mi personaje». El
+  portapapeles solo se lee al pulsar ese botón.
+- **Pendientes.** Hasta 3 consejos del Mentor mientras juegas mapas, con ✓ y
+  «no avisar más». Solo reglas (`gearShortList` y el consejero del árbol): sin
+  IA. Sin personaje pegado, nada.
+- **Nivel.** «Nivel 77: un punto. Siguiente: X (a 3 puntos).», 20 segundos.
+- **Atlas.** En la guarida, con la campaña acabada o tras pisar un mapa: «Tu
+  siguiente paso» y las 7 misiones del principio con una frase. Lo escrito a
+  mano está solo en `overlay/src/atlasTexts.ts`.
+- **Regenerar:** `npm run datos` desde `overlay/` (apuntado en
+  `DIA-DE-LA-1.0.md`, paso 5).
+- **Cada cosa se apaga por separado** (⚙ fila «Mapas», o la bandeja).
+- **Flojo / pendiente:**
+  - Luis tiene que pegar desde el juego qué dan «Legado de los precursores» y
+    «Caza de Hilda»; hoy enseñan «Final: Derrota a…».
+  - «Legado de los maji» sale en «Caer Tarth» (primer sitio de la misión); el
+    juego enseña el del paso en curso.
+  - La ficha no sabe el nivel ni los modificadores del mapa.
+  - Sin probar en el juego: todo se ha probado aislado y fuera de pantalla,
+    con registros de prueba y con el programa empaquetado.
+- **Comprobado:** batería completa de la web con la IA apagada (lint,
+  2182 pruebas, `npm run build` y los ocho recorridos del navegador: 1171
+  comprobaciones, 0 fallos); 245 pruebas del overlay; capturas aisladas del
+  programa empaquetado. La batería se paró la primera vez en el lint: un
+  carácter de control en `shared/overlayLink.ts` (corregido) y un guion
+  suelto en `.tmp/` (esa carpeta ya no pasa por el lint).
+- **Publicado:** overlay 0.1.11 (release `overlay-0.1.11`, rama
+  `ventanita-guia` en 05f2508; `/api/ventanita` dice 0.1.11 y la descarga
+  da la huella de `latest.yml`) y la web (main 7dc2641).
+
