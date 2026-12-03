@@ -1,9 +1,11 @@
-// GENERADO por scripts/refresh-emotion-data.mjs: no editar a mano.
-// Texto de cada emoción líquida en el juego, tal como lo publica poe2db
-// (https://poe2db.tw/us/Stackable_Currency y https://poe2db.tw/sp/Stackable_Currency).
+// GENERADO por scripts/refresh-emotion-data.ts: no editar a mano.
+// Texto de cada emoción líquida, de los archivos del propio juego
+// (tabla LiquidEmotionOutcomes y las frases de stat_descriptions.csd).
 import type { EmotionData } from "./craftingEmotions.js";
 
-export const EMOTION_DATA_READ_AT = "2026-11-28";
+export const EMOTION_DATA_READ_AT = "2026-12-03";
+/** La versión del juego de la que se leyó. */
+export const EMOTION_DATA_PATCH = "0.5.5.10";
 
 export const EMOTION_DATA: EmotionData[] = [
   {
@@ -62,8 +64,8 @@ export const EMOTION_DATA: EmotionData[] = [
     target: "basic",
     outcomes: [
       {"jewel":"ruby","affix":"suffix","text":{"es":"Velocidad de regeneración de vida aumentada un (5—10)%","en":"(5—10)% increased Life Regeneration rate"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Recuperas un (1—2)% de maná al matar","en":"Recover (1—2)% of maximum Mana on Kill"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Recuperas un (1—2)% de vida al matar","en":"Recover (1—2)% of maximum Life on Kill"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Recuperas el (1—2)% de tu maná máximo al matar","en":"Recover (1—2)% of maximum Mana on Kill"}},
+      {"jewel":"emerald","affix":"suffix","text":{"es":"Recuperas el (1—2)% de tu vida máxima al matar","en":"Recover (1—2)% of maximum Life on Kill"}},
     ],
   },
   {
@@ -163,8 +165,8 @@ export const EMOTION_DATA: EmotionData[] = [
     target: "time-lost",
     outcomes: [
       {"jewel":"ruby","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Velocidad de regeneración de vida aumentada un (3—5)%","en":"Notable Passive Skills in Radius also grant (3—5)% increased Life Regeneration rate"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Recuperas un 1% de maná al matar","en":"Notable Passive Skills in Radius also grant Recover 1% of maximum Mana on Kill"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Recuperas un 1% de vida al matar","en":"Notable Passive Skills in Radius also grant Recover 1% of maximum Life on Kill"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Recuperas el 1% de tu maná máximo al matar","en":"Notable Passive Skills in Radius also grant Recover 1% of maximum Mana on Kill"}},
+      {"jewel":"emerald","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Recuperas el 1% de tu vida máxima al matar","en":"Notable Passive Skills in Radius also grant Recover 1% of maximum Life on Kill"}},
     ],
   },
   {

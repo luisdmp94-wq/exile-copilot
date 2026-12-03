@@ -210,6 +210,12 @@ npx vitest run tests/integration/pobEngine.test.ts tests/unit/pobBuild.test.ts
 - **Si falla con «el esquema aún no conoce este parche»**: como en el paso 3,
   vale mientras el script antiguo (`npm run data:items-en:poe2db`, 63 páginas
   de poe2db en dos idiomas, 2 minutos).
+- **Emociones líquidas** (planificador de emociones): `npm run data:emotions`.
+  Desde el 3-12 sale también de los archivos del juego (tabla
+  `LiquidEmotionOutcomes`) y su resumen dice qué textos cambian, cuáles son
+  nuevos y cuáles ya no están. Si la tabla ha cambiado de forma, falla en vez
+  de escribir a medias; de red queda `npm run data:emotions:poe2db`. Después:
+  `npx vitest run tests/unit/craftingPlanners.test.ts`.
 
 **5. Guías por acto.** Jugar cada acto (o mirar poe2db) y comprobar zonas,
 jefes y recompensas. Repasar los dos textos (`actOne.ts` y `actOneEn.ts`, y

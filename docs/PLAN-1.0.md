@@ -490,7 +490,7 @@ la siguiente. Nada se sube sin su sí.
     debajo sale esta tarjeta.
   - **Emociones líquidas:** las 26 del juego (13 normales y 13 antiguas) con lo
     que pone cada una en cada joya, en un archivo generado
-    (`node scripts/refresh-emotion-data.mjs`). Se elige la emoción y dice qué
+    (entonces `node scripts/refresh-emotion-data.mjs`; desde el 3-12, `npm run data:emotions`). Se elige la emoción y dice qué
     modificador pondría en esa joya.
   - **Flujos:** lee las resistencias de la pieza y dice qué haría cada uno de
     los cuatro, con la tabla de equivalencias del juego (hacia caos el rango

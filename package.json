@@ -17,6 +17,8 @@
     "data:tree": "tsx scripts/build-passive-tree.ts",
     "data:tree:poe2db": "tsx scripts/build-passive-tree.poe2db.ts",
     "data:pob": "tsx scripts/build-pob-engine.ts",
+    "data:emotions": "tsx scripts/refresh-emotion-data.ts",
+    "data:emotions:poe2db": "node scripts/refresh-emotion-data.poe2db.mjs",
     "data:items-en": "tsx scripts/build-item-translations.ts",
     "data:items-en:poe2db": "tsx scripts/build-item-translations.poe2db.ts",
     "data:status": "tsx scripts/patch-day-status.ts",
