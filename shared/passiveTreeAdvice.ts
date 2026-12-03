@@ -267,7 +267,7 @@ const WEAPON_WORDS: Array<[RegExp, WeaponKind]> = [
 
 /** Cosas que el consejero no sabe valorar: no se recomiendan. */
 const NEVER =
-  /\bthorns\b|\brage\b|\bfrenzy charge|\bpower charge|\bendurance charge|\bdual wield|\bunarmed\b|\btwo handed\b|\bone handed\b|\bvolatility\b|\bincision\b|\binfusion\b|\bremnants?\b|\binvocat|\bherald\b|\bmeta\b|\bpresence\b|\bsurrounded\b|\bstationary\b|\bwhile moving\b|\bcharm|\bcosts? life\b|\blife costs?\b|\bsacrific/;
+  /\bthorns\b|\brage\b|\bfrenzy charge|\bpower charge|\bendurance charge|\bdual wield|\bunarmed\b|\btwo handed\b|\bone handed\b|\bvolatility\b|\bincision\b|\binfusion\b|\bremnants?\b|\binvocat|\bherald\b|\bmeta\b|\bpresence\b|\bsurrounded\b|\bstationary\b|\bwhile moving\b|\bcharm|\bcosts? life\b|\blife costs?\b|\bsacrific|\bcombo\b/;
 
 const ELEMENTS: Array<[RegExp, Family[]]> = [
   [/\bchaos\b/, ["chaos"]],

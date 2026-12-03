@@ -131,6 +131,15 @@ describe("las reglas que valoran cada línea", () => {
     expect(lineValue("Spells Cast by Totems have 5% increased Cast Speed", witchBuild).offence).toBe(0);
   });
 
+  // La arquera de veneno de Luis (3-12-2026) recibía «Chacra de impacto»: daño
+  // por cada combo gastado, y el combo es de habilidades de bastón.
+  it("el daño por combo no cuenta: no sabe si el personaje lo acumula", () => {
+    const archer = buildProfile(context([skill("Poisonburst_Arrow", true)], { weapons: ["bow"] }));
+    expect(lineValue("Skills deal 8% increased Damage per Combo consumed, up to 40%", archer).offence).toBe(0);
+    expect(lineValue("5% Chance to build an additional Combo on Hit", archer).offence).toBe(0);
+    expect(lineValue("15% increased Projectile Damage", archer).offence).toBeGreaterThan(0);
+  });
+
   it("la vida de las ofrendas no es la vida del personaje", () => {
     expect(lineValue("Offerings have 30% increased Maximum Life", witchBuild).defence).toBe(0);
     expect(lineValue("8% increased maximum Life", witchBuild).defence).toBeGreaterThan(0.5);
