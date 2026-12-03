@@ -10,6 +10,7 @@ import { ACT_FOUR_GUIDE } from "./actFour";
 export const ACT_FOUR_GUIDE_EN: ActGuide = {
   ...ACT_FOUR_GUIDE,
   actLabel: "act 4",
+  bossNames: ["Omniphobia", "Great White One", "Prisoner", "Yama", "Diamora", "Torvian", "Hartlin"],
   title: "Act 4: the islands without missing anything",
   description:
     "Path of Exile 2 act 4 guide for new players: the resistance tattoos, the weapon set points, Tavakai and how to reach the Interludes alive.",

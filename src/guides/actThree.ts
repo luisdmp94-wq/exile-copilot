@@ -28,6 +28,7 @@ export const ACT_THREE_GUIDE: ActGuide = {
   summary: "Lo justo para llegar vivo al acto 4. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["Puñoplateado", "Quijada negra", "Ignagduk", "Mektul", "Ketzuli", "Napuatzi"],
   checkedOn: "17-11-2026",
   readMinutes: 4,
   check: {

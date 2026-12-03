@@ -10,6 +10,7 @@ import { ACT_THREE_GUIDE } from "./actThree";
 export const ACT_THREE_GUIDE_EN: ActGuide = {
   ...ACT_THREE_GUIDE,
   actLabel: "act 3",
+  bossNames: ["Silverfist", "Blackjaw", "Ignagduk", "Mektul", "Ketzuli", "Napuatzi"],
   title: "Act 3: how to get out of the Vaal jungle alive",
   description:
     "Path of Exile 2 act 3 guide for new players: Doryani, resistances for act 4 and the permanent rewards you shouldn't skip.",

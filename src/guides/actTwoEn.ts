@@ -10,6 +10,7 @@ import { ACT_TWO_GUIDE } from "./actTwo";
 export const ACT_TWO_GUIDE_EN: ActGuide = {
   ...ACT_TWO_GUIDE,
   actLabel: "act 2",
+  bossNames: ["Rathbreaker", "Rudja", "Kabala", "Azarian", "Balbala", "Tor Gul"],
   title: "Act 2: how to cross the desert without dying",
   description:
     "Path of Exile 2 act 2 guide for new players: Rudja and Jamanra, fire and lightning resistance, and rewards you shouldn't skip.",

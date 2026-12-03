@@ -98,6 +98,21 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
     expect(en).toMatch(/Before you go in:[^]*30–40% cold resistance[^]*Beira[^]*Sapphire Ring[^]*The fight:[^]*Phase 1/);
   });
 
+  // Repaso del 3-12-2026: «X me mata» daba «sin ver tu personaje no sé por qué mueres».
+  it("«el verdugo me mata» nombra a un jefe: contesta su guía, no el aviso general de morir", async () => {
+    for (const question of ["el verdugo me mata", "¿cómo mato al verdugo?", "no puedo con el verdugo"]) {
+      const answer = (await ask(question)).answer;
+      expect(answer, question).toContain("guillotina");
+      expect(answer, question).not.toContain("Sin ver tu personaje");
+    }
+    expect((await ask("The Executioner keeps killing me", "en")).answer).toContain("guillotine");
+    expect((await ask("Yama kills me", "en")).answer).toContain("pillars");
+    // El jefe final por su nombre: la respuesta entera, con la preparación.
+    expect((await ask("Geonor me mata")).answer).toMatch(/Antes de entrar:[^]*Beira[^]*La pelea:[^]*Fase 1/);
+    // Sin nombrar a nadie, sigue el aviso de siempre.
+    expect((await ask("me matan mucho en el acto 2")).answer).toContain("Sin ver tu personaje");
+  });
+
   it("lo que pide un personaje no se contesta en general: dice que le falta", async () => {
     const answer = await ask("¿Qué mejoro ahora?");
     expect(answer.intent).toBe("next_improvement");

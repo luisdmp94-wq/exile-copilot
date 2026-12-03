@@ -20,6 +20,8 @@ const GuideKnowledgeActSchema = z.object({
   title: z.string(),
   draft: z.boolean(),
   checkedPatch: z.string(),
+  /** Los jefes del acto que no son el final, como los nombra un jugador (3-12-2026). */
+  bossNames: z.array(z.string()).default([]),
   essentials: z.array(z.string()),
   focusNote: z.string().nullable(),
   blocks: z.array(
@@ -185,8 +187,15 @@ export function guideInQuestion(knowledge: GuideKnowledge, question: string, lan
   const guides = lang === "en" ? knowledge.en : knowledge.es;
   const q = normalizeQuestion(question);
   const words = new Set(q.split(" "));
-  const named = (guide: GuideKnowledgeAct): string[] =>
-    [...(distinctive(guides).get(guide.act) ?? [])].filter((word) => words.has(word));
+  // Además de los nombres propios que se ven solos, los jefes que la guía
+  // lista por su nombre («rey de las nieblas»), buscados como frase entera.
+  const padded = ` ${q} `;
+  const named = (guide: GuideKnowledgeAct): string[] => [
+    ...new Set([
+      ...[...(distinctive(guides).get(guide.act) ?? [])].filter((word) => words.has(word)),
+      ...guide.bossNames.map(normalizeQuestion).filter((name) => name.length > 0 && padded.includes(` ${name} `)),
+    ]),
+  ];
 
   const numbered = /\b(?:acto|act) ?(\d)\b/.exec(q);
   const act = numbered ? Number(numbered[1]) : (ORDINALS.find(([pattern]) => pattern.test(q))?.[1] ?? null);
@@ -208,7 +217,7 @@ const mentions = (text: string, names: readonly string[]): boolean => {
   return names.some((name) => folded.includes(name));
 };
 
-const BOSS_ASK = /\b(jefes?|boss(es)?|final|matar?|mato|matarlo|derrot\w+|venc\w+|pelea\w*|kill|beat|defeat|fight)\b/;
+const BOSS_ASK = /\b(jefes?|boss(es)?|final|matar?|mato|matarlo|derrot\w+|venc\w+|pelea\w*|kill(?:s|ed|ing)?|beat|defeat|fight)\b/;
 const REWARD_ASK = /\b(recompensas?|permanentes?|salt\w+|opcional(es)?|merece|rewards?|permanent|skip|optional|worth)\b/;
 
 const bullets = (lines: readonly string[]) => lines.map((line) => `• ${line}`).join("\n");
@@ -274,16 +283,33 @@ export function answerGuideQuestion(knowledge: GuideKnowledge, question: string,
   const bosses = block(guide, "jefes");
   if (bosses && named.length > 0) {
     // Nombra a otro jefe o una zona: solo lo que la guía dice de ese nombre.
+    // Una tarjeta de otro bloque lleva su título delante: «Fuego: Rudja,
+    // Azarian…» suelta no dice que es la resistencia que piden esos jefes.
     const everything = [
       ...guide.essentials,
-      ...guide.blocks.flatMap((entry) => [...entry.cards, ...entry.lines]),
+      ...guide.blocks.flatMap((entry) => [
+        ...entry.cards.map((card) => (entry.id === "jefes" ? card : `${entry.title} · ${card}`)),
+        ...entry.lines,
+      ]),
       ...guide.route.map((step) => `${step.zone}: ${step.text}`),
     ];
-    const lines = [...new Set(everything.filter((line) => mentions(line, named)))].slice(0, 5);
+    const fightLines = new Set([...bosses.cards, ...bosses.lines]);
+    const matching = [...new Set(everything.filter((line) => mentions(line, named)))];
+    // Si pregunta cómo matarlo, primero lo que la guía dice de la pelea.
+    const asksFight = BOSS_ASK.test(q);
+    const lines = (asksFight ? [...matching.filter((line) => fightLines.has(line)), ...matching.filter((line) => !fightLines.has(line))] : matching).slice(0, 5);
     // La nota es del jefe final: no se pega a una pregunta sobre otro nombre.
     const note = guide.focusNote && mentions(guide.focusNote, named) ? guide.focusNote : null;
     const before = note ? (en ? `Before you go in: ${note}` : `Antes de entrar: ${note}`) : "";
-    return [bullets(lines), before, source].filter(Boolean).join("\n\n");
+    // Pregunta cómo matarlo y la guía solo dice dónde está o qué da: se dice,
+    // en vez de contestar a otra cosa como si nada (3-12-2026).
+    const noFightTips = asksFight && !lines.some((line) => fightLines.has(line));
+    const lead = noFightTips
+      ? en
+        ? "The guide has no tips for that fight. What it does say:"
+        : "La guía no trae consejos para esa pelea. Lo que sí dice:"
+      : "";
+    if (lines.length > 0) return [lead, bullets(lines), before, source].filter(Boolean).join("\n\n");
   }
 
   if (REWARD_ASK.test(q)) {

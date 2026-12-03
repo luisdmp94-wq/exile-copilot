@@ -183,6 +183,38 @@ describe("las guías por acto como datos del Mentor", () => {
     expect(answerFinalBossQuestion(guides, "que recompensas hay en el acto 1", "es")).toBeNull();
   });
 
+  // Repaso del 3-12-2026: «el verdugo», «Yama» o «Torvian» no se reconocían.
+  it("cada jefe que lista una guía sale en ella y lleva a su acto", () => {
+    for (const lang of ["es", "en"] as const) {
+      for (const guide of guides[lang]) {
+        expect(guide.bossNames.length, `${lang} acto ${guide.act}`).toBeGreaterThan(0);
+        const text = JSON.stringify({ ...guide, bossNames: [] }).toLowerCase();
+        for (const name of guide.bossNames) {
+          expect(text, `${lang} acto ${guide.act}: ${name}`).toContain(name.toLowerCase());
+          const question = lang === "en" ? `how do I kill ${name}?` : `¿cómo mato a ${name}?`;
+          expect(guideInQuestion(guides, question, lang)?.guide.act, question).toBe(guide.act);
+          const answer = answerGuideQuestion(guides, question, lang);
+          expect(answer, question).toContain(name.split(" ").at(-1)!);
+          // Ninguno es el jefe final: no sale la pelea del final.
+          expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
+        }
+      }
+    }
+  });
+
+  it("de otro jefe, primero lo que la guía dice de su pelea; si no dice nada, se avisa", () => {
+    const silverfist = answerGuideQuestion(guides, "¿cómo mato a Puñoplateado?", "es")!;
+    expect(silverfist.startsWith("• Puñoplateado poderoso (Ruinas de la jungla): rueda hacia ti")).toBe(true);
+    expect(silverfist).not.toContain("no trae consejos");
+    const devourer = answerGuideQuestion(guides, "¿cómo mato al devorador?", "es")!;
+    expect(devourer.startsWith("La guía no trae consejos para esa pelea. Lo que sí dice:\n\n• Lodazal: El devorador")).toBe(true);
+    expect(answerGuideQuestion(guides, "how do I kill The Rust King?", "en")).toContain("The guide has no tips for that fight. What it does say:");
+    // La tarjeta de otro bloque lleva su título: suelta no se entendía.
+    expect(answerGuideQuestion(guides, "como mato a tor gul", "es")).toContain("• Resistencias · Fuego: Rudja, Azarian, Balbala y Tor Gul.");
+    // Sin preguntar por la pelea, no se avisa de nada.
+    expect(answerGuideQuestion(guides, "que da el devorador", "es")).not.toContain("no trae consejos");
+  });
+
   it("sin IA, el Mentor ya no dice «no lo sé» al jefe del acto 3", async () => {
     const answer = await answerMentorQuery({ ...BASE, question: "como mato al jefe del acto 3?" }, { gems, guides });
     expect(answer.intent).toBe("conversation");

@@ -1350,3 +1350,26 @@ poco más.
 - Comprobado en el navegador como visitante nuevo, en inglés.
 - Batería completa con la IA apagada: lint, 2140 pruebas, build y recorridos,
   todo en verde.
+
+### 3-12 · Repaso de los demás jefes: el Mentor los reconoce por su nombre
+
+Luis: «¿ahora tendremos que arreglar todos los jefes?». Repaso hecho con una
+prueba: 47 jefes de las cuatro guías, tres formas de preguntar («¿cómo mato a
+X?», «X me mata», «no puedo con X»), en español y en inglés. 141 preguntas.
+Contestaban mal 55.
+
+- **Nombres que no se reconocían:** el verdugo, el rey de las nieblas, el rey
+  del óxido, el devorador, Tor Gul, Puñoplateado, el prisionero, Yama, Torvian
+  y el gran blanco. La guía los escribe en minúscula, al principio de una frase
+  o son cortos. Ahora cada guía lista sus jefes (`bossNames`).
+- **«X me mata» sin personaje** daba «sin ver tu personaje no sé por qué
+  mueres», aunque nombrara a un jefe. Ahora contesta la guía de ese jefe. Con
+  personaje sigue la revisión de su personaje, como antes.
+- **Primero la pelea:** si pregunta cómo matarlo, lo que la guía dice de la
+  pelea va delante de dónde está o qué da.
+- **Si la guía no dice nada de esa pelea** (Beira, el devorador, Tor Gul…), se
+  avisa: «La guía no trae consejos para esa pelea. Lo que sí dice:».
+- Ahora contestan bien las 141. No se ha escrito ningún consejo nuevo: todo
+  sale de lo que ya decían las guías.
+- Batería completa con la IA apagada: lint, 2143 pruebas, build y recorridos,
+  todo en verde.

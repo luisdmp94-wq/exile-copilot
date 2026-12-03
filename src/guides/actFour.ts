@@ -45,6 +45,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["Omnifobia", "gran blanco", "prisionero", "Yama", "Diamora", "Torvian", "Hartlin"],
   checkedOn: "21-11-2026",
   readMinutes: 4,
   check: {

@@ -10,6 +10,7 @@ import { ACT_ONE_GUIDE } from "./actOne";
 export const ACT_ONE_GUIDE_EN: ActGuide = {
   ...ACT_ONE_GUIDE,
   actLabel: "act 1",
+  bossNames: ["Bloated Miller", "Beira", "Devourer", "Rust King", "Lachlann", "King in the Mists", "Executioner", "Candlemass"],
   title: "Act 1: how not to die before act 2",
   description:
     "Path of Exile 2 act 1 guide for new players: how to beat Count Geonor, which resistances to bring and cheap upgrades.",

@@ -18,6 +18,7 @@ export const ACT_ONE_GUIDE: ActGuide = {
   summary: "Lo justo para llegar vivo al acto 2. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
+  bossNames: ["molinero hinchado", "Beira", "devorador", "rey del óxido", "Lachlann", "rey de las nieblas", "verdugo", "Cirio"],
   checkedOn: "24-10-2026",
   readMinutes: 3,
   check: {

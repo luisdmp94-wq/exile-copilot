@@ -20,6 +20,7 @@ function actKnowledge(guide: ActGuide): GuideKnowledgeAct {
     title: guide.title,
     draft: guide.status === "borrador",
     checkedPatch: guide.checkedPatch,
+    bossNames: guide.bossNames ?? [],
     essentials: guide.essentials.map((tip) => tip.text),
     focusNote: guide.check.focus?.note ?? null,
     blocks: guide.blocks.map((block) => ({

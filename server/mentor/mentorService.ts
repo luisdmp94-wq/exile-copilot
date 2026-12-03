@@ -2040,6 +2040,14 @@ async function buildAnswer(
   // no corre el motor (que apunta al 75 % de resistencias) ni se gasta IA.
   if (options.gameOnly && options.intentHint === undefined) {
     if (focus === "survival") {
+      // «El verdugo me mata»: nombra a un jefe de una guía, así que contesta
+      // la guía y no el «sin ver tu personaje no sé por qué mueres» (3-12-2026).
+      if (deps.guides && (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0) {
+        const finalBoss = answerFinalBossQuestion(deps.guides, options.question, lang);
+        if (finalBoss !== null) return verbatimAnswer(options, normalizedQuestion, finalBoss);
+        const namedBoss = answerGuideQuestion(deps.guides, options.question, lang);
+        if (namedBoss !== null) return gemQuestionAnswer(options, normalizedQuestion, namedBoss);
+      }
       const dyingAnswer = answerDyingWithoutCharacter(firstDay);
       if (dyingAnswer !== null) return verbatimAnswer(options, normalizedQuestion, dyingAnswer);
     }

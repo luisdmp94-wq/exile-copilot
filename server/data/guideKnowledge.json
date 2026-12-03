@@ -7,6 +7,16 @@
    "title": "Acto 1: cómo no morir antes del acto 2",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "molinero hinchado",
+    "Beira",
+    "devorador",
+    "rey del óxido",
+    "Lachlann",
+    "rey de las nieblas",
+    "verdugo",
+    "Cirio"
+   ],
    "essentials": [
     "El jefe final, el conde Geonor, es el muro más nombrado: entra con al menos un 30 % de resistencia al hielo.",
     "Al pasar al acto 2 pierdes un 10 % de resistencia al fuego, al hielo y al rayo.",
@@ -184,6 +194,14 @@
    "title": "Acto 2: cómo cruzar el desierto sin morir",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Matajefes",
+    "Rudja",
+    "Kabala",
+    "Azarian",
+    "Balbala",
+    "Tor Gul"
+   ],
    "essentials": [
     "Rudja, Ingeniera del terror (mina Mawdun), es el primer muro: sube la resistencia al fuego y sal del alquitrán antes de que lo encienda.",
     "El jefe final, Jamanra, la Abominación, pega con rayo. En la tormenta de arena, quédate detrás del escudo de la sekhema Asala.",
@@ -371,6 +389,14 @@
    "title": "Acto 3: cómo salir vivo de la jungla vaal",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Puñoplateado",
+    "Quijada negra",
+    "Ignagduk",
+    "Mektul",
+    "Ketzuli",
+    "Napuatzi"
+   ],
    "essentials": [
     "No te saltes a Quijada negra (+10 % de fuego para siempre) ni a Ignagduk (+30 de espíritu para siempre).",
     "Hay 4 puntos de pasiva de set de arma: Puñoplateado poderoso y el Corazón sacrificial de Aggorat.",
@@ -582,6 +608,15 @@
    "title": "Acto 4: las islas sin perderte nada",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Omnifobia",
+    "gran blanco",
+    "prisionero",
+    "Yama",
+    "Diamora",
+    "Torvian",
+    "Hartlin"
+   ],
    "essentials": [
     "El juego te manda primero a Bahía de las anclas y a El final del viaje. Después, haz las islas en el orden que quieras y deja Arastas y Ngakanu para el final.",
     "En Salones de los muertos elige los tres tatuajes de resistencia (+5 % cada uno), no los de atributo: no se puede cambiar.",
@@ -783,6 +818,16 @@
    "title": "Act 1: how not to die before act 2",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Bloated Miller",
+    "Beira",
+    "Devourer",
+    "Rust King",
+    "Lachlann",
+    "King in the Mists",
+    "Executioner",
+    "Candlemass"
+   ],
    "essentials": [
     "The final boss, Count Geonor, is the wall people mention most: go in with at least 30% cold resistance.",
     "When you reach act 2 you lose 10% fire, cold and lightning resistance.",
@@ -960,6 +1005,14 @@
    "title": "Act 2: how to cross the desert without dying",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Rathbreaker",
+    "Rudja",
+    "Kabala",
+    "Azarian",
+    "Balbala",
+    "Tor Gul"
+   ],
    "essentials": [
     "Rudja, the Dread Engineer (Mawdun Mine), is the first wall: raise your fire resistance and get out of the tar before she lights it.",
     "The final boss, Jamanra, the Abomination, hits with lightning. In the sandstorm, stay behind Sekhema Asala's shield.",
@@ -1147,6 +1200,14 @@
    "title": "Act 3: how to get out of the Vaal jungle alive",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Silverfist",
+    "Blackjaw",
+    "Ignagduk",
+    "Mektul",
+    "Ketzuli",
+    "Napuatzi"
+   ],
    "essentials": [
     "Don't skip Blackjaw (+10% fire for good) or Ignagduk (+30 spirit for good).",
     "There are 4 weapon set passive points: Mighty Silverfist and the Sacrificial Heart in Aggorat.",
@@ -1358,6 +1419,15 @@
    "title": "Act 4: the islands without missing anything",
    "draft": false,
    "checkedPatch": "0.5.5",
+   "bossNames": [
+    "Omniphobia",
+    "Great White One",
+    "Prisoner",
+    "Yama",
+    "Diamora",
+    "Torvian",
+    "Hartlin"
+   ],
    "essentials": [
     "The game sends you to Kedge Bay and Journey's End first. After that, do the islands in any order and leave Arastas and Ngakanu for last.",
     "In the Halls of the Dead pick the three resistance tattoos (+5% each), not the attribute ones: you can't change it.",
