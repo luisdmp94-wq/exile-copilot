@@ -34,13 +34,13 @@ const TEXT = {
   es: {
     automatic: "Sí, es automático: soy un programa, no una persona.",
     program: "El Mentor es un programa, no una persona.",
-    how: "Contesto con reglas fijas sobre datos del juego: poe2db, el foro oficial y las guías de esta web. A veces una IA elige cuáles de esas frases enseñar; no puede añadir datos suyos. Si no tengo el dato, te lo digo.",
+    how: "Contesto con reglas fijas sobre datos del juego: sus propios archivos, poe2db, el foro oficial y las guías de esta web. A veces una IA elige cuáles de esas frases enseñar; no puede añadir datos suyos. Si no tengo el dato, te lo digo.",
     who: "Exile Copilot es una web gratuita hecha por un jugador. No es de Grinding Gear Games.",
   },
   en: {
     automatic: "Yes, it's automatic: I'm a program, not a person.",
     program: "The Mentor is a program, not a person.",
-    how: "I answer with fixed rules over game data: poe2db, the official forum and this site's guides. Sometimes an AI picks which of those sentences to show; it can't add facts of its own. If I don't have the data, I tell you.",
+    how: "I answer with fixed rules over game data: the game's own files, poe2db, the official forum and this site's guides. Sometimes an AI picks which of those sentences to show; it can't add facts of its own. If I don't have the data, I tell you.",
     who: "Exile Copilot is a free site made by a player. It isn't from Grinding Gear Games.",
   },
 } as const;

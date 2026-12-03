@@ -276,12 +276,18 @@ describe("supportCandidates — llevar la etiqueta de esbirro no es crear esbirr
     }
   });
 
-  it("una asistencia que no dice a qué asiste no se propone a nadie", () => {
-    for (const skill of data.skills) {
-      const offered = supportCandidates(data, { skill, maxGrade: 5, attributes: ALL }).map((candidate) => candidate.support.name);
-      expect(offered).not.toContain("Metralla de hueso");
-      expect(offered).not.toContain("Inscripción ardiente");
-    }
+  // Con los datos de poe2db ninguna de las dos decía a qué asistía. Los archivos del juego sí lo dicen:
+  // «Inscripción ardiente» pide inscripciones rúnicas y «Metralla de hueso», habilidades que impactan.
+  it("una asistencia que pide algo que la habilidad no hace no se le propone", () => {
+    const offeredTo = (support: string) =>
+      data.skills
+        .filter((skill) => supportCandidates(data, { skill, maxGrade: 5, attributes: ALL }).some((candidate) => candidate.support.name === support))
+        .map((skill) => skill.name);
+    expect(offeredTo("Inscripción ardiente")).toEqual([]);
+    const shrapnel = offeredTo("Metralla de hueso");
+    expect(shrapnel).toEqual(expect.arrayContaining(["Rompearmaduras", "Tormenta de huesos"]));
+    expect(shrapnel.length).toBeLessThan(60);
+    for (const skill of ["Guerrero esqueleto", "Contagio", "Heraldo de ceniza", "Chispa"]) expect(shrapnel).not.toContain(skill);
   });
 
   it("«objetos de tierra» no se cuela a los esqueletos", () => {

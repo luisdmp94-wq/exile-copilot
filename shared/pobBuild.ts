@@ -12,6 +12,7 @@
  * PoB2». Sin DOM ni Node.
  */
 import { isSecondWeaponSetSlot, type CharacterProfile, type Item, type ItemSlot } from "./domain.js";
+import { FORMER_GEM_NAMES } from "./gemCatalog.js";
 import { itemToEnglish, type ItemTranslations } from "./itemTranslation.js";
 import { exportClassName } from "./passiveTree.js";
 
@@ -741,6 +742,11 @@ export function spanishGemNames(
   for (const gem of es) {
     const name = english.get(gem.slug);
     if (name) result[plain(gem.name)] = name;
+  }
+  // Un personaje guardado con un nombre que la gema ya no tiene se sigue traduciendo.
+  for (const [former, slug] of Object.entries(FORMER_GEM_NAMES)) {
+    const name = english.get(slug);
+    if (name && !result[plain(former)]) result[plain(former)] = name;
   }
   return result;
 }

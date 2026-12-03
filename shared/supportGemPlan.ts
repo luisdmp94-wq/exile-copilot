@@ -151,6 +151,7 @@ export const SupportPlanResponseSchema = z.object({
   mode: z.enum(["ai", "rules"]),
   fallbackReason: z.string().nullable(),
   source: z.string(),
+  patch: z.string().optional(),
   fetchedAt: z.string(),
 });
 export type SupportPlanResponse = z.infer<typeof SupportPlanResponseSchema>;

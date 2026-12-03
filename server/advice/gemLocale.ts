@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { FORMER_GEM_NAMES } from "../../shared/gemCatalog.js";
 import {
   findSkill,
   normalizeGemText,
@@ -43,7 +44,13 @@ export function loadEnglishGemLocale(): GemLocale {
   const path = fileURLToPath(new URL("../data/gems.en.json", import.meta.url));
   if (!existsSync(path)) return EMPTY_GEM_LOCALE;
   const parsed = JSON.parse(readFileSync(path, "utf8")) as { skills?: GemLocaleEntry[]; supports?: GemLocaleEntry[] };
-  return gemLocaleFrom([...(parsed.skills ?? []), ...(parsed.supports ?? [])]);
+  const locale = gemLocaleFrom([...(parsed.skills ?? []), ...(parsed.supports ?? [])]);
+  // Un nombre que la gema ya no tiene se reconoce igual: lleva a la misma gema.
+  for (const [name, slug] of Object.entries(FORMER_GEM_NAMES)) {
+    const key = normalizeGemText(name);
+    if (locale.entries.has(slug) && !locale.slugByName.has(key)) locale.slugByName.set(key, slug);
+  }
+  return locale;
 }
 
 /** Busca la habilidad por su nombre en español o en inglés. */

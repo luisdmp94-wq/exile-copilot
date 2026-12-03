@@ -991,6 +991,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           mode: "rules",
           fallbackReason: null,
           source: gemData.source,
+          patch: gemData.patch,
           fetchedAt: gemData.fetchedAt,
         });
       }

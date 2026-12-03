@@ -1,9 +1,9 @@
 /**
- * Qué entradas de poe2db son gemas de verdad.
+ * Qué entradas de la lista de gemas son gemas de verdad.
  *
- * El listado en español de poe2db sigue enseñando gemas que el juego retiró,
- * y los dos listados traen alguna entrada que no es una gema. Sin este filtro
- * la web las ofrecía en el desplegable de habilidades como si existieran.
+ * Los archivos del juego (y antes los listados de poe2db) siguen trayendo
+ * gemas que el juego retiró y alguna entrada que no es una gema. Sin este
+ * filtro la web las ofrecía en el desplegable de habilidades como si existieran.
  */
 
 /**
@@ -20,9 +20,20 @@ export const RETIRED_GEM_SLUGS: ReadonlySet<string> = new Set([
   "Cast_on_Shock",
 ]);
 
-/** Plantillas sin rellenar («Compañero: {0}») y contenido interno del juego («[DNT] …»). */
+/**
+ * Nombres en español que una gema tuvo en la web y ya no tiene, con el
+ * identificador de la gema. Sirven para reconocer lo que un jugador guardó
+ * antes del cambio. El 3-12-2026 las gemas pasaron a salir de los archivos del
+ * juego, que llama «Retención» a las tres; poe2db traía «Retener II» y «III».
+ */
+export const FORMER_GEM_NAMES: Readonly<Record<string, string>> = {
+  "Retener II": "Pin_II",
+  "Retener III": "Pin_III",
+};
+
+/** Plantillas sin rellenar («Compañero: {0}»), contenido interno del juego («[DNT-UNUSED] …») y huecos («Coming Soon»). */
 export function isPlaceholderGemName(name: string): boolean {
-  return /[{}]/.test(name) || /^\[DNT\]/i.test(name.trim());
+  return /[{}]/.test(name) || /^\[DNT[^\]]*\]/i.test(name.trim()) || /^(Coming Soon|Próximamente)$/i.test(name.trim());
 }
 
 export function isRealGem(gem: { slug: string; name: string }): boolean {

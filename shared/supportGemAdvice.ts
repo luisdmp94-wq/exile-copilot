@@ -43,6 +43,8 @@ export type GemSupport = z.infer<typeof GemSupportSchema>;
 
 export const GemDataSchema = z.object({
   source: z.string(),
+  /** Versión del juego de la que salen las gemas. Falta en un archivo escrito con el script antiguo (poe2db). */
+  patch: z.string().optional(),
   fetchedAt: z.string(),
   skills: z.array(GemSkillSchema),
   supports: z.array(GemSupportSchema),
@@ -102,7 +104,8 @@ const AILMENTS: readonly Ailment[] = [
   {
     id: "sangrado",
     theme: /sangrado|bleed/,
-    grants: /\d+% de probabilidad de aplicar sangrado|aplican \d+ incision/,
+    // El juego escribe «aplican una incisión»; poe2db escribía «aplican 1 incisiones».
+    grants: /\d+% de probabilidad de aplicar sangrado|aplican (?:\d+|una) incision/,
     tunes:
       /sangrados? (?:de|aplicados? por|que aplican?) las habilidades asistidas|magnitud del sangrado|probabilidad base de (?:aplicar )?sangrado/,
   },
@@ -1178,6 +1181,7 @@ export const SupportAdviceResponseSchema = z.object({
   mode: z.enum(["ai", "rules"]),
   fallbackReason: z.string().nullable(),
   source: z.string(),
+  patch: z.string().optional(),
   fetchedAt: z.string(),
 });
 export type SupportAdviceResponse = z.infer<typeof SupportAdviceResponseSchema>;

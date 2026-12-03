@@ -210,6 +210,7 @@ export async function adviseSupportGem(
     skill: { name: shownSkill.name, tags: skill.tags },
     sockets: socketsFor(data, skill, build, lang, locale),
     source: data.source,
+    patch: data.patch,
     fetchedAt: data.fetchedAt,
   };
   if (shortlist.length === 0) {
@@ -407,6 +408,7 @@ export async function adviseSupportPlan(
     mode: aiReasons.size > 0 ? "ai" : "rules",
     fallbackReason,
     source: data.source,
+    patch: data.patch,
     fetchedAt: data.fetchedAt,
   };
 }

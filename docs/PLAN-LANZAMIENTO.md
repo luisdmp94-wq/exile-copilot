@@ -1436,3 +1436,70 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   del encapuchado, objetos de misión de los interludios, notas del oro) y los
   enlaces de las guías por acto y de los planificadores. Eso es citar una
   página, como se cita Maxroll; no es leerla con un programa.
+
+### 3-12 · Las gemas salen del propio juego, no de poe2db (pieza 2 de 5)
+
+- **Qué:** `npm run data:gems` ya no visita poe2db. Lee las tablas del juego
+  (`SkillGems`, `GemEffects`, `GemTags`, `SupportGems`, `GrantedEffects`,
+  `GrantedEffectStatSets`, `ActiveSkills`…) y escribe los dos idiomas a la vez
+  en unos 40 segundos. Antes eran 930 fichas por idioma y casi 4 minutos.
+- **El traductor de efectos** (`scripts/lib/statDescriptions.ts`): las líneas
+  «El radio de la onda expansiva es de 2 metros» no están en las tablas; se
+  escriben con las frases de `data/statdescriptions/*.csd`. Lee `include`,
+  `no_description`, `description`, las variantes por valor (singular y plural,
+  «más» y «menos») y los conversores (`negate`, `milliseconds_to_seconds`,
+  `divide_by_ten_1dp_if_required`…). Vale la primera variante que encaja, como
+  en el juego; las de la tabla de detalles (`table_only`) y la de calidad no
+  se usan. Los números entre paréntesis van del nivel 1 al 20 de la gema.
+- **Qué gemas entran:** el juego guarda gemas a medio hacer junto a las de
+  verdad y no las distingue. Entran solas las que se tallan, las de linaje y
+  las de ascendencia; las demás que la web ya ofrecía (ataques básicos,
+  habilidades de arma y de únicos) van apuntadas en `scripts/lib/gemRoster.ts`.
+  El script dice cuáles se quedan fuera.
+- **Esbirros:** la flecha de gas del tirador esqueleto o la orden de
+  un djinn no cuelgan de la gema sino de la criatura. Se enlazan por el nombre
+  (la criatura invocada se llama como la gema).
+- **Comparado gema a gema con lo que había:** en español, 789 de 927 salen
+  idénticas (312 de 399 habilidades y 477 de 528 asistencias). De las 138 que
+  cambian, casi todas mejoran: plurales («resuenan 1 vez», antes «1 veces»;
+  «una incisión», antes «1 incisiones»), frases rotas de poe2db que
+  desaparecen («Dispara +1 proyectiles» en 13 gemas, «% más de daño si se hace
+  añicos», «Regeneración de vida otorgada@12.93»), líneas repetidas que salen
+  una vez, nombres con tilde (Corrosión, Ambrosía, Cráter, Réquiem, Repulsión,
+  Incisión) y datos que estaban mal: Chispa llevaba las etiquetas «Hielo» y
+  «Activación» de la versión de un objeto único; Heraldo de hielo y Festín
+  sombrío no decían que reservan 30 de espíritu; dos gemas de linaje no
+  estaban marcadas. Dos asistencias sin terminar en el juego salen de la lista
+  (Proclama del Soñador, Llamada de Atziri; su texto empieza por «[DNT-UNUSED]»).
+- **El inglés:** 491 idénticas. Las demás cambian sobre todo porque poe2db en
+  inglés traía 983 líneas de código interno («can perform skill while moving
+  [1]») que ya no salen.
+- **Qué cambia en lo que recomienda la web:** comparada la lista de
+  asistencias de cada habilidad antes y después, 317 de 399 quedan idénticas.
+  Lo que cambia: Chispa ya no recibe asistencias de hielo; «Rebelión de Zarokh»
+  (de linaje) deja de ofrecerse y en su lugar sale «Descarga»; «Metralla de
+  hueso» se ofrece a 40 habilidades físicas porque ahora dice a qué asiste;
+  Despedazar recibe las dos de mecha.
+- **Una regla tocada:** la de sangrado buscaba «aplican 1 incisiones»; el
+  juego dice «aplican una incisión». Sin el retoque, «Incisión» dejaba de
+  ofrecerse a 27 habilidades y ninguna prueba fallaba. Lección: además de las
+  pruebas, comparar la salida de las reglas antes y después.
+- **Nombres:** el juego llama «Retención II» y «III» a lo que poe2db llamaba
+  «Retener II» y «III». Los dos nombres viejos se siguen reconociendo
+  (`FORMER_GEM_NAMES`), también al pasar el personaje a PoB2.
+- **Web y Mentor:** el pie del consejero de gemas dice «Datos de los archivos
+  del juego, versión 0.5.5.10» donde decía «Datos de poe2db.tw». El Mentor, al
+  explicar cómo contesta, nombra los archivos del juego antes que poe2db.
+- **Red de seguridad para el día 11:** el script antiguo sigue como
+  `npm run data:gems:poe2db`. `docs/DIA-DE-LA-1.0.md` tiene el paso 3 nuevo.
+- **Flecos conocidos, sin arreglar:** las tres «Retirada» traen una línea en
+  inglés porque el juego aún no la ha traducido (poe2db guardaba una
+  traducción vieja); el juego escribe «un radio de 3.2 metro» en dos gemas;
+  «Carga con escudo» dice «hasta un +100% adicional de más de daño», que es la
+  variante que marca el juego y suena raro; dos gemas pierden una línea que el
+  juego solo enseña en su tabla de detalles (la pérdida de vida del
+  desgarrador esqueleto, «activa Inscripción ardiente al expirar»).
+- **Comprobado:** lint, 2160 pruebas, `npm run build` y los ocho recorridos del
+  navegador en verde, con la IA apagada. El pie nuevo se ve en la web local.
+- **Lo que falta:** objetos (`data:items-en`), árbol de pasivas (`data:tree`)
+  y emociones líquidas.

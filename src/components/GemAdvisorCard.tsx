@@ -37,6 +37,7 @@ const TEXT = texts(
     // saber que la explicación es de las reglas, igual que en inglés.
     aiFallback: () => "Esta vez la IA no pudo explicarlo, así que lo explican las reglas. ",
     dataFrom: "Datos de",
+    gameFiles: (patch: string) => `los archivos del juego, versión ${patch},`,
     dataTail: (date: string) => ` del ${date}. Si el juego no te deja ponerla, manda el juego.`,
     tooMany: (max: number) => `Como mucho ${max} habilidades a la vez.`,
     needSkill: "Escribe primero la habilidad, tal como sale en el juego.",
@@ -136,6 +137,7 @@ const TEXT = texts(
     rulesOnly: "Decided by rules, no AI. ",
     aiFallback: () => "The AI couldn't explain it this time, so the rules do. ",
     dataFrom: "Data from",
+    gameFiles: (patch: string) => `the game's own files, version ${patch},`,
     dataTail: (date: string) => ` as of ${date}. If the game won't let you socket it, the game is right.`,
     tooMany: (max: number) => `${max} skills at most at a time.`,
     needSkill: "Write the skill first, as the game shows it.",
@@ -305,19 +307,25 @@ interface FooterProps {
   aiRole: string;
   fallbackReason: string | null;
   source: string;
+  /** Versión del juego de los datos; sin ella, los datos son del script antiguo y `source` es la dirección de poe2db. */
+  patch?: string;
   fetchedAt: string;
   hasPick: boolean;
   t: GemText;
 }
 
-function Footer({ mode, aiRole, fallbackReason, source, fetchedAt, hasPick, t }: FooterProps) {
+function Footer({ mode, aiRole, fallbackReason, source, patch, fetchedAt, hasPick, t }: FooterProps) {
   return (
     <p className="mt-3 text-xs text-muted-foreground">
       {hasPick && (mode === "ai" ? `${aiRole} ` : fallbackReason ? t.aiFallback() : t.rulesOnly)}
       {t.dataFrom}{" "}
-      <a href={source} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-        poe2db.tw
-      </a>
+      {patch ? (
+        t.gameFiles(patch)
+      ) : (
+        <a href={source} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          poe2db.tw
+        </a>
+      )}
       {t.dataTail(fetchedAt)}
     </p>
   );
@@ -984,6 +992,7 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
             aiRole={t.aiRoleOne}
             fallbackReason={answer.fallbackReason}
             source={answer.source}
+            patch={answer.patch}
             fetchedAt={answer.fetchedAt}
             hasPick={pick !== null}
             t={t}
@@ -1041,6 +1050,7 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
             aiRole={t.aiRoleMany}
             fallbackReason={plan.fallbackReason}
             source={plan.source}
+            patch={plan.patch}
             fetchedAt={plan.fetchedAt}
             hasPick={plan.assignments.length > 0}
             t={t}

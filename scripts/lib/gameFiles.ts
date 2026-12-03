@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export type GameLang = "English" | "Spanish";
 
@@ -95,6 +95,78 @@ export function exportGame(patch: string, tables: TableRequest[], files: string[
       return raw[0] === 0xff && raw[1] === 0xfe ? raw.subarray(2).toString("utf16le") : raw.toString("utf8");
     },
   };
+}
+
+interface SchemaColumn {
+  name: string | null;
+  type: string;
+  array: boolean;
+  interval: boolean;
+}
+
+/**
+ * Una columna que el esquema de tablas todavía no nombra. `pathofexile-dat`
+ * solo exporta columnas con nombre, así que esta se lee aparte, con sus mismas
+ * piezas y de los mismos trozos del juego que ya descargó `exportGame`.
+ *
+ * Se señala por la columna con nombre que tiene delante (`after`) y cuántos
+ * puestos hay que avanzar (`steps`): así aguanta que el juego añada columnas
+ * en otra parte de la tabla. Si el esquema ya le ha puesto nombre, falla y
+ * dice cuál, para pedirla por su nombre en `exportGame`.
+ *
+ * Quien la use debe comprobar el resultado contra algo que conozca: nada
+ * garantiza que una columna sin nombre siga significando lo mismo.
+ */
+export async function readUnnamedColumn(patch: string, table: string, after: string, steps: number): Promise<unknown[]> {
+  const library = createRequire(import.meta.url).resolve("pathofexile-dat/dat.js");
+  const here = (path: string) => pathToFileURL(path).href;
+  const dat = (await import(here(library))) as typeof import("pathofexile-dat/dat.js");
+  const loaders = (await import(here(join(dirname(library), "cli", "bundle-loaders.js")))) as {
+    FileLoader: { create: (loader: unknown) => Promise<{ getFileContents: (path: string) => Promise<Uint8Array> }> };
+    CachingBundleLoader: new (loader: unknown) => unknown;
+    CdnBundleLoader: { create: (cacheRoot: string, patch: string) => Promise<unknown> };
+  };
+  const schemaModule = createRequire(library).resolve("pathofexile-dat-schema");
+  const { SCHEMA_URL, ValidFor } = (await import(here(schemaModule))) as { SCHEMA_URL: string; ValidFor: { PoE2: number } };
+  const response = await fetch(SCHEMA_URL);
+  if (!response.ok) throw new Error(`No se pudo leer el esquema de tablas (${response.status} en ${SCHEMA_URL}).`);
+  const schema = (await response.json()) as { tables: Array<{ name: string; validFor: number; columns: SchemaColumn[] }> };
+  const candidates = schema.tables.filter((entry) => entry.name === table);
+  const definition = candidates.find((entry) => entry.validFor & ValidFor.PoE2) ?? candidates[0];
+  if (!definition) throw new Error(`El esquema no conoce la tabla «${table}».`);
+  const anchor = definition.columns.findIndex((column) => column.name === after);
+  const wanted = definition.columns[anchor + steps];
+  if (anchor < 0 || !wanted) throw new Error(`La tabla «${table}» ya no tiene la columna «${after}» o lo que venía ${steps} puestos después.`);
+  if (wanted.name) throw new Error(`La columna de «${table}» que estaba sin nombre ahora se llama «${wanted.name}»: pídela por su nombre.`);
+
+  mkdirSync(join(CACHE, ".cache"), { recursive: true });
+  const loader = await loaders.FileLoader.create(new loaders.CachingBundleLoader(await loaders.CdnBundleLoader.create(join(CACHE, ".cache"), patch)));
+  const file = dat.readDatFile(".datc64", await loader.getFileContents(`Data/Balance/${table}.datc64`));
+  let offset = 0;
+  for (const [index, column] of definition.columns.entries()) {
+    const integer =
+      column.type === "u16" ? { unsigned: true, size: 2 }
+      : column.type === "u32" ? { unsigned: true, size: 4 }
+      : column.type === "i16" ? { unsigned: false, size: 2 }
+      : column.type === "i32" || column.type === "enumrow" ? { unsigned: false, size: 4 }
+      : undefined;
+    const header = {
+      name: column.name ?? "",
+      offset,
+      type: {
+        array: column.array,
+        interval: column.interval,
+        integer,
+        decimal: column.type === "f32" ? { size: 4 } : undefined,
+        string: column.type === "string" ? {} : undefined,
+        boolean: column.type === "bool" ? {} : undefined,
+        key: column.type === "row" || column.type === "foreignrow" ? { foreign: column.type === "foreignrow" } : undefined,
+      },
+    };
+    if (index === anchor + steps) return dat.readColumn(header, file) as unknown[];
+    offset += dat.getHeaderLength(header, file);
+  }
+  throw new Error(`No se llegó a la columna pedida de «${table}».`);
 }
 
 /**

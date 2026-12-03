@@ -10,7 +10,7 @@ El proceso formal de compatibilidad (evidencias, `DEFAULT_PATCH`) está en
 | --- | --- | --- |
 | 1 | `data:status` | 2 s |
 | 2 | Árbol + su prueba | 12 s + 4 s |
-| 3 | Gemas en español y en inglés | 2 min 40 s + 1 min |
+| 3 | Gemas en español y en inglés | 40 s (los dos a la vez, desde el 3-12) |
 | 4 | PoB2 + traducción de objetos + sus pruebas | sin medir + 2 min 10 s + 10 s |
 | 5 | Guías por acto | a mano: lo que se tarde en mirar cada acto |
 | 6 | Parche y liga | a mano; la auditoría tarda 2 s |
@@ -36,8 +36,9 @@ poe2db, PoB2) y los pasos 5 y 6, que son a mano.
 
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
 hacen según lleguen, con una regla: **las gemas (3) van antes que PoB2 (4)**,
-porque `data:pob` lee los nombres de las gemas. Si poe2db llega después de
-PoB2, repetir `data:pob` al final. Mientras tanto la web sigue funcionando con
+porque `data:pob` lee los nombres de las gemas. Las gemas ya no esperan a
+poe2db: salen de los archivos del juego en cuanto el parche está en los
+servidores de GGG. Mientras tanto la web sigue funcionando con
 los datos de la 0.5.5 y dice «PoE2 0.5.5»: no hay que correr.
 
 **1. Ver qué ha cambiado.**
@@ -52,7 +53,8 @@ Se puede repetir las veces que haga falta: no cambia nada.
 - «último de GGG» en ⚠ = ya hay árbol nuevo (paso 2).
 - «versión publicada» de PoB2 en ⚠ = PoB2 ya ha sacado la suya (paso 4).
   «último de PoB2» cambia casi cada día y por sí solo no significa nada.
-- poe2db no avisa: se sabe al pasar el paso 3 (su resumen).
+- Las gemas no esperan a nadie: el paso 3 dice de qué versión del juego ha
+  leído.
 
 **2. Árbol de pasivas** (tarjeta «Tu árbol de pasivas» y el Mentor).
 Cuando GGG suba el árbol nuevo a `grindinggear/poe2-skilltree-export`:
@@ -71,24 +73,42 @@ npx vitest run tests/unit/passiveTree.test.ts
 - Hasta que se haga, quien pegue un código de PoB2 de la 1.0 ve el aviso
   «Tu código es del árbol 1.0 y la web usa el 0.5».
 
-**3. Gemas** (consejero de gemas, revisión rápida, Mentor). Cuando poe2db tenga la 1.0:
+**3. Gemas** (consejero de gemas, revisión rápida, Mentor). Desde el 3-12
+salen de **los archivos del juego**, no de poe2db: se leen en cuanto el parche
+esté en los servidores de GGG.
 
 ```
 npm run data:gems
-npm run data:gems -- --en
+npx vitest run tests/unit/statDescriptions.test.ts tests/unit/supportGemAdvice.test.ts tests/unit/supportGemAdvisor.test.ts
 ```
 
 Si ese día se toca el texto de una guía por acto, después: `npm run data:guides`
 (el Mentor lee las guías de `server/data/guideKnowledge.json`).
 
-- Al acabar, cada uno dice qué gemas son nuevas, cuáles ya no están y cuáles
-  cambian de texto. **«poe2db no ha cambiado ninguna gema» = aún no tiene el
-  parche**: repetir más tarde.
-- El español y el inglés de poe2db no van a la par (el 25-11 el inglés había
-  cambiado 118 textos y el español ninguno). Las reglas usan el español: es el
-  que manda. Si solo ha cambiado el inglés, esperar.
-- Si salen gemas «que ya no están», mirar que el juego las ha quitado de
-  verdad antes de subir.
+- Un solo comando escribe los dos idiomas (`gems.es.json` y `gems.en.json`)
+  en unos 40 segundos. La primera línea dice la versión del juego leída: si no
+  es la del parche, darla a mano (`npm run data:gems -- --patch 1.0.0.X`).
+- Al acabar dice qué gemas son nuevas, cuáles ya no están y cuáles cambian de
+  texto. Si salen gemas «que ya no están», mirar que el juego las ha quitado
+  de verdad antes de subir.
+- **«fuera: N gemas que no se tallan y no están en scripts/lib/gemRoster.ts»**
+  es la lista a mirar el día 11: el juego guarda en sus archivos gemas a
+  medio hacer junto a las de verdad y no las distingue. Entran solas las que
+  se tallan, las de linaje y las de ascendencia. Si en esa lista hay una gema
+  nueva de verdad (un ataque básico de un arma nueva, la habilidad de un
+  único nuevo), apuntar su identificador en `scripts/lib/gemRoster.ts` y
+  repetir.
+- Para ver de dónde sale cada línea de una gema, sin escribir nada:
+  `npm run data:gems -- --explain Herald_of_Ash` (`--en` para el inglés).
+  Para probar sin tocar los archivos de la web: `-- --out .tmp/gemas`.
+- **Si falla con «el esquema aún no conoce este parche»**, o con «la columna
+  sin nombre de SkillGems ya no marca las gemas de espíritu»: la herramienta
+  (`pathofexile-dat`) aún no está al día con las tablas nuevas. Mientras,
+  vale el script antiguo, que lee poe2db (unas 930 visitas por idioma, 4
+  minutos): `npm run data:gems:poe2db` y `npm run data:gems:poe2db -- --en`.
+  Repetir con el nuevo cuando funcione.
+- Una línea en inglés dentro del archivo español = el juego aún no la ha
+  traducido (el 3-12 pasaba con las tres «Retirada»). No es un fallo.
 
 **3 bis. Textos del juego que cita el Mentor** (qué hace cada moneda básica y
 qué son la armadura, la evasión, los frascos, las resistencias…). Desde el
