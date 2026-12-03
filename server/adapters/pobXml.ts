@@ -104,6 +104,16 @@ function extractElements(xml: string, tag: string): Array<{ attrs: Record<string
   return elements;
 }
 
+/**
+ * El texto de un <Item> sin sus elementos hijos. Las versiones nuevas de PoB2
+ * guardan dentro «<ModRange id="1" range="0.5"/>», uno por modificador: no son
+ * líneas del objeto (3-12-2026: la arquera de Luis traía 83 de 193 «modificadores»
+ * así, y PoB2 avisaba de 81 líneas que no entendía).
+ */
+function itemTextOnly(body: string): string {
+  return body.replace(/<([A-Za-z]\w*)\b[^<>]*>[\s\S]*?<\/\1>|<[A-Za-z][^<>]*\/>/g, "");
+}
+
 function finiteNumber(value: string | undefined): number | undefined {
   if (value === undefined || value.trim() === "") return undefined;
   const parsed = Number(value);
@@ -250,7 +260,7 @@ function extractActiveItems(xml: string, warnings: string[]): Item[] {
   const itemBodies = new Map<string, string>();
   for (const element of extractElements(itemsElement.body, "Item")) {
     const id = element.attrs.id;
-    if (id) itemBodies.set(id, decodeXmlText(element.body).trim());
+    if (id) itemBodies.set(id, decodeXmlText(itemTextOnly(element.body)).trim());
   }
   const sets = extractElements(itemsElement.body, "ItemSet");
   const activeSet = sets.find((set) => set.attrs.id === activeId) ?? sets[0];

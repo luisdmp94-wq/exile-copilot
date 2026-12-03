@@ -282,6 +282,46 @@ describe("la build de PoB2 desde un código importado", () => {
     expect(built.xml).toMatch(/<Slot name="Boots" itemId="\d+"\/>/);
   });
 
+  // 3-12-2026: la arquera de Luis. Su PoB2 guarda un «<ModRange/>» por
+  // modificador dentro de cada objeto; la web los leía como líneas y PoB2
+  // avisaba de 81 «líneas que no entiende» (76 eran estas etiquetas).
+  describe("las etiquetas <ModRange/> que PoB2 guarda dentro de cada objeto", () => {
+    const TAGS = '\n\t\t\t<ModRange id="1" range="0.5"/>\n\t\t\t<ModRange id="2" range="0.5"/>\n\t\t';
+    const tagged = xml.replace("+20 to maximum Mana</Item>", `+20 to maximum Mana${TAGS}</Item>`);
+    const read = readPobXml(tagged);
+    const witch = profileFromPob(read.partial, read.warnings, { league: "Estándar", patch: "0.5.5" }).profile;
+
+    it("no son líneas del objeto: ni en sus modificadores ni en su texto", () => {
+      expect(tagged).toContain("<ModRange");
+      expect(witch.items[0].modifiers.map((modifier) => modifier.text)).toEqual(imported.items[0].modifiers.map((modifier) => modifier.text));
+      expect(witch.items[0].rawText).toBe(imported.items[0].rawText);
+    });
+
+    it("un personaje guardado con ellas se limpia al leerlo y PoB2 no las recibe", () => {
+      // Como quedó guardado antes del arreglo: etiquetas en el texto y entre los modificadores.
+      const old = {
+        ...imported,
+        items: imported.items.map((item) => ({
+          ...item,
+          rawText: `${item.rawText}${TAGS}`,
+          modifiers: [...item.modifiers, { ...item.modifiers[0], text: '<ModRange id="1" range="0.5"/>' }],
+        })),
+      };
+      const healed = CharacterProfileSchema.parse(JSON.parse(JSON.stringify(old)));
+      expect(healed.items[0].modifiers.map((modifier) => modifier.text)).toEqual(imported.items[0].modifiers.map((modifier) => modifier.text));
+      const built = pobXmlForProfile(healed, data);
+      expect(built.notes.rebuilt).toEqual(["items"]);
+      expect(built.xml).not.toMatch(/&lt;ModRange/);
+      expect(built.xml).toContain("+20 to maximum Mana");
+    });
+
+    it("una línea de verdad con un «menor que» no se toma por etiqueta", () => {
+      const odd = parseItemText(["Rarity: Rare", "Doom Song", "Withered Wand", "--------", "+20 to maximum Mana", "Life < 50% grants Onslaught"].join("\n")).item;
+      const parsed = CharacterProfileSchema.parse({ ...JSON.parse(JSON.stringify(imported)), items: [{ ...odd, slot: "weapon" }] });
+      expect(parsed.items[0].modifiers.map((modifier) => modifier.text)).toContain("Life < 50% grants Onslaught");
+    });
+  });
+
   it("el orden de las habilidades no cuenta como cambio, y el XML no viaja al servidor", () => {
     const reordered = { ...imported, skills: [...imported.skills].reverse() };
     expect(pobXmlForProfile(reordered, data).notes.rebuilt).toEqual([]);

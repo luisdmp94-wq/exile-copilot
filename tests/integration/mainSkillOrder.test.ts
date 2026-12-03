@@ -4,6 +4,7 @@ import { deflateSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApiApp } from "../../server/app.js";
 import type { CharacterProfile } from "../../shared/domain.js";
+import { pobContentDigests } from "../../shared/pobBuild.js";
 
 const gem = (name: string) => `<Gem nameSpec="${name}" level="14" quality="0" enabled="true"/>`;
 const group = (main: string, supports: string[] = []) => `<Skill enabled="true">${gem(main)}${supports.map(gem).join("")}</Skill>`;
@@ -57,6 +58,16 @@ describe("la habilidad que hace el daño va la primera, por la API", () => {
     const { profile } = (await response.json()) as { profile: CharacterProfile };
     expect(names(profile)).toEqual(["Essence Drain", "Contagion", "Chaos Bolt", "Despair"]);
     expect(profile.pobImport?.damageSkillsFirst).toBe(true);
+  });
+
+  // 3-12-2026: la huella del equipo se tomaba con las bases en inglés y luego
+  // se traducían: todo personaje importado en español parecía «cambiado en la
+  // web» y PoB2 recibía sus objetos rehechos en vez de los del código.
+  it("recién importado en español, el equipo no cuenta como cambiado en la web", async () => {
+    const response = await call("/import/build", { content: pobCode, patch: "0.5.5", intent: "character", lang: "es" });
+    const { profile } = (await response.json()) as { profile: CharacterProfile };
+    expect(profile.items[0].baseType).not.toBe("Withered Wand");
+    expect(profile.pobImport?.itemsDigest).toBe(pobContentDigests(profile).items);
   });
 
   it("un personaje guardado con el orden viejo se ordena solo al abrirlo, y queda guardado así", async () => {

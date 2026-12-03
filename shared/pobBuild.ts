@@ -11,7 +11,7 @@
  * Lo usan «Tus números» (el motor de PoB2 en el navegador) y «Exportar a
  * PoB2». Sin DOM ni Node.
  */
-import { isSecondWeaponSetSlot, type CharacterProfile, type Item, type ItemSlot } from "./domain.js";
+import { isPobMarkupLine, isSecondWeaponSetSlot, type CharacterProfile, type Item, type ItemSlot } from "./domain.js";
 import { FORMER_GEM_NAMES } from "./gemCatalog.js";
 import { itemToEnglish, type ItemTranslations } from "./itemTranslation.js";
 import { exportClassName } from "./passiveTree.js";
@@ -222,7 +222,15 @@ const KIND_PREFIX: Partial<Record<string, string>> = { enchant: "{enchant}", run
 
 /** Texto del objeto que PoB2 sabe leer: el copiado del juego o uno hecho con sus líneas. */
 export function pobItemText(item: Item): { text: string; fromRaw: boolean } {
-  if (item.rawText && item.rawText.trim()) return { text: item.rawText.trim(), fromRaw: true };
+  if (item.rawText && item.rawText.trim()) {
+    // Lo guardado antes del 3-12-2026 puede traer etiquetas de PoB2 entre las líneas.
+    const text = item.rawText
+      .split("\n")
+      .filter((line) => !isPobMarkupLine(line))
+      .join("\n")
+      .trim();
+    return { text, fromRaw: true };
+  }
   const lines = [`Rarity: ${RARITY_NAME[item.rarity]}`];
   if (item.rarity === "rare" || item.rarity === "unique") lines.push(item.name);
   lines.push(item.baseType || item.name);

@@ -1559,3 +1559,30 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   daño no cuenta cuánto da cada línea (15 % vale como 40 %); la defensa sí.
 - **Comprobado:** lint, 2168 pruebas, `npm run build` y los ocho recorridos
   del navegador en verde, con la IA apagada.
+
+### 3-12 · «PoB2 no entiende 81 líneas de tu equipo»: 76 no eran líneas
+
+- **De dónde sale:** la arquera de Luis. La web le avisaba de 81 líneas de su
+  equipo que PoB2 no entendía.
+- **La causa:** las versiones nuevas de PoB2 guardan dentro de cada objeto un
+  `<ModRange id="1" range="0.5"/>` por modificador. La web leía esas
+  etiquetas como si fueran líneas del objeto: 83 de sus 193 «modificadores»
+  eran eso, y 76 de las 81 líneas del aviso. Las pruebas no lo veían porque
+  los códigos de ejemplo son de un PoB2 más viejo, sin esas etiquetas.
+- **Tres arreglos:**
+  - al leer el código, el texto del objeto va sin sus elementos hijos
+    (`itemTextOnly` en `server/adapters/pobXml.ts`; vale también para el
+    lector del navegador, que usa el mismo);
+  - los personajes ya guardados se limpian solos al leerlos (`ItemSchema`
+    quita esos «modificadores») y, al pasarlos a PoB2, el texto del objeto va
+    sin las etiquetas (`pobItemText`). No hace falta reimportar;
+  - la huella del equipo se rehace después de traducirlo al español. Antes,
+    todo personaje importado en español parecía «cambiado en la web» y PoB2
+    recibía sus objetos rehechos en vez de los del código.
+- **Medido con su código en una copia local aislada:** de 81 a 5, recién
+  importado y también simulando el personaje guardado de antes. Las 5 que
+  quedan son de verdad cosas que PoB2 0.23.1 no modela (el alcance reducido y
+  el fuego espectral de La maldición de Fairgraves, y tres amuletos y viales
+  únicos). La vida que calcula PoB2 es la misma que antes: 1689.
+- **Comprobado:** lint, 2172 pruebas, `npm run build` y los ocho recorridos
+  del navegador en verde, con la IA apagada.

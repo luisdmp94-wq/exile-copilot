@@ -3,6 +3,7 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { itemToSpanish, type ItemTranslations } from "../shared/itemTranslation.js";
+import { pobContentDigests } from "../shared/pobBuild.js";
 import { ZodError } from "zod";
 import {
   ExportBuildRequestSchema,
@@ -853,6 +854,12 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       if (lang !== "en" && result.profile !== undefined) {
         const tables = itemTables();
         result.profile.items = result.profile.items.map((item) => itemToSpanish(item, tables.translations, tables.gems));
+        // La huella del equipo se tomó con las bases en inglés. Sin rehacerla,
+        // todo personaje importado en español parecía «cambiado en la web» y
+        // PoB2 recibía los objetos rehechos en vez de los del código.
+        if (result.profile.pobImport?.itemsDigest) {
+          result.profile.pobImport = { ...result.profile.pobImport, itemsDigest: pobContentDigests(result.profile).items };
+        }
       }
       // Un plan oficial viaja con la resolución de sus ids contra el registro
       // de GGG. La resolución es PARALELA: el `.build` crudo no se toca.

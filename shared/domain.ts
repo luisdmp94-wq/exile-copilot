@@ -168,6 +168,11 @@ export const WeaponCombatStatsSchema = z.object({
 });
 export type WeaponCombatStats = z.infer<typeof WeaponCombatStatsSchema>;
 
+/** Una etiqueta de PoB2 («<ModRange id="1" range="0.5"/>») guardada como si fuera una línea del objeto. */
+export function isPobMarkupLine(line: string): boolean {
+  return /^\s*<\/?[A-Za-z][^<>]*>\s*$/.test(line);
+}
+
 export const ItemSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -178,7 +183,14 @@ export const ItemSchema = z.object({
   rarity: ItemRarity.default("rare"),
   itemLevel: z.number().int().optional(),
   quality: z.number().int().optional(),
-  modifiers: z.array(ModifierSchema).default([]),
+  // Los personajes importados antes del 3-12-2026 guardaron las etiquetas de
+  // PoB2 como modificadores: se quitan al leerlos, estén donde estén.
+  modifiers: z
+    .array(ModifierSchema)
+    .default([])
+    .transform((list) =>
+      list.some((modifier) => isPobMarkupLine(modifier.text)) ? list.filter((modifier) => !isPobMarkupLine(modifier.text)) : list,
+    ),
   requirements: ItemRequirementsSchema.optional(),
   /** Ausente cuando el texto pegado no declara propiedades visibles de arma. */
   weaponStats: WeaponCombatStatsSchema.optional(),
