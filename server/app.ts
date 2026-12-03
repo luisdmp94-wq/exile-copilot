@@ -165,6 +165,9 @@ import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
 import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
+import { buildOverlayLink } from "./overlay/overlayLink.js";
+import { encodeOverlayLink } from "../shared/overlayLink.js";
+import { OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
   AreaBeaconSchema,
   UseBeaconSchema,
@@ -1160,6 +1163,28 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
         );
       }
       res.json({ profile: migration.profile });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // GET /character/:id/overlay-link — el «código para el overlay» de un personaje.
+  // Solo para su dueño (la misma cookie que lo guarda). Sale de reglas, sin IA: no
+  // gasta cupo. El overlay no llama aquí: el jugador copia el código y lo pega allí.
+  app.get("/character/:id/overlay-link", (req, res, next) => {
+    try {
+      const row = characterForVisitor(req.params.id, res)!;
+      const profile = repairStoredProfile(CharacterProfileSchema.parse(JSON.parse(row.payload))).profile;
+      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge });
+      res.json(
+        OverlayLinkResponseSchema.parse({
+          code: encodeOverlayLink(link),
+          name: link.name,
+          level: link.level,
+          todo: link.todo.length,
+          passives: link.passives.length,
+        }),
+      );
     } catch (err) {
       next(err);
     }

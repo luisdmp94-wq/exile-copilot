@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, PictureInPicture2 } from "lucide-react";
+import { ChevronDown, ClipboardCopy, Download, PictureInPicture2 } from "lucide-react";
+import type { CharacterProfile } from "@shared/domain.js";
 import { overlayDownloadPath, type VentanitaStatus } from "@shared/ventanita.js";
 import { Badge } from "@/components/ui/badge";
 import { texts, useText } from "@/i18n/lang";
@@ -11,7 +12,7 @@ const TEXT = texts(
     hook: "Los pasos de esta guía, encima del juego mientras juegas.",
     open: "Descargar para Windows",
     testing: "En pruebas",
-    lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía: actos 1 a 4 y los tres interludios.",
+    lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía: actos 1 a 4 y los tres interludios. En mapas, el jefe de cada mapa y con qué pega.",
     points: [
       "Lee el registro del juego (Client.txt) y mira si el juego está delante, para esconderse cuando no juegas. No toca el juego.",
       "No manda nada tuyo. Solo pregunta aquí, de vez en cuando, si hay una versión nueva.",
@@ -23,13 +24,22 @@ const TEXT = texts(
     notYet: "Todavía no está publicado. Vuelve en unos días.",
     checking: "Mirando si hay una versión publicada…",
     feedback: "Está en pruebas: si algo falla, cuéntalo con «Avisar de un problema», al pie de la página.",
+    linkTitle: "Lleva tu personaje al overlay",
+    linkLead: "Con él, el overlay te dice si vas bien contra el jefe de cada mapa, qué tienes pendiente y qué pasiva coger al subir de nivel.",
+    linkCopy: (name: string) => `Copiar «${name}» para el overlay`,
+    linkCopying: "Preparando…",
+    linkCopied: "Copiado. Ahora, en el overlay: pulsa el engranaje ⚙ y «Pegar mi personaje».",
+    linkManual: "No he podido copiarlo solo. Selecciona este texto, cópialo y, en el overlay, pulsa ⚙ y «Pegar mi personaje»:",
+    linkFailed: "No he podido prepararlo. Tu personaje tiene que estar guardado en la web: ábrelo, guárdalo y prueba otra vez.",
+    linkNoCharacter: "Primero carga tu personaje en la web. Después tendrás aquí un botón para llevarlo al overlay.",
+    linkNote: "Es un texto corto con tus resistencias, tu vida y los consejos del Mentor. Va por el portapapeles: el overlay no se conecta a tu cuenta. Si cambias de equipo, cópialo otra vez.",
   },
   {
     title: "Exile Copilot overlay",
     hook: "This guide's steps, on top of the game while you play.",
     open: "Download for Windows",
     testing: "In testing",
-    lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step: acts 1 to 4 and the three interludes.",
+    lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step: acts 1 to 4 and the three interludes. In maps, each map's boss and what it hits with.",
     points: [
       "It reads the game's log (Client.txt) and checks whether the game is in front, to hide when you're not playing. It doesn't touch the game.",
       "It sends nothing of yours. It only asks here, now and then, whether there's a new version.",
@@ -41,6 +51,15 @@ const TEXT = texts(
     notYet: "It isn't published yet. Come back in a few days.",
     checking: "Checking whether a version is published…",
     feedback: "It's in testing: if something fails, tell us with \"Report a problem\" at the bottom of the page.",
+    linkTitle: "Take your character to the overlay",
+    linkLead: "With it, the overlay tells you whether you're fine against each map's boss, what you have pending and which passive to take when you level up.",
+    linkCopy: (name: string) => `Copy "${name}" for the overlay`,
+    linkCopying: "Preparing…",
+    linkCopied: "Copied. Now, in the overlay: click the gear ⚙ and «Pegar mi personaje».",
+    linkManual: "I couldn't copy it for you. Select this text, copy it and, in the overlay, click ⚙ and «Pegar mi personaje»:",
+    linkFailed: "I couldn't prepare it. Your character has to be saved on the site: open it, save it and try again.",
+    linkNoCharacter: "Load your character on the site first. Then you'll have a button here to take it to the overlay.",
+    linkNote: "It's a short text with your resistances, your life and the Mentor's advice, in Spanish like the overlay. It travels through the clipboard: the overlay doesn't connect to your account. If you change gear, copy it again.",
   },
 );
 
@@ -53,8 +72,25 @@ const TEXT = texts(
  * si hay una versión publicada; la web lo pregunta a su propio servidor, y
  * solo cuando alguien abre la tarjeta.
  */
-export function VentanitaCard({ openRequest = 0 }: { openRequest?: number }) {
+export function VentanitaCard({ openRequest = 0, profile = null }: { openRequest?: number; profile?: CharacterProfile | null }) {
   const t = useText(TEXT);
+  // El «código para el overlay»: se pide al pulsar y se copia. Si el navegador no deja copiar, se enseña para copiarlo a mano.
+  const [link, setLink] = useState<{ state: "idle" | "busy" | "copied" | "failed" } | { state: "manual"; code: string }>({ state: "idle" });
+  const copyLink = async () => {
+    if (!profile) return;
+    setLink({ state: "busy" });
+    try {
+      const { code } = await api.overlayLink(profile.id);
+      try {
+        await navigator.clipboard.writeText(code);
+        setLink({ state: "copied" });
+      } catch {
+        setLink({ state: "manual", code });
+      }
+    } catch {
+      setLink({ state: "failed" });
+    }
+  };
   const [open, setOpen] = useState(openRequest > 0);
   // Abrirla desde fuera (la portada, un enlace `?open=ventanita`). Cambia con cada petición.
   const [seenRequest, setSeenRequest] = useState(openRequest);
@@ -133,6 +169,45 @@ export function VentanitaCard({ openRequest = 0 }: { openRequest?: number }) {
             <p className="text-sm text-muted-foreground" data-testid="ventanita-sin-publicar">
               {t.notYet}
             </p>
+          )}
+        </div>
+        <div className="mt-4 rounded-lg border border-border/60 bg-background/40 px-3 py-3" data-testid="ventanita-personaje">
+          <p className="text-sm font-semibold text-foreground">{t.linkTitle}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t.linkLead}</p>
+          {profile === null ? (
+            <p className="mt-2 text-sm text-muted-foreground" data-testid="ventanita-personaje-falta">
+              {t.linkNoCharacter}
+            </p>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => void copyLink()}
+                disabled={link.state === "busy"}
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md border border-primary/50 bg-primary/10 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary/20 disabled:opacity-60"
+                data-testid="ventanita-personaje-copiar"
+              >
+                <ClipboardCopy className="size-4 shrink-0" aria-hidden="true" />
+                {link.state === "busy" ? t.linkCopying : t.linkCopy(profile.name.trim() || "…")}
+              </button>
+              <div aria-live="polite" data-testid="ventanita-personaje-estado" data-state={link.state}>
+                {link.state === "copied" && <p className="mt-2 text-sm text-emerald-300">{t.linkCopied}</p>}
+                {link.state === "failed" && <p className="mt-2 text-sm text-amber-200">{t.linkFailed}</p>}
+                {link.state === "manual" && (
+                  <>
+                    <p className="mt-2 text-sm text-amber-200">{t.linkManual}</p>
+                    <textarea
+                      readOnly
+                      rows={3}
+                      value={link.code}
+                      onFocus={(event) => event.currentTarget.select()}
+                      className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
+                    />
+                  </>
+                )}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{t.linkNote}</p>
+            </>
           )}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">{t.feedback}</p>
