@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  // `.tmp` es la carpeta de pruebas sueltas (fuera de git): no es código de la web.
+  globalIgnores(['dist', 'coverage', '.tmp']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

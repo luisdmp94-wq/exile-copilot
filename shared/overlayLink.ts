@@ -68,7 +68,10 @@ function fromBase64Url(code: string): string {
 const clean = (value: unknown, max = MAX_TEXT): string | null => {
   if (typeof value !== "string") return null;
   // Sin saltos de línea ni caracteres de control: en el overlay cada cosa es una línea.
-  const text = value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  const text = Array.from(value, (char) => (char < " " || char === "\u007f" ? " " : char))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
   return text ? text.slice(0, max) : null;
 };
 
