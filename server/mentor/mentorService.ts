@@ -64,7 +64,7 @@ import {
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
-import { answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
+import { answerFinalBossQuestion, answerGuideQuestion, asksAboutFight, guideAsk, guideInQuestion, guideLines, stepsNamedIn, type GuideKnowledge } from "./guideKnowledge.js";
 import {
   adoptSupportGroups,
   alreadySaid,
@@ -1991,6 +1991,10 @@ async function buildAnswer(
   // «¿Cómo mato al jefe del acto 3?»: la guía de ese acto, tal cual. Solo
   // cuando ninguna otra regla la ha reconocido.
   if (deps.guides && intent === "unsupported" && options.intentHint === undefined) {
+    // El jefe final, tal cual (3-12-2026): con la IA encendida salían las tres
+    // fases y la preparación («sube el hielo: Beira, anillo de zafiro») no.
+    const bossAnswer = answerFinalBossQuestion(deps.guides, options.question, lang);
+    if (bossAnswer !== null) return verbatimAnswer(options, normalizedQuestion, bossAnswer);
     const guideAnswer = answerGuideQuestion(deps.guides, options.question, lang);
     if (guideAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, guideAnswer);
   }

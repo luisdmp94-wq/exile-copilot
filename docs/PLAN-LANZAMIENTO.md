@@ -1322,3 +1322,31 @@ arriba, fijo?». Sí: ahí se ve en todas las pestañas.
   pulsando el botón desde Crafting.
 - Batería completa con la IA apagada: lint, 2135 pruebas, build y recorridos,
   todo en verde.
+
+### 3-12 · El jefe del acto: primero cómo prepararte (aviso de una jugadora)
+
+Primera opinión de una desconocida, en el Discord de Path of Exile
+(`#tooldev-general`). Preguntó «How do I beat the act 1 boss?» y dijo: cuenta
+lo que hace el jefe, no cómo ganarle. Esperaba «sube el hielo».
+
+Tenía razón, y el dato ya estaba en la guía (Beira, anillo de zafiro), en otro
+bloque. Con la IA encendida salían cuatro frases como mucho: las tres fases y
+poco más.
+
+- **Qué sale ahora:** quién es y con qué pega; «Antes de entrar» (cuánta
+  resistencia y de dónde sale); «La pelea», fase a fase.
+- **Sale entera y fija, sin pasar por la IA.** Igual que las respuestas del
+  primer día. La etiqueta ya no dice «IA» en esta respuesta.
+- **Vale para los cuatro actos** y también si se pregunta por el nombre
+  («¿cómo mato a Geonor?»). Otro jefe (Rudja) sigue como antes.
+- **De dónde sale la preparación:** en las guías, un consejo se marca con
+  `bossPrep` y el Mentor lo junta. Acto 1: 30–40 % de hielo, Beira y anillo de
+  zafiro. Acto 2: Hermanas de Garukhan (+10 % de rayo). Acto 3: anillos
+  prismáticos. Acto 4: los tres tatuajes.
+- Las repreguntas («¿y qué hago en la pelea?») siguen con la IA, como antes.
+- Después pidió más detalle de zonas (cofres con gemas). Luis: no, la guía es
+  corta a propósito. Comprobado en Maxroll: el alijo de Sierraclara da una gema
+  de **habilidad**, como dice la guía; ella decía de asistencia.
+- Comprobado en el navegador como visitante nuevo, en inglés.
+- Batería completa con la IA apagada: lint, 2140 pruebas, build y recorridos,
+  todo en verde.

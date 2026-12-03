@@ -260,6 +260,7 @@ export const ACT_THREE_GUIDE: ActGuide = {
         },
         {
           text: "Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
         {

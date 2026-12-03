@@ -7,7 +7,7 @@ import { createDatabase } from "../../server/db/database.js";
 import { MentorAiError, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
 import { classifyMentorQuestion } from "../../shared/mentorIntent.js";
 import { answerBasicsQuestion } from "../../server/mentor/basicsQuestions.js";
-import { answerGuideQuestion, guideInQuestion, loadGuideKnowledge, stepsNamedIn } from "../../server/mentor/guideKnowledge.js";
+import { answerFinalBossQuestion, answerGuideQuestion, guideInQuestion, loadGuideKnowledge, stepsNamedIn } from "../../server/mentor/guideKnowledge.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import {
   alreadySaid,
@@ -137,6 +137,50 @@ describe("las guías por acto como datos del Mentor", () => {
     expect(guideInQuestion(guides, "soy bruja y me matan mucho", "es")).toBeNull();
     expect(guideInQuestion(guides, "que hago en el campamento", "es")).toBeNull();
     expect(answerGuideQuestion(guides, "mis esbirros se mueren enseguida", "es")).toBeNull();
+  });
+
+  // 3-12-2026, aviso de una jugadora: la respuesta contaba las fases y no cómo prepararse.
+  it("al jefe final: primero cómo prepararse, después la pelea", () => {
+    for (const lang of ["es", "en"] as const) {
+      const act = guides[lang].find((guide) => guide.act === 1)!;
+      const bosses = act.blocks.find((block) => block.id === "jefes")!;
+      const answer = answerGuideQuestion(guides, lang === "en" ? "How do I beat the act 1 boss?" : "¿Cómo mato al jefe del acto 1?", lang)!;
+      // La resistencia y de dónde sale: la cifra, Beira y el anillo de zafiro.
+      expect(bosses.finalPrep).toHaveLength(3);
+      for (const line of bosses.finalPrep) expect(answer).toContain(`• ${line}`);
+      expect(answer).toMatch(lang === "en" ? /30–40% cold resistance[^]*Beira[^]*Sapphire Ring/ : /30–40 % de resistencia al hielo[^]*Beira[^]*anillo de zafiro/);
+      for (const card of bosses.finalCards) expect(answer).toContain(`• ${card}`);
+      expect(answer.indexOf(bosses.finalPrep[0]!)).toBeLessThan(answer.indexOf(bosses.finalCards[0]!));
+      expect(answer).toContain(lang === "en" ? "Before you go in:\n• " : "Antes de entrar:\n• ");
+      expect(answer).toContain(lang === "en" ? "The fight:\n• " : "La pelea:\n• ");
+      // La nota del acto diría lo mismo que el «entra con un 30–40 %»: no se repite.
+      expect(answer).not.toContain(act.focusNote!);
+    }
+  });
+
+  it("la preparación de cada acto sale de su guía; sin cifra propia, la abre la nota del acto", () => {
+    for (const act of [2, 3, 4]) {
+      const guide = guides.es.find((entry) => entry.act === act)!;
+      const bosses = guide.blocks.find((block) => block.id === "jefes")!;
+      const answer = answerGuideQuestion(guides, `como mato al jefe del acto ${act}?`, "es")!;
+      expect(bosses.finalPrep.length, `acto ${act}`).toBeGreaterThan(0);
+      const prep = [...(guide.focusNote ? [guide.focusNote] : []), ...bosses.finalPrep];
+      expect(answer).toContain(`Antes de entrar:\n${prep.map((line) => `• ${line}`).join("\n")}\n\nLa pelea:`);
+    }
+  });
+
+  it("por su nombre también es el jefe final; otro jefe sigue con lo que hay de él", () => {
+    const byAct = answerGuideQuestion(guides, "como mato al jefe del acto 1?", "es");
+    expect(answerGuideQuestion(guides, "como mato a geonor", "es")).toBe(byAct);
+    expect(answerGuideQuestion(guides, "el conde geonor me mata", "es")).toBe(byAct);
+    expect(answerFinalBossQuestion(guides, "how do I kill doryani", "en")).toContain("The fight:");
+    // Rudja es del acto 2 pero no es su jefe final: sin «La pelea» de Jamanra.
+    expect(answerFinalBossQuestion(guides, "como mato a rudja", "es")).toBeNull();
+    const rudja = answerGuideQuestion(guides, "como mato a rudja", "es")!;
+    expect(rudja).toContain("Rudja");
+    expect(rudja).not.toContain("Jamanra ·");
+    // Una pregunta por las recompensas del acto no es por el jefe.
+    expect(answerFinalBossQuestion(guides, "que recompensas hay en el acto 1", "es")).toBeNull();
   });
 
   it("sin IA, el Mentor ya no dice «no lo sé» al jefe del acto 3", async () => {
@@ -503,17 +547,39 @@ describe("el Mentor conversa", () => {
     expect(answer.answer).not.toContain("999");
   });
 
-  it("la guía del acto del que se habla llega a la IA, y un jefe se contesta con sus frases", async () => {
+  it("la guía del acto del que se habla llega a la IA, y la pelea se contesta con sus frases", async () => {
     let offered: MentorWriteInput["fichas"] = [];
     const { selector } = writer((input) => {
       offered = input.fichas;
       const circle = input.fichas.find((ficha) => ficha.texto.startsWith("Descarga estática"))!;
       return { intro: "Con Doryani, lo que más salva es esto.", fichas: [circle.id], cierre: null, enough: true };
     });
-    const answer = await answerMentorQuery({ ...BASE, question: "como mato al jefe del acto 3?" }, deps(selector));
+    const answer = await answerMentorQuery(
+      {
+        ...BASE,
+        question: "vale, y que hago en la pelea?",
+        conversation: [
+          { role: "player", text: "como mato al jefe del acto 3?" },
+          { role: "mentor", text: "Doryani, Taumaturgo real, al final, en Las cámaras negras." },
+        ],
+      },
+      deps(selector),
+    );
     expect(offered.some((ficha) => ficha.tema.includes("acto 3"))).toBe(true);
     expect(answer.answer).toContain("Descarga estática: ponte dentro del círculo y no te hace daño.");
     expect(answer.responseMode).toBe("ai");
+  });
+
+  // 3-12-2026: con la IA encendida salían las tres fases y la preparación se quedaba fuera.
+  it("«¿cómo mato al jefe del acto 1?» sale entera aunque haya IA: no pasa por el redactor", async () => {
+    const { selector, write } = writer((input) => ({ intro: "x", fichas: [input.fichas[0]!.id], cierre: "¿En qué fase te mata?", enough: true }));
+    const question = "¿Cómo mato al jefe del acto 1?";
+    const answer = await answerMentorQuery({ ...BASE, question }, deps(selector));
+    expect(write).not.toHaveBeenCalled();
+    expect(answer.responseMode).toBe("rules");
+    expect(answer.answer).toBe(answerFinalBossQuestion(guides, question, "es"));
+    expect(answer.answer).toContain("Beira");
+    expect(answer.answer).toContain("Fase 1");
   });
 
   it("los saludos y los botones de la web siguen como estaban: no pasan por el redactor", async () => {

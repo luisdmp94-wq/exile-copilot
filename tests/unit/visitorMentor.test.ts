@@ -90,6 +90,14 @@ describe("el Mentor contesta al visitante las dudas del juego", () => {
     expect(answer.answer).toContain(expected);
   });
 
+  // 3-12-2026, aviso de una jugadora: del jefe solo salían las fases, no cómo prepararse.
+  it("el jefe del acto 1, desde la portada: qué resistencia llevar y de dónde sale, antes que las fases", async () => {
+    const es = (await ask("¿Cómo mato al jefe del acto 1?")).answer;
+    expect(es).toMatch(/Antes de entrar:[^]*30–40 % de resistencia al hielo[^]*Beira[^]*anillo de zafiro[^]*La pelea:[^]*Fase 1/);
+    const en = (await ask("How do I beat the act 1 boss?", "en")).answer;
+    expect(en).toMatch(/Before you go in:[^]*30–40% cold resistance[^]*Beira[^]*Sapphire Ring[^]*The fight:[^]*Phase 1/);
+  });
+
   it("lo que pide un personaje no se contesta en general: dice que le falta", async () => {
     const answer = await ask("¿Qué mejoro ahora?");
     expect(answer.intent).toBe("next_improvement");

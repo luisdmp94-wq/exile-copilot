@@ -215,6 +215,7 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
         {
           lead: "The three Halls of the Dead tattoos give +5% to each resistance, free.",
           text: "Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can.",
+          bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],

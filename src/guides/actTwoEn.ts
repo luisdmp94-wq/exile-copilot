@@ -228,7 +228,8 @@ export const ACT_TWO_GUIDE_EN: ActGuide = {
         },
         {
           lead: "Sisters of Garukhan:",
-          text: "their shrine is in The Spires of Deshar, before the final boss.",
+          text: "their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],

@@ -250,6 +250,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
         {
           lead: "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis.",
           text: "Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
+          bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],

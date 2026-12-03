@@ -9,6 +9,10 @@ import { routeStepFullText, type ActGuide } from "../../src/guides/guide.js";
 import type { GuideKnowledge, GuideKnowledgeAct } from "../../server/mentor/guideKnowledge.js";
 
 function actKnowledge(guide: ActGuide): GuideKnowledgeAct {
+  const line = (tip: ActGuide["essentials"][number]) => `${tip.lead ? `${tip.lead} ` : ""}${tip.text}`;
+  // La preparación para el jefe final puede estar en cualquier bloque (la
+  // resistencia, en «Resistencias»): se junta en el de jefes, en su orden.
+  const finalPrep = guide.blocks.flatMap((block) => [...block.tips, ...(block.more ?? [])].filter((tip) => tip.bossPrep === true).map(line));
   return {
     act: guide.act,
     slug: guide.slug,
@@ -30,6 +34,7 @@ function actKnowledge(guide: ActGuide): GuideKnowledgeAct {
       finalLines: [...block.tips, ...(block.more ?? [])]
         .filter((tip) => tip.finalBoss === true)
         .map((tip) => `${tip.lead ? `${tip.lead} ` : ""}${tip.text}`),
+      finalPrep: block.id === "jefes" ? finalPrep : [],
     })),
     route: (guide.route ?? []).map((step) => ({
       zone: step.zone,

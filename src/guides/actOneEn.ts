@@ -149,9 +149,9 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
       ],
       tips: [
         {
-          lead: "Before going in:",
-          text: "30–40% cold resistance.",
+          text: "Go in with 30–40% cold resistance.",
           finalBoss: true,
+          bossPrep: true,
           sourceIds: ["wiki-geonor", "maxroll-subida"],
         },
       ],
@@ -210,10 +210,12 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
         },
         {
           text: "Beira of the Rotten Pack (Clearfell) drops a trophy that gives +10% cold resistance for good.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias"],
         },
         {
           text: "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
       ],

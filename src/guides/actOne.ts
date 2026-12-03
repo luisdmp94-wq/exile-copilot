@@ -155,9 +155,9 @@ export const ACT_ONE_GUIDE: ActGuide = {
       ],
       tips: [
         {
-          lead: "Antes de entrar:",
-          text: "30–40 % de resistencia al hielo.",
+          text: "Entra con un 30–40 % de resistencia al hielo.",
           finalBoss: true,
+          bossPrep: true,
           sourceIds: ["wiki-geonor", "maxroll-subida"],
         },
       ],
@@ -216,10 +216,12 @@ export const ACT_ONE_GUIDE: ActGuide = {
         },
         {
           text: "Beira, de la manada putrefacta (Sierraclara), suelta un trofeo que da +10 % de resistencia al hielo para siempre.",
+          bossPrep: true,
           sourceIds: ["wiki-resistencias"],
         },
         {
           text: "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
       ],

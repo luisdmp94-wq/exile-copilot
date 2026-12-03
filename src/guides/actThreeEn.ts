@@ -242,6 +242,7 @@ export const ACT_THREE_GUIDE_EN: ActGuide = {
         },
         {
           text: "Around level 35, vendors can have Prismatic Rings, with resistance to all three.",
+          bossPrep: true,
           sourceIds: ["maxroll-subida"],
         },
         {

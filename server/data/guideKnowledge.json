@@ -25,7 +25,7 @@
       "Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva."
      ],
      "lines": [
-      "Antes de entrar: 30–40 % de resistencia al hielo.",
+      "Entra con un 30–40 % de resistencia al hielo.",
       "Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.",
       "Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.",
       "El parche 0.5.3 le bajó el daño a sus rayos de luna y a sus tajos hacia atrás.",
@@ -38,10 +38,15 @@
       "Desde el 50 %: Se cura entero. Muévete sin parar y, en la niebla, solo esquiva."
      ],
      "finalLines": [
-      "Antes de entrar: 30–40 % de resistencia al hielo.",
+      "Entra con un 30–40 % de resistencia al hielo.",
       "Fase 1, golpe a golpe: su estocada helada (destello rojo) congela mucho. Si su embestida falla, sigue un tajo enorme a su espalda. Con los dos muros de hielo en V golpea por el medio.",
       "Fase de lobo: clava la espada rodeada de runas de escarcha e invoca hombres lobo: mátalos o aléjate. Al 50 % se cura entero; su golpe de sangre no se puede bloquear. Sal de las manchas de hielo antes de que salgan los pinchos. Desde el 25 % caen rayos de luna hasta el final. En la niebla no recibe daño y sale embistiendo seis veces.",
       "El parche 0.5.3 le bajó el daño a sus rayos de luna y a sus tajos hacia atrás."
+     ],
+     "finalPrep": [
+      "Entra con un 30–40 % de resistencia al hielo.",
+      "Beira, de la manada putrefacta (Sierraclara), suelta un trofeo que da +10 % de resistencia al hielo para siempre.",
+      "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor."
      ]
     },
     {
@@ -62,7 +67,8 @@
       "Maxroll aconseja tener un anillo de zafiro (hielo) hacia el nivel 15, antes de Geonor."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -80,7 +86,8 @@
       "Engarza runas de resistencia en tu equipo para tapar la que te falte."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -209,6 +216,9 @@
      "finalLines": [
       "Salir de la zona segura durante la tormenta de arena mata muy rápido. Mata a los esbirros que aparezcan.",
       "El parche 0.5.2 le bajó a Jamanra, la Abominación, alrededor de un 17 % de vida. Desde el 0.5.0 está en El Acorazado: si una guía antigua habla de una «vanguardia», ya no existe."
+     ],
+     "finalPrep": [
+      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final. Da +10 % de resistencia al rayo para siempre."
      ]
     },
     {
@@ -225,7 +235,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -234,14 +245,15 @@
      "cards": [],
      "lines": [
       "Promesas antiguas: lleva las reliquias de los clanes de Kabala y del sol al medallón del Valle de los titanes. Ganas un espacio más para viales.",
-      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final.",
+      "Hermanas de Garukhan: su santuario está en Las torres de Deshar, antes del jefe final. Da +10 % de resistencia al rayo para siempre.",
       "Hacia el nivel 30, los vendedores pueden tener botas con 20 % de velocidad, frascos colosales y amuletos de espíritu.",
       "Las Promesas antiguas también dan, a elegir, +30 % de cargas de viales o +30 % de duración de sus efectos. La elección se puede cambiar luego.",
       "Kabala, Reina constrictora (Keth): suelta un libro de especialización (2 puntos de pasiva de set de arma).",
       "El rhoa abandonado (Deshar): busca la Última carta al pie de las torres y llévasela a Shambrin. Da otro libro de especialización."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -254,7 +266,8 @@
       "La Prueba de las sekhemas (ascendencia): es dura si tu personaje es lento. Puedes volver más tarde, con más nivel."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -391,6 +404,9 @@
      ],
      "finalLines": [
       "Descarga estática: ponte dentro del círculo y no te hace daño. Pinchos en el suelo: no los pises."
+     ],
+     "finalPrep": [
+      "Hacia el nivel 35 los vendedores pueden tener anillos prismáticos, con resistencia a las tres."
      ]
     },
     {
@@ -409,7 +425,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -425,7 +442,8 @@
       "La Prueba de Caos se puede hacer cuando quieras después de vencer a Xyclucian."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -438,7 +456,8 @@
       "Mektul y La cámara fundida no hacen falta para la historia: si te cuesta, vuelve más tarde."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -592,7 +611,10 @@
       "Al 50 % y al 25 %: Cambia de fase y suma fuego, hielo y rayo. Muévete sin parar.",
       "Marca de Kitava: Se cura con el daño que te hace. Cuanto menos te pegue, antes cae."
      ],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": [
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas."
+     ]
     },
     {
      "id": "resistencias",
@@ -610,7 +632,8 @@
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -624,7 +647,8 @@
       "Arastas y Ngakanu tienen tiendas (hechizos y herrero) que puedes visitar antes de hacerlas."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -638,7 +662,8 @@
       "Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -776,7 +801,7 @@
       "From 50%: He heals to full. Keep moving and, in the mist, just dodge."
      ],
      "lines": [
-      "Before going in: 30–40% cold resistance.",
+      "Go in with 30–40% cold resistance.",
       "Phase 1, hit by hit: his frost thrust (red flash) freezes a lot. If his charge misses, a huge slash behind him follows. With the two ice walls in a V, hit him through the middle.",
       "Wolf phase: he plants his sword surrounded by frost runes and summons werewolves: kill them or move away. At 50% he heals to full; his blood strike can't be blocked. Leave the ice patches before the spikes come out. From 25%, moonbeams fall until the end. In the mist he takes no damage and comes out charging six times.",
       "Patch 0.5.3 lowered the damage of his moonbeams and backward slashes.",
@@ -789,10 +814,15 @@
       "From 50%: He heals to full. Keep moving and, in the mist, just dodge."
      ],
      "finalLines": [
-      "Before going in: 30–40% cold resistance.",
+      "Go in with 30–40% cold resistance.",
       "Phase 1, hit by hit: his frost thrust (red flash) freezes a lot. If his charge misses, a huge slash behind him follows. With the two ice walls in a V, hit him through the middle.",
       "Wolf phase: he plants his sword surrounded by frost runes and summons werewolves: kill them or move away. At 50% he heals to full; his blood strike can't be blocked. Leave the ice patches before the spikes come out. From 25%, moonbeams fall until the end. In the mist he takes no damage and comes out charging six times.",
       "Patch 0.5.3 lowered the damage of his moonbeams and backward slashes."
+     ],
+     "finalPrep": [
+      "Go in with 30–40% cold resistance.",
+      "Beira of the Rotten Pack (Clearfell) drops a trophy that gives +10% cold resistance for good.",
+      "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor."
      ]
     },
     {
@@ -813,7 +843,8 @@
       "Maxroll recommends having a Sapphire Ring (cold) around level 15, before Geonor."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -831,7 +862,8 @@
       "Socket resistance runes into your gear to cover whichever one you're missing."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -960,6 +992,9 @@
      "finalLines": [
       "Leaving the safe zone during the sandstorm kills you very fast. Kill the minions that show up.",
       "Patch 0.5.2 lowered Jamanra, the Abomination's life by about 17%. Since 0.5.0 he's in The Dreadnought: if an old guide mentions a “vanguard”, it no longer exists."
+     ],
+     "finalPrep": [
+      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good."
      ]
     },
     {
@@ -976,7 +1011,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -985,14 +1021,15 @@
      "cards": [],
      "lines": [
       "Ancient Vows: bring the relics from Kabala's clan and the sun clan to the medallion in the Valley of the Titans. You get one more charm slot.",
-      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss.",
+      "Sisters of Garukhan: their shrine is in The Spires of Deshar, before the final boss. It gives +10% lightning resistance for good.",
       "Around level 30, vendors can have boots with 20% movement speed, colossal flasks and spirit amulets.",
       "Ancient Vows also gives, your choice, +30% charm charges or +30% charm effect duration. You can change the choice later.",
       "Kabala, Constrictor Queen (Keth): drops a Book of Specialisation (2 weapon set passive points).",
       "The Abandoned Rhoa (Deshar): find the Final Letter at the foot of the spires and bring it to Shambrin. Gives another Book of Specialisation."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1005,7 +1042,8 @@
       "The Trial of the Sekhemas (ascendancy): it's hard if your character is slow. You can come back later, with more levels."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1142,6 +1180,9 @@
      ],
      "finalLines": [
       "Static blast: stand inside the circle and it does no damage. Spikes on the floor: don't step on them."
+     ],
+     "finalPrep": [
+      "Around level 35, vendors can have Prismatic Rings, with resistance to all three."
      ]
     },
     {
@@ -1160,7 +1201,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -1176,7 +1218,8 @@
       "You can do the Trial of Chaos whenever you like after beating Xyclucian."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1189,7 +1232,8 @@
       "Mektul and The Molten Vault aren't needed for the story: if he's too hard, come back later."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1343,7 +1387,10 @@
       "At 50% and 25%: He changes phase and adds fire, cold and lightning. Keep moving.",
       "Kitava's mark: He heals from the damage he deals to you. The less he hits you, the sooner he falls."
      ],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": [
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can."
+     ]
     },
     {
      "id": "resistencias",
@@ -1361,7 +1408,8 @@
       "The cap is still 75%."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "mejoras",
@@ -1375,7 +1423,8 @@
       "Arastas and Ngakanu have shops (spells and blacksmith) you can visit before doing them."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     },
     {
      "id": "trampas",
@@ -1389,7 +1438,8 @@
       "After act 4 come three Interludes before the maps. Each stretch takes away more resistance."
      ],
      "finalCards": [],
-     "finalLines": []
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [

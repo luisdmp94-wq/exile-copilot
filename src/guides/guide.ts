@@ -24,6 +24,13 @@ export interface GuideTip {
    * del acto. El Mentor lo usa para no mezclar jefes (tarea 15).
    */
   finalBoss?: boolean;
+  /**
+   * Preparación para el jefe final: qué llevar o coger ANTES de entrar (una
+   * resistencia, una recompensa, una pieza). Vale en cualquier bloque. El
+   * Mentor lo dice lo primero cuando preguntan cómo matar al jefe (3-12-2026:
+   * una jugadora pidió justo eso y la respuesta solo contaba las fases).
+   */
+  bossPrep?: boolean;
 }
 
 export interface GuideBlock {
