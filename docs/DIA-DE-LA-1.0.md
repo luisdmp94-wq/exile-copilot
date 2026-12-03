@@ -91,17 +91,25 @@ Si ese día se toca el texto de una guía por acto, después: `npm run data:guid
   verdad antes de subir.
 
 **3 bis. Textos del juego que cita el Mentor** (qué hace cada moneda básica y
-qué son la armadura, la evasión, los frascos, las resistencias…). Cuando
-poe2db tenga la 1.0:
+qué son la armadura, la evasión, los frascos, las resistencias…). Desde el
+3-12 salen de **los archivos del juego**, no de poe2db: se pueden leer en
+cuanto el parche esté en los servidores de GGG, sin esperar a nadie.
 
 ```
 npm run data:texts
 npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.test.ts
 ```
 
-- Desde el 1-12 trae también la tabla de cuánto oro cuesta devolver una
-  pasiva a cada nivel (la respuesta a «¿puedo cambiar las pasivas?»). Si
-  poe2db la quita o la cambia de sitio, el script falla y lo dice.
+- El script coge solo el número de versión (el que publica RePoE). Si aún no
+  lo trae, darlo a mano: `npm run data:texts -- --patch 1.0.0.X`.
+- **Si falla con «el esquema aún no conoce este parche»:** un parche grande
+  cambia las tablas del juego y la herramienta (`pathofexile-dat`) tarda unas
+  horas en ponerse al día. Mientras, vale el script antiguo, que lee poe2db:
+  `npm run data:texts:poe2db`. Repetir con el nuevo cuando funcione.
+- Trae también la tabla de cuánto oro cuesta devolver una pasiva a cada nivel
+  (la respuesta a «¿puedo cambiar las pasivas?») y por cuánto se multiplica
+  en la ascendencia. Si el juego las quita o las cambia de sitio, el script
+  falla y lo dice.
 - Escribe `server/data/gameTexts.json` (18 monedas y 16 palabras clave, en
   español y en inglés). Si una moneda o una palabra clave ya no existe, el
   script falla y dice cuál: quitarla de la lista de `scripts/refresh-game-texts.ts`

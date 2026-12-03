@@ -1,9 +1,10 @@
 {
-  "source": "https://poe2db.tw/sp/ y https://poe2db.tw/us/ (textos del cliente del juego)",
-  "fetchedAt": "2026-12-01",
+  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10",
+  "patch": "0.5.5.10",
+  "fetchedAt": "2026-12-03",
   "currencies": {
     "Scroll_of_Wisdom": {
-      "source": "https://poe2db.tw/sp/Scroll_of_Wisdom",
+      "source": "Metadata/Items/Currency/CurrencyIdentification",
       "es": {
         "name": "Pergamino de sabiduría",
         "effect": "Identifica un objeto",
@@ -16,11 +17,11 @@
       }
     },
     "Orb_of_Transmutation": {
-      "source": "https://poe2db.tw/sp/Orb_of_Transmutation",
+      "source": "Metadata/Items/Currency/CurrencyUpgradeToMagic",
       "es": {
         "name": "Orbe de transmutación",
         "effect": "Mejora un objeto de normal a mágico y le otorga 1 modificador",
-        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto normal para aplicarlo."
       },
       "en": {
         "name": "Orb of Transmutation",
@@ -29,7 +30,7 @@
       }
     },
     "Orb_of_Augmentation": {
-      "source": "https://poe2db.tw/sp/Orb_of_Augmentation",
+      "source": "Metadata/Items/Currency/CurrencyAddModToMagic",
       "es": {
         "name": "Orbe de aumento",
         "effect": "Mejora un objeto mágico agregándole un nuevo modificador aleatorio",
@@ -42,7 +43,7 @@
       }
     },
     "Regal_Orb": {
-      "source": "https://poe2db.tw/sp/Regal_Orb",
+      "source": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
       "es": {
         "name": "Orbe regio",
         "effect": "Mejora un objeto de mágico a raro y le agrega 1 modificador",
@@ -55,7 +56,7 @@
       }
     },
     "Orb_of_Alchemy": {
-      "source": "https://poe2db.tw/sp/Orb_of_Alchemy",
+      "source": "Metadata/Items/Currency/CurrencyUpgradeToRare",
       "es": {
         "name": "Orbe de alquimia",
         "effect": "Mejora un objeto normal o mágico a raro y le otorga 4 modificadores",
@@ -68,7 +69,7 @@
       }
     },
     "Exalted_Orb": {
-      "source": "https://poe2db.tw/sp/Exalted_Orb",
+      "source": "Metadata/Items/Currency/CurrencyAddModToRare",
       "es": {
         "name": "Orbe exaltado",
         "effect": "Mejora un objeto raro agregándole un nuevo modificador aleatorio",
@@ -81,11 +82,11 @@
       }
     },
     "Chaos_Orb": {
-      "source": "https://poe2db.tw/sp/Chaos_Orb",
+      "source": "Metadata/Items/Currency/CurrencyRerollRare",
       "es": {
         "name": "Orbe de caos",
         "effect": "Elimina un modificador aleatorio y mejora un objeto raro con un nuevo modificador aleatorio",
-        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto raro para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto raro para aplicarlo."
       },
       "en": {
         "name": "Chaos Orb",
@@ -94,7 +95,7 @@
       }
     },
     "Vaal_Orb": {
-      "source": "https://poe2db.tw/sp/Vaal_Orb",
+      "source": "Metadata/Items/Currency/CurrencyCorrupt",
       "es": {
         "name": "Orbe vaal",
         "effect": "Modifica un objeto de forma impredecible y lo corrompe",
@@ -107,7 +108,7 @@
       }
     },
     "Divine_Orb": {
-      "source": "https://poe2db.tw/sp/Divine_Orb",
+      "source": "Metadata/Items/Currency/CurrencyModValues",
       "es": {
         "name": "Orbe divino",
         "effect": "Aleatoriza los valores numéricos de los modificadores de un objeto",
@@ -120,11 +121,11 @@
       }
     },
     "Orb_of_Annulment": {
-      "source": "https://poe2db.tw/sp/Orb_of_Annulment",
+      "source": "Metadata/Items/Currency/CurrencyRemoveMod",
       "es": {
         "name": "Orbe de anulación",
         "effect": "Elimina un modificador aleatorio de un objeto",
-        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto mágico o raro para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto mágico o raro para aplicarlo."
       },
       "en": {
         "name": "Orb of Annulment",
@@ -133,11 +134,11 @@
       }
     },
     "Orb_of_Chance": {
-      "source": "https://poe2db.tw/sp/Orb_of_Chance",
+      "source": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
       "es": {
         "name": "Orbe de azar",
         "effect": "De forma impredecible, mejora un objeto de normal a único o lo destruye",
-        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un objeto normal para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un objeto normal para aplicarlo."
       },
       "en": {
         "name": "Orb of Chance",
@@ -146,7 +147,7 @@
       }
     },
     "Artificers_Orb": {
-      "source": "https://poe2db.tw/sp/Artificers_Orb",
+      "source": "Metadata/Items/Currency/CurrencyAddEquipmentSocket",
       "es": {
         "name": "Orbe del artesano",
         "effect": "Agrega un engarce para mejora a un arma marcial, una varita, un báculo o una armadura",
@@ -159,11 +160,11 @@
       }
     },
     "Armourers_Scrap": {
-      "source": "https://poe2db.tw/sp/Armourers_Scrap",
+      "source": "Metadata/Items/Currency/CurrencyArmourQuality",
       "es": {
         "name": "Restos de armaduras",
         "effect": "Mejora la calidad de una armadura",
-        "use": "Haz clic derecho sobre este objeto y luego clic izquierdo en una armadura para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en una armadura para aplicarlo."
       },
       "en": {
         "name": "Armourer's Scrap",
@@ -172,7 +173,7 @@
       }
     },
     "Blacksmiths_Whetstone": {
-      "source": "https://poe2db.tw/sp/Blacksmiths_Whetstone",
+      "source": "Metadata/Items/Currency/CurrencyWeaponQuality",
       "es": {
         "name": "Piedra de afilar",
         "effect": "Mejora la calidad de un arma marcial",
@@ -185,7 +186,7 @@
       }
     },
     "Arcanists_Etcher": {
-      "source": "https://poe2db.tw/sp/Arcanists_Etcher",
+      "source": "Metadata/Items/Currency/CurrencyMagicQuality",
       "es": {
         "name": "Buril del arcanista",
         "effect": "Mejora la calidad de una varita, un báculo o un cetro",
@@ -198,7 +199,7 @@
       }
     },
     "Gemcutters_Prism": {
-      "source": "https://poe2db.tw/sp/Gemcutters_Prism",
+      "source": "Metadata/Items/Currency/CurrencyGemQuality",
       "es": {
         "name": "Prisma del tallador de gemas",
         "effect": "Mejora la calidad de una gema de habilidad",
@@ -211,11 +212,11 @@
       }
     },
     "Glassblowers_Bauble": {
-      "source": "https://poe2db.tw/sp/Glassblowers_Bauble",
+      "source": "Metadata/Items/Currency/CurrencyFlaskQuality",
       "es": {
         "name": "Baratija de vidrio",
         "effect": "Mejora la calidad de un frasco",
-        "use": "Haz clic derecho en este objeto y luego haz clic izquierdo en un frasco para aplicarlo."
+        "use": "Haz clic derecho en este objeto y luego clic izquierdo en un frasco para aplicarlo. La calidad máxima es 20%."
       },
       "en": {
         "name": "Glassblower's Bauble",
@@ -224,7 +225,7 @@
       }
     },
     "Gold": {
-      "source": "https://poe2db.tw/sp/Gold",
+      "source": "Metadata/Items/Currency/GoldCoin",
       "es": {
         "name": "Oro",
         "effect": "Se puede gastar en los vendedores.",
@@ -250,7 +251,7 @@
     },
     "Evasion": {
       "es": {
-        "title": "Evasion",
+        "title": "Evasión",
         "text": "La evasión otorga una probabilidad de evadir los impactos de los enemigos, lo que impide que te impacten completamente. La probabilidad exacta de evadir también depende de la precisión del atacante."
       },
       "en": {
@@ -400,7 +401,7 @@
     }
   },
   "goldRespec": {
-    "source": "https://poe2db.tw/us/Gold",
+    "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10: tabla GoldRespecPrices y constante AscendancyRespecCost",
     "byLevel": [
       15,
       19,

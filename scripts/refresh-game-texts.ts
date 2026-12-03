@@ -1,45 +1,47 @@
 /**
- * Textos del propio juego que cita el Mentor (plan de lanzamiento, paso 3,
- * 30-11-2026): qué hace cada moneda básica y las definiciones de palabras
- * clave (armadura, evasión, frascos, resistencias…). Desde el 1-12-2026,
- * también la tabla de cuánto oro cuesta devolver una pasiva a cada nivel.
+ * Textos del propio juego que cita el Mentor: qué hace cada moneda básica, las
+ * definiciones de palabras clave (armadura, evasión, frascos, resistencias…) y
+ * la tabla de cuánto oro cuesta devolver una pasiva a cada nivel.
  *
- * Fuente: poe2db.tw/sp y poe2db.tw/us, que publican los textos del cliente en
- * español y en inglés. No se interpreta nada: se copia el texto tal cual.
+ * Fuente (desde el 3-12-2026): los archivos del juego, en español y en inglés,
+ * leídos con `scripts/lib/gameFiles.ts`. No se interpreta nada: se copia el
+ * texto tal cual, sin las marcas de palabra clave. Antes salía de poe2db; ese
+ * script sigue en `refresh-game-texts.poe2db.ts` (`npm run data:texts:poe2db`)
+ * por si el día de un parche el esquema de tablas aún no está al día.
  *
- * Uso: npm run data:texts   → escribe server/data/gameTexts.json
+ * Uso: npm run data:texts                     → escribe server/data/gameTexts.json
+ *      npm run data:texts -- --patch 0.5.5.10 → con una versión concreta
  * Repetirlo el día de un parche (docs/DIA-DE-LA-1.0.md): si una moneda o una
  * palabra clave deja de existir, el script falla y lo dice.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { compareEntries, describeChanges, readPrevious } from "./lib/dataDiff";
+import { exportGame, plainGameText, resolvePatch, rowBy, type GameLang } from "./lib/gameFiles";
 
-const BASE = "https://poe2db.tw";
-const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; exile-copilot-data)" };
+/** Monedas básicas que se encuentra un novato en la campaña: clave de la web → identificador del juego. */
+const CURRENCIES: Record<string, string> = {
+  Scroll_of_Wisdom: "Metadata/Items/Currency/CurrencyIdentification",
+  Orb_of_Transmutation: "Metadata/Items/Currency/CurrencyUpgradeToMagic",
+  Orb_of_Augmentation: "Metadata/Items/Currency/CurrencyAddModToMagic",
+  Regal_Orb: "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+  Orb_of_Alchemy: "Metadata/Items/Currency/CurrencyUpgradeToRare",
+  Exalted_Orb: "Metadata/Items/Currency/CurrencyAddModToRare",
+  Chaos_Orb: "Metadata/Items/Currency/CurrencyRerollRare",
+  Vaal_Orb: "Metadata/Items/Currency/CurrencyCorrupt",
+  Divine_Orb: "Metadata/Items/Currency/CurrencyModValues",
+  Orb_of_Annulment: "Metadata/Items/Currency/CurrencyRemoveMod",
+  Orb_of_Chance: "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+  Artificers_Orb: "Metadata/Items/Currency/CurrencyAddEquipmentSocket",
+  Armourers_Scrap: "Metadata/Items/Currency/CurrencyArmourQuality",
+  Blacksmiths_Whetstone: "Metadata/Items/Currency/CurrencyWeaponQuality",
+  Arcanists_Etcher: "Metadata/Items/Currency/CurrencyMagicQuality",
+  Gemcutters_Prism: "Metadata/Items/Currency/CurrencyGemQuality",
+  Glassblowers_Bauble: "Metadata/Items/Currency/CurrencyFlaskQuality",
+  Gold: "Metadata/Items/Currency/GoldCoin",
+};
 
-/** Monedas básicas que se encuentra un novato en la campaña (nombre de la página en poe2db). */
-const CURRENCIES = [
-  "Scroll_of_Wisdom",
-  "Orb_of_Transmutation",
-  "Orb_of_Augmentation",
-  "Regal_Orb",
-  "Orb_of_Alchemy",
-  "Exalted_Orb",
-  "Chaos_Orb",
-  "Vaal_Orb",
-  "Divine_Orb",
-  "Orb_of_Annulment",
-  "Orb_of_Chance",
-  "Artificers_Orb",
-  "Armourers_Scrap",
-  "Blacksmiths_Whetstone",
-  "Arcanists_Etcher",
-  "Gemcutters_Prism",
-  "Glassblowers_Bauble",
-  "Gold",
-] as const;
-
-/** Palabras clave del juego (id de poe2db). */
+/** Palabras clave del juego (su identificador en la tabla `KeywordPopups`). */
 const KEYWORDS = [
   "Armour",
   "Evasion",
@@ -59,102 +61,103 @@ const KEYWORDS = [
   "Waystone",
 ] as const;
 
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#039": "'", nbsp: " " };
-const decode = (text: string) => text.replace(/&(#?\w+);/g, (whole, name: string) => ENTITIES[name] ?? whole);
-const plain = (fragment: string) =>
-  decode(fragment.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, ""))
-    .replace(/\s+/g, " ")
-    .replace(/\s+([:,.%])/g, "$1")
-    .trim();
-
-async function get(url: string, attempt = 1): Promise<string> {
-  const response = await fetch(url, { headers: HEADERS });
-  if (!response.ok) {
-    if (attempt < 3) {
-      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
-      return get(url, attempt + 1);
-    }
-    throw new Error(`${response.status} al leer ${url}`);
-  }
-  return response.text();
-}
-
 interface CurrencyText {
   name: string;
   /** Lo que hace, con las palabras del juego. */
   effect: string;
-  /** Cómo se usa (la letra cursiva de la ficha), sin la línea de la pila. */
+  /** Cómo se usa (la letra cursiva de la ficha). */
   use: string;
 }
 
-function parseCurrency(page: string, url: string): CurrencyText {
-  const popup = /<div class="newItemPopup CurrencyPopup[\s\S]*?<div class="itemboximage">/.exec(page)?.[0];
-  if (!popup) throw new Error(`Sin ficha de moneda en ${url}`);
-  const name = /<span class="lc">([\s\S]*?)<\/span>/.exec(popup)?.[1];
-  const effects = [...popup.matchAll(/<div class="explicitMod">([\s\S]*?)<\/div>/g)].map((match) => plain(match[1]!));
-  const italic = /<div class="default fst-italic">([\s\S]*?)<\/div>/.exec(popup)?.[1] ?? "";
-  const use = italic
-    .split(/\r?\n|<br\s*\/?>/)
-    .map(plain)
-    .filter((line) => line.length > 0 && !/^shift/i.test(line))
-    .join(" ");
-  if (!name || (effects.length === 0 && use.length === 0)) throw new Error(`Ficha vacía en ${url}`);
-  return { name: plain(name), effect: effects.join(" "), use };
-}
+const LANGS: Array<[GameLang, "es" | "en"]> = [
+  ["Spanish", "es"],
+  ["English", "en"],
+];
 
-function parseKeyword(fragment: string, url: string): { title: string; text: string } {
-  const title = /<h5 class="card-header">([\s\S]*?)<\/h5>/.exec(fragment)?.[1];
-  const body = /<div class="keyword-body">([\s\S]*?)<\/div><\/div>/.exec(fragment)?.[1];
-  if (!title || !body) throw new Error(`Sin definición en ${url}`);
-  const text = plain(body);
-  if (text.length < 10) throw new Error(`Definición vacía en ${url}`);
-  return { title: plain(title), text };
-}
+const game = exportGame(await resolvePatch(), [
+  { name: "BaseItemTypes", columns: ["Id", "Name"] },
+  { name: "CurrencyItems", columns: ["BaseItemType", "Directions", "Description"] },
+  { name: "KeywordPopups", columns: ["Id", "Term", "Definition"] },
+  { name: "GoldRespecPrices", columns: ["Level", "Cost"] },
+  { name: "GameConstants", columns: ["Id", "Value", "Divisor"] },
+]);
+console.log(`${game.source}\n`);
 
 const currencies: Record<string, { source: string; es: CurrencyText; en: CurrencyText }> = {};
-for (const slug of CURRENCIES) {
-  const es = parseCurrency(await get(`${BASE}/sp/${slug}`), `${BASE}/sp/${slug}`);
-  const en = parseCurrency(await get(`${BASE}/us/${slug}`), `${BASE}/us/${slug}`);
-  currencies[slug] = { source: `${BASE}/sp/${slug}`, es, en };
-  console.log(`moneda  ${es.name} / ${en.name}`);
+for (const [slug, id] of Object.entries(CURRENCIES)) {
+  const text = {} as { es: CurrencyText; en: CurrencyText };
+  for (const [lang, key] of LANGS) {
+    const base = rowBy(game.table(lang, "BaseItemTypes"), "Id", id, `Moneda ${slug}`);
+    const row = game.table(lang, "CurrencyItems").find((entry) => entry.BaseItemType === base._index);
+    if (!row) throw new Error(`Moneda ${slug}: «${id}» ya no está entre las monedas del juego.`);
+    const name = plainGameText(String(base.Name));
+    const effect = plainGameText(String(row.Description ?? ""));
+    const use = plainGameText(String(row.Directions ?? ""));
+    if (!name || (!effect && !use)) throw new Error(`Moneda ${slug}: ficha vacía en ${lang}.`);
+    text[key] = { name, effect, use };
+  }
+  currencies[slug] = { source: id, ...text };
+  console.log(`moneda  ${text.es.name} / ${text.en.name}`);
 }
 
 const keywords: Record<string, { es: { title: string; text: string }; en: { title: string; text: string } }> = {};
 for (const id of KEYWORDS) {
-  const query = `hover?s=${encodeURIComponent(`Data\\KeywordPopups/${id}`)}`;
-  const es = parseKeyword(await get(`${BASE}/sp/${query}`), `${BASE}/sp/${query}`);
-  const en = parseKeyword(await get(`${BASE}/us/${query}`), `${BASE}/us/${query}`);
-  keywords[id] = { es, en };
-  console.log(`palabra ${id}: ${es.text.slice(0, 60)}…`);
+  const entry = {} as { es: { title: string; text: string }; en: { title: string; text: string } };
+  for (const [lang, key] of LANGS) {
+    const row = rowBy(game.table(lang, "KeywordPopups"), "Id", id, "Palabra clave");
+    const title = plainGameText(String(row.Term));
+    const text = plainGameText(String(row.Definition));
+    if (!title || text.length < 10) throw new Error(`Palabra clave ${id}: definición vacía en ${lang}.`);
+    entry[key] = { title, text };
+  }
+  keywords[id] = entry;
+  console.log(`palabra ${id}: ${entry.es.text.slice(0, 60)}…`);
 }
 
 /**
- * Cuánto oro cuesta devolver una pasiva, por nivel del personaje: la tabla
- * «Gold Respec» de la ficha del oro (datos del cliente que publica poe2db).
- * Encima de la tabla pone por cuánto se multiplica para la ascendencia.
+ * Cuánto oro cuesta devolver una pasiva, por nivel del personaje (tabla
+ * `GoldRespecPrices`), y por cuánto se multiplica para un punto de ascendencia
+ * (constante `AscendancyRespecCost`).
  */
-function parseGoldRespec(page: string, url: string): { source: string; byLevel: number[]; ascendancyTimes: number } {
-  const pane = /<div id="GoldRespec"[\s\S]*?<\/table>/.exec(page)?.[0];
-  if (!pane) throw new Error(`Sin tabla «Gold Respec» en ${url}`);
-  const rows = [...pane.matchAll(/<tr><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)].map((match) => [Number(match[1]), Number(match[2])] as const);
-  const ascendancy = /Ascendancy:\s*Gold\*(\d+(?:\.\d+)?)/.exec(pane)?.[1];
-  if (rows.length < 90 || !ascendancy) throw new Error(`Tabla «Gold Respec» incompleta en ${url}`);
-  rows.forEach(([level], index) => {
-    if (level !== index + 1) throw new Error(`Tabla «Gold Respec» desordenada en ${url} (fila ${index + 1})`);
-  });
-  return { source: url, byLevel: rows.map(([, gold]) => gold), ascendancyTimes: Number(ascendancy) };
-}
+const respecRows = game.table("English", "GoldRespecPrices");
+if (respecRows.length < 90) throw new Error(`La tabla del oro por devolver pasivas trae ${respecRows.length} niveles (se esperaban 90 o más).`);
+respecRows.forEach((row, index) => {
+  if (row.Level !== index + 1 || !Number.isInteger(row.Cost) || (row.Cost as number) <= 0) {
+    throw new Error(`La tabla del oro por devolver pasivas está desordenada en la fila ${index + 1}.`);
+  }
+});
+const ascendancy = rowBy(game.table("English", "GameConstants"), "Id", "AscendancyRespecCost", "Constante del juego");
+const ascendancyTimes = (ascendancy.Value as number) / ((ascendancy.Divisor as number) || 1);
+if (!(ascendancyTimes > 0)) throw new Error("La constante AscendancyRespecCost no trae un número válido.");
+const goldRespec = {
+  source: `${game.source}: tabla GoldRespecPrices y constante AscendancyRespecCost`,
+  byLevel: respecRows.map((row) => row.Cost as number),
+  ascendancyTimes,
+};
+console.log(`devolver pasivas: ${goldRespec.byLevel.length} niveles (nivel 1 = ${goldRespec.byLevel[0]} de oro), ascendencia ×${ascendancyTimes}`);
 
-const goldRespec = parseGoldRespec(await get(`${BASE}/us/Gold`), `${BASE}/us/Gold`);
-console.log(`devolver pasivas: ${goldRespec.byLevel.length} niveles (nivel 1 = ${goldRespec.byLevel[0]} de oro)`);
+const target = fileURLToPath(new URL("../server/data/gameTexts.json", import.meta.url));
+type Stored = { currencies?: Record<string, unknown>; keywords?: Record<string, unknown>; goldRespec?: { byLevel?: unknown; ascendancyTimes?: unknown } };
+const previous = readPrevious<Stored>(target);
+const flatten = (data: Stored | null): Map<string, string> => {
+  const entries = new Map<string, string>();
+  for (const [key, value] of Object.entries(data?.currencies ?? {})) {
+    const { es, en } = value as { es: CurrencyText; en: CurrencyText };
+    entries.set(`moneda ${key}`, JSON.stringify({ es, en }));
+  }
+  for (const [key, value] of Object.entries(data?.keywords ?? {})) entries.set(`palabra ${key}`, JSON.stringify(value));
+  if (data?.goldRespec) entries.set("oro por devolver pasivas", JSON.stringify([data.goldRespec.byLevel, data.goldRespec.ascendancyTimes]));
+  return entries;
+};
 
 const out = {
-  source: `${BASE}/sp/ y ${BASE}/us/ (textos del cliente del juego)`,
+  source: game.source,
+  patch: game.patch,
   fetchedAt: new Date().toISOString().slice(0, 10),
   currencies,
   keywords,
   goldRespec,
 };
-const target = fileURLToPath(new URL("../server/data/gameTexts.json", import.meta.url));
 writeFileSync(target, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`\nEscrito ${target}: ${Object.keys(currencies).length} monedas, ${Object.keys(keywords).length} palabras clave.`);
+if (previous) for (const line of describeChanges("textos del juego", compareEntries(flatten(previous), flatten(out)))) console.log(line);

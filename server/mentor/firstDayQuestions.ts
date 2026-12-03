@@ -8,7 +8,7 @@
  *
  * Ni IA ni conocimiento de memoria. Cada frase sale de una de estas fuentes,
  * y la respuesta lo dice:
- *  - textos del propio juego (`server/data/gameTexts.json`, de poe2db);
+ *  - textos del propio juego (`server/data/gameTexts.json`, de los archivos del juego);
  *  - las guías por acto de la web (`server/data/guideKnowledge.json`);
  *  - el árbol oficial de pasivas y los datos de gemas;
  *  - el personaje del jugador.
@@ -67,12 +67,21 @@ const shownDate = (iso: string, lang: AdviceLang) => {
   return lang === "en" ? iso : `${day}-${month}-${year}`;
 };
 
+/** De dónde salen las citas: los archivos del juego y su versión (o la fecha, si el archivo no la trae). */
 function gameSource(texts: GameTexts, lang: AdviceLang, plural = true): string {
-  return lang === "en"
-    ? `The quote${plural ? "s are" : " is"} the game's own text as published by poe2db (read on ${texts.fetchedAt}), no AI.`
+  const en = lang === "en";
+  const from = texts.patch
+    ? en
+      ? `game files, version ${texts.patch}`
+      : `archivos del juego, versión ${texts.patch}`
+    : en
+      ? `read on ${texts.fetchedAt}`
+      : `leído el ${texts.fetchedAt}`;
+  return en
+    ? `The quote${plural ? "s are" : " is"} the game's own text (${from}), no AI.`
     : plural
-      ? `Las citas son el texto del propio juego, tal como lo publica poe2db (leído el ${texts.fetchedAt}), sin IA.`
-      : `La cita es el texto del propio juego, tal como lo publica poe2db (leído el ${texts.fetchedAt}), sin IA.`;
+      ? `Las citas son el texto del propio juego (${from}), sin IA.`
+      : `La cita es el texto del propio juego (${from}), sin IA.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -339,8 +348,8 @@ function answerRaiseResistances(q: string, ctx: FirstDayContext): string | null 
     mine,
     en ? "How much you need: ask me “How much resistance do I need?”." : "Cuánta te hace falta: pregúntame «¿Cuánta resistencia necesito?».",
     en
-      ? "This comes from the game's own text (poe2db) and the site's act guides, no AI."
-      : "Sale del texto del propio juego (poe2db) y de las guías por acto de la web, sin IA.",
+      ? "This comes from the game's own text and the site's act guides, no AI."
+      : "Sale del texto del propio juego y de las guías por acto de la web, sin IA.",
   ]);
 }
 
@@ -478,7 +487,7 @@ export function answerRespecQuestion(question: string, ctx: FirstDayContext): st
     ? `• From when: he is in the towns once you revive him, in act ${HOODED_ONE_QUEST.act}. It's the quest “${quest.quest}”; in the game's own words: ${quote(quest.step, "en")}`
     : `• Desde cuándo: lo tienes en los pueblos desde que lo revives, en el acto ${HOODED_ONE_QUEST.act}. Es la misión «${quest.quest}»; con las palabras del juego: ${quote(quest.step, "es")}`;
 
-  // Cuánto: la tabla de poe2db, con cuatro niveles de muestra y el del personaje si se sabe.
+  // Cuánto: la tabla del juego, con cuatro niveles de muestra y el del personaje si se sabe.
   const table = texts?.goldRespec ?? null;
   const reading = ctx.profile && !visitorOf(ctx) ? readCharacterLevel(ctx.profile) : null;
   const mine = reading?.known ? goldRespecAt(texts, reading.level) : null;
@@ -500,8 +509,8 @@ export function answerRespecQuestion(question: string, ctx: FirstDayContext): st
       : `${shown.slice(0, -1).join(", ")} y ${shown.at(-1)}`;
     const yours = mine !== null && reading?.known ? (en ? ` At your level (${reading.level}): ${mine}.` : ` A tu nivel (${reading.level}): ${mine}.`) : "";
     cost = en
-      ? `• How much: it goes up with your level. poe2db's “Gold Respec” table lists ${listed}.${yours} Ascendancy points, ${table.ascendancyTimes} times as much.`
-      : `• Cuánto: sube con tu nivel. La tabla «Gold Respec» de poe2db pone ${listed}.${yours} Los puntos de ascendencia, ${table.ascendancyTimes} veces más.`;
+      ? `• How much: it goes up with your level. The game's own price table lists ${listed}.${yours} Ascendancy points, ${table.ascendancyTimes} times as much.`
+      : `• Cuánto: sube con tu nivel. La tabla de precios del juego pone ${listed}.${yours} Los puntos de ascendencia, ${table.ascendancyTimes} veces más.`;
   } else {
     cost = en
       ? "• How much: it goes up with your level (official 0.1.0e patch notes). The exact figure I don't know yet, and I won't make it up."
@@ -523,8 +532,8 @@ export function answerRespecQuestion(question: string, ctx: FirstDayContext): st
       ? "Before undoing anything: ask me “Where do I put my passive points?” and I'll tell you where to go next."
       : "Antes de deshacer nada: pregúntame «¿Dónde pongo los puntos de pasiva?» y te digo por dónde seguir.",
     en
-      ? `Source: the official patch notes for ${RESPEC_PATCH_NOTES.who.patch} and ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}) and poe2db's pages for gold and for the quest, read on ${HOODED_ONE_QUEST.fetchedAt}. No AI.`
-      : `Fuente: las notas oficiales de los parches ${RESPEC_PATCH_NOTES.who.patch} y ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}) y las fichas del oro y de la misión en poe2db, leídas el ${shownDate(HOODED_ONE_QUEST.fetchedAt, "es")}. Sin IA.`,
+      ? `Source: the official patch notes for ${RESPEC_PATCH_NOTES.who.patch} and ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}), the price table in the game files and poe2db's page for the quest, read on ${HOODED_ONE_QUEST.fetchedAt}. No AI.`
+      : `Fuente: las notas oficiales de los parches ${RESPEC_PATCH_NOTES.who.patch} y ${RESPEC_PATCH_NOTES.cost.patch} (${OFFICIAL_FORUM}), la tabla de precios de los archivos del juego y la ficha de la misión en poe2db, leída el ${shownDate(HOODED_ONE_QUEST.fetchedAt, "es")}. Sin IA.`,
   ]);
 }
 
@@ -566,7 +575,7 @@ function answerAfterCampaign(q: string, ctx: FirstDayContext): string | null {
     en
       ? `How the Interludes and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. The Exile Copilot overlay (in testing, Windows, Spanish only) does follow the three Interludes step by step.`
       : `Cómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. El overlay de Exile Copilot (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.`,
-    en ? "This comes from the site's guides and the game's own text (poe2db), no AI." : "Sale de las guías de la web y del texto del propio juego (poe2db), sin IA.",
+    en ? "This comes from the site's guides and the game's own text, no AI." : "Sale de las guías de la web y del texto del propio juego, sin IA.",
   ]);
 }
 
@@ -740,7 +749,7 @@ function answerMoreVsIncreased(q: string, ctx: FirstDayContext): string | null {
       `• «More»: cada uno multiplica por separado.${moreEs ? ` En español es «más»: ${quote(moreEs.replace(/\.$/, ""), "es")}.` : ""}`,
     ].join("\n"),
     "Con números (la cuenta es mía): dos «30 % increased» dan +60 %. Dos «30 % more» dan ×1,3 × 1,3 = ×1,69, o sea +69 %. Por eso, cuando ya llevas mucho «increased», un «more» del mismo tamaño sube más.",
-    `Lo dice Grinding Gear Games en las notas del parche ${official.patch} (${shownDate(official.postedAt, "es")}, en inglés): ${quote(official.quotes.terms, "es")}.${increasedEs || moreEs ? " Las frases en español son texto del juego (poe2db)." : ""} Sin IA.`,
+    `Lo dice Grinding Gear Games en las notas del parche ${official.patch} (${shownDate(official.postedAt, "es")}, en inglés): ${quote(official.quotes.terms, "es")}.${increasedEs || moreEs ? " Las frases en español son texto del juego." : ""} Sin IA.`,
   ]);
 }
 

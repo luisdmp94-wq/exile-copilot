@@ -1403,3 +1403,36 @@ tercera vuelta de la jugadora de Discord.
   canal aconseja sacar los datos de RePoE (datos del juego ya ordenados, PoE2
   al día) en vez de poe2db. Visto el 3-12: no le he encontrado textos en
   español, que es lo que hoy sale de poe2db.
+
+### 3-12 · Los datos salen del propio juego, no de poe2db (pieza 1 de 5)
+
+Decisión de Luis tras la charla de Discord: dejar de leer poe2db. El autor dijo
+que le parece bien cómo lo usamos, pero Luis no quiere depender de la web de
+nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
+
+- **Cómo:** los archivos del juego llevan dentro todos los textos en todos los
+  idiomas. Se leen de los servidores de actualización de GGG con
+  `pathofexile-dat` (herramienta abierta de la comunidad, licencia MIT). Queda
+  en `scripts/lib/gameFiles.ts`. RePoE hace lo mismo, pero solo publica PoE2
+  en inglés; de RePoE se toma el número de versión.
+- **Pieza 1, hecha:** monedas, palabras clave y tabla del oro
+  (`npm run data:texts`). Comparado con lo que había: 18 monedas y 16 palabras
+  clave en dos idiomas, todo igual salvo 7 retoques de redacción (el juego
+  dice «Evasión» con tilde; poe2db, sin ella). El multiplicador de la
+  ascendencia (×5) sale de una constante del juego.
+- **Lo que dice el Mentor:** donde ponía «tal como lo publica poe2db (leído el
+  1-12)», ahora «archivos del juego, versión 0.5.5.10».
+- **Red de seguridad para el día 11:** el script antiguo sigue ahí
+  (`npm run data:texts:poe2db`). Un parche grande cambia las tablas del juego
+  y la herramienta puede tardar horas en ponerse al día. Apuntado en
+  `docs/DIA-DE-LA-1.0.md`.
+- **Ventaja para el día 11:** ya no hay que esperar a que poe2db tenga el
+  parche, ni a que su español alcance a su inglés.
+- **Piezas que faltan, por orden:** gemas (`data:gems`; nombres, etiquetas,
+  arma y descripción salen directos; los efectos piden un traductor de
+  estadísticas, que es el trabajo gordo), traducción de objetos
+  (`data:items-en`), árbol de pasivas (`data:tree`) y emociones líquidas.
+- **Lo que seguirá citando poe2db:** unas pocas fichas leídas a mano (misión
+  del encapuchado, objetos de misión de los interludios, notas del oro) y los
+  enlaces de las guías por acto y de los planificadores. Eso es citar una
+  página, como se cita Maxroll; no es leerla con un programa.

@@ -3,8 +3,9 @@
  * las definiciones de palabras clave (armadura, frascos, resistencias…).
  *
  * Salen de `server/data/gameTexts.json`, que escribe `npm run data:texts`
- * copiando poe2db (cliente en español y en inglés). Aquí solo se leen y se
- * buscan frases dentro: nada se añade a lo que dice el juego.
+ * leyendo los archivos del juego en español y en inglés (desde el 3-12-2026;
+ * antes, poe2db). Aquí solo se leen y se buscan frases dentro: nada se añade
+ * a lo que dice el juego.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -14,10 +15,12 @@ const CurrencyTextSchema = z.object({ name: z.string().min(1), effect: z.string(
 const KeywordTextSchema = z.object({ title: z.string(), text: z.string().min(1) });
 const GameTextsSchema = z.object({
   source: z.string(),
+  /** Versión del juego de la que salen los textos. Falta en un archivo escrito con el script antiguo (poe2db). */
+  patch: z.string().optional(),
   fetchedAt: z.string(),
   currencies: z.record(z.string(), z.object({ source: z.string(), es: CurrencyTextSchema, en: CurrencyTextSchema })),
   keywords: z.record(z.string(), z.object({ es: KeywordTextSchema, en: KeywordTextSchema })),
-  /** Oro por devolver una pasiva a cada nivel del personaje (el primero es el nivel 1). Tabla «Gold Respec» de poe2db. */
+  /** Oro por devolver una pasiva a cada nivel del personaje (el primero es el nivel 1). Tabla `GoldRespecPrices` del juego. */
   goldRespec: z
     .object({ source: z.string(), byLevel: z.array(z.number().int().positive()).min(1), ascendancyTimes: z.number().positive() })
     .optional(),
@@ -59,7 +62,7 @@ export function keywordLead(texts: GameTexts | null, id: string, lang: "es" | "e
   return sentencesOf(text).slice(0, count).join(" ");
 }
 
-/** Oro que cuesta devolver una pasiva a ese nivel, según la tabla de poe2db; null si la tabla no llega. */
+/** Oro que cuesta devolver una pasiva a ese nivel, según la tabla del juego; null si la tabla no llega. */
 export function goldRespecAt(texts: GameTexts | null, level: number): number | null {
   if (!Number.isInteger(level) || level < 1) return null;
   return texts?.goldRespec?.byLevel[level - 1] ?? null;
