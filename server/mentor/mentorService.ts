@@ -1785,7 +1785,7 @@ function understoodAnswer(
   selector: MentorDecisionSelector,
   lang: AnswerLang,
 ): MentorAnswer {
-  // La etiqueta dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
+  // La evidencia plegada dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
   // Las dos cosas son ciertas; se dice qué ha hecho la IA y qué no.
   const footer = answer.answer.replace(
     lang === "en" ? /\bNo AI\.$/ : /\bSin IA\.$/,

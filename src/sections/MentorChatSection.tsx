@@ -58,11 +58,6 @@ const TEXT = texts(
       unsupported: "Fuera de lo que sé responder",
     } as Record<MentorAnswer["intent"], string>,
     suggestions: [...MENTOR_SUGGESTIONS] as string[],
-    modeAi: "IA fundamentada",
-    // Antes «Respaldo por reglas», en ámbar: parecía un error. Las reglas
-    // contestan bien; la causa técnica sigue en «Ver evidencia y limitaciones».
-    modeFallback: "Respuesta por reglas",
-    modeRules: "Reglas verificables",
     noProfileTitle: "Necesitas un personaje primero",
     noProfileBody:
       "Carga el ejemplo o importa tu build en «Mi personaje». Sin personaje no puedo responder nada con datos tuyos, y no voy a improvisar.",
@@ -140,9 +135,6 @@ const TEXT = texts(
       "What's my main problem?",
       "Why do you recommend this?",
     ],
-    modeAi: "Grounded AI",
-    modeFallback: "Answer from rules",
-    modeRules: "Checkable rules",
     noProfileTitle: "You need a character first",
     noProfileBody:
       "Load the example or import your build in “My character”. Without a character I can't answer anything with your data, and I won't make things up.",
@@ -258,13 +250,6 @@ export function MentorChatSection({
   const [question, setQuestion] = useState("");
   const { turns, loading, error } = mentor;
   const threadRef = useRef<HTMLDivElement | null>(null);
-  const latestAnswer = [...turns].reverse().find((turn) => turn.answer !== null)?.answer ?? null;
-  const modeLabel =
-    latestAnswer?.responseMode === "ai"
-      ? t.modeAi
-      : latestAnswer?.responseMode === "rules_fallback"
-        ? t.modeFallback
-        : t.modeRules;
 
   const patchBlocked =
     patchCompatibility !== null && !allowsPatchGuidance(patchCompatibility);
@@ -507,22 +492,11 @@ export function MentorChatSection({
 
   return (
     /* El título («Habla con tu Mentor») lo pone la sección que envuelve a este
-       componente. Aquí solo queda la procedencia de la respuesta, que sí cambia
-       con cada turno y no es un rótulo decorativo. */
+       componente. Cómo se hizo cada respuesta (IA o reglas) ya no va en un
+       rótulo arriba (3-12-2026, decisión de Luis: predisponía en contra antes
+       de leer): está dentro de «Ver evidencia y limitaciones» de cada turno. */
     <Card id="seccion-mentor-chat" data-testid="mentor-chat-principal" className="gap-0 border-0 bg-transparent py-0 shadow-none">
       <CardContent className="flex flex-col gap-3 px-0">
-        <Badge
-          variant="outline"
-          className={cn(
-            "w-fit",
-            latestAnswer?.responseMode === "ai"
-              ? "border-primary/45 bg-primary/10 text-primary"
-              : "text-muted-foreground",
-          )}
-          data-testid="mentor-modo"
-        >
-          {modeLabel}
-        </Badge>
         {profile === null ? (
           <Alert>
             <AlertTitle>{t.noProfileTitle}</AlertTitle>
@@ -794,8 +768,11 @@ function MentorAnswerDetail({
         </div>
       )}
 
-      {/* 3) Trazabilidad completa, solo cuando realmente existe evidencia. */}
-      {(answer.sources.length > 0 ||
+      {/* 3) Trazabilidad completa, solo cuando realmente existe evidencia. Una
+          respuesta en la que ha intervenido la IA la lleva siempre: es el único
+          sitio donde se dice. */}
+      {(answer.responseMode === "ai" ||
+        answer.sources.length > 0 ||
         answer.unverified.length > 0 ||
         answer.confidence !== null ||
         answer.fallbackReason != null ||
