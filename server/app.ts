@@ -167,7 +167,7 @@ import { createScreenshotReader, type ScreenshotReader } from "./advice/screensh
 import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
 import { buildOverlayLink } from "./overlay/overlayLink.js";
 import { encodeOverlayLink } from "../shared/overlayLink.js";
-import { OverlayLinkResponseSchema } from "../shared/ventanita.js";
+import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
   AreaBeaconSchema,
   UseBeaconSchema,
@@ -1175,6 +1175,37 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const row = characterForVisitor(req.params.id, res)!;
       const profile = repairStoredProfile(CharacterProfileSchema.parse(JSON.parse(row.payload))).profile;
+      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge });
+      res.json(
+        OverlayLinkResponseSchema.parse({
+          code: encodeOverlayLink(link),
+          name: link.name,
+          level: link.level,
+          todo: link.todo.length,
+          passives: link.passives.length,
+        }),
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /overlay/from-pob — el «código para el overlay» directamente de un código de
+  // Path of Building. Lo pide el overlay cuando el jugador pega ahí su código de PoB2
+  // (4-12-2026, Luis: «como no está actualizado en la página no está actualizado en el
+  // overlay»). Mismas reglas que el camino de la web, sin IA, y sin guardar nada.
+  app.post("/overlay/from-pob", guidanceLimiter, (req, res, next) => {
+    try {
+      const { content, name } = OverlayFromPobRequestSchema.parse(req.body);
+      const result = importBuild(content, importDefaults, "character");
+      if (result.detectedFormat !== "pob-code" || result.profile === undefined) {
+        throw new ApiHttpError(422, "codigo-pob-no-leido", "Eso no es un código de Path of Building 2 que se pueda leer.");
+      }
+      let profile = withDamageSkillsFirst(mentorGems, result.profile);
+      // En español, como queda al importarlo en la web: los consejos nombran las piezas así.
+      const tables = itemTables();
+      profile = { ...profile, items: profile.items.map((item) => itemToSpanish(item, tables.translations, tables.gems)) };
+      if (name !== undefined) profile = { ...profile, name };
       const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge });
       res.json(
         OverlayLinkResponseSchema.parse({

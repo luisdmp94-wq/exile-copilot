@@ -1821,3 +1821,33 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   arquera sin guardar nada (`.tmp/luis/prod-arquera.mts`): las cuatro
   preguntas contestan con sus números y con reglas, también con la IA de la
   web encendida.
+
+### 4-12 · Traer el personaje al overlay: dos pasos a la vista (overlay 0.1.13)
+
+- **Qué pasó:** Luis pulsó «Pegar mi personaje» en el overlay sin haber
+  copiado antes el código en la web, y salió «No veo un personaje en lo que
+  tienes copiado». Su frase: «entonces no está bien explicado o no se
+  entiende». Tenía razón: la ficha del jefe decía «⚙ → Pegar mi personaje» a
+  secas, y en la web el botón de copiar queda al fondo de la tarjeta.
+- **Qué puede hacer ahora el jugador:**
+  - En los ajustes del overlay, fila «Tu pj»: dos pasos numerados, cada uno
+    con su botón. 1, «Abrir la web»; 2, «Pegar mi personaje».
+  - «Abrir la web» abre `exilecopilot.com/?open=personaje-overlay`, que baja
+    hasta el botón «Copiar … para el overlay».
+  - Si pega sin haber copiado, el aviso dice qué falta (nada copiado, un
+    código de Path of Building, otra cosa) y trae el botón «Abrir la web». Ya
+    no sale en verde de «hecho».
+  - Lo mismo en el icono de la bandeja.
+- **Lo que no hace:** el overlay sigue sin leer el portapapeles por su
+  cuenta (solo al pulsar) y sin hablar con la web.
+- **Comprobado:** pruebas del overlay y de las rutas (279), `npm run build`
+  de la web. Overlay aislado y fuera de pantalla, también el empaquetado
+  0.1.13: pegar sin nada copiado, con un código de PoB2, y el camino entero
+  (abrir la web, pegar el código de la arquera). En producción el enlace baja
+  hasta el botón.
+- **Sin probar:** que «Abrir la web» abra de verdad el navegador (en las
+  pruebas no se abre, para no saltarle una ventana a Luis), y la instalación
+  al pulsar «Instalar ahora».
+- **Publicado:** web en main c84f995; overlay en `ventanita-guia` 782e391,
+  release `overlay-0.1.13`. La descarga desde la web da la huella de
+  `latest.yml`.

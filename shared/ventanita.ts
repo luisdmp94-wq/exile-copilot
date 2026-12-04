@@ -30,6 +30,18 @@ export const OverlayLinkResponseSchema = z.object({
 });
 export type OverlayLinkResponse = z.infer<typeof OverlayLinkResponseSchema>;
 
+/**
+ * `POST /api/overlay/from-pob`: el overlay manda el código de Path of Building
+ * que el jugador acaba de pegar y recibe su «código para el overlay». Así el
+ * personaje se pone al día sin pasar por la página. No se guarda nada.
+ */
+export const OverlayFromPobRequestSchema = z.object({
+  /** El código de PoB2, tal cual. El mismo tope que al importarlo en la web. */
+  content: z.string().min(1).max(2_000_000),
+  /** El nombre del personaje en el juego, para que la ficha no diga «importado desde PoB». */
+  name: z.string().trim().min(1).max(60).optional(),
+});
+
 export const VENTANITA_FILES = [
   "latest.yml",
   "ExileCopilotOverlay-Setup.exe",
