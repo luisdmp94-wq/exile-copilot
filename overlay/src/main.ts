@@ -906,6 +906,11 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return silence({ atlasGuide: false });
     case "apagar-pista":
       return updateSettings({ linkHint: false });
+    // Las flechas de la cabecera: lo mismo que Re Pág y Av Pág.
+    case "paso-atras":
+      return hand({ do: "move", delta: -1, mode: saved.settings.route });
+    case "paso-adelante":
+      return hand({ do: "move", delta: 1, mode: saved.settings.route });
     case "abrir-web":
       return openWebForCharacter();
     case "pegar-personaje":
