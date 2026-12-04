@@ -1851,3 +1851,36 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Publicado:** web en main c84f995; overlay en `ventanita-guia` 782e391,
   release `overlay-0.1.13`. La descarga desde la web da la huella de
   `latest.yml`.
+
+### 4-12 · Overlay 0.1.14: nada escondido abajo y el personaje al día con el código de PoB2
+
+- **Qué pasó:** Luis pegó su personaje y jugó. Dos quejas: «como no está
+  actualizado en la página no está actualizado en el overlay y no se
+  actualiza» y «no puedo bajar hacia abajo y ver qué hay debajo». Y una
+  pregunta justa: «¿por qué haces todo a medias?». El corte era un fallo: la
+  ventana tenía un tope de 600 píxeles y nunca se probó la guarida con el
+  personaje pegado y los ajustes abiertos a la vez.
+- **Qué puede hacer ahora el jugador:**
+  - Ver siempre el final: la ventana crece hasta el alto de la pantalla; con
+    los ajustes o las recompensas abiertas, las listas largas se apartan; si
+    aun así no cabe, se baja con la rueda.
+  - Poner su personaje al día en dos pasos: copiar el código en Path of
+    Building 2 y pulsar «Pegar mi personaje» en el overlay. No hace falta
+    importarlo antes en la web.
+  - Saber cuándo va atrasado: «El Mentor te aconsejaba (a nivel 75…)» y, en
+    los ajustes, «Ya eres nivel 78 y este es de cuando eras 75».
+- **Lo que no hace, y por qué:** no se pone al día solo. El juego no escribe
+  el equipo en su registro y solo se lo da a programas registrados (Path of
+  Building lo está; el registro de programas nuevos está cerrado).
+- **Cambia una promesa:** el overlay ya manda algo fuera, una sola cosa y
+  solo al pulsar: el código de PoB2, a `POST /api/overlay/from-pob`. La web
+  lo lee con las mismas reglas (sin IA) y no lo guarda. La tarjeta de la web
+  y el README lo dicen.
+- **Comprobado:** pruebas del overlay y de la ruta nueva; `npm run build`.
+  Aislado, con el caso de Luis (guarida, personaje pegado, ajustes
+  abiertos, pantalla de 937 de alto): se ve entero. Pantalla de 380: sale la
+  barra para bajar. Código de PoB2 de la arquera pegado: personaje traído.
+- **Sin probar:** la rueda del ratón de verdad (las pruebas no mueven la
+  rueda) y todo ello dentro del juego.
+- **Apartado, sin publicar:** el aspecto nuevo tipo guía de Polestar, en la
+  rama `overlay-aspecto-guia`, hasta que Luis diga si le vale.
