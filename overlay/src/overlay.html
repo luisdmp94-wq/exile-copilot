@@ -223,13 +223,116 @@
       /* «· 1 pendiente»: lo que quedó sin coger atrás, del color de lo dejado. */
       #pos .atras { flex: none; color: #f0997b; }
       #pos .va { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--oro); }
+
+      /* ── Aspecto de guía (4-12-2026) ─────────────────────────────────────────────
+         Luis: «revisa el diseño de Polestar con nuestra ventanita, porque no es igual».
+         De su ventana de guía se toma la estructura, no la marca: barra de pasos con
+         flechas, el sitio con su marcador, cada objetivo en su fila (icono, texto y
+         casilla a la derecha, el que toca resaltado), rayas finas entre partes, un
+         color por tipo de cosa y la barra de avance con su tanto por ciento. Va al
+         final para mandar sobre lo de arriba sin tocarlo. */
+      :root {
+        --texto: #f7f8fd; --suave: #c3cadd; --apagado: #9ba2b9; --oro: #e6ba66; --verde: #6bd999;
+        --azul: #94c9ff; --malva: #c7adff; --borde: rgba(255, 255, 255, 0.14); --raya: rgba(255, 255, 255, 0.1);
+        --fondo: rgba(13, 17, 32, 0.8);
+      }
+      body.fondo-clara { --fondo: rgba(13, 17, 32, 0.6); }
+      body.fondo-opaca { --fondo: rgba(13, 17, 32, 0.95); }
+      .caja { border-radius: 3px; padding: 0 0 6px; }
+      /* Cada parte lleva su margen: así las rayas llegan de lado a lado, como en una ventana. */
+      .caja > * { margin-left: 12px; margin-right: 12px; }
+      .caja > .cabecera { margin: 0; padding: 6px 12px; gap: 4px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid var(--raya); font-size: 12px; color: var(--texto); font-weight: 600; }
+      .nav { flex-shrink: 0; width: 16px; height: 18px; border-radius: 3px; font-size: 15px; line-height: 16px; text-align: center; color: var(--suave); cursor: pointer; }
+      .nav:hover { color: var(--oro); background: rgba(230, 186, 102, 0.16); }
+      body.fuera .nav, body.minimizada .nav { display: none; }
+      #asa, #engranaje, #minimizar { color: var(--apagado); }
+      #asa:hover, #engranaje:hover, #minimizar:hover, body.con-ajustes #engranaje { background: rgba(230, 186, 102, 0.16); }
+      .tag { font-size: 10px; font-weight: 600; border-radius: 2px; padding: 1px 6px; }
+      .tag.clave { background: rgba(230, 186, 102, 0.2); color: var(--oro); }
+      .tag.recomendable { background: rgba(107, 217, 153, 0.18); color: var(--verde); }
+      .tag.historia, .tag.opcional { background: rgba(255, 255, 255, 0.1); color: var(--suave); }
+
+      /* El sitio: marcador y nombre, en blanco y más grande. */
+      #zona { display: flex; align-items: center; gap: 9px; margin-top: 8px; margin-bottom: 6px; font-size: 15px; color: var(--texto); }
+      #zona::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; margin: 0 2px 3px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: radial-gradient(circle, rgba(13, 17, 32, 0.9) 0 2px, var(--suave) 2.5px); }
+      #zona:empty { display: none; }
+
+      /* Los objetivos: una fila cada uno. Icono según qué es, la casilla a la derecha. */
+      .objetivo { flex-wrap: nowrap; align-items: center; gap: 0 6px; margin: 0 !important; padding: 4px 12px 4px 10px; border-left: 2px solid transparent; font-size: 13px; }
+      .objetivo::before { flex-shrink: 0; width: 16px; text-align: center; font-size: 12px; color: var(--suave); }
+      #recompensa::before { content: "★"; color: var(--oro); }
+      #jefe::before { content: "⚔"; }
+      #objeto::before { content: "◆"; font-size: 10px; color: var(--malva); }
+      #opcional::before { content: "○"; }
+      .objetivo .etq { color: var(--texto); font-weight: 500; }
+      .objetivo .que { flex: 1 1 auto; font-weight: 600; }
+      #premio { color: var(--oro); }
+      #jefe-nombre { color: var(--azul); }
+      #objeto-nombre { color: var(--malva); }
+      /* El opcional suele ser largo (dos jefes): el nombre dobla en su hueco, junto a «Opcional:». */
+      #opcional { align-items: flex-start; }
+      #opcional .que { order: 0; flex: 1 1 0; color: var(--suave); }
+      #opcional .casilla { margin-top: 2px; }
+      /* La nota («se marca sola») baja a su renglón, apagada, bajo el objetivo. */
+      .objetivo { flex-wrap: wrap; }
+      .objetivo .que { flex: 1 1 0; }
+      .objetivo .nota { order: 10; flex-basis: 100%; margin-left: 0; padding-left: 22px; font-size: 11px; color: var(--apagado); }
+      .objetivo .nota:empty { display: none; }
+      .objetivo .casilla { order: 9; margin-left: 2px; }
+      .casilla { width: 14px; height: 14px; line-height: 14px; border: 0; border-radius: 2px; background: rgba(0, 0, 5, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+      .casilla:hover { box-shadow: inset 0 0 0 1px var(--oro); }
+      .casilla.hecha { background: var(--verde); box-shadow: none; }
+      /* El que toca ahora: raya de oro a la izquierda y una banda más clara. */
+      .objetivo:not(.hecho):not([hidden]):not(.objetivo:not(.hecho):not([hidden]) ~ .objetivo) { border-left-color: var(--oro); background: rgba(255, 255, 255, 0.06); }
+      /* Lo hecho se apaga. */
+      .objetivo.hecho .etq, .objetivo.hecho .que { color: var(--apagado); font-weight: 500; }
+      .objetivo.hecho::before { color: var(--verde); content: "✓"; font-size: 12px; }
+
+      /* Qué hacer: letra normal, que lo que resalta son los objetivos. */
+      #ahora { margin-top: 7px; margin-bottom: 6px; font-size: 13px; line-height: 1.45; }
+      #ahora.frases .frase { border-left: 0; padding-left: 0; }
+      #ahora.frases .frase + .frase { margin-top: 4px; }
+      #extras { font-size: 12px; color: var(--suave); }
+      #extras .marca { color: var(--oro); }
+      #hecho { margin-top: 6px; }
+      /* Estas partes traían su propio margen: se les pone el de la ventana. */
+      #ahora, #extras, #sigue, #hecho { margin-left: 12px; margin-right: 12px; }
+      #sigue { margin-top: 8px; color: var(--texto); }
+
+      /* El pie: adónde vas después, y cuánto llevas del acto. */
+      .caja > .pie { margin: 2px 0 0; padding: 6px 12px 0; font-size: 12px; }
+      #luego b { font-weight: 500; color: var(--azul); }
+      #pendiente { font-size: 12px; margin-top: 3px; }
+      #barra { position: static; display: flex; align-items: center; gap: 8px; height: auto; margin-top: 6px; background: none; overflow: visible; }
+      #barra-pista { flex: 1 1 auto; height: 3px; border-radius: 2px; background: var(--raya); overflow: hidden; }
+      #barra-llena { border-radius: 2px; opacity: 1; }
+      #barra-pct { flex-shrink: 0; min-width: 26px; text-align: right; font-size: 11px; color: var(--suave); }
+      /* Minimizada y compacta siguen con la raya fina de siempre, sin número. */
+      body.minimizada #barra, body.compacta #barra { position: absolute; left: 10px; right: 10px; bottom: 2px; display: block; margin: 0; height: 2px; }
+      body.minimizada #barra-pct, body.compacta #barra-pct { display: none; }
+      body.compacta #ahora { margin-bottom: 5px; }
+      body.minimizada #barra-pista, body.compacta #barra-pista { height: 2px; }
+      body.minimizada .caja, body.fuera .caja { padding: 0; }
+      body.minimizada .caja > .cabecera { border-bottom: 0; background: none; padding: 5px 12px; }
+      body.fuera .caja { padding-bottom: 6px; }
+      body.fuera.minimizada .caja { padding-bottom: 0; }
+      #pos { font-weight: 600; }
+      body.minimizada #pos { font-size: 12px; }
+
+      /* Paneles y botones, con la misma paleta. */
+      #resumen, #ajustes, #faltan, #mentor, #atlas { border-top-color: var(--raya); }
+      button { border-radius: 3px; }
+      button.activo { background: rgba(230, 186, 102, 0.2); border-color: rgba(230, 186, 102, 0.6); color: var(--oro); }
+      #ficha .jefe-nombre { color: var(--azul); }
     </style>
   </head>
   <body>
     <div class="caja">
       <div class="cabecera">
         <span id="asa" data-raton title="Arrastra para moverla">⠿</span>
+        <span class="nav" data-raton data-accion="paso-atras" title="Paso anterior (Re Pág)">‹</span>
         <span id="pos">Acto 1</span>
+        <span class="nav" data-raton data-accion="paso-adelante" title="Paso siguiente (Av Pág)">›</span>
         <span id="ruta" hidden>rápida</span>
         <span id="tag" class="tag"></span>
         <span id="minimizar" data-raton data-accion="minimizar" title="Minimizar">–</span>
@@ -312,7 +415,7 @@
         <span id="pendiente-linea"><span class="etq">Pendiente:</span> <span id="pendiente-texto"></span></span>
         <span class="cerrar" data-raton data-accion="apagar-pendiente" title="No enseñar más lo pendiente; se vuelve a encender en los ajustes">✕</span>
       </div>
-      <div id="barra" hidden><div id="barra-llena"></div></div>
+      <div id="barra" hidden><div id="barra-pista"><div id="barra-llena"></div></div><span id="barra-pct"></span></div>
       <div id="resumen">
         <div id="resumen-titulo" class="panel-titulo"></div>
         <ul id="lista" class="lista"></ul>
