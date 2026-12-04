@@ -517,9 +517,7 @@ function draw(state: OverlayState): void {
   const bar = byId("barra");
   bar.hidden = outside || Boolean(state.problem) || Boolean(replayText) || view.total <= 0;
   const stepsDone = finished ? view.total : view.number - 1 + (view.ready === true ? 1 : 0);
-  const percent = Math.round((100 * Math.max(0, Math.min(view.total, stepsDone))) / Math.max(1, view.total));
-  byId("barra-llena").style.width = `${percent}%`;
-  byId("barra-pct").textContent = `${percent} %`;
+  byId("barra-llena").style.width = `${Math.round((100 * Math.max(0, Math.min(view.total, stepsDone))) / Math.max(1, view.total))}%`;
 
   byId("faltan").hidden = missing.length === 0;
   byId("faltan-titulo").textContent = `${missingCount(missing.length, state.character)}. Aún puedes volver a por ${missing.length === 1 ? "ella" : "ellas"}:`;
@@ -603,12 +601,13 @@ function draw(state: OverlayState): void {
   byId("sigue-zona").textContent = nextBig ? (nextBig.back ? `vuelve a ${nextBig.zone}` : nextBig.zone) : "";
   byId("sigue-premio").textContent = nextBig?.back ? `(${nextBig.back})` : nextBig?.reward ? `(${nextBig.reward})` : "";
   byId("luego").hidden = Boolean(nextBig);
-  // El nombre de la zona siguiente va de su color, como todo sitio al que se va.
-  const nextZone = document.createElement("b");
-  nextZone.textContent = view.next?.zone ?? "";
-  if (view.next?.back) byId("luego").replaceChildren("Luego: vuelve a ", nextZone, ` (${view.next.back})`);
-  else if (view.next) byId("luego").replaceChildren("Luego: ", nextZone, view.next.reward ? ` (${view.next.reward})` : "");
-  else byId("luego").textContent = view.afterCampaign ? "Luego: nada más (campaña acabada)" : "Fin de la guía (actos e interludios)";
+  byId("luego").textContent = view.next
+    ? view.next.back
+      ? `Luego: vuelve a ${view.next.zone} (${view.next.back})`
+      : `Luego: ${view.next.zone}${view.next.reward ? ` (${view.next.reward})` : ""}`
+    : view.afterCampaign
+      ? "Luego: nada más (campaña acabada)"
+      : "Fin de la guía (actos e interludios)";
 
   const level = byId("nivel");
   const levelLabel = levelText(view, state.character);
