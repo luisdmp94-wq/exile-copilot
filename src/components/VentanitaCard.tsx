@@ -15,7 +15,7 @@ const TEXT = texts(
     lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía: actos 1 a 4 y los tres interludios. En mapas, el jefe de cada mapa y con qué pega.",
     points: [
       "Lee el registro del juego (Client.txt) y mira si el juego está delante, para esconderse cuando no juegas. No toca el juego.",
-      "No manda nada tuyo. Solo pregunta aquí, de vez en cuando, si hay una versión nueva.",
+      "No manda nada tuyo, salvo una cosa que eliges tú: si pegas en él tu código de Path of Building, lo manda a esta web para leerlo (no se guarda). Aparte, pregunta aquí de vez en cuando si hay una versión nueva.",
       "Solo para Windows y, de momento, solo en español.",
     ],
     warningTitle: "Windows te avisará al instalarlo",
@@ -32,7 +32,7 @@ const TEXT = texts(
     linkManual: "No he podido copiarlo solo. Selecciona este texto, cópialo y, en el overlay, pulsa ⚙ y «Pegar mi personaje»:",
     linkFailed: "No he podido prepararlo. Tu personaje tiene que estar guardado en la web: ábrelo, guárdalo y prueba otra vez.",
     linkNoCharacter: "Primero carga tu personaje en la web. Después tendrás aquí un botón para llevarlo al overlay.",
-    linkNote: "Es un texto corto con tus resistencias, tu vida y los consejos del Mentor. Va por el portapapeles: el overlay no se conecta a tu cuenta. Si cambias de equipo, cópialo otra vez.",
+    linkNote: "Es un texto corto con tus resistencias, tu vida y los consejos del Mentor. Va por el portapapeles: el overlay no se conecta a tu cuenta. Si cambias de equipo, cópialo otra vez. Más corto: copia tu código en Path of Building 2 y pulsa «Pegar mi personaje» en el overlay, sin pasar por aquí.",
   },
   {
     title: "Exile Copilot overlay",
@@ -42,7 +42,7 @@ const TEXT = texts(
     lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step: acts 1 to 4 and the three interludes. In maps, each map's boss and what it hits with.",
     points: [
       "It reads the game's log (Client.txt) and checks whether the game is in front, to hide when you're not playing. It doesn't touch the game.",
-      "It sends nothing of yours. It only asks here, now and then, whether there's a new version.",
+      "It sends nothing of yours, except one thing you choose: if you paste your Path of Building code into it, it sends that code to this site to read it (it isn't stored). Besides that, it asks here now and then whether there's a new version.",
       "Windows only and, for now, in Spanish only.",
     ],
     warningTitle: "Windows will warn you when you install it",
@@ -59,7 +59,7 @@ const TEXT = texts(
     linkManual: "I couldn't copy it for you. Select this text, copy it and, in the overlay, click ⚙ and «Pegar mi personaje»:",
     linkFailed: "I couldn't prepare it. Your character has to be saved on the site: open it, save it and try again.",
     linkNoCharacter: "Load your character on the site first. Then you'll have a button here to take it to the overlay.",
-    linkNote: "It's a short text with your resistances, your life and the Mentor's advice, in Spanish like the overlay. It travels through the clipboard: the overlay doesn't connect to your account. If you change gear, copy it again.",
+    linkNote: "It's a short text with your resistances, your life and the Mentor's advice, in Spanish like the overlay. It travels through the clipboard: the overlay doesn't connect to your account. If you change gear, copy it again. Shorter: copy your code in Path of Building 2 and click «Pegar mi personaje» in the overlay, without coming here.",
   },
 );
 

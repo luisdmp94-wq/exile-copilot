@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { deflateSync } from "node:zlib";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -204,5 +205,35 @@ describe("GET /character/:id/overlay-link", () => {
     expect(other.status).toBe(404);
     const missing = await fetch(`${base}/character/no-existe/overlay-link`, { headers: { "x-exile-copilot-test-session": "overlay-owner" } });
     expect(missing.status).toBe(404);
+  });
+
+  it("POST /overlay/from-pob: de un código de PoB2 sale el código del overlay, sin guardar nada", async () => {
+    const pob = deflateSync(Buffer.from(readFileSync(fileURLToPath(new URL("../../server/fixtures/pob2/richCharacter.synthetic.xml", import.meta.url)), "utf8"), "utf8"))
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+    const answer = await fetch(`${base}/overlay/from-pob`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-exile-copilot-test-session": "overlay-pob" },
+      body: JSON.stringify({ content: pob, name: "Warincoming" }),
+    });
+    expect(answer.status).toBe(200);
+    const body = (await answer.json()) as { code: string; name: string; level: number | null; todo: number; passives: number };
+    expect(body.name).toBe("Warincoming");
+    const link = decodeOverlayLink(body.code)!;
+    expect(link.name).toBe("Warincoming");
+    expect(link.level).toBe(body.level);
+    expect(link.todo).toHaveLength(body.todo);
+    // No queda ningún personaje guardado para ese visitante.
+    const recent = await fetch(`${base}/visitor/character/recent`, { headers: { "x-exile-copilot-test-session": "overlay-pob" } });
+    expect(((await recent.json()) as { profile: unknown }).profile ?? null).toBeNull();
+
+    const junk = await fetch(`${base}/overlay/from-pob`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-exile-copilot-test-session": "overlay-pob" },
+      body: JSON.stringify({ content: "hola, esto no es un código" }),
+    });
+    expect(junk.status).toBeGreaterThanOrEqual(400);
+    expect(junk.status).toBeLessThan(500);
   });
 });
