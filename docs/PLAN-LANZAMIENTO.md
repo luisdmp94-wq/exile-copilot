@@ -1925,7 +1925,36 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   contestaran: los cierres que preguntan por jugar en grupo ya se borran.
 - **Comprobado:** pruebas (2214) y `npm run build`; en producción, la
   pregunta original contesta con los pasos.
-- **Visto y sin tocar:** con la IA puesta, esta respuesta enseña los pasos 1
-  a 3 y se deja el 4 y el aviso de «Monta tu build». Ya pasaba con «¿qué
-  build me recomiendas?». Arreglarlo es sacar esta respuesta de la IA:
-  decisión de Luis.
+- **Visto en producción y arreglado después (misma tarde):** con la IA
+  puesta, esta respuesta enseñaba los pasos 1 a 3 y se dejaba el 4 y el aviso
+  de «Monta tu build»; en otra pasada dejó solo la primera línea y cerró con
+  «¿Qué rol te gustaría desempeñar en el grupo?». Ya pasaba con «¿qué build
+  me recomiendas?». Ahora los pasos de «monta tu build» salen tal cual, sin
+  pasar por la IA (como la bienvenida desde el 2-12), y el filtro de cierres
+  caza también «en el grupo».
+
+### 4-12 · Mentor: «¿qué es…?» con las palabras del juego
+
+- **Qué pasó:** Luis se fue a trabajar y dejó encargado seguir con la página.
+  Pasé 80 preguntas típicas de novato (40 en inglés, 40 en español) por el
+  Mentor sin IA: 31 se quedaban en «esto aún no lo sé». De varias, la
+  definición del juego ya estaba en casa (`gameTexts.json`) y solo se usaba
+  dentro de otras respuestas.
+- **Qué puede hacer ahora el jugador:** preguntar «¿qué son las
+  resistencias?», «¿cómo funcionan los viales?», «¿qué es una piedra guía?»,
+  «¿qué es un objeto único?», «¿cómo funciona el bloqueo?», «¿para qué sirve
+  la calidad de una gema?», «¿qué es el veneno?», «¿qué son los puntos de
+  control?» o «¿qué es maná bajo?», en español o inglés. Sale la definición
+  del propio juego, entre comillas, en tres o cuatro líneas, sin IA. Las
+  resistencias añaden el tope del 75 % y que bajan al avanzar.
+- **También:** «can I respec?» a secas ya contesta (antes pedía la palabra
+  «pasivas»), y «una buena build de arco» da los pasos de «monta tu build».
+- **Lo que sigue sin respuesta, porque no hay dato en casa:** cómo subir de
+  nivel rápido, cómo se craftea, nivel máximo, jugar solo o con amigos, cómo
+  conseguir mejor equipo, cómo se desbloquea el atlas, «¿está bien mi
+  build?». No se inventa.
+- **Visto y sin tocar:** «how do I respec my ascendancy» contesta cómo se
+  consigue la ascendencia, no cómo se cambia. «¿Cuántos actos hay?» contesta
+  con los interludios, que la 1.0 quita.
+- **Comprobado:** pruebas (2220) y `npm run build`. Comparado antes y después
+  con 29 preguntas vecinas: ninguna que ya contestaba cambia de respuesta.
