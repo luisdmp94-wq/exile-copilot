@@ -284,14 +284,15 @@
       /* La nota («se marca sola») baja a su renglón, apagada, bajo el objetivo. */
       .objetivo { flex-wrap: wrap; }
       .objetivo .que { flex: 1 1 0; }
-      .objetivo .nota { order: 10; flex-basis: 100%; margin-left: 0; padding-left: 22px; font-size: 11px; color: var(--apagado); }
+      .objetivo .nota { order: 10; flex-basis: 100%; margin-left: 0; padding-left: 22px; font-size: 11px; color: var(--suave); }
       .objetivo .nota:empty { display: none; }
       .objetivo .casilla { order: 9; margin-left: 2px; }
-      .casilla { width: 14px; height: 14px; line-height: 14px; border: 0; border-radius: 2px; background: rgba(0, 0, 5, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+      /* Hueca y con el borde claro: sobre nieve, con el fondo «Claro», rellena de oscuro parecía ya marcada. */
+      .casilla { width: 14px; height: 14px; line-height: 14px; border: 0; border-radius: 2px; background: rgba(0, 0, 5, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65); }
       .casilla:hover { box-shadow: inset 0 0 0 1px var(--oro); }
       .casilla.hecha { background: var(--verde); box-shadow: none; }
       /* El que toca ahora: raya de oro a la izquierda y una banda más clara. */
-      .objetivo:not(.hecho):not([hidden]):not(.objetivo:not(.hecho):not([hidden]) ~ .objetivo) { border-left-color: var(--oro); background: rgba(255, 255, 255, 0.06); }
+      .objetivo:not(.hecho):not([hidden]):not(.objetivo:not(.hecho):not([hidden]) ~ .objetivo) { border-left-color: var(--oro); background: rgba(230, 186, 102, 0.1); }
       /* Lo hecho se apaga. */
       .objetivo.hecho .etq, .objetivo.hecho .que { color: var(--apagado); font-weight: 500; }
       .objetivo.hecho::before { color: var(--verde); content: "✓"; font-size: 12px; }
@@ -330,7 +331,7 @@
       /* Paneles y botones, con la misma paleta. */
       #resumen, #ajustes, #faltan, #mentor, #atlas { border-top-color: var(--raya); }
       button { border-radius: 3px; }
-      button.activo { background: rgba(230, 186, 102, 0.2); border-color: rgba(230, 186, 102, 0.6); color: var(--oro); }
+      button.activo { background: rgba(230, 186, 102, 0.3); border-color: rgba(230, 186, 102, 0.75); color: #f6d591; }
       #ficha .jefe-nombre { color: var(--azul); }
     </style>
   </head>
