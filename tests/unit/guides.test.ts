@@ -69,6 +69,8 @@ describe("enlaces directos a una herramienta", () => {
     expect(directToolFromSearch("?abrir=piezas")).toBe("compare");
     expect(directToolFromSearch("?open=GEMS ")).toBe("gems");
     expect(directToolFromSearch("?open=build")).toBe("build");
+    expect(directToolFromSearch("?open=ventanita")).toBe("overlay");
+    expect(directToolFromSearch("?open=personaje-overlay")).toBe("overlay-character");
     expect(directToolFromSearch("?abrir=monta")).toBe("build");
   });
 

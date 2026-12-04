@@ -628,7 +628,7 @@ export default function App() {
     seq: number;
   } | null>(() => (REQUESTED_TOOL === null ? null : { view: DIRECT_TOOL_VIEW[REQUESTED_TOOL], seq: 1 }));
   // La tarjeta de la ventanita, abierta desde la portada o con `?open=ventanita`.
-  const [ventanitaRequest, setVentanitaRequest] = useState(() => (REQUESTED_TOOL === "overlay" ? 1 : 0));
+  const [ventanitaRequest, setVentanitaRequest] = useState(() => (REQUESTED_TOOL === "overlay" || REQUESTED_TOOL === "overlay-character" ? 1 : 0));
   // `?nocount=1`: se confirma una vez, para que quien lo abre sepa que funcionó.
   useEffect(() => {
     const change = noCountChange();

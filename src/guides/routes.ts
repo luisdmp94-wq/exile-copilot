@@ -30,14 +30,18 @@ export function guidePath(slug: string): string {
 /**
  * Enlaces que abren directamente una herramienta: `?open=gems` lleva al
  * consejero de gemas, `?open=compare` al comparador de piezas, `?open=build`
- * a «Monta tu build» y `?open=ventanita` a la descarga de la ventanita. Sirven
+ * a «Monta tu build», `?open=ventanita` a la descarga del overlay y
+ * `?open=personaje-overlay` al botón que copia tu personaje para el overlay (es
+ * el enlace que abre el propio overlay). Sirven
  * para compartir («prueba esto») sin que la persona tenga que encontrar la pestaña.
  */
-export type DirectTool = "gems" | "compare" | "build" | "overlay";
+export type DirectTool = "gems" | "compare" | "build" | "overlay" | "overlay-character";
 
 const DIRECT_TOOLS: Record<string, DirectTool> = {
   ventanita: "overlay",
   overlay: "overlay",
+  "personaje-overlay": "overlay-character",
+  "overlay-personaje": "overlay-character",
   build: "build",
   monta: "build",
   habilidades: "build",
@@ -62,6 +66,7 @@ export const DIRECT_TOOL_TEST_ID: Record<DirectTool, string> = {
   compare: "comparar",
   build: "monta-build",
   overlay: "ventanita",
+  "overlay-character": "ventanita-personaje",
 };
 
 /** En qué parte de Guías vive cada una: la ventanita va con la guía del acto; las demás, en «Gemas y piezas». */
@@ -70,6 +75,7 @@ export const DIRECT_TOOL_VIEW: Record<DirectTool, "guia" | "herramientas"> = {
   compare: "herramientas",
   build: "herramientas",
   overlay: "guia",
+  "overlay-character": "guia",
 };
 
 /** Título de la pestaña del navegador a partir del nombre corto del acto. */
