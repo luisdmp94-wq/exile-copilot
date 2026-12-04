@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Item } from "./domain.js";
-import { EMOTION_DATA, EMOTION_DATA_READ_AT } from "./craftingEmotionData.js";
+import { EMOTION_DATA, EMOTION_DATA_PATCH, EMOTION_DATA_READ_AT } from "./craftingEmotionData.js";
 import {
   JEWEL_NAMES,
   PLANNER_RULES_PATCH,
@@ -59,6 +59,8 @@ export const EMOTION_SOURCE = {
   },
   url: { es: "https://poe2db.tw/sp/Stackable_Currency", en: "https://poe2db.tw/us/Stackable_Currency" },
   readAt: EMOTION_DATA_READ_AT,
+  /** Lo que pone cada emoción sale de los archivos del juego de esta versión; poe2db queda como sitio donde verlo. */
+  gamePatch: EMOTION_DATA_PATCH,
   patch: PLANNER_RULES_PATCH,
   official: {
     title: "Content Update 0.5.0",

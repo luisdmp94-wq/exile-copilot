@@ -75,8 +75,11 @@ la tarjeta lo dice tal cual.
   la emoción y de la joya (rubí, zafiro, esmeralda o diamante); el juego lo
   lista entero.
 - Los datos están en `shared/craftingEmotionData.ts`, **generado** por
-  `node scripts/refresh-emotion-data.mjs` (baja las dos páginas, empareja
-  inglés y español y falla si las listas no cuadran). No se edita a mano.
+  `npm run data:emotions`. Desde el 3-12-2026 sale de **los archivos del
+  juego** (tabla `LiquidEmotionOutcomes`: qué modificador pone cada emoción a
+  cada joya; el texto, con las frases del juego en los dos idiomas) y falla
+  si algo no cuadra. No se edita a mano. El script antiguo, que baja las dos
+  páginas de poe2db, queda de red: `npm run data:emotions:poe2db`.
 - La tarjeta: se elige la emoción en un desplegable y dice qué modificador le
   pondría a esa joya (prefijo o sufijo) y la probabilidad de perder uno
   marcado. Plegado, lo que pone cada una de las 13.

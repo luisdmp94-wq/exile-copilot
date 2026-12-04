@@ -59,6 +59,10 @@ const KEYWORDS = [
   "AscendancyPoints",
   "WeaponSetPassiveSkillPoints",
   "Waystone",
+  // 4-12-2026: «¿qué arco busco?» con una build de veneno y «me quedo sin maná».
+  "Poison",
+  "LowMana",
+  "Efficiency",
 ] as const;
 
 interface CurrencyText {

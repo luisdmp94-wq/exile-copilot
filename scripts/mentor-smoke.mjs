@@ -354,10 +354,14 @@ async function runFlow(mode, port) {
     await page.keyboard.press("Enter");
     await page.getByTestId("mentor-contextual-respuesta").waitFor({ timeout: 25000 });
     const contextualText = await page.getByTestId("mentor-contextual-respuesta").innerText();
-    const contextualMode = await page.getByTestId("mentor-contextual-modo").innerText();
+    // Cómo se hizo va plegado (3-12-2026): está en la página, pero no a la vista.
+    const contextualModeNode = page.getByTestId("mentor-contextual-modo");
+    const contextualMode = (await contextualModeNode.textContent()) ?? "";
     check(
-      `[${mode}] la consulta contextual es soportada y declara respuesta del motor`,
+      `[${mode}] la consulta contextual es soportada y declara respuesta del motor, plegado`,
       /respuesta del motor/i.test(contextualMode) &&
+        !(await contextualModeNode.isVisible()) &&
+        !/respuesta del motor|IA fundamentada/i.test(contextualText) &&
         !contextualText.includes("No he entendido esa pregunta") &&
         !contextualText.includes("no me lo voy a inventar"),
     );
@@ -513,14 +517,14 @@ async function runFlow(mode, port) {
       `[${mode}] «¿Qué mejoro ahora?» responde con UNA sola próxima acción`,
       (await proximaAccion.count()) === 1,
     );
-    const modoMentor = await page.getByTestId("mentor-modo").innerText();
-    check(
-      `[${mode}] el modo visible declara ${EXPECT_AI_FALLBACK ? "respaldo IA" : "reglas"}`,
-      EXPECT_AI_FALLBACK
-        ? modoMentor.includes("Respuesta por reglas")
-        : modoMentor.includes("Reglas verificables"),
-    );
     const textoMentor = await seccion.innerText();
+    // El rótulo de cómo se hizo la respuesta ya no va arriba (3-12-2026): solo
+    // dentro de «Ver evidencia y limitaciones» (se comprueba más abajo).
+    check(
+      `[${mode}] el chat no enseña a la vista cómo se hizo la respuesta`,
+      (await page.getByTestId("mentor-modo").count()) === 0 &&
+        !/IA fundamentada|Reglas verificables|Respuesta por reglas/.test(textoMentor),
+    );
     check(`[${mode}] la respuesta muestra confianza`, /confianza/i.test(textoMentor));
     check(
       `[${mode}] los turnos de jugador y mentor se distinguen`,
@@ -579,6 +583,12 @@ async function runFlow(mode, port) {
       textoEvidencia.includes("Motor 1.1.0") &&
         textoEvidencia.includes("Respondido el") &&
         textoEvidencia.includes("Tipo de consulta: Qué mejorar ahora"),
+    );
+    check(
+      `[${mode}] la evidencia dice cómo se hizo: ${EXPECT_AI_FALLBACK ? "reglas de respaldo" : "reglas"}`,
+      textoEvidencia.includes(
+        EXPECT_AI_FALLBACK ? "Respuesta: reglas de respaldo" : "Respuesta: reglas",
+      ),
     );
     check(
       `[${mode}] la evidencia traduce los tipos de fuente (nunca «calculation»)`,

@@ -9,8 +9,9 @@
  *    no da.
  *  - `points` son los puntos acumulados desde el inicio de la clase por el
  *    camino más corto, calculados sobre las conexiones del export `sourceCommit`.
- *  - `nameEs` es el nombre del cliente en español (poe2db.tw/sp). El export
- *    oficial solo trae nombres en inglés.
+ *  - `nameEs` es el nombre del cliente en español (el del árbol de la web,
+ *    que sale de los archivos del juego). El export oficial solo trae
+ *    nombres en inglés.
  *  - `gives.es` es nuestra traducción del texto oficial, con las palabras del
  *    cliente («aumentado un 20 %»), nunca una interpretación.
  */

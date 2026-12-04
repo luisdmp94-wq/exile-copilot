@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { deflateSync, inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { CharacterProfileSchema, type CharacterProfile, type Item } from "../../shared/domain.js";
-import { itemToEnglish, translateModLine, type ItemTranslations } from "../../shared/itemTranslation.js";
+import { itemToEnglish, parseGrantedSkill, translateModLine, type ItemTranslations } from "../../shared/itemTranslation.js";
 import {
   findPobGem,
   gemLevelFor,
@@ -360,6 +360,53 @@ describe("objetos en español → inglés", () => {
     expect(english.text.split("\n").slice(0, 3)).toEqual(["Rarity: UNIQUE", "Lifesprig", "Attuned Wand"]);
     expect(english.text).toContain("Grants Skill: Level 10 Chaos Bolt");
     expect(english.untranslated).toBe(0);
+  });
+
+  it("«Otorga la habilidad» se entiende como la escribe el juego al copiar un objeto", () => {
+    // Antes solo valía «Nivel 12 Descarga de caos», que es como lo escribía poe2db: lo que
+    // se pega del juego es «Descarga de caos de nivel 12 (nivel máx. 16)» y se quedaba en español.
+    expect(parseGrantedSkill("Otorga la habilidad: Descarga de caos de nivel 12 (nivel máx. 16)")).toEqual({ name: "Descarga de caos", level: 12 });
+    expect(parseGrantedSkill("Otorga la habilidad: Descarga de caos nivel 12")).toEqual({ name: "Descarga de caos", level: 12 });
+    expect(parseGrantedSkill("Otorga la habilidad: Nivel 12 Descarga de caos")).toEqual({ name: "Descarga de caos", level: 12 });
+    expect(parseGrantedSkill("Grants Skill: Level 12 Chaos Bolt")).toEqual({ name: "Chaos Bolt", level: 12 });
+    expect(parseGrantedSkill("Otorga la habilidad: Esbirro guerrero esqueleto de nivel 11")).toEqual({ name: "Esbirro guerrero esqueleto", level: 11 });
+    expect(parseGrantedSkill("Otorga la habilidad: Descomposición")).toEqual({ name: "Descomposición", level: null });
+    expect(parseGrantedSkill("+45 a la vida máxima")).toBeNull();
+
+    const wand = (text: string): Item => ({
+      id: "w",
+      name: "Grito sombrío",
+      baseType: "Varita marchita",
+      slot: "weapon",
+      rarity: "rare",
+      modifiers: [{ id: "m", text, kind: "implicit", values: [12], verified: false }],
+      sources: [],
+    });
+    for (const text of ["Otorga la habilidad: Descarga de caos de nivel 12 (nivel máx. 16)", "Otorga la habilidad: Descarga de caos nivel 12"]) {
+      const english = itemToEnglish(wand(text), translations, data.spanishGems);
+      expect(english.text, text).toContain("Grants Skill: Level 12 Chaos Bolt");
+      expect(english.untranslated, text).toBe(0);
+    }
+  });
+
+  it("las tablas salen de los archivos del juego y cubren lo que un objeto lleva", () => {
+    // Las joyas de radio: el juego envuelve la línea con un marco aparte.
+    expect(translateModLine("Las habilidades pasivas notables dentro del radio también otorgan +5% a la resistencia al caos", translations)).toBe(
+      "Notable Passive Skills in Radius also grant +5% to Chaos Resistance",
+    );
+    // Lo que da una runa.
+    expect(translateModLine("+12% a la resistencia al hielo", translations)).toBe("+12% to Cold Resistance");
+    // Dos claves que poe2db traía cruzadas.
+    expect(translateModLine("Voluntad de hierro", translations)).toBe("Iron Will");
+    expect(translateModLine("Sujeción de hierro", translations)).toBe("Iron Grip");
+    // «Aumentada» y «reducida» de la misma frase, aunque ningún modificador de hoy lleve la segunda.
+    expect(translateModLine("Cargas de viales usadas reducidas un 11%", translations)).toBe("11% reduced Charm Charges used");
+    // El nombre que se enseña de un único, no el de dentro del juego.
+    expect(translations.uniques["Resolución de Safrin"]).toBe("Safrin's Resolve");
+    // Un nombre que el juego cambió sigue valiendo para lo que el jugador guardó antes.
+    expect(translations.uniques["Puñotrueno"]).toBe("Thunderfist");
+    expect(translations.uniques["Puño de trueno"]).toBe("Thunderfist");
+    expect(translations.bases["Varita marchita"]).toBe("Withered Wand");
   });
 
   it("la penalización de resistencias sube con el acto (por nivel)", () => {

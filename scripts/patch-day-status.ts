@@ -62,13 +62,15 @@ async function main(): Promise<void> {
 
   // Árbol de pasivas (tarjeta «Tu árbol de pasivas» y el Mentor).
   const tree = read("server/data/passives/tree.json") as {
-    source: { commit: string; commitMessage: string; commitDate: string; generatedAt: string };
+    source: { commit: string; commitMessage: string; commitDate: string; generatedAt: string; spanishPatch?: string };
   };
+  // Con `spanishPatch`, el español sale de los archivos del juego; sin él, del script antiguo (poe2db).
+  const treeSpanish = tree.source.spanishPatch ? `español del juego ${tree.source.spanishPatch}` : "español de poe2db";
   const treeOk = family(tree.source.commitMessage) === targetFamily;
   row(
     treeOk,
     "Árbol de pasivas",
-    `${tree.source.commitMessage} (GGG ${tree.source.commit.slice(0, 8)}, ${tree.source.commitDate.slice(0, 10)})`,
+    `${tree.source.commitMessage} (GGG ${tree.source.commit.slice(0, 8)}, ${tree.source.commitDate.slice(0, 10)}; ${treeSpanish})`,
     "npm run data:tree -- --latest (paso 2, cuando GGG publique el árbol del parche)",
   );
   if (process.argv.includes("--online")) {
@@ -148,9 +150,15 @@ async function main(): Promise<void> {
   }
 
   // Traducción de objetos del español al inglés de PoB2 («Tus números con PoB2»).
-  const items = read("server/data/pob/item-translations.json") as { generatedAt: string };
+  // Con `patch`, sale de los archivos del juego; sin él, del script antiguo (poe2db).
+  const items = read("server/data/pob/item-translations.json") as { generatedAt: string; patch?: string };
   const itemsFresh = readAfterRelease(items.generatedAt);
-  row(itemsFresh.ok, "Objetos es→en", `poe2db del ${items.generatedAt}${itemsFresh.note}`, "npm run data:items-en (paso 4)");
+  row(
+    itemsFresh.ok,
+    "Objetos es→en",
+    `${items.patch ? `archivos del juego ${items.patch}, leídos el` : "poe2db del"} ${items.generatedAt}${itemsFresh.note}`,
+    "npm run data:items-en (paso 4; dice de qué versión del juego ha leído)",
+  );
 
   // Guías por acto.
   for (const guide of [...guidesFor("es")].sort((a, b) => a.act - b.act)) {

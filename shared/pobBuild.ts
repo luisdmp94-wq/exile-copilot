@@ -13,7 +13,7 @@
  */
 import { isPobMarkupLine, isSecondWeaponSetSlot, type CharacterProfile, type Item, type ItemSlot } from "./domain.js";
 import { FORMER_GEM_NAMES } from "./gemCatalog.js";
-import { itemToEnglish, type ItemTranslations } from "./itemTranslation.js";
+import { itemToEnglish, parseGrantedSkill, type ItemTranslations } from "./itemTranslation.js";
 import { exportClassName } from "./passiveTree.js";
 
 export interface PobClassInfo {
@@ -243,14 +243,16 @@ export function pobItemText(item: Item): { text: string; fromRaw: boolean } {
   return { text: lines.join("\n"), fromRaw: false };
 }
 
-/** «Grants Skill: Level 16 Chaos Bolt» (u «Otorga la habilidad: Nivel 16 Descarga de caos») → «chaos bolt». */
+/** «Grants Skill: Level 16 Chaos Bolt» (u «Otorga la habilidad: Descarga de caos de nivel 16») → «chaos bolt». */
 function grantedSkills(items: Item[], data: PobBuildData): Set<string> {
   const names = new Set<string>();
   for (const item of items) {
     const text = [item.rawText ?? "", ...item.modifiers.map((modifier) => modifier.text)].join("\n");
-    for (const match of text.matchAll(/^(?:Grants Skill|Otorga la habilidad)\s*:\s*(?:(?:Level|Nivel)\s+\d+\s+)?(.+?)\s*$/gim)) {
-      const name = plain(match[1]);
-      names.add(plain(data.spanishGems[name] ?? match[1]));
+    for (const line of text.split(/\r\n?|\n/)) {
+      const granted = parseGrantedSkill(line);
+      if (!granted) continue;
+      const name = plain(granted.name);
+      names.add(plain(data.spanishGems[name] ?? granted.name));
     }
   }
   return names;

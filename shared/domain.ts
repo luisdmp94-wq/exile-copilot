@@ -497,6 +497,24 @@ export const CharacterProfileSchema = z.object({
     chaos: null,
   }),
   life: z.number().int().optional(),
+  /**
+   * El maná según el propio código de PoB2 al exportarlo (4-12-2026): cuánto
+   * tiene, cuánto regenera por segundo y lo que gasta la habilidad que PoB2
+   * tenía marcada. Opcional: solo lo traen los personajes importados desde
+   * entonces, y solo si el código venía con sus números calculados.
+   */
+  mana: z
+    .object({
+      max: z.number().int().nonnegative(),
+      /** Maná que regenera por segundo. */
+      regen: z.number().nonnegative().nullable().default(null),
+      /** La habilidad marcada en PoB2, tal como la escribe el código (en inglés). */
+      skill: z.string().max(200).nullable().default(null),
+      /** Lo que cuesta usarla una vez y lo que gasta por segundo usándola sin parar. */
+      cost: z.number().nonnegative().nullable().default(null),
+      perSecond: z.number().nonnegative().nullable().default(null),
+    })
+    .optional(),
   energyShield: z.number().int().optional(),
   evasion: z.number().int().optional(),
   armour: z.number().int().optional(),

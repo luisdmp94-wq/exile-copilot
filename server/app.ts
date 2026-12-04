@@ -441,7 +441,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       changed: items.repairedItemIds.length > 0 || order.changed || sets,
     };
   };
-  // Tablas de poe2db para enseñar en español los objetos de un código de PoB2.
+  // Tablas (de los archivos del juego) para enseñar en español los objetos de un código de PoB2.
   // Pesan: se leen la primera vez que alguien importa uno, no al arrancar.
   let itemTablesCache: { translations: ItemTranslations; gems: Record<string, string> } | null = null;
   const itemTables = () => {

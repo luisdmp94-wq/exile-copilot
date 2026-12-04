@@ -1586,3 +1586,238 @@ nadie. Otro desarrollador aconsejó RePoE o los archivos del juego.
   únicos). La vida que calcula PoB2 es la misma que antes: 1689.
 - **Comprobado:** lint, 2172 pruebas, `npm run build` y los ocho recorridos
   del navegador en verde, con la IA apagada.
+
+### 3-12 · El overlay en mapas: ficha del jefe, pendientes del Mentor, nivel y atlas (0.1.11)
+
+Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
+
+- **Lo que se comprobó antes de programar:**
+  - El registro del juego **sí** dice el mapa al entrar (`Generating level 76
+    area "MapCreek"`). El overlay ya lo leía.
+  - Los archivos del juego **sí** dicen el jefe de cada mapa (121 mapas con
+    jefe en el 0.5.5.10; guaridas, torres y sitios especiales, no). El tipo
+    de daño no viene escrito: se deduce de las habilidades del jefe.
+  - El overlay **no recibía** el personaje de la web de ninguna forma. Se ha
+    hecho un puente sin red: la web da un código corto y el jugador lo pega.
+  - El registro **sí** avisa de la subida de nivel («es ahora nivel 77»).
+  - De las misiones del atlas salen nombre, orden, sitio y pelea final. **No
+    sale** la recompensa de «Legado de los precursores» ni de «Caza de Hilda».
+  - El registro **no** dice cuándo se completa una misión: se marcan a mano.
+- **Ficha del jefe.** Al entrar a un mapa: nombre, con qué pega (de su color)
+  y, con el personaje pegado, cómo va contra eso. Tres líneas. Se despliega
+  sola 20 segundos al entrar y vuelve a su línea («Tierney: físico ⚠»). Sin
+  jefe conocido, nada. Con la arquera de Luis (nivel 76, 75/75/75, caos 25,
+  vida 1872) en Arroyo: «Tierney, el Odioso · Pega con físico · ⚠ Vida 1872
+  de 2280.»; en Cordillera azmeriana: «⚠ Caos 25 %: te entra el triple · vida
+  1872 de 2280.»
+- **La regla del daño** (`overlay/scripts/lib/bossDamage.ts`): un ataque es
+  físico salvo lo que convierta; un hechizo, lo que diga su daño base. Un
+  tipo se nombra si lo llevan al menos el 15 % de las habilidades que pegan.
+  No dice cuánto pega. En tres jefes de los interludios difiere de la ficha
+  antigua de poe2db (Elzarah y Wulfric salen solo físico; Zolin, físico,
+  fuego y rayo): manda lo que dicen los archivos.
+- **Personaje de la web → overlay.** Botón «Copiar … para el overlay» en la
+  tarjeta del overlay de la web (solo el dueño del personaje). El código
+  (`EC1.…`, `shared/overlayLink.ts`) lleva resistencias en mapas, vida, hasta
+  8 consejos y 6 pasivas. En el overlay: ⚙ → «Pegar mi personaje». El
+  portapapeles solo se lee al pulsar ese botón.
+- **Pendientes.** Hasta 3 consejos del Mentor mientras juegas mapas, con ✓ y
+  «no avisar más». Solo reglas (`gearShortList` y el consejero del árbol): sin
+  IA. Sin personaje pegado, nada.
+- **Nivel.** «Nivel 77: un punto. Siguiente: X (a 3 puntos).», 20 segundos.
+- **Atlas.** En la guarida, con la campaña acabada o tras pisar un mapa: «Tu
+  siguiente paso» y las 7 misiones del principio con una frase. Lo escrito a
+  mano está solo en `overlay/src/atlasTexts.ts`.
+- **Regenerar:** `npm run datos` desde `overlay/` (apuntado en
+  `DIA-DE-LA-1.0.md`, paso 5).
+- **Cada cosa se apaga por separado** (⚙ fila «Mapas», o la bandeja).
+- **Flojo / pendiente:**
+  - Luis tiene que pegar desde el juego qué dan «Legado de los precursores» y
+    «Caza de Hilda»; hoy enseñan «Final: Derrota a…».
+  - «Legado de los maji» sale en «Caer Tarth» (primer sitio de la misión); el
+    juego enseña el del paso en curso.
+  - La ficha no sabe el nivel ni los modificadores del mapa.
+  - Sin probar en el juego: todo se ha probado aislado y fuera de pantalla,
+    con registros de prueba y con el programa empaquetado.
+- **Comprobado:** batería completa de la web con la IA apagada (lint,
+  2182 pruebas, `npm run build` y los ocho recorridos del navegador: 1171
+  comprobaciones, 0 fallos); 245 pruebas del overlay; capturas aisladas del
+  programa empaquetado. La batería se paró la primera vez en el lint: un
+  carácter de control en `shared/overlayLink.ts` (corregido) y un guion
+  suelto en `.tmp/` (esa carpeta ya no pasa por el lint).
+- **Publicado:** overlay 0.1.11 (release `overlay-0.1.11`, rama
+  `ventanita-guia` en 05f2508; `/api/ventanita` dice 0.1.11 y la descarga
+  da la huella de `latest.yml`) y la web (main 7dc2641).
+
+### 3-12 · «IA» o «reglas» ya no va de rótulo en cada respuesta
+
+- **Qué:** decisión de Luis tras la noche de Discord («100% written by AI»).
+  El rótulo «IA fundamentada» encima de cada respuesta del Mentor se quita de
+  la vista. Cómo se hizo la respuesta sigue dicho, plegado: en el chat, dentro
+  de «Ver evidencia y limitaciones»; en la mascota, en «Cómo se hizo esta
+  respuesta». No se esconde nada: se deja de poner delante.
+- **Publicado:** main 123650a.
+
+### 3-12 · Los objetos salen del propio juego, no de poe2db (pieza 3 de 5)
+
+- **Qué:** `npm run data:items-en` (la tabla español → inglés con la que la
+  web entiende un objeto pegado y lo pasa a PoB2) ya no visita poe2db. Lee
+  `Mods`, `Stats`, `BaseItemTypes`, `Words`, `UniqueStashLayout`,
+  `SoulCoreStats` y `ClientStrings`, y escribe las frases con
+  `stat_descriptions.csd`. Segundos en vez de 63 páginas.
+- **Cuánto trae:** 4756 plantillas de modificador (antes 1760), 2065 bases
+  (antes 1665) y 1781 únicos (antes 434). El archivo pasa de 312 a 758 KB.
+- **Comparado con lo que había:** bases, 1665 de 1665 iguales. Únicos, 432
+  iguales y 2 nombres que el juego cambió y se conservan («Puñotrueno»).
+  Modificadores: 1611 de 1760 se conservan; 4 se corrigen («Sujeción de
+  hierro» y «Voluntad de hierro» estaban cruzadas); 145 desaparecen (53
+  identificadores internos, 70 «Otorga la habilidad», que ahora traduce el
+  código, y 22 de reliquias y tablillas que PoB2 no usa).
+- **Con 178 objetos de verdad** (los guardados en local, el PoB de Luis y el
+  ejemplo): 172 salen idénticos, 6 mejoran y ninguno empeora.
+- **Un fallo de verdad, arreglado:** «Otorga la habilidad: Descarga de caos
+  de nivel 11», que es como lo copia el juego, no se traducía al exportar a
+  PoB2. Ahora sí (`parseGrantedSkill`, con el diccionario de gemas).
+- **Joyas de radio:** sus 164 líneas no están en las frases; se componen con
+  el marco del juego («Las habilidades pasivas notables dentro del radio
+  también otorgan…»).
+- **Red de seguridad para el día 11:** `npm run data:items-en:poe2db`.
+
+### 3-12 · El árbol de pasivas, en español del propio juego (pieza 4 de 5)
+
+- **Qué:** `npm run data:tree` sigue dibujando con el export oficial de GGG,
+  pero el español ya no sale de tres páginas de poe2db: el nombre es el de la
+  tabla `PassiveSkills` (cada nodo del export lleva el mismo `id`) y los
+  efectos se escriben con `passive_skill_stat_descriptions.csd`.
+- **Lo que gana el jugador:** los 2781 nodos pequeños tienen nombre en
+  español (antes ninguno: «Accuracy» → «Precisión») y 422 que estaban en
+  inglés ya tienen su texto. Los 4092 nodos con efectos casan con el juego:
+  ninguno se queda en inglés.
+- **Comparado con el árbol que había:** posiciones, iconos, conexiones y todo
+  el inglés, idénticos. Notables: 977 de 984 nombres iguales; 7 cambian a
+  como los llama hoy el juego («Choque descomunal» → «Destrozo descomunal»,
+  «Repulsion» → «Repulsión», «Notable de área de embates» → «Behemoth»).
+  Líneas: 883 notables y 2303 pequeños iguales; 101 y 56 cambian, casi todo
+  a mejor: desaparece «Requiere [DNT-UNUSED] Shadow1Notable4», «un objetivo
+  adicional» donde decía «1 objetivos adicionales», «Recuperas el 3% de tu
+  vida máxima al matar», «Precisión» sin «global», y diez frases que venían
+  partidas con un « · » en medio salen seguidas.
+- **Una trampa:** el juego usa el salto de renglón para separar las frases de
+  una clave y también para partir una frase larga, y cada idioma parte por
+  donde quiere. Diez nodos se quedaban sin casar por eso
+  (`joinSpanishPieces`).
+- **El consejero no cambia:** sus reglas leen el inglés. Medido con la tanda
+  de personajes de siempre (la arquera y la liche de Luis y cuatro recién
+  empezados): aconseja los mismos nodos en el mismo orden; solo cambia la
+  redacción de 13 líneas.
+- **Web:** el pie de la tarjeta dice «nombres en español del propio juego».
+- **Red de seguridad para el día 11:** `npm run data:tree:poe2db`.
+
+### 3-12 · Las emociones líquidas salen del propio juego (pieza 5 de 5)
+
+- **Qué:** `npm run data:emotions` lee la tabla `LiquidEmotionOutcomes` (qué
+  modificador pone cada emoción a cada joya, prefijo o sufijo) y escribe el
+  texto con las frases del juego. Antes eran dos páginas de poe2db.
+- **Comparado con lo que había:** las mismas 26 emociones y 96 modificadores,
+  en el mismo orden. 118 de 122 textos idénticos; los 4 que cambian son la
+  redacción actual del juego («Recuperas el (1—2)% de tu vida máxima al
+  matar»).
+- **Web:** la tarjeta dice «Texto leído … de los archivos del juego
+  (0.5.5.10); también se ve en poe2db».
+- **Red de seguridad:** `npm run data:emotions:poe2db`.
+- **Con esto se acaba el cambio:** textos, gemas, objetos, árbol y emociones
+  salen de los archivos del juego. De poe2db solo quedan, a mano, las guías
+  por acto y las notas de los planificadores, y los cinco scripts antiguos de
+  red hasta pasada la 1.0.
+- **Flojo / pendiente:** la frase común de las emociones («Elimina un
+  modificador aleatorio y mejora una joya…») sigue copiada a mano en
+  `shared/craftingEmotions.ts`. Nada de esto se ha probado contra el parche
+  1.0: el día 11 puede cambiar la forma de alguna tabla.
+- **Comprobado:** lint, 2184 pruebas, `npm run build` y los recorridos del navegador en verde (1173 comprobaciones, ningún fallo), con la IA apagada. El árbol se ha mirado en la web local.
+
+### 4-12 · Las preguntas reales de Luis con su arquera: compras, guantes, arco y maná
+
+- **De dónde sale:** el 4-12 Luis jugó con su arquera de veneno (Rastreadora,
+  en mapas) y le hizo al Mentor preguntas de jugador. Falló en cinco cosas.
+  Las cinco, comprobadas una a una antes de tocar nada con la copia del
+  personaje (nivel 75, del 3-12) y solo con reglas.
+- **1 · «¿Qué me compro?»** decía «esto aún no lo sé». Ahora es una pregunta
+  de equipo («¿qué compro primero?», «what should I buy?») y contesta con la
+  pieza por la que empezar y por qué: «Empieza por el amuleto. «Hypnotic
+  Choker»: nada de resistencia y 27 de vida. Es de nivel de objeto 9 y tú vas
+  por el 75», qué pedirle, las dos siguientes y «No cambies «Snakebite»
+  (guantes): le da a tu veneno».
+- **2 · Los guantes únicos.** Solo contaba vida y resistencia, y «Snakebite»
+  (22 % de envenenar, +1 veneno) salía la primera de «las que menos dan».
+  Ahora cada pieza cuenta también las líneas que le llegan a su daño (veneno
+  si envenena; ataque, hechizo, proyectil o elemento si sus habilidades lo
+  son; «habilidades de arco» si lleva arco), y una pieza única no entra en
+  esa lista: lo que la hace especial no sale en una rara. Si pregunta por
+  ella: «No es la pieza por la que empezar», con sus dos líneas de veneno.
+- **3 · «¿Qué arco busco?»** decía «de ese tipo de arma aún no tengo la lista
+  de líneas». Tabla nueva, `server/data/itemModPool.json`
+  (`npm run data:item-mods`): qué líneas puede traer cada tipo de pieza al
+  salir rara, de los archivos del juego (tabla `Mods`, sus pesos por etiqueta
+  y las etiquetas de cada base y de su plantilla). Veinte clases: las siete
+  piezas de siempre, carcaj, foco, escudos y nueve armas. Con ella contesta
+  arcos, ballestas, mazas, bastones de combate, lanzas y carcajes: qué lleva
+  de lo que importa, qué pedir (daño físico aumentado y agregado; en veneno,
+  con la frase del juego: «El daño físico y de caos de los impactos
+  contribuye a la magnitud del veneno»), lo más que da el juego de cada línea
+  al lado de lo que lleva, y los filtros del buscador (comprobados el 4-12,
+  con «Physical DPS»).
+- **4 · «Me quedo sin maná»** acababa en el texto de frascos para novatos
+  (con reglas solas, «no lo sé»). Regla nueva (`server/mentor/manaQuestion.ts`),
+  delante de las del primer día:
+  - la cuenta con sus números: «Usada sin parar, «Crecimiento tóxico» gasta
+    164 de maná por segundo y tú regeneras 31: tus 628 de maná duran unos 5
+    segundos». Los números vienen en el código de PoB2 y ahora se guardan en
+    el personaje (`profile.mana`);
+  - su frasco: «Espíritus de Lavianga» no se pulsa y recupera un 77 % menos:
+    que ponga un frasco de maná normal;
+  - los notables de maná que tiene cerca en el árbol, con sus puntos:
+    «Fortaleza mental» (a 2) y «Drenaje» (a 3);
+  - regeneración de maná en un anillo o el amuleto (hasta 60—69 %, de la
+    tabla), con su filtro.
+  Sale lo mismo que Luis le aconsejó a mano. Sin personaje, los tres sitios
+  donde se arregla.
+- **5 · La cita «(poe2db)»** de las respuestas de equipo ya no sale: dicen
+  «las líneas que el propio juego da a cada tipo de pieza (sus archivos,
+  versión 0.5.5.10)». Una prueba comprueba que todo lo que el Mentor pide a
+  un hueco existe en esa tabla.
+- **En corto:** estas respuestas llevan lo esencial en cuatro líneas como
+  mucho y el resto plegado en «Más detalle» (cómo buscarlo en el mercado, lo
+  más que da el juego, de dónde sale). La respuesta sigue siendo un texto: el
+  detalle va detrás de una línea «— Más detalle —» y la web lo pliega
+  (`shared/mentorAnswerText.ts`, `MentorAnswerText.tsx`).
+- **Antes y después, sin IA** (300 respuestas: 75 preguntas a la arquera, la
+  Liche de Luis, el personaje de ejemplo y un visitante): cambian 126. 36
+  pasan de «no lo sé» a contestar y ninguna hace el camino contrario. Las 30
+  preguntas del primer día, iguales salvo dos de resistencias que nombran
+  otras piezas. Lo que cambia en los otros personajes: a la Liche le manda
+  empezar por el cinturón (nivel de objeto 35, 8 % de resistencia) en vez de
+  por el casco, que da +2 a sus esbirros; con dos anillos y uno de 101 % ya
+  no pide «110 % en cada uno»: deja ese y pide 50 % en el otro.
+- **Lo que NO hace (dicho en la respuesta):** no sabe cuánto sube el coste de
+  maná de una gema por nivel (dice que sube y que lo mire en la gema); la
+  cuenta de maná no cuenta el frasco ni lo que se gana al matar; no calcula
+  el daño por segundo de un arma ni sabe precios.
+- **Flojo / pendiente:**
+  - Un personaje guardado antes de hoy no trae su maná: la respuesta le pide
+    volver a pegar su código de PoB2 para hacerle la cuenta.
+  - Solo reconoce el veneno; sangrado y quemadura no (sus líneas se callan).
+  - La revisión rápida le sigue diciendo «sube tu gema a nivel 17» a quien se
+    queda sin maná. No se ha tocado: es otra pieza.
+  - «¿Qué arco busco?» a quien lleva varita le contesta de su varita.
+  - Espíritu, orbes de joyero, oro e interludio siguen citando poe2db porque
+    su texto se leyó allí.
+- **Comprobado:** lint, 2211 pruebas (27 nuevas en
+  `tests/unit/mentorArquera.test.ts`), `npm run build` y los recorridos del
+  navegador en verde (1173 comprobaciones, ningún fallo), con la IA apagada.
+  En la web local, con la arquera importada como visitante aparte: las
+  cuatro preguntas contestan con sus números, con las piezas ya en español
+  («Espíritus de Lavianga», «Mordedura de víbora») y el detalle plegado.
+- **Publicado:** main 7b2dd26 (4-12). En producción, preguntando con la
+  arquera sin guardar nada (`.tmp/luis/prod-arquera.mts`): las cuatro
+  preguntas contestan con sus números y con reglas, también con la IA de la
+  web encendida.

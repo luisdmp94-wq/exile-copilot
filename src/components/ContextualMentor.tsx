@@ -3,6 +3,7 @@ import { ArrowRight, Bot, ChevronDown, ChevronUp, Compass, HeartCrack, MessageCi
 import { texts, useText } from "@/i18n/lang";
 import type { MentorAnswer } from "@shared/mentorQuery.js";
 import { Button } from "@/components/ui/button";
+import { MentorAnswerText } from "@/components/MentorAnswerText";
 import { cn } from "@/lib/utils";
 import { hatRequested, isChristmasSeason } from "@/lib/season";
 import type { MascotNextStepKind } from "@/lib/mascotNextStep";
@@ -72,7 +73,6 @@ const TEXT = texts(
     rulesFallback: "Respaldo del motor de reglas",
     engine: "Respuesta del motor",
     thinking: "Pensando",
-    aiReady: "IA lista",
     attention: "Atención",
     copilot: "Mentor",
     news: "Novedad",
@@ -99,6 +99,7 @@ const TEXT = texts(
     conversation: "Ver conversación",
     checking: "Contrastando este contexto con tu personaje, el motor y el diario…",
     answer: "Respuesta contextual",
+    howMade: "Cómo se hizo esta respuesta",
     aiCouldNot: (reason: string) => `La IA no pudo decidir: ${reason}`,
     nextTitle: "Tu siguiente paso",
     next: {
@@ -121,7 +122,6 @@ const TEXT = texts(
     rulesFallback: "Rules engine fallback",
     engine: "Engine answer",
     thinking: "Thinking",
-    aiReady: "AI ready",
     attention: "Heads up",
     copilot: "Mentor",
     news: "New",
@@ -148,6 +148,7 @@ const TEXT = texts(
     conversation: "See conversation",
     checking: "Checking this context against your character, the engine and the journal…",
     answer: "Contextual answer",
+    howMade: "How this answer was made",
     aiCouldNot: (reason: string) => `The AI couldn't decide: ${reason}`,
     nextTitle: "Your next step",
     next: {
@@ -192,7 +193,8 @@ function mascotVisualState(
 
 function mascotStatusLabel(state: MascotVisualState, t: MascotText): string {
   if (state === "thinking") return t.thinking;
-  if (state === "ai") return t.aiReady;
+  // Tras una respuesta con IA decía «IA lista»: fuera, como el rótulo de la
+  // respuesta (3-12-2026). Cómo se hizo está plegado dentro de la respuesta.
   if (state === "warning" || state === "error") return t.attention;
   return t.copilot;
 }
@@ -1093,18 +1095,25 @@ export function ContextualMentor({
                 aria-label={t.answer}
                 data-testid="mentor-contextual-respuesta"
               >
-                <p
-                  className="text-xs font-semibold text-emerald-200"
-                  data-testid="mentor-contextual-modo"
-                >
-                  {answerLabel(answer, t)}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-foreground">{answer.answer}</p>
-                {answer.responseMode === "rules_fallback" && answer.fallbackReason && (
-                  <p className="mt-1 text-xs text-amber-200">
-                    {t.aiCouldNot(answer.fallbackReason)}
+                <MentorAnswerText text={answer.answer} className="text-sm leading-relaxed" />
+                {/* Cómo se hizo (IA o reglas) va plegado, como en el chat: a la
+                    vista predisponía en contra antes de leer (3-12-2026). */}
+                <details className="mt-1.5" data-testid="mentor-contextual-como">
+                  <summary className="cursor-pointer text-[11px] text-muted-foreground">
+                    {t.howMade}
+                  </summary>
+                  <p
+                    className="mt-1 text-xs text-muted-foreground"
+                    data-testid="mentor-contextual-modo"
+                  >
+                    {answerLabel(answer, t)}
                   </p>
-                )}
+                  {answer.responseMode === "rules_fallback" && answer.fallbackReason && (
+                    <p className="mt-1 text-xs text-amber-200">
+                      {t.aiCouldNot(answer.fallbackReason)}
+                    </p>
+                  )}
+                </details>
               </section>
             )}
 

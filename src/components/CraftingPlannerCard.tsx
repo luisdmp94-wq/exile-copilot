@@ -25,6 +25,7 @@ const TEXT = texts(
     gameSays: "Lo que dice en el juego",
     before: "Antes de gastarlo",
     sourceBefore: (date: string, patch: string) => `Texto del objeto leído el ${date} (parche ${patch}) en `,
+    sourceGame: (date: string, patch: string) => `Texto leído el ${date} de los archivos del juego (${patch}); también se ve en `,
     sourceAnd: " · presentado por GGG en ",
     sourceOfficial: "sus notas oficiales",
     wanted: "lo quieres conservar",
@@ -36,6 +37,7 @@ const TEXT = texts(
     gameSays: "What it says in game",
     before: "Before you spend it",
     sourceBefore: (date: string, patch: string) => `Item text read on ${date} (patch ${patch}) at `,
+    sourceGame: (date: string, patch: string) => `Text read on ${date} from the game's own files (${patch}); also shown at `,
     sourceAnd: " · introduced by GGG in ",
     sourceOfficial: "its official notes",
     wanted: "you want to keep it",
@@ -61,7 +63,8 @@ interface CraftingPlannerCardProps {
   gameText: Array<{ name?: string; lines: readonly string[]; note?: string | null }>;
   /** Pasos de comprobación; solo se enseñan cuando la moneda se puede usar. */
   beforeSteps: readonly string[];
-  source: { readAt: string; patch: string; url: string; officialUrl: string };
+  /** Con `gamePatch`, el texto sale de los archivos del juego de esa versión y poe2db es solo dónde verlo. */
+  source: { readAt: string; patch: string; url: string; officialUrl: string; gamePatch?: string };
   /** Lo que el planificador no hace, en una frase. */
   sourceAfter: string;
 }
@@ -142,7 +145,9 @@ export function CraftingPlannerCard({
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        {t.sourceBefore(lang === "en" ? source.readAt : dayFirst(source.readAt), source.patch)}
+        {source.gamePatch
+          ? t.sourceGame(lang === "en" ? source.readAt : dayFirst(source.readAt), source.gamePatch)
+          : t.sourceBefore(lang === "en" ? source.readAt : dayFirst(source.readAt), source.patch)}
         <a className="underline underline-offset-2" href={source.url} target="_blank" rel="noreferrer">
           poe2db
         </a>

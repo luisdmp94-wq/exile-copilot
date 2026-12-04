@@ -66,9 +66,20 @@ npx vitest run tests/unit/passiveTree.test.ts
 
 - La línea «nodos:» del resumen dice cuántos son nuevos, cuántos ya no están
   y cuántos cambian de texto.
-- «notables sin nombre en español» debe ser 0. Si no, poe2db aún no tiene la
-  1.0: repetir más tarde. La prueba falla por lo mismo hasta entonces
-  («trae el árbol entero con nombres en español…»): es el aviso, no un fallo.
+- Desde el 3-12 el español (nombres y efectos de TODOS los nodos, también los
+  pequeños) sale de **los archivos del juego**, no de poe2db: no espera a
+  nadie. El resumen dice de qué versión del juego ha leído («español del
+  juego 1.0.0.x»); para forzar una, `--patch 1.0.0.2`.
+- «notables y claves sin nombre en español» y «nodos con efectos y sin
+  español» deben ser 0. Si no son 0, lo normal es que el export de GGG y los
+  archivos del juego sean de versiones distintas (el export va por detrás o
+  por delante): el resumen nombra los nodos que no casan; esos se quedan en
+  inglés en la web, no se inventan. Repetir cuando GGG suba el export.
+- Si los archivos del juego fallan (pathofexile-dat tarda unas horas en
+  ponerse al día con un parche grande), vale mientras el script antiguo, que
+  lee tres páginas de poe2db: `npm run data:tree:poe2db -- --latest`. Solo
+  trae nombre español de notables y claves. Repetir con el nuevo cuando
+  funcione.
 - Si el mensaje del commit de GGG no dice la versión: añadir `--label 1.0`.
 - Hasta que se haga, quien pegue un código de PoB2 de la 1.0 ve el aviso
   «Tu código es del árbol 1.0 y la web usa el 0.5».
@@ -184,9 +195,27 @@ npx vitest run tests/integration/pobEngine.test.ts tests/unit/pobBuild.test.ts
 - Si PoB2 aún no tiene el árbol de la 1.0, el motor sigue con el 0.5 y los
   códigos nuevos dan números raros: esperar a su versión.
 - `data:items-en` rehace la traducción de objetos en español (modificadores,
-  bases y únicos de poe2db). Su resumen dice qué traducciones se pierden: en
-  un parche normal son pocas (el 25-11, 10 modificadores y 2 únicos que
-  poe2db había quitado). Si son cientos, poe2db ha cambiado de formato: no subir.
+  bases y únicos). Desde el 3-12 sale de **los archivos del juego**, no de
+  poe2db: no espera a nadie y tarda unos segundos. La primera línea dice la
+  versión leída; si no es la del parche, `npm run data:items-en -- --patch 1.0.0.X`.
+- Su resumen dice qué traducciones son nuevas y cuáles «ya no están». Las que
+  el juego ha cambiado de redacción se conservan solas mientras su inglés
+  siga existiendo (son objetos que el jugador pegó con el texto de antes).
+  Si las que «ya no están» son cientos, algo ha cambiado en las tablas del
+  juego: no subir. Con `-- --informe` deja el detalle en `.tmp/datos/objetos-*.txt`.
+- Avisos a mirar ese día: **«la clase X tiene N bases y no está en la lista de
+  equipo»** (un tipo de objeto nuevo: añadirlo a `EQUIPMENT` en el script si
+  se equipa) y **«conversor … sin conocer»** (una forma nueva de escribir un
+  número: añadirla a `converter` en `scripts/lib/statDescriptions.ts`).
+- **Si falla con «el esquema aún no conoce este parche»**: como en el paso 3,
+  vale mientras el script antiguo (`npm run data:items-en:poe2db`, 63 páginas
+  de poe2db en dos idiomas, 2 minutos).
+- **Emociones líquidas** (planificador de emociones): `npm run data:emotions`.
+  Desde el 3-12 sale también de los archivos del juego (tabla
+  `LiquidEmotionOutcomes`) y su resumen dice qué textos cambian, cuáles son
+  nuevos y cuáles ya no están. Si la tabla ha cambiado de forma, falla en vez
+  de escribir a medias; de red queda `npm run data:emotions:poe2db`. Después:
+  `npx vitest run tests/unit/craftingPlanners.test.ts`.
 
 **5. Guías por acto.** Jugar cada acto (o mirar poe2db) y comprobar zonas,
 jefes y recompensas. Repasar los dos textos (`actOne.ts` y `actOneEn.ts`, y

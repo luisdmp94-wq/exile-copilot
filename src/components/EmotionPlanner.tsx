@@ -70,6 +70,7 @@ export function EmotionPlanner({ item, patch, protectedModifierIds, onProtectedC
       source={{
         readAt: EMOTION_SOURCE.readAt,
         patch: EMOTION_SOURCE.patch,
+        gamePatch: EMOTION_SOURCE.gamePatch,
         url: EMOTION_SOURCE.url[lang],
         officialUrl: EMOTION_SOURCE.official.url,
       }}

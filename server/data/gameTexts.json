@@ -1,7 +1,7 @@
 {
   "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10",
   "patch": "0.5.5.10",
-  "fetchedAt": "2026-12-03",
+  "fetchedAt": "2026-12-04",
   "currencies": {
     "Scroll_of_Wisdom": {
       "source": "Metadata/Items/Currency/CurrencyIdentification",
@@ -397,6 +397,36 @@
       "en": {
         "title": "Waystones",
         "text": "Waystones are items that can be used to travel to Maps on the Atlas. Higher Waystone tiers open higher level areas containing more difficult monsters which drop higher level items and allows the use of higher tier Atlas Passives. Waystones can be modified to increase the difficulty and reward of monsters encountered in Maps."
+      }
+    },
+    "Poison": {
+      "es": {
+        "title": "Veneno",
+        "text": "El veneno es un estado alterado que inflige daño de caos degenerativo y dura 2 segundos por defecto. El daño del veneno atraviesa el escudo de energía. El daño físico y de caos de los impactos contribuye a la magnitud del veneno. El daño no contribuye a la probabilidad de envenenar, así que no se puede aplicar veneno sin una fuente explícita de probabilidad de envenenar. La magnitud base del veneno es daño de caos por segundo equivalente al 20% del daño físico y de caos previo a la mitigación infligido por el impacto que lo ha aplicado. A esta magnitud no le afecta ningún modificador que afecte al daño que infliges. Los modificadores y efectos nocivos que afecten a la capacidad del enemigo para mitigar el daño (como la electrocución) pueden afectar al daño que el enemigo recibe del veneno, pero cualquier modificador de este tipo que se aplique específicamente al daño de los impactos (como la penetración) no afectará al daño del veneno."
+      },
+      "en": {
+        "title": "Poison",
+        "text": "Poison is an Ailment that deals Chaos damage over time, and lasts 2 seconds by default. Damage from Poison bypasses Energy Shield. Physical and Chaos damage from Hits Contribute to Poison Magnitude. Damage does not Contribute to Poison chance, so it cannot be inflicted without an explicit source of Poison chance. The base Magnitude of Poison is Chaos damage per second equal to 20% of the Pre-mitigation Physical and Chaos damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal. Modifiers and Debuffs that affect the enemy's ability to mitigate damage (such as Shock) can affect the damage the enemy takes from Poison, but any such modifiers that specifically apply to Hit damage (such as Penetration) do not affect Poison damage."
+      }
+    },
+    "LowMana": {
+      "es": {
+        "title": "Maná bajo",
+        "text": "Tienes el maná bajo si tienes el 35% de tu maná máximo o menos."
+      },
+      "en": {
+        "title": "Low Mana",
+        "text": "You are on Low Mana if you have 35% of your Maximum Mana or less."
+      }
+    },
+    "Efficiency": {
+      "es": {
+        "title": "Eficiencia",
+        "text": "Los modificadores de eficiencia actúan como divisores para la estadística que modifican. Por ejemplo, la eficiencia de la reserva aumentada un 50% hace que tus reservas sean del 67% de su valor base, la eficiencia de la reserva aumentada un 100% hace que tus reservas sean del 50% de su valor base, etc. La eficiencia de la reserva reducida hará que la estadística modificada crezca más en lugar de menos."
+      },
+      "en": {
+        "title": "Efficiency",
+        "text": "Efficiency modifiers act as divisors to the stat they modify. For example, 50% increased Reservation Efficiency causes your Reservations to be 67% of their base value, 100% increased Reservation Efficiency causes your Reservations to be 50% of their base value, and so on. Reduced Reservation Efficiency will cause the modified stat to grow larger instead of smaller."
       }
     }
   },

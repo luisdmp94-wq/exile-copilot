@@ -1,7 +1,8 @@
 /**
  * Objetos copiados de un cliente en español → el inglés que lee Path of
- * Building 2. Las tablas salen de poe2db (`npm run data:items-en`); aquí solo
- * se aplican. Sin DOM ni Node.
+ * Building 2. Las tablas salen de los archivos del juego (`npm run
+ * data:items-en`; hasta el 3-12-2026, de poe2db); aquí solo se aplican. Sin
+ * DOM ni Node.
  */
 import type { Item } from "./domain.js";
 
@@ -12,11 +13,11 @@ export interface ItemTranslations {
   uniques: Record<string, string>;
 }
 
-/** Un rango de poe2db «(5—8)» o un número suelto «25», «1.5», «0,5». */
+/** Un rango «(5—8)», como los escribe el script de datos, o un número suelto «25», «1.5», «0,5». */
 const NUMBER = /\((-?\d+(?:[.,]\d+)?)\s*[—–-]\s*(-?\d+(?:[.,]\d+)?)\)|(\d+(?:[.,]\d+)?)/g;
 
 /**
- * Línea → plantilla: números como «#» (un rango de poe2db cuenta como uno) y,
+ * Línea → plantilla: números como «#» (un rango cuenta como uno) y,
  * para comparar, en minúsculas y sin espacios dobles.
  */
 export function itemTemplate(line: string): { key: string; text: string; numbers: string[] } | null {
@@ -40,7 +41,7 @@ function fill(template: string, values: string[]): string {
  * la tirada con Ctrl+Alt+C («+233(168-236)»), marcas como «(implícito)» o
  * «— Valor fijo». Y dos palabras que a veces se escriben de otra forma.
  */
-function normaliseGameLine(line: string): string {
+export function normaliseGameLine(line: string): string {
   return line
     .replace(/(\d+(?:[.,]\d+)?)\(\s*-?\d+(?:[.,]\d+)?\s*[-–—]\s*-?\d+(?:[.,]\d+)?\s*\)/g, "$1")
     .replace(/\s*\((?:implícito|implicit|encantado|enchanted|runa|rune|creado|crafted|fracturado|fractured|desecrado|desecrated)\)\s*$/i, "")
@@ -49,6 +50,26 @@ function normaliseGameLine(line: string): string {
     .replace(/\bfrío\b/gi, "hielo")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * La habilidad que da un objeto, se escriba como se escriba:
+ *  - copiado del juego en español: «Otorga la habilidad: Descarga de caos de
+ *    nivel 12 (nivel máx. 16)» (así llegan los objetos pegados);
+ *  - la ficha del juego en español: «Otorga la habilidad: Descarga de caos nivel 12»;
+ *  - como lo escribía poe2db y lo escribe esta web al leer un código de PoB2:
+ *    «Otorga la habilidad: Nivel 12 Descarga de caos»;
+ *  - en inglés: «Grants Skill: Level 12 Chaos Bolt»;
+ *  - sin nivel: «Otorga la habilidad: Descomposición».
+ */
+export function parseGrantedSkill(line: string): { name: string; level: number | null } | null {
+  const body = /^(?:Otorga la habilidad|Grants Skill)\s*:\s*(.+)$/i.exec(line.trim())?.[1]?.replace(/\s*\((?:nivel máx\.|max\.? level)[^)]*\)\s*$/i, "").trim();
+  if (!body) return null;
+  const leading = /^(?:Nivel|Level)\s+(\d+)\s+(.+)$/i.exec(body);
+  if (leading) return { name: leading[2]!.trim(), level: Number(leading[1]) };
+  const trailing = /^(.+?)\s+(?:de\s+)?(?:nivel|level)\s+(\d+)$/i.exec(body);
+  if (trailing) return { name: trailing[1]!.trim(), level: Number(trailing[2]) };
+  return { name: body, level: null };
 }
 
 /** Una línea de modificador en español → inglés, o null si no hay plantilla. */
@@ -117,10 +138,11 @@ export function itemToEnglish(
   let untranslated = 0;
   const base = englishBase(item, translations);
   const grantedSkill = (line: string): string | null => {
-    const match = /^(?:Otorga la habilidad|Grants Skill)\s*:\s*(?:Nivel|Level)\s+(\d+)\s+(.+)$/i.exec(line.trim());
-    if (!match) return null;
-    const english = gems[plainName(match[2])];
-    return english ? `Grants Skill: Level ${match[1]} ${english}` : null;
+    const granted = parseGrantedSkill(line);
+    if (!granted) return null;
+    const english = gems[plainName(granted.name)];
+    if (!english) return null;
+    return granted.level === null ? `Grants Skill: ${english}` : `Grants Skill: Level ${granted.level} ${english}`;
   };
   const lines = [`Rarity: ${RARITY_EN[item.rarity]}`];
   if (item.rarity === "unique") lines.push(translations.uniques[item.name] ?? item.name);

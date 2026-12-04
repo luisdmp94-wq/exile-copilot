@@ -1,3 +1,7 @@
+// SCRIPT ANTIGUO, de red. Desde el 3-12-2026 estos datos salen de los archivos
+// del juego (`npm run data:emotions`, scripts/refresh-emotion-data.ts). Este
+// solo se usa si aquel falla el día de un parche: `npm run data:emotions:poe2db`.
+//
 // Saca de poe2db lo que cada emoción líquida le pone a cada joya y lo escribe
 // en `shared/craftingEmotionData.ts` (tarea 19 del plan: planificador de
 // emociones). No se escribe a mano: cada línea es el texto del objeto en el
@@ -130,12 +134,14 @@ const data = en.map((entry, index) => {
 });
 
 const today = new Date().toISOString().slice(0, 10);
-const file = `// GENERADO por scripts/refresh-emotion-data.mjs: no editar a mano.
+const file = `// GENERADO por scripts/refresh-emotion-data.poe2db.mjs: no editar a mano.
 // Texto de cada emoción líquida en el juego, tal como lo publica poe2db
 // (${SOURCE.en} y ${SOURCE.es}).
 import type { EmotionData } from "./craftingEmotions.js";
 
 export const EMOTION_DATA_READ_AT = "${today}";
+/** Vacío: leído de poe2db, que no dice de qué versión del juego es. */
+export const EMOTION_DATA_PATCH = "";
 
 export const EMOTION_DATA: EmotionData[] = [
 ${data

@@ -62,6 +62,7 @@ import {
   isRaiseResistanceQuestion,
 } from "./firstDayQuestions.js";
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
+import { answerManaQuestion } from "./manaQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerAboutMentor } from "./aboutMentor.js";
@@ -1785,7 +1786,7 @@ function understoodAnswer(
   selector: MentorDecisionSelector,
   lang: AnswerLang,
 ): MentorAnswer {
-  // La etiqueta dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
+  // La evidencia plegada dirá «IA fundamentada»: un «Sin IA» al pie chocaba (2-12-2026).
   // Las dos cosas son ciertas; se dice qué ha hecho la IA y qué no.
   const footer = answer.answer.replace(
     lang === "en" ? /\bNo AI\.$/ : /\bSin IA\.$/,
@@ -1968,6 +1969,14 @@ async function buildAnswer(
   ) {
     const mine = answerMyResistances(deps.gems ?? null, normalizedQuestion, options.profile, lang);
     if (mine !== null) return verbatimAnswer(options, normalizedQuestion, mine);
+  }
+
+  // «Me quedo sin maná» (4-12-2026): su frasco, los notables de maná que tiene
+  // cerca, lo que pedir a un anillo y la cuenta con sus números. Va antes de las
+  // del primer día: con la IA encendida acababa en el texto de frascos.
+  if (options.intentHint === undefined) {
+    const manaAnswer = answerManaQuestion(deps.gems ?? null, deps.tree?.tree ?? null, normalizedQuestion, options.profile, lang);
+    if (manaAnswer !== null) return verbatimAnswer(options, normalizedQuestion, manaAnswer);
   }
 
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,

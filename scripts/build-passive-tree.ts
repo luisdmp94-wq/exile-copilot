@@ -16,14 +16,25 @@
  *   npm run data:tree -- --input data.json usa un data.json ya descargado
  *   npm run data:tree -- --label 1.0       la versión que enseña la web, si el
  *                                          mensaje del commit de GGG no la dice
+ *   npm run data:tree -- --patch 1.0.0.2   la versión del juego de la que sale
+ *                                          el español (por defecto, la última)
  *
  * Fuentes:
  *  - Árbol, posiciones, iconos y marcos: grindinggear/poe2-skilltree-export
  *    (los datos son de Grinding Gear Games; el repositorio no declara licencia).
- *  - Nombres y textos en español de notables y claves: poe2db.tw/sp (las
- *    páginas Notable, Keystone y Attribute, tres peticiones). El export de GGG solo trae
- *    inglés. Los nodos pequeños se traducen con las mismas frases de los
- *    notables: lo que no tenga traducción se queda en inglés y se cuenta.
+ *    Ese export solo trae inglés.
+ *  - Nombres y textos en español: los archivos del propio juego (ver
+ *    `scripts/lib/gameFiles.ts`). El nombre sale de la tabla `PassiveSkills`
+ *    (cada nodo del export lleva el mismo `id`) y los efectos se escriben con
+ *    las frases de `passive_skill_stat_descriptions.csd`. Sale el español de
+ *    TODOS los nodos, también los pequeños. Hasta el 3-12-2026 se leían tres
+ *    páginas de poe2db y los pequeños se traducían por parecido; ese script
+ *    sigue como `npm run data:tree:poe2db`.
+ *
+ * Cada línea en español se casa con su línea del export: el script escribe la
+ * misma frase en inglés con los archivos del juego y busca cuál es. Si el
+ * árbol de GGG y el juego no son de la misma versión, un nodo puede no casar:
+ * se queda en inglés y el resumen lo cuenta.
  *
  * Cuando GGG publique el árbol de la 1.0: `npm run data:tree -- --latest`,
  * revisar el resumen que imprime y pasar `npx vitest run tests/unit/passiveTree*`.
@@ -32,6 +43,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareEntries, describeChanges, readPrevious } from "./lib/dataDiff.js";
+import { exportGame, plainGameText, resolvePatch, type GameRow } from "./lib/gameFiles.js";
+import { StatDescriptionLibrary, type StatValue } from "./lib/statDescriptions.js";
+
+const PASSIVE_DESCRIPTIONS = "Data/StatDescriptions/passive_skill_stat_descriptions.csd";
 
 const REPOSITORY = "grindinggear/poe2-skilltree-export";
 /** Commit fijado: árbol 0.5 publicado por GGG (el mismo que usan las rutas de pasivas). */
@@ -78,7 +93,7 @@ interface TreeExport {
     overridePairs?: Record<string, number> | unknown[];
     ascendancies?: Array<{ id: string; name: string; overridePairs?: Record<string, number> | unknown[] }>;
   }>;
-  skillOverrides?: Record<string, { name?: string; icon?: string; stats?: string[] }>;
+  skillOverrides?: Record<string, { id?: string; name?: string; icon?: string; stats?: string[] }>;
   groups: Record<string, ExportGroup>;
   nodes: Record<string, ExportNode>;
 }
@@ -130,73 +145,110 @@ export function cleanStat(stat: string): string {
   return stat.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, "$2").replace(/\s+/g, " ").trim();
 }
 
-function decode(value: string): string {
-  return value
-    .replace(new RegExp("&nbsp;|" + String.fromCharCode(160), "g"), " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)));
-}
+/** Para casar una línea del export con la misma línea escrita por el script: sin mayúsculas ni espacios de más. */
+const lineKey = (line: string): string => line.toLowerCase().replace(/\s+/g, " ").trim();
 
-function plain(fragment: string): string {
-  return decode(fragment.replace(/<br\s*\/?>/gi, " · ").replace(/<[^>]+>/g, ""))
-    .replace(/\s+/g, " ")
-    .replace(/\s+([:,.%])/g, "$1")
-    .trim();
-}
+/** ¿Este trozo sigue la frase del anterior? El juego parte las frases largas en dos renglones. */
+const continues = (piece: string): boolean => /^\p{Ll}/u.test(piece);
 
-/** Clave para casar un nombre inglés de GGG con el enlace de poe2db («Dark_Entries»). */
-function nameKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
+/**
+ * Los renglones españoles de un efecto, en una sola línea. El juego usa el
+ * salto de renglón para dos cosas: separar las frases de una clave (van con
+ * « · », como hasta ahora) y partir una frase larga (va seguida). Cada idioma
+ * parte por donde quiere, así que se miran los dos.
+ */
+export function joinSpanishPieces(enPieces: string[], esPieces: string[]): string {
+  if (esPieces.length <= 1) return esPieces.join("");
+  if (enPieces.length === 1) return esPieces.join(" ");
+  const sameCut = enPieces.length === esPieces.length;
+  return esPieces.reduce((text, piece, index) => {
+    if (index === 0) return piece;
+    const wrapped = continues(piece) || (sameCut && continues(enPieces[index]!));
+    return `${text}${wrapped ? " " : " · "}${piece}`;
+  });
 }
 
 interface SpanishNode {
-  name: string;
-  stats: string[];
-  /** Líneas de la versión de una clase («Bruja: …»), por nombre inglés de la clase. */
-  byClass: Record<string, string[]>;
+  name: string | null;
+  /** Línea en inglés (ver `lineKey`) → la misma línea en español. */
+  lines: Map<string, string>;
 }
 
-/** Prefijo de poe2db/sp para la versión de una clase → nombre de la clase en el export. */
-const CLASS_PREFIX: Record<string, string> = {
-  Bruja: "Witch",
-  Hechicera: "Sorceress",
-  Guerrero: "Warrior",
-  Monje: "Monk",
-  Mercenario: "Mercenary",
-  Exploradora: "Ranger",
-  Cazadora: "Huntress",
-  Druida: "Druid",
-};
+/**
+ * El español de cada pasiva del juego, por su `Id` (el `id` de cada nodo del
+ * export de GGG). Los efectos se escriben en los dos idiomas con las frases
+ * del juego: la línea en inglés es la llave para encontrar la española.
+ */
+async function spanishPassives(): Promise<{ byId: Map<string, SpanishNode>; patch: string; source: string }> {
+  const patch = await resolvePatch();
+  // Cada archivo de frases hereda de otros con `include`: se piden hasta tenerlos todos.
+  const needed = new Set([PASSIVE_DESCRIPTIONS]);
+  for (let round = 0; round < 6; round += 1) {
+    const files = exportGame(patch, [], [...needed]);
+    const before = needed.size;
+    for (const path of [...needed]) for (const include of StatDescriptionLibrary.includesOf(files.file(path))) needed.add(include);
+    if (needed.size === before) break;
+  }
+  const game = exportGame(
+    patch,
+    [
+      { name: "Stats", columns: ["Id"] },
+      { name: "PassiveSkills", columns: ["Id", "Name", "Stats", ...[1, 2, 3, 4, 5, 6, 7].map((n) => `Stat${n}Value`)] },
+    ],
+    [...needed],
+  );
+  const stats = game.table("English", "Stats");
+  const english = game.table("English", "PassiveSkills");
+  const spanish = game.table("Spanish", "PassiveSkills");
+  const translator = new StatDescriptionLibrary((path) => game.file(path)).translator(PASSIVE_DESCRIPTIONS);
+  // «Los hechizos de tormenta y planta :» viene así del juego: los dos puntos van pegados.
+  const sublines = (text: string) =>
+    text
+      .split(/\\n|\r?\n/)
+      .map((piece) => plainGameText(piece).replace(/\s+:$/, ":"))
+      .filter(Boolean);
+
+  const byId = new Map<string, SpanishNode>();
+  english.forEach((row: GameRow, index) => {
+    const values = new Map<string, StatValue>();
+    ((row.Stats as number[] | undefined) ?? []).forEach((stat, position) => {
+      const id = String(stats[stat]?.Id ?? "");
+      const value = row[`Stat${position + 1}Value`];
+      if (id && typeof value === "number") values.set(id, value);
+    });
+    const lines = new Map<string, string>();
+    if (values.size > 0) {
+      const en = translator.translate(values, "English");
+      const es = new Map(translator.translate(values, "Spanish").lines.map((line) => [line.stats.join("|"), line.text]));
+      for (const line of en.lines) {
+        const other = es.get(line.stats.join("|"));
+        if (other === undefined) continue;
+        const enLines = sublines(line.text);
+        const esLines = sublines(other);
+        if (enLines.length === 0 || esLines.length === 0) continue;
+        lines.set(lineKey(enLines.join(" ")), joinSpanishPieces(enLines, esLines));
+      }
+    }
+    const name = plainGameText(String(spanish[index]?.Name ?? ""));
+    byId.set(String(row.Id), { name: name || null, lines });
+  });
+  return { byId, patch, source: game.source };
+}
 
 /**
- * Notables o claves de una página de poe2db/sp: cada ficha trae el enlace con
- * el nombre inglés («href="Dark_Entries"»), el nombre en español y sus líneas.
+ * Las líneas de un nodo del export, en español y en el mismo orden (los
+ * renglones de cada una ya vienen unidos, ver `joinSpanishPieces`). `null` si
+ * alguna línea no casa con las del juego.
  */
-function parsePoe2dbPassives(html: string): Map<string, SpanishNode> {
-  const found = new Map<string, SpanishNode>();
-  const blocks = html.split(/<div class="col">/);
-  for (const block of blocks) {
-    const anchor = /class="PassiveSkills"[^>]*href="([^"]+)">([^<]+)<\/a>/.exec(block);
-    if (!anchor) continue;
-    const key = nameKey(decodeURIComponent(anchor[1]).replace(/_/g, " "));
-    const lines = [...block.matchAll(/<div class="(?:implicitMod|explicitMod)">([\s\S]*?)<\/div>/g)]
-      .map((match) => plain(match[1]))
-      .filter((line) => line.length > 0);
-    const stats: string[] = [];
-    const byClass: Record<string, string[]> = {};
-    for (const line of lines) {
-      const prefixed = /^([A-Z][a-z]+): (.+)$/.exec(line);
-      const className = prefixed ? CLASS_PREFIX[prefixed[1]] : undefined;
-      if (prefixed && className) (byClass[className] ??= []).push(prefixed[2]);
-      else stats.push(line);
-    }
-    if (!found.has(key)) found.set(key, { name: decode(anchor[2]).trim(), stats, byClass });
+function spanishStats(exportStats: string[], node: SpanishNode | undefined): string[] | null {
+  if (!node || exportStats.length === 0) return null;
+  const result: string[] = [];
+  for (const stat of exportStats) {
+    const line = node.lines.get(lineKey(cleanStat(stat.replace(/\\n/g, " "))));
+    if (line === undefined) return null;
+    result.push(line);
   }
-  return found;
+  return result;
 }
 
 const NUMBER = /\d+(?:[.,]\d+)?/g;
@@ -208,9 +260,10 @@ function template(line: string): { text: string; numbers: string[] } {
 }
 
 /**
- * Plantillas inglés → español sacadas de los notables (mismo nodo, misma
- * línea). Solo se aceptan si llevan los mismos números: así «#» se rellena
- * con seguridad en los nodos pequeños.
+ * Plantillas inglés → español sacadas de los nodos que casan (mismo nodo,
+ * misma línea). Solo se aceptan si llevan los mismos números: así «#» se
+ * rellena con seguridad. Es el respaldo para el nodo que no casa con el juego
+ * (un árbol de GGG más nuevo o más viejo que la versión del juego leída).
  */
 function learnTemplates(pairs: Array<{ en: string[]; es: string[] }>): Map<string, string> {
   const votes = new Map<string, Map<string, number>>();
@@ -296,16 +349,10 @@ async function main(): Promise<void> {
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${commit.sha}`;
   const tree = JSON.parse(input ? readFileSync(input, "utf8") : await fetchText(`${raw}/data.json`)) as TreeExport;
 
-  const [notablePage, keystonePage, attributePage] = await Promise.all([
-    fetchText("https://poe2db.tw/sp/Notable"),
-    fetchText("https://poe2db.tw/sp/Keystone"),
-    fetchText("https://poe2db.tw/sp/Attribute"),
-  ]);
-  // Los nodos de «+5 a cualquier atributo»: su ficha trae nombre y línea.
-  const attributeName = /<title>([^<-]+?)\s*-/.exec(attributePage)?.[1]?.trim() ?? null;
-  const attributeLine = /property="og:description" content="([^"]+)"/.exec(attributePage)?.[1] ?? null;
-  const spanish = new Map([...parsePoe2dbPassives(notablePage), ...parsePoe2dbPassives(keystonePage)]);
-  console.log(`[build-passive-tree] poe2db/sp: ${spanish.size} notables y claves con nombre en español`);
+  const { byId: spanish, patch, source: spanishSource } = await spanishPassives();
+  console.log(`[build-passive-tree] español del juego ${patch}: ${spanish.size} pasivas`);
+  /** Nodos cuyo español no casa con el juego: nombre o alguna línea. */
+  const unmatched: string[] = [];
 
   const nodes: Record<string, TreeFileNode> = {};
   // Los nodos de ascendencia no se dibujan, pero un código de PoB2 los trae:
@@ -321,13 +368,11 @@ async function main(): Promise<void> {
     if (node.x === undefined || node.y === undefined || node.group === undefined) continue;
     const kind = kindOf(node);
     const statsEn = (node.stats ?? []).map(cleanStat);
-    const es =
-      kind === "notable" || kind === "keystone"
-        ? spanish.get(nameKey(node.name ?? ""))
-        : kind === "attribute" && attributeName && attributeLine
-          ? { name: decode(attributeName), stats: [decode(attributeLine)], byClass: {} }
-          : undefined;
-    if (es) pairs.push({ en: statsEn, es: es.stats });
+    const fromGame = spanish.get(node.id ?? "");
+    const statsEs = spanishStats(node.stats ?? [], fromGame);
+    if (statsEs) pairs.push({ en: statsEn, es: statsEs });
+    else if (statsEn.length > 0) unmatched.push(node.name ?? key);
+    const es = { name: fromGame?.name ?? null, stats: statsEs ?? [] };
     const entry: TreeFileNode = {
       id: node.id ?? key,
       kind,
@@ -337,9 +382,10 @@ async function main(): Promise<void> {
       orbit: node.orbit ?? 0,
       icon: node.icon ?? "",
       nameEn: node.name ?? "",
-      nameEs: es?.name ?? null,
+      // Un nodo sin nombre en el export (el arranque de una clase) tampoco lo lleva en español.
+      nameEs: node.name ? es.name : null,
       statsEn,
-      statsEs: es && es.stats.length > 0 ? es.stats : null,
+      statsEs: es.stats.length > 0 ? es.stats : null,
     };
     if (node.unlockConstraint !== undefined || node.isBlighted) entry.locked = true;
     if (node.isMultipleChoiceOption && node.multipleChoiceParent !== undefined) {
@@ -352,7 +398,7 @@ async function main(): Promise<void> {
     usedGroups.add(node.group);
   }
 
-  // Nodos pequeños: las frases de los notables, con sus números.
+  // Respaldo: el nodo que no casa con el juego se traduce con las frases de los que sí.
   const templates = learnTemplates(pairs);
   let lines = 0;
   let translated = 0;
@@ -374,20 +420,16 @@ async function main(): Promise<void> {
       const source = tree.skillOverrides?.[String(overrideSkill)];
       if (!base || !source) continue;
       const statsEn = (source.stats ?? []).map(cleanStat);
-      const classLines =
-        base.kind === "notable" || base.kind === "keystone"
-          ? spanish.get(nameKey(base.nameEn))?.byClass[owner]
-          : undefined;
+      // La versión de una clase es otra pasiva del juego, con su propio `id`.
+      const fromGame = spanish.get(source.id ?? "");
       const translatedLines = statsEn.map((line) => translateLine(line, templates));
       const statsEs =
-        classLines && classLines.length > 0
-          ? classLines
-          : translatedLines.every((line): line is string => line !== null)
-            ? translatedLines
-            : null;
+        spanishStats(source.stats ?? [], fromGame) ??
+        (translatedLines.every((line): line is string => line !== null) ? translatedLines : null);
+      if (statsEs === null && statsEn.length > 0) unmatched.push(`${owner}: ${source.name ?? base.nameEn}`);
       (overrides[owner] ??= {})[nodeKey] = {
         nameEn: source.name ?? base.nameEn,
-        nameEs: source.name === base.nameEn ? base.nameEs : null,
+        nameEs: fromGame?.name ?? (source.name === base.nameEn ? base.nameEs : null),
         statsEn,
         statsEs,
         ...(source.icon ? { icon: source.icon } : {}),
@@ -397,17 +439,6 @@ async function main(): Promise<void> {
   for (const characterClass of tree.classes) {
     addOverrides(characterClass.name, characterClass.overridePairs);
     for (const ascendancy of characterClass.ascendancies ?? []) addOverrides(ascendancy.name, ascendancy.overridePairs);
-  }
-  // Los notables que cambian de nombre tienen su propia ficha en poe2db/sp: el
-  // título es el nombre que se busca en el juego.
-  for (const byNode of Object.values(overrides)) {
-    for (const [nodeKey, override] of Object.entries(byNode)) {
-      const kind = nodes[nodeKey].kind;
-      if (override.nameEs !== null || (kind !== "notable" && kind !== "keystone")) continue;
-      const page = await fetchText(`https://poe2db.tw/sp/${encodeURIComponent(override.nameEn.replace(/ /g, "_"))}`);
-      const title = /<title>([^<]+?)\s+-\s+PoE2DB/.exec(page)?.[1];
-      override.nameEs = title ? decode(title).trim() : null;
-    }
   }
 
   const edges: Array<[string, string]> = [];
@@ -482,7 +513,8 @@ async function main(): Promise<void> {
       // La web enseña esto como versión del árbol («árbol 0.5.5»).
       commitMessage: arg("--label") ?? commit.message,
       commitDate: commit.date,
-      spanishFrom: "https://poe2db.tw/sp/Notable",
+      spanishFrom: spanishSource,
+      spanishPatch: patch,
       generatedAt: new Date().toISOString().slice(0, 10),
       generatedBy: "scripts/build-passive-tree.ts",
     },
@@ -532,7 +564,10 @@ async function main(): Promise<void> {
   if (withoutSpanish.length > 0) {
     console.log(`  p. ej.: ${withoutSpanish.slice(0, 12).map((node) => node.nameEn).join(", ")}`);
   }
-  console.log(`[build-passive-tree] líneas de nodos pequeños en español: ${translated} de ${lines}`);
+  const withoutStats = all.filter((node) => node.statsEn.length > 0 && node.statsEs === null);
+  console.log(`[build-passive-tree] nodos con efectos y sin español: ${withoutStats.length} de ${all.filter((node) => node.statsEn.length > 0).length}`);
+  console.log(`[build-passive-tree] nodos que no casan con el juego ${patch}: ${unmatched.length}; de sus ${lines} líneas, ${translated} salen por parecido con otros nodos`);
+  if (unmatched.length > 0) console.log(`  p. ej.: ${[...new Set(unmatched)].slice(0, 12).join(", ")}`);
   console.log(`[build-passive-tree] iconos sin sprite: ${missingIcons}`);
   console.log(`[build-passive-tree] versiones de clase: ${Object.entries(overrides).map(([owner, byNode]) => `${owner} ${Object.keys(byNode).length}`).join(", ")}`);
   console.log(`[build-passive-tree] escrito ${OUT_TREE} (${Math.round(JSON.stringify(output).length / 1024)} KB)`);
