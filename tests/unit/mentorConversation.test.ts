@@ -14,6 +14,7 @@ import {
   answerLinesMarked,
   asksForAnother,
   asksForMore,
+  asksAboutGroupPlay,
   asksIfAlreadyDone,
   asksWhatIsKnown,
   buildFichas,
@@ -750,6 +751,21 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     }
     for (const closing of ["¿En qué fase te mata?", "¿Qué otras gemas de asistencia tienes libres?", "¿Qué es lo que más te cuesta de la pelea?"]) {
       expect(asksIfAlreadyDone(closing), closing).toBe(false);
+    }
+  });
+
+  it("un cierre que pregunta por jugar en grupo no sale: de eso no hay datos (4-12-2026)", () => {
+    for (const closing of [
+      "¿Qué estilo de juego prefieres en co‑op?",
+      "¿Qué estilo de juego prefieres en co-op?",
+      "¿Juegas con amigos o en solitario?",
+      "What role do you want in a party?",
+      "Which class does your friend play?",
+    ]) {
+      expect(asksAboutGroupPlay(closing), closing).toBe(true);
+    }
+    for (const closing of ["¿En qué fase te mata?", "¿Qué equipo tienes guardado sin usar?", "¿Qué es lo que más te cuesta de la pelea?"]) {
+      expect(asksAboutGroupPlay(closing), closing).toBe(false);
     }
   });
 

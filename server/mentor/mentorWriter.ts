@@ -680,6 +680,20 @@ export function capitalizeClosing(closing: string): string {
   return closing.replace(/^([¿¡«"\s]*)(\p{Ll})/u, (_match, lead: string, first: string) => lead + first.toUpperCase());
 }
 
+/**
+ * «¿Qué estilo de juego prefieres en co-op?»: de jugar en grupo el Mentor no
+ * tiene ningún dato, así que con la respuesta del jugador no podría hacer
+ * nada (4-12-2026, tras «what is best co-op build»). El guion de «co-op»
+ * llega a veces como guion duro: por eso el comodín.
+ */
+const GROUP_PLAY_RE =
+  /\bco.?op\b|\bcooperativ[oa]s?\b|\bduo\b|\b(?:en|in a|in) (?:grupo|equipo|party|group)\b|\bamig[oa]s?\b|\bfriends?\b|\bcompaner[oa]s?\b|\bteammates?\b|\bmultijugador\b|\bmultiplayer\b/;
+
+/** ¿El cierre pregunta por jugar con más gente, de lo que no hay datos? */
+export function asksAboutGroupPlay(closing: string): boolean {
+  return GROUP_PLAY_RE.test(foldText(closing));
+}
+
 /** ¿El cierre pregunta si ya ha hecho lo que se le acaba de proponer? */
 export function asksIfAlreadyDone(closing: string): boolean {
   return ALREADY_DONE_RE.test(foldText(closing));
@@ -889,6 +903,7 @@ export function composeWrittenAnswer(
     !isOffer(asked) &&
     !asksWhatIsKnown(asked) &&
     !asksIfAlreadyDone(asked) &&
+    !asksAboutGroupPlay(asked) &&
     !repeatsClosing(asked, mentorTurns) &&
     !strayClosing(asked, turnTopic);
   const closing = worthAsking ? capitalizeClosing(checkWrittenMessage(asked, allowed, vocabulary)) : "";

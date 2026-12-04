@@ -1910,3 +1910,22 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Publicado:** overlay en `ventanita-guia` e6de4dc, release
   `overlay-0.1.15`. La web ya anuncia la 0.1.15 y la descarga da la huella de
   `latest.yml`.
+
+### 4-12 · Mentor: «¿cuál es la mejor build?» ya contesta
+
+- **Qué pasó:** en la lista de preguntas sin respuesta apareció «what is best
+  co-op build» (4-12, en inglés). El Mentor contestaba «¿qué build me
+  recomiendas?», pero no «¿cuál es la mejor build?», ni sola ni en grupo.
+- **Qué puede hacer ahora el jugador:** preguntar por «la mejor build» (en
+  español o inglés, con «co-op», «dúo», «con un amigo», «para empezar»). El
+  Mentor dice claro que no compara builds ni calcula su daño, que de jugar en
+  grupo no tiene datos, y da los pasos para montar la suya. Sin IA.
+- **Además:** con la IA puesta, la respuesta acababa en «¿Qué estilo de juego
+  prefieres en co-op?». El Mentor no podría hacer nada con lo que le
+  contestaran: los cierres que preguntan por jugar en grupo ya se borran.
+- **Comprobado:** pruebas (2214) y `npm run build`; en producción, la
+  pregunta original contesta con los pasos.
+- **Visto y sin tocar:** con la IA puesta, esta respuesta enseña los pasos 1
+  a 3 y se deja el 4 y el aviso de «Monta tu build». Ya pasaba con «¿qué
+  build me recomiendas?». Arreglarlo es sacar esta respuesta de la IA:
+  decisión de Luis.
