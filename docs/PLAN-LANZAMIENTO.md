@@ -1884,3 +1884,29 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   rueda) y todo ello dentro del juego.
 - **Apartado, sin publicar:** el aspecto nuevo tipo guía de Polestar, en la
   rama `overlay-aspecto-guia`, hasta que Luis diga si le vale.
+
+### 4-12 · Overlay 0.1.15: aspecto de ventana de guía
+
+- **Qué pasó:** Luis comparó el overlay con la ventana de guía de Polestar
+  (un addon de WoW): «no es igual». Se rehízo el aspecto con esa estructura y,
+  a su «sí, publícalo», salió como versión nueva.
+- **Qué ve ahora el jugador:**
+  - Flechas ‹ › en la cabecera para ir al paso anterior o al siguiente con el
+    ratón (Re Pág y Av Pág siguen igual).
+  - Cada cosa del paso en su fila (jefe, recompensa, opcional), con icono y
+    la casilla a la derecha; la que toca lleva una raya dorada.
+  - Barra de avance con el tanto por ciento del acto y, debajo, la zona que
+    viene después.
+  - Colores nuevos (azul noche, oro, verde, azul claro).
+- **Lo que no se copió, porque el juego no da el dato:** la flecha con la
+  distancia, los contadores y los objetivos que se marcan solos al matar.
+- **Comprobado:** pruebas del overlay. Aislado y con el fondo «Claro» sobre
+  nieve y sobre arena: campaña, mapa, guarida con el personaje pegado, ajustes
+  abiertos (pantalla de 937 de alto), ayuda al morir, tamaños Pequeña y
+  Grande, minimizado y compacto. Sobre nieve las casillas rellenas parecían
+  marcadas: ahora van huecas con borde claro. Las flechas, con clics de
+  prueba: dos adelante y uno atrás dejan el paso donde toca.
+- **Sin probar:** dentro del juego.
+- **Publicado:** overlay en `ventanita-guia` e6de4dc, release
+  `overlay-0.1.15`. La web ya anuncia la 0.1.15 y la descarga da la huella de
+  `latest.yml`.
