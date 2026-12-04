@@ -25,6 +25,7 @@ import { answerQuestItemQuestion } from "./questItems.js";
 import {
   ANNOUNCED_1_0,
   DUELIST_PRESS,
+  GROUP_PLAY,
   HOODED_ONE_QUEST,
   MORE_VS_INCREASED,
   OFFICIAL_FORUM,
@@ -548,7 +549,10 @@ export function isAfterCampaignQuestion(q: string): boolean {
     /\b(?:acab[eo]|acabar|acabe|termin[eo]|terminar|termine|paso|pase|pasar|complet[eo]|completar|despues de|al final de|tras|cuando acabe) (?:con )?(?:la |el |los )?(?:campana|historia|juego|actos|ultimo acto|acto 4)\b/.test(q) ||
     /\bendgame\b|\bend game\b|\bfinal del juego\b|\bpost ?game\b|\bque hay despues\b|\bdespues de los actos\b/.test(q) ||
     /\b(?:que|como) (?:son|funcionan|van|se juegan) los mapas\b|\bcuantos actos\b|\bhow many acts\b/.test(q) ||
-    /\b(?:after|finish|finished|beat|completed?) (?:the )?(?:campaign|story|acts|act 4)\b/.test(q)
+    /\b(?:after|finish|finished|beat|completed?) (?:the )?(?:campaign|story|acts|act 4)\b/.test(q) ||
+    // «¿Cómo desbloqueo el atlas?», «how do I get to maps?» (5-12-2026): es lo que hay tras la campaña.
+    /\b(?:desbloque\w+|lleg\w+|entr\w+|accedo|acceder|empiez\w+|empezar) (?:a |al |el |los |en el |a los |en los )?(?:atlas|mapas)\b|\bcuando (?:empiezan|salen|llegan|tocan) los mapas\b/.test(q) ||
+    /\b(?:unlock|reach|get to|access|start|open) (?:the )?(?:atlas|maps|mapping)\b|\bwhen do (?:i get (?:to )?|the )?maps\b/.test(q)
   );
 }
 
@@ -846,6 +850,156 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
 }
 
 // ---------------------------------------------------------------------------
+// «¿Cómo juego con amigos?», «¿se puede jugar solo?»
+// ---------------------------------------------------------------------------
+
+const GROUP_WORDS =
+  /\b(?:co op|coop|cooperativo|multijugador|multiplayer|couch|cross ?play|crossplay|juego cruzado|pantalla dividida|split ?screen)\b/;
+const WITH_PEOPLE =
+  /\b(?:jug\w+|jueg\w+|play\w*|invit\w+|unir\w*|join\w*)\b.*\b(?:amig[oa]s?|friends?|grupo|party|pareja|novi[oa]|herman[oa]s?|hij[oa]s?|otra gente|otros jugadores|other players|together|junt[oa]s|with (?:my|a|another) \w+)\b/;
+/** «Jugar solo»: «solo con arco» o «solo a mapas» es «solamente», y no cuenta. */
+const ALONE =
+  /\b(?:jug\w+|jueg\w+) (?:yo |todo |el juego |la campana )?sol[oa]\b(?! (?:con|a|al|de|del|en|el|la|los|las|un|una|para|por|hasta|mapas)\b)|\ben solitario\b|\bplay\w* (?:it |this |the game |the campaign |through (?:it )?)?(?:solo|alone|single ?player|by myself|on my own)\b|\bsingle ?player\b|\bsolo (?:friendly|player|game)\b/;
+
+export function isAloneQuestion(q: string): boolean {
+  return ALONE.test(q) && !/\bbuilds?\b/.test(q);
+}
+
+export function isGroupPlayQuestion(q: string): boolean {
+  // «¿Cuál es la mejor build para co-op?» pregunta por una build: tiene su regla.
+  if (/\bbuilds?\b/.test(q)) return false;
+  // «Juego con un amigo y morimos mucho» pregunta por qué mueren, no cómo se juega en grupo.
+  if (/\bmor\w+|\bmuer\w+|\bmatan?\b|\bdie[sd]?\b|\bdying\b|\bdano\b|\bdamage\b/.test(q)) return false;
+  return GROUP_WORDS.test(q) || WITH_PEOPLE.test(q) || isAloneQuestion(q);
+}
+
+function answerGroupPlay(q: string, ctx: FirstDayContext): string | null {
+  if (!isGroupPlayQuestion(q)) return null;
+  const en = ctx.lang === "en";
+  const { couch, crossPlay, parties, solo } = GROUP_PLAY;
+  const day = (iso: string) => shownDate(iso, ctx.lang);
+  const source = en
+    ? `Source: Grinding Gear Games on ${OFFICIAL_FORUM}: the Early Access FAQ (${day(couch.postedAt)}), the consoles announcement (${day(crossPlay.postedAt)}) and the patch notes for ${parties.spectate.patch} and ${parties.revive.patch}. No AI.`
+    : `Fuente: Grinding Gear Games en ${OFFICIAL_FORUM}: las preguntas frecuentes del acceso anticipado (${day(couch.postedAt)}), el anuncio de consolas (${day(crossPlay.postedAt)}) y las notas de los parches ${parties.spectate.patch} y ${parties.revive.patch}. Sin IA.`;
+
+  if (isAloneQuestion(q) && !GROUP_WORDS.test(q) && !WITH_PEOPLE.test(q)) {
+    const acts = (ctx.guides?.[ctx.lang] ?? []).map((guide) => guide.act).sort((a, b) => a - b);
+    const range = acts.length > 0 ? `${acts[0]}${acts.length > 1 ? (en ? ` to ${acts.at(-1)}` : ` a ${acts.at(-1)}`) : ""}` : null;
+    return en
+      ? join([
+          range
+            ? `Yes, you can play alone: this site's guides (acts ${range}) don't ask for a party at any step.`
+            : "I have no line from Grinding Gear Games that says it in so many words, and I won't make it up.",
+          [
+            `• There is also a “Solo Self-Found” league variation. The ${solo.patch} patch notes name it next to Standard and Hardcore: ${quote(solo.quote, ctx.lang)} What changes in it, I don't have.`,
+            "• If one day you want company, ask me “How do I play with friends?”.",
+          ].join("\n"),
+          `Source: this site's act guides and the ${solo.patch} patch notes by Grinding Gear Games (${OFFICIAL_FORUM}, ${day(solo.postedAt)}). No AI.`,
+        ])
+      : join([
+          range
+            ? `Sí, se puede jugar solo: las guías de esta web (actos ${range}) no piden grupo en ningún paso.`
+            : "No tengo una frase de Grinding Gear Games que lo diga con esas palabras, y no me lo invento.",
+          [
+            `• Hay además una variante de liga «Solo Self-Found». La nombran las notas del parche ${solo.patch} junto a Estándar y Hardcore. Qué cambia en ella, no lo tengo.`,
+            "• Si un día quieres compañía, pregúntame «¿Cómo juego con amigos?».",
+          ].join("\n"),
+          `Fuente: las guías por acto de esta web y las notas del parche ${solo.patch} de Grinding Gear Games (${OFFICIAL_FORUM}, ${day(solo.postedAt)}). Sin IA.`,
+        ]);
+  }
+
+  return en
+    ? join([
+        "Yes, you can play with other people. What Grinding Gear Games has written on its forum:",
+        [
+          `• On the same screen (couch co-op): ${quote(couch.quote, ctx.lang)}`,
+          `• Across platforms: ${quote(crossPlay.quote, ctx.lang)}`,
+          `• In a party: there is a list of public parties; ${quote(parties.spectate.quote, ctx.lang)} ${quote(parties.revive.quote, ctx.lang)}`,
+        ].join("\n"),
+        "What I don't know yet: how you invite a friend inside the game, how many fit in a party, or whether monsters change when you play in one. I won't make it up.",
+        source,
+      ])
+    : join([
+        "Sí, se puede jugar con más gente. Lo que Grinding Gear Games ha escrito en su foro:",
+        [
+          "• En la misma pantalla (couch co-op): dos jugadores con una sola cuenta desde el principio; el segundo crea su personaje en esa cuenta.",
+          "• Entre plataformas: hay juego cruzado y progreso cruzado en todas las plataformas. Puedes jugar con amigos de otra plataforma o pasar de consola a PC sin perder nada.",
+          `• En grupo: hay lista de grupos públicos; si mueres puedes mirar a tus compañeros (parche ${parties.spectate.patch}) y, tras matar al jefe, se revive rápido a los caídos (parche ${parties.revive.patch}).`,
+        ].join("\n"),
+        "Lo que aún no sé: cómo se invita a un amigo dentro del juego, cuántos caben en un grupo ni si los monstruos cambian al ir en grupo. No me lo invento.",
+        source,
+      ]);
+}
+
+// ---------------------------------------------------------------------------
+// «¿Cuál es el nivel máximo?»
+// ---------------------------------------------------------------------------
+
+export function isMaxLevelQuestion(q: string): boolean {
+  // El nivel máximo de una gema, de un mapa o de una piedra guía es otra pregunta, y esa no se sabe.
+  if (/\b(?:gemas?|gems?|habilidad(?:es)?|skills?|asistencias?|supports?|mapas?|maps?|piedras?|waystones?|zonas?|areas?|objetos?|items?)\b/.test(q)) return false;
+  return (
+    /\bnivel maximo\b|\bmaximo nivel\b|\btope de nivel\b|\bhasta que nivel\b|\bcuantos niveles (?:hay|tiene)\b|\bultimo nivel\b/.test(q) ||
+    /\bmax(?:imum)? level\b|\blevel cap\b|\bhighest level\b|\bhow many levels\b|\bmax lvl\b/.test(q)
+  );
+}
+
+function answerMaxLevel(q: string, ctx: FirstDayContext): string | null {
+  if (!isMaxLevelQuestion(q)) return null;
+  const texts = textsOf(ctx);
+  const levels = texts?.goldRespec?.byLevel.length ?? 0;
+  if (!texts || levels === 0) return null;
+  const en = ctx.lang === "en";
+  return en
+    ? join([
+        "I have no line from Grinding Gear Games that states the maximum level, and I won't make it up.",
+        `What I can see in the game files: the table of what it costs to take back a passive point has a price for ${levels} levels, from 1 to ${levels}.`,
+        `This comes from the price table in the game files (${texts.patch ? `version ${texts.patch}` : `read on ${texts.fetchedAt}`}), no AI.`,
+      ])
+    : join([
+        "No tengo una frase de Grinding Gear Games que diga el nivel máximo, y no me lo invento.",
+        `Lo que sí veo en los archivos del juego: la tabla de lo que cuesta devolver una pasiva tiene precio para ${levels} niveles, del 1 al ${levels}.`,
+        `Sale de la tabla de precios de los archivos del juego (${texts.patch ? `versión ${texts.patch}` : `leída el ${texts.fetchedAt}`}), sin IA.`,
+      ]);
+}
+
+// ---------------------------------------------------------------------------
+// «¿Cómo se craftea?»
+// ---------------------------------------------------------------------------
+
+/** Las monedas con las que se empieza a craftear, en el orden en que se usan sobre una pieza. */
+const CRAFT_BASICS = ["Orb_of_Transmutation", "Orb_of_Augmentation", "Regal_Orb", "Exalted_Orb", "Orb_of_Alchemy"] as const;
+
+export function isCraftBasicsQuestion(q: string): boolean {
+  if (!/\bcraft\w*\b/.test(q)) return false;
+  return /\b(?:como|que es|que son|empiezo|empezar|aprendo|aprender|funciona|explicame|how|what is|what s|whats|start|learn|works?|explain)\b/.test(q);
+}
+
+function answerCraftBasics(q: string, ctx: FirstDayContext): string | null {
+  if (!isCraftBasicsQuestion(q)) return null;
+  const texts = textsOf(ctx);
+  if (!texts) return null;
+  const en = ctx.lang === "en";
+  const lines = CRAFT_BASICS.flatMap((slug) => {
+    const currency = texts.currencies[slug]?.[ctx.lang];
+    return currency ? [`• ${currency.name}: ${quote(currency.effect, ctx.lang)}.`] : [];
+  });
+  if (lines.length === 0) return null;
+  const caps = [
+    keywordSentence(texts, "ItemRarity", ctx.lang, en ? /magic items can/i : /mágicos pueden/i),
+    keywordSentence(texts, "ItemRarity", ctx.lang, en ? /rare items can/i : /raros pueden/i),
+  ].filter((sentence): sentence is string => sentence !== null);
+  return join([
+    `${en ? "The basics of crafting, in the game's own words:" : "Lo básico para craftear, con las palabras del juego:"}\n${lines.join("\n")}`,
+    caps.length > 0 ? `${en ? "The limits, as the game puts it:" : "Los topes, según el juego:"} ${caps.map((cap) => quote(cap, ctx.lang)).join(" ")}` : "",
+    en
+      ? "Step by step, with your own item in front of you: the “Crafting” tab of this site."
+      : "Paso a paso y con tu pieza delante: la pestaña «Crafting» de la web.",
+    gameSource(texts, ctx.lang),
+  ]);
+}
+
+// ---------------------------------------------------------------------------
 // «¿Qué son las resistencias?», «what are charms?»: la definición del juego
 // ---------------------------------------------------------------------------
 
@@ -983,6 +1137,9 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerCurrency(q, ctx) ??
     answerGold(q, ctx) ??
     answerTrade(q, ctx) ??
+    answerGroupPlay(q, ctx) ??
+    answerMaxLevel(q, ctx) ??
+    answerCraftBasics(q, ctx) ??
     // Al final: cualquier regla más concreta de arriba gana a la definición a secas.
     answerKeywordDefinition(q, ctx)
   );

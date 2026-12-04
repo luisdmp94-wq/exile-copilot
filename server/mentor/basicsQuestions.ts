@@ -600,7 +600,7 @@ export function answerAscendancyQuestion(
   const q = ` ${normalizeQuestion(question)} `;
   // «¿Cuándo…?» y «¿cómo…?» quieren primero dónde se consigue; «¿cuál es mejor?», que no se elige por él.
   const asksWhen = /\b(cuando|como|donde|when|how|where)\b/.test(q) && !/\b(mejor|mejores|best|better)\b/.test(q);
-  const asksChange = /\b(cambi\w+|change|switch|swap)\b/.test(q);
+  const asksChange = /\b(cambi\w+|change|switch|swap|respec\w*|reset\w*|resete\w*|reinici\w*)\b/.test(q);
 
   // La clase: la del personaje o, si no la hay, la que nombre la pregunta («¿qué ascendencias tiene la bruja?»).
   const ownClass = exportClassName(profile?.characterClass ?? null);
@@ -624,6 +624,16 @@ export function answerAscendancyQuestion(
       ? `To change it, in the game's own words: “${changeText}”`
       : `Para cambiarla, con las palabras del juego: «${changeText}»`
     : "";
+  // «¿Cómo cambio de ascendencia?»: lo primero, cómo se cambia (5-12-2026: salía detrás de cómo se consigue o de «cuál es mejor»).
+  if (change) {
+    const carried = profile?.ascendancy ? (en ? `You have ${profile.ascendancy} now.` : `Ahora llevas ${shownName(profile.ascendancy)}.`) : "";
+    return join([
+      change,
+      carried,
+      en ? "Which one to switch to: ask me “Which ascendancy should I pick?”." : "A cuál cambiar: pregúntame «¿Qué ascendencia me cojo?».",
+      en ? "The quote is the game's own text, no AI." : "La cita es el texto del propio juego, sin IA.",
+    ]);
+  }
 
   if (options.length === 0) {
     const unknown =

@@ -140,3 +140,54 @@ export const MORE_VS_INCREASED = {
       "Monster Melee Damage has 33% more Light Stun chance and Heavy Stun buildup, and Monster Physical Damage has 100% more Light Stun chance and Heavy Stun buildup. These bonuses are multiplicative with each other.",
   },
 } as const;
+
+/**
+ * Jugar con más gente o en solitario (5-12-2026). Lo que GGG ha escrito:
+ * dos en la misma pantalla con una cuenta, juego y progreso cruzados, y lo
+ * que las notas de parche dan por hecho de los grupos. No hay frase oficial
+ * de cuántos caben en un grupo ni de cuánto se endurecen los monstruos: eso
+ * no se dice.
+ */
+export const GROUP_PLAY = {
+  readAt: "2026-12-05",
+  couch: {
+    source: "https://www.pathofexile.com/forum/view-thread/3587981",
+    postedBy: "Community_Team (Grinding Gear Games)",
+    postedAt: "2024-11-22",
+    quote:
+      "Yes, you can play Path of Exile 2 in couch co-op mode on a single account right from the start. The second player will be able to create a character on that account.",
+  },
+  crossPlay: {
+    source: "https://www.pathofexile.com/forum/view-thread/3526594",
+    postedBy: "Community_Team (Grinding Gear Games)",
+    postedAt: "2024-05-31",
+    quote:
+      "Path of Exile 2 is also introducing full cross-play and cross-progression on all supported platforms. Play with your friends on other platforms, or move from console to PC without losing any progress!",
+  },
+  parties: {
+    publicList: {
+      source: "https://www.pathofexile.com/forum/view-thread/3740562",
+      patch: "0.2.0",
+      postedAt: "2025-04-03",
+      quote: "Fixed a bug where the list of available public parties could fail to load if you logged in directly to your hideout.",
+    },
+    spectate: {
+      source: "https://www.pathofexile.com/forum/view-thread/3740562",
+      patch: "0.2.0",
+      postedAt: "2025-04-03",
+      quote: "Added the ability to spectate party members if you died in combat.",
+    },
+    revive: {
+      source: "https://www.pathofexile.com/forum/view-thread/3932540",
+      patch: "0.5.0",
+      postedAt: "2026-05-22",
+      quote: "In party-play, you can now quickly revive any fallen party members after defeating the Boss.",
+    },
+  },
+  solo: {
+    source: "https://www.pathofexile.com/forum/view-thread/4000864",
+    patch: "0.5.5",
+    postedAt: "2026-09-03",
+    quote: "With 0.5.5, there are Standard, Hardcore and Solo Self-Found variations of the Forbidden Rites challenge league available.",
+  },
+} as const;

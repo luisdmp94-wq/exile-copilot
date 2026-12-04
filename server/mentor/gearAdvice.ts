@@ -846,6 +846,12 @@ const WHICH_TO_WEAR =
  */
 const WHAT_TO_BUY =
   /\bque (?:me )?(?:compro|comprar|compraria|deberia comprar(?:me)?|puedo comprar(?:me)?|tengo que comprar(?:me)?)\b|\bwhat (?:should|do|can|could) i buy\b|\bwhat to buy\b/;
+/**
+ * «¿Cómo consigo mejor equipo?», «how do I get better gear?» (5-12-2026): no
+ * dice «comprar» ni «cambiar», pero pregunta lo mismo.
+ */
+const BETTER_GEAR_WANT = /\b(?:consigo|conseguir|consigue|encuentro|encontrar|saco|sacar|necesito|quiero|get|find|need|want)\b/;
+const BETTER_WORD = /\b(?:mejor|mejores|better)\b/;
 const NOT_GEAR =
   /\b(?:gemas?|asistencias?|habilidad(?:es)?|hechizos?|pasivas?|arbol|joyas?|frascos?|runas?|gems?|supports?|skills?|spells?|passives?|tree|jewels?|flasks?|runes?)\b/;
 
@@ -860,7 +866,12 @@ export function isGearSearchQuestion(normalizedQuestion: string): boolean {
   const q = ` ${normalizedQuestion} `;
   if (NOT_GEAR.test(q) || isItemSwapQuestion(normalizedQuestion)) return false;
   const slot = askedSlot(q) !== null;
-  return ((slot || GEAR_WORD.test(q)) && SEARCH_VERB.test(q)) || (slot && WHICH_TO_WEAR.test(q)) || WHAT_TO_BUY.test(q);
+  return (
+    ((slot || GEAR_WORD.test(q)) && SEARCH_VERB.test(q)) ||
+    (slot && WHICH_TO_WEAR.test(q)) ||
+    WHAT_TO_BUY.test(q) ||
+    (GEAR_WORD.test(q) && BETTER_WORD.test(q) && BETTER_GEAR_WANT.test(q))
+  );
 }
 
 /** Los pasos de la búsqueda en el buscador oficial, con los filtros por su nombre. */

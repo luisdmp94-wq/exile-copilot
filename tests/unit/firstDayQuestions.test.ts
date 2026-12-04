@@ -10,7 +10,10 @@ import { createDatabase } from "../../server/db/database.js";
 import {
   answerFirstDayQuestion,
   answerRespecQuestion,
+  isCraftBasicsQuestion,
   isGoldQuestion,
+  isGroupPlayQuestion,
+  isMaxLevelQuestion,
   isMoreVsIncreasedQuestion,
   isPatchNewsQuestion,
   isRespecQuestion,
@@ -20,6 +23,7 @@ import { goldRespecAt, loadGameTexts } from "../../server/mentor/gameTexts.js";
 import {
   ANNOUNCED_1_0,
   DUELIST_PRESS,
+  GROUP_PLAY,
   HOODED_ONE_QUEST,
   MORE_VS_INCREASED,
   RESPEC_PATCH_NOTES,
@@ -493,10 +497,88 @@ describe("«¿qué es…?» con una palabra del juego", () => {
   });
 });
 
+// 5-12-2026: lo que quedaba sin respuesta de la batería de novato, con el foro oficial y los datos de casa.
+describe("jugar con amigos o solo, nivel máximo y crafteo", () => {
+  const ctx = (lang: "es" | "en") => ({ guides, profile: null, lang, patch: "0.5.5" });
+  const ask = (question: string, lang: "es" | "en" = "es") => answerFirstDayQuestion(normalizeQuestion(question), ctx(lang));
+
+  it("«¿cómo juego con amigos?»: lo que GGG ha escrito, y lo que no se sabe dicho claro", () => {
+    for (const question of ["¿Cómo juego con amigos?", "¿Se puede jugar en cooperativo?", "¿Puedo jugar con mi novia en la misma pantalla?", "¿Hay juego cruzado entre PC y PS5?"]) {
+      const answer = ask(question)!;
+      expect(answer, question).toContain("Sí, se puede jugar con más gente");
+      expect(answer).toContain("una sola cuenta");
+      expect(answer).toContain("juego cruzado y progreso cruzado");
+      expect(answer).toContain("Lo que aún no sé: cómo se invita a un amigo");
+      expect(answer).toContain("pathofexile.com/forum");
+    }
+    const english = ask("how do I play with friends", "en")!;
+    expect(english).toContain(GROUP_PLAY.couch.quote);
+    expect(english).toContain(GROUP_PLAY.crossPlay.quote);
+    expect(english).toContain(GROUP_PLAY.parties.revive.quote);
+    expect(english).toContain("how many fit in a party");
+  });
+
+  it("«¿puedo jugar solo?»: las guías no piden grupo (y es verdad), y la liga Solo Self-Found", () => {
+    const answer = ask("¿Puedo jugar solo?")!;
+    expect(answer).toContain("Sí, se puede jugar solo: las guías de esta web (actos 1 a 4) no piden grupo en ningún paso.");
+    expect(answer).toContain("«Solo Self-Found»");
+    expect(ask("can I play solo", "en")).toContain(GROUP_PLAY.solo.quote);
+    // Lo que la respuesta afirma de las guías: ninguna línea pide ir en grupo.
+    const everyLine = [...guides!.es, ...guides!.en].flatMap((guide) => [...guide.blocks.flatMap((block) => block.lines), ...guide.route.map((step) => step.text)]);
+    expect(everyLine.length).toBeGreaterThan(50);
+    for (const line of everyLine) expect(line, line).not.toMatch(/\b(?:grupo|party|co-?op|cooperativo|amigos?|friends?|compañeros?|teammates?)\b/i);
+  });
+
+  it("no confunde «solo» con «solamente», ni se queda la build ni el «morimos»", () => {
+    for (const question of ["puedo jugar solo con arco", "cual es la mejor build para jugar en cooperativo", "juego con un amigo y morimos mucho", "solo quiero saber que habilidad usar"]) {
+      expect(isGroupPlayQuestion(` ${question} `), question).toBe(false);
+    }
+  });
+
+  it("el nivel máximo: no hay frase oficial; se dice lo que trae la tabla del juego", () => {
+    const answer = ask("¿Cuál es el nivel máximo?")!;
+    expect(answer).toContain("No tengo una frase de Grinding Gear Games que diga el nivel máximo");
+    expect(answer).toContain(`precio para ${texts.goldRespec!.byLevel.length} niveles, del 1 al ${texts.goldRespec!.byLevel.length}`);
+    expect(ask("what is the max level", "en")).toContain(`from 1 to ${texts.goldRespec!.byLevel.length}`);
+    expect(isMaxLevelQuestion(" cual es el nivel maximo de una gema ")).toBe(false);
+    expect(isMaxLevelQuestion(" hasta que nivel se puede subir ")).toBe(true);
+  });
+
+  it("«¿cómo se craftea?»: las cinco monedas básicas con el texto del juego y la pestaña de la web", () => {
+    const answer = ask("¿Cómo se craftea?")!;
+    for (const slug of ["Orb_of_Transmutation", "Orb_of_Augmentation", "Regal_Orb", "Exalted_Orb", "Orb_of_Alchemy"]) {
+      expect(answer, slug).toContain(`${texts.currencies[slug]!.es.name}: «${texts.currencies[slug]!.es.effect}»`);
+    }
+    expect(answer).toContain("hasta 6 modificadores");
+    expect(answer).toContain("pestaña «Crafting»");
+    expect(ask("how do I craft", "en")).toContain("Regal Orb: “Upgrades a Magic item to a Rare item, adding 1 modifier”");
+    // Una moneda con nombre sigue teniendo su regla.
+    expect(ask("para que sirve un orbe regio")).toContain("Orbe regio, con las palabras del juego");
+    expect(isCraftBasicsQuestion(" me gusta el crafting ")).toBe(false);
+  });
+
+  it("«¿cómo desbloqueo el atlas?» es lo que hay tras la campaña", () => {
+    for (const question of ["¿Cómo desbloqueo el atlas?", "¿Cómo llego a los mapas?", "¿Cuándo empiezan los mapas?"]) {
+      expect(ask(question), question).toBe(ask("¿Qué hago cuando acabe la campaña?"));
+    }
+    expect(ask("how do I unlock the atlas", "en")).toBe(ask("what do I do after the campaign", "en"));
+  });
+
+  it("con personaje: mejor equipo, «¿está bien mi build?» y cambiar de ascendencia", async () => {
+    const gear = await withExample("¿Cómo consigo mejor equipo?");
+    expect(gear.answer).toBe((await withExample("¿Qué cambio de mi equipo?")).answer);
+    expect((await withExample("¿Está bien mi build?")).intent).toBe("next_improvement");
+    expect((await withExample("is my build good", "en")).intent).toBe("next_improvement");
+    const change = await withExample("¿Cómo cambio de ascendencia?");
+    expect(change.answer.startsWith("Para cambiarla, con las palabras del juego:")).toBe(true);
+    expect((await withExample("how do I respec my ascendancy", "en")).answer.startsWith("To change it, in the game's own words:")).toBe(true);
+  });
+});
+
 describe("sin datos, calla", () => {
   it("si faltan los textos del juego, las reglas que los citan no contestan nada", () => {
     const ctx = { guides, profile: null, lang: "es" as const, patch: "0.5.5", texts: null };
-    for (const question of ["que es la armadura", "que son las resistencias", "para que sirve un orbe regio", "en que gasto el oro", "me quedo sin frascos que hago"]) {
+    for (const question of ["que es la armadura", "que son las resistencias", "para que sirve un orbe regio", "en que gasto el oro", "me quedo sin frascos que hago", "como se craftea", "cual es el nivel maximo"]) {
       expect(answerFirstDayQuestion(question, ctx), question).toBeNull();
     }
   });
@@ -545,6 +627,12 @@ describe("con la IA encendida", () => {
       "¿Cuál es la mejor build?",
       "¿Qué build me recomiendas?",
       "¿Qué son las resistencias?",
+      // 5-12-2026
+      "¿Cómo juego con amigos?",
+      "¿Puedo jugar solo?",
+      "¿Cuál es el nivel máximo?",
+      "¿Cómo se craftea?",
+      "¿Cómo desbloqueo el atlas?",
     ]) {
       const withAi = await answerMentorQuery(
         { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },

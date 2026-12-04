@@ -1958,3 +1958,40 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   con los interludios, que la 1.0 quita.
 - **Comprobado:** pruebas (2220) y `npm run build`. Comparado antes y después
   con 29 preguntas vecinas: ninguna que ya contestaba cambia de respuesta.
+
+### 5-12 · Mentor: lo que faltaba de la batería de novato, con el foro oficial
+
+- **Qué pasó:** Luis dijo «sí, búscalos»: buscar en el foro oficial los datos
+  de las preguntas de novato que seguían en «esto aún no lo sé».
+- **Qué puede hacer ahora el jugador:**
+  - «¿Cómo juego con amigos?», «¿se puede jugar en la misma pantalla?»,
+    «¿hay juego cruzado?»: contesta con frases de Grinding Gear Games entre
+    comillas (misma pantalla con una sola cuenta, juego y progreso cruzado,
+    lista de grupos públicos, mirar al compañero si mueres, revivir tras el
+    jefe).
+  - «¿Puedo jugar solo?»: sí; las guías de la web no piden grupo en ningún
+    paso, y existe la variante «Solo Self-Found».
+  - «¿Cuál es el nivel máximo?»: dice que no tiene frase oficial, y que la
+    tabla de precios del juego llega al nivel 100.
+  - «¿Cómo se craftea?»: qué hace cada orbe básico, con las palabras del
+    juego, y manda a la pestaña «Crafting».
+  - «¿Cómo desbloqueo el atlas?» / «¿cómo llego a los mapas?»: la respuesta
+    de «después de la campaña» que ya existía.
+  - «¿Cómo consigo mejor equipo?»: qué pedir en cada pieza (la respuesta de
+    «¿qué me compro?»).
+  - «¿Está bien mi build?» / «¿qué tal voy?»: la revisión del personaje.
+  - «¿Cómo cambio de ascendencia?»: ya contesta cómo se cambia, no cómo se
+    consigue. «Morimos mucho» cuenta como «me matan».
+- **Fuentes:** hilos del foro oficial 3587981 (preguntas frecuentes del
+  acceso anticipado), 3526594 (consolas), 3740562 (notas 0.2.0), 3932540
+  (notas 0.5.0) y 4000864 (notas 0.5.5), leídos el 5-12-2026 y guardados en
+  `server/mentor/officialSources.ts`. Lo demás, textos y tablas del juego.
+- **Lo que sigue sin respuesta, porque no hay frase oficial:** cómo subir de
+  nivel rápido, cómo se invita a un amigo, cuántos caben en un grupo y si los
+  monstruos cambian al ir en grupo. El Mentor lo dice así; no se inventa.
+- **Visto y sin tocar:** «¿Cuántos actos hay?» sigue contestando con los
+  interludios; se cambia el día de la 1.0 (hay nota de prensa nueva, hilo
+  4013917).
+- **Comprobado:** pruebas (2227) y `npm run build`. Comparado antes y después
+  con 124 preguntas (44 vecinas y las 80 de novato): solo cambian las que
+  antes no contestaban.
