@@ -1817,3 +1817,7 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   En la web local, con la arquera importada como visitante aparte: las
   cuatro preguntas contestan con sus números, con las piezas ya en español
   («Espíritus de Lavianga», «Mordedura de víbora») y el detalle plegado.
+- **Publicado:** main 7b2dd26 (4-12). En producción, preguntando con la
+  arquera sin guardar nada (`.tmp/luis/prod-arquera.mts`): las cuatro
+  preguntas contestan con sus números y con reglas, también con la IA de la
+  web encendida.
