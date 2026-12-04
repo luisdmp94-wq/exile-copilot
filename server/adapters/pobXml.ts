@@ -36,6 +36,8 @@ export interface PobPartial {
   attributes?: Attributes;
   resistances?: Resistances;
   life?: number;
+  /** Maná, regeneración y gasto de la habilidad marcada, según los números que trae el código. */
+  mana?: { max: number; regen: number | null; skill: string | null; cost: number | null; perSecond: number | null };
   energyShield?: number;
   evasion?: number;
   armour?: number;
@@ -344,6 +346,25 @@ function extractActiveSkills(xml: string): SkillSetup[] {
   return setups;
 }
 
+/**
+ * La habilidad que PoB2 tenía marcada al exportar (`mainSocketGroup`, que
+ * cuenta todos los grupos del juego de habilidades activo, empezando en 1):
+ * de ella son el coste y el gasto por segundo que trae el código.
+ */
+function mainSocketSkillName(xml: string, group: number | undefined): string | null {
+  if (group === undefined || group < 1) return null;
+  const skillsElement = extractElement(xml, "Skills");
+  if (!skillsElement) return null;
+  const activeId = skillsElement.attrs.activeSkillSet ?? "1";
+  const sets = extractElements(skillsElement.body, "SkillSet");
+  const activeSet = sets.find((set) => set.attrs.id === activeId) ?? sets[0];
+  const skill = activeSet ? extractElements(activeSet.body, "Skill")[group - 1] : undefined;
+  if (!skill) return null;
+  const main = extractElements(skill.body, "Gem").find((gem) => !/^(?:false|0)$/i.test(gem.attrs.enabled ?? ""));
+  // Acotado: el personaje guarda el nombre con un tope de 200 letras.
+  return main ? (gemDisplayName(main.attrs)?.slice(0, 200) ?? null) : null;
+}
+
 function extractActiveTreeSpec(xml: string): { attrs: Record<string, string>; body: string } | null {
   const tree = extractElement(xml, "Tree");
   if (!tree) return null;
@@ -408,6 +429,23 @@ function extractXmlFields(xml: string, warnings: string[]): PobPartial {
     for (const [key, name] of scalarStats) {
       const value = stat(name);
       if (value !== undefined) partial[key] = value;
+    }
+    // El maná (4-12-2026, «me quedo sin maná»): con decimales, que la regeneración los lleva.
+    const mana = stat("Mana");
+    if (mana !== undefined && mana >= 0) {
+      const tenth = (name: string): number | null => {
+        const value = stats.get(name);
+        return value === undefined || value < 0 ? null : Math.round(value * 10) / 10;
+      };
+      const cost = tenth("ManaCost");
+      partial.mana = {
+        max: mana,
+        regen: tenth("ManaRegenRecovery"),
+        // Sin coste no hay habilidad que nombrar: PoB2 no tenía marcada una que gaste maná.
+        skill: cost !== null && cost > 0 ? mainSocketSkillName(xml, integerStat(build.attrs.mainSocketGroup)) : null,
+        cost: cost !== null && cost > 0 ? cost : null,
+        perSecond: cost !== null && cost > 0 ? tenth("ManaPerSecondCost") : null,
+      };
     }
   }
 

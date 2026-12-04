@@ -174,7 +174,7 @@ describe("«¿qué anillos busco?» y «¿qué cambio de mi equipo?»", () => {
   it("anillos de una lanzadora: resistencia, velocidad de lanzamiento y los filtros en inglés", () => {
     const answer = answerGearSearchQuestion(gems, ask("¿qué anillos busco?"), character(), "es")!;
     expect(answer).toContain("«Tempest Eye»");
-    expect(answer).toContain("Unos 70 % de resistencia elemental");
+    expect(answer).toContain("unos 70 % de resistencia elemental en cada uno");
     expect(answer).toContain("velocidad de lanzamiento, inteligencia, daño de caos o vida");
     expect(answer).toContain("Que no gaste líneas en daño a los ataques, precisión ni rareza");
     expect(answer).toContain("«Item Category»: Ring");
@@ -222,7 +222,7 @@ describe("«¿qué anillos busco?» y «¿qué cambio de mi equipo?»", () => {
 
   it("en inglés sale entera en inglés", () => {
     const answer = answerGearSearchQuestion(gems, ask("which rings should I look for?"), character(), "en")!;
-    expect(answer).toContain("About 70% elemental resistance");
+    expect(answer).toContain("about 70% elemental resistance on each");
     expect(answer).not.toMatch(/\bLlevas\b|\bpedir\b/);
   });
 });
@@ -246,7 +246,7 @@ describe("el Mentor completo, sin IA", () => {
   it("las tres preguntas reales reciben su respuesta de reglas", async () => {
     const expected: Array<[string, string]> = [
       ["¿Qué anillos busco?", "«Item Category»: Ring"],
-      ["¿Qué cambio de mi equipo?", "Empieza por las piezas que menos te dan"],
+      ["¿Qué cambio de mi equipo?", "Empieza por el casco. «Horror Visage»"],
       ["Me faltan resistencias", "97 puntos en total"],
     ];
     for (const [question, fragment] of expected) {

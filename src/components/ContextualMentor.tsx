@@ -3,6 +3,7 @@ import { ArrowRight, Bot, ChevronDown, ChevronUp, Compass, HeartCrack, MessageCi
 import { texts, useText } from "@/i18n/lang";
 import type { MentorAnswer } from "@shared/mentorQuery.js";
 import { Button } from "@/components/ui/button";
+import { MentorAnswerText } from "@/components/MentorAnswerText";
 import { cn } from "@/lib/utils";
 import { hatRequested, isChristmasSeason } from "@/lib/season";
 import type { MascotNextStepKind } from "@/lib/mascotNextStep";
@@ -1094,7 +1095,7 @@ export function ContextualMentor({
                 aria-label={t.answer}
                 data-testid="mentor-contextual-respuesta"
               >
-                <p className="text-sm leading-relaxed text-foreground">{answer.answer}</p>
+                <MentorAnswerText text={answer.answer} className="text-sm leading-relaxed" />
                 {/* Cómo se hizo (IA o reglas) va plegado, como en el chat: a la
                     vista predisponía en contra antes de leer (3-12-2026). */}
                 <details className="mt-1.5" data-testid="mentor-contextual-como">

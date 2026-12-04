@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { MentorAnswerText } from "@/components/MentorAnswerText";
 import type { MentorState } from "@/hooks/useMentor";
 import type { MentorTurn } from "@/lib/mentorThread";
 import { savableNextAction } from "@/lib/mentorThread";
@@ -686,7 +687,11 @@ function MentorTurnView({
         {esJugador ? t.you : t.mentor}
       </p>
       {/* Texto plano: React escapa el contenido, nunca se interpreta HTML. */}
-      <p className="whitespace-pre-wrap break-words text-foreground">{turn.text}</p>
+      {esJugador ? (
+        <p className="whitespace-pre-wrap break-words text-foreground">{turn.text}</p>
+      ) : (
+        <MentorAnswerText text={turn.text} />
+      )}
       {turn.answer !== null && <MentorAnswerDetail answer={turn.answer} onFocusItem={onFocusItem} />}
     </div>
   );

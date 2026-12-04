@@ -1734,3 +1734,86 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   `shared/craftingEmotions.ts`. Nada de esto se ha probado contra el parche
   1.0: el día 11 puede cambiar la forma de alguna tabla.
 - **Comprobado:** lint, 2184 pruebas, `npm run build` y los recorridos del navegador en verde (1173 comprobaciones, ningún fallo), con la IA apagada. El árbol se ha mirado en la web local.
+
+### 4-12 · Las preguntas reales de Luis con su arquera: compras, guantes, arco y maná
+
+- **De dónde sale:** el 4-12 Luis jugó con su arquera de veneno (Rastreadora,
+  en mapas) y le hizo al Mentor preguntas de jugador. Falló en cinco cosas.
+  Las cinco, comprobadas una a una antes de tocar nada con la copia del
+  personaje (nivel 75, del 3-12) y solo con reglas.
+- **1 · «¿Qué me compro?»** decía «esto aún no lo sé». Ahora es una pregunta
+  de equipo («¿qué compro primero?», «what should I buy?») y contesta con la
+  pieza por la que empezar y por qué: «Empieza por el amuleto. «Hypnotic
+  Choker»: nada de resistencia y 27 de vida. Es de nivel de objeto 9 y tú vas
+  por el 75», qué pedirle, las dos siguientes y «No cambies «Snakebite»
+  (guantes): le da a tu veneno».
+- **2 · Los guantes únicos.** Solo contaba vida y resistencia, y «Snakebite»
+  (22 % de envenenar, +1 veneno) salía la primera de «las que menos dan».
+  Ahora cada pieza cuenta también las líneas que le llegan a su daño (veneno
+  si envenena; ataque, hechizo, proyectil o elemento si sus habilidades lo
+  son; «habilidades de arco» si lleva arco), y una pieza única no entra en
+  esa lista: lo que la hace especial no sale en una rara. Si pregunta por
+  ella: «No es la pieza por la que empezar», con sus dos líneas de veneno.
+- **3 · «¿Qué arco busco?»** decía «de ese tipo de arma aún no tengo la lista
+  de líneas». Tabla nueva, `server/data/itemModPool.json`
+  (`npm run data:item-mods`): qué líneas puede traer cada tipo de pieza al
+  salir rara, de los archivos del juego (tabla `Mods`, sus pesos por etiqueta
+  y las etiquetas de cada base y de su plantilla). Veinte clases: las siete
+  piezas de siempre, carcaj, foco, escudos y nueve armas. Con ella contesta
+  arcos, ballestas, mazas, bastones de combate, lanzas y carcajes: qué lleva
+  de lo que importa, qué pedir (daño físico aumentado y agregado; en veneno,
+  con la frase del juego: «El daño físico y de caos de los impactos
+  contribuye a la magnitud del veneno»), lo más que da el juego de cada línea
+  al lado de lo que lleva, y los filtros del buscador (comprobados el 4-12,
+  con «Physical DPS»).
+- **4 · «Me quedo sin maná»** acababa en el texto de frascos para novatos
+  (con reglas solas, «no lo sé»). Regla nueva (`server/mentor/manaQuestion.ts`),
+  delante de las del primer día:
+  - la cuenta con sus números: «Usada sin parar, «Crecimiento tóxico» gasta
+    164 de maná por segundo y tú regeneras 31: tus 628 de maná duran unos 5
+    segundos». Los números vienen en el código de PoB2 y ahora se guardan en
+    el personaje (`profile.mana`);
+  - su frasco: «Espíritus de Lavianga» no se pulsa y recupera un 77 % menos:
+    que ponga un frasco de maná normal;
+  - los notables de maná que tiene cerca en el árbol, con sus puntos:
+    «Fortaleza mental» (a 2) y «Drenaje» (a 3);
+  - regeneración de maná en un anillo o el amuleto (hasta 60—69 %, de la
+    tabla), con su filtro.
+  Sale lo mismo que Luis le aconsejó a mano. Sin personaje, los tres sitios
+  donde se arregla.
+- **5 · La cita «(poe2db)»** de las respuestas de equipo ya no sale: dicen
+  «las líneas que el propio juego da a cada tipo de pieza (sus archivos,
+  versión 0.5.5.10)». Una prueba comprueba que todo lo que el Mentor pide a
+  un hueco existe en esa tabla.
+- **En corto:** estas respuestas llevan lo esencial en cuatro líneas como
+  mucho y el resto plegado en «Más detalle» (cómo buscarlo en el mercado, lo
+  más que da el juego, de dónde sale). La respuesta sigue siendo un texto: el
+  detalle va detrás de una línea «— Más detalle —» y la web lo pliega
+  (`shared/mentorAnswerText.ts`, `MentorAnswerText.tsx`).
+- **Antes y después, sin IA** (300 respuestas: 75 preguntas a la arquera, la
+  Liche de Luis, el personaje de ejemplo y un visitante): cambian 126. 36
+  pasan de «no lo sé» a contestar y ninguna hace el camino contrario. Las 30
+  preguntas del primer día, iguales salvo dos de resistencias que nombran
+  otras piezas. Lo que cambia en los otros personajes: a la Liche le manda
+  empezar por el cinturón (nivel de objeto 35, 8 % de resistencia) en vez de
+  por el casco, que da +2 a sus esbirros; con dos anillos y uno de 101 % ya
+  no pide «110 % en cada uno»: deja ese y pide 50 % en el otro.
+- **Lo que NO hace (dicho en la respuesta):** no sabe cuánto sube el coste de
+  maná de una gema por nivel (dice que sube y que lo mire en la gema); la
+  cuenta de maná no cuenta el frasco ni lo que se gana al matar; no calcula
+  el daño por segundo de un arma ni sabe precios.
+- **Flojo / pendiente:**
+  - Un personaje guardado antes de hoy no trae su maná: la respuesta le pide
+    volver a pegar su código de PoB2 para hacerle la cuenta.
+  - Solo reconoce el veneno; sangrado y quemadura no (sus líneas se callan).
+  - La revisión rápida le sigue diciendo «sube tu gema a nivel 17» a quien se
+    queda sin maná. No se ha tocado: es otra pieza.
+  - «¿Qué arco busco?» a quien lleva varita le contesta de su varita.
+  - Espíritu, orbes de joyero, oro e interludio siguen citando poe2db porque
+    su texto se leyó allí.
+- **Comprobado:** lint, 2211 pruebas (27 nuevas en
+  `tests/unit/mentorArquera.test.ts`), `npm run build` y los recorridos del
+  navegador en verde (1173 comprobaciones, ningún fallo), con la IA apagada.
+  En la web local, con la arquera importada como visitante aparte: las
+  cuatro preguntas contestan con sus números, con las piezas ya en español
+  («Espíritus de Lavianga», «Mordedura de víbora») y el detalle plegado.

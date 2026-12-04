@@ -57,6 +57,11 @@ function graphFor(tree: PassiveTreeData, characterClass: string | null): TreeGra
   return graph;
 }
 
+/** El grafo del árbol para una clase: lo usa el Mentor para medir a cuántos puntos queda un notable. */
+export function treeGraphFor(tree: PassiveTreeData, characterClass: string | null): TreeGraph {
+  return graphFor(tree, characterClass);
+}
+
 export interface TreeKnowledge {
   tree: PassiveTreeData;
   gems: GemData;

@@ -79,6 +79,7 @@ export function profileFromPob(
     attributes: partial.attributes ?? { str: null, dex: null, int: null },
     resistances: partial.resistances ?? { fire: null, cold: null, lightning: null, chaos: null },
     ...(partial.life !== undefined ? { life: partial.life } : {}),
+    ...(partial.mana !== undefined ? { mana: partial.mana } : {}),
     ...(partial.energyShield !== undefined ? { energyShield: partial.energyShield } : {}),
     ...(partial.evasion !== undefined ? { evasion: partial.evasion } : {}),
     ...(partial.armour !== undefined ? { armour: partial.armour } : {}),

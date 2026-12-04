@@ -20,6 +20,7 @@
     "data:emotions": "tsx scripts/refresh-emotion-data.ts",
     "data:emotions:poe2db": "node scripts/refresh-emotion-data.poe2db.mjs",
     "data:items-en": "tsx scripts/build-item-translations.ts",
+    "data:item-mods": "tsx scripts/build-item-mod-pool.ts",
     "data:items-en:poe2db": "tsx scripts/build-item-translations.poe2db.ts",
     "data:status": "tsx scripts/patch-day-status.ts",
     "data:guides": "tsx scripts/build-guide-knowledge.ts",
