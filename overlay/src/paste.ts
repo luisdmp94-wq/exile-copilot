@@ -10,6 +10,13 @@
 /** La página de la web que baja hasta el botón «Copiar … para el overlay». */
 export const WEB_CHARACTER_URL = "https://exilecopilot.com/?open=personaje-overlay";
 
+/**
+ * Donde el overlay pide leer un código de Path of Building (4-12-2026). Es la única vez
+ * que manda algo del jugador, y solo cuando él pulsa «Pegar mi personaje» con ese código
+ * copiado: así el personaje se pone al día sin pasar por la página.
+ */
+export const WEB_FROM_POB_URL = "https://exilecopilot.com/api/overlay/from-pob";
+
 export type PasteProblem = "empty" | "pob" | "other";
 
 /**
@@ -29,7 +36,9 @@ export function pasteProblem(text: string): PasteProblem {
 
 /** La frase para cada caso. Corta: el botón «Abrir la web» va a su lado. */
 export function pasteProblemText(problem: PasteProblem): string {
-  if (problem === "empty") return "No tienes nada copiado. Primero cópialo en la web: allí, botón «Copiar … para el overlay».";
-  if (problem === "pob") return "Eso es el código de Path of Building. El overlay usa otro: en la web, botón «Copiar … para el overlay».";
-  return "Lo que tienes copiado no es tu personaje. Primero cópialo en la web: allí, botón «Copiar … para el overlay».";
+  const how = "Copia antes tu código de Path of Building 2, o tu personaje en la web («Copiar … para el overlay»).";
+  if (problem === "empty") return `No tienes nada copiado. ${how}`;
+  // Un código de PoB2 no es un problema: se lee en la web. Esta frase solo sale si esa lectura no se intenta.
+  if (problem === "pob") return "Eso es un código de Path of Building: pulsa «Pegar mi personaje» y lo leo.";
+  return `Lo que tienes copiado no es tu personaje. ${how}`;
 }

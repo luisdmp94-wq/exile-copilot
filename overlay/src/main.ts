@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
-import { decodeOverlayLink } from "../../shared/overlayLink";
+import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
 import {
@@ -17,7 +17,7 @@ import {
   type Linked,
 } from "./endgame";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
-import { WEB_CHARACTER_URL, pasteProblem, pasteProblemText } from "./paste";
+import { WEB_CHARACTER_URL, WEB_FROM_POB_URL, pasteProblem, pasteProblemText } from "./paste";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
@@ -268,10 +268,23 @@ function openOnDeath(): void {
   }, DEATH_OPEN_MS + 50);
 }
 
+/**
+ * Lo más alta que puede ser la ventana: la pantalla donde está. Eran 600 píxeles fijos, y en
+ * la guarida, con los consejos, las misiones y los ajustes abiertos, lo de abajo se quedaba
+ * escondido sin forma de verlo (Luis, 4-12-2026).
+ */
+function maxHeight(): number {
+  if (CAPTURE) {
+    const forced = Number(process.env.VENTANITA_ALTO_MAX);
+    return Number.isFinite(forced) && forced > 0 ? forced : 2000;
+  }
+  return screen.getDisplayNearestPoint({ x: Math.round(place.x), y: Math.round(place.y) }).bounds.height;
+}
+
 const boxSize = () => ({
   // Minimizada mide lo que su línea; desplegada, el ancho de siempre.
   width: Math.round((minimizedNow() ? Math.min(BASE_WIDTH, Math.max(120, Math.ceil(contentWidth))) : BASE_WIDTH) * scale()),
-  height: Math.min(600, Math.max(24, Math.ceil(contentHeight * scale()))),
+  height: Math.min(maxHeight(), Math.max(24, Math.ceil(contentHeight * scale()))),
 });
 
 /** Donde se pinta de verdad: el sitio elegido, pero siempre entera dentro de la pantalla. */
@@ -372,6 +385,30 @@ function openWebForCharacter(): void {
 }
 
 /**
+ * Manda a la web el código de Path of Building que el jugador acaba de pegar y devuelve su
+ * personaje para el overlay; si no sale, la frase que se le dice. No se guarda en la web.
+ */
+async function linkFromPob(code: string): Promise<OverlayLink | string> {
+  // En las capturas de prueba solo se llama a una web de prueba, nunca a la de verdad.
+  const url = CAPTURE ? process.env.VENTANITA_WEB : WEB_FROM_POB_URL;
+  if (!url) return "Prueba sin web: el código de Path of Building no se ha leído.";
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ content: code, ...(saved.character ? { name: saved.character.slice(0, 60) } : {}) }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (response.status === 429) return "La web está ocupada ahora mismo. Prueba otra vez en un minuto.";
+    if (!response.ok) return "La web no ha podido leer ese código de Path of Building. Cópialo otra vez en PoB2 y vuelve a pegarlo.";
+    const body = (await response.json()) as { code?: unknown };
+    return (typeof body.code === "string" ? decodeOverlayLink(body.code) : null) ?? "La web ha contestado algo que no entiendo. Prueba otra vez.";
+  } catch {
+    return "No he podido hablar con exilecopilot.com. Mira tu conexión y prueba otra vez.";
+  }
+}
+
+/**
  * «Pegar mi personaje»: lee el portapapeles, solo ahora que el jugador lo pide, y busca el
  * código que da la web. No se guarda nada más de lo que hubiera copiado.
  */
@@ -384,7 +421,18 @@ async function pasteCharacter(): Promise<void> {
   } catch {
     text = "";
   }
-  const link = decodeOverlayLink(text);
+  let link = decodeOverlayLink(text);
+  if (!link && pasteProblem(text) === "pob") {
+    // Un código de Path of Building: la web lo lee y devuelve el personaje al día.
+    say("Leyendo tu código de Path of Building…", null, null, 25_000);
+    render();
+    const read = await linkFromPob(text.trim());
+    if (typeof read === "string") {
+      say(read, null, null, 25_000, true);
+      return render();
+    }
+    link = read;
+  }
   if (!link) {
     // Falta el paso de antes: copiarlo en la web. Se dice cuál y se da el botón que la abre.
     say(pasteProblemText(pasteProblem(text)), "abrir-web", "Abrir la web", 30_000, true);

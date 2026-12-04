@@ -241,10 +241,12 @@ function taskRow(done: boolean, action: string, id: string, body: HTMLElement, c
   return item;
 }
 
-function drawTodo(todo: TodoRow[]): void {
+function drawTodo(todo: TodoRow[], linkedLevel: number | null = null, nowLevel: number | null = null): void {
   byId("mentor").hidden = todo.length === 0;
   if (todo.length === 0) return;
-  byId("mentor-titulo").textContent = "El Mentor te aconseja:";
+  // Si el personaje traído es de un nivel anterior, se dice: los consejos son de entonces.
+  byId("mentor-titulo").textContent =
+    linkedLevel !== null && nowLevel !== null && nowLevel > linkedLevel ? `El Mentor te aconsejaba (a nivel ${linkedLevel}; ponlo al día en ⚙):` : "El Mentor te aconseja:";
   byId("mentor-lista").replaceChildren(
     ...todo.map((row) => {
       const body = span("cuerpo", row.text);
@@ -377,7 +379,7 @@ function draw(state: OverlayState): void {
   const calm = !state.problem && !replayText && !state.showSummary;
   const card = calm ? state.card : null;
   drawCard(card, card !== null && card.verdict === null && state.linked === null && settings.linkHint);
-  drawTodo(calm ? state.todo : []);
+  drawTodo(calm ? state.todo : [], state.linked?.level ?? null, view.charLevel);
   drawAtlas(calm ? state.atlas : null);
   // En la guarida, con la campaña atrás: lo que quedó sin coger para siempre.
   // Mientras se repasa el registro no se dice: la partida que se ve es la de antes.
@@ -624,6 +626,11 @@ function draw(state: OverlayState): void {
     ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · traído el ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
     : "Tráelo de exilecopilot.com. Son dos pasos:";
   byId("personaje-pasos-titulo").hidden = !state.linked;
+  const linkedLevel = state.linked?.level ?? null;
+  byId("personaje-pasos-titulo").textContent =
+    linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel
+      ? `Ya eres nivel ${view.charLevel} y este es de cuando eras ${linkedLevel}. Ponlo al día:`
+      : "Si cambias de equipo, ponlo al día:";
 }
 
 window.ventanita.onState(draw);
@@ -637,7 +644,9 @@ const setMouse = (over: boolean) => {
   mouseActive = over;
   window.ventanita.grip(over);
 };
-const isMouseZone = (target: EventTarget | null) => target instanceof Element && target.closest("[data-raton]") !== null;
+// Si la ventana no cabe en la pantalla, toda ella coge el ratón: así la rueda la baja.
+const isMouseZone = (target: EventTarget | null) =>
+  target instanceof Element && (document.body.classList.contains("desborda") || target.closest("[data-raton]") !== null);
 document.addEventListener("mousemove", (event) => {
   if (!draggingNow) setMouse(isMouseZone(event.target));
 });
@@ -701,7 +710,12 @@ document.addEventListener("click", (event) => {
 // La ventana mide lo que mide la caja, también cuando el texto termina de colocarse.
 // El ancho solo cuenta minimizada: ahí la caja ocupa lo que ocupa su línea.
 const box = document.querySelector(".caja")!;
+// ¿Cabe entera? Si no (pantalla baja, tamaño «Grande»), se puede bajar con la rueda.
+const checkFit = () => document.body.classList.toggle("desborda", box.getBoundingClientRect().height > window.innerHeight + 2);
+window.addEventListener("resize", checkFit);
 new ResizeObserver(() => {
   const size = box.getBoundingClientRect();
   window.ventanita.reportSize(size.height + 1, size.width + 1);
+  // La ventana tarda un instante en coger su alto nuevo: se mira después.
+  setTimeout(checkFit, 150);
 }).observe(box);

@@ -14,7 +14,7 @@ describe("overlay: pegar sin el código copiado", () => {
     expect(pasteProblemText("empty")).toContain("No tienes nada copiado");
   });
 
-  it("un código de Path of Building no es el del overlay, y se dice", () => {
+  it("un código de Path of Building se reconoce: el overlay lo manda a leer a la web", () => {
     const pob = `eNrtPdly2zi2${"Ab3_-".repeat(400)}`;
     expect(decodeOverlayLink(pob)).toBeNull();
     expect(pasteProblem(pob)).toBe("pob");
@@ -29,8 +29,9 @@ describe("overlay: pegar sin el código copiado", () => {
   });
 
   it("todos los avisos mandan al botón de la web", () => {
-    for (const problem of ["empty", "pob", "other"] as const) {
+    for (const problem of ["empty", "other"] as const) {
       expect(pasteProblemText(problem)).toContain("«Copiar … para el overlay»");
+      expect(pasteProblemText(problem)).toContain("Path of Building 2");
     }
   });
 

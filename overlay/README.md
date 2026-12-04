@@ -223,6 +223,19 @@ en un código corto que copias tú:
    «Copiar «tu personaje» para el overlay».
 2. En el overlay: ⚙ → fila «Tu pj» → «Pegar mi personaje» (o en la bandeja).
 
+Desde la 0.1.14 también vale pegar un **código de Path of Building 2**: el
+overlay lo manda a `exilecopilot.com/api/overlay/from-pob` y recibe el mismo
+resumen, sin guardar nada en la web. Es lo único del jugador que el overlay
+manda fuera, y solo al pulsar «Pegar mi personaje» con ese código copiado. Así
+el personaje se pone al día sin importarlo antes en la página. Si el personaje
+traído es de un nivel anterior al actual, la lista del Mentor y los ajustes lo
+dicen.
+
+La ventana puede ser tan alta como la pantalla (antes, 600 píxeles: lo de
+abajo se quedaba escondido). Con los ajustes o las recompensas abiertas, las
+listas largas (Mentor, atlas, «te falta») se apartan; y si aun así no cabe,
+se baja con la rueda del ratón.
+
 En el overlay los dos pasos van numerados, cada uno con su botón: «Abrir la
 web» abre `exilecopilot.com/?open=personaje-overlay`, que baja hasta el botón
 de copiar. Si se pulsa «Pegar mi personaje» sin el código copiado, el aviso
