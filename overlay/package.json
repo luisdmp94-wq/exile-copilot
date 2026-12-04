@@ -1,7 +1,7 @@
 {
   "name": "exile-copilot-ventanita",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Overlay de Exile Copilot: la guía encima de Path of Exile 2. Solo lee Client.txt.",
   "main": "dist/main.cjs",
   "scripts": {

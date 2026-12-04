@@ -50,6 +50,10 @@
       .apagar:hover { opacity: 1; color: var(--texto); }
       /* Lo que la ventanita acaba de hacer porque se lo has pedido («ya no aviso de esto»). */
       .aviso.dicho { color: var(--verde); }
+      /* Versión nueva bajada: se ve también minimizada. */
+      .aviso.nueva { align-items: center; color: var(--verde); background: rgba(159, 225, 203, 0.12); border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
+      .aviso.nueva .instalar { margin-left: 6px; padding: 0 6px; border: 1px solid rgba(159, 225, 203, 0.55); border-radius: 4px; color: var(--texto); cursor: pointer; }
+      .aviso.nueva .instalar:hover { background: rgba(159, 225, 203, 0.22); }
       .aviso.importante { color: #f5c4b3; background: rgba(153, 60, 29, 0.35); border-radius: 4px; padding: 3px 6px; }
       /* Al cambiar de acto: cuánto baja la resistencia. Ámbar, para que no parezca un error. */
       .aviso.resistencias { background: rgba(239, 159, 39, 0.16); border-radius: 4px; padding: 3px 6px; }
@@ -189,7 +193,7 @@
       body.minimizada #zona, body.minimizada .objetivo, body.minimizada #ahora, body.minimizada #extras, body.minimizada #hecho,
       body.minimizada #sigue, body.minimizada .pie, body.minimizada #tag, body.minimizada #ruta, body.minimizada #engranaje,
       body.minimizada #resumen, body.minimizada #ajustes, body.minimizada #pendiente,
-      body.minimizada .aviso:not(.importante):not(.resistencias):not(.dicho) { display: none; }
+      body.minimizada .aviso:not(.importante):not(.resistencias):not(.dicho):not(.nueva) { display: none; }
       /* Ocupa lo que ocupa su línea, hasta el ancho normal; la ventana se ajusta a eso. */
       body.minimizada .caja { padding: 5px 12px; width: max-content; max-width: 340px; box-sizing: border-box; }
       body.minimizada .cabecera { gap: 8px; }
@@ -227,6 +231,10 @@
       <div id="aviso-res" class="aviso resistencias" hidden>
         <span id="aviso-res-texto"></span>
         <span class="cerrar" data-raton data-accion="cerrar-resistencias" title="Quitar este aviso">✕</span>
+      </div>
+      <div id="nueva" class="aviso nueva" hidden>
+        <span><span id="nueva-texto"></span><span class="instalar" data-raton data-accion="instalar-version" title="Cierra el overlay, pone la versión nueva y lo abre otra vez. Tarda unos segundos; el juego no se toca">Instalar ahora</span></span>
+        <span class="cerrar" data-raton data-accion="version-luego" title="Luego: se instala sola al cerrar el overlay">✕</span>
       </div>
       <div id="dicho" class="aviso dicho" hidden>
         <span><span id="dicho-texto"></span><span id="dicho-apagar" class="apagar" data-raton data-accion="" hidden>no avisar más</span></span>

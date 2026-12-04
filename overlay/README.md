@@ -443,8 +443,21 @@ solo sale cuando hay una versión publicada.
   (120 MB): como los archivos se llaman siempre igual, no puede bajar solo lo
   que cambió.
 - **Cómo se actualiza:** baja la versión de fondo y la instala **al cerrar la
-  ventanita**; nunca reinicia nada a media partida. Los ajustes dicen «La
-  0.1.1 ya está bajada: se instala sola al cerrar la ventanita».
+  ventanita**; nunca reinicia nada a media partida por su cuenta. Los ajustes
+  dicen «La 0.1.1 ya está bajada: se instala sola al cerrar la ventanita».
+- **Cartel de versión nueva (desde la 0.1.12):** con la versión ya bajada sale
+  una línea a la vista, también minimizada: «Versión X lista. [Instalar
+  ahora] ✕». «Instalar ahora» (y la misma orden en la bandeja) cierra el
+  overlay, instala en silencio y lo abre otra vez (`installUpdateNow` en
+  `updates.ts`: `quitAndInstall(true, true)`). La ✕ lo deja para luego: no
+  vuelve a salir hasta que se abra otra vez, y se instala al cerrar como
+  siempre. Nació el 4-12-2026: Luis jugó un rato con la 0.1.10 teniendo la
+  0.1.11 bajada, porque solo lo decían los ajustes.
+- **Probado (4-12-2026), aislado:** el cartel desplegado y minimizado, la ✕ y
+  que el botón llega a la orden (`VENTANITA_VERSION_LISTA=0.1.99` finge una
+  versión bajada, solo en capturas; ahí «Instalar ahora» no instala, apunta
+  `installAsked`). **Sin probar:** la instalación de verdad al pulsarlo; no
+  se puede sin pisar la instalación del jugador.
 - **Probado (26-11-2026), aislado:** la carpeta empaquetada arranca, lee el
   registro y nota la ventana de delante; una 0.1.0 encontró una 0.1.1 en un
   servidor de este mismo equipo (`VENTANITA_ACTUALIZAR_URL`), la bajó y lo

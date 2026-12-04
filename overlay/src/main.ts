@@ -26,7 +26,7 @@ import {
   type Run,
 } from "./run";
 import { DEFAULT_SETTINGS, SIZE_SCALE, sanitizeSettings, type Settings } from "./settings";
-import { updateStatus, watchForUpdates } from "./updates";
+import { installUpdateNow, updateStatus, watchForUpdates } from "./updates";
 
 /**
  * Ventanita guía de Exile Copilot. Una ventana aparte, siempre encima, que
@@ -127,7 +127,7 @@ let contentWidth = BASE_WIDTH;
 /** Capturas de prueba: se pinta fuera de la pantalla y no coge las teclas del jugador. */
 const CAPTURE = process.env.VENTANITA_CAPTURA;
 /** Solo en las capturas de prueba: el parón más largo del hilo principal y lo que tardó el repaso. */
-const trace = { longestStallMs: 0, replayMs: 0 };
+const trace = { longestStallMs: 0, replayMs: 0, installAsked: false };
 if (CAPTURE) {
   let last = performance.now();
   setInterval(() => {
@@ -145,6 +145,10 @@ let problem: string | null = null;
 /** Lo que se acaba de hacer a petición del jugador («ya no aviso de esto»): se enseña unos segundos. */
 let flash: { text: string; off: string | null; offLabel: string | null } | null = null;
 let flashTimer: NodeJS.Timeout | null = null;
+/** «Luego» en el cartel de versión nueva: no se repite hasta que se abra otra vez. */
+let updateLater = false;
+/** La versión bajada que espera. Solo en una captura de prueba se puede fingir una. */
+const readyVersion = (): string | null => updateStatus.ready ?? (CAPTURE ? (process.env.VENTANITA_VERSION_LISTA ?? null) : null);
 const FLASH_MS = 8000;
 /** La línea de subir de nivel se queda más: hay que abrir el árbol y buscar el notable. */
 const LEVEL_MS = 20_000;
@@ -309,7 +313,9 @@ function render(): void {
     replaying,
     version: app.getVersion(),
     installed: app.isPackaged,
-    updateReady: updateStatus.ready,
+    updateReady: readyVersion(),
+    // El cartel a la vista: hasta ahora solo lo decían los ajustes y nadie se enteraba.
+    updateNotice: readyVersion() !== null && !updateLater,
     waitingForGame: !CAPTURE && saved.settings.onlyWithGame && readForeground !== null && isStarting() && !gameInFront(),
     flash,
   });
@@ -629,7 +635,7 @@ function buildTrayMenu(): void {
   tray?.setContextMenu(
     Menu.buildFromTemplate([
       { label: `Exile Copilot · overlay ${app.getVersion()}`, enabled: false },
-      ...(updateStatus.ready ? [{ label: `La versión ${updateStatus.ready} se instala al cerrarla`, enabled: false }] : []),
+      ...(readyVersion() ? [{ label: `Instalar la versión ${readyVersion()} ahora (el overlay se reinicia)`, click: installNow }] : []),
       { type: "separator" },
       { label: "Ruta completa", type: "radio", checked: s.route === "completa", click: () => updateSettings({ route: "completa" }) },
       { label: "Ruta rápida (sin lo que no da nada para siempre)", type: "radio", checked: s.route === "rapida", click: () => updateSettings({ route: "rapida" }) },
@@ -863,6 +869,12 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "apagar-muerte":
       deathOpenUntil = 0;
       return silence({ deathHelp: false });
+    case "instalar-version":
+      return installNow();
+    case "version-luego":
+      updateLater = true;
+      say("Vale. Se instala sola cuando cierres el overlay.");
+      return render();
     case "versiones":
       // Quitarlo vale para la próxima vez que se abra; ponerlo, desde ya.
       updateSettings({ autoUpdate: !s.autoUpdate });
@@ -926,6 +938,25 @@ async function runTestActions(list: string): Promise<void> {
  * Para pruebas: otra carpeta, y no se pisa la del jugador.
  */
 app.setPath("userData", process.env.VENTANITA_DATOS ?? join(app.getPath("appData"), "exile-copilot-ventanita"));
+
+/**
+ * «Instalar ahora»: lo dice, y medio segundo después se cierra, se instala la
+ * versión bajada y se abre otra vez. La partida se guarda al cerrar, como siempre.
+ */
+function installNow(): void {
+  if (!readyVersion()) return;
+  // Una captura de prueba no instala nada: solo apunta que se pidió.
+  if (CAPTURE) {
+    trace.installAsked = true;
+    return;
+  }
+  say("Instalando la versión nueva. Vuelvo en unos segundos.");
+  render();
+  setTimeout(() => {
+    if (!installUpdateNow()) say("No he podido instalarla ahora. Se instala sola al cerrar el overlay.");
+    render();
+  }, 500);
+}
 
 /** Solo la versión instalada, y solo si el jugador no lo ha quitado. */
 function startUpdates(): void {

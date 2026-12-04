@@ -18,6 +18,8 @@ interface OverlayState {
   version: string;
   installed: boolean;
   updateReady: string | null;
+  /** Enseñar el cartel de versión nueva (no, si el jugador ya dijo «luego»). */
+  updateNotice: boolean;
   waitingForGame: boolean;
   /**
    * Lo que la ventanita acaba de hacer a petición del jugador; se va solo. `off`: la orden que
@@ -488,6 +490,11 @@ function draw(state: OverlayState): void {
   const resistNotice = state.problem || state.waitingForGame || !settings.resistNotice ? null : view.resistances;
   byId("aviso-res-texto").textContent = resistNotice ?? "";
   byId("aviso-res").hidden = !resistNotice;
+
+  // Hay una versión nueva bajada: se dice a la vista, con un clic para ponerla ya.
+  const fresh = state.updateNotice ? state.updateReady : null;
+  byId("nueva").hidden = !fresh;
+  byId("nueva-texto").textContent = fresh ? `Versión ${fresh} lista.` : "";
 
   // Ha muerto varias veces aquí: cómo pelea el jefe y qué mirar.
   const died = settings.deathHelp && !state.problem ? view.deathHelp : null;
