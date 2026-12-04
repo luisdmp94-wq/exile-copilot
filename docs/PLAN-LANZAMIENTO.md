@@ -1995,3 +1995,6 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Comprobado:** pruebas (2227) y `npm run build`. Comparado antes y después
   con 124 preguntas (44 vecinas y las 80 de novato): solo cambian las que
   antes no contestaban.
+- **Tras mirar producción:** con personaje, la IA dejaba de «¿cómo cambio de
+  ascendencia?» solo la cita y quitaba cuál llevas y a quién preguntar cuál
+  coger. Ahora sale tal cual, sin IA, para todos (pruebas: 2228).

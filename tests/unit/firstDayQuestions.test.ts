@@ -644,6 +644,33 @@ describe("con la IA encendida", () => {
     expect(write).not.toHaveBeenCalled();
   });
 
+  it("con personaje, «¿cómo cambio de ascendencia?» también sale tal cual", async () => {
+    // El 5-12-2026, en producción, la IA dejó la cita y quitó cuál llevas y a quién preguntar cuál coger.
+    const write = vi.fn(async (): Promise<MentorWriteDecision> => ({
+      intro: "Para cambiarla hay que repetir una prueba.",
+      fichas: ["f1"],
+      cierre: "¿Qué ascendencia te gustaría tomar?",
+      enough: true,
+    }));
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir; se usaron las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "none" as const, skill: null, support: null, wish: null })),
+      write,
+    };
+    for (const [question, lang] of [["¿Cómo cambio de ascendencia?", "es"], ["how do I respec my ascendancy", "en"]] as const) {
+      const withAi = await answerMentorQuery(
+        { question, profile: example, budget: null, goal: { kind: "balanced" }, league: example.league, patch: example.patch, memory, lang },
+        { ...deps, selector },
+      );
+      expect(withAi.answer, question).toBe((await withExample(question, lang)).answer);
+      expect(withAi.responseMode, question).toBe("rules");
+    }
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it("dichas con otras palabras: la IA dice el tema y la respuesta sale igual, sin redactar", async () => {
     // Frases que ninguna regla reconoce. La IA (de mentira) solo dice de qué tema son.
     const cases = [

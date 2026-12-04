@@ -50,6 +50,7 @@ import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import {
   answerAscendancyQuestion,
   answerBasicsQuestion,
+  ASCENDANCY_CHANGE_LEAD,
   answerItemCompareQuestion,
   isResistanceAmountQuestion,
 } from "./basicsQuestions.js";
@@ -1997,9 +1998,12 @@ async function buildAnswer(
     if (basicsAnswer !== null) {
       // La ascendencia, al visitante, tal cual (2-12-2026): son tres frases y la
       // IA enseñaba una, no siempre la que contestaba («¿a qué nivel…?»).
+      // Cómo se cambia, a todos (5-12-2026): con personaje la IA dejaba la cita y
+      // quitaba cuál llevas y a quién preguntar cuál coger.
       const ascendancy =
-        isVisitorProfile(options.profile) &&
-        answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer;
+        basicsAnswer.startsWith(ASCENDANCY_CHANGE_LEAD[lang === "en" ? "en" : "es"]) ||
+        (isVisitorProfile(options.profile) &&
+          answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer);
       return (ascendancy ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, basicsAnswer);
     }
   }

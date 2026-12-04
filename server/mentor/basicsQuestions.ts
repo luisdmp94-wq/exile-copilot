@@ -583,6 +583,12 @@ const TAG_KEYWORDS: ReadonlyArray<{ tag: string; keyword: RegExp; es: string; en
   { tag: "Caos", keyword: /\bchaos\b|\bpoison/, es: "caos", en: "chaos" },
 ];
 
+/** Cómo empieza la respuesta de «¿cómo cambio de ascendencia?»: por ahí se reconoce para que salga tal cual. */
+export const ASCENDANCY_CHANGE_LEAD = {
+  es: "Para cambiarla, con las palabras del juego:",
+  en: "To change it, in the game's own words:",
+} as const;
+
 export function answerAscendancyQuestion(
   gems: GemKnowledge | null,
   question: string,
@@ -621,8 +627,8 @@ export function answerAscendancyQuestion(
     : null;
   const change = changeText
     ? en
-      ? `To change it, in the game's own words: “${changeText}”`
-      : `Para cambiarla, con las palabras del juego: «${changeText}»`
+      ? `${ASCENDANCY_CHANGE_LEAD.en} “${changeText}”`
+      : `${ASCENDANCY_CHANGE_LEAD.es} «${changeText}»`
     : "";
   // «¿Cómo cambio de ascendencia?»: lo primero, cómo se cambia (5-12-2026: salía detrás de cómo se consigue o de «cuál es mejor»).
   if (change) {
