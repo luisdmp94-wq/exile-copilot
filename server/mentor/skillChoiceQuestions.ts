@@ -541,12 +541,47 @@ export function answerWhyCombineQuestion(gems: GemKnowledge, question: string, l
 // «¿Cómo monto mi propia build?»
 // ---------------------------------------------------------------------------
 
+/**
+ * «¿Cuál es la mejor build?», «best co-op build». Entre «mejor» y «build» cabe
+ * una palabra («best starter build») o «co op», que es como queda «co-op».
+ */
+const BEST_BUILD = new RegExp(
+  [
+    "\\b(?:mejor|mejores|best|top|meta|strongest) (?:(?:co op|[a-z]+) )?builds?\\b",
+    "\\bbuilds? (?:es|son|is|are) (?:la |las |the )?(?:mejor|mejores|best|strongest)\\b",
+    "\\bbuilds? (?:mas|most) (?:fuerte|fuertes|rota|rotas|potente|potentes|strong|powerful)\\b",
+  ].join("|"),
+);
+/** Jugar con más gente: de eso la guía no trae datos, y se dice. */
+const GROUP_PLAY = /\b(co op|coop|cooperativo|duo|grupo|party|amigos?|friends?|multijugador|multiplayer)\b/;
+
+export function isBestBuildQuestion(normalizedQuestion: string): boolean {
+  return BEST_BUILD.test(` ${normalizedQuestion} `);
+}
+
 export function isOwnBuildQuestion(normalizedQuestion: string): boolean {
   const q = ` ${normalizedQuestion} `;
   return (
     /\b(montar|monto|montarme|crear|creo|crearme|hacer|hago|hacerme|armar|armo|armarme|make|create|build)\b.*\b(build|builds)\b/.test(q) ||
-    /\b(mi|una|tu) propia build\b|\bbuild propia\b|\bmy own build\b|\b(que|which|what) build\b/.test(q)
+    /\b(mi|una|tu) propia build\b|\bbuild propia\b|\bmy own build\b|\b(que|which|what) build\b/.test(q) ||
+    isBestBuildQuestion(normalizedQuestion)
   );
+}
+
+/** La primera línea: a quien pregunta por «la mejor» se le dice antes que eso no se compara. */
+function ownBuildOpening(normalizedQuestion: string, lang: AdviceLang): string {
+  const best = isBestBuildQuestion(normalizedQuestion);
+  const group = GROUP_PLAY.test(` ${normalizedQuestion} `);
+  if (lang === "en") {
+    if (best) {
+      return `I don't know which build is best${group ? ", for playing in a group either" : ""}: I don't compare builds or work out their damage. What I do is help you build your own, step by step.`;
+    }
+    return "I'll help you build your own, step by step. I don't hand you a finished build.";
+  }
+  if (best) {
+    return `No sé cuál es la mejor build${group ? ", tampoco para jugar en grupo" : ""}: no comparo builds ni calculo su daño. Lo que sí hago es ayudarte a montar la tuya, paso a paso.`;
+  }
+  return "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.";
 }
 
 export function answerOwnBuildQuestion(
@@ -570,7 +605,7 @@ export function answerOwnBuildQuestion(
         ? "You cast spells, which need no particular weapon."
         : "I don't know which weapon you carry.";
     return [
-      "I'll help you build your own, step by step. I don't hand you a finished build.",
+      ownBuildOpening(q, lang),
       `• Step 1, the weapon decides. Every attack skill works with one weapon type only; spells need no particular weapon. ${weapon}`,
       `• Step 2, pick a main skill. Ask me "which ${weaponWords ?? "bow"} skills are there?".`,
       `• Step 3, give it support gems that fit. Ask me "which support gem do I put on ${mainName ?? "my skill"}?" or "why does … go well with …?".`,
@@ -587,7 +622,7 @@ export function answerOwnBuildQuestion(
       ? "Tú lanzas hechizos, que no piden un arma concreta."
       : "No sé qué arma llevas.";
   return [
-    "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.",
+    ownBuildOpening(q, lang),
     `• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. ${weapon}`,
     `• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de ${weaponWords ?? "arco"}?».`,
     `• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a ${mainName ?? "mi habilidad"}?» o «¿por qué combina … con …?».`,

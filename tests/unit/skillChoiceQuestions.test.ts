@@ -277,6 +277,24 @@ describe("«¿cómo monto mi propia build?»", () => {
 
   it("no se queda con otras preguntas", () => {
     expect(answerOwnBuildQuestion(gems, "que mejoro primero?", warrior, "es")).toBeNull();
+    // «mejor» y «build» en la misma frase, pero preguntando otra cosa.
+    expect(answerOwnBuildQuestion(gems, "cual es la mejor asistencia para mi build?", warrior, "es")).toBeNull();
+    expect(answerOwnBuildQuestion(gems, "what is the best support gem for my build?", warrior, "en")).toBeNull();
+  });
+
+  // Pregunta real del 4-12-2026 («what is best co-op build»): se quedaba sin respuesta.
+  it("a «¿cuál es la mejor build?» dice que no las compara y da los pasos", () => {
+    const coop = answerOwnBuildQuestion(gems, "what is best co-op build", null, "en")!;
+    expect(coop).toContain("I don't know which build is best, for playing in a group either");
+    expect(coop).toContain("Step 1");
+    const alone = answerOwnBuildQuestion(gems, "¿Cuál es la mejor build?", warrior, "es")!;
+    expect(alone).toContain("No sé cuál es la mejor build: no comparo builds");
+    expect(alone).toContain("Llevas maza");
+    const friend = answerOwnBuildQuestion(gems, "mejor build para jugar con un amigo", null, "es")!;
+    expect(friend).toContain("tampoco para jugar en grupo");
+    for (const question of ["best duo build", "best build for beginners", "mejor build coop", "que build es la mejor"]) {
+      expect(answerOwnBuildQuestion(gems, question, null, "es"), question).not.toBeNull();
+    }
   });
 });
 
