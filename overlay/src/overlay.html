@@ -50,6 +50,10 @@
       .apagar:hover { opacity: 1; color: var(--texto); }
       /* Lo que la ventanita acaba de hacer porque se lo has pedido («ya no aviso de esto»). */
       .aviso.dicho { color: var(--verde); }
+      /* Un paso que falta (pegar sin haber copiado antes en la web): en oro, con su botón al lado. */
+      .aviso.dicho.paso { color: var(--oro); background: rgba(239, 159, 39, 0.16); border-radius: 4px; padding: 3px 6px; }
+      .aviso .ir { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid rgba(239, 159, 39, 0.6); border-radius: 4px; color: var(--texto); white-space: nowrap; cursor: pointer; }
+      .aviso .ir:hover { background: rgba(239, 159, 39, 0.25); }
       /* Versión nueva bajada: se ve también minimizada. */
       .aviso.nueva { align-items: center; color: var(--verde); background: rgba(159, 225, 203, 0.12); border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
       .aviso.nueva .instalar { margin-left: 6px; padding: 0 6px; border: 1px solid rgba(159, 225, 203, 0.55); border-radius: 4px; color: var(--texto); cursor: pointer; }
@@ -175,6 +179,14 @@
       .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px; }
       .fila .etq { width: 44px; flex-shrink: 0; color: var(--suave); }
       .fila.acciones { margin-top: 6px; }
+      /* Traer el personaje de la web: dos pasos numerados, cada uno con su botón. */
+      #personaje-estado { flex: 1 1 0; min-width: 0; }
+      #personaje-pasos { margin: 0 0 4px 0; font-size: 11px; }
+      #personaje-pasos .paso { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+      #personaje-pasos button { flex-shrink: 0; }
+      #personaje-pasos .num { flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; background: rgba(239, 159, 39, 0.22); color: var(--oro); font-size: 10px; line-height: 14px; text-align: center; }
+      #personaje-pasos .que { min-width: 0; color: var(--suave); }
+      #personaje-pasos-titulo { color: var(--suave); margin-bottom: 3px; }
       .fila.acciones button { flex: 1 1 40%; }
       button { font: inherit; color: var(--texto); background: rgba(241, 239, 232, 0.08); border: 1px solid rgba(241, 239, 232, 0.2); border-radius: 4px; padding: 2px 8px; cursor: pointer; outline: none; }
       button:hover { border-color: var(--oro); }
@@ -251,7 +263,7 @@
         </div>
         <div id="ficha-2" class="ficha-linea"></div>
         <div id="ficha-veredicto" hidden></div>
-        <div id="ficha-pista" hidden>¿Vas bien contra esto? Trae tu personaje de la web: ⚙ → «Pegar mi personaje». <span class="apagar" data-raton data-accion="apagar-pista" title="No enseñar más esta línea">no avisar más</span></div>
+        <div id="ficha-pista" hidden>¿Vas bien contra esto? Trae tu personaje de la web: son dos pasos, en ⚙ → «Tu pj». <span class="apagar" data-raton data-accion="apagar-pista" title="No enseñar más esta línea">no avisar más</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>
@@ -345,10 +357,14 @@
         </div>
         <div class="fila">
           <span class="etq">Tu pj</span>
-          <button data-accion="pegar-personaje">Pegar mi personaje</button>
+          <span id="personaje-estado"></span>
           <button id="ajuste-quitar-personaje" data-accion="quitar-personaje" hidden>Quitar</button>
         </div>
-        <div id="personaje-estado" class="ayuda"></div>
+        <div id="personaje-pasos">
+          <div id="personaje-pasos-titulo" hidden>Si cambias de equipo, tráelo otra vez:</div>
+          <div class="paso"><span class="num">1</span><button data-accion="abrir-web">Abrir la web</button><span class="que">allí pulsa «Copiar … para el overlay»</span></div>
+          <div class="paso"><span class="num">2</span><button data-accion="pegar-personaje">Pegar mi personaje</button><span class="que">al volver aquí</span></div>
+        </div>
         <div class="fila acciones">
           <button data-accion="resumen">Recompensas del acto</button>
           <button data-accion="sitio">Volver a su sitio</button>

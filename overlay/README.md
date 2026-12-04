@@ -223,6 +223,12 @@ en un código corto que copias tú:
    «Copiar «tu personaje» para el overlay».
 2. En el overlay: ⚙ → fila «Tu pj» → «Pegar mi personaje» (o en la bandeja).
 
+En el overlay los dos pasos van numerados, cada uno con su botón: «Abrir la
+web» abre `exilecopilot.com/?open=personaje-overlay`, que baja hasta el botón
+de copiar. Si se pulsa «Pegar mi personaje» sin el código copiado, el aviso
+dice qué falta (nada copiado, un código de Path of Building u otra cosa) y
+ofrece «Abrir la web» (`src/paste.ts`).
+
 El código (`EC1.…`, `shared/overlayLink.ts`) lleva nombre, nivel,
 resistencias en mapas, vida, hasta 8 consejos y hasta 6 pasivas. Se guarda por
 personaje del juego (el que nombra el registro). Si cambias de equipo, se

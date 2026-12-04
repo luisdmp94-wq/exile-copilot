@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen } from "electron";
+import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
 import { decodeOverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
@@ -17,6 +17,7 @@ import {
   type Linked,
 } from "./endgame";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
+import { WEB_CHARACTER_URL, pasteProblem, pasteProblemText } from "./paste";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
@@ -127,7 +128,7 @@ let contentWidth = BASE_WIDTH;
 /** Capturas de prueba: se pinta fuera de la pantalla y no coge las teclas del jugador. */
 const CAPTURE = process.env.VENTANITA_CAPTURA;
 /** Solo en las capturas de prueba: el parón más largo del hilo principal y lo que tardó el repaso. */
-const trace = { longestStallMs: 0, replayMs: 0, installAsked: false };
+const trace = { longestStallMs: 0, replayMs: 0, installAsked: false, webAsked: false };
 if (CAPTURE) {
   let last = performance.now();
   setInterval(() => {
@@ -143,7 +144,7 @@ const STARTING_MS = 8000;
 const readForeground = createForegroundReader();
 let problem: string | null = null;
 /** Lo que se acaba de hacer a petición del jugador («ya no aviso de esto»): se enseña unos segundos. */
-let flash: { text: string; off: string | null; offLabel: string | null } | null = null;
+let flash: { text: string; off: string | null; offLabel: string | null; step: boolean } | null = null;
 let flashTimer: NodeJS.Timeout | null = null;
 /** «Luego» en el cartel de versión nueva: no se repite hasta que se abra otra vez. */
 let updateLater = false;
@@ -347,14 +348,27 @@ function updateSettings(patch: Partial<Settings>): void {
  * «No avisar más», pulsado en el propio aviso: se apaga ese tipo de aviso y se dice dónde
  * volver a encenderlo, unos segundos. Sin eso parecería que el aviso se ha roto.
  */
-function say(text: string, off: string | null = null, offLabel: string | null = null, ms = FLASH_MS): void {
-  flash = { text, off, offLabel };
+function say(text: string, off: string | null = null, offLabel: string | null = null, ms = FLASH_MS, step = false): void {
+  // `step`: no es algo hecho, es un paso que falta; su botón (`off`) lo da.
+  flash = { text, off, offLabel, step };
   if (flashTimer) clearTimeout(flashTimer);
   flashTimer = setTimeout(() => {
     flash = null;
     flashTimer = null;
     render();
   }, ms);
+}
+
+/**
+ * Paso 1 de traer el personaje: abre en el navegador la página de la web que tiene el botón
+ * «Copiar … para el overlay». La dirección es fija; el overlay sigue sin hablar con la web.
+ */
+function openWebForCharacter(): void {
+  // En las capturas de prueba no se abre nada: solo se apunta que se pidió.
+  if (CAPTURE) trace.webAsked = true;
+  else void shell.openExternal(WEB_CHARACTER_URL).catch(() => undefined);
+  say("Web abierta en tu navegador. Allí pulsa «Copiar … para el overlay» y, al volver:", "pegar-personaje", "Pegar mi personaje", 120_000, true);
+  render();
 }
 
 /**
@@ -372,7 +386,8 @@ async function pasteCharacter(): Promise<void> {
   }
   const link = decodeOverlayLink(text);
   if (!link) {
-    say("No veo un personaje en lo que tienes copiado. En exilecopilot.com, abre «Overlay de Exile Copilot» y pulsa «Copiar… para el overlay».", null, null, 15_000);
+    // Falta el paso de antes: copiarlo en la web. Se dice cuál y se da el botón que la abre.
+    say(pasteProblemText(pasteProblem(text)), "abrir-web", "Abrir la web", 30_000, true);
     return render();
   }
   // Se apunta al personaje con el que se juega: con otro tuyo no se usa.
@@ -670,8 +685,12 @@ function buildTrayMenu(): void {
         ],
       },
       {
-        label: linkedNow() ? `Personaje de la web: ${linkedNow()!.link.name} (pegar otra vez)` : "Pegar mi personaje de la web",
-        click: () => void pasteCharacter(),
+        label: "Tu personaje de la web",
+        submenu: [
+          ...(linkedNow() ? [{ label: `Traído: ${linkedNow()!.link.name}`, enabled: false }] : []),
+          { label: "1 · Abrir la web y copiarlo allí («Copiar … para el overlay»)", click: openWebForCharacter },
+          { label: "2 · Pegar mi personaje", click: () => void pasteCharacter() },
+        ],
       },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
       {
@@ -839,6 +858,8 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return silence({ atlasGuide: false });
     case "apagar-pista":
       return updateSettings({ linkHint: false });
+    case "abrir-web":
+      return openWebForCharacter();
     case "pegar-personaje":
       return void pasteCharacter();
     case "quitar-personaje":

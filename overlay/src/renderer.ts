@@ -25,7 +25,7 @@ interface OverlayState {
    * Lo que la ventanita acaba de hacer a petición del jugador; se va solo. `off`: la orden que
    * apaga para siempre el aviso que se acaba de quitar («Quitado. no avisar más»).
    */
-  flash: { text: string; off: string | null; offLabel: string | null } | null;
+  flash: { text: string; off: string | null; offLabel: string | null; step?: boolean } | null;
   /** La ficha del jefe del mapa donde estás; null si no se sabe su jefe o está apagada. */
   card: BossCard | null;
   /** Lo que aconseja el Mentor al personaje pegado desde la web (hasta tres). */
@@ -482,8 +482,11 @@ function draw(state: OverlayState): void {
   // «no avisar más»: por si lo que quiere es no verlo nunca.
   const said = state.problem || replayText ? null : state.flash;
   byId("dicho").hidden = !said;
+  // Un paso que falta («primero cópialo en la web») no va en verde de «hecho», y su botón se ve como botón.
+  byId("dicho").className = said?.step ? "aviso dicho paso" : "aviso dicho";
   byId("dicho-texto").textContent = said?.text ?? "";
   byId("dicho-apagar").hidden = !said?.off;
+  byId("dicho-apagar").className = said?.step ? "ir" : "apagar";
   byId("dicho-apagar").dataset.accion = said?.off ?? "";
   byId("dicho-apagar").textContent = said?.offLabel ?? "no avisar más";
   // Recién cambiado de acto: cuánto baja la resistencia. Va aparte, para que no lo tape otro aviso.
@@ -618,8 +621,9 @@ function draw(state: OverlayState): void {
   // El personaje traído de la web: cuál es y de cuándo, para saber si toca copiarlo otra vez.
   byId("ajuste-quitar-personaje").hidden = !state.linked;
   byId("personaje-estado").textContent = state.linked
-    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · copiado el ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}. Si cambias de equipo, cópialo otra vez en la web.`
-    : "Sin personaje. En exilecopilot.com, abre «Overlay de Exile Copilot», pulsa «Copiar… para el overlay» y luego aquí «Pegar mi personaje».";
+    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · traído el ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
+    : "Tráelo de exilecopilot.com. Son dos pasos:";
+  byId("personaje-pasos-titulo").hidden = !state.linked;
 }
 
 window.ventanita.onState(draw);
