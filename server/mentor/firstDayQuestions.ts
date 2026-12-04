@@ -462,6 +462,8 @@ function answerFlasks(q: string, ctx: FirstDayContext): string | null {
 
 export function isRespecQuestion(normalizedQuestion: string): boolean {
   const q = ` ${normalizedQuestion} `;
+  // «Can I respec?» a secas: en este juego «respec» son las pasivas. La ascendencia tiene su regla.
+  if (/\brespec\w*\b/.test(q) && !/\bascend\w*\b/.test(q)) return true;
   const tree = /\b(?:pasivas?|puntos|arbol|talentos|passives?|points|tree)\b/.test(q);
   if (!tree) return false;
   return (
@@ -844,6 +846,121 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
 }
 
 // ---------------------------------------------------------------------------
+// «¿Qué son las resistencias?», «what are charms?»: la definición del juego
+// ---------------------------------------------------------------------------
+
+interface KeywordTopic {
+  /** La palabra clave en `gameTexts.json`. */
+  id: string;
+  /** Cómo la nombra el jugador (pregunta ya normalizada: sin tildes, en minúscula). */
+  asks: RegExp;
+  /** Cuántas frases del principio se enseñan. */
+  lead: number;
+  /** Frases de más, de esta u otra palabra clave: la primera que case con el patrón. */
+  also?: ReadonlyArray<{ id?: string; es: RegExp; en: RegExp; when?: RegExp }>;
+  /** Por dónde seguir preguntando, si el Mentor sabe más del tema. */
+  next?: { es: string; en: string };
+}
+
+/**
+ * Palabras del juego que un novato pregunta tal cual y que solo se usaban
+ * dentro de otras respuestas (4-12-2026: «how do resistances work», «what are
+ * charms», «how do waystones work» y «what is a unique item» se quedaban sin
+ * contestar con el texto ya en casa). Armadura, evasión, escudo de energía y
+ * frascos tienen su regla más arriba.
+ */
+const KEYWORD_TOPICS: readonly KeywordTopic[] = [
+  {
+    id: "Resistances",
+    asks: /\bresistencias?\b|\bresis\b|\bresistances?\b/,
+    lead: 2,
+    also: [
+      { id: "MaximumResistances", es: /por defecto/i, en: /default maximum/i },
+      { es: /van disminuyendo/i, en: /lowered as you progress/i },
+    ],
+    next: {
+      es: "Pregúntame «¿Cuánta resistencia necesito?» o «¿Cómo subo las resistencias?».",
+      en: "Ask me “How much resistance do I need?” or “How do I raise my resistances?”.",
+    },
+  },
+  {
+    id: "Charm",
+    asks: /\bviales?\b|\bcharms?\b/,
+    lead: 2,
+    also: [
+      { es: /puntos de control|pozos/i, en: /checkpoints|wells/i },
+      { es: /cantidad maxima|cantidad máxima/i, en: /maximum number/i },
+    ],
+  },
+  { id: "Waystone", asks: /\bpiedras? (?:guia|de camino)\b|\bwaystones?\b/, lead: 3 },
+  {
+    id: "ItemRarity",
+    asks: /\b(?:objetos?|items?|piezas?) (?:unic[oa]s?|rar[oa]s?|magic[oa]s?|normales)\b|\b(?:unique|rare|magic|normal)s? (?:items?|gear)\b|\buniques?\b|\bunicos?\b|\brareza\b|\brarity\b/,
+    lead: 1,
+    also: [
+      { es: /magicos pueden|mágicos pueden/i, en: /magic items can/i },
+      { es: /raros pueden/i, en: /rare items can/i },
+    ],
+  },
+  { id: "Block", asks: /\bbloqueo\b|\bbloquear\b|\bblock(?:ing)?\b/, lead: 2, also: [{ es: /de los jefes/i, en: /used by bosses/i }] },
+  {
+    id: "Quality",
+    asks: /\bcalidad\b|\bquality\b/,
+    lead: 1,
+    // «¿Para qué sirve la calidad de una gema?»: la frase de lo que nombra; si no nombra nada, armas y armaduras.
+    also: [
+      { when: /\bgemas?\b|\bgems?\b|\bhabilidad(?:es)?\b|\bskills?\b/, es: /gemas de habilidad/i, en: /skill gems/i },
+      { when: /\bfrascos?\b|\bflasks?\b/, es: /los frascos ganan/i, en: /flasks gain/i },
+      { when: /\bviales?\b|\bcharms?\b/, es: /los viales ganan/i, en: /charms gain/i },
+      { when: /\banillos?\b|\bamuletos?\b|\brings?\b|\bamulets?\b/, es: /anillos y los amuletos/i, en: /rings and amulets/i },
+      { when: /^(?!.*\b(?:gemas?|gems?|habilidad(?:es)?|skills?|frascos?|flasks?|viales?|charms?|anillos?|amuletos?|rings?|amulets?)\b)/, es: /armas marciales/i, en: /martial weapons/i },
+      { when: /^(?!.*\b(?:gemas?|gems?|habilidad(?:es)?|skills?|frascos?|flasks?|viales?|charms?|anillos?|amuletos?|rings?|amulets?)\b)/, es: /las armaduras ganan/i, en: /armours gain/i },
+    ],
+  },
+  { id: "Poison", asks: /\bveneno\b|\bpoison\b/, lead: 3 },
+  { id: "Checkpoint", asks: /\bpuntos? de control\b|\bcheckpoints?\b/, lead: 3 },
+  { id: "LowMana", asks: /\bmana bajo\b|\blow mana\b/, lead: 1 },
+];
+
+/** «¿Qué es…?», «¿cómo funciona…?». «How do I get…» no es pedir una definición: «how do … work» sí. */
+const DEFINE =
+  /\b(?:que es|que son|que significa|para que sirven?|como funcionan?|que hacen?|explicame)\b|\b(?:what is|what are|what s|whats|what does|what do|explain)\b|\bhow (?:do|does)\b.*\bworks?\b/;
+/**
+ * «¿Cuál es mi resistencia?» pregunta por su hoja, no por la definición.
+ * «¿Cuáles son los mejores únicos?» pide comparar, y «penetración de
+ * resistencia» es otra cosa que el juego no define aquí.
+ */
+const ABOUT_MINE = /\b(?:mi|mis|my|tengo|llevo|necesito|need|mejor|mejores|best|better|vs|versus|penetra\w*)\b/;
+
+export function keywordTopicsAsked(q: string): readonly KeywordTopic[] {
+  if (!DEFINE.test(q) || ABOUT_MINE.test(q)) return [];
+  return KEYWORD_TOPICS.filter((topic) => topic.asks.test(q)).slice(0, 2);
+}
+
+function answerKeywordDefinition(q: string, ctx: FirstDayContext): string | null {
+  const topics = keywordTopicsAsked(q);
+  if (topics.length === 0) return null;
+  const texts = textsOf(ctx);
+  if (!texts) return null;
+  const en = ctx.lang === "en";
+  const blocks = topics.flatMap((topic) => {
+    const lead = keywordLead(texts, topic.id, ctx.lang, topic.lead);
+    if (!lead) return [];
+    const more = (topic.also ?? []).flatMap((extra) => {
+      if (extra.when && !extra.when.test(q)) return [];
+      const sentence = keywordSentence(texts, extra.id ?? topic.id, ctx.lang, en ? extra.en : extra.es);
+      return sentence && !lead.includes(sentence) ? [sentence] : [];
+    });
+    const title = texts.keywords[topic.id]?.[ctx.lang].title ?? "";
+    const head = topics.length > 1 && title ? `${title}: ` : "";
+    return [[`${head}${quote(lead, ctx.lang)}`, ...more.map((sentence) => `• ${quote(sentence, ctx.lang)}`)].join("\n")];
+  });
+  if (blocks.length === 0) return null;
+  const next = topics.length === 1 ? topics[0]!.next : undefined;
+  return join([en ? "In the game's own words:" : "Con las palabras del juego:", ...blocks, next ? (en ? next.en : next.es) : "", gameSource(texts, ctx.lang)]);
+}
+
+// ---------------------------------------------------------------------------
 // Todas, por orden
 // ---------------------------------------------------------------------------
 
@@ -865,6 +982,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerAfterCampaign(q, ctx) ??
     answerCurrency(q, ctx) ??
     answerGold(q, ctx) ??
-    answerTrade(q, ctx)
+    answerTrade(q, ctx) ??
+    // Al final: cualquier regla más concreta de arriba gana a la definición a secas.
+    answerKeywordDefinition(q, ctx)
   );
 }

@@ -564,7 +564,9 @@ export function isOwnBuildQuestion(normalizedQuestion: string): boolean {
   return (
     /\b(montar|monto|montarme|crear|creo|crearme|hacer|hago|hacerme|armar|armo|armarme|make|create|build)\b.*\b(build|builds)\b/.test(q) ||
     /\b(mi|una|tu) propia build\b|\bbuild propia\b|\bmy own build\b|\b(que|which|what) build\b/.test(q) ||
-    isBestBuildQuestion(normalizedQuestion)
+    isBestBuildQuestion(normalizedQuestion) ||
+    // «Una buena build de arco», «a good bow build»: pide una hecha, y se le dan los pasos.
+    /\b(?:buena|buenas|good|great|decent|solid|fun) (?:(?:co op|[a-z]+) )?builds?\b/.test(q)
   );
 }
 

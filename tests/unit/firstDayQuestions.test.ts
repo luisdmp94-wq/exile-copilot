@@ -423,10 +423,80 @@ describe("monedas, oro y comercio", () => {
   });
 });
 
+// 4-12-2026: «how do resistances work», «what are charms», «how do waystones work» y
+// «what is a unique item» se quedaban sin contestar con la definición del juego ya en casa.
+describe("«¿qué es…?» con una palabra del juego", () => {
+  const ctx = (lang: "es" | "en") => ({ guides, profile: null, lang, patch: "0.5.5" });
+  const ask = (question: string, lang: "es" | "en" = "es") => answerFirstDayQuestion(normalizeQuestion(question), ctx(lang));
+
+  it("las resistencias: qué hacen, el tope del 75 % y que bajan al avanzar, con las frases del juego", () => {
+    for (const question of ["¿Qué son las resistencias?", "¿Cómo funcionan las resistencias?"]) {
+      const answer = ask(question)!;
+      expect(answer, question).toContain("Con las palabras del juego:");
+      expect(answer).toContain(texts.keywords.Resistances!.es.text.split(". ")[0]!);
+      expect(answer).toContain("por defecto, del 75%");
+      expect(answer).toContain("van disminuyendo");
+      expect(answer).toContain("«¿Cuánta resistencia necesito?»");
+      expect(answer).toContain("sin IA");
+    }
+    const english = ask("how do resistances work", "en")!;
+    expect(english).toContain("In the game's own words:");
+    expect(english).toContain("The default maximum for Elemental or Chaos resistances is 75%.");
+  });
+
+  it("viales, piedras guía, rareza, bloqueo, veneno y puntos de control", () => {
+    expect(ask("que son los viales")).toContain("limitada a 3");
+    expect(ask("what are charms", "en")).toContain("capped at 3");
+    expect(ask("how do waystones work", "en")).toContain("travel to Maps on the Atlas");
+    expect(ask("que es una piedra de camino")).toContain("mapas del Atlas");
+    expect(ask("que es un objeto unico")).toContain("únicos (marrones)");
+    expect(ask("what is a unique item", "en")).toContain("Rare items can have up to 6 Modifiers");
+    expect(ask("como funciona el bloqueo")).toContain("no se pueden bloquear");
+    expect(ask("que es el veneno")).toContain("atraviesa el escudo de energía");
+    expect(ask("que son los puntos de control")).toContain("revivir en el pueblo");
+  });
+
+  it("la calidad: la frase de lo que nombra, y sin nombrar nada, armas y armaduras", () => {
+    const gem = ask("para que sirve la calidad de una gema")!;
+    expect(gem).toContain("Las gemas de habilidad");
+    expect(gem).not.toContain("armas marciales");
+    const plain = ask("que es la calidad")!;
+    expect(plain).toContain("armas marciales");
+    expect(plain).toContain("Las armaduras ganan");
+    expect(plain).not.toContain("Las gemas de habilidad");
+  });
+
+  it("no se mete donde no es una definición", () => {
+    for (const question of [
+      "cual es mi resistencia al fuego",
+      "what is my fire resistance",
+      "what are the best unique items",
+      "what is resistance penetration",
+      "how do I get charms",
+      "tengo un objeto unico que hago",
+    ]) {
+      expect(ask(question), question).toBeNull();
+    }
+  });
+
+  it("«respec» a secas es cambiar las pasivas; con «ascendancy» no", () => {
+    expect(isRespecQuestion("can i respec")).toBe(true);
+    expect(isRespecQuestion("respec")).toBe(true);
+    expect(isRespecQuestion("how do i respec my ascendancy")).toBe(false);
+  });
+
+  it("al visitante le sale tal cual, sin pasar por la IA", async () => {
+    const answer = await asVisitor("¿Qué son los viales?");
+    expect(answer.responseMode).toBe("rules");
+    expect(answer.answer).toContain("Con las palabras del juego:");
+    expect(answer.answer).toContain("limitada a 3");
+  });
+});
+
 describe("sin datos, calla", () => {
   it("si faltan los textos del juego, las reglas que los citan no contestan nada", () => {
     const ctx = { guides, profile: null, lang: "es" as const, patch: "0.5.5", texts: null };
-    for (const question of ["que es la armadura", "para que sirve un orbe regio", "en que gasto el oro", "me quedo sin frascos que hago"]) {
+    for (const question of ["que es la armadura", "que son las resistencias", "para que sirve un orbe regio", "en que gasto el oro", "me quedo sin frascos que hago"]) {
       expect(answerFirstDayQuestion(question, ctx), question).toBeNull();
     }
   });
@@ -470,6 +540,11 @@ describe("con la IA encendida", () => {
       "¿Cuándo consigo la ascendencia?",
       "¿Qué ascendencia me cojo?",
       "¿Para qué sirve la Barya de Rangeen?",
+      // 4-12-2026: de los pasos de «monta tu build» la IA quitaba el 4 y el aviso, y a veces todos.
+      "what is best co-op build",
+      "¿Cuál es la mejor build?",
+      "¿Qué build me recomiendas?",
+      "¿Qué son las resistencias?",
     ]) {
       const withAi = await answerMentorQuery(
         { question, profile: visitorProfile("0.5.5", ""), budget: null, goal: { kind: "balanced" }, league: "", patch: "0.5.5", memory, gameOnly: true, lang: "es" },

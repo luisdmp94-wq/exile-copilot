@@ -295,6 +295,10 @@ describe("«¿cómo monto mi propia build?»", () => {
     for (const question of ["best duo build", "best build for beginners", "mejor build coop", "que build es la mejor"]) {
       expect(answerOwnBuildQuestion(gems, question, null, "es"), question).not.toBeNull();
     }
+    // «Una buena build» pide una hecha: los pasos, sin el «no sé cuál es la mejor».
+    const good = answerOwnBuildQuestion(gems, "una buena build de arco", null, "es")!;
+    expect(good).toContain("No te doy una build hecha");
+    expect(answerOwnBuildQuestion(gems, "what is a good bow build", null, "en")).toContain("I don't hand you a finished build");
   });
 });
 

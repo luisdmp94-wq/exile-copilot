@@ -687,7 +687,7 @@ export function capitalizeClosing(closing: string): string {
  * llega a veces como guion duro: por eso el comodín.
  */
 const GROUP_PLAY_RE =
-  /\bco.?op\b|\bcooperativ[oa]s?\b|\bduo\b|\b(?:en|in a|in) (?:grupo|equipo|party|group)\b|\bamig[oa]s?\b|\bfriends?\b|\bcompaner[oa]s?\b|\bteammates?\b|\bmultijugador\b|\bmultiplayer\b/;
+  /\bco.?op\b|\bcooperativ[oa]s?\b|\bduo\b|\bgrupos?\b|\bgroups?\b|\bparty\b|\bteam\b|\ben equipo\b|\bamig[oa]s?\b|\bfriends?\b|\bcompaner[oa]s?\b|\bteammates?\b|\bmultijugador\b|\bmultiplayer\b/;
 
 /** ¿El cierre pregunta por jugar con más gente, de lo que no hay datos? */
 export function asksAboutGroupPlay(closing: string): boolean {

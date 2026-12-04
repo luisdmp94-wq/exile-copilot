@@ -759,6 +759,7 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
       "¿Qué estilo de juego prefieres en co‑op?",
       "¿Qué estilo de juego prefieres en co-op?",
       "¿Juegas con amigos o en solitario?",
+      "¿Qué rol te gustaría desempeñar en el grupo?",
       "What role do you want in a party?",
       "Which class does your friend play?",
     ]) {

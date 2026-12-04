@@ -53,7 +53,7 @@ import {
   answerItemCompareQuestion,
   isResistanceAmountQuestion,
 } from "./basicsQuestions.js";
-import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
+import { answerOwnBuildQuestion, answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
   answerDyingWithoutCharacter,
   answerFirstDayQuestion,
@@ -2021,7 +2021,10 @@ async function buildAnswer(
   // y delante del motor: un «¿por qué…?» suelto acababa en las resistencias.
   if (deps.gems && options.intentHint === undefined) {
     const choiceAnswer = answerSkillChoiceTopic(deps.gems, options.question, options.profile, lang);
-    if (choiceAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, choiceAnswer);
+    // Los pasos de «monta tu build», tal cual (4-12-2026): con la IA encendida se
+    // perdían el paso 4 y el aviso de «Monta tu build», y a veces todos los pasos.
+    const ownBuild = choiceAnswer !== null && choiceAnswer === answerOwnBuildQuestion(deps.gems, options.question, options.profile, lang);
+    if (choiceAnswer !== null) return (ownBuild ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, choiceAnswer);
   }
 
   // «¿Qué anillos busco?», «¿qué cambio de mi equipo?»: qué pedirle a cada
