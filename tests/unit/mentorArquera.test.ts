@@ -15,7 +15,7 @@ import { answerGearSearchQuestion, isGearSearchQuestion, slotPlanForTests } from
 import { loadItemModPool, poolClassByBase, poolMod } from "../../server/mentor/itemModPool.js";
 import { answerManaQuestion, isManaQuestion } from "../../server/mentor/manaQuestion.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
-import { answerSurvivalQuestion } from "../../server/mentor/survivalQuestion.js";
+import { answerChaosQuestion, answerSurvivalQuestion } from "../../server/mentor/survivalQuestion.js";
 
 /**
  * Las preguntas reales de Luis con su arquera de veneno (4-12-2026):
@@ -489,6 +489,40 @@ describe("«me falta daño» con la arquera", () => {
     expect(answer).not.toContain("niveles por detrás");
     const full = ItemSchema.parse({ ...bow, rawText: "Morbid Horn\nRune: Iron Rune\nRune: Iron Rune" });
     expect(answerDamageQuestion(gems, withBow(full), "es") ?? "").not.toContain("hueco");
+  });
+});
+
+describe("«¿cómo subo la resistencia al caos?»", () => {
+  // 5-12-2026: con las elementales al tope contestaba «aquí no hay nada que
+  // arreglar» y que solo contaba fuego, hielo y rayo.
+  const capped = (chaos: number) => archer({ level: 78, resistances: { fire: 75, cold: 75, lightning: 75, chaos } });
+  const memory = RecommendationMemorySchema.parse({ revision: "journal-memory-v1:0000000000000000", primaryEntry: null, recentCompleted: [] });
+  const deps = { gems, tree: { tree, gems: gems.data, locale: gems.locale } };
+  const query = (question: string, profile: ReturnType<typeof archer>) =>
+    answerMentorQuery({ question, profile, budget: null, goal: { kind: "balanced" as const }, league: "Standard", patch: "0.5.5", memory }, deps);
+
+  it("dice cuánto falta, qué pieza ya la da y dónde la pone el juego", async () => {
+    const answer = (await query("¿Cómo subo la resistencia al caos?", capped(46))).answer;
+    const main = splitMentorAnswer(answer).main;
+    expect(main).toMatch(/^De caos llevas 46 % y el tope es el 75 %: te faltan 29\./);
+    expect(main).toContain("• Te la da «Snakebite» (+8 %).");
+    expect(main).toMatch(/una pieza rara da hasta \+\d+ %/);
+    // Una única no se propone para cambiar.
+    expect(main).not.toMatch(/cambiar primero[^\n]*Snakebite/);
+    expect(answer).toContain("«+#% to Chaos Resistance»");
+    expect(answer).not.toMatch(/no hay nada que arreglar/);
+  });
+
+  it("si aún falta alguna elemental, esas primero; con el caos al tope, lo de siempre", async () => {
+    const short = archer({ level: 78, resistances: { fire: 60, cold: 75, lightning: 75, chaos: 46 } });
+    expect((await query("¿Cómo subo la resistencia al caos?", short)).answer).not.toMatch(/^De caos llevas/);
+    expect((await query("¿Cómo subo la resistencia al caos?", capped(75))).answer).not.toMatch(/^De caos llevas/);
+  });
+
+  it("en inglés", async () => {
+    const answer = answerChaosQuestion(ask("how do I get more chaos resistance"), capped(46), "en")!;
+    expect(answer).toMatch(/^Your chaos resistance is 46% and the cap is 75%: you're 29 short\./);
+    expect(answer).not.toMatch(/\bpieza\b|\bcaos\b/);
   });
 });
 

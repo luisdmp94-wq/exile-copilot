@@ -374,3 +374,96 @@ export function answerSurvivalQuestion(
 function capitalise(text: string): string {
   return text.length === 0 ? text : text[0]!.toUpperCase() + text.slice(1);
 }
+
+// ---------------------------------------------------------------------------
+// «¿Cómo subo la resistencia al caos?»
+// ---------------------------------------------------------------------------
+
+/**
+ * La resistencia al caos, pieza a pieza (5-12-2026). Antes, con las tres
+ * elementales al tope, contestaba «aquí no hay nada que arreglar» y que solo
+ * contaba fuego, hielo y rayo: a la arquera de Luis, con 46 % de caos.
+ *
+ * Con datos: lo que lleva, qué piezas suyas ya la dan, en qué tipos de pieza
+ * la pone el juego y hasta cuánto (tabla de líneas del juego). null si no hay
+ * personaje con equipo en mapas, si no se sabe su caos o si ya está al tope.
+ */
+export function answerChaosQuestion(
+  normalizedQuestion: string,
+  profile: CharacterProfile | null,
+  lang: AdviceLang,
+): string | null {
+  if (!profile || isVisitorProfile(profile) || profile.items.length === 0) return null;
+  if (!isInMaps(normalizedQuestion, profile)) return null;
+  const chaos = profile.resistances.chaos;
+  if (typeof chaos !== "number" || chaos >= CAP) return null;
+  const en = lang === "en";
+  const pool = loadItemModPool();
+  const pieces = piecesOf(profile, pool);
+  const chaosOf = (piece: Piece) => resistancesFromItems([piece.item]).chaos ?? 0;
+
+  // Dónde la pone el juego y hasta cuánto.
+  const kinds = (Object.keys(KIND) as Kind[])
+    .map((kind) => ({ kind, top: topOf(poolMod(pool, KIND[kind].pool, CHAOS_KEY)) }))
+    .filter((entry): entry is { kind: Kind; top: number } => entry.top !== null)
+    .sort((a, b) => b.top - a.top);
+  if (kinds.length === 0) return null;
+  const topAll = kinds[0]!.top;
+
+  const giving = pieces.filter((piece) => chaosOf(piece) > 0);
+  // Las suyas que podrían traerla y no la traen, de la que menos da a la que más.
+  const canTake = new Set(kinds.map((entry) => entry.kind));
+  const swap = pieces
+    .filter((piece) => !piece.unique && canTake.has(piece.kind) && chaosOf(piece) === 0)
+    .sort((a, b) => a.elemental + a.life / 2 - (b.elemental + b.life / 2))
+    .slice(0, 2);
+
+  const missing = CAP - chaos;
+  const lead = en
+    ? `Your chaos resistance is ${pct(chaos, en)} and the cap is ${pct(CAP, en)}: you're ${missing} short.`
+    : `De caos llevas ${pct(chaos, en)} y el tope es el ${pct(CAP, en)}: te faltan ${missing}.`;
+  const sameTop = kinds.every((entry) => entry.top === topAll);
+  const whereKinds =
+    kinds.length === Object.keys(KIND).length
+      ? en
+        ? "any piece of gear (rings, amulet, belt, helmet, body armour, gloves and boots)"
+        : "cualquier pieza de equipo (anillos, amuleto, cinturón, casco, armadura, guantes y botas)"
+      : listOf(kinds.map((entry) => (en ? KIND[entry.kind].enPlural : KIND[entry.kind].esPlural)), en);
+  const where = en
+    ? `• The game puts it on ${whereKinds}: a rare item rolls up to +${pct(topAll, en)}.`
+    : `• El juego la pone en ${whereKinds}: una pieza rara da hasta +${pct(topAll, en)}.`;
+  const have =
+    giving.length === 0
+      ? en
+        ? "• None of your items gives chaos resistance right now."
+        : "• Ahora ninguna de tus piezas da resistencia al caos."
+      : en
+        ? `• It comes from ${listOf(giving.map((piece) => `${quote(piece.name, en)} (+${pct(chaosOf(piece), en)})`), en)}.`
+        : `• Te la ${giving.length === 1 ? "da" : "dan"} ${listOf(giving.map((piece) => `${quote(piece.name, en)} (+${pct(chaosOf(piece), en)})`), en)}.`;
+  const swapLine =
+    swap.length === 0
+      ? ""
+      : en
+        ? `• To change first, they don't carry it and give you the least: ${listOf(swap.map((piece) => `${quote(piece.name, en)} (${KIND[piece.kind].en})`), en)}. Look for the same item with chaos resistance as well.`
+        : `• Para cambiar primero, no la llevan y son las que menos te dan: ${listOf(swap.map((piece) => `${quote(piece.name, en)} (${KIND[piece.kind].es})`), en)}. Busca la misma pieza con resistencia al caos además.`;
+
+  const detail = [
+    // Si todas dan lo mismo, la lista no dice nada nuevo.
+    ...(sameTop
+      ? []
+      : [
+          en ? "What the game gives on each item type:" : "Lo más que da el juego en cada tipo de pieza:",
+          ...kinds.map((entry) => `• ${capitalise(en ? KIND[entry.kind].enPlural : KIND[entry.kind].esPlural)}: +${pct(entry.top, en)}.`),
+          "",
+        ]),
+    en
+      ? `On the official trade site (pathofexile.com → “Trade”), add the filter ${quote(CHAOS_FILTER, en)}.`
+      : `En la web oficial de comercio (pathofexile.com → «Trade»), añade el filtro ${quote(CHAOS_FILTER, en)}.`,
+    en
+      ? "The number comes from your PoB2 code or your character sheet. I don't know prices or what's on sale today."
+      : "El número sale de tu código de PoB2 o de tu hoja de personaje. No sé precios ni qué hay hoy a la venta.",
+    sourceLine(pool, en),
+  ].join("\n");
+
+  return foldedMentorAnswer(present([lead, have, where, swapLine]).join("\n"), detail, lang);
+}

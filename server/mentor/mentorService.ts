@@ -64,7 +64,7 @@ import {
 } from "./firstDayQuestions.js";
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
-import { answerSurvivalQuestion } from "./survivalQuestion.js";
+import { answerChaosQuestion, answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerAboutMentor } from "./aboutMentor.js";
@@ -1979,6 +1979,12 @@ async function buildAnswer(
       isResistanceAmountQuestion(normalizedQuestion) ||
       isMyResistanceQuestion(normalizedQuestion))
   ) {
+    // Pregunta por el caos con las tres elementales ya al tope: el caos, pieza a
+    // pieza. Si aún falta alguna elemental, esas primero (5-12-2026).
+    if (/\bcaos\b|\bchaos\b/.test(normalizedQuestion) && resistanceStatus(options.profile)?.totalMissing === 0) {
+      const chaos = answerChaosQuestion(normalizedQuestion, options.profile, lang);
+      if (chaos !== null) return verbatimAnswer(options, normalizedQuestion, chaos);
+    }
     const mine = answerMyResistances(deps.gems ?? null, normalizedQuestion, options.profile, lang);
     if (mine !== null) return verbatimAnswer(options, normalizedQuestion, mine);
   }

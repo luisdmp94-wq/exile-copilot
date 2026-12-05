@@ -446,6 +446,12 @@ function signed(line: string, value: LineValue): LineValue {
 
 /** «Mientras tengas la vida llena», «si has matado recientemente»: valen menos. */
 function scaleConditional(line: string, value: LineValue): LineValue {
+  // «Contra enemigos con aturdimiento fuerte»: hay que aturdirlos del todo
+  // antes, y quien dispara de lejos casi nunca lo hace. Vale bastante menos
+  // (5-12-2026: «Desata el fuego» salía el primero para una arquera de veneno).
+  if (/\bheavy stunned enemies\b|\bagainst stunned enemies\b|\bafter heavy stunning\b/.test(line)) {
+    return { ...value, offence: value.offence * 0.25, defence: value.defence * 0.25 };
+  }
   if (!/\bwhile\b|\bif you\b|\bif you've\b|\brecently\b|\bwhen you\b|\bon kill\b|\bagainst enemies that\b/.test(line)) return value;
   return { ...value, offence: value.offence * 0.55, defence: value.defence * 0.55 };
 }

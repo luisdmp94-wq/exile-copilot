@@ -2145,3 +2145,29 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Visto de paso, sin mirar:** al cambiar «Dónde estás» la consola de
   desarrollo avisa «Cannot update a component while rendering a different
   component (App, QuickReviewCard)». No rompe nada a la vista.
+
+### 5-12 · Mentor: las preguntas de Luis a mí, hechas al Mentor
+
+- **Qué pasó:** Luis dijo «sigue». Le hice al Mentor (sin IA, con el código
+  de su arquera, nivel 78) las diez preguntas que me ha hecho a mí estos días.
+  Bien: «¿cómo subo el daño del veneno?», «¿qué carcaj busco?», «¿qué arco
+  busco?». Mal y arreglado hoy: el caos y el notable. Sin datos para
+  contestarlas (se quedan en «aún no lo sé»): cómo matar a Gressor-Kul, qué
+  únicos sirven para veneno, «me aburro del personaje».
+- **Qué ve ahora el jugador:**
+  - «¿Cómo subo la resistencia al caos?» con las elementales al tope: cuánto
+    le falta, qué piezas suyas ya la dan, que el juego la pone en cualquier
+    pieza de equipo (hasta +27 % en una rara), qué dos piezas cambiar primero
+    (las que no la llevan y menos le dan; nunca una única) y el filtro del
+    buscador oficial. Antes: «aquí no hay nada que arreglar».
+  - «¿Qué notable cojo?»: el daño «contra enemigos con aturdimiento fuerte»
+    cuenta un cuarto (hay que aturdirlos antes). «Desata el fuego» ya no sale
+    el primero para la arquera; salen Disparo limpio y Cometa en el cielo.
+- **Dónde:** `server/mentor/survivalQuestion.ts` (`answerChaosQuestion`),
+  `mentorService.ts`, `shared/passiveTreeAdvice.ts`. Sin IA.
+- **Comprobado:** 2258 pruebas y `npm run build`.
+- **Pendiente:** «¿vale la pena el crítico con veneno?» no se contesta. Se
+  podría con la frase del juego (el veneno sale del daño del golpe, y el
+  crítico sube el golpe), pero «¿compensa?» pide calcular daño, y eso no se
+  hace. «¿Qué hago con los puntos de ascendencia?» a nivel 78 contesta cómo
+  conseguir la ascendencia, como a un novato.

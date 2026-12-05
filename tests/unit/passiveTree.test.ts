@@ -140,6 +140,15 @@ describe("las reglas que valoran cada línea", () => {
     expect(lineValue("15% increased Projectile Damage", archer).offence).toBeGreaterThan(0);
   });
 
+  // 5-12-2026: «Desata el fuego» salía el primero para esa arquera.
+  it("el daño contra enemigos con aturdimiento fuerte vale mucho menos: hay que aturdirlos antes", () => {
+    const archer = buildProfile(context([skill("Poisonburst_Arrow", true)], { weapons: ["bow"] }));
+    const plain = lineValue("Projectiles deal 75% increased Damage", archer).offence;
+    const stunned = lineValue("Projectiles deal 75% increased Damage against Heavy Stunned Enemies", archer).offence;
+    expect(stunned).toBeGreaterThan(0);
+    expect(stunned).toBeLessThanOrEqual(plain * 0.25 + 1e-9);
+  });
+
   // La misma arquera: vive del veneno y el consejero no contaba la magnitud del
   // veneno, ni lo que pide «enemigos señalados» aunque ella lleve una señal.
   describe("una arquera de veneno con señal, enredaderas y Heraldo de plaga", () => {
