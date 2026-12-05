@@ -449,6 +449,12 @@ function draw(state: OverlayState): void {
     pos.replaceChildren(here, hits);
     if (card.verdict && card.verdict.tone !== "bien") pos.append(span(card.verdict.tone === "mal" ? "ojo mal" : "ojo", "⚠"));
     pos.className = "con-cuenta";
+  } else if (settings.minimized && outside && state.atlas?.nextShort) {
+    // En la guarida, ya en mapas: «Atlas: Legado de los precursores». El nombre de la guía va
+    // delante y no se recorta; si no cabe, se recorta la misión. Lo pendiente de la campaña, detrás.
+    pos.replaceChildren(span("etq-atlas", state.atlas.shortLabel), span("va", state.atlas.nextShort));
+    if (missing.length > 0) pos.append(span("atras", pendingCount(missing.length, null)));
+    pos.className = "con-cuenta";
   } else if (settings.minimized) {
     // Fuera de la campaña o con ella acabada: «En tu guarida · Likewow: 2 pendientes».
     // Si no cabe se recorta el sitio, no la cuenta.
@@ -461,9 +467,6 @@ function draw(state: OverlayState): void {
       behind.className = "atras";
       behind.textContent = pendingCount(missing.length, outside ? state.character : null);
       pos.append(behind);
-    } else if (outside && state.atlas?.nextShort) {
-      // Sin nada pendiente de la campaña: el siguiente paso del atlas.
-      pos.append(span("va", `→ ${state.atlas.nextShort}`));
     }
     pos.className = done ? "listo con-cuenta" : "con-cuenta";
   } else {

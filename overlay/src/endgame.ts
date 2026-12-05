@@ -256,6 +256,8 @@ export interface AtlasView {
   next: string;
   /** Lo mismo en dos o tres palabras, para la línea minimizada. Null: no queda nada. */
   nextShort: string | null;
+  /** Lo que va delante en la línea minimizada: «Atlas:», o «Mapas:» si antes toca subir resistencias. */
+  shortLabel: string;
   rows: AtlasRow[];
   doneCount: number;
 }
@@ -295,8 +297,10 @@ export function atlasGuide(done: readonly string[], linked: Linked | null | unde
       : first
         ? `«${first.name}»${first.place ? `, en ${first.place}` : ""}.`
         : "Las misiones de la lista, hechas.";
-  const nextShort = short.length > 0 ? `sube ${listEs(short.map((kind) => ELEMENT_LABEL[kind]))}` : (first?.name ?? null);
-  return { next, nextShort, rows, doneCount: rows.filter((row) => row.done).length };
+  const nextShort = short.length > 0 ? `sube ${listEs(short.map((kind) => ELEMENT_LABEL[kind]))} al ${CAP} %` : (first?.name ?? null);
+  // Delante, de qué va: Luis veía «En tu guarida → Legado de los precursores» y no sabía que era la guía del atlas.
+  const shortLabel = short.length > 0 ? "Mapas:" : "Atlas:";
+  return { next, nextShort, shortLabel, rows, doneCount: rows.filter((row) => row.done).length };
 }
 
 export const ATLAS_IDS: readonly string[] = ATLAS_QUESTS.map((quest) => quest.id);

@@ -256,14 +256,14 @@ describe("la guía del atlas, en pequeño", () => {
   });
 
   it("el siguiente paso es la primera misión sin marcar", () => {
-    expect(atlasGuide([], null)).toMatchObject({ next: "«Legado de los precursores», en Entrada antigua.", nextShort: "Legado de los precursores", doneCount: 0 });
+    expect(atlasGuide([], null)).toMatchObject({ next: "«Legado de los precursores», en Entrada antigua.", nextShort: "Legado de los precursores", shortLabel: "Atlas:", doneCount: 0 });
     expect(atlasGuide(["EndgameQuestInvestigateTower"], linked)).toMatchObject({ next: "«Poder abisal», en El pozo de las almas.", doneCount: 1 });
     expect(atlasGuide([...ATLAS_IDS], null)).toMatchObject({ next: "Las misiones de la lista, hechas.", nextShort: null, doneCount: 7 });
   });
 
   it("con resistencias por llenar, lo primero es eso", () => {
     const short = { ...linked, link: { ...ARCHER, res: { fire: 60, cold: 75, lightning: 40, chaos: 0 } } };
-    expect(atlasGuide([], short)).toMatchObject({ next: "Sube fuego y rayo al 75 %: en mapas es lo primero.", nextShort: "sube fuego y rayo" });
+    expect(atlasGuide([], short)).toMatchObject({ next: "Sube fuego y rayo al 75 %: en mapas es lo primero.", nextShort: "sube fuego y rayo al 75 %", shortLabel: "Mapas:" });
   });
 
   it("se marcan a mano, por personaje, y no se pierden al guardar", () => {
