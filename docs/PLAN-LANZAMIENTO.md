@@ -2123,3 +2123,25 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Dónde:** `server/mentor/mentorService.ts`. Prueba con una IA de mentira
   que redacta todo: con el código de antes falla, con el nuevo pasa.
 - **Comprobado:** 2248 pruebas y `npm run build`.
+
+### 5-12 · «Lo que te frena»: el consejo del arma según con qué pegas
+
+- **Qué pasó:** la tarjeta le decía a una arquera en mapas «mira lo que
+  venden en el pueblo… si usas hechizos, que tenga + al nivel de las gemas de
+  hechizo». Luis dijo «sigue tú».
+- **Qué ve ahora el jugador:** la web mira su arma (arco, ballesta, maza… es
+  de ataques; varita o báculo, de hechizos; cetro, no se sabe).
+  - A quien ataca: «busca un arma de tu nivel; qué líneas pedirle te lo dice
+    el Mentor: «¿Qué arma busco?»». Sin hechizos.
+  - A quien usa hechizos: pide «+ al nivel de las gemas de hechizo», sin «si».
+  - En mapas: al mercado, no al vendedor del pueblo ni a los orbes de
+    transmutación.
+  - Sin saber con qué pega, el texto de siempre.
+- **Dónde:** `shared/quickReview.ts` (`weaponKindOf`) y
+  `src/lib/quickReviewForm.ts`. La tarjeta no se ha tocado (tiene a medias lo
+  de las capturas del árbol).
+- **Comprobado:** 2254 pruebas, `npm run build` y en la web local con el
+  código de Luis, en mapas y sin acto.
+- **Visto de paso, sin mirar:** al cambiar «Dónde estás» la consola de
+  desarrollo avisa «Cannot update a component while rendering a different
+  component (App, QuickReviewCard)». No rompe nada a la vista.

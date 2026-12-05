@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   maxGemLevelFor,
   reviewCharacter,
+  weaponKindOf,
   type QuickReviewInput,
 } from "../../shared/quickReview.js";
 
@@ -79,6 +80,46 @@ describe("revisión rápida: la Liche de Luis antes de arreglarla (17-11-2026)",
       otherSkills: ["Drenar esencia", "Descarga de caos"],
     });
     expect(result.top.filter((finding) => finding.severity >= 50)).toHaveLength(0);
+  });
+});
+
+describe("revisión rápida: el consejo del arma según con qué pegas (5-12-2026)", () => {
+  const action = (overrides: Partial<QuickReviewInput>) =>
+    reviewCharacter(input({ level: 78, weaponItemLevel: 67, ...overrides })).top.find((finding) => finding.id === "weapon")!;
+
+  it("a quien ataca no le habla de hechizos y lo manda a «¿Qué arma busco?»", () => {
+    const weapon = action({ act: 4, weaponKind: "attack" });
+    expect(weapon.action).not.toMatch(/hechizo/);
+    expect(weapon.action).toContain("«¿Qué arma busco?»");
+  });
+
+  it("en mapas no manda al vendedor del pueblo", () => {
+    const attack = action({ act: "maps", weaponKind: "attack" });
+    expect([attack.action, ...(attack.how ?? [])].join(" ")).not.toMatch(/pueblo|vendedor|transmutaci/i);
+    expect(attack.action).toMatch(/^Busca una de tu nivel en el mercado./);
+    expect(attack.action).not.toMatch(/hechizo/);
+    expect(action({ act: "maps", weaponKind: "spell" }).action).toContain("«+ al nivel de las gemas de hechizo»");
+  });
+
+  it("a quien usa hechizos se lo dice sin «si»; sin saberlo, como antes", () => {
+    expect(action({ act: 2, weaponKind: "spell" }).action).not.toMatch(/Si usas hechizos/);
+    expect(action({ act: 2 }).action).toMatch(/Si usas hechizos/);
+  });
+
+  it("en inglés, lo mismo", () => {
+    const weapon = reviewCharacter(input({ level: 78, weaponItemLevel: 67, act: "maps", weaponKind: "attack" }), "en").top[0]!;
+    expect(weapon.action).toBe("Look for one at your level on trade. The Mentor tells you which lines to look for: “What weapon should I look for?”.");
+  });
+
+  it("con qué pega, por el arma", () => {
+    expect(weaponKindOf({ itemClass: "Weapons", baseType: "Ironwood Shortbow" })).toBe("attack");
+    expect(weaponKindOf({ baseType: "Arco corto de ferrocorteza", itemClass: "Arcos" })).toBe("attack");
+    expect(weaponKindOf({ itemClass: "Weapons", baseType: "Withered Wand" })).toBe("spell");
+    expect(weaponKindOf({ baseType: "Varita marchita", itemClass: "Varitas" })).toBe("spell");
+    expect(weaponKindOf({ itemClass: "Weapons", baseType: "Wrapped Quarterstaff" })).toBe("attack");
+    expect(weaponKindOf({ itemClass: "Weapons", baseType: "Ashen Staff" })).toBe("spell");
+    expect(weaponKindOf({ itemClass: "Weapons", baseType: "Rattling Sceptre" })).toBeNull();
+    expect(weaponKindOf(null)).toBeNull();
   });
 });
 
