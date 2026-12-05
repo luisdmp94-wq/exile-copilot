@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { MentorAiError, type MentorDecisionSelector } from "../../server/mentor/mentorAi.js";
+import type { MentorWriteDecision } from "../../server/mentor/mentorWriter.js";
 import { CharacterProfileSchema, ItemSchema, RecommendationMemorySchema, type Item } from "../../shared/domain.js";
 import { foldedMentorAnswer, MENTOR_DETAIL_MARK, splitMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
@@ -487,6 +489,36 @@ describe("«me falta daño» con la arquera", () => {
     expect(answer).not.toContain("niveles por detrás");
     const full = ItemSchema.parse({ ...bow, rawText: "Morbid Horn\nRune: Iron Rune\nRune: Iron Rune" });
     expect(answerDamageQuestion(gems, withBow(full), "es") ?? "").not.toContain("hueco");
+  });
+});
+
+describe("con la IA encendida, «me falta daño» y «¿qué mejoro primero?» salen tal cual", () => {
+  // 5-12-2026: en la web, la IA ponía el punto «2.» antes del «1.» y quitaba
+  // la frase que manda a «¿Cómo aguanto más?».
+  it("la IA no las redacta: sale lo mismo que sin ella", async () => {
+    const memory = RecommendationMemorySchema.parse({ revision: "journal-memory-v1:0000000000000000", primaryEntry: null, recentCompleted: [] });
+    // El arco con calidad, como el de Luis: así el motor no ve nada de daño y contesta la revisión.
+    const items = ARCHER_GEAR.map((item) => (item.slot === "weapon" ? { ...item, quality: 20 } : item));
+    const profile = archer({ resistances: { fire: 75, cold: 75, lightning: 75, chaos: 46 }, level: 78, items });
+    const deps = { gems, tree: { tree, gems: gems.data, locale: gems.locale } };
+    const write = vi.fn(async (): Promise<MentorWriteDecision> => ({ intro: "Mira.", fichas: ["f1"], cierre: null, enough: true }));
+    const selector: MentorDecisionSelector = {
+      name: "ia-de-prueba",
+      select: vi.fn(async () => {
+        throw new MentorAiError("no debería elegir: salen las reglas.");
+      }),
+      route: vi.fn(async () => ({ topic: "trade" as const, skill: null, support: null, wish: null })),
+      write,
+    };
+    const query = (question: string) => ({ question, profile, budget: null, goal: { kind: "balanced" as const }, league: "Standard", patch: "0.5.5", memory });
+    const damage = await answerMentorQuery(query("Me falta daño en los jefes"), { ...deps, selector });
+    expect(damage.answer).toBe((await answerMentorQuery(query("Me falta daño en los jefes"), deps)).answer);
+    expect(damage.answer).toMatch(/Lo que más te frena el daño, por orden:\n1\. /);
+    const first = await answerMentorQuery(query("¿Qué mejoro primero?"), { ...deps, selector });
+    const firstByRules = await answerMentorQuery(query("¿Qué mejoro primero?"), deps);
+    expect(first.answer).toBe(firstByRules.answer);
+    expect(first.answer).toMatch(/Para verlo pieza a pieza, pregúntame «¿Cómo aguanto más\?»\.$/);
+    expect(write).not.toHaveBeenCalled();
   });
 });
 

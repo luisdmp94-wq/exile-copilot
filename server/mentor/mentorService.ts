@@ -2174,8 +2174,10 @@ async function buildAnswer(
     options.intentHint === undefined &&
     !result.recommendations.some((candidate) => DAMAGE_RECOMMENDATION_IDS.has(candidate.id))
   ) {
+    // Tal cual: al redactarla, la IA ponía el punto «2.» antes del «1.» y se
+    // comía el título de la lista (5-12-2026, la arquera de Luis en la web).
     const reviewed = deps.gems ? answerDamageQuestion(deps.gems, options.profile, lang) : null;
-    if (reviewed !== null) return gemQuestionAnswer(options, normalizedQuestion, reviewed);
+    if (reviewed !== null) return verbatimAnswer(options, normalizedQuestion, reviewed);
     return focusNothingFoundAnswer(
       normalizedQuestion,
       result,
@@ -2239,6 +2241,14 @@ async function buildAnswer(
    * supervivencia solo vale una recomendación defensiva, y con foco daño una
    * de daño; si no la hay, se dice.
    */
+  // La vida como primera mejora, con la respuesta pieza a pieza a mano: «¿qué
+  // mejoro primero?» sale por reglas y tal cual. Redactada por la IA perdía
+  // la frase que manda a «¿Cómo aguanto más?» (5-12-2026).
+  const lifeByPieces = (recommendation: Recommendation): boolean =>
+    recommendation.id === "rec-vida-baja" &&
+    options.memory.primaryEntry === null &&
+    resistanceStatus(options.profile)?.totalMissing === 0 &&
+    answerSurvivalQuestion(normalizedQuestion, options.profile, lang) !== null;
   const answerByRules = (recommendation: Recommendation, answerMetadata: AnswerMetadata): MentorAnswer => {
     if (focus === "survival" || focus === "damage") {
       const allowed = focus === "survival" ? SURVIVAL_RECOMMENDATION_IDS : DAMAGE_RECOMMENDATION_IDS;
@@ -2258,13 +2268,15 @@ async function buildAnswer(
       answerMetadata,
       null,
       lang,
-      recommendation.id === "rec-vida-baja" &&
-        options.memory.primaryEntry === null &&
-        resistanceStatus(options.profile)?.totalMissing === 0 &&
-        answerSurvivalQuestion(normalizedQuestion, options.profile, lang) !== null,
+      lifeByPieces(recommendation),
     );
   };
 
+  if (top !== undefined && focus === null && intent === "next_improvement" && lifeByPieces(top)) {
+    const byRules = answerByRules(top, metadata());
+    verbatimAnswers.add(byRules);
+    return byRules;
+  }
   if (selector === null && top !== undefined) {
     return answerByRules(top, metadata());
   }

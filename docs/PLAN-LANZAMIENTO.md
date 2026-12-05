@@ -2105,3 +2105,21 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   (apagado) sigue evitando repetir asistencias entre habilidades; si se
   enciende, revisarlo con la regla nueva. Solo se deduce veneno (no
   sangrado ni quemadura).
+
+### 5-12 · Mentor: «me falta daño» y «¿qué mejoro primero?» salen tal cual
+
+- **Qué pasó:** en la web, con la IA encendida, «me falta daño en los jefes»
+  salía con el punto «2.» antes del «1.» y sin el título de la lista, y
+  «¿qué mejoro primero?» perdía la frase que manda a «¿Cómo aguanto más?».
+  Luis: «sí, arréglalo».
+- **Qué ve ahora el jugador:** las dos salen como las escriben las reglas,
+  sin pasar por la IA: la lista en orden («Lo que más te frena el daño, por
+  orden: 1. …») y, si la vida es lo primero, la frase que lleva a la lista
+  pieza a pieza.
+- **Solo en estos casos:** «me falta daño» cuando el motor no ve nada de daño
+  y contesta la revisión del personaje; «¿qué mejoro primero?» cuando la
+  primera mejora es la vida, las resistencias están al tope y no hay una
+  mejora a medias. Lo demás sigue igual.
+- **Dónde:** `server/mentor/mentorService.ts`. Prueba con una IA de mentira
+  que redacta todo: con el código de antes falla, con el nuevo pasa.
+- **Comprobado:** 2248 pruebas y `npm run build`.
