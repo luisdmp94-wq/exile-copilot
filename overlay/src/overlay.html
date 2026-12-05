@@ -174,6 +174,8 @@
       .lista .donde { min-width: 0; font-size: 10px; color: var(--suave); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       #antes-titulo { margin-top: 6px; }
       .ayuda { font-size: 10px; line-height: 1.4; color: var(--suave); margin-top: 4px; }
+      .ayuda.version button { font-size: 10px; padding: 0 6px; margin-left: 4px; }
+      .aviso.nueva .instalar[hidden] { display: none; }
       .lista li.resto { color: var(--suave); font-size: 11px; }
 
       .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px; }
@@ -345,7 +347,7 @@
         <span class="cerrar" data-raton data-accion="cerrar-resistencias" title="Quitar este aviso">✕</span>
       </div>
       <div id="nueva" class="aviso nueva" hidden>
-        <span><span id="nueva-texto"></span><span class="instalar" data-raton data-accion="instalar-version" title="Cierra el overlay, pone la versión nueva y lo abre otra vez. Tarda unos segundos; el juego no se toca">Instalar ahora</span></span>
+        <span><span id="nueva-texto"></span><span id="nueva-instalar" class="instalar" data-raton data-accion="instalar-version" title="Cierra el overlay, pone la versión nueva y lo abre otra vez. Tarda unos segundos; el juego no se toca">Instalar ahora</span></span>
         <span class="cerrar" data-raton data-accion="version-luego" title="Luego: se instala sola al cerrar el overlay">✕</span>
       </div>
       <div id="dicho" class="aviso dicho" hidden>
@@ -476,7 +478,7 @@
           Teclas: Re Pág / Av Pág cambian de paso · Fin marca la recompensa · Ctrl+Alt+R abre las recompensas del acto.<br />
           Ruta rápida: se salta lo opcional que no da nada para siempre.
         </div>
-        <div id="version" class="ayuda"></div>
+        <div class="ayuda version"><span id="version"></span> <button id="buscar-version" data-accion="buscar-version" title="Mira ahora mismo si hay una versión nueva. Sola, mira al abrirse y cada diez minutos" hidden>Buscar ahora</button></div>
       </div>
     </div>
     <script src="renderer.js"></script>

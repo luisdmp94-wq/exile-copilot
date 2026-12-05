@@ -413,7 +413,7 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   él: es lo que cuenta este apartado. Por eso los megalitos de Serle o la
   muerte de Isolde y Heldra, que el registro no escribe, no se leen de la
   pantalla.
-- La versión instalada, y solo ella, pregunta al arrancar (y cada seis horas)
+- La versión instalada, y solo ella, pregunta al arrancar (y cada diez minutos)
   si hay versión nueva: baja un archivo pequeño de la dirección de descargas
   y, si hace falta, el instalador. No manda nada. Se quita en los ajustes:
   «Buscar versiones nuevas».

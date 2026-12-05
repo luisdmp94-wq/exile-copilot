@@ -20,6 +20,11 @@ interface OverlayState {
   updateReady: string | null;
   /** Enseñar el cartel de versión nueva (no, si el jugador ya dijo «luego»). */
   updateNotice: boolean;
+  /** La versión que se está bajando y cuánto lleva (0-100); null si no se baja nada. */
+  updateDownloading: { version: string; percent: number } | null;
+  /** Se está mirando ahora si hay versión nueva, y cómo y cuándo acabó la última vez. */
+  updateChecking: boolean;
+  updateChecked: { ok: boolean; at: number } | null;
   waitingForGame: boolean;
   /**
    * Lo que la ventanita acaba de hacer a petición del jugador; se va solo. `off`: la orden que
@@ -327,11 +332,24 @@ function drawSettings(settings: Settings): void {
 function drawVersion(state: OverlayState): void {
   // Abierta desde la carpeta del código no se actualiza sola: el botón sobra.
   byId("ajuste-versiones").hidden = !state.installed;
+  // «Buscar ahora»: solo donde se buscan versiones, y no si ya hay una bajada o bajándose.
+  const busy = state.updateChecking || state.updateDownloading !== null;
+  byId("buscar-version").hidden = !state.installed || !state.settings.autoUpdate || state.updateReady !== null || busy;
+  const hour = (at: number) => new Date(at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  const checked = state.updateChecked;
   byId("version").textContent = state.updateReady
     ? `Versión ${state.version}. La ${state.updateReady} ya está bajada: se instala sola al cerrar el overlay.`
-    : state.installed
-      ? `Versión ${state.version}.`
-      : `Versión ${state.version}, abierta desde el código: se actualiza al compilar.`;
+    : !state.installed
+      ? `Versión ${state.version}, abierta desde el código: se actualiza al compilar.`
+      : state.updateDownloading
+        ? `Versión ${state.version}. Bajando la ${state.updateDownloading.version}… ${state.updateDownloading.percent} %`
+        : state.updateChecking
+          ? `Versión ${state.version}. Mirando si hay otra…`
+          : !state.settings.autoUpdate || !checked
+            ? `Versión ${state.version}.`
+            : checked.ok
+              ? `Versión ${state.version}. Es la última (mirado a las ${hour(checked.at)}).`
+              : `Versión ${state.version}. No he podido mirar si hay otra (a las ${hour(checked.at)}); lo intento cada diez minutos.`;
 }
 
 function levelText(view: StepView, character: string | null): string | null {
@@ -497,9 +515,12 @@ function draw(state: OverlayState): void {
   byId("aviso-res").hidden = !resistNotice;
 
   // Hay una versión nueva bajada: se dice a la vista, con un clic para ponerla ya.
+  // Y mientras baja también: «Bajando la versión X… 40 %», todavía sin el botón.
   const fresh = state.updateNotice ? state.updateReady : null;
-  byId("nueva").hidden = !fresh;
-  byId("nueva-texto").textContent = fresh ? `Versión ${fresh} lista.` : "";
+  const coming = state.updateNotice && !fresh ? state.updateDownloading : null;
+  byId("nueva").hidden = !fresh && !coming;
+  byId("nueva-texto").textContent = fresh ? `Versión ${fresh} lista.` : coming ? `Bajando la versión ${coming.version}… ${coming.percent} %` : "";
+  byId("nueva-instalar").hidden = !fresh;
 
   // Ha muerto varias veces aquí: cómo pelea el jefe y qué mirar.
   const died = settings.deathHelp && !state.problem ? view.deathHelp : null;

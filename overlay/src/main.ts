@@ -27,7 +27,7 @@ import {
   type Run,
 } from "./run";
 import { DEFAULT_SETTINGS, SIZE_SCALE, sanitizeSettings, type Settings } from "./settings";
-import { installUpdateNow, updateStatus, watchForUpdates } from "./updates";
+import { checkForUpdatesNow, installUpdateNow, updateStatus, watchForUpdates } from "./updates";
 
 /**
  * Ventanita guía de Exile Copilot. Una ventana aparte, siempre encima, que
@@ -150,6 +150,14 @@ let flashTimer: NodeJS.Timeout | null = null;
 let updateLater = false;
 /** La versión bajada que espera. Solo en una captura de prueba se puede fingir una. */
 const readyVersion = (): string | null => updateStatus.ready ?? (CAPTURE ? (process.env.VENTANITA_VERSION_LISTA ?? null) : null);
+/** La versión que se está bajando y cuánto lleva. En una captura de prueba se puede fingir: «0.1.99:40». */
+function downloadingVersion(): { version: string; percent: number } | null {
+  if (updateStatus.downloading) return updateStatus.downloading;
+  const fake = CAPTURE ? process.env.VENTANITA_VERSION_BAJANDO : undefined;
+  if (!fake) return null;
+  const [version, percent] = fake.split(":");
+  return { version, percent: Number(percent) || 0 };
+}
 const FLASH_MS = 8000;
 /** La línea de subir de nivel se queda más: hay que abrir el árbol y buscar el notable. */
 const LEVEL_MS = 20_000;
@@ -329,7 +337,11 @@ function render(): void {
     installed: app.isPackaged,
     updateReady: readyVersion(),
     // El cartel a la vista: hasta ahora solo lo decían los ajustes y nadie se enteraba.
-    updateNotice: readyVersion() !== null && !updateLater,
+    updateNotice: (readyVersion() !== null || downloadingVersion() !== null) && !updateLater,
+    // Desde que empieza a bajar: antes el overlay callaba hasta tenerla entera.
+    updateDownloading: readyVersion() ? null : downloadingVersion(),
+    updateChecking: updateStatus.checking,
+    updateChecked: updateStatus.checked,
     waitingForGame: !CAPTURE && saved.settings.onlyWithGame && readForeground !== null && isStarting() && !gameInFront(),
     flash,
   });
@@ -949,6 +961,10 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       updateLater = true;
       say("Vale. Se instala sola cuando cierres el overlay.");
       return render();
+    case "buscar-version":
+      // Si aquí no se buscan versiones, el botón no está a la vista: no hay nada que decir.
+      checkForUpdatesNow();
+      return render();
     case "versiones":
       // Quitarlo vale para la próxima vez que se abra; ponerlo, desde ya.
       updateSettings({ autoUpdate: !s.autoUpdate });
@@ -1043,6 +1059,7 @@ function startUpdates(): void {
     // Una captura de prueba baja la versión nueva, pero no la instala.
     installOnQuit: !CAPTURE,
     feedUrl: process.env.VENTANITA_ACTUALIZAR_URL ?? null,
+    everyMs: CAPTURE ? Number(process.env.VENTANITA_ACTUALIZAR_MS) || null : null,
   });
 }
 
