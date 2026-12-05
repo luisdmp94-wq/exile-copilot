@@ -220,6 +220,21 @@ function isPersistentBuff(skill: GemSkill): boolean {
   return skill.tags.includes("Efecto beneficioso") && skill.tags.includes("Persistente");
 }
 
+/**
+ * Un efecto que se deja puesto y además pega cuando lo usas: «Portador de
+ * plaga» guarda veneno y, al usarlo, lo suelta en una nova que inflige daño y
+ * envenena. A esas sí les valen las asistencias de daño y de veneno (5-12-2026:
+ * a la de Luis se le proponían «Claridad» y una de esbirros).
+ */
+function releasesOnUse(skill: GemSkill): boolean {
+  return isPersistentBuff(skill) && dealsDamage(skill) && saysInOneSentence(skill, /\bal usar esta habilidad\b/);
+}
+
+/** ¿La habilidad envenena siempre? («Siempre envenena al impactar», «envenena como si los impactara».) */
+function alwaysPoisons(skill: GemSkill): boolean {
+  return saysInOneSentence(skill, /siempre envenena|envenena a los enemigos como si/);
+}
+
 function skillText(skill: GemSkill): string {
   return normalizeGemText(`${skill.name} ${skill.description} ${skill.effects.join(" ")}`);
 }
@@ -318,6 +333,7 @@ function createsMinions(skill: GemSkill): boolean {
 /** Lo que la asistencia quita («no pueden quemar»), en español o en inglés. */
 // También lo que cobra: «ganan un costo de escudo de energía» (Enloquecer) no es lo que da.
 const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bcannot\b|\bcan't\b|\bdeal no\b|\bgain an? [\w ]*cost\b/i;
+const LESS_DAMAGE = /\d+% menos de da[ñn]o|\d+% less\b[^|]*\bdamage\b/i;
 
 /**
  * Lo que la asistencia da, en una línea. El primer efecto de la gema es a
@@ -325,7 +341,11 @@ const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bcan
  * son restricciones, se cuenta con su descripción.
  */
 export function supportMainBenefit(support: { effects: readonly string[]; description: string }): string {
-  const benefit = support.effects.find((effect) => !TAKES_AWAY.test(effect));
+  // «Un 30% menos de daño con impactos» es lo que cuesta, no lo que da
+  // («Veneno mortífero», 5-12-2026): si hay otro efecto, ese.
+  const benefit =
+    support.effects.find((effect) => !TAKES_AWAY.test(effect) && !LESS_DAMAGE.test(effect)) ??
+    support.effects.find((effect) => !TAKES_AWAY.test(effect));
   if (benefit !== undefined) return benefit;
   // La descripción empieza diciendo a qué asiste; lo que hace viene después.
   const sentences = support.description.split(/(?<=\.)\s+/).filter(Boolean);
@@ -495,7 +515,13 @@ function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "")
   // Una señal se usa, pero lo que pega es lo que desencadena: eso no «lo usas tú mismo».
   if (tags.includes("Señal") && /que usas tu mismo/.test(first) && /impact|ataque/.test(first)) return false;
 
-  if (/^asiste embates/.test(first) && !tags.includes("Embate")) return false;
+  // «Área magnificada» dice en español «asiste embates que tengan un área de
+  // efecto», pero en inglés «Supports any skill with an area of effect»: le
+  // vale a cualquiera con área (la etiqueta AdE ya se ha mirado). Luis la lleva
+  // en «Portador de plaga» (5-12-2026).
+  if (/^asiste embates/.test(first) && !tags.includes("Embate") && !/^asiste embates que tengan? un area de efecto/.test(first)) {
+    return false;
+  }
   if (/^asiste hechizos/.test(first) && !tags.includes("Hechizo")) return false;
   // Un hechizo que prepara ataques («Flechas de punta helada»): lo que pega es
   // el ataque, así que el daño de hechizos no le sirve.
@@ -539,8 +565,9 @@ function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "")
   }
 
   if (NEEDS_DAMAGE.test(first)) {
-    if (isPersistentBuff(skill) || !dealsDamage(skill)) return false;
-    if (/impact/.test(first) && !isPersistentMinion(skill) && !hitsEnemies(skill)) return false;
+    const released = releasesOnUse(skill);
+    if ((isPersistentBuff(skill) && !released) || !dealsDamage(skill)) return false;
+    if (/impact/.test(first) && !isPersistentMinion(skill) && !hitsEnemies(skill) && !released) return false;
   }
   // A una maldición o a un aura no se le propone «Área concentrada»: le encoge
   // el área a cambio de un daño que no hace. Las hechas para ese tipo de
@@ -678,6 +705,11 @@ function effectDamageGain(effect: string, skill: GemSkill, theme: BuildTheme): D
   const ailment = /% mas de magnitud de(?:l| la) (?:veneno|sangrado|quemadura)/.test(effect);
   // Una réplica es un golpe más del embate, pero sale por probabilidad o al aturdir.
   if (/\bcre(?:ar|an) una replica\b/.test(effect)) return "sometimes";
+  // «Se les pueden aplicar +1 venenos a la vez» («Veneno intensificado»): un
+  // veneno más haciendo daño, si la habilidad envenena (5-12-2026).
+  if (/\+\d+ venenos?\b[^|]*\ba la vez\b/.test(effect)) {
+    return theme.ailments.includes("veneno") || /venen/.test(skillText(skill)) ? "sometimes" : "none";
+  }
   if (!level && !more && !extra && !ignoresResistance && !critical && !ailment) return "none";
   if (level) return "always";
 
@@ -899,8 +931,19 @@ function scoreSupport(
   // salía la primera para Descarga de caos). Sigue entre las que valen.
   if (/por cada (?:tipo diferente de )?(?:cargas?|infusion[a-z]*)[^.|]*que tengas/.test(text)) score -= 4;
   // Y una que quita daño a cambio de otra cosa, menos todavía. No cuenta si
-  // lo que quita es un tipo de daño que la habilidad no hace.
-  if (support.effects.some((effect) => takesDamageAway(normalizeGemText(effect), skill))) score -= 3;
+  // lo que quita es un tipo de daño que la habilidad no hace, ni en una build
+  // de veneno si lo que da a cambio es un veneno más fuerte («Veneno mortífero»).
+  const poisonTrade = theme.ailments.includes("veneno") && AILMENTS[0]!.tunes.test(text);
+  if (!poisonTrade && support.effects.some((effect) => takesDamageAway(normalizeGemText(effect), skill))) score -= 3;
+  // Lo que solo mejora a tus esbirros, en una build que se sabe que no los usa.
+  if (theme !== NO_THEME && !theme.minions && /\btus esbirros\b/.test(text)) score -= 3;
+  // Y lo que pide sangrado («contra los enemigos que tienen sangrado», «Mixtura»)
+  // en una build que se sabe de qué es y no hace sangrar. Pesa más que una
+  // que no sube el daño: lo que promete no llega nunca (5-12-2026, Mixtura
+  // salía tercera para la arquera de veneno de Luis).
+  if (theme !== NO_THEME && !theme.ailments.includes("sangrado") && /sangrado/.test(text) && !/sangrado|perdida de sangre/.test(skillText(skill))) {
+    score -= 7;
+  }
   // Encoger el área de toda la habilidad («un 50% menos de área de efecto») es
   // un cambio que se nota en cada uso: más daño en el centro, pero se escapan
   // los grupos. Caso real (20-11-2026): «Área concentrada» salía la primera en
@@ -911,6 +954,23 @@ function scoreSupport(
     score -= 3;
     if (NOTE_NEEDS[4][0].test(note)) score -= 4;
   }
+  // Build de veneno (5-12-2026, la arquera de Luis). El juego: «El daño físico
+  // y de caos de los impactos contribuye a la magnitud del veneno».
+  const poisonBuild = theme.ailments.includes("veneno");
+  const tunesPoison = AILMENTS[0]!.tunes.test(text);
+  if (poisonBuild) {
+    // Lo que afina el veneno va delante…
+    if (tunesPoison) score += 3;
+    // …y el daño extra de fuego, hielo o rayo no le llega al veneno: abajo.
+    if (
+      !/venen/.test(text) &&
+      /como dano (?:de )?(?:fuego|hielo|rayo)|mas de dano elemental|ignoran la resistencia al (?:fuego|hielo|rayo)/.test(text)
+    ) {
+      score -= 4;
+    }
+  }
+  // Dar «un 60% de probabilidad de envenenar» a algo que ya envenena siempre no le da nada nuevo.
+  if (alwaysPoisons(skill) && AILMENTS[0]!.grants.test(text) && !/siempre envenena/.test(text)) score -= 4;
   // Una que le pone un enfriamiento largo a la habilidad la deja casi sin uso.
   if (/enfriamiento de \d+ segundos/.test(text)) score -= 4;
   // Pagar vida cada vez que usas la habilidad mata a quien no sabe sostenerlo
@@ -1025,6 +1085,8 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
     // habilidad nombra antes: a Chispa (rayo, hielo) le toca la de rayo.
     const current = best.get(family);
     const tagPlace = (candidate: GemSupport) => {
+      // Si la build dice de qué es (veneno → caos), esa va primero: a «Flecha de gas» (fuego y caos) de una build de veneno, la de caos.
+      if (candidate.tags.some((tag) => theme.elements.includes(tag) && query.skill.tags.includes(tag))) return -1;
       const places = candidate.tags.map((tag) => query.skill.tags.indexOf(tag)).filter((place) => place >= 0);
       return places.length > 0 ? Math.min(...places) : Number.MAX_SAFE_INTEGER;
     };

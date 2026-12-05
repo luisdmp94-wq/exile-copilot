@@ -28,7 +28,7 @@ import {
   toSpanishGemName,
   type GemLocale,
 } from "../advice/gemLocale.js";
-import { damageSkillsOf, grantingItemOf, type DamageSkill } from "./damageSkills.js";
+import { damageSkillsOf, grantingItemOf, playStyleOf, type DamageSkill } from "./damageSkills.js";
 
 export interface GemKnowledge {
   data: GemData;
@@ -124,14 +124,21 @@ export function skillInQuestion(
   normalizedQuestion: string,
   profile: CharacterProfile | null,
 ): ResolvedSkill | null {
-  const padded = ` ${normalizedQuestion} `;
+  // Como lo dicen los jugadores, traducido del inglés: «marca del
+  // francotirador» es «Señal del tirador» («Sniper's Mark») en el juego
+  // (5-12-2026, la arquera de Luis).
+  const spoken = ` ${normalizedQuestion} `
+    .replace(/ marcas /g, " senales ")
+    .replace(/ marca /g, " senal ")
+    .replace(/ francotirador /g, " tirador ");
+  const padded = [` ${normalizedQuestion} `, spoken, spoken.replace(/ senal de /g, " senal del ")];
   // 1) La pregunta dice el nombre tal cual, en español o en inglés: gana el más largo.
   let named: GemSkill | null = null;
   let namedLength = 0;
   for (const skill of gems.data.skills) {
     for (const name of [skill.name, localizeSkill(skill, "en", gems.locale).name]) {
       const normalized = normalizeQuestion(name);
-      if (normalized.length > namedLength && padded.includes(` ${normalized} `)) {
+      if (normalized.length > namedLength && padded.some((text) => text.includes(` ${normalized} `))) {
         named = skill;
         namedLength = normalized.length;
       }
@@ -202,6 +209,42 @@ const ATTRIBUTE: Record<AdviceLang, Record<GemAttribute, string>> = {
 const ALL_ATTRIBUTES: readonly GemAttribute[] = ["Fue", "Des", "Int"];
 const SHOWN = 3;
 
+/** «Envenena», «veneno», «venenoso» en la ficha de la gema (los datos de gemas están en español). */
+const POISON_SKILL = /venen/i;
+
+/**
+ * El estilo de la build para el consejero de asistencias. Un personaje
+ * importado de PoB2 no trae arquetipo escrito: se deduce de sus habilidades
+ * de daño. Solo el veneno, que es lo que se ha visto fallar (5-12-2026, la
+ * arquera de Luis: a «Portador de plaga» le salían asistencias físicas y de
+ * esbirros, y a «Flecha de gas», de fuego). Sin veneno, como antes.
+ */
+export function buildContextOf(gems: GemKnowledge, profile: CharacterProfile | null): { archetype: string } | null {
+  const written = profile?.archetype ? profile.archetype.slice(0, 200) : "";
+  if (/venen|poison/i.test(written)) return { archetype: written };
+  const damage = damageSkillsOf(gems, profile, "es");
+  const poisoning = damage.filter((entry) =>
+    POISON_SKILL.test([entry.skill.name, entry.skill.description, ...entry.skill.effects].join(" | ")),
+  ).length;
+  if (damage.length === 0 || poisoning * 2 <= damage.length) return written ? { archetype: written } : null;
+  const derived = playStyleOf(gems, profile, damage).minions ? "veneno esbirros" : "veneno";
+  return { archetype: written ? `${written} ${derived}` : derived };
+}
+
+/**
+ * Las asistencias que ya lleva ESA habilidad: esas no se vuelven a proponer.
+ * Las de sus otras habilidades sí: desde la 0.3 una misma asistencia puede ir
+ * en varias habilidades (notas oficiales de «The Third Edict»: «We've removed
+ * the restriction of having one of each support gem per character»). Antes se
+ * quitaban todas, y a la arquera de Luis (5-12-2026), que lleva Veneno
+ * mortífero II en tres flechas, nunca le salía en ninguna otra.
+ */
+export function socketedIn(gems: GemKnowledge, profile: CharacterProfile | null, skill: GemSkill): string[] {
+  return (profile?.skills ?? [])
+    .filter((setup) => findSkillAnyLang(gems.data, gems.locale, setup.mainSkill || setup.label)?.slug === skill.slug)
+    .flatMap((setup) => setup.supports.map((support) => toSpanishGemName(gems.data, gems.locale, support.name)));
+}
+
 /** «A», «A y B», «A, B y C». */
 const joinNames = (names: readonly string[], en: boolean): string =>
   names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${names[names.length - 1]}`;
@@ -235,10 +278,7 @@ export function answerSupportGemQuestion(
   }
 
   const shownSkill = localizeSkill(resolved.skill, lang, gems.locale).name;
-  // Lo que ya lleva puesto no se vuelve a proponer: cada asistencia solo cabe una vez.
-  const socketed = (profile?.skills ?? [])
-    .flatMap((setup) => setup.supports.map((support) => support.name))
-    .map((name) => toSpanishGemName(gems.data, gems.locale, name));
+  const socketed = socketedIn(gems, profile, resolved.skill);
   // De cada candidata se guarda si sube el daño de la habilidad: la respuesta
   // avisa de la que no lo sube cuando sale junto a otras que sí.
   const gainOf = new Map<string, DamageGain>();
@@ -248,7 +288,7 @@ export function answerSupportGemQuestion(
       maxGrade,
       attributes: ALL_ATTRIBUTES,
       socketed,
-      build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
+      build: buildContextOf(gems, profile),
     }).map((candidate) => {
       gainOf.set(candidate.support.slug, candidate.gain);
       return candidate.support;
@@ -430,6 +470,7 @@ export function answerSupportGemQuestion(
       : en
         ? `I'm showing up to tier ${upTo}: at level ${level} it's the highest that drops. ${sayLowerGrade}\n\n`
         : `Te enseño hasta grado ${upTo}: a nivel ${level} es el más alto que cae. ${sayLowerGrade}\n\n`;
+
 
   const rules = en ? "This comes from the game's data and fixed rules, no AI." : "Sale de los datos del juego y de reglas fijas, sin IA.";
   return `${lead}${intro}\n${picked.map(line).join("\n")}\n\n${grantedNote}${othersNote}${gradeNote}${rules} ${where}`;

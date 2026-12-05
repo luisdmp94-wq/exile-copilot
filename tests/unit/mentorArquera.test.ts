@@ -8,6 +8,7 @@ import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { classStartKey, loadPassiveTree, treeGraphFor } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
 import { answerDamageQuestion } from "../../server/mentor/gameQuestions.js";
+import { answerSupportGemQuestion } from "../../server/mentor/gemQuestion.js";
 import { answerGearSearchQuestion, isGearSearchQuestion, slotPlanForTests } from "../../server/mentor/gearAdvice.js";
 import { loadItemModPool, poolClassByBase, poolMod } from "../../server/mentor/itemModPool.js";
 import { answerManaQuestion, isManaQuestion } from "../../server/mentor/manaQuestion.js";
@@ -486,6 +487,56 @@ describe("«me falta daño» con la arquera", () => {
     expect(answer).not.toContain("niveles por detrás");
     const full = ItemSchema.parse({ ...bow, rawText: "Morbid Horn\nRune: Iron Rune\nRune: Iron Rune" });
     expect(answerDamageQuestion(gems, withBow(full), "es") ?? "").not.toContain("hueco");
+  });
+});
+
+describe("asistencias para las habilidades de la arquera de veneno", () => {
+  // 5-12-2026: a «Portador de plaga» le salían Maestría física y Claridad, a
+  // «Flecha de gas» asistencias de fuego, y «marca del francotirador» no se entendía.
+  const withPlague = () =>
+    archer({
+      skills: [
+        ...ARCHER_SKILLS,
+        { name: "Plague Bearer", supports: ["Magnified Area II", "Bursting Plague"] },
+        { name: "Sniper's Mark", supports: [] },
+      ].map((setup, index) => ({
+        id: `s${index}`,
+        label: setup.name,
+        mainSkill: setup.name,
+        supports: setup.supports.map((name) => ({ name, gemId: null })),
+        level: 15,
+      })),
+    });
+  const supports = (question: string, profile = withPlague()) =>
+    splitMentorAnswer(answerSupportGemQuestion(gems, question, profile, "es")!).main
+      .split("\n")
+      .filter((line) => line.startsWith("• "));
+
+  it("la misma asistencia puede ir en varias habilidades: no se quita por llevarla en otra", () => {
+    // Lleva Veneno mortífero II en tres flechas; desde la 0.3 eso vale.
+    const plague = supports("¿Qué asistencia le pongo a portador de plaga?");
+    expect(plague[0]).toMatch(/^• Veneno mortífero II .*100% más de magnitud del veneno.* A cambio: .*30% menos de daño con impactos/);
+    expect(plague.join("\n")).toContain("Veneno intensificado");
+    expect(plague.join("\n")).not.toMatch(/Maestría física|Claridad|Mixtura|Afloramiento/);
+  });
+
+  it("lo que ya lleva esa misma habilidad no se repite", () => {
+    const growth = supports("¿Qué asistencia le pongo a crecimiento tóxico?");
+    expect(growth.join("\n")).not.toMatch(/Veneno mortífero|Veneno intensificado|Área concentrada/);
+  });
+
+  it("a una flecha de veneno con fuego no le propone fuego", () => {
+    const gas = supports("¿Qué asistencia le pongo a flecha de gas?");
+    expect(gas.join("\n")).toContain("Veneno intensificado");
+    expect(gas.join("\n")).not.toMatch(/fuego|Multidisparo/i);
+    // Un veneno más a la vez sí sube el daño: no dice que no.
+    expect(gas.find((line) => line.includes("Veneno intensificado"))).not.toContain("no sube el daño");
+  });
+
+  it("«marca del francotirador» es la «Señal del tirador» del juego", () => {
+    for (const question of ["¿Qué asistencia le pongo a marca del francotirador?", "que asistencia le pongo a la marca de francotirador"]) {
+      expect(answerSupportGemQuestion(gems, question, withPlague(), "es")).toMatch(/^Para Señal del tirador, las asistencias/);
+    }
   });
 });
 

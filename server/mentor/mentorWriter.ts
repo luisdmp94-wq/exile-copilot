@@ -39,7 +39,7 @@ import {
 } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill, localizeSupport, toSpanishGemName } from "../advice/gemLocale.js";
 import { damageSkillsOf } from "./damageSkills.js";
-import { asksGemsForNamedSkill, isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
+import { asksGemsForNamedSkill, buildContextOf, isSupportGemQuestion, skillInQuestion, socketedIn, type GemKnowledge } from "./gemQuestion.js";
 import { foldText, guideProperWords, type GuideKnowledge } from "./guideKnowledge.js";
 
 // ---------------------------------------------------------------------------
@@ -217,7 +217,6 @@ export function topicLines(
   const en = lang === "en";
   const level = profile && profile.level > 0 ? profile.level : null;
   const maxGrade = assumedMaxGrade(level);
-  const socketed = own.flatMap((entry) => entry.supports);
   // La gema entera, con lo que da y lo que quita: así nadie tiene que adivinar el motivo.
   const supportLine = (support: GemSupport): string => {
     const shown = localizeSupport(support, lang, gems.locale);
@@ -230,12 +229,14 @@ export function topicLines(
   for (const skill of targets) {
     const shown = localizeSkill(skill, lang, gems.locale);
     const carried = own.find((entry) => entry.skill.slug === skill.slug)?.supports ?? [];
+    // Solo las que ya lleva esta: desde la 0.3 una asistencia puede ir en varias habilidades.
+    const socketed = socketedIn(gems, profile, skill);
     const candidates = supportCandidates(gems.data, {
       skill,
       maxGrade,
       attributes: ALL_ATTRIBUTES,
       socketed,
-      build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
+      build: buildContextOf(gems, profile),
     }).map((candidate) => candidate.support);
 
     const about = en ? `the skill ${shown.name}` : `la habilidad ${shown.name}`;

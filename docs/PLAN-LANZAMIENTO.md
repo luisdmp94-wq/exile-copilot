@@ -2066,7 +2066,42 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Flojo / pendiente:**
   - Con la IA encendida, «¿qué mejoro primero?» lo redacta la IA: no se ha
     medido cómo queda (gasta cupo).
-  - Visto con la misma arquera y sin arreglar: las asistencias que propone a
-    «Portador de plaga» (física, esbirros) y a «Flecha de gas» (fuego, en una
-    build de veneno), y que no reconoce «marca del francotirador» (el juego
-    la llama «Señal del tirador») y contesta «no dices la habilidad».
+  - Visto con la misma arquera: las asistencias de «Portador de plaga»,
+    «Flecha de gas» y «marca del francotirador». Arreglado en la entrada
+    siguiente.
+
+### 5-12 · Mentor: asistencias de la arquera de veneno
+
+- **Qué pasó:** Luis dijo «sí, asistencias». A «Portador de plaga» le salían
+  Maestría física, Afloramiento y Claridad; a «Flecha de gas», asistencias de
+  fuego; «¿qué asistencia le pongo a marca del francotirador?» contestaba
+  «no dices la habilidad».
+- **La causa grande:** la web quitaba de la lista toda asistencia que el
+  personaje llevara en CUALQUIER habilidad («cada asistencia solo cabe una
+  vez»). Esa regla la quitó el juego en la 0.3 (notas oficiales de «The
+  Third Edict»: «We've removed the restriction of having one of each support
+  gem per character»). Luis lleva Veneno mortífero II en tres flechas, y por
+  eso nunca salía. Ahora solo se quita lo que ya lleva esa misma habilidad.
+- **Qué ve ahora el jugador:**
+  - Con un personaje importado, la web deduce que la build es de veneno si
+    más de la mitad de sus habilidades de daño envenenan, y lo tiene en
+    cuenta: Portador de plaga → Veneno mortífero II, Veneno intensificado,
+    Maestría de caos. Flecha de gas ya no recibe fuego.
+  - Veneno mortífero II enseña lo que da (+100 % de magnitud del veneno) y
+    «a cambio» lo que quita; antes enseñaba solo lo que quita.
+  - Veneno intensificado ya no dice «no sube el daño»: un veneno más a la vez
+    sí lo sube si la habilidad envenena.
+  - Mixtura (pide sangrado) baja mucho en builds que no hacen sangrar.
+  - «Marca del francotirador» / «marca de francotirador» = «Señal del
+    tirador», el nombre del juego.
+  - «Área magnificada» ya vale para cualquier habilidad con área: el texto
+    en español dice «asiste embates», el inglés del juego «any skill with an
+    area of effect».
+- **Dónde:** `shared/supportGemAdvice.ts`, `server/mentor/gemQuestion.ts`
+  (`buildContextOf`, `socketedIn`), `server/mentor/mentorWriter.ts`. Sin IA.
+- **Comprobado:** 2247 pruebas y `npm run build`; con el código real de Luis
+  (nivel 78) en español.
+- **Pendiente:** el planificador «tengo varias gemas, ¿dónde las pongo?»
+  (apagado) sigue evitando repetir asistencias entre habilidades; si se
+  enciende, revisarlo con la regla nueva. Solo se deduce veneno (no
+  sangrado ni quemadura).

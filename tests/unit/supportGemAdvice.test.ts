@@ -75,8 +75,10 @@ describe("supportCandidates — casos de la partida del 11-11-2026", () => {
     expect(found).not.toContain("Toque marchitante");
     expect(found).toContain("Aflicción veloz I");
     expect(found).toContain("Lanzamiento rápido I");
-    // «Área magnificada» dice que asiste embates, y Contagio no lo es.
-    expect(found).not.toContain("Área magnificada I");
+    // «Área magnificada» dice en español «asiste embates que tengan un área de
+    // efecto», pero el juego en inglés dice «Supports any skill with an area of
+    // effect»: vale para Contagio, que tiene área (5-12-2026).
+    expect(found).toContain("Área magnificada I");
   });
 
   it("respeta el tope por atributo", () => {

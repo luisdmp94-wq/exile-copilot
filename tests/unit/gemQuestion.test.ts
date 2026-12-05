@@ -110,13 +110,13 @@ describe("la respuesta a una pregunta de gemas", () => {
     const lines = ask("¿Qué asistencia le pongo a Contagio?", lich)!
       .split("\n")
       .filter((text) => text.startsWith("• "));
-    // (Con el arquetipo «de caos» escrito, la de etiqueta Caos pasa delante.)
-    expect(lines[0]).toContain("Maestría de caos");
-    expect(lines[1]).toContain("Enloquecer");
-    expect(lines.slice(0, 2).join(" ")).not.toContain("no sube el daño");
-    // La tercera ya no da daño: sale, pero dicho.
-    expect(lines[2]).toContain("Congelamiento caótico");
-    expect(lines[2]).toContain("Esta no sube el daño directamente: añade otro efecto.");
+    // Aflicción veloz II va en Drenar esencia y también le vale a Contagio:
+    // desde la 0.3 una asistencia puede ir en varias habilidades (5-12-2026).
+    // Lo que ya lleva Contagio no se repite.
+    expect(lines[0]).toContain("Aflicción veloz II");
+    expect(lines[1]).toContain("Maestría de caos");
+    expect(lines[2]).toContain("Enloquecer");
+    expect(lines.join(" ")).not.toMatch(/Agonía intensa|Obscenidad I\b|no sube el daño/);
 
     // Sin nada puesto, las tres primeras suben el daño y ninguna lleva aviso.
     const fresh = witch(["Drenar esencia", "Contagio"]);
@@ -128,7 +128,11 @@ describe("la respuesta a una pregunta de gemas", () => {
       "Enloquecer",
     ]);
     expect(all).not.toContain("no sube el daño");
-    const english = ask("which support do I put on Contagion?", lich, "en")!;
+    // Cuando Contagio ya lleva las que dan daño, la que no lo sube sale dicha.
+    const full = witch(["Drenar esencia", "Contagio"]);
+    full.level = 65;
+    full.skills[1].supports = ["Aflicción veloz II", "Maestría de caos", "Enloquecer", "Agonía intensa"].map((name) => ({ name, gemId: null }));
+    const english = ask("which support do I put on Contagion?", full, "en")!;
     expect(english).toContain("This one doesn't raise the damage directly: it adds another effect.");
   });
 
