@@ -62,8 +62,9 @@ import {
   answerRespecQuestion,
   isRaiseResistanceQuestion,
 } from "./firstDayQuestions.js";
-import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
+import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
+import { answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerAboutMentor } from "./aboutMentor.js";
@@ -515,12 +516,22 @@ function answerFromRecommendation(
   answerMetadata: AnswerMetadata,
   focus: MentorQuestionFocus = null,
   lang: AnswerLang = "es",
+  /** Hay lista pieza a pieza para este personaje («me matan mucho», en mapas): se dice cómo pedirla. */
+  pieceByPiece = false,
 ): MentorAnswer {
   const title = publicText(recommendation.title, [recommendation]);
   const reason = publicText(recommendation.reason, [recommendation]);
   const action = publicText(recommendation.action, [recommendation]);
+  // «¿Qué mejoro primero?» y lo primero es la vida (5-12-2026): a dónde ir a
+  // verlo pieza a pieza, que esa respuesta ya existe («me matan mucho»).
+  const more =
+    pieceByPiece && recommendation.id === "rec-vida-baja" && focus === null
+      ? lang === "en"
+        ? " To see it item by item, ask me “How do I get tankier?”."
+        : " Para verlo pieza a pieza, pregúntame «¿Cómo aguanto más?»."
+      : "";
   const answer =
-    recommendation.actionKind === "session_gate"
+    (recommendation.actionKind === "session_gate"
       ? `${title}. ${reason} ${action}`
       : lang === "en"
         ? focus === "survival"
@@ -539,7 +550,7 @@ function answerFromRecommendation(
               // era jerga del motor en mitad de la respuesta. El riesgo sigue en la
               // tarjeta de la recomendación.
               `Tu principal problema ahora es «${title}». ${reason}`
-            : `Lo siguiente que haría: ${title}. ${reason}`;
+            : `Lo siguiente que haría: ${title}. ${reason}`) + more;
 
   return MentorAnswerSchema.parse({
     intent,
@@ -2039,6 +2050,24 @@ async function buildAnswer(
     if (gearAnswer !== null) return verbatimAnswer(options, normalizedQuestion, gearAnswer);
   }
 
+  // «Me matan mucho», «no aguanto nada», ya en mapas (5-12-2026): qué pieza
+  // admite más vida, el desvío, el caos y el frasco, con sus números. Antes
+  // salía una línea del motor («la heurística de 30 de vida por nivel…»). Va
+  // detrás de todas las reglas anteriores, y no si nombra a un jefe de una guía.
+  // Solo con las resistencias ya al tope: si faltan, eso es lo primero y lo
+  // dice el motor, con el daño de más que recibe. Y nunca por delante de una
+  // mejora que el jugador tiene a medias (la memoria manda).
+  if (
+    options.intentHint === undefined &&
+    focus === "survival" &&
+    options.memory.primaryEntry === null &&
+    resistanceStatus(options.profile)?.totalMissing === 0
+  ) {
+    const namesBoss = deps.guides ? (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0 : false;
+    const survivalAnswer = namesBoss ? null : answerSurvivalQuestion(normalizedQuestion, options.profile, lang);
+    if (survivalAnswer !== null) return verbatimAnswer(options, normalizedQuestion, survivalAnswer);
+  }
+
   // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la
   // regla de ese tema. Un área en revisión para este parche se respeta antes.
   if (
@@ -2229,6 +2258,10 @@ async function buildAnswer(
       answerMetadata,
       null,
       lang,
+      recommendation.id === "rec-vida-baja" &&
+        options.memory.primaryEntry === null &&
+        resistanceStatus(options.profile)?.totalMissing === 0 &&
+        answerSurvivalQuestion(normalizedQuestion, options.profile, lang) !== null,
     );
   };
 

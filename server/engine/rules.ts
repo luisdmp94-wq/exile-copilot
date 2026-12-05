@@ -691,12 +691,14 @@ export const lifeRule: Rule = ({ profile, lang }) => {
       ruleId: "vida-baja",
       title: t("Subir la vida máxima", "Raise your maximum life"),
       action: t(
-        `Tienes ${profile.life} de vida a nivel ${levelReading.level} (heurística orientativa: ${expected}). Prioriza mods de "+vida máxima" en casco, pecho y cinturón.`,
-        `You have ${profile.life} life at level ${levelReading.level} (rough rule of thumb: ${expected}). Prioritise "+maximum life" modifiers on your helmet, body armour and belt.`,
+        `Tienes ${profile.life} de vida a nivel ${levelReading.level}. Pide «+ a la vida máxima» en el casco, la armadura y el cinturón cuando los cambies.`,
+        `You have ${profile.life} life at level ${levelReading.level}. Ask for "+ to maximum Life" on your helmet, body armour and belt when you swap them.`,
       ),
+      // Sin «la heurística… por debajo de lo sostenible» (5-12-2026): era jerga.
+      // El número de referencia, y que es de la web y no del juego.
       reason: t(
-        `La heurística de ${LIFE_PER_LEVEL} de vida por nivel sugiere que estás por debajo de lo sostenible para tu nivel.`,
-        `The rule of thumb of ${LIFE_PER_LEVEL} life per level suggests you're below what's sustainable for your level.`,
+        `De referencia uso unas ${LIFE_PER_LEVEL} de vida por nivel (${expected} al tuyo) y vas por debajo. Es una regla de esta web, no un dato del juego.`,
+        `As a reference I use about ${LIFE_PER_LEVEL} life per level (${expected} at yours) and you're below it. It's this site's rule of thumb, not a number from the game.`,
       ),
       impactMetric: t("vida", "life"),
       impactDescription: t(

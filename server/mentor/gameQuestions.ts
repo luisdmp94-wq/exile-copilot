@@ -896,15 +896,37 @@ export function answerDamageQuestion(
     },
     lang,
   );
+  const style = playStyleOf(gems, profile, damage);
+  // A quien pega con ataques no se le habla de hechizos ni del vendedor del
+  // pueblo (5-12-2026, una arquera de nivel 78): se le manda a la lista de su arma.
+  const attacker = style.known && style.attacks && !style.spells;
+  const weaponAction = en
+    ? "Look for one close to your level. Ask me “What weapon should I look for?”."
+    : "Busca una de tu nivel. Pregúntame «¿Qué arma busco?».";
   const findings = [...review.top, ...review.rest]
     .filter((finding) => DAMAGE_FINDINGS.has(finding.id))
-    .map((finding) => ({ severity: finding.severity, text: `${sentence(finding.title)} ${finding.action}` }));
+    .map((finding) => ({
+      severity: finding.severity,
+      text: `${sentence(finding.title)} ${finding.id === "weapon" && attacker ? weaponAction : finding.action}`,
+    }));
+
+  // Huecos de runa vacíos en el arma (solo se sabe con un código de PoB2: «Rune: None»).
+  const emptyRunes = weapon ? (weapon.rawText ?? "").split(/\r\n?|\n/).filter((line) => /^rune:\s*none$/i.test(line.trim())).length : 0;
+  if (weapon && emptyRunes > 0) {
+    const name = weapon.name || weapon.baseType || "";
+    findings.push({
+      // Detrás de subir una gema, que es gratis, y delante de cambiar piezas.
+      severity: 28,
+      text: en
+        ? `“${name}” has ${emptyRunes} empty rune ${emptyRunes === 1 ? "socket" : "sockets"}: a rune there is damage without swapping the weapon. Which rune suits you best I don't have.`
+        : `«${name}» tiene ${emptyRunes} ${emptyRunes === 1 ? "hueco de runa vacío" : "huecos de runa vacíos"}: una runa ahí es daño sin cambiar de arma. Qué runa te conviene más no lo tengo.`,
+    });
+  }
 
   const gemFinding = level !== null ? gemLevelFinding(own, maxGemLevelFor(level), en) : null;
   if (gemFinding) findings.push(gemFinding);
 
   // Líneas de daño del equipo que no le llegan a su forma de pegar.
-  const style = playStyleOf(gems, profile, damage);
   const wasted = wastedGearLines(profile, style).filter((entry) => entry.reason !== "rarity");
   if (wasted.length > 0) {
     const attack = wasted.some((entry) => entry.reason === "attack");

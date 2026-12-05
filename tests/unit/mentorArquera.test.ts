@@ -7,10 +7,12 @@ import { readPobXml } from "../../server/adapters/pobXml.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { classStartKey, loadPassiveTree, treeGraphFor } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
+import { answerDamageQuestion } from "../../server/mentor/gameQuestions.js";
 import { answerGearSearchQuestion, isGearSearchQuestion, slotPlanForTests } from "../../server/mentor/gearAdvice.js";
 import { loadItemModPool, poolClassByBase, poolMod } from "../../server/mentor/itemModPool.js";
 import { answerManaQuestion, isManaQuestion } from "../../server/mentor/manaQuestion.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
+import { answerSurvivalQuestion } from "../../server/mentor/survivalQuestion.js";
 
 /**
  * Las preguntas reales de Luis con su arquera de veneno (4-12-2026):
@@ -334,6 +336,156 @@ describe("«me quedo sin maná»", () => {
     const bought = await answerMentorQuery(query("¿Qué me compro?"), deps);
     expect(bought.unsupported).toBeNull();
     expect(bought.answer).toMatch(/^Empieza por el amuleto/);
+  });
+});
+
+/**
+ * 5-12-2026, la misma arquera ya a nivel 78: «me siguen matando, no aguanto
+ * nada». El Mentor contestaba una línea con jerga («la heurística de 30 de vida
+ * por nivel…»). Ahora dice qué pieza admite más vida, que no lleva desvío, la
+ * resistencia al caos y el frasco de vida que se quedó atrás.
+ */
+describe("«me matan mucho» ya en mapas", () => {
+  const OLD_FLASK = piece({ name: "Undiluted Gargantuan Life Flask of the Mixologist", base: "Undiluted Gargantuan Life Flask of the Mixologist", slot: "flask", rarity: "magic", level: 49, lines: ["49% increased Recovery rate"] });
+  const evasive = (extra: Record<string, unknown> = {}) => archer({ evasion: 7993, armour: 172, ...extra });
+  const dying = (profile: ReturnType<typeof archer> | null = evasive(), lang: "es" | "en" = "es", question = "Me siguen matando, no aguanto nada") =>
+    answerSurvivalQuestion(ask(question), profile, lang);
+
+  it("dice la vida que tiene y por dónde empezar, en pocas líneas", () => {
+    const answer = dying()!;
+    expect(answer).toMatch(/^Tienes 1689 de vida a nivel 75\. Para aguantar más, por orden:/);
+    expect(mainLines(answer).length).toBeLessThanOrEqual(5);
+    expect(answer).not.toMatch(/heurística/i);
+    // Le faltan 8 de fuego: eso va lo primero y tiene su propia respuesta.
+    expect(mainLines(answer)[1]).toBe("• Primero las resistencias: te faltan 8 de fuego para el 75 %. Pregúntame «¿Qué me compro?».");
+  });
+
+  it("nombra la pieza que más vida puede ganar, con lo que da el juego en ese hueco", () => {
+    const answer = dying()!;
+    // La armadura no trae vida y el juego da hasta 214.
+    expect(mainLines(answer).join("\n")).toContain("Vida: «Ghoul Pelt» (armadura) no da nada y el juego da hasta 214.");
+    const detail = splitMentorAnswer(answer).detail!;
+    expect(detail).toContain("El cinturón, «Chimeric Clasp»: 124 de vida (el juego da hasta 174); sin resistencias.");
+    expect(detail).toContain("El casco, «Pain Visor»: 112 de vida (el juego da hasta 174); 35 % de fuego, 37 % de hielo y 26 % de rayo.");
+  });
+
+  it("una pieza sin resistencias es la más fácil de cambiar, y lo dice", () => {
+    const capped = evasive({ resistances: { fire: 75, cold: 75, lightning: 75, chaos: 8 }, items: ARCHER_GEAR.filter((item) => item.slot !== "body" && item.slot !== "amulet") });
+    expect(mainLines(dying(capped)!)[1]).toBe("• Vida: «Chimeric Clasp» (cinturón) da 124 y el juego da hasta 174. No lleva resistencias: es la más fácil de cambiar.");
+  });
+
+  it("los guantes únicos no entran en la cuenta", () => {
+    const answer = dying()!;
+    expect(mainLines(answer).join("\n")).not.toContain("Snakebite");
+    expect(splitMentorAnswer(answer).detail).toMatch(/Los guantes, «Snakebite»: sin vida[^\n]*Es única/);
+  });
+
+  it("con mucha evasión y ninguna pieza con desvío, lo dice con lo que da el juego", () => {
+    const answer = dying()!;
+    expect(mainLines(answer).join("\n")).toContain("Desvío: tienes 7993 de evasión y ninguna pieza con desvío. Lo traen armaduras, cascos, botas y guantes.");
+    const detail = splitMentorAnswer(answer).detail!;
+    expect(detail).toContain("la línea se llama «Ganas desvío equivalente al #% de la evasión»");
+    expect(detail).toContain("• La armadura: 24—26 %.");
+    expect(detail).toContain("no lo tengo en mis datos");
+    expect(detail).toContain("«Gain Deflection Rating equal to #% of Evasion Rating»");
+  });
+
+  it("sin evasión, o con una pieza que ya da desvío, no habla de desvío", () => {
+    expect(dying(archer())).not.toContain("Desvío");
+    const boots = piece({ name: "Demon Dash", base: "Treerunner Shoes", slot: "boots", lines: ["+114 to maximum Life", "Gain Deflection Rating equal to 21% of Evasion Rating"] });
+    const wears = evasive({ items: [...ARCHER_GEAR.filter((item) => item.slot !== "boots"), boots] });
+    expect(dying(wears)).not.toContain("Desvío");
+  });
+
+  it("dice la resistencia al caos y lo más que da una pieza", () => {
+    expect(dying()).toContain("Caos: 8 % de resistencia y el tope es 75 %. Una pieza rara da hasta +27 %.");
+    expect(dying(evasive({ resistances: { fire: 67, cold: 75, lightning: 75, chaos: 68 } }))).not.toContain("Caos:");
+  });
+
+  it("un frasco de vida muy por detrás de su nivel sale; el de la base más alta, no", () => {
+    const old = dying(evasive({ items: [...ARCHER_GEAR, OLD_FLASK] }))!;
+    expect(old).toContain("Frasco de vida: es de nivel de objeto 49 y vas por el 75. La base más alta es «Frasco de vida definitivo» («Ultimate Life Flask»).");
+    const top = piece({ name: "Ultimate Life Flask", base: "Ultimate Life Flask", slot: "flask", rarity: "magic", level: 49, lines: [] });
+    expect(dying(evasive({ items: [...ARCHER_GEAR, top] }))).not.toContain("Frasco de vida:");
+  });
+
+  it("no inventa: dice lo que no sabe y de dónde sale", () => {
+    const detail = splitMentorAnswer(dying()!).detail!;
+    expect(detail).toContain("Lo que no sé: qué te mata (qué jefe, qué golpe) ni cuánto daño recibes. Tampoco tengo precios.");
+    expect(detail).toContain("Es una regla de esta web, no un dato del juego.");
+    expect(detail).toMatch(/Sale de tu personaje y de las líneas que el propio juego da a cada tipo de pieza[^\n]*Sin IA\.$/);
+  });
+
+  it("antes de mapas, sin equipo o sin personaje no contesta: sigue lo de siempre", () => {
+    expect(dying(evasive({ level: 40 }))).toBeNull();
+    expect(dying(evasive({ items: [] }))).toBeNull();
+    expect(dying(null)).toBeNull();
+  });
+
+  it("en inglés sale entera en inglés", () => {
+    const answer = dying(evasive(), "en", "I keep dying")!;
+    expect(answer).toMatch(/^You have 1689 life at level 75\. To take more punishment, in order:/);
+    expect(answer).toContain("Deflection: you have 7993 evasion and no item with deflection.");
+    expect(answer).not.toMatch(/\bvida\b|\bpieza\b/);
+  });
+
+  it("el Mentor completo, sin IA, contesta con esa regla y deja en paz las demás", async () => {
+    const memory = RecommendationMemorySchema.parse({ revision: "journal-memory-v1:0000000000000000", primaryEntry: null, recentCompleted: [] });
+    // Con las resistencias ya al tope, como las lleva Luis a nivel 78.
+    const capped = evasive({ resistances: { fire: 75, cold: 75, lightning: 75, chaos: 46 } });
+    const query = (question: string, profile = capped) => ({ question, profile, budget: null, goal: { kind: "balanced" as const }, league: "Standard", patch: "0.5.5", memory });
+    const deps = { gems, tree: { tree, gems: gems.data, locale: gems.locale } };
+    for (const question of ["Me siguen matando, no aguanto nada", "Me matan mucho", "¿Por qué muero tanto?", "¿Cómo aguanto más?"]) {
+      const answer = await answerMentorQuery(query(question), deps);
+      expect(answer.responseMode).toBe("rules");
+      expect(answer.answer).toMatch(/^Tienes 1689 de vida a nivel 75\. Para aguantar más, por orden:/);
+      expect(answer.answer).not.toMatch(/heurística/i);
+    }
+    // Si le faltan resistencias, eso sigue siendo lo primero y lo dice el motor.
+    const short = await answerMentorQuery(query("Me matan mucho", evasive()), deps);
+    expect(short.answer).toMatch(/^Si mueres a menudo, lo primero que revisaría es «Cubrir resistencias elementales»/);
+    // Antes de mapas sigue el motor, como hasta ahora.
+    const early = await answerMentorQuery(query("Me matan mucho", evasive({ level: 40, resistances: { fire: 75, cold: 75, lightning: 75, chaos: 46 } })), deps);
+    expect(early.answer).not.toMatch(/Para aguantar más, por orden/);
+    expect(early.answer).not.toMatch(/heurística/i);
+    // Las otras preguntas de la arquera no cambian.
+    expect((await answerMentorQuery(query("Me quedo sin maná"), deps)).answer).toContain("«Lavianga's Spirits», no se pulsa");
+    expect((await answerMentorQuery(query("¿Qué me compro?"), deps)).answer).toMatch(/^Empieza por el amuleto/);
+  });
+
+  it("«¿qué mejoro primero?» con la vida como primera mejora lo dice sin jerga y manda a la lista", async () => {
+    const memory = RecommendationMemorySchema.parse({ revision: "journal-memory-v1:0000000000000000", primaryEntry: null, recentCompleted: [] });
+    const profile = evasive({ resistances: { fire: 75, cold: 75, lightning: 75, chaos: 46 } });
+    const answer = await answerMentorQuery(
+      { question: "¿Qué mejoro primero?", profile, budget: null, goal: { kind: "balanced" as const }, league: "Standard", patch: "0.5.5", memory },
+      { gems, tree: { tree, gems: gems.data, locale: gems.locale } },
+    );
+    expect(answer.answer).not.toMatch(/heurística/i);
+    if (answer.usedRecommendationIds.includes("rec-vida-baja")) {
+      expect(answer.answer).toContain("De referencia uso unas 30 de vida por nivel (2250 al tuyo) y vas por debajo.");
+      expect(answer.answer).toMatch(/Para verlo pieza a pieza, pregúntame «¿Cómo aguanto más\?»\.$/);
+    }
+  });
+});
+
+describe("«me falta daño» con la arquera", () => {
+  const withBow = (bow: Item, level = 78) => archer({ level, items: [bow, ...ARCHER_GEAR.filter((item) => item.slot !== "weapon")] });
+
+  it("a quien pega con ataques no le habla de hechizos ni del vendedor del pueblo", () => {
+    // Un arco 11 niveles por detrás, como el que llevaba Luis.
+    const answer = answerDamageQuestion(gems, withBow(ARCHER_GEAR[0]!), "es")!;
+    expect(answer).toContain("Tu arma va 11 niveles por detrás de ti. Busca una de tu nivel. Pregúntame «¿Qué arma busco?».");
+    expect(answer).not.toMatch(/hechizos|pueblo/);
+    expect(answerDamageQuestion(gems, withBow(ARCHER_GEAR[0]!), "en")).toContain("Ask me “What weapon should I look for?”.");
+  });
+
+  it("ve los huecos de runa vacíos del arma y no inventa qué runa poner", () => {
+    const bow = ItemSchema.parse({ ...ARCHER_GEAR[0]!, name: "Morbid Horn", itemLevel: 80, rawText: "Rarity: RARE\nMorbid Horn\nCavalry Bow\nSockets: S S\nRune: None\nRune: None\n124% increased Physical Damage" });
+    const answer = answerDamageQuestion(gems, withBow(bow), "es")!;
+    expect(answer).toContain("«Morbid Horn» tiene 2 huecos de runa vacíos: una runa ahí es daño sin cambiar de arma. Qué runa te conviene más no lo tengo.");
+    expect(answer).not.toContain("niveles por detrás");
+    const full = ItemSchema.parse({ ...bow, rawText: "Morbid Horn\nRune: Iron Rune\nRune: Iron Rune" });
+    expect(answerDamageQuestion(gems, withBow(full), "es") ?? "").not.toContain("hueco");
   });
 });
 

@@ -2032,3 +2032,41 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   ahora» pregunta al momento. Sin probar dentro del juego. Quien tenga la
   0.1.16 la recibe al abrir el overlay (o a las seis horas): la mejora se
   nota desde la versión siguiente.
+
+### 5-12 · Mentor: «me matan mucho» ya en mapas, con las piezas del personaje
+
+- **Qué pasó:** Luis, con su arquera de veneno a nivel 78: «me siguen matando,
+  no aguanto nada». El Mentor contestaba una línea con jerga: «La heurística
+  de 30 de vida por nivel sugiere que estás por debajo de lo sostenible para
+  tu nivel». Lo que le sirvió hubo que decírselo a mano.
+- **Qué ve ahora el jugador** (ya en mapas, con equipo y las resistencias al
+  tope): la vida que tiene y, por orden, qué pieza admite más vida de la que
+  lleva (con lo más que da el juego en ese hueco, y cuál no lleva
+  resistencias, que es la fácil de cambiar), si tiene mucha evasión y ninguna
+  pieza con desvío, la resistencia al caos y un frasco de vida muy por detrás
+  de su nivel. Plegado: todas sus piezas una a una, los filtros del buscador
+  oficial y lo que no se sabe (qué le mata, cuánto daño recibe, qué quita
+  exactamente el desvío).
+- **Lo que no cambia:** si le faltan resistencias, eso sigue siendo lo primero
+  y lo dice el motor. Antes de mapas, igual que antes. Con una mejora a
+  medias en la memoria, manda la memoria.
+- **De paso:**
+  - La frase de la «heurística» desaparece de toda la web: ahora dice los dos
+    números y que la referencia es de la web, no del juego. Con la vida como
+    primera mejora, «¿qué mejoro primero?» manda a «¿Cómo aguanto más?».
+  - «Me falta daño» a quien pega con ataques ya no habla de hechizos ni del
+    vendedor del pueblo: manda a «¿Qué arma busco?». Y ve los huecos de runa
+    vacíos del arma (qué runa poner no se sabe, y se dice).
+  - Con la vida de sobra y en mapas ya no dice «no encuentro una causa
+    clara»: dice que de vida va bien y dónde aún puede ganar aguante.
+- **Dónde:** `server/mentor/survivalQuestion.ts` (nuevo), `mentorService.ts`,
+  `gameQuestions.ts`, `server/engine/rules.ts`. Sin IA.
+- **Comprobado:** 2243 pruebas y `npm run build`; con el código real de Luis,
+  en español (piezas traducidas, como en la web) y en inglés.
+- **Flojo / pendiente:**
+  - Con la IA encendida, «¿qué mejoro primero?» lo redacta la IA: no se ha
+    medido cómo queda (gasta cupo).
+  - Visto con la misma arquera y sin arreglar: las asistencias que propone a
+    «Portador de plaga» (física, esbirros) y a «Flecha de gas» (fuego, en una
+    build de veneno), y que no reconoce «marca del francotirador» (el juego
+    la llama «Señal del tirador») y contesta «no dices la habilidad».
