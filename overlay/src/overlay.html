@@ -239,30 +239,23 @@
          casilla a la derecha, el que toca resaltado), rayas finas entre partes, un
          color por tipo de cosa y la barra de avance con su tanto por ciento. Va al
          final para mandar sobre lo de arriba sin tocarlo. */
-      :root {
-        --texto: #f7f8fd; --suave: #c3cadd; --apagado: #9ba2b9; --oro: #e6ba66; --verde: #6bd999;
-        --azul: #94c9ff; --malva: #c7adff; --borde: rgba(255, 255, 255, 0.14); --raya: rgba(255, 255, 255, 0.1);
-        --fondo: rgba(13, 17, 32, 0.8);
-      }
-      body.fondo-clara { --fondo: rgba(13, 17, 32, 0.6); }
-      body.fondo-opaca { --fondo: rgba(13, 17, 32, 0.95); }
+      /* Los colores, los de siempre (5-12-2026). Luis, al ver la paleta azulada de la 0.1.15 sobre
+         el juego: «pon los colores de antes mejor, que se parecen a los del PoE». Así que la
+         estructura es la de guía y la paleta la de arriba: fondo pardo, borde y nombres en oro. */
+      :root { --apagado: #888780; }
       .caja { border-radius: 3px; padding: 0 0 6px; }
       /* Cada parte lleva su margen: así las rayas llegan de lado a lado, como en una ventana. */
       .caja > * { margin-left: 12px; margin-right: 12px; }
       .caja > .cabecera { margin: 0; padding: 6px 12px; gap: 4px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid var(--raya); font-size: 12px; color: var(--texto); font-weight: 600; }
       .nav { flex-shrink: 0; width: 16px; height: 18px; border-radius: 3px; font-size: 15px; line-height: 16px; text-align: center; color: var(--suave); cursor: pointer; }
-      .nav:hover { color: var(--oro); background: rgba(230, 186, 102, 0.16); }
+      .nav:hover { color: var(--oro); background: rgba(239, 159, 39, 0.15); }
       body.fuera .nav, body.minimizada .nav { display: none; }
       #asa, #engranaje, #minimizar { color: var(--apagado); }
-      #asa:hover, #engranaje:hover, #minimizar:hover, body.con-ajustes #engranaje { background: rgba(230, 186, 102, 0.16); }
       .tag { font-size: 10px; font-weight: 600; border-radius: 2px; padding: 1px 6px; }
-      .tag.clave { background: rgba(230, 186, 102, 0.2); color: var(--oro); }
-      .tag.recomendable { background: rgba(107, 217, 153, 0.18); color: var(--verde); }
-      .tag.historia, .tag.opcional { background: rgba(255, 255, 255, 0.1); color: var(--suave); }
 
       /* El sitio: marcador y nombre, en blanco y más grande. */
       #zona { display: flex; align-items: center; gap: 9px; margin-top: 8px; margin-bottom: 6px; font-size: 15px; color: var(--texto); }
-      #zona::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; margin: 0 2px 3px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: radial-gradient(circle, rgba(13, 17, 32, 0.9) 0 2px, var(--suave) 2.5px); }
+      #zona::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; margin: 0 2px 3px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: radial-gradient(circle, rgba(10, 8, 6, 0.9) 0 2px, var(--suave) 2.5px); }
       #zona:empty { display: none; }
 
       /* Los objetivos: una fila cada uno. Icono según qué es, la casilla a la derecha. */
@@ -270,13 +263,10 @@
       .objetivo::before { flex-shrink: 0; width: 16px; text-align: center; font-size: 12px; color: var(--suave); }
       #recompensa::before { content: "★"; color: var(--oro); }
       #jefe::before { content: "⚔"; }
-      #objeto::before { content: "◆"; font-size: 10px; color: var(--malva); }
+      #objeto::before { content: "◆"; font-size: 10px; }
       #opcional::before { content: "○"; }
       .objetivo .etq { color: var(--texto); font-weight: 500; }
       .objetivo .que { flex: 1 1 auto; font-weight: 600; }
-      #premio { color: var(--oro); }
-      #jefe-nombre { color: var(--azul); }
-      #objeto-nombre { color: var(--malva); }
       /* El opcional suele ser largo (dos jefes): el nombre dobla en su hueco, junto a «Opcional:». */
       #opcional { align-items: flex-start; }
       #opcional .que { order: 0; flex: 1 1 0; color: var(--suave); }
@@ -288,11 +278,11 @@
       .objetivo .nota:empty { display: none; }
       .objetivo .casilla { order: 9; margin-left: 2px; }
       /* Hueca y con el borde claro: sobre nieve, con el fondo «Claro», rellena de oscuro parecía ya marcada. */
-      .casilla { width: 14px; height: 14px; line-height: 14px; border: 0; border-radius: 2px; background: rgba(0, 0, 5, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65); }
-      .casilla:hover { box-shadow: inset 0 0 0 1px var(--oro); }
-      .casilla.hecha { background: var(--verde); box-shadow: none; }
+      .casilla { width: 14px; height: 14px; line-height: 14px; border: 0; border-radius: 2px; background: rgba(0, 0, 0, 0.18); box-shadow: inset 0 0 0 1px var(--oro); }
+      .casilla:hover { background: rgba(239, 159, 39, 0.3); }
+      .casilla.hecha { background: var(--oro); box-shadow: none; }
       /* El que toca ahora: raya de oro a la izquierda y una banda más clara. */
-      .objetivo:not(.hecho):not([hidden]):not(.objetivo:not(.hecho):not([hidden]) ~ .objetivo) { border-left-color: var(--oro); background: rgba(230, 186, 102, 0.1); }
+      .objetivo:not(.hecho):not([hidden]):not(.objetivo:not(.hecho):not([hidden]) ~ .objetivo) { border-left-color: var(--oro); background: rgba(239, 159, 39, 0.12); }
       /* Lo hecho se apaga. */
       .objetivo.hecho .etq, .objetivo.hecho .que { color: var(--apagado); font-weight: 500; }
       .objetivo.hecho::before { color: var(--verde); content: "✓"; font-size: 12px; }
@@ -310,7 +300,7 @@
 
       /* El pie: adónde vas después, y cuánto llevas del acto. */
       .caja > .pie { margin: 2px 0 0; padding: 6px 12px 0; font-size: 12px; }
-      #luego b { font-weight: 500; color: var(--azul); }
+      #luego b { font-weight: 500; color: var(--texto); }
       #pendiente { font-size: 12px; margin-top: 3px; }
       #barra { position: static; display: flex; align-items: center; gap: 8px; height: auto; margin-top: 6px; background: none; overflow: visible; }
       #barra-pista { flex: 1 1 auto; height: 3px; border-radius: 2px; background: var(--raya); overflow: hidden; }
@@ -331,8 +321,6 @@
       /* Paneles y botones, con la misma paleta. */
       #resumen, #ajustes, #faltan, #mentor, #atlas { border-top-color: var(--raya); }
       button { border-radius: 3px; }
-      button.activo { background: rgba(230, 186, 102, 0.3); border-color: rgba(230, 186, 102, 0.75); color: #f6d591; }
-      #ficha .jefe-nombre { color: var(--azul); }
     </style>
   </head>
   <body>
