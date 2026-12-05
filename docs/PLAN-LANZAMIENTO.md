@@ -2013,3 +2013,22 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Comprobado:** capturas aisladas de campaña, guarida con personaje, mapa,
   ajustes, minimizado, casilla marcada y ayuda al morir; el ejecutable
   montado, también. Sin probar dentro del juego.
+
+### 5-12 · Overlay 0.1.17: la versión nueva aparece en minutos y se ve bajar
+
+- **Qué pasó:** Luis, con la 0.1.16 recién publicada y el overlay abierto:
+  «cuando sale una versión nueva no es al momento… y como que le cuesta salir
+  lo de hay una nueva versión». El overlay solo miraba al abrirse y cada seis
+  horas, y callaba hasta tener bajados los 120 MB.
+- **Qué ve ahora el jugador:** el overlay mira cada diez minutos. Desde que
+  empieza a bajar dice «Bajando la versión X… 40 %» y, al acabar, «Versión X
+  lista · Instalar ahora». En los ajustes, junto al número de versión, hay un
+  botón «Buscar ahora» y la hora a la que miró por última vez.
+- **Publicado:** rama `ventanita-guia` (601039d), release `overlay-0.1.17`; la
+  web anuncia la 0.1.17 y la descarga da la huella de `latest.yml`.
+- **Comprobado:** con el ejecutable montado y un servidor de pruebas en el
+  equipo: una versión que «sale» con el overlay abierto se detecta en la
+  siguiente mirada, se ve el tanto por ciento y acaba en «lista»; «Buscar
+  ahora» pregunta al momento. Sin probar dentro del juego. Quien tenga la
+  0.1.16 la recibe al abrir el overlay (o a las seis horas): la mejora se
+  nota desde la versión siguiente.
