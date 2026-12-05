@@ -2171,3 +2171,34 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
   crítico sube el golpe), pero «¿compensa?» pide calcular daño, y eso no se
   hace. «¿Qué hago con los puntos de ascendencia?» a nivel 78 contesta cómo
   conseguir la ascendencia, como a un novato.
+
+### 5-12 · Overlay 0.1.18 y 0.1.19: el atlas se reconoce, y el personaje llega solo de la web
+
+- **Qué pidió Luis:** «no me gusta cómo está el overlay ahora mismo en
+  endgame», «¿dónde está la guía del atlas? no la he visto», «he actualizado
+  el personaje en la web pero no se actualiza el overlay» y «me sigue diciendo
+  que suba las resis cuando ya las tengo al 75+».
+- **0.1.18 (publicada):** minimizado, en la guarida, «Atlas: Legado de los
+  precursores» en vez de «En tu guarida → …» (sin la palabra atlas no se
+  entendía), y lo pendiente de la campaña detrás, en vez de taparlo.
+- **Resistencias:** la hoja de PoB2 enseña cada resistencia ya topada (75). Si
+  el código lleva una penalización más suave que la de mapas, la web restaba
+  60 a ese 75 y salía 15. Ahora suma lo que sobra por encima del tope
+  (`FireResistOverCap`…) antes de restar (`server/mentor/gearAdvice.ts`). Vale
+  para el Mentor y para el código del overlay. Sin el código de Luis de hoy no
+  está confirmado que fuera su caso.
+- **Personaje al día solo:** el código que se copia en la web lleva una clave
+  al azar (`sync`, tabla `overlay_sync`); con ella el overlay pide
+  `GET /api/overlay/sync/<clave>` al abrirse y al entrar en la guarida (como
+  mucho cada 5 minutos) y recibe el último personaje del visitante con ese
+  nombre y clase (cada importación es un personaje nuevo). La clave solo deja
+  leer ese resumen y se borra con «borrar mis datos». La tarjeta de la web y
+  el README del overlay lo dicen.
+- **Comprobado:** pruebas de la ruta (misma clave al copiar dos veces, trae la
+  importación nueva y no la de otra clase, clave inventada 404, borrada tras
+  «borrar mis datos») y captura del overlay contra una web de prueba: pega el
+  76, entra en la guarida y dice «Personaje al día con la web: Arquera,
+  nivel 79»; sin red se queda con el 76 sin avisar.
+- **Le toca a Luis:** copiar otra vez su personaje en la web y pegarlo (el
+  código de antes no lleva clave). Desde ahí, lo que actualice en la web llega
+  solo.

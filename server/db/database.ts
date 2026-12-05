@@ -62,6 +62,20 @@ CREATE TABLE IF NOT EXISTS mentor_threads (
 
 CREATE INDEX IF NOT EXISTS mentor_threads_owner_updated
   ON mentor_threads(owner_id, updated_at DESC);
+
+-- La clave con la que el overlay de PoE2 pide el personaje a la web: un visitante
+-- (owner_id) y qué personaje suyo (nombre y clase). Cada importación crea un
+-- personaje nuevo, así que la clave apunta al último que se llame así.
+CREATE TABLE IF NOT EXISTS overlay_sync (
+  token TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  class_name TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS overlay_sync_owner
+  ON overlay_sync(owner_id);
 `;
 
 export function createDatabase(dbPath: string): Database {

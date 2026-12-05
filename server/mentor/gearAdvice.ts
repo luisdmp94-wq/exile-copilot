@@ -76,6 +76,17 @@ export function pobPenaltyOf(profile: Pick<CharacterProfile, "pobImport">): numb
   return value !== undefined ? Number(value) : POB_DEFAULT_PENALTY;
 }
 
+const OVER_CAP_STAT: Record<Element, string> = { fire: "FireResistOverCap", cold: "ColdResistOverCap", lightning: "LightningResistOverCap" };
+
+/** Lo que el código de PoB2 dice que sobra por encima del tope, o 0 si no lo dice. */
+function overCapOf(profile: Pick<CharacterProfile, "pobImport">, element: Element): number {
+  const xml = profile.pobImport?.xml;
+  if (!xml) return 0;
+  const value = new RegExp(`\\bstat="${OVER_CAP_STAT[element]}"\\s+value="(-?[\\d.]+)"`).exec(xml)?.[1];
+  const over = value === undefined ? 0 : Math.round(Number(value));
+  return Number.isFinite(over) && over > 0 ? over : 0;
+}
+
 /** ¿La pregunta o el nivel dicen que ya está en mapas? */
 export function isInMaps(normalizedQuestion: string, profile: Pick<CharacterProfile, "level" | "levelSource"> | null): boolean {
   if (/\bmapas?\b|\bmaps?\b|\bendgame\b|\batlas\b|\bpiedras? de camino\b|\bwaystones?\b/.test(` ${normalizedQuestion} `)) return true;
@@ -109,7 +120,14 @@ export function resistanceStatus(profile: CharacterProfile | null): ResistanceSt
   const inMaps: Partial<Record<Element, number>> = {};
   const missing: Record<Element, number> = { fire: 0, cold: 0, lightning: 0 };
   for (const element of known) {
-    const value = (sheet[element.key] as number) + shift;
+    const shown = sheet[element.key] as number;
+    // La hoja de PoB2 enseña la resistencia ya topada (75). Si el código lleva una
+    // penalización más suave que la de mapas, lo que sobraba por encima del tope
+    // («FireResistOverCap») cubre la diferencia: 75 con 70 de sobra y sin
+    // penalización sigue siendo 75 en mapas, no 15. (5-12-2026, Luis: «me sigue
+    // diciendo que suba las resis cuando ya las tengo al 75+».)
+    const over = shift < 0 ? overCapOf(profile, element.key) : 0;
+    const value = over > 0 ? Math.min(shown, shown + over + shift) : shown + shift;
     inMaps[element.key] = value;
     missing[element.key] = Math.max(0, CAP - value);
   }

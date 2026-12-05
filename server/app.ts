@@ -73,6 +73,8 @@ import {
   setJournalPrimaryEntryId,
   saveMentorThread,
   deleteVisitorData,
+  getOverlaySync,
+  overlaySyncToken,
 } from "./db/repositories.js";
 import {
   addSessionConstraint,
@@ -165,8 +167,8 @@ import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
 import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
-import { buildOverlayLink } from "./overlay/overlayLink.js";
-import { encodeOverlayLink } from "../shared/overlayLink.js";
+import { buildOverlayLink, overlaySyncIdentity } from "./overlay/overlayLink.js";
+import { encodeOverlayLink, isOverlaySyncToken } from "../shared/overlayLink.js";
 import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
   AreaBeaconSchema,
@@ -1175,7 +1177,47 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const row = characterForVisitor(req.params.id, res)!;
       const profile = repairStoredProfile(CharacterProfileSchema.parse(JSON.parse(row.payload))).profile;
-      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge });
+      // La clave con la que el overlay pedirá después este personaje al día (5-12-2026).
+      const identity = overlaySyncIdentity(profile);
+      const sync = overlaySyncToken(db, anonymousSessionId(res.locals as Record<string, unknown>), identity.name, identity.className);
+      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge }, new Date(row.updated_at), sync);
+      res.json(
+        OverlayLinkResponseSchema.parse({
+          code: encodeOverlayLink(link),
+          name: link.name,
+          level: link.level,
+          todo: link.todo.length,
+          passives: link.passives.length,
+        }),
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // GET /overlay/sync/:token — el overlay pide el personaje al día. La clave sale
+  // en el código que copia el dueño (ruta de arriba) y apunta a «el último
+  // personaje de ese visitante con este nombre y clase»: cada importación crea un
+  // personaje nuevo. Devuelve el mismo resumen, sin IA, y nada más.
+  // (5-12-2026, Luis: «he actualizado el personaje en la web pero no se actualiza el overlay».)
+  app.get("/overlay/sync/:token", guidanceLimiter, (req, res, next) => {
+    try {
+      const token = req.params.token;
+      const target = isOverlaySyncToken(token) ? getOverlaySync(db, token) : null;
+      if (target === null) throw new ApiHttpError(404, "clave-overlay-desconocida", "Esa clave del overlay no existe.");
+      let found: { profile: CharacterProfile; updatedAt: string } | null = null;
+      for (const row of listCharactersForOwner(db, target.owner_id, { offset: 0, limit: 200 })) {
+        const parsed = CharacterProfileSchema.safeParse(JSON.parse(row.payload));
+        if (!parsed.success) continue;
+        const identity = overlaySyncIdentity(parsed.data);
+        if (identity.name === target.name && identity.className === target.class_name) {
+          found = { profile: repairStoredProfile(parsed.data).profile, updatedAt: row.updated_at };
+          break;
+        }
+      }
+      if (found === null) throw new ApiHttpError(404, "personaje-overlay-borrado", "Ese personaje ya no está en la web.");
+      const link = buildOverlayLink(found.profile, { gems: mentorGems, tree: treeKnowledge }, new Date(found.updatedAt), target.token);
+      res.setHeader("Cache-Control", "no-store");
       res.json(
         OverlayLinkResponseSchema.parse({
           code: encodeOverlayLink(link),

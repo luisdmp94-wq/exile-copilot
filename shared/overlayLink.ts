@@ -4,10 +4,15 @@
  * pasiva coger al subir de nivel.
  *
  * Viaja por el portapapeles: la web lo genera (para el dueño del personaje),
- * el jugador lo copia y el overlay lo lee al pulsar «Pegar mi personaje». El
- * overlay no pide nada a la web: no hay cuentas, claves ni red de por medio.
+ * el jugador lo copia y el overlay lo lee al pulsar «Pegar mi personaje».
  *
- * Es un texto corto y sin secretos: «EC1.» y el resumen en base64url. No lleva
+ * Desde el 5-12-2026 el código que sale de la web lleva además `sync`, una
+ * clave al azar con la que el overlay pide a la web el último personaje con ese
+ * nombre y clase (`GET /api/overlay/sync/<clave>`). Luis: «he actualizado el
+ * personaje en la web pero no se actualiza el overlay». La clave solo deja leer
+ * este mismo resumen; no da acceso a nada más de la web.
+ *
+ * Es un texto corto: «EC1.» y el resumen en base64url. No lleva
  * el equipo ni el árbol, solo números y frases ya hechas por las reglas de la
  * web (sin IA). Este archivo lo usan los dos lados: no importa nada de fuera.
  */
@@ -47,7 +52,11 @@ export interface OverlayLink {
   todo: OverlayTodo[];
   /** Los próximos notables del consejero del árbol, en el orden en que cogerlos. */
   passives: OverlayPassive[];
+  /** La clave para pedir a la web la versión al día; solo en los códigos que salen de la web. */
+  sync?: string;
 }
+
+const SYNC_TOKEN = /^[a-f0-9]{32}$/;
 
 const MAX_TODO = 8;
 const MAX_PASSIVES = 6;
@@ -116,8 +125,12 @@ export function sanitizeOverlayLink(value: unknown): OverlayLink | null {
     // Sin repetir id: dos pendientes iguales se marcarían a la vez.
     todo: todo.filter((item, at) => todo.findIndex((other) => other.id === item.id) === at).slice(0, MAX_TODO),
     passives: passives.slice(0, MAX_PASSIVES),
+    ...(typeof raw.sync === "string" && SYNC_TOKEN.test(raw.sync) ? { sync: raw.sync } : {}),
   };
 }
+
+/** ¿Es una clave de `sync` con buena forma? (La comprueban la ruta de la web y el overlay.) */
+export const isOverlaySyncToken = (value: unknown): value is string => typeof value === "string" && SYNC_TOKEN.test(value);
 
 export function encodeOverlayLink(link: OverlayLink): string {
   return `${OVERLAY_LINK_PREFIX}${toBase64Url(JSON.stringify(link))}`;

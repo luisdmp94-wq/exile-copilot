@@ -149,6 +149,24 @@ describe("«me faltan resistencias» ya en mapas", () => {
     expect(answerMyResistances(gems, ask("como voy de resistencias"), capped, "es")).toContain("no hay nada que arreglar");
   });
 
+  it("un código de PoB2 sin la penalización de mapas: cuenta lo que sobra por encima del 75 %", () => {
+    // 5-12-2026, Luis: «me sigue diciendo que suba las resis cuando ya las tengo al 75+».
+    // Con «Penalización: ninguna» la hoja enseña 75 topado; en mapas se quitan 60 de lo de verdad.
+    const xml = (fire: number, cold: number, lightning: number) =>
+      `<PathOfBuilding2><Build><PlayerStat stat="FireResistOverCap" value="${fire}"/><PlayerStat stat="ColdResistOverCap" value="${cold}"/>` +
+      `<PlayerStat stat="LightningResistOverCap" value="${lightning}"/></Build>` +
+      `<Config><ConfigSet id="1"><Input name="resistancePenalty" number="0"/></ConfigSet></Config></PathOfBuilding2>`;
+    const sheet = { fire: 75, cold: 75, lightning: 70, chaos: 10 };
+    const status = resistanceStatus(character({ resistances: sheet, pobImport: { xml: xml(70, 60, 0) } }))!;
+    expect(status.inMaps).toEqual({ fire: 75, cold: 75, lightning: 10 });
+    expect(status.missing).toEqual({ fire: 0, cold: 0, lightning: 65 });
+    // Si sobra menos de lo que quitan los mapas, se queda corta: 75 + 20 − 60 = 35.
+    expect(resistanceStatus(character({ resistances: sheet, pobImport: { xml: xml(20, 0, 0) } }))!.inMaps.fire).toBe(35);
+    // Con la penalización de mapas puesta (lo normal), nada cambia: lo que sobra no se suma.
+    const usual = xml(70, 60, 0).replace('number="0"', 'number="-60"');
+    expect(resistanceStatus(character({ resistances: sheet, pobImport: { xml: usual } }))!.inMaps).toEqual({ fire: 75, cold: 75, lightning: 70 });
+  });
+
   it("si preguntan por el caos, dice lo que lleva y que cuenta las tres elementales", () => {
     const answer = answerMyResistances(gems, ask("me falta resistencia al caos"), character(), "es")!;
     expect(answer).toContain("De caos llevas 0 %");
