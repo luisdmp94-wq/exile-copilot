@@ -17,6 +17,16 @@ export const WEB_CHARACTER_URL = "https://exilecopilot.com/?open=personaje-overl
  */
 export const WEB_FROM_POB_URL = "https://exilecopilot.com/api/overlay/from-pob";
 
+/**
+ * Donde el overlay pide a la web el personaje al día (5-12-2026). Solo con un código
+ * copiado de la web, que lleva una clave (`sync`): la clave y nada más. Luis: «he
+ * actualizado el personaje en la web pero no se actualiza el overlay».
+ */
+export const WEB_SYNC_URL = "https://exilecopilot.com/api/overlay/sync";
+
+/** Cada cuánto, como mucho, se pregunta a la web por el personaje al día. */
+export const SYNC_EVERY_MS = 5 * 60_000;
+
 export type PasteProblem = "empty" | "pob" | "other";
 
 /**

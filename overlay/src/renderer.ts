@@ -38,7 +38,8 @@ interface OverlayState {
   /** La guía del atlas, en la guarida; null en cualquier otro sitio. */
   atlas: AtlasView | null;
   /** El personaje de la web pegado para el personaje con el que se juega. */
-  linked: { name: string; level: number | null; day: string } | null;
+  /** El personaje pegado; `auto`: vino de la web y se pone al día solo. */
+  linked: { name: string; level: number | null; day: string; auto: boolean } | null;
 }
 
 declare global {
@@ -648,12 +649,17 @@ function draw(state: OverlayState): void {
   // El personaje traído de la web: cuál es y de cuándo, para saber si toca copiarlo otra vez.
   byId("ajuste-quitar-personaje").hidden = !state.linked;
   byId("personaje-estado").textContent = state.linked
-    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · traído el ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
+    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · ${state.linked.auto ? "de la web del" : "traído el"} ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
     : "Tráelo de exilecopilot.com. Son dos pasos:";
   byId("personaje-pasos-titulo").hidden = !state.linked;
   const linkedLevel = state.linked?.level ?? null;
-  byId("personaje-pasos-titulo").textContent =
-    linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel
+  const behind = linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel;
+  // Copiado de la web, se pone al día solo (5-12-2026): basta con actualizarlo allí.
+  byId("personaje-pasos-titulo").textContent = state.linked?.auto
+    ? behind
+      ? `Ya eres nivel ${view.charLevel} y en la web sigue a nivel ${linkedLevel}. Actualízalo allí y lo traigo solo, o pégalo aquí:`
+      : "Si lo actualizas en la web, lo traigo solo. O pégalo aquí:"
+    : behind
       ? `Ya eres nivel ${view.charLevel} y este es de cuando eras ${linkedLevel}. Ponlo al día:`
       : "Si cambias de equipo, ponlo al día:";
 }

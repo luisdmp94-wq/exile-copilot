@@ -17,10 +17,11 @@ import {
   type Linked,
 } from "./endgame";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
-import { WEB_CHARACTER_URL, WEB_FROM_POB_URL, pasteProblem, pasteProblemText } from "./paste";
+import { SYNC_EVERY_MS, WEB_CHARACTER_URL, WEB_FROM_POB_URL, WEB_SYNC_URL, pasteProblem, pasteProblemText } from "./paste";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
+  isRestPlace,
   onDismissNotice,
   sanitizeRun,
   viewOf,
@@ -327,7 +328,7 @@ function render(): void {
     card: s.bossCard && view.outside ? bossCardOf(view.area, linked?.link) : null,
     todo: s.mentorTodo && view.endgame ? todoRows(linked) : [],
     atlas: s.atlasGuide && view.atlasPlace ? atlasGuide(view.atlasDone, linked) : null,
-    linked: linked ? { name: linked.link.name, level: linked.link.level, day: linked.link.day } : null,
+    linked: linked ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync) } : null,
     showSummary: panel === "resumen",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
@@ -454,7 +455,47 @@ async function pasteCharacter(): Promise<void> {
   saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(linkedNow(), link) } };
   persist();
   const who = saved.character ? ` Lo uso con ${saved.character}.` : "";
-  say(`Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.${who}`);
+  // Con la clave de la web, se dice que desde ahora se pone al día solo.
+  const auto = link.sync ? " Desde ahora lo traigo de la web cuando lo actualices allí." : "";
+  say(`Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.${who}${auto}`);
+  render();
+  buildTrayMenu();
+}
+
+/** Cuándo se preguntó por última vez a la web por el personaje al día (0: aún no). */
+let lastSync = 0;
+
+/**
+ * Pide a la web el personaje pegado, al día: lo que el jugador haya actualizado allí desde
+ * que lo pegó. Solo si el código vino de la web (lleva clave); manda la clave y nada más.
+ * Al abrirse, al pegar y al entrar en la guarida, como mucho cada `SYNC_EVERY_MS`.
+ * Si no hay red o la web no contesta, se queda con el que tiene, sin avisar.
+ */
+async function syncLinked(force = false): Promise<void> {
+  const key = linkKey();
+  const token = saved.links?.[key]?.link.sync;
+  if (!token || replaying !== null) return;
+  if (!force && Date.now() - lastSync < SYNC_EVERY_MS) return;
+  lastSync = Date.now();
+  // En las capturas de prueba solo se llama a una web de prueba, nunca a la de verdad.
+  const base = CAPTURE ? process.env.VENTANITA_WEB_SYNC : WEB_SYNC_URL;
+  if (!base) return;
+  let fresh: OverlayLink | null = null;
+  try {
+    const response = await fetch(`${base}/${token}`, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return;
+    const body = (await response.json()) as { code?: unknown };
+    fresh = typeof body.code === "string" ? decodeOverlayLink(body.code) : null;
+  } catch {
+    return;
+  }
+  // Mientras se preguntaba pudo cambiar de personaje o pegar otro: entonces no se toca nada.
+  const current = saved.links?.[key];
+  if (!fresh || fresh.sync !== token || !current || current.link.sync !== token) return;
+  if (JSON.stringify(fresh) === JSON.stringify(current.link)) return;
+  saved = { ...saved, links: { ...(saved.links ?? {}), [key]: relink(current, fresh) } };
+  persist();
+  say(`Personaje al día con la web: ${fresh.name}${fresh.level === null ? "" : `, nivel ${fresh.level}`}.`);
   render();
   buildTrayMenu();
 }
@@ -510,6 +551,8 @@ async function startTail(path: string, from: number | null): Promise<void> {
       if (event.kind === "area" && !saved.run.deaths) deathOpenUntil = 0;
       // Al entrar a un mapa (no al volver a él tras morir): la ficha de su jefe.
       if (event.kind === "area" && saved.run.area !== areaBefore) openOnMap();
+      // Al entrar en la guarida: si el personaje se actualizó en la web, se trae.
+      if (event.kind === "area" && saved.run.area !== areaBefore && isRestPlace(saved.run.area)) void syncLinked();
       // Sube de nivel el personaje con el que se juega: la pasiva siguiente, si hay consejo.
       if (event.kind === "level" && saved.settings.levelLine && saved.character === event.name && saved.run.charLevel === event.level) {
         const line = levelUpLine(linkedNow(), event.level);
@@ -553,6 +596,8 @@ async function startTail(path: string, from: number | null): Promise<void> {
     // Lo repasado al arrancar no avisa de nada: ya pasó.
     keepRoster({ ...replayed, run: onDismissNotice(run) });
     persist();
+    // Al abrirse, el personaje pegado al día con la web.
+    void syncLinked(true);
   } catch {
     if (tail !== mine) return;
     replaying = null;

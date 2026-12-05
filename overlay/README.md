@@ -216,7 +216,7 @@ Pega con físico
   eso no se puede saber sin jugarlo. En tres jefes de los interludios (Elzarah,
   Wulfric, Zolin) el resultado difiere de la ficha antigua de poe2db.
 
-**Tu personaje de la web.** El overlay no habla con la web. El personaje viaja
+**Tu personaje de la web.** El personaje viaja la primera vez
 en un código corto que copias tú:
 
 1. En la web, con tu personaje cargado: Guías → «Overlay de Exile Copilot» →
@@ -230,6 +230,16 @@ manda fuera, y solo al pulsar «Pegar mi personaje» con ese código copiado. As
 el personaje se pone al día sin importarlo antes en la página. Si el personaje
 traído es de un nivel anterior al actual, la lista del Mentor y los ajustes lo
 dicen.
+
+Desde la 0.1.19 el código que se copia en la web lleva una **clave** (`sync`,
+32 letras al azar). Con ella el overlay pide a la web, al abrirse y al entrar en
+la guarida (como mucho cada cinco minutos), el último personaje de ese visitante
+con el mismo nombre y clase: `GET exilecopilot.com/api/overlay/sync/<clave>`.
+Así, lo que se actualice en la web llega solo, sin copiar y pegar otra vez
+(Luis, 5-12-2026: «he actualizado el personaje en la web pero no se actualiza
+el overlay»). Manda la clave y nada más; si no hay red, se queda con el que
+tiene, sin avisar. La clave solo deja leer ese resumen; al borrar los datos en
+la web deja de valer. El código hecho desde un código de PoB2 no lleva clave.
 
 La ventana puede ser tan alta como la pantalla (antes, 600 píxeles: lo de
 abajo se quedaba escondido). Con los ajustes o las recompensas abiertas, las
@@ -400,7 +410,9 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   cada uno. De los demás jugadores no guarda el nombre: solo una huella que
   no se puede leer, para no confundir su nivel o sus recompensas con los tuyos.
 - No lee la memoria del juego, no le inyecta nada y no le manda teclas ni
-  clics. No pide cuenta ni contraseña. Nada tuyo sale del equipo.
+  clics. No pide cuenta ni contraseña. Del equipo solo sale lo que eliges:
+  un código de PoB2 que pegues, o la clave del personaje copiado de la web
+  para traerlo al día (ver «Tu personaje de la web»).
 - **El portapapeles** solo se lee cuando pulsas «Pegar mi personaje», una vez
   por pulsación, y solo se usa si trae un código `EC1.…` de la web; cualquier
   otra cosa se descarta sin guardarla. Es lo que dejan las normas de GGG
