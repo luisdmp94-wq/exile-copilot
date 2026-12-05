@@ -1998,3 +1998,18 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Tras mirar producción:** con personaje, la IA dejaba de «¿cómo cambio de
   ascendencia?» solo la cita y quitaba cuál llevas y a quién preguntar cuál
   coger. Ahora sale tal cual, sin IA, para todos (pruebas: 2228).
+
+### 5-12 · Overlay 0.1.16: vuelven los colores de antes
+
+- **Qué pasó:** Luis, jugando con la 0.1.15 (paleta azulada): «pon los colores
+  de antes mejor, que se parecen a los del PoE».
+- **Qué ve ahora el jugador:** el overlay con el fondo pardo y el borde, los
+  nombres y las casillas en oro, como hasta la 0.1.14. La forma de la 0.1.15
+  se queda: flechas en la cabecera, cada objetivo en su fila y la barra con el
+  tanto por ciento.
+- **Publicado:** rama `ventanita-guia` (19215f6), release `overlay-0.1.16`; la
+  web anuncia la 0.1.16. A quien la tiene instalada le sale el aviso de
+  versión nueva.
+- **Comprobado:** capturas aisladas de campaña, guarida con personaje, mapa,
+  ajustes, minimizado, casilla marcada y ayuda al morir; el ejecutable
+  montado, también. Sin probar dentro del juego.
