@@ -139,8 +139,14 @@ const BLOCK_ICON: Record<string, typeof Skull> = {
   trampas: AlertTriangle,
 };
 
+/**
+ * Aligerar (7-12-2026): los numeritos [11][12] al final de cada línea eran la
+ * mayoría de los enlaces de la página. Las fuentes siguen al pie, plegadas.
+ */
+const SHOW_SOURCE_NUMBERS = false;
+
 function SourceRefs({ guide, ids }: { guide: ActGuide; ids: string[] }) {
-  if (ids.length === 0) return null;
+  if (!SHOW_SOURCE_NUMBERS || ids.length === 0) return null;
   return (
     <span className="ml-1 whitespace-nowrap text-xs text-muted-foreground">
       {ids.map((id) => {
@@ -373,12 +379,18 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
       aria-labelledby={`guia-${block.id}`}
       data-testid={`guia-bloque-${block.id}`}
     >
-      <h2 id={`guia-${block.id}`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-        {/* Sin número: la ruta de arriba ya va del 1 al 12 y un segundo «1.» despistaba. */}
-        {block.title}
-      </h2>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{block.intro}</p>
+      {/* Aligerar (7-12-2026): a la vista quedan «Lo esencial» y la ruta. Cada
+          bloque es su título; se abre al tocarlo. */}
+      <details className="group/block" data-testid={`guia-bloque-plegado-${block.id}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <h2 id={`guia-${block.id}`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          {/* Sin número: la ruta de arriba ya va del 1 al 12 y un segundo «1.» despistaba. */}
+          {block.title}
+        </h2>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/block:rotate-180" aria-hidden="true" />
+      </summary>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{block.intro}</p>
       {block.cards && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {block.cards.map((card) => (
@@ -399,6 +411,7 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
           <TipList guide={guide} tips={block.more} />
         </details>
       )}
+      </details>
     </section>
   );
 }
@@ -651,13 +664,15 @@ export function GuidesSection({
       ))}
 
       <section aria-labelledby="guia-fuentes" className="px-1 pt-2" data-testid="guia-fuentes">
-        <h2 id="guia-fuentes" className="text-sm font-semibold text-foreground">
-          {t.sources}
-        </h2>
-        <ol className="mt-2 space-y-1 text-xs text-muted-foreground">
-          {guide.sources.map((source, index) => (
+        <details>
+        <summary className="cursor-pointer list-none py-1.5 [&::-webkit-details-marker]:hidden">
+          <h2 id="guia-fuentes" className="inline text-sm font-semibold text-muted-foreground hover:text-foreground">
+            {t.sources} ({guide.sources.length})
+          </h2>
+        </summary>
+        <ol className="mt-2 list-inside list-disc space-y-1 text-xs text-muted-foreground">
+          {guide.sources.map((source) => (
             <li key={source.id} id={`fuente-${source.id}`}>
-              [{index + 1}]{" "}
               <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
                 {source.label}
                 <ExternalLink className="size-3" aria-hidden="true" />
@@ -665,6 +680,7 @@ export function GuidesSection({
             </li>
           ))}
         </ol>
+        </details>
         <p className="mt-2 text-xs text-muted-foreground">
           {t.checkedOn(guide.checkedOn)}
         </p>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ChevronDown,
   BookOpenCheck,
   Check,
   ExternalLink,
@@ -300,7 +301,7 @@ export function FeaturedBuildsSection({
         )}
 
         {!loading && !error && result && result.builds.length > 0 && (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid items-start gap-2 lg:grid-cols-2">
             {ordered.map(({ entry, rank, mine }, position) => {
               const build = localizeFeaturedBuild(entry, lang);
               const isTarget = targetBuild?.id === entry.id;
@@ -308,77 +309,76 @@ export function FeaturedBuildsSection({
               <article
                 key={build.id}
                 data-target={isTarget ? "true" : undefined}
-                className={`${!showAll && position >= MOBILE_VISIBLE_BUILDS ? "hidden sm:grid" : "grid"} overflow-hidden rounded-md border bg-background/40 sm:grid-cols-[8.5rem_minmax(0,1fr)] ${
+                className={`${!showAll && position >= MOBILE_VISIBLE_BUILDS ? "hidden sm:block" : "block"} overflow-hidden rounded-md border bg-background/40 ${
                   isTarget ? "border-primary/70 ring-1 ring-primary/40" : "border-border/80"
                 }`}
               >
-                {/* En móvil el puesto es una franja de una línea, no media pantalla. */}
-                <div className="flex items-center justify-center border-b border-primary/25 bg-primary/[0.07] px-4 py-2 sm:grid sm:min-h-36 sm:place-items-center sm:border-b-0 sm:border-r sm:p-4">
-                  <div className="flex items-baseline gap-2 sm:block sm:text-center">
-                    <span className="dossier-title text-2xl text-primary sm:text-4xl">#{rank}</span>
-                    <p className="text-xs font-semibold text-muted-foreground sm:mt-2">
-                      {build.characterClass}
-                    </p>
-                    {mine && (
-                      <p className="text-[11px] font-semibold text-primary sm:mt-1">{t.yourClass}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-3 p-5">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="dossier-title text-2xl font-semibold">{build.title}</h3>
+                {/* Aligerar (7-12-2026): cada build es una línea (puesto, nombre,
+                    clase y para qué sirve). El porqué, el límite y los botones se
+                    abren al tocarla; la elegida como objetivo sale abierta. */}
+                <details className="group/build" open={isTarget || undefined} data-testid="featured-build">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+                    <span className="dossier-title w-9 shrink-0 text-xl text-primary">#{rank}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <h3 className="text-base font-semibold leading-snug text-foreground">{build.title}</h3>
+                        {mine && <span className="text-[11px] font-semibold text-primary">{t.yourClass}</span>}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {[build.characterClass, ...build.categories.map((category) => t.categories[category])].join(" · ")}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-open/build:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="flex flex-col gap-3 border-t border-border/60 px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="outline" className="border-emerald-500/40 text-emerald-300">
                         <BookOpenCheck className="size-3.5" aria-hidden="true" />
                         {t.verified}
                       </Badge>
+                      <Badge variant="outline">{t.budgets[build.budgetBand]}</Badge>
                     </div>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {build.ascendancy ?? build.characterClass} · {build.mainSkills.join(" + ")}
                     </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {build.categories.map((category) => (
-                      <Badge key={category} variant="secondary">
-                        {t.categories[category]}
-                      </Badge>
-                    ))}
-                    <Badge variant="outline">{t.budgets[build.budgetBand]}</Badge>
-                  </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{build.whyFeatured}</p>
-                  <p className="text-xs text-amber-200/80">{t.limit} {build.caveats[0]}</p>
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={isTarget ? "secondary" : "default"}
-                      aria-pressed={isTarget}
-                      onClick={() => onUseAsTarget(build)}
-                    >
-                      {isTarget ? (
-                        <Check className="size-4" aria-hidden="true" />
-                      ) : (
-                        <Target className="size-4" aria-hidden="true" />
-                      )}
-                      {isTarget ? t.isTarget : t.useAsTarget}
-                    </Button>
-                    <Button asChild type="button" size="sm" variant="outline">
-                      <a
-                        href={build.source.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={t.openSourceAria(
-                          build.source.label,
-                          build.source.author,
-                          sourceHost(build.source.url, t.externalSource),
-                        )}
+                    <p className="text-sm leading-relaxed text-muted-foreground">{build.whyFeatured}</p>
+                    <p className="text-xs text-amber-200/80">{t.limit} {build.caveats[0]}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={isTarget ? "secondary" : "default"}
+                        aria-pressed={isTarget}
+                        onClick={() => onUseAsTarget(build)}
                       >
-                        <ExternalLink className="size-4" aria-hidden="true" />
-                        {t.source} · {sourceHost(build.source.url, t.externalSource)}
-                      </a>
-                    </Button>
+                        {isTarget ? (
+                          <Check className="size-4" aria-hidden="true" />
+                        ) : (
+                          <Target className="size-4" aria-hidden="true" />
+                        )}
+                        {isTarget ? t.isTarget : t.useAsTarget}
+                      </Button>
+                      <Button asChild type="button" size="sm" variant="outline">
+                        <a
+                          href={build.source.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={t.openSourceAria(
+                            build.source.label,
+                            build.source.author,
+                            sourceHost(build.source.url, t.externalSource),
+                          )}
+                        >
+                          <ExternalLink className="size-4" aria-hidden="true" />
+                          {t.source} · {sourceHost(build.source.url, t.externalSource)}
+                        </a>
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                </details>
               </article>
               );
             })}

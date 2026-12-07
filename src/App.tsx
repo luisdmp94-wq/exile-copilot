@@ -404,7 +404,6 @@ const APP_TEXT = texts(
     planTooEarly: (level: number) =>
       `A nivel ${level} esto aún no te hace falta: son builds para el final del juego. Ahora lo tuyo es el árbol y la guía de tu acto.`,
     planGoCharacter: "Ir a mi personaje",
-    moreQuestions: "Otras dudas de cada partida",
     doorTitle: "Pregúntale al Mentor de PoE2",
     doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
     doorPlaceholder: "Escribe tu duda",
@@ -420,8 +419,6 @@ const APP_TEXT = texts(
     doorOverlayGo: "Ver y descargar",
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
-    askGem: "¿Qué gema de asistencia pongo?",
-    askPiece: "Compara una pieza",
     savedStep: "Siguiente paso guardado",
     openFollowUp: "Abrir seguimiento",
     unknownPatch: "Desconocido",
@@ -490,7 +487,6 @@ const APP_TEXT = texts(
     planTooEarly: (level: number) =>
       `At level ${level} you don't need this yet: these are endgame builds. For now, follow your tree and your act guide.`,
     planGoCharacter: "Go to my character",
-    moreQuestions: "Other questions every run has",
     doorTitle: "Ask the PoE2 Mentor",
     doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
     doorPlaceholder: "Type your question",
@@ -505,8 +501,6 @@ const APP_TEXT = texts(
     doorOverlayGo: "See and download",
     doorMore: "More tools",
     askBuild: "Build your own",
-    askGem: "Which support gem should I use?",
-    askPiece: "Compare an item",
     savedStep: "Saved next step",
     openFollowUp: "Open follow-up",
     unknownPatch: "Unknown",
@@ -2396,30 +2390,6 @@ export default function App() {
                     />
                   </MentorBriefing>
                 </div>
-                {character.profile && (
-                  <CharacterGuideCard
-                    // Sin equipo (quien empieza, o quien entra desde el móvil) va arriba: es su
-                    // entrada. Con equipo, el caso sigue justo debajo del Mentor y la guía baja.
-                    className={cn(wornItemCount === 0 ? "order-0" : "order-5", "lg:col-span-2")}
-                    profile={character.profile}
-                    buildOpen={buildOpen}
-                    onBuildOpenChange={setBuildOpen}
-                    buildSlot={
-                      <BuildConfigurator
-                        profile={character.profile}
-                        onUseSkills={character.putSkillsFirst}
-                        onSeeTree={seeTree}
-                      />
-                    }
-                    onSeeTree={seeTree}
-                    onSeeGems={() => {
-                      // Sin equipo, las gemas para su habilidad ya salen en esta misma página.
-                      const here = document.getElementById("gemas-habilidad");
-                      if (here) window.scrollTo({ top: here.getBoundingClientRect().top + window.scrollY - 132, behavior: "smooth" });
-                      else openGemAdvisor();
-                    }}
-                  />
-                )}
                 <div className="order-1 lg:col-span-2">
                   <OpenCase
                     selection={selection}
@@ -2515,6 +2485,36 @@ export default function App() {
                   />
                 </div>
 
+                {character.profile && (
+                  <CharacterGuideCard
+                    // Sin equipo (quien empieza, o quien entra desde el móvil) va arriba: es su
+                    // entrada. Con equipo va justo debajo del caso (aligerar, 7-12-2026: es el
+                    // índice de la página; antes quedaba al final, tras siete pantallas).
+                    className={cn(wornItemCount === 0 ? "order-0" : "order-1", "lg:col-span-2")}
+                    profile={character.profile}
+                    buildOpen={buildOpen}
+                    onBuildOpenChange={setBuildOpen}
+                    buildSlot={
+                      <BuildConfigurator
+                        profile={character.profile}
+                        onUseSkills={character.putSkillsFirst}
+                        onSeeTree={seeTree}
+                      />
+                    }
+                    onSeeTree={seeTree}
+                    // Un solo botón para mirar una pieza: con equipo guardado se compara
+                    // con la que lleva; sin él, con otra que pegue. Antes vivía en
+                    // «Otras dudas de cada partida», que repetía el paso 3.
+                    onComparePiece={wornItemCount > 0 ? openFoundItem : openItemCompare}
+                    onSeeGems={() => {
+                      // Sin equipo, las gemas para su habilidad ya salen en esta misma página.
+                      const here = document.getElementById("gemas-habilidad");
+                      if (here) window.scrollTo({ top: here.getBoundingClientRect().top + window.scrollY - 132, behavior: "smooth" });
+                      else openGemAdvisor();
+                    }}
+                  />
+                )}
+
                 {/* Expediente: equipo, memoria de la build y acceso al editor. */}
                 {/* Sin equipo, en móvil va antes lo que ya puede decirle la web
                     que una cuadrícula de ranuras vacías. */}
@@ -2566,29 +2566,6 @@ export default function App() {
                   />
                   {character.profile && wornItemCount < MIN_BROAD_ANALYSIS_EQUIPMENT && (
                     <SkillGemTeaser profile={character.profile} onOpenAdvisor={openGemAdvisor} />
-                  )}
-                  {/* Las dos herramientas de decisión vivían solo en Guías → Acto 1
-                      → «Gemas y piezas»: desde Personaje no se encontraban. */}
-                  {character.profile && (
-                    <section className="superficie-panel p-4 sm:p-5" data-testid="personaje-mas-dudas">
-                      <h3 className="text-sm font-semibold text-foreground">{t.moreQuestions}</h3>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" size="sm" onClick={openGemAdvisor}>
-                          {t.askGem}
-                        </Button>
-                        {/* Un solo botón para mirar una pieza: con equipo guardado se
-                            compara con la que lleva; sin él, con otra que pegue. */}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={wornItemCount > 0 ? openFoundItem : openItemCompare}
-                          data-testid="abrir-me-sirve"
-                        >
-                          {t.askPiece}
-                        </Button>
-                      </div>
-                    </section>
                   )}
                   {engineProfile && (
                     // Sin equipo, el árbol es lo que más puede decirle la web a
