@@ -7,6 +7,9 @@ import { ATLAS_DATA } from "../../overlay/src/data/atlas";
 import { MAP_DATA } from "../../overlay/src/data/mapas";
 import {
   ATLAS_IDS,
+  ONE_TRY_MAPS,
+  ONE_TRY_SHORT,
+  ONE_TRY_TEXT,
   ailmentText,
   atlasGuide,
   bossCardOf,
@@ -152,6 +155,49 @@ describe("la ficha del jefe al entrar a un mapa", () => {
     expect(card.more).toBe(1);
     expect(card.damage).toEqual(["fisico", "fuego", "rayo"]);
     expect(card.ailments).toEqual(["veneno"]);
+  });
+});
+
+describe("los mapas que se pueden fallar (1.0)", () => {
+  // Los seis de las notas del parche 1.0.0, con el nombre que enseña el juego en español.
+  const SIX: Record<string, string> = {
+    MapUberBoss_JadeCitadel: "Las islas de jade",
+    MapCavernCity: "Reservorio sagrado",
+    MapDerelictMansion: "Mansión ruinosa",
+    MapVaalVault: "Cámara sellada",
+    MapMothersoul_Male: "Los salones del patriarca",
+    MapMothersoul_Male_Quest: "Los salones del patriarca",
+    MapMothersoul_Female: "Los salones de la matriarca",
+    MapMothersoul_Female_Quest: "Los salones de la matriarca",
+  };
+
+  it("son esos seis, con sus códigos del juego: si un parche los cambia, esto salta", () => {
+    expect([...ONE_TRY_MAPS].sort()).toEqual(Object.keys(SIX).sort());
+    for (const [code, name] of Object.entries(SIX)) {
+      // Todos tienen jefe conocido: sin ficha no habría dónde avisar.
+      expect(MAP_DATA.maps[code]?.name, code).toBe(name);
+      expect(bossCardOf(code, null)?.oneTry, code).toBe(true);
+      expect(bossCardOf(code, ARCHER)?.oneTry, code).toBe(true);
+    }
+  });
+
+  it("en los demás mapas no se dice nada", () => {
+    const flagged = Object.keys(MAP_DATA.maps).filter((code) => bossCardOf(code, null)?.oneTry);
+    expect(flagged.sort()).toEqual(Object.keys(SIX).sort());
+    expect(bossCardOf("MapCreek", ARCHER)!.oneTry).toBe(false);
+    // Se parecen de nombre y no lo son: «Embalse» no es el «Reservorio sagrado», ni la «Cámara fundida» la «sellada».
+    expect(MAP_DATA.maps.MapReservoir?.name).toBe("Embalse");
+    expect(bossCardOf("MapReservoir", null)!.oneTry).toBe(false);
+    expect(MAP_DATA.maps.MapVaalFoundry?.name).toBe("Cámara fundida");
+    expect(bossCardOf("MapVaalFoundry", null)!.oneTry).toBe(false);
+  });
+
+  it("el aviso es una línea corta, sin gritar", () => {
+    expect(ONE_TRY_TEXT).toBe("Ojo: si mueres aquí, pierdes el mapa.");
+    // Lo que cabe en un renglón de la ficha, y en la línea minimizada un par de palabras.
+    expect(ONE_TRY_TEXT.length).toBeLessThanOrEqual(52);
+    expect(ONE_TRY_SHORT.length).toBeLessThanOrEqual(12);
+    expect(`${ONE_TRY_TEXT}${ONE_TRY_SHORT}`).not.toMatch(/[!¡]|[A-ZÁÉÍÓÚ]{3,}/);
   });
 });
 

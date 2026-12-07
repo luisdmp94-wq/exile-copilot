@@ -1,4 +1,4 @@
-import { ELEMENT_LABEL, ailmentText, sinceLine, type AtlasView, type BossCard, type BossLine, type Since, type TodoRow } from "./endgame";
+import { ELEMENT_LABEL, ONE_TRY_SHORT, ONE_TRY_TEXT, ailmentText, sinceLine, type AtlasView, type BossCard, type BossLine, type Since, type TodoRow } from "./endgame";
 import { stageName } from "./progress";
 import { guideEndTexts, unseenSentence, type RewardRow, type StepView } from "./run";
 import type { Settings } from "./settings";
@@ -198,6 +198,7 @@ const span = (className: string, text = ""): HTMLSpanElement => {
 /**
  * La ficha del jefe: como mucho tres líneas. Con un jefe, su nombre, con qué
  * pega y cómo vas. Con dos, una línea por jefe («Nombre: físico, caos») y cómo vas.
+ * En los mapas que se pueden fallar, una línea más: si mueres, pierdes el mapa.
  */
 function drawCard(card: BossCard | null, hint: boolean): void {
   byId("ficha").hidden = !card;
@@ -223,6 +224,9 @@ function drawCard(card: BossCard | null, hint: boolean): void {
   verdict.hidden = !card.verdict;
   verdict.className = card.verdict?.tone ?? "";
   verdict.textContent = card.verdict ? `${card.verdict.tone === "bien" ? "✓" : "⚠"} ${card.verdict.text}` : "";
+  const oneTry = byId("ficha-aviso");
+  oneTry.hidden = !card.oneTry;
+  oneTry.textContent = ONE_TRY_TEXT;
   // Sin personaje pegado no se sabe cómo vas: se dice cómo traerlo, hasta que se apague.
   byId("ficha-pista").hidden = !hint;
 }
@@ -444,11 +448,14 @@ function draw(state: OverlayState): void {
   } else if (settings.minimized && outside && card) {
     // En un mapa con jefe conocido: «Tierney: físico», el nombre sin su título. Si no cabe se recorta el nombre, no el daño.
     const boss = card.bosses[0]!;
-    const here = span("ya", `${card.bosses.length > 1 ? `${card.bosses.length} jefes` : boss.name.split(",")[0]!}:`);
+    // Los jefes se cuentan todos, también los que no caben en la ficha: en Las islas de jade son tres.
+    const here = span("ya", `${card.bosses.length > 1 ? `${card.bosses.length + card.more} jefes` : boss.name.split(",")[0]!}:`);
     const hits = span("dano-corto");
     appendDamage(hits, card.damage, ",");
     pos.replaceChildren(here, hits);
     if (card.verdict && card.verdict.tone !== "bien") pos.append(span(card.verdict.tone === "mal" ? "ojo mal" : "ojo", "⚠"));
+    // El mapa se puede fallar: se dice siempre, también minimizada. No se recorta.
+    if (card.oneTry) pos.append(span("un-intento", ONE_TRY_SHORT));
     pos.className = "con-cuenta";
   } else if (settings.minimized && outside && state.atlas?.nextShort) {
     // En la guarida, ya en mapas: «Atlas: Legado de los precursores». El nombre de la guía va

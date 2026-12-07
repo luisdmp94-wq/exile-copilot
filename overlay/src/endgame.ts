@@ -207,6 +207,29 @@ export interface Verdict {
   text: string;
 }
 
+/**
+ * Mapas que se pueden fallar desde la 1.0: si mueres dentro, el mapa se pierde y no se repite.
+ * Son los seis de las notas del parche 1.0.0 (poe2db, traducidas del chino, NO oficiales:
+ * confirmar con las de GGG el 11-12-2026): The Jade Isles, Sacred Reservoir, Derelict Mansion,
+ * Sealed Vault, The Patriarch Halls y The Matriarch Halls. Los códigos se cruzaron con el
+ * nombre en inglés de `WorldAreas` (archivos del juego, 0.5.5.10); los salones tienen dos
+ * cada uno, el del mapa y el de la misión. Ojo: «Embalse» (MapReservoir) es otro mapa.
+ */
+export const ONE_TRY_MAPS: ReadonlySet<string> = new Set([
+  "MapUberBoss_JadeCitadel",
+  "MapCavernCity",
+  "MapDerelictMansion",
+  "MapVaalVault",
+  "MapMothersoul_Male",
+  "MapMothersoul_Male_Quest",
+  "MapMothersoul_Female",
+  "MapMothersoul_Female_Quest",
+]);
+
+/** La línea de la ficha en esos mapas, y lo mismo en corto para la línea minimizada. */
+export const ONE_TRY_TEXT = "Ojo: si mueres aquí, pierdes el mapa.";
+export const ONE_TRY_SHORT = "1 intento";
+
 export interface BossCard {
   code: string;
   /** El nombre del mapa, como lo enseña el juego. */
@@ -220,6 +243,8 @@ export interface BossCard {
   ailments: Ailment[];
   /** Cómo va el personaje pegado contra eso. Null: no hay personaje o no se sabe nada que venga a cuento. */
   verdict: Verdict | null;
+  /** El mapa se puede fallar: si mueres, se pierde (`ONE_TRY_MAPS`). */
+  oneTry: boolean;
 }
 
 const RES_KEY = { fuego: "fire", hielo: "cold", rayo: "lightning", caos: "chaos" } as const;
@@ -295,6 +320,7 @@ export function bossCardOf(code: string | null, link: OverlayLink | null | undef
     damage,
     ailments: unique(entry.bosses.flatMap((boss) => boss.ailments)),
     verdict: link ? verdictOf(damage, link) : null,
+    oneTry: ONE_TRY_MAPS.has(code),
   };
 }
 

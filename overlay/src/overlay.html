@@ -136,6 +136,8 @@
       #ficha-veredicto.bien { color: var(--verde); }
       #ficha-veredicto.ojo { color: var(--oro); }
       #ficha-veredicto.mal { color: #f09595; }
+      /* El mapa se puede fallar: en oro, como un «ojo», sin rojo ni iconos (el naranja es el del fuego). */
+      #ficha-aviso { color: var(--oro); }
       #ficha-pista { font-size: 11px; color: var(--suave); }
       /* Lo que aconseja el Mentor de la web y las misiones del atlas: listas con casilla. */
       #mentor, #atlas { margin-top: 5px; border-top: 1px solid var(--raya); padding-top: 4px; }
@@ -156,6 +158,8 @@
       #pos .dano-corto { flex: none; }
       #pos .ojo { flex: none; color: var(--oro); }
       #pos .ojo.mal { color: #f09595; }
+      /* Minimizada, en un recuadro fino: que no se lea como un tipo de daño más. */
+      #pos .un-intento { flex: none; margin-left: 2px; padding: 0 4px; border: 1px solid rgba(250, 199, 117, 0.55); border-radius: 3px; font-size: 11px; color: var(--oro); }
 
       /* Paneles: recompensas del acto y ajustes. */
       #resumen, #ajustes { display: none; margin-top: 6px; border-top: 1px solid var(--raya); padding-top: 5px; }
@@ -369,6 +373,7 @@
         </div>
         <div id="ficha-2" class="ficha-linea"></div>
         <div id="ficha-veredicto" hidden></div>
+        <div id="ficha-aviso" hidden></div>
         <div id="ficha-pista" hidden>¿Vas bien contra esto? Trae tu personaje de la web: son dos pasos, en ⚙ → «Tu pj». <span class="apagar" data-raton data-accion="apagar-pista" title="No enseñar más esta línea">no avisar más</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
