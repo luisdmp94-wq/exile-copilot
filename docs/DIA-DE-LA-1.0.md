@@ -264,7 +264,18 @@ nada de esto se sube antes.
     Luis (`.tmp/luis/pregunta.mts`): es de veneno.
   - **Seis mapas se pueden fallar** (si mueres no se repiten): The Jade
     Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch
-    Halls y The Matriarch Halls. El overlay no lo avisa: sin hacer.
+    Halls y The Matriarch Halls. **Hecho en `ventanita-1.0` (f35ca23,
+    7-12), sin publicar:** en esos seis la ficha del jefe añade «Ojo: si
+    mueres aquí, pierdes el mapa.» y la línea minimizada lleva «1 intento».
+    La lista es `ONE_TRY_MAPS` de `overlay/src/endgame.ts`; los códigos se
+    cruzaron con los nombres en inglés de los archivos del juego (Sacred
+    Reservoir es `MapCavernCity`, «Reservorio sagrado», no `MapReservoir`).
+    **Por confirmar el 11 con las notas oficiales de GGG:** que son esos
+    seis y no otros, que se falla con una sola muerte, y si vale también en
+    los salones de la misión (`MapMothersoul_…_Quest`, hoy avisan). Tras
+    `npm run datos`, la prueba «los mapas que se pueden fallar» de
+    `tests/unit/ventanitaFinal.test.ts` salta si un código o un nombre ha
+    cambiado. Si la ficha del jefe está apagada en los ajustes, no avisa.
   - **Los jefes de cada mecánica dan 3 puntos de atlas, antes 6**
     (Expedición no cambia). Los textos del atlas del overlay salen de los
     archivos del juego (`npm run datos` en `overlay/`).
