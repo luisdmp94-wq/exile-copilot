@@ -504,6 +504,23 @@ nada de esto se sube antes.
     se toca hasta el 11. El foro da 403 con `-A "Mozilla/5.0"` a secas:
     hace falta un `User-Agent` de navegador entero.
   - **Web oficial** (`/es/fullrelease`): igual que a las 22:30.
+- **Repaso del 8-12 a las 00:15** (Luis volvió a pegar el encargo del día
+  11). Sin datos nuevos; no se tocó código. RePoE 0.5.5.10, árbol de GGG
+  0.5.5, PoB2 v0.23.1, foro sin notas de la 1.0, notas de poe2db iguales
+  línea por línea (960 de 960), web oficial igual. Dos cosas nuevas:
+  - **poe.ninja ya solo lista Standard y Hardcore.** «Runes of Aldur» sigue
+    contestando si se pide por su nombre (47 monedas), pero ya no sale en
+    `/economy/leagues`. La web coge la primera liga de esa lista
+    (`meta.leagues[0]`), así que **ya enseña Standard sola**, sin tocar
+    Render. `DEFAULT_LEAGUE` solo es el respaldo y el valor de las
+    importaciones: se cambia el 11, con la liga nueva. Ojo ese día: un
+    perfil guardado con una liga que ya no está sale con el desplegable de
+    liga en blanco (`CharacterSection.tsx`).
+  - **poe2db, `/us/Support_Gems`:** ya mezcla unas 20 asistencias de la 1.0
+    (Elemental Penetration, Conceal, Sandstorm, Find Weakness…) con las de
+    la 0.5.5 (Poison I sigue). `/us/Skill_Gems` sigue sin Cyclone. Listado
+    a medias y sin español: **sigue sin servir**; las gemas salen de los
+    archivos del juego.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
