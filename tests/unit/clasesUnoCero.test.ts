@@ -7,6 +7,7 @@ import { CLASS_NAMES } from "../../server/mentor/basicsQuestions.js";
 import { answerPassiveTreeQuestion } from "../../server/mentor/treeQuestion.js";
 import { classInSpanish } from "../../shared/classNames.js";
 import { exportClassName } from "../../shared/passiveTree.js";
+import { CLASS_STARTER_GROUP, SPELL_GROUPS, SPIRIT_GROUP, WEAPON_GROUPS, starterGroupFor } from "../../shared/skillChoice.js";
 import { defaultAttribute } from "../../shared/passiveTreeEdit.js";
 import { visitorProfile } from "../../shared/visitorProfile.js";
 
@@ -76,5 +77,35 @@ describe("Duelista y Sombra, las clases de la 1.0", () => {
     for (const said of ["Con la sombra uso Bola de fuego", "Mi sombra usa Bola de fuego", "Juego una sombra con Bola de fuego"]) {
       expect(answerPassiveTreeQuestion(knowledge, `${said}, ¿dónde pongo los puntos de pasiva?`, visitor, "es"), said).toMatch(/^Desde la salida de la Sombra/);
     }
+  });
+});
+
+/**
+ * Habilidades de inicio (botones al dar de alta y en el árbol). Salen de los
+ * grupos de tallado de los archivos del juego. El 7-12-2026 (juego 0.5.5.10)
+ * no hay grupo de espada ni de daga: Duelista y Sombra escriben su habilidad.
+ * El día del parche `npm run data:gems` traerá los grupos nuevos y la primera
+ * prueba de aquí fallará a propósito: es el aviso para darles sus botones.
+ */
+describe("habilidades de inicio de Duelista y Sombra", () => {
+  const known = new Set<string>([...WEAPON_GROUPS, ...SPELL_GROUPS, SPIRIT_GROUP]);
+  const inGame = [...new Set(knowledge.gems.skills.flatMap((skill) => skill.cutGroups ?? []))];
+  const fresh = inGame.filter((group) => !known.has(group));
+
+  it("los datos del juego no traen un grupo de tallado que la web no conozca", () => {
+    expect(
+      fresh,
+      `Grupos de tallado nuevos: ${fresh.join(", ")}. En shared/skillChoice.ts: añádelos a WEAPON_GROUPS (o SPELL_GROUPS), ` +
+        "GROUP_LABEL y WEAPON_WORDS, y da su grupo a Duelist y Shadow en CLASS_STARTER_GROUP. Después, la prueba de abajo.",
+    ).toEqual([]);
+  });
+
+  it("mientras no haya grupo nuevo, no tienen lista inventada", () => {
+    // Cuando lleguen los datos, cambiar esto por el grupo de cada una.
+    if (fresh.length > 0) return;
+    expect(starterGroupFor("Duelista")).toBeNull();
+    expect(starterGroupFor("Sombra")).toBeNull();
+    expect(Object.keys(CLASS_STARTER_GROUP)).not.toContain("Duelist");
+    expect(Object.keys(CLASS_STARTER_GROUP)).not.toContain("Shadow");
   });
 });

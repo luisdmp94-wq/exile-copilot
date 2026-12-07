@@ -118,6 +118,14 @@ Si ese día se toca el texto de una guía por acto, después: `npm run data:guid
   vale el script antiguo, que lee poe2db (unas 930 visitas por idioma, 4
   minutos): `npm run data:gems:poe2db` y `npm run data:gems:poe2db -- --en`.
   Repetir con el nuevo cuando funcione.
+- **Botones de habilidad de Duelista y Sombra** (entrada de cero, en `web-1.0`
+  desde el 7-12). Las habilidades de inicio salen del grupo de tallado de cada
+  clase. El juego 0.5.5.10 no trae grupo de espada ni de daga, así que esas
+  dos clases escriben su habilidad. Al regenerar las gemas fallará a propósito
+  `tests/unit/clasesUnoCero.test.ts` («grupos de tallado nuevos: …»): añadir
+  esos grupos en `shared/skillChoice.ts` (`WEAPON_GROUPS`, `GROUP_LABEL`,
+  `WEAPON_WORDS`) y dar el suyo a `Duelist` y `Shadow` en
+  `CLASS_STARTER_GROUP`. Después, recorrer el alta en móvil con las dos.
 - Una línea en inglés dentro del archivo español = el juego aún no la ha
   traducido (el 3-12 pasaba con las tres «Retirada»). No es un fallo.
 
