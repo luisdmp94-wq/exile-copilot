@@ -13,8 +13,8 @@ import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { canonicalSkillName, isKnownSkillName, sameSkillName } from "@/lib/skillNames";
 import { StarterSkillButtons } from "@/components/StarterSkillButtons";
-import { useStarterSkills } from "@/hooks/useStarterSkills";
-import { GROUP_LABEL, isSpellGroup, starterGroupFor } from "@shared/skillChoice.js";
+import { useClassStyle, useStarterSkills } from "@/hooks/useStarterSkills";
+import { GROUP_LABEL, isSpellGroup } from "@shared/skillChoice.js";
 import { texts, useLang, useText } from "@/i18n/lang";
 
 /**
@@ -72,9 +72,14 @@ const TEXT = texts(
     buildHelp: "Di con qué haces daño (caos, fuego, hielo, rayo o físico) y si llevas esbirros. Es lo que más me ayuda.",
     skillsLabel: "3. Tus habilidades",
     typeAndEnter: "Escribe una y pulsa Intro",
-    // Con qué empieza la clase, según los grupos de tallado del juego («maza», «ocultismo»).
-    starterHint: (start: string, spells: boolean) =>
-      `Tu clase empieza con ${spells ? `hechizos de ${start}` : start}. Toca la habilidad que uses, o déjalo para luego: se cambia cuando quieras.`,
+    // Con qué empieza la clase y cómo se juega, contado en los datos del juego (grupos de tallado y etiquetas).
+    classPick: "Toca una clase y te cuento con qué empieza.",
+    classIntro: (start: string, spells: boolean, count: number, traits: string) =>
+      spells
+        ? `Empieza con habilidades de ${start} (sin arma fija). Hay ${count}: sobre todo ${traits}.`
+        : `Empieza con ${start}. Hay ${count} habilidades de ${start}: sobre todo ${traits}.`,
+    and: "y",
+    starterHint: "Las primeras de tu clase. Toca la que uses, o déjalo para luego: se cambia cuando quieras.",
     starterGroup: "Habilidades de inicio de tu clase",
     otherSkill: "¿Llevas otra? Escríbela",
     add: "Añadir",
@@ -106,8 +111,13 @@ const TEXT = texts(
     buildHelp: "Say what you deal damage with (chaos, fire, cold, lightning or physical) and whether you use minions. That helps me most.",
     skillsLabel: "3. Your skills",
     typeAndEnter: "Type one and press Enter",
-    starterHint: (start: string, spells: boolean) =>
-      `Your class starts with ${spells ? `${start} spells` : `a ${start}`}. Tap the skill you use, or leave it for later: you can change it any time.`,
+    classPick: "Tap a class and I'll tell you what it starts with.",
+    classIntro: (start: string, spells: boolean, count: number, traits: string) =>
+      spells
+        ? `Starts with ${start} skills (no fixed weapon). There are ${count}: mostly ${traits}.`
+        : `Starts with a ${start}. There are ${count} ${start} skills: mostly ${traits}.`,
+    and: "and",
+    starterHint: "Your class's first skills. Tap the one you use, or leave it for later: you can change it any time.",
     starterGroup: "Your class's starting skills",
     otherSkill: "Using another one? Type it",
     add: "Add",
@@ -249,7 +259,12 @@ function QuickCharacterForm({
   const [error, setError] = useState<string | null>(null);
   // Quien empieza de cero no sabe escribir su habilidad: se le enseñan las de inicio de su clase.
   const starters = useStarterSkills(characterClass || null);
-  const starterGroup = starterGroupFor(characterClass || null);
+  const style = useClassStyle(characterClass || null);
+  const styleTraits = style
+    ? style.traits.length > 1
+      ? `${style.traits.slice(0, -1).join(", ")} ${t.and} ${style.traits[style.traits.length - 1]}`
+      : (style.traits[0] ?? "")
+    : "";
 
   useEffect(() => {
     let cancelled = false;
@@ -369,6 +384,17 @@ function QuickCharacterForm({
             </Button>
           ))}
         </div>
+        {/* Presenta la clase al tocarla: tocando varias se comparan sin salir de aquí. */}
+        {characterClass === "" ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t.classPick}</p>
+        ) : (
+          style &&
+          styleTraits !== "" && (
+            <p className="mt-2 text-xs leading-relaxed text-foreground/85" aria-live="polite" data-testid="alta-con-que-empieza">
+              {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
+            </p>
+          )
+        )}
       </fieldset>
 
       <div>
@@ -400,9 +426,7 @@ function QuickCharacterForm({
         </Label>
         {starters.length > 0 && (
           <>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground" data-testid="alta-con-que-empieza">
-              {starterGroup ? t.starterHint(GROUP_LABEL[lang][starterGroup] ?? starterGroup, isSpellGroup(starterGroup)) : null}
-            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.starterHint}</p>
             <div className="mt-2">
               <StarterSkillButtons
                 skills={starters}

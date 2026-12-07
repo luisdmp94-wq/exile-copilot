@@ -164,3 +164,54 @@ export function starterSkills(choices: readonly SkillChoice[], characterClass: s
   const first = Math.min(...inGroup.map((skill) => skill.grade));
   return inGroup.filter((skill) => skill.grade === first).sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/**
+ * Etiquetas del juego que dicen cómo se juega una habilidad, con la palabra
+ * que se le enseña al jugador. Las demás (AdE, Duración, Repetible…) las lleva
+ * casi todo o son de mecánica interna: no presentan una clase.
+ */
+export const STYLE_TAGS: Readonly<Record<string, Record<AdviceLang, string>>> = {
+  Ataque: { es: "ataques", en: "attacks" },
+  Hechizo: { es: "hechizos", en: "spells" },
+  Esbirro: { es: "esbirros", en: "minions" },
+  "Cuerpo a cuerpo": { es: "cuerpo a cuerpo", en: "melee" },
+  Proyectil: { es: "proyectiles", en: "projectiles" },
+  Embate: { es: "embates", en: "slams" },
+  Golpe: { es: "golpes", en: "strikes" },
+  Munición: { es: "munición", en: "ammunition" },
+  Granada: { es: "granadas", en: "grenades" },
+  Transformación: { es: "transformaciones", en: "shapeshifting" },
+  Fuego: { es: "fuego", en: "fire" },
+  Hielo: { es: "hielo", en: "cold" },
+  Rayo: { es: "rayo", en: "lightning" },
+  Caos: { es: "caos", en: "chaos" },
+  Físico: { es: "daño físico", en: "physical damage" },
+};
+
+export interface ClassStyle {
+  group: WeaponGroup | SpellGroup;
+  /** Cuántas habilidades tiene ese grupo en el juego. */
+  count: number;
+  /** Lo que más se repite entre ellas, de más a menos («ataques», «cuerpo a cuerpo»). Tres, o cuatro si empatan. */
+  traits: string[];
+}
+
+/**
+ * Cómo se juega lo que da el arma con la que empieza una clase (7-12-2026: el
+ * hermano de Luis pedía que la web presentara cada personaje). Se cuenta: de
+ * las habilidades de ese grupo, qué etiquetas del juego llevan más. No dice
+ * qué clase es mejor ni calcula daño.
+ */
+export function classStyle(choices: readonly SkillChoice[], characterClass: string | null | undefined, lang: AdviceLang): ClassStyle | null {
+  const group = starterGroupFor(characterClass);
+  if (group === null) return null;
+  const inGroup = choices.filter((skill) => skill.groups.includes(group));
+  if (inGroup.length === 0) return null;
+  const counts = new Map<string, number>();
+  for (const skill of inGroup) for (const tag of skill.tags) if (STYLE_TAGS[tag]) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  // Lo que lleva menos de una de cada cuatro no define el grupo.
+  const ranked = [...counts.entries()].filter(([, count]) => count * 4 >= inGroup.length).sort((a, b) => b[1] - a[1]);
+  const cut = ranked[2]?.[1] ?? 0;
+  const top = ranked.filter(([, count], index) => index < 3 || count === cut).slice(0, 4);
+  return { group, count: inGroup.length, traits: top.map(([tag]) => STYLE_TAGS[tag][lang]) };
+}

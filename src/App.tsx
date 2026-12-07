@@ -408,7 +408,8 @@ const APP_TEXT = texts(
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
     doorCharacter: "Enseñarle mi personaje",
     doorZero: "Empiezo de cero",
-    doorZeroHook: "Dime tu clase y te guío: habilidades y árbol.",
+    // «Primero enseña a usarla» (el hermano de Luis, 7-12-2026): qué va a pasar, en tres pasos cortos.
+    doorZeroSteps: ["Dime tu clase y tu nivel.", "Te pinto tu camino en el árbol de pasivas.", "Pregúntale al Mentor lo que no entiendas."],
     doorGuide: "Guía de tu acto",
     doorOverlay: "Overlay de Exile Copilot",
     doorOverlayTesting: "En pruebas",
@@ -490,7 +491,7 @@ const APP_TEXT = texts(
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
     doorCharacter: "Show it my character",
     doorZero: "I'm starting from scratch",
-    doorZeroHook: "Tell me your class and I'll guide you: skills and tree.",
+    doorZeroSteps: ["Tell me your class and level.", "I'll draw your path on the passive tree.", "Ask the Mentor whatever you don't get."],
     doorGuide: "Your act's guide",
     doorOverlay: "Exile Copilot overlay",
     doorOverlayTesting: "In testing",
@@ -2214,17 +2215,24 @@ export default function App() {
                     primera pantalla. Quien empieza de cero tiene aquí su botón. */}
                 <button
                   type="button"
-                  className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3 text-left transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3 text-left transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   data-testid="portada-empiezo-de-cero"
                   onClick={() => {
                     setQuickCompleting(false);
                     setQuickCreateOpen(true);
                   }}
                 >
-                  <Sprout className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <Sprout className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-semibold text-foreground">{t.doorZero}</span>
-                    <span className="block text-sm text-muted-foreground">{t.doorZeroHook}</span>
+                    <span className="mt-1 flex flex-col gap-0.5" data-testid="portada-como-se-usa">
+                      {t.doorZeroSteps.map((step, index) => (
+                        <span key={step} className="flex gap-2 text-sm text-muted-foreground">
+                          <span className="w-3 shrink-0 font-semibold text-primary">{index + 1}</span>
+                          <span>{step}</span>
+                        </span>
+                      ))}
+                    </span>
                   </span>
                   <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 </button>

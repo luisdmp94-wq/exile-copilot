@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { starterSkills, type SkillChoice } from "@shared/skillChoice.js";
+import { classStyle, starterSkills, type ClassStyle, type SkillChoice } from "@shared/skillChoice.js";
 import { api } from "@/lib/api";
 import { useLang } from "@/i18n/lang";
 
@@ -23,6 +23,19 @@ function loadSkillChoices(lang: "es" | "en"): Promise<SkillChoice[]> {
  * Devuelve [] mientras carga, si falla o si la clase no tiene lista.
  */
 export function useStarterSkills(characterClass: string | null | undefined): SkillChoice[] {
+  const choices = useSkillChoices();
+  return useMemo(() => (choices ? starterSkills(choices, characterClass) : []), [choices, characterClass]);
+}
+
+/** Cómo se juega lo que da el arma con la que empieza esa clase; null mientras carga o si la clase no tiene lista. */
+export function useClassStyle(characterClass: string | null | undefined): ClassStyle | null {
+  const { lang } = useLang();
+  const choices = useSkillChoices();
+  return useMemo(() => (choices ? classStyle(choices, characterClass, lang) : null), [choices, characterClass, lang]);
+}
+
+/** La lista del idioma de la web, o null mientras carga o si falla. */
+function useSkillChoices(): SkillChoice[] | null {
   const { lang } = useLang();
   const [choices, setChoices] = useState<{ lang: string; skills: SkillChoice[] } | null>(null);
   useEffect(() => {
@@ -38,8 +51,5 @@ export function useStarterSkills(characterClass: string | null | undefined): Ski
       cancelled = true;
     };
   }, [lang]);
-  return useMemo(
-    () => (choices?.lang === lang ? starterSkills(choices.skills, characterClass) : []),
-    [choices, lang, characterClass],
-  );
+  return choices?.lang === lang ? choices.skills : null;
 }
