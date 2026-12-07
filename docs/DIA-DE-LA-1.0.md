@@ -483,6 +483,27 @@ nada de esto se sube antes.
   - **El 11 queda:** todo lo de datos (pasos 2, 3, 3 bis y 4), el nombre
     del juego para «suministros», dónde está Varek y qué da, y mirar que
     PoB2 escribe «Master-at-Arms» así.
+- **Repaso del 7-12 a las 23:40** (Luis pegó el encargo del día 11 cuatro
+  días antes). Ninguna fuente de datos ha cambiado; no se tocó código.
+  - **Hora del lanzamiento** (cuentas atrás de la portada de poe2db):
+    servidores cerrados el **11-12 a las 08:00** (hora de Luis, 07:00 UTC,
+    «1.0 Realm down») y lanzamiento a las **20:00** (19:00 UTC). Los datos
+    del juego no pueden llegar antes de esa hora: no gastar un chat antes.
+  - **RePoE** 0.5.5.10 (último commit, 29-11). **GGG, árbol:** 0.5.5
+    (bd87e651). **PoB2:** v0.23.1; ramas `beta` y `dev` sin nada de la 1.0.
+  - **poe2db:** notas iguales letra por letra que las de las 22:13;
+    `/us/Skill_Gems` sin Cyclone y `/us/Support_Gems` con Poison I.
+    Enlace nuevo en la portada, `/passive-1.0/`: solo posiciones de nodos,
+    sin nombres ni efectos; no sirve. `/sp/Cyclone` dice «Ciclón», pero es
+    la gema a medio hacer de la 0.5.5 (su lista de asistencias aún trae
+    Sangrado I-IV): no usarla. `Master_Smiths_Bench` y `Varek`, 404.
+  - **Foro de GGG:** sin notas de la 1.0. Hilo nuevo de las 22:37,
+    «0.5.5h Restart» (4023015): **acaban las ligas Runes of Aldur y
+    Forbidden Rites** y los personajes pasan a Standard. poe.ninja sigue
+    sirviendo Runes of Aldur (47 monedas a las 23:35): `DEFAULT_LEAGUE` no
+    se toca hasta el 11. El foro da 403 con `-A "Mozilla/5.0"` a secas:
+    hace falta un `User-Agent` de navegador entero.
+  - **Web oficial** (`/es/fullrelease`): igual que a las 22:30.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
