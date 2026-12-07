@@ -1772,8 +1772,8 @@ export function CraftingCoach({
             />
           )}
           {items.length > 1 && (
-            <details className="rounded-md border border-border/70 px-2.5 py-2 text-xs">
-              <summary className="cursor-pointer font-medium">{t.workWithAnother}</summary>
+            <details className="rounded-md border border-border/70 px-2.5 py-1 text-xs">
+              <summary className="cursor-pointer py-1.5 font-medium">{t.workWithAnother}</summary>
               <ul className="mt-2 flex flex-col gap-1.5" data-testid="coach-piezas-importadas">
                 {items.map((item) => (
                   <li key={item.id}>

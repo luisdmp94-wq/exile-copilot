@@ -47,6 +47,19 @@ export function useClassStyles(classes: readonly string[]): Array<{ characterCla
   }, [choices, classes, lang]);
 }
 
+/**
+ * El nombre de una habilidad en el idioma de la web. Un personaje traído de
+ * PoB2 (o el ejemplo) las guarda en inglés, y la tarjeta de al lado, el árbol,
+ * ya las dice en español. Lo que no está en la lista se deja como viene.
+ */
+export function useSkillDisplayName(): (name: string) => string {
+  const choices = useSkillChoices();
+  return useMemo(() => {
+    const byAlias = new Map((choices ?? []).map((skill) => [skill.alias.trim().toLowerCase(), skill.name]));
+    return (name: string) => byAlias.get(name.trim().toLowerCase()) ?? name;
+  }, [choices]);
+}
+
 /** La lista del idioma de la web, o null mientras carga o si falla. */
 function useSkillChoices(): SkillChoice[] | null {
   const { lang } = useLang();
