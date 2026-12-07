@@ -20,7 +20,7 @@ import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
-import type { GuideKnowledge } from "./guideKnowledge.js";
+import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
 import { answerQuestItemQuestion } from "./questItems.js";
 import {
   ANNOUNCED_1_0,
@@ -847,6 +847,52 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
       ? "Show me your character (“Show it my character”) and I'll tell you what you in particular are missing. Meanwhile: “How do I raise my resistances?”."
       : "Enséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?».",
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// «¿Cómo mato a <un jefe que no está en las guías>?»
+// ---------------------------------------------------------------------------
+
+const KILL_ASK =
+  /\b(?:como (?:mato|matar|se mata|derroto|derrotar|venzo|vencer|le gano|gano)|how (?:do|can|to) (?:i |you )?(?:kill|beat|defeat))\s+(?:a la |a los |a las |al |a |el |la |the )?(.+)$/;
+/** «…a Inocencio en el acto 5»: el nombre acaba donde empieza el sitio. */
+const AFTER_NAME = /\s(?:en|del|de la|de los|con|que|in|of|with|from|at)\s.*$/;
+/** «¿Cómo mato a los enemigos más rápido?» no nombra a nadie. */
+const NOT_A_NAME =
+  /\b(?:jefes?|boss(?:es)?|enemigos?|monstruos?|bichos?|mobs?|enemies|monsters?|todo|todos|esto|eso|este|ese|esta|esa|this|that|it|him|her|them|mas|rapido|faster|mejor|better|gente|jugadores|players)\b/;
+
+/**
+ * Salió de la lista de preguntas sin respuesta («Como mato a inocencio»,
+ * 7-12-2026): el Mentor soltaba el «esto aún no lo sé» de todo. Ahora dice
+ * que ese jefe no está, cuáles sí y lo único que vale para cualquiera.
+ *
+ * Solo se llama cuando ninguna regla reconoció la pregunta. Empieza por «No
+ * encuentro ningún…» para que siga contando como pregunta sin datos
+ * (`server/mentorUnanswered.ts`): así se sabe qué jefe falta.
+ */
+export function answerUnknownBossQuestion(q: string, ctx: FirstDayContext): string | null {
+  if (!ctx.guides) return null;
+  const asked = KILL_ASK.exec(q.trim());
+  if (!asked) return null;
+  const name = asked[1]!.replace(AFTER_NAME, "").trim();
+  if (name.length < 3 || name.split(" ").length > 4 || NOT_A_NAME.test(name)) return null;
+  if ((guideInQuestion(ctx.guides, q, ctx.lang)?.named.length ?? 0) > 0) return null;
+  const en = ctx.lang === "en";
+  const acts = (en ? ctx.guides.en : ctx.guides.es).map((guide) => guide.act).sort((a, b) => a - b);
+  if (acts.length === 0) return null;
+  const range = acts.length === 1 ? `${acts[0]}` : `${acts[0]} ${en ? "to" : "a"} ${acts[acts.length - 1]}`;
+  const restores = keywordSentence(textsOf(ctx), "Checkpoint", ctx.lang, en ? /flasks/i : /frascos/i);
+  return [
+    en
+      ? `I can't find any boss called ${quote(name, ctx.lang)} in this site's guides, and I won't make it up.`
+      : `No encuentro ningún jefe llamado ${quote(name, ctx.lang)} en las guías de la web, y no me lo voy a inventar.`,
+    en
+      ? `The ones I do have are from acts ${range}. Ask by name or by act: “How do I kill the act ${acts[0]} boss?”.`
+      : `Los que sí tengo son los de los actos ${range}. Pregúntame por su nombre o por el acto: «¿Cómo mato al jefe del acto ${acts[0]}?».`,
+    restores ? `${en ? "For any boss, touch the checkpoint first:" : "Para cualquier jefe, toca antes el punto de control:"} ${quote(restores, ctx.lang)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 // ---------------------------------------------------------------------------
