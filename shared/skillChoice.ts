@@ -188,6 +188,40 @@ export const STYLE_TAGS: Readonly<Record<string, Record<AdviceLang, string>>> = 
   Físico: { es: "daño físico", en: "physical damage" },
 };
 
+/** Las mismas etiquetas dichas de UNA habilidad («embate», «hielo»), más las formas del druida. */
+const STYLE_ONE: Readonly<Record<string, Record<AdviceLang, string>>> = {
+  Hechizo: { es: "hechizo", en: "spell" },
+  Esbirro: { es: "esbirros", en: "minions" },
+  "Cuerpo a cuerpo": { es: "cuerpo a cuerpo", en: "melee" },
+  Proyectil: { es: "proyectil", en: "projectile" },
+  Embate: { es: "embate", en: "slam" },
+  Golpe: { es: "golpe", en: "strike" },
+  Munición: { es: "munición", en: "ammunition" },
+  Granada: { es: "granada", en: "grenade" },
+  Oso: { es: "oso", en: "bear" },
+  Lobo: { es: "lobo", en: "wolf" },
+  Guiverno: { es: "guiverno", en: "wyvern" },
+  Fuego: { es: "fuego", en: "fire" },
+  Hielo: { es: "hielo", en: "cold" },
+  Rayo: { es: "rayo", en: "lightning" },
+  Caos: { es: "caos", en: "chaos" },
+  Físico: { es: "físico", en: "physical" },
+};
+
+/**
+ * En qué se distingue una habilidad de las otras entre las que se elige
+ * (7-12-2026: «¿cómo quieres que sea tu build?»). Son sus etiquetas del juego
+ * que no llevan todas las demás: lo que comparten ya lo dice la presentación
+ * de la clase. Como mucho tres; ninguna si no se distingue en nada.
+ */
+export function skillStyle(skill: SkillChoice, siblings: readonly SkillChoice[], lang: AdviceLang): string[] {
+  const shared = (tag: string) => siblings.length > 1 && siblings.every((other) => other.tags.includes(tag));
+  return skill.tags
+    .filter((tag) => STYLE_ONE[tag] !== undefined && !shared(tag))
+    .slice(0, 3)
+    .map((tag) => STYLE_ONE[tag][lang]);
+}
+
 export interface ClassStyle {
   group: WeaponGroup | SpellGroup;
   /** Cuántas habilidades tiene ese grupo en el juego. */

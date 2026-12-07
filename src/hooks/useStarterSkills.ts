@@ -34,6 +34,19 @@ export function useClassStyle(characterClass: string | null | undefined): ClassS
   return useMemo(() => (choices ? classStyle(choices, characterClass, lang) : null), [choices, characterClass, lang]);
 }
 
+/** Lo mismo para varias clases a la vez, para compararlas; las que no tienen lista no salen. */
+export function useClassStyles(classes: readonly string[]): Array<{ characterClass: string; style: ClassStyle }> {
+  const { lang } = useLang();
+  const choices = useSkillChoices();
+  return useMemo(() => {
+    if (!choices) return [];
+    return classes.flatMap((characterClass) => {
+      const style = classStyle(choices, characterClass, lang);
+      return style ? [{ characterClass, style }] : [];
+    });
+  }, [choices, classes, lang]);
+}
+
 /** La lista del idioma de la web, o null mientras carga o si falla. */
 function useSkillChoices(): SkillChoice[] | null {
   const { lang } = useLang();

@@ -51,7 +51,8 @@ export type Family =
   | "trigger"
   | "spirit"
   | "mark"
-  | "slow";
+  | "slow"
+  | "stun";
 
 export type WeaponKind =
   | "wand"
@@ -229,6 +230,8 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
       add("dot", weight, skill.name);
       if (skill.main) dotMain = true;
     }
+    // Las que dicen que aturden: sirve para explicar los nodos «contra enemigos aturdidos».
+    if (/aturd|\bstun/.test(text)) add("stun", weight, skill.name);
     if (/envenen|veneno|poison/.test(text)) add("poison", weight, skill.name);
     if (/sangrad|bleed/.test(text)) add("bleed", weight, skill.name);
     if (/ignici|ignite/.test(text)) add("ignite", weight, skill.name);
@@ -668,16 +671,67 @@ function best(
   return winner;
 }
 
-const REASON_TEXT: Record<ReasonId, Record<TreeLang, (skills: string) => string>> = {
+/** Lo que hace falta para escribir un motivo con sentido: de qué daño se habla y cómo concuerda la frase. */
+interface ReasonInfo {
+  /** Varias habilidades (o «tus primeras habilidades»): el verbo va en plural. */
+  plural: boolean;
+  /** El tipo de daño que nombra el nodo y que el personaje usa; null si es daño a secas. */
+  kind: Family | null;
+  /** El motivo anterior ya nombró a estas mismas habilidades: no se repiten. */
+  repeated: boolean;
+}
+
+const KIND_TEXT: Partial<Record<Family, Record<TreeLang, string>>> = {
+  melee: { es: "el daño cuerpo a cuerpo", en: "melee damage" },
+  projectile: { es: "el daño de proyectiles", en: "projectile damage" },
+  chaos: { es: "el daño de caos", en: "chaos damage" },
+  fire: { es: "el daño de fuego", en: "fire damage" },
+  cold: { es: "el daño de hielo", en: "cold damage" },
+  lightning: { es: "el daño de rayo", en: "lightning damage" },
+  physical: { es: "el daño físico", en: "physical damage" },
+  dot: { es: "el daño con el tiempo", en: "damage over time" },
+  spell: { es: "el daño de hechizos", en: "spell damage" },
+  attack: { es: "el daño de ataques", en: "attack damage" },
+};
+
+/** Del más concreto al más general: «cuerpo a cuerpo» dice más que «de ataques». */
+const KIND_ORDER: Family[] = ["melee", "projectile", "chaos", "fire", "cold", "lightning", "physical", "dot", "spell", "attack"];
+
+const REASON_TEXT: Record<ReasonId, Record<TreeLang, (skills: string, info: ReasonInfo) => string>> = {
   level: { es: (s) => `Sube un nivel ${s}.`, en: (s) => `Raises ${s} by one level.` },
-  damage: { es: (s) => `Más daño para ${s}.`, en: (s) => `More damage for ${s}.` },
+  // 7-12-2026: el hermano de Luis quería el motivo con sustancia («si vas por
+  // aquí es daño de embate… aturdimiento»), no un «más daño» a secas.
+  damage: {
+    es: (s, { kind, plural, repeated }) => {
+      const what = kind ? KIND_TEXT[kind]?.es : undefined;
+      if (!what) return repeated ? "Y también más daño." : `Más daño para ${s}.`;
+      return repeated ? `Sube también ${what}.` : `Sube ${what}: es el que ${plural ? "hacen" : "hace"} ${s}.`;
+    },
+    en: (s, { kind, plural, repeated }) => {
+      const what = kind ? KIND_TEXT[kind]?.en : undefined;
+      if (!what) return repeated ? "And more damage too." : `More damage for ${s}.`;
+      return repeated ? `It also raises ${what}.` : `Raises ${what}: that is what ${s} ${plural ? "deal" : "deals"}.`;
+    },
+  },
   curse: { es: (s) => `Tus maldiciones (${s}) pegan más fuerte.`, en: (s) => `Your curses (${s}) hit harder.` },
   duration: { es: (s) => `Duran más los efectos de ${s}.`, en: (s) => `The effects of ${s} last longer.` },
   minion: { es: (s) => `Ayuda a tus esbirros (${s}).`, en: (s) => `It helps your minions (${s}).` },
-  area: { es: (s) => `Más área para ${s}.`, en: (s) => `More area for ${s}.` },
-  castSpeed: { es: () => "Lanzas tus hechizos más rápido.", en: () => "You cast your spells faster." },
-  attackSpeed: { es: () => "Atacas más rápido.", en: () => "You attack faster." },
-  crit: { es: (s) => `Más críticos para ${s}.`, en: (s) => `More critical hits for ${s}.` },
+  area: {
+    es: (s, { repeated }) => `Más área${repeated ? "" : ` para ${s}`}: llega a más enemigos a la vez.`,
+    en: (s, { repeated }) => `More area${repeated ? "" : ` for ${s}`}: it reaches more enemies at once.`,
+  },
+  castSpeed: {
+    es: () => "Lanzas tus hechizos más rápido: más daño en el mismo tiempo.",
+    en: () => "You cast your spells faster: more damage in the same time.",
+  },
+  attackSpeed: {
+    es: () => "Atacas más rápido: más golpes en el mismo tiempo.",
+    en: () => "You attack faster: more hits in the same time.",
+  },
+  crit: {
+    es: (s, { repeated }) => `Más críticos${repeated ? "" : ` para ${s}`}: algunos impactos hacen mucho más daño.`,
+    en: (s, { repeated }) => `More critical hits${repeated ? "" : ` for ${s}`}: some hits deal much more damage.`,
+  },
   projectile: { es: (s) => `Tus proyectiles (${s}) van más rápido.`, en: (s) => `Your projectiles (${s}) fly faster.` },
   life: { es: () => "Más vida, que es tu defensa.", en: () => "More life, which is your defence." },
   energyShield: { es: () => "Más escudo de energía, que es tu defensa.", en: () => "More energy shield, which is your defence." },
@@ -708,7 +762,7 @@ const REASON_FAMILY: Partial<Record<ReasonId, Family[]>> = {
   level: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "minion"],
   // «Daño de proyectiles» ayuda a las que disparan proyectiles, no a todas
   // (2-12-2026: «Tiros de honda» decía «más daño para Contagio», que no dispara nada).
-  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "projectile", "dot"],
+  damage: ["chaos", "fire", "cold", "lightning", "physical", "spell", "attack", "melee", "projectile", "dot"],
   curse: ["curse"],
   duration: ["duration"],
   minion: ["minion"],
@@ -727,6 +781,32 @@ function joinNames(names: string[], lang: TreeLang): string {
   return `${list[0]} ${lang === "es" ? "y" : "and"} ${list[1]}`;
 }
 
+/** Con qué palabra nombra el árbol (en inglés) cada tipo de daño. */
+const FAMILY_WORDS: Partial<Record<Family, RegExp>> = {
+  chaos: /\bchaos\b/,
+  fire: /\bfire\b|\belemental\b/,
+  cold: /\bcold\b|\belemental\b/,
+  lightning: /\blightning\b|\belemental\b/,
+  physical: /\bphysical\b/,
+  spell: /\bspells?\b/,
+  attack: /\battacks?\b/,
+  melee: /\bmelee\b/,
+  projectile: /\bprojectiles?\b/,
+  minion: /\bminions?\b/,
+  dot: /\bover time\b|\bwither/,
+};
+
+function mainFirst(names: string[], build: BuildProfile): string[] {
+  const main = build.ctx.skills.filter((skill) => skill.main).map((skill) => skill.name);
+  return [...new Set(names)].sort((a, b) => Number(main.includes(b)) - Number(main.includes(a)));
+}
+
+/** El tipo de daño que el nodo nombra y que alguna habilidad del personaje hace. */
+function damageKind(node: TreeNodeData, build: BuildProfile): Family | null {
+  const text = node.statsEn.join(" ").toLowerCase();
+  return KIND_ORDER.find((family) => (FAMILY_WORDS[family]?.test(text) ?? false) && (build.skillsBy[family]?.length ?? 0) > 0) ?? null;
+}
+
 /** Las habilidades a las que de verdad toca esta línea (las principales delante). */
 function skillsFor(reason: ReasonId, node: TreeNodeData, build: BuildProfile): string[] {
   const families = REASON_FAMILY[reason] ?? [];
@@ -736,38 +816,46 @@ function skillsFor(reason: ReasonId, node: TreeNodeData, build: BuildProfile): s
     return (namedHere.length > 0 ? namedHere : Object.entries(build.heralds)).map(([, name]) => name);
   }
   const named = families.filter((family) => {
-    if (reason === "level" || reason === "damage") {
-      const words: Partial<Record<Family, RegExp>> = {
-        chaos: /\bchaos\b/,
-        fire: /\bfire\b|\belemental\b/,
-        cold: /\bcold\b|\belemental\b/,
-        lightning: /\blightning\b|\belemental\b/,
-        physical: /\bphysical\b/,
-        spell: /\bspells?\b/,
-        attack: /\battacks?\b/,
-        projectile: /\bprojectiles?\b/,
-        minion: /\bminions?\b/,
-        dot: /\bover time\b|\bwither/,
-      };
-      return words[family]?.test(text) ?? false;
-    }
+    if (reason === "level" || reason === "damage") return FAMILY_WORDS[family]?.test(text) ?? false;
     return true;
   });
   const pool = (named.length > 0 ? named : families).flatMap((family) => build.skillsBy[family] ?? []);
-  const main = build.ctx.skills.filter((skill) => skill.main).map((skill) => skill.name);
-  const unique = [...new Set(pool)];
-  return unique.sort((a, b) => Number(main.includes(b)) - Number(main.includes(a)));
+  return mainFirst(pool, build);
 }
 
 function reasonsFor(node: TreeNodeData, value: NodeValue, build: BuildProfile, lang: TreeLang): string[] {
   const out: string[] = [];
+  // «Tus primeras habilidades» es un solo nombre para varias: también va en plural.
+  const pluralOf = (names: string[]) =>
+    names.slice(0, 2).length > 1 || build.ctx.skills.filter((skill) => skill.name === names[0]).length > 1;
+  let previous: string | null = null;
   for (const reason of value.reasons) {
-    const names = skillsFor(reason, node, build);
+    const kind = reason === "damage" ? damageKind(node, build) : null;
+    const names = kind ? mainFirst(build.skillsBy[kind] ?? [], build) : skillsFor(reason, node, build);
     const needsNames = REASON_FAMILY[reason] !== undefined;
     if (needsNames && names.length === 0) continue;
-    const text = REASON_TEXT[reason][lang](joinNames(names, lang));
+    const joined = joinNames(names, lang);
+    const text = REASON_TEXT[reason][lang](joined, { plural: pluralOf(names), kind, repeated: needsNames && joined === previous });
     if (!out.includes(text)) out.push(text);
+    if (needsNames) previous = joined;
     if (out.length === 2) break;
+  }
+  // El aturdimiento no puntúa aparte, pero explica el nodo: «pega más a los
+  // aturdidos» solo dice algo si se cuenta que el personaje aturde.
+  const stunners = mainFirst(build.skillsBy.stun ?? [], build);
+  if (out.length > 0 && out.length < 2 && stunners.length > 0) {
+    const text = node.statsEn.join(" ").toLowerCase();
+    const joined = joinNames(stunners, lang);
+    const plural = pluralOf(stunners);
+    if (/\bstunned enemies\b|\bheavy stunned\b/.test(text)) {
+      if (lang === "es") {
+        out.push(joined === previous ? "Pega más fuerte a los enemigos aturdidos, y tú los aturdes." : `Pega más fuerte a los enemigos aturdidos, y ${joined} los ${plural ? "aturden" : "aturde"}.`);
+      } else {
+        out.push(joined === previous ? "It hits stunned enemies harder, and you stun them." : `It hits stunned enemies harder, and ${joined} ${plural ? "stun" : "stuns"} them.`);
+      }
+    } else if (/\bstun buildup\b/.test(text)) {
+      out.push(lang === "es" ? "Además aturdes antes a los enemigos." : "You also stun enemies sooner.");
+    }
   }
   if (out.length === 0) out.push(lang === "es" ? "Encaja con lo que usa tu personaje." : "It fits what your character uses.");
   return out;

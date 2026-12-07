@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CharacterProfileSchema } from "../../shared/domain.js";
 import { buildTreeGraph, classStartFor } from "../../shared/passiveTree.js";
 import { treeRequestFromProfile } from "../../shared/passiveTreeRequest.js";
-import { CLASS_STARTER_GROUP, classStyle, starterGroupFor, starterSkills } from "../../shared/skillChoice.js";
+import { CLASS_STARTER_GROUP, classStyle, skillStyle, starterGroupFor, starterSkills } from "../../shared/skillChoice.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { advisePassiveTree, loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
@@ -177,5 +177,68 @@ describe("el aviso de la mascota a quien empieza de cero", () => {
       "warning",
     );
     expect(contextualMentorCue({ type: "profileIncomplete", profileName: "X", missing: ["equipo"] }).title).toBe("Me faltan datos de X");
+  });
+});
+
+describe("el porqué de cada paso del árbol dice algo (7-12-2026, cuarta vuelta)", () => {
+  // «Si vas por aquí es daño de embate… aturdimiento»: el motivo nombra el tipo
+  // de daño que sube el nodo y, si el nodo premia aturdir, que el personaje aturde.
+  it("al guerrero con Embate rodante le dice qué daño sube y que él aturde", () => {
+    const advice = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", ["Embate rodante"]), "es"));
+    const reasons = advice.offence.flatMap((step) => step.reasons);
+    expect(reasons.some((reason) => /Sube el daño (cuerpo a cuerpo|de ataques): es el que hace Embate rodante\./.test(reason))).toBe(true);
+    expect(reasons.some((reason) => /aturd/.test(reason))).toBe(true);
+    expect(reasons.every((reason) => reason !== "Más daño para Embate rodante.")).toBe(true);
+  });
+
+  it("sin habilidad dicha, el verbo va en plural con «tus primeras habilidades»", () => {
+    const advice = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", []), "es"), { classStarters: true });
+    const reasons = advice.offence.flatMap((step) => step.reasons);
+    expect(reasons.some((reason) => /es el que hacen tus primeras habilidades\./.test(reason))).toBe(true);
+    expect(reasons.some((reason) => /hace tus primeras habilidades/.test(reason))).toBe(false);
+  });
+
+  it("no repite el nombre de la habilidad en el segundo motivo", () => {
+    for (const className of Object.keys(CLASS_STARTER_GROUP)) {
+      const advice = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer(className, []), "es"), { classStarters: true });
+      for (const step of advice.offence) {
+        const mentions = step.reasons.join(" ").split("tus primeras habilidades").length - 1;
+        expect(mentions, `${className}: ${step.reasons.join(" ")}`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+  it("en inglés concuerda igual", () => {
+    const one = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Warrior", ["Rolling Slam"]), "en"));
+    expect(one.offence.flatMap((step) => step.reasons).some((reason) => /that is what Rolling Slam deals\./.test(reason))).toBe(true);
+    const many = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Warrior", []), "en"), { classStarters: true });
+    expect(many.offence.flatMap((step) => step.reasons).some((reason) => /that is what your first skills deal\./.test(reason))).toBe(true);
+  });
+});
+
+describe("«¿cómo quieres jugar?»: en qué se distingue cada habilidad de inicio", () => {
+  const es = skillChoices(gems, locale, "es");
+  const en = skillChoices(gems, locale, "en");
+
+  it("al guerrero le separa el golpe de los embates, sin repetir lo que comparten", () => {
+    const starters = starterSkills(es, "Guerrero");
+    const style = (name: string) => skillStyle(starters.find((skill) => skill.name === name)!, starters, "es");
+    expect(style("Destrozahuesos")).toEqual(["golpe"]);
+    expect(style("Embate rodante")).toEqual(["embate"]);
+    expect(style("Terremoto")).toEqual(["embate"]);
+  });
+
+  it("cada clase tiene al menos dos estilos distintos entre sus primeras, y nunca más de tres palabras", () => {
+    for (const className of Object.keys(CLASS_STARTER_GROUP)) {
+      const starters = starterSkills(es, className);
+      const styles = starters.map((skill) => skillStyle(skill, starters, "es"));
+      expect(styles.every((style) => style.length <= 3), className).toBe(true);
+      expect(new Set(styles.map((style) => style.join("·"))).size, className).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("en inglés salen las mismas, traducidas", () => {
+    const starters = starterSkills(en, "Warrior");
+    expect(skillStyle(starters.find((skill) => skill.name === "Rolling Slam")!, starters, "en")).toEqual(["slam"]);
   });
 });

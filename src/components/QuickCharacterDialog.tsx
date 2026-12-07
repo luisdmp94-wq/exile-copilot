@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { canonicalSkillName, isKnownSkillName, sameSkillName } from "@/lib/skillNames";
 import { StarterSkillButtons } from "@/components/StarterSkillButtons";
-import { useClassStyle, useStarterSkills } from "@/hooks/useStarterSkills";
+import { MentorMini } from "@/components/ContextualMentor";
+import { useClassStyle, useClassStyles, useStarterSkills } from "@/hooks/useStarterSkills";
 import { GROUP_LABEL, isSpellGroup } from "@shared/skillChoice.js";
 import { texts, useLang, useText } from "@/i18n/lang";
 
@@ -84,7 +85,11 @@ const TEXT = texts(
         ? `Empieza con habilidades de ${start} (sin arma fija). Hay ${count}: sobre todo ${traits}.`
         : `Empieza con ${start}. Hay ${count} habilidades de ${start}: sobre todo ${traits}.`,
     and: "y",
-    starterHint: "Las primeras de tu clase. Toca la que uses, o déjalo para luego: se cambia cuando quieras.",
+    compareAll: (count: number) => `¿No sabes cuál? Compara las ${count}`,
+    compareRow: (start: string, spells: boolean, traits: string) => (spells ? `sin arma fija (${start}): ${traits}` : `con ${start}: ${traits}`),
+    // «¿Cómo quieres que sea tu build?»: se contesta eligiendo entre las primeras de la clase, que dicen en qué se distinguen.
+    styleLabel: "3. ¿Cómo quieres jugar?",
+    starterHint: "Son las primeras habilidades de tu clase. Toca la que más te guste, o déjalo para luego: se cambia cuando quieras.",
     starterGroup: "Habilidades de inicio de tu clase",
     otherSkill: "¿Llevas otra? Escríbela",
     add: "Añadir",
@@ -122,7 +127,10 @@ const TEXT = texts(
         ? `Starts with ${start} skills (no fixed weapon). There are ${count}: mostly ${traits}.`
         : `Starts with a ${start}. There are ${count} ${start} skills: mostly ${traits}.`,
     and: "and",
-    starterHint: "Your class's first skills. Tap the one you use, or leave it for later: you can change it any time.",
+    compareAll: (count: number) => `Not sure which? Compare all ${count}`,
+    compareRow: (start: string, spells: boolean, traits: string) => (spells ? `no fixed weapon (${start}): ${traits}` : `with a ${start}: ${traits}`),
+    styleLabel: "3. How do you want to play?",
+    starterHint: "These are your class's first skills. Tap the one you like most, or leave it for later: you can change it any time.",
     starterGroup: "Your class's starting skills",
     otherSkill: "Using another one? Type it",
     add: "Add",
@@ -265,11 +273,10 @@ function QuickCharacterForm({
   // Quien empieza de cero no sabe escribir su habilidad: se le enseñan las de inicio de su clase.
   const starters = useStarterSkills(characterClass || null);
   const style = useClassStyle(characterClass || null);
-  const styleTraits = style
-    ? style.traits.length > 1
-      ? `${style.traits.slice(0, -1).join(", ")} ${t.and} ${style.traits[style.traits.length - 1]}`
-      : (style.traits[0] ?? "")
-    : "";
+  const joinTraits = (traits: readonly string[]) =>
+    traits.length > 1 ? `${traits.slice(0, -1).join(", ")} ${t.and} ${traits[traits.length - 1]}` : (traits[0] ?? "");
+  const styleTraits = style ? joinTraits(style.traits) : "";
+  const allStyles = useClassStyles(CHARACTER_CLASSES);
 
   useEffect(() => {
     let cancelled = false;
@@ -389,17 +396,48 @@ function QuickCharacterForm({
             </Button>
           ))}
         </div>
-        {/* Presenta la clase al tocarla: tocando varias se comparan sin salir de aquí. */}
-        {characterClass === "" ? (
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t.classPick}</p>
-        ) : (
-          style &&
-          styleTraits !== "" && (
-            <p className="mt-2 text-xs leading-relaxed text-foreground/85" aria-live="polite" data-testid="alta-con-que-empieza">
-              {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
-            </p>
-          )
-        )}
+        {/* La mascota presenta la clase al tocarla, y deja compararlas todas sin salir de aquí. */}
+        <div className="mt-3 flex items-start gap-2.5" data-testid="alta-mascota">
+          <MentorMini />
+          <div className="min-w-0 flex-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-foreground/85">
+            <div aria-live="polite">
+              {characterClass === "" ? (
+                <p className="text-muted-foreground">{t.classPick}</p>
+              ) : (
+                style &&
+                styleTraits !== "" && (
+                  <p data-testid="alta-con-que-empieza">
+                    {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
+                  </p>
+                )
+              )}
+            </div>
+            {allStyles.length > 1 && (
+              <details className="mt-1" data-testid="alta-comparar-clases">
+                <summary className="cursor-pointer text-primary">{t.compareAll(allStyles.length)}</summary>
+                <ul className="mt-1.5 space-y-1">
+                  {allStyles.map((row) => (
+                    <li key={row.characterClass}>
+                      <button
+                        type="button"
+                        className="text-left hover:underline"
+                        onClick={() => {
+                          setCharacterClass(row.characterClass);
+                          setError(null);
+                        }}
+                      >
+                        <span className="font-semibold text-foreground">{shownClass(row.characterClass)}</span>{" "}
+                        <span className="text-muted-foreground">
+                          {t.compareRow(GROUP_LABEL[lang][row.style.group] ?? row.style.group, isSpellGroup(row.style.group), joinTraits(row.style.traits))}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        </div>
       </fieldset>
 
       <div>
@@ -427,7 +465,7 @@ function QuickCharacterForm({
           htmlFor="alta-habilidad"
           className="text-sm font-medium text-foreground"
         >
-          {t.skillsLabel}
+          {starters.length > 0 ? t.styleLabel : t.skillsLabel}
         </Label>
         {starters.length > 0 && (
           <>
