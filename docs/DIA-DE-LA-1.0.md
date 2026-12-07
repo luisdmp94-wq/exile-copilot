@@ -276,6 +276,10 @@ nada de esto se sube antes.
     `npm run datos`, la prueba «los mapas que se pueden fallar» de
     `tests/unit/ventanitaFinal.test.ts` salta si un código o un nombre ha
     cambiado. Si la ficha del jefe está apagada en los ajustes, no avisa.
+    **Repasado el 7-12 a las 11:20:** GGG aún no había publicado las notas
+    de la 1.0 (lo último, 0.5.5h del 18-11). Las de poe2db, bajadas otra
+    vez, dan los mismos seis y la misma frase («If you die in them, you
+    will not be able to attempt them again»). Sigue sin confirmar.
   - **Los jefes de cada mecánica dan 3 puntos de atlas, antes 6**
     (Expedición no cambia). Los textos del atlas del overlay salen de los
     archivos del juego (`npm run datos` en `overlay/`).
@@ -286,8 +290,19 @@ nada de esto se sube antes.
     cambian aleaciones, Flux y orbes de fractura: nombres en español, con
     los textos del juego.
   - **Liga «Conquerors of Wraeclast»** (Warrick, alijos de suministros en
-    las zonas de la campaña, tropas, castillos): el Mentor no sabe nada.
-    Respuesta por escribir, con las notas oficiales delante.
+    las zonas de la campaña, tropas, castillos). **Respuesta del Mentor
+    escrita en `web-1.0` (df90c64, 7-12), en borrador:** contesta a «¿qué
+    es la liga nueva?», «¿quién es Warrick?» y «¿qué hago con los
+    suministros?» con cuatro líneas y el detalle plegado
+    (`server/mentor/leagueOneZero.ts`, prueba
+    `tests/unit/leagueOneZero.test.ts`). De GGG solo sale el nombre de la
+    liga; lo demás, de las notas traducidas de poe2db, y el detalle lo
+    dice. **El 11, con las notas oficiales delante:** 1) comprobar que se
+    llama Warrick y que los alijos son como dice; 2) poner los nombres del
+    juego en español (hoy «suministros» y «Waystones» son míos); 3) cambiar
+    las citas y la fuente por el hilo del foro, con su fecha, y quitar el
+    aviso de «no son las notas de GGG»; 4) rellenar lo que hoy contesta
+    «aún no lo sé»: dónde está Warrick y qué da por los suministros.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
