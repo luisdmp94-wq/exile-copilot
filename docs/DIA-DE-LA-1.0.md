@@ -306,6 +306,30 @@ nada de esto se sube antes.
     las citas y la fuente por el hilo del foro, con su fecha, y quitar el
     aviso de «no son las notas de GGG»; 4) rellenar lo que hoy contesta
     «aún no lo sé»: dónde está Warrick y qué da por los suministros.
+- **Repaso de todo el «4 bis», 7-12 a las 11:30** (foro y poe2db a la vez).
+  El foro de GGG sigue sin notas de la 1.0: en «Patch Notes» lo último es
+  0.5.5h (18-11) y en «Announcements» no hay hilo de la liga. Todo sale de
+  poe2db (`/us/Version_1.0.0`, traducción de las notas chinas). No hubo que
+  cambiar código en ninguna de las dos ramas.
+  - **Igual que el 7-12 por la mañana, letra por letra (poe2db):** las
+    nueve frases de la liga que cita el Mentor; los seis mapas y su frase;
+    fuera los interludios y sus seis misiones; actos 5 y 6; 6 huecos de
+    vial; veneno a 3 s y fuera Poison I-III, Bleed I-IV y Armour Break
+    I-III; 3 puntos de atlas por jefe de mecánica (Expedición no cambia);
+    «Master Smith's Bench»; Renly y Una en el acto 1; «Infiltrator» y
+    «Master-at-Arms».
+  - **Sigue sin decirlo ninguna fuente:** dónde está Warrick; qué da por
+    los suministros; si los salones de la misión (`_Quest`) también se
+    fallan; la penalización de resistencias de los actos 5 y 6; cómo se
+    llaman sus zonas en el registro; ningún nombre en español (la página
+    `/sp/Version_1.0.0` de poe2db está en inglés; `/us/Warrick` no existe).
+  - Dato nuevo: la tabla de ligas de poe2db (`/us/League`) pone la liga con
+    fecha 12-12-2026. El Mentor dice «11 de diciembre (hora del Pacífico)»,
+    que es lo que anunció GGG: no se toca.
+  - Copia de las notas de hoy, en texto, para comparar el día 11:
+    `.tmp/notas-1.0/poe2db-us-2026-12-07-1129.txt` (no va a git). Para
+    preguntar al Mentor de la rama: `.tmp/luis/pregunta-web10.mts`, lanzado
+    desde el worktree.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
