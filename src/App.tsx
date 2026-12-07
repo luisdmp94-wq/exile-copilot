@@ -2251,7 +2251,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="py-2 font-semibold text-primary underline-offset-4 hover:underline"
                     data-testid="portada-crear-personaje"
                     onClick={() => {
                       setQuickCompleting(false);
@@ -2262,7 +2262,7 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     data-testid="portada-guia"
                     onClick={() => {
                       setGuideSlug(DEFAULT_GUIDE_SLUG);

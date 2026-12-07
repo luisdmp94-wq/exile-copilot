@@ -5,6 +5,7 @@ import { classInSpanish } from "@shared/classNames.js";
 import { exportClassName } from "@shared/passiveTree.js";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useSkillDisplayName } from "@/hooks/useStarterSkills";
 import { texts, useLang, useText } from "@/i18n/lang";
 
 const TEXT = texts(
@@ -115,7 +116,11 @@ export function CharacterGuideCard({
   const { lang } = useLang();
   const exportedClass = exportClassName(profile.characterClass);
   const className_ = exportedClass === null ? null : lang === "es" ? classInSpanish(exportedClass) : exportedClass;
-  const skills = profile.skills.map((setup) => (setup.mainSkill || setup.label || "").trim()).filter(Boolean);
+  const skillName = useSkillDisplayName();
+  const skills = profile.skills
+    .map((setup) => (setup.mainSkill || setup.label || "").trim())
+    .filter(Boolean)
+    .map(skillName);
   return (
     <section
       id="guia-personaje"
