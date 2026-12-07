@@ -1,0 +1,122 @@
+/**
+ * «¿Qué trae la 1.0?» (7-12-2026): lo esencial en cuatro líneas y el detalle plegado.
+ *
+ * Sustituye a la respuesta de «anunciado», que solo valía con los datos de la
+ * web en 0.x y contaba el anuncio y poco más. Esta vale antes y después del
+ * 11-12, también con los datos ya en 1.x.
+ *
+ * OJO, BORRADOR HASTA EL 11-12, como `leagueOneZero.ts`: de Grinding Gear
+ * Games son la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases
+ * y el nombre de la liga (`ANNOUNCED_1_0`), y lo del Duelista (`DUELIST_PRESS`).
+ * Todo lo demás sale de las notas del parche 1.0.0 que publica poe2db, que son
+ * una traducción de las notas chinas: por eso no están en `officialSources.ts`
+ * y el detalle plegado lo dice. El día de la 1.0 (docs/DIA-DE-LA-1.0.md, paso
+ * «4 bis») se contrasta con las notas oficiales y se ponen los nombres del
+ * juego en español.
+ *
+ * Ni IA ni memoria: cada dato de la respuesta está en una de las citas.
+ */
+import type { AdviceLang } from "../../shared/supportGemAdvice.js";
+import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
+import { LEAGUE_NOTES_TRANSLATED, shownDate } from "./leagueOneZero.js";
+import { ANNOUNCED_1_0, DUELIST_PRESS } from "./officialSources.js";
+
+/**
+ * Notas del parche 1.0.0 en poe2db (traducción, no oficial). Frases copiadas
+ * tal cual; «6 was 3» es como poe2db escribe el valor nuevo y el viejo.
+ */
+export const ONE_ZERO_NOTES_TRANSLATED = {
+  source: LEAGUE_NOTES_TRANSLATED.source,
+  fetchedAt: LEAGUE_NOTES_TRANSLATED.fetchedAt,
+  /** No son las notas de GGG: traducción de las chinas. */
+  official: false,
+  quotes: {
+    acts: "The full release adds Acts 5 and 6, bringing the story of Path of Exile 2 to its conclusion. Return to a catastrophe-ravaged Oriath, carve your way through, and put an end to the threat of the Twilight Order and the Beast once and for all!",
+    areas: "Acts 5 and 6 contain over 24 different areas to explore, each with its own unique discoveries.",
+    bosses: "Face 18 new Unique Bosses and take on over 20 new Elite Rare Monster encounters.",
+    duelistAscendancies: "Added two new Ascendancy Classes for the Duelist: the Knight and the Master-at-Arms.",
+    shadowAscendancies: "Added two new Ascendancy Classes for the Shadow: the Assassin and the Infiltrator.",
+    swords: "Added over 40 new Sword Base Types.",
+    daggers: "Added over 20 new Dagger Base Types.",
+    traps: "Added over 20 new Trap Base Types.",
+    interludes:
+      "As the Interludes have been removed, the following quests have been retired: Recruit the Ezomytes, Recruit the Maraketh, Recruit the Vaal, Clearing the Way, Howling Winds and The Siege of Oriath.",
+    charms: "The maximum number of Charm Slots is now 6 was 3.",
+    poisonDuration: "The base duration of Poison is now 3 seconds was 2 seconds.",
+    poisonChance: "The Passive Skill Tree, Corrupted base type modifiers and Jewels no longer grant chance to Poison.",
+    maps: "The following Maps can now be failed. If you die in them, you will not be able to attempt them again: The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls and The Matriarch Halls.",
+    earlyAccess:
+      "With the full release, character creation will be closed in the Early Access realm. You will still be able to access all characters created and items obtained during Early Access.",
+  },
+} as const;
+
+const CLASSES_RE = /\bclases?\b|\bclass(?:es)?\b|\bascendenc|\bascendanc/;
+const ACTS_RE = /\bactos?\b|\bacts?\b|\bcampana\b|\bcampaign\b/;
+
+/** El resumen de la 1.0. Empieza por lo que se pregunta: las clases, los actos o todo. */
+export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: string; now?: Date }): string {
+  const en = ctx.lang === "en";
+  const out = (ctx.now ?? new Date()).toISOString().slice(0, 10) >= ANNOUNCED_1_0.releaseDate;
+  const league = ANNOUNCED_1_0.league;
+  const [shadow, duelist] = ANNOUNCED_1_0.classes;
+  const focus = CLASSES_RE.test(q) ? "classes" : ACTS_RE.test(q) ? "acts" : "all";
+
+  const lines = en
+    ? {
+        date: out
+          ? "1.0 came out on December 11 (Pacific time) and the game became free to play."
+          : "1.0 comes out on December 11 (Pacific time) and the game becomes free to play.",
+        acts: "Acts 5 and 6: the campaign is complete. The Interludes are gone.",
+        classes: `Two new classes: ${shadow.en} and ${duelist.en}, with two ascendancies each.`,
+        league: `New league: “${league}”. Ask me “What is the new league?”.`,
+      }
+    : {
+        date: out
+          ? "La 1.0 salió el 11 de diciembre (hora del Pacífico) y el juego pasó a ser gratis."
+          : "La 1.0 sale el 11 de diciembre (hora del Pacífico) y el juego pasa a ser gratis.",
+        acts: "Actos 5 y 6: la campaña queda completa. Los interludios desaparecen.",
+        classes: `Dos clases nuevas: ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»), con dos ascendencias cada una.`,
+        league: `Liga nueva: «${league}». Pregúntame «¿Qué es la liga nueva?».`,
+      };
+  const order =
+    focus === "classes"
+      ? [lines.classes, lines.acts, lines.league, lines.date]
+      : focus === "acts"
+        ? [lines.acts, lines.classes, lines.league, lines.date]
+        : [lines.date, lines.acts, lines.classes, lines.league];
+  const main = [order[0], ...order.slice(1).map((line) => `• ${line}`)].join("\n");
+
+  // Con los datos de la web aún en 0.x, de lo nuevo no se puede aconsejar: se dice.
+  const oldData = /^0\./.test(ctx.patch.trim());
+  const announcedAt = shownDate(ANNOUNCED_1_0.postedAt, ctx.lang);
+  const pressAt = shownDate(DUELIST_PRESS.postedAt, ctx.lang);
+  const readAt = shownDate(ONE_ZERO_NOTES_TRANSLATED.fetchedAt, ctx.lang);
+  const thread = ANNOUNCED_1_0.source.replace(/^https?:\/\/(?:www\.)?/, "");
+  const notes = ONE_ZERO_NOTES_TRANSLATED.source.replace(/^https?:\/\//, "");
+  const detail = en
+    ? [
+        "• Acts 5 and 6: you return to Oriath. Over 24 areas and 18 new unique bosses.",
+        "• Ascendancies: Duelist, Knight and Master-at-Arms; Shadow, Assassin and Infiltrator.",
+        "• The Duelist fights in melee with a sword, and handles sword and shield.",
+        "• New weapons: swords, daggers and traps.",
+        "• Charms: up to 6 slots, it was 3.",
+        "• Poison: lasts 3 seconds, it was 2. The passive tree and jewels no longer give chance to poison.",
+        "• Six maps can be failed: if you die inside, you can't try them again.",
+        "• Your Early Access characters stay, with their items. No new characters can be made in that realm.",
+        oldData ? `• My gem, tree and item data is still from patch ${ctx.patch}: I can't advise you on the new classes yet.` : "",
+        `Source: the date, free to play, Acts 5 and 6, the two classes and the league's name, from Grinding Gear Games' ExileCon announcement (${announcedAt}, ${thread}); the Duelist, from its press release (${pressAt}). The rest, from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and a name may change. No AI.`,
+      ]
+    : [
+        "• Actos 5 y 6: vuelves a Oriath. Más de 24 zonas y 18 jefes únicos nuevos.",
+        "• Ascendencias: Duelista, «Knight» y «Master-at-Arms»; Sombra, «Assassin» e «Infiltrator». Los nombres en español llegan con el juego.",
+        "• El Duelista pelea cuerpo a cuerpo con espada, y maneja espada y escudo.",
+        "• Armas nuevas: espadas, dagas y trampas.",
+        "• Viales: hasta 6 huecos, antes 3.",
+        "• Veneno: dura 3 segundos, antes 2. El árbol y las joyas ya no dan probabilidad de envenenar.",
+        "• Seis mapas se pueden fallar: si mueres dentro, no puedes repetirlos.",
+        "• Tus personajes del acceso anticipado se conservan, con sus objetos. En ese reino ya no se crean personajes nuevos.",
+        oldData ? `• Mis datos de gemas, árbol y objetos aún son del parche ${ctx.patch}: de las clases nuevas todavía no puedo aconsejarte.` : "",
+        `Fuente: la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases y el nombre de la liga, del anuncio de Grinding Gear Games en la ExileCon (${announcedAt}, ${thread}); lo del Duelista, de su nota de prensa (${pressAt}). Lo demás, de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG y algún nombre puede cambiar. Sin IA.`,
+      ];
+  return foldedMentorAnswer(main, detail.filter(Boolean).join("\n"), ctx.lang);
+}

@@ -22,15 +22,13 @@ import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuesti
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import type { GuideKnowledge } from "./guideKnowledge.js";
 import { answerLeagueOneZero } from "./leagueOneZero.js";
+import { answerOneZeroSummary } from "./oneZeroSummary.js";
 import { answerQuestItemQuestion } from "./questItems.js";
 import {
-  ANNOUNCED_1_0,
-  DUELIST_PRESS,
   GROUP_PLAY,
   HOODED_ONE_QUEST,
   MORE_VS_INCREASED,
   OFFICIAL_FORUM,
-  OFFICIAL_READ_AT,
   RESPEC_PATCH_NOTES,
   TRADE_FAQ,
   TRADE_PATCH_NOTES,
@@ -163,52 +161,16 @@ const NAMES_1_0 = /\b1 0\b|\bversion 1\b|\blanzamiento\b|\bacceso anticipado\b|\
 /** Pregunta por un parche que ya ha salido: de esos no hay notas en los datos. */
 const PAST_PATCH = /\bultimo parche\b|\bnotas del? parche\b|\bpatch notes\b|\blatest patch\b|\bque (?:ha )?cambi(?:a|o|ado)\b/;
 
-/**
- * Lo anunciado para la 1.0 (1-12-2026). Solo vale mientras los datos de la
- * web sean de antes de la 1.0: el día que se pongan al día, el anuncio sobra
- * y vuelve el «esto aún no lo sé» de siempre hasta que se escriba otra cosa.
- */
-function announced10(ctx: FirstDayContext): string | null {
-  if (!/^0\./.test(ctx.patch.trim())) return null;
-  const en = ctx.lang === "en";
-  const out = (ctx.now ?? new Date()).toISOString().slice(0, 10) >= ANNOUNCED_1_0.releaseDate;
-  const [shadow, duelist] = ANNOUNCED_1_0.classes;
-  const today = classList(ctx.lang).length;
-  const lead = en
-    ? out
-      ? `Announced for 1.0, due out on December 11 (Pacific time): two new classes, ${shadow.en} and ${duelist.en}. My data is still from patch ${ctx.patch}, so all I know about them is the announcement.`
-      : `Announced, not playable yet: 1.0 brings two new classes, ${shadow.en} and ${duelist.en}. It comes out on December 11 (Pacific time).`
-    : out
-      ? `Anunciado para la 1.0, que salía el 11 de diciembre (hora del Pacífico): dos clases nuevas, ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»). Mis datos aún son del parche ${ctx.patch}, así que de ellas solo sé el anuncio.`
-      : `Anunciado, aún no jugable: la 1.0 trae dos clases nuevas, ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»). Sale el 11 de diciembre (hora del Pacífico).`;
-  return en
-    ? join([
-        lead,
-        `Grinding Gear Games says so in its ExileCon announcement (${shownDate(ANNOUNCED_1_0.postedAt, "en")}): “master two new classes, Shadow and Duelist”. About the Duelist, its press release (${shownDate(DUELIST_PRESS.postedAt, "en")}) says it is a sword-focused melee class, the game's first with a sword, and a master of sword and shield.`,
-        `From the same announcement: Acts 5 and 6, which complete the campaign; a new endgame storyline; the “${ANNOUNCED_1_0.league}” league; massive balance changes; and the game becomes free to play.`,
-        `Which ascendancies and skills they'll have I don't know yet: I haven't read it in an official source, and I won't make it up. ${
-          today > 0 ? `What I have is patch ${ctx.patch}, with today's ${today} classes: ask me “Which class is best to start?” and I'll show them.` : ""
-        }`.trim(),
-        `Source: the official forum, ${OFFICIAL_FORUM} (read on ${OFFICIAL_READ_AT}), no AI. For the rest: ${OFFICIAL_SITE}.`,
-      ])
-    : join([
-        lead,
-        `Lo dice Grinding Gear Games en su anuncio de la ExileCon (${shownDate(ANNOUNCED_1_0.postedAt, "es")}): «master two new classes, Shadow and Duelist». Del Duelista, su nota de prensa (${shownDate(DUELIST_PRESS.postedAt, "es")}) dice que es una clase de cuerpo a cuerpo centrada en la espada, la primera del juego que la lleva, y que maneja espada y escudo.`,
-        `Del mismo anuncio: los actos 5 y 6, que completan la campaña; una historia nueva para el final del juego; la liga «${ANNOUNCED_1_0.league}»; cambios de balance grandes; y el juego pasa a ser gratis.`,
-        `Qué ascendencias y habilidades tendrán, esto aún no lo sé: no lo he leído en una fuente oficial, y no me lo invento. ${
-          today > 0 ? `Lo que tengo es el parche ${ctx.patch}, con las ${today} clases de hoy: pregúntame «¿Qué clase es mejor para empezar?» y te las enseño.` : ""
-        }`.trim(),
-        `Fuente: el foro oficial, ${OFFICIAL_FORUM} (leído el ${shownDate(OFFICIAL_READ_AT, "es")}), sin IA. Para lo demás: ${OFFICIAL_SITE}.`,
-      ]);
-}
-
 function answerPatchNews(q: string, ctx: FirstDayContext): string | null {
   if (!isPatchNewsQuestion(q)) return null;
   const en = ctx.lang === "en";
-  const announced = announced10(ctx);
-  // «¿Qué clases nuevas trae la 1.0?», «¿hay clases nuevas?»: lo anunciado. «¿Qué cambió en el último parche?» no es eso.
-  if (announced && (NAMES_1_0.test(q) || !PAST_PATCH.test(q))) return announced;
-  const next = announced
+  const patch = ctx.patch.trim();
+  const before10 = /^0[.]/.test(patch);
+  const on10 = /^1[.]0(?:[.]|$)/.test(patch);
+  // «¿Qué trae la 1.0?», «¿hay clases nuevas?»: el resumen de la 1.0, antes y después de que salga.
+  // «¿Qué cambió en el último parche?» solo es eso cuando el último parche es la 1.0.
+  if (NAMES_1_0.test(q) || on10 || (before10 && !PAST_PATCH.test(q))) return answerOneZeroSummary(q, ctx);
+  const next = before10
     ? en
       ? "What comes next is announced, though: 1.0, on December 11. Ask me “What does 1.0 bring?”."
       : "Lo próximo sí está anunciado: la 1.0, el 11 de diciembre. Pregúntame «¿Qué trae la 1.0?»."

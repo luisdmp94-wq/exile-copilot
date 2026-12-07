@@ -386,33 +386,31 @@ describe("monedas, oro y comercio", () => {
     expect(isTradeQuestion(" cuanto vale mi arma en el mercado ")).toBe(false);
   });
 
-  it("la 1.0: lo anunciado por GGG, dicho como anuncio, y lo que no se sabe", async () => {
+  it("la 1.0: el resumen, empezando por las clases si se pregunta por ellas", async () => {
     for (const ask of [asVisitor, withExample]) {
       const answer = (await ask("¿Qué clases nuevas trae la 1.0?")).answer;
-      expect(answer).toContain("dos clases nuevas, Sombra y Duelista («Shadow» y «Duelist»)");
-      expect(answer).toContain("«master two new classes, Shadow and Duelist»");
-      expect(answer).toContain("los actos 5 y 6");
-      expect(answer).toContain("Qué ascendencias y habilidades tendrán, esto aún no lo sé");
-      expect(answer).toContain("pathofexile.com/forum");
-      // Ni una ascendencia de las clases nuevas: no se ha leído en una fuente oficial.
-      expect(answer).not.toMatch(/Asesin|Assassin|Infiltr|Knight|Caballero|Master-at-Arms/i);
+      expect(answer.startsWith("Dos clases nuevas: Sombra y Duelista («Shadow» y «Duelist»)")).toBe(true);
+      expect(answer).toContain("Actos 5 y 6");
+      expect(answer).toContain("view-thread/4012710");
+      // Las ascendencias salen de las notas traducidas: en inglés y diciendo de dónde.
+      expect(answer).toContain("«Knight» y «Master-at-Arms»");
+      expect(answer).toContain("no son las notas de GGG");
     }
     expect((await asVisitor("¿hay clases nuevas?")).answer).toContain("Sombra y Duelista");
-    expect((await asVisitor("What new classes does 1.0 bring?", "en")).answer).toContain("two new classes, Shadow and Duelist");
+    expect((await asVisitor("What new classes does 1.0 bring?", "en")).answer.startsWith("Two new classes: Shadow and Duelist")).toBe(true);
   });
 
-  it("la 1.0: «aún no jugable» solo hasta el día que sale, y nada de anuncio con los datos ya en la 1.0", () => {
+  it("la 1.0: «sale» hasta el día que sale, «salió» después, y sigue contestando con los datos ya en la 1.0", () => {
     const ask = (patch: string, day: string) =>
-      answerFirstDayQuestion(normalizeQuestion("¿Qué clases nuevas trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T12:00:00Z`) })!;
-    expect(ask("0.5.5", "2026-12-10").startsWith("Anunciado, aún no jugable: la 1.0 trae dos clases nuevas")).toBe(true);
+      answerFirstDayQuestion(normalizeQuestion("¿Qué trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T12:00:00Z`) })!;
+    expect(ask("0.5.5", "2026-12-10").startsWith("La 1.0 sale el 11 de diciembre")).toBe(true);
     const launchDay = ask("0.5.5", "2026-12-11");
-    expect(launchDay.startsWith("Anunciado para la 1.0, que salía el 11 de diciembre")).toBe(true);
-    expect(launchDay).not.toContain("aún no jugable");
-    expect(launchDay).toContain("Mis datos aún son del parche 0.5.5");
-    // Con los datos de la web ya en la 1.0, el anuncio sobra: vuelve el «esto aún no lo sé» de siempre.
+    expect(launchDay.startsWith("La 1.0 salió el 11 de diciembre")).toBe(true);
+    expect(launchDay).toContain("aún son del parche 0.5.5");
+    // Con los datos de la web ya en la 1.0, el resumen sigue; sobra el aviso de los datos viejos.
     const after = ask("1.0.0", "2026-12-12");
-    expect(after.startsWith("Esto aún no lo sé")).toBe(true);
-    expect(after).not.toContain("Anunciado");
+    expect(after.startsWith("La 1.0 salió el 11 de diciembre")).toBe(true);
+    expect(after).not.toContain("aún son del parche");
   });
 
   it("un parche que ya salió no es la 1.0: «esto aún no lo sé», con el parche de los datos y lo próximo", async () => {

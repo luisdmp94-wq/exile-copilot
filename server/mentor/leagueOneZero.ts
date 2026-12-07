@@ -62,7 +62,7 @@ export function isLeagueOneZeroQuestion(q: string): boolean {
   return LEAGUE_RE.test(q);
 }
 
-const shownDate = (iso: string, lang: AdviceLang) => {
+export const shownDate = (iso: string, lang: AdviceLang) => {
   const [year, month, day] = iso.split("-").map(Number);
   return lang === "en" ? iso : `${day}-${month}-${year}`;
 };
