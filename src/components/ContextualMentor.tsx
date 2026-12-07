@@ -228,6 +228,15 @@ function MentorRobot({
   );
 }
 
+/** La mascota en pequeño y quieta, para acompañar una frase suya fuera de su rincón (el alta del personaje). */
+export function MentorMini() {
+  return (
+    <span className="mentor-mini" aria-hidden="true">
+      <MentorRobot state="ready" source="guide" />
+    </span>
+  );
+}
+
 /** Se decide una vez, al cargar: en Navidad, o con `?gorro=1` para verlo antes. */
 const SHOW_CHRISTMAS_HAT =
   typeof window !== "undefined" && (isChristmasSeason(new Date()) || hatRequested(window.location.search));

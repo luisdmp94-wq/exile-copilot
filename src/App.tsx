@@ -401,6 +401,9 @@ const APP_TEXT = texts(
     planLoading: "Preparando el plan y el mercado…",
     guidesLoading: "Abriendo las guías…",
     planTitle: "Decide el rumbo antes de gastar",
+    planTooEarly: (level: number) =>
+      `A nivel ${level} esto aún no te hace falta: son builds para el final del juego. Ahora lo tuyo es el árbol y la guía de tu acto.`,
+    planGoCharacter: "Ir a mi personaje",
     moreQuestions: "Otras dudas de cada partida",
     doorTitle: "Pregúntale al Mentor de PoE2",
     doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
@@ -484,6 +487,9 @@ const APP_TEXT = texts(
     planLoading: "Getting the plan and market ready…",
     guidesLoading: "Opening the guides…",
     planTitle: "Pick your direction before spending",
+    planTooEarly: (level: number) =>
+      `At level ${level} you don't need this yet: these are endgame builds. For now, follow your tree and your act guide.`,
+    planGoCharacter: "Go to my character",
     moreQuestions: "Other questions every run has",
     doorTitle: "Ask the PoE2 Mentor",
     doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
@@ -2710,6 +2716,18 @@ export default function App() {
                     </h2>
                   </div>
                 </header>
+                {/* 7-12-2026: quien empieza (nivel 3) abría Plan y veía builds de nivel 68 sin saber si eran para él. */}
+                {character.profile !== null && character.profile.level !== null && character.profile.level <= NEWCOMER_MAX_LEVEL && (
+                  <p
+                    className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+                    data-testid="plan-aun-no"
+                  >
+                    <span className="min-w-0 flex-1 basis-56">{t.planTooEarly(character.profile.level)}</span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => navigateWorkspace("expediente")}>
+                      {t.planGoCharacter}
+                    </Button>
+                  </p>
+                )}
                 {savedNextAction && (
                   <section
                     className="mb-6 flex flex-col gap-3 rounded-md border border-primary/35 bg-primary/[0.04] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"

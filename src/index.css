@@ -371,6 +371,21 @@
     animation: mentor-robot-hover 3.4s ease-in-out infinite;
   }
 
+  .mentor-mini {
+    flex: none;
+  }
+
+  .mentor-mini .mentor-robot {
+    width: 3.2rem;
+    height: 3.6rem;
+    animation: none;
+    filter: none;
+  }
+
+  .mentor-mini .mentor-robot__shadow {
+    display: none;
+  }
+
   .mentor-robot__art {
     position: absolute;
     z-index: 1;

@@ -77,6 +77,7 @@ export type CoachPhase = "choose" | "recommend" | "hold" | "await-result" | "res
 const TEXT = texts(
   {
     copyHint: "En PoE2, pasa el ratón por el objeto y pulsa Ctrl+Alt+C; luego pégalo aquí.",
+    copyHintPhone: "Eso se hace en el ordenador donde juegas. Si estás en el móvil, abre esta página allí.",
     // Recomendación
     practiceTitle: "Esta es una pieza de práctica.",
     exampleTitle: "Esta pieza pertenece al personaje de ejemplo.",
@@ -274,6 +275,7 @@ const TEXT = texts(
   },
   {
     copyHint: "In PoE2, hover over the item and press Ctrl+Alt+C, then paste it here.",
+    copyHintPhone: "That is done on the computer you play on. If you are on your phone, open this page there.",
     // Recommendation
     practiceTitle: "This is a practice item.",
     exampleTitle: "This item belongs to the example character.",
@@ -1247,6 +1249,10 @@ export function CraftingCoach({
         </h2>
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
           {t.copyHint}
+        </p>
+        {/* En el móvil no hay Ctrl+Alt+C: se dice dónde se hace (recorrido del 7-12-2026). */}
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:hidden" data-testid="coach-aviso-movil">
+          {t.copyHintPhone}
         </p>
         <Button className="mt-4" type="button" onClick={onPasteItem} data-testid="coach-pegar-objeto">
           <ClipboardPaste className="size-4" aria-hidden="true" />

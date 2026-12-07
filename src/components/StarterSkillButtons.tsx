@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
-import type { SkillChoice } from "@shared/skillChoice.js";
+import { skillStyle, type SkillChoice } from "@shared/skillChoice.js";
+import { useLang } from "@/i18n/lang";
 import { cn } from "@/lib/utils";
 
 interface StarterSkillButtonsProps {
@@ -13,12 +14,14 @@ interface StarterSkillButtonsProps {
   testId?: string;
 }
 
-/** Una fila por habilidad: su nombre y qué hace, en una frase. Se elige con un toque. */
+/** Una fila por habilidad: su nombre, en qué se distingue de las otras y qué hace, en una frase. Se elige con un toque. */
 export function StarterSkillButtons({ skills, isPicked, onPick, disabled = false, label, testId }: StarterSkillButtonsProps) {
+  const { lang } = useLang();
   return (
     <ul className="flex flex-col gap-1.5" role="group" aria-label={label} data-testid={testId}>
       {skills.map((skill) => {
         const picked = isPicked(skill);
+        const style = skillStyle(skill, skills, lang);
         return (
           <li key={skill.name}>
             <button
@@ -34,6 +37,11 @@ export function StarterSkillButtons({ skills, isPicked, onPick, disabled = false
               <span className="block text-sm font-semibold text-foreground">
                 {picked && <Check className="mr-1 inline size-3.5 text-primary" aria-hidden="true" />}
                 {skill.name}
+                {style.length > 0 && (
+                  <span className="ml-2 text-[11px] font-medium uppercase tracking-wide text-primary/90" data-testid="habilidad-estilo">
+                    {style.join(" · ")}
+                  </span>
+                )}
               </span>
               <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{skill.summary}</span>
             </button>

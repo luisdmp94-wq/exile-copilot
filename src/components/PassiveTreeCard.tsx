@@ -316,7 +316,7 @@ function Step({
       </div>
       {wayCount > 0 && (
         <details className="mt-2 text-xs text-muted-foreground" data-testid="arbol-camino">
-          <summary className="cursor-pointer select-none hover:text-foreground">{t.onTheWay(wayCount)}</summary>
+          <summary className="cursor-pointer select-none py-1.5 hover:text-foreground">{t.onTheWay(wayCount)}</summary>
           <ul className="mt-1 space-y-0.5 pl-4">
             {step.onTheWay.map((group) => (
               <li key={group.text} className="list-disc">
@@ -1105,7 +1105,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
                     {!changingSkill && (
                       <button
                         type="button"
-                        className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                        className="inline-block py-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
                         onClick={() => setChangingSkill(true)}
                         data-testid="arbol-cambiar-habilidad"
                       >
