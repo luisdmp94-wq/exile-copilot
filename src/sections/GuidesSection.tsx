@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ItemSchema, type BuildMemoryEntry, type CharacterProfile, type Item } from "@shared/domain.js";
+import { exportClassName } from "@shared/passiveTree.js";
+import { Button } from "@/components/ui/button";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
@@ -66,6 +68,12 @@ const TEXT = texts(
       `Datos comprobados el ${date}. Path of Exile 2 es de Grinding Gear Games; esta guía no es oficial.`,
     checkLead: (act: string) =>
       `Pega tu equipo una vez y sirve para las dos comprobaciones del ${act}. Se queda guardado en este navegador.`,
+    actNotCharacter: (who: string) => `Esta es la guía del acto. La de ${who} (habilidades, árbol y gemas) está en Personaje.`,
+    yourCharacter: "tu personaje",
+    yourClass: (className: string) => `tu ${className.toLocaleLowerCase("es")}`,
+    goCharacterGuide: "Ir a ella",
+    buildMoved: "«Monta tu build» ahora está con tu personaje: eliges habilidades y el árbol te guía con ellas.",
+    openBuild: "Abrir Monta tu build",
     toolsTitle: "Gemas y piezas: herramientas para cualquier acto",
     toolsLead: "No dependen del acto. Elige la que necesitas:",
     toolsIndex: "Herramientas de gemas y piezas",
@@ -105,6 +113,12 @@ const TEXT = texts(
       `Data checked on ${date}. Path of Exile 2 belongs to Grinding Gear Games; this guide is not official.`,
     checkLead: (act: string) =>
       `Paste your gear once and it works for both ${act} checks. It stays saved in this browser.`,
+    actNotCharacter: (who: string) => `This is the act guide. The one for ${who} (skills, tree and gems) is under Character.`,
+    yourCharacter: "your character",
+    yourClass: (className: string) => `your ${className.toLowerCase()}`,
+    goCharacterGuide: "Go to it",
+    buildMoved: "“Build your own” now lives with your character: you pick skills and the tree guides you with them.",
+    openBuild: "Open Build your own",
     toolsTitle: "Gems and items: tools for any act",
     toolsLead: "They don't depend on the act. Pick the one you need:",
     toolsIndex: "Gem and item tools",
@@ -398,6 +412,10 @@ interface GuidesSectionProps {
   onCreateCharacter?: () => void;
   /** Apunta en el personaje que una habilidad ya lleva esa asistencia. */
   onOwnSupport?: (skillName: string, supportName: string) => void;
+  /** Abre «Guía de tu personaje» (con «Monta tu build»), que vive en Personaje. */
+  onOpenCharacterGuide?: () => void;
+  /** Abre «Monta tu build» dentro de la guía del personaje. */
+  onOpenBuildConfigurator?: () => void;
   patch: string;
   onAskMentor?: (question: string) => void;
   /** Abrir una vista concreta desde fuera (la mascota). Cambia con cada `seq`. */
@@ -423,6 +441,8 @@ export function GuidesSection({
   onOwnSupport,
   patch,
   onAskMentor,
+  onOpenCharacterGuide,
+  onOpenBuildConfigurator,
   viewRequest = null,
   compareRequest = null,
   pieceModeRequest = null,
@@ -473,6 +493,21 @@ export function GuidesSection({
         {profile === null && (
           <p className="mb-3 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="guia-presentacion">
             <strong className="font-semibold text-foreground">Exile Copilot</strong> {t.intro}
+          </p>
+        )}
+        {/* 7-12-2026: «pones personaje, guía, pero la guía es la del acto, no la
+            del personaje». Con personaje, aquí se dice dónde está la suya. */}
+        {profile !== null && onOpenCharacterGuide && view === "guia" && (
+          <p
+            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+            data-testid="guia-no-es-la-del-personaje"
+          >
+            <span className="min-w-0 flex-1 basis-56">
+              {t.actNotCharacter(exportClassName(profile.characterClass) !== null ? t.yourClass(profile.characterClass) : t.yourCharacter)}
+            </span>
+            <Button type="button" variant="outline" size="sm" onClick={onOpenCharacterGuide} data-testid="guia-ir-personaje">
+              {t.goCharacterGuide}
+            </Button>
           </p>
         )}
         {/* En un móvil de 390 px los cuatro actos no cabían y «Acto 4» caía solo a otra línea. */}
@@ -677,7 +712,18 @@ export function GuidesSection({
           ))}
         </nav>
         {SHOW_PASSIVE_ROUTE && <PassiveRouteCard profile={profile} />}
-        <BuildConfigurator profile={profile} />
+        {profile !== null && onOpenBuildConfigurator ? (
+          // Con personaje, «Monta tu build» vive en «Guía de tu personaje»: aquí queda el camino.
+          <section className="rounded-xl border border-border bg-card p-4 sm:p-5" data-testid="monta-build">
+            <h2 className="text-lg font-semibold text-foreground">{t.toolNames["monta-build"]}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t.buildMoved}</p>
+            <Button type="button" size="sm" className="mt-3" onClick={onOpenBuildConfigurator} data-testid="guia-abrir-monta-build">
+              {t.openBuild}
+            </Button>
+          </section>
+        ) : (
+          <BuildConfigurator profile={profile} />
+        )}
         <GemAdvisorCard
           profile={profile}
           buildMemory={buildMemory ?? []}

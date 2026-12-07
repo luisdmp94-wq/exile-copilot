@@ -30,6 +30,7 @@ import { loadPassiveGraph } from "@/lib/passiveTreeData";
 import { clearTreeDraft, readTreeDraft, writeTreeDraft } from "@/lib/treeDraftStore";
 import { Button } from "@/components/ui/button";
 import { PobPanel, type PobPick } from "@/components/PobPanel";
+import { TreeSkillAsk } from "@/components/TreeSkillAsk";
 import { cn } from "@/lib/utils";
 import { sendUseBeacon } from "@/lib/visitBeacon";
 import { texts, useLang, useText } from "@/i18n/lang";
@@ -57,11 +58,15 @@ const TEXT = texts(
     retry: "Reintentar",
     summary: (taken: number, version: string) => `Tienes ${taken} ${taken === 1 ? "pasiva" : "pasivas"} en el árbol ${version}.`,
     forSkills: (skills: string) => `Lo que más ayuda a ${skills}, en el orden en que se coge:`,
-    noSkill: "Tengo tu árbol, pero no sé qué habilidad usas para hacer daño. Dímela y te digo qué notables le sirven.",
-    setSkill: "Decir mi habilidad",
+    noSkill: "Tengo tu árbol, pero no sé qué habilidad usas para hacer daño. Elígela aquí y te digo qué notables le sirven.",
     unknownSkill: (name: string) =>
-      `Tengo tu árbol, pero no reconozco «${name}» como habilidad del juego. Escríbela como sale en el juego y te digo qué notables le sirven.`,
-    fixSkill: "Corregir mi habilidad",
+      `Tengo tu árbol, pero no reconozco «${name}» como habilidad del juego. Elígela aquí y te digo qué notables le sirven.`,
+    fromStart: "Aún no tienes pasivas marcadas: te cuento el camino desde el principio.",
+    fromStartNoSkill: "Dime con qué habilidad pegas y te pinto el camino desde el principio.",
+    fromStartUnknownSkill: (name: string) => `No reconozco «${name}» como habilidad del juego. Elígela aquí y te pinto el camino.`,
+    changeSkill: "Cambiar de habilidad",
+    haveSome: "¿Ya tienes puntos puestos? Márcalos y cuento desde ahí.",
+    markMine: "Marcar las que ya tengo",
     nothing: "No veo ningún notable cerca que ayude a lo que usas. Mira el árbol: lo tienes dibujado abajo.",
     unread: (count: number) =>
       `No he sabido leer ${count === 1 ? "tu pasiva" : `tus ${count} pasivas`}: no ${count === 1 ? "es un nodo" : "son nodos"} de este árbol (pasa con las escritas a mano). Pega tu código de Path of Building 2 en «Editar personaje» y las leo.`,
@@ -125,11 +130,15 @@ const TEXT = texts(
     retry: "Try again",
     summary: (taken: number, version: string) => `You have ${taken} ${taken === 1 ? "passive" : "passives"} on the ${version} tree.`,
     forSkills: (skills: string) => `What helps ${skills} most, in the order you take it:`,
-    noSkill: "I have your tree, but I don't know which skill does your damage. Tell me and I'll show which notables help it.",
-    setSkill: "Tell you my skill",
+    noSkill: "I have your tree, but I don't know which skill does your damage. Pick it here and I'll show which notables help it.",
     unknownSkill: (name: string) =>
-      `I have your tree, but I don't recognise “${name}” as a skill in the game. Spell it as the game does and I'll show which notables help it.`,
-    fixSkill: "Fix my skill",
+      `I have your tree, but I don't recognise “${name}” as a skill in the game. Pick it here and I'll show which notables help it.`,
+    fromStart: "You haven't marked any passives yet: I'm counting the path from the very start.",
+    fromStartNoSkill: "Tell me which skill you hit with and I'll draw the path from the very start.",
+    fromStartUnknownSkill: (name: string) => `I don't recognise “${name}” as a skill in the game. Pick it here and I'll draw the path.`,
+    changeSkill: "Change skill",
+    haveSome: "Already spent some points? Mark them and I'll count from there.",
+    markMine: "Mark the ones I have",
     nothing: "I don't see any nearby notable that helps what you use. Look at the tree below.",
     unread: (count: number) =>
       `I couldn't read ${count === 1 ? "your passive" : `your ${count} passives`}: ${count === 1 ? "it isn't a node" : "they aren't nodes"} on this tree (it happens with ones typed by hand). Paste your Path of Building 2 code in “Edit character” and I'll read them.`,
@@ -186,8 +195,8 @@ interface PassiveTreeCardProps {
   profile: CharacterProfile;
   /** Abre el editor en «Rellénalo rápido» → código de PoB2. */
   onPasteCode: () => void;
-  /** Abre la revisión rápida para decir la habilidad principal. */
-  onSetSkill: () => void;
+  /** Guarda esa habilidad como la principal del personaje. Devuelve true si quedó guardada. */
+  onChooseSkill: (name: string) => Promise<boolean>;
   /** Guarda el árbol marcado a mano. */
   onSavePassives: (refs: string[], attributeChoices: Record<string, Attribute>, treeVersion: string | null) => Promise<boolean>;
 }
@@ -375,12 +384,18 @@ async function deflate(text: string): Promise<Uint8Array> {
  * marcado a mano aquí), los próximos notables (reglas, sin IA), el árbol
  * oficial dibujado, un editor como el de PoB y los números de PoB2.
  */
-export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassives }: PassiveTreeCardProps) {
+export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePassives }: PassiveTreeCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const request = useMemo(() => treeRequestFromProfile(profile, lang), [profile, lang]);
   const requestKey = JSON.stringify(request);
   const hasTree = request.passives.length > 0;
+  const canMarkByHand = exportClassName(profile.characterClass) !== null;
+  // Sin pasivas pero con clase conocida, el servidor aconseja desde la salida
+  // de la clase (7-12-2026): quien empieza de cero también pregunta «¿por dónde voy?».
+  const fromStart = !hasTree && canMarkByHand;
+  const wantsAdvice = hasTree || fromStart;
+  const [changingSkill, setChangingSkill] = useState(false);
   const [answer, setAnswer] = useState<{ key: string; data: PassiveTreeAdviceResponse } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -409,7 +424,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
   }, [seen]);
 
   useEffect(() => {
-    if (!hasTree) return;
+    if (!wantsAdvice) return;
     let cancelled = false;
     api
       .passiveTreeAdvice(JSON.parse(requestKey) as typeof request)
@@ -423,7 +438,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
       cancelled = true;
     };
     // `request` se lee a través de su clave: así no se pide dos veces lo mismo.
-  }, [requestKey, hasTree, attempt]);
+  }, [requestKey, wantsAdvice, attempt]);
 
   // El grafo (el mismo árbol que pinta el mapa) hace falta para editar y para
   // nombrar lo que propone PoB2.
@@ -467,8 +482,6 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
   // ---------------------------------------------------------------------------
   // Editor
   // ---------------------------------------------------------------------------
-
-  const canMarkByHand = exportClassName(profile.characterClass) !== null;
 
   const beginEditing = () => {
     if (!graph || !start) return;
@@ -987,7 +1000,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
 
       {editing ? (
         <div className="mt-2">{editor}</div>
-      ) : !hasTree ? (
+      ) : !wantsAdvice ? (
         <div className="mt-2 flex flex-col items-start gap-2" data-testid="arbol-vacio">
           <p className="text-sm leading-relaxed text-muted-foreground">{t.emptyLead}</p>
           <p className="text-xs text-muted-foreground">{t.emptyHow}</p>
@@ -1032,9 +1045,12 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
         </p>
       ) : (
         <div className="mt-2 flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+          {/* Desde el inicio y sin habilidad, la pregunta de abajo ya lo dice todo. */}
+          <p className="text-sm text-muted-foreground" hidden={fromStart && data.skills.length === 0}>
             {/* El nodo de inicio de la clase viene en la lista (el mapa lo pinta), pero no es un punto gastado. */}
-            {unreadTree ? (
+            {fromStart ? (
+              <span data-testid="arbol-desde-inicio">{t.fromStart}</span>
+            ) : unreadTree ? (
               // Ninguna pasiva es de este árbol: decir «tienes 0 pasivas» sería culpar al jugador de lo que no se ha leído.
               t.unread(data.unknownCount)
             ) : (
@@ -1053,12 +1069,17 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
           {data.skills.length === 0 ? (
             <div className="flex flex-col items-start gap-2">
               {/* Si el jugador ya dijo una habilidad y no se reconoce, se dice eso: «no sé qué habilidad usas» mentía. */}
-              <p className="text-sm text-muted-foreground" data-testid="arbol-sin-habilidad">
-                {declaredMain.trim() !== "" ? t.unknownSkill(declaredMain.trim()) : t.noSkill}
+              <p className="text-sm text-foreground/90" data-testid="arbol-sin-habilidad">
+                {declaredMain.trim() !== ""
+                  ? fromStart
+                    ? t.fromStartUnknownSkill(declaredMain.trim())
+                    : t.unknownSkill(declaredMain.trim())
+                  : fromStart
+                    ? t.fromStartNoSkill
+                    : t.noSkill}
               </p>
-              <Button type="button" variant="outline" size="sm" onClick={onSetSkill}>
-                {declaredMain.trim() !== "" ? t.fixSkill : t.setSkill}
-              </Button>
+              {/* Se contesta aquí mismo: antes el botón llevaba a un formulario en otra parte de la página. */}
+              <TreeSkillAsk characterClass={profile.characterClass || null} current={null} onChoose={onChooseSkill} />
             </div>
           ) : unreadTree ? null : data.offence.length === 0 && defence.step === null ? (
             <p className="text-sm text-muted-foreground">{t.nothing}</p>
@@ -1066,7 +1087,31 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
             <>
               {data.offence.length > 0 && (
                 <>
-                  <p className="text-sm text-foreground/90">{t.forSkills(joinNames(data.skills, lang))}</p>
+                  <p className="text-sm text-foreground/90">
+                    {t.forSkills(joinNames(data.skills, lang))}{" "}
+                    {!changingSkill && (
+                      <button
+                        type="button"
+                        className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                        onClick={() => setChangingSkill(true)}
+                        data-testid="arbol-cambiar-habilidad"
+                      >
+                        {t.changeSkill}
+                      </button>
+                    )}
+                  </p>
+                  {changingSkill && (
+                    <TreeSkillAsk
+                      characterClass={profile.characterClass || null}
+                      current={declaredMain.trim() || null}
+                      onChoose={async (name) => {
+                        const ok = await onChooseSkill(name);
+                        if (ok) setChangingSkill(false);
+                        return ok;
+                      }}
+                      onCancel={() => setChangingSkill(false)}
+                    />
+                  )}
                   {ordered.reordered && (
                     <p className="text-xs text-primary" data-testid="arbol-orden-pob">
                       {t.orderedByPob}
@@ -1103,20 +1148,27 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
             </>
           )}
 
-          {pobPanel}
+          {/* Sin árbol marcado PoB2 no tiene nada que calcular: se enseña al marcarlo. */}
+          {hasTree && pobPanel}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {fromStart && <p className="text-xs text-muted-foreground">{t.haveSome}</p>}
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={beginEditing}
               disabled={!graph || !start}
-              data-testid="arbol-editar"
+              data-testid={fromStart ? "arbol-marcar" : "arbol-editar"}
             >
               <Pencil className="size-4" aria-hidden="true" />
-              {t.edit}
+              {fromStart ? t.markMine : t.edit}
             </Button>
+            {fromStart && (
+              <Button type="button" variant="ghost" size="sm" onClick={onPasteCode} data-testid="arbol-pegar-codigo">
+                {t.pasteCode}
+              </Button>
+            )}
           </div>
           {map(data.allocated, suggestions)}
           <p className="text-[11px] leading-relaxed text-muted-foreground/80">

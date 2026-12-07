@@ -161,9 +161,19 @@ el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
   11-12 dice sola «que salía el 11 de diciembre»; cuando el parche de la web
   pase a 1.x deja de salir el anuncio y vuelve el «esto aún no lo sé». Ese día
   hay que escribirla de nuevo con datos: las clases ya estarán en el árbol
-  (paso 2) y hay que añadirlas a `CLASS_NAMES` (`basicsQuestions.ts`), a
-  `CLASS_EXPORT_NAME` (`shared/passiveTree.ts`) y a `CLASS_ASKS`
-  (`treeQuestion.ts`).
+  (paso 2). **En la rama `web-1.0` ya está escrita de nuevo (66dedf4, 7-12),
+  en borrador:** «¿Qué trae la 1.0?» da un resumen de cuatro líneas con el
+  detalle plegado, antes y después del 11 y con los datos ya en 1.x; ver
+  el «4 bis». **Duelista y Sombra ya están** en las siete listas de clases de
+  la web, en la rama `web-1.0` (las vigila `tests/unit/clasesUnoCero.test.ts`),
+  y en `BASE_CLASSES` del overlay (rama `ventanita-1.0`). Ese día falta solo
+  **sus ascendencias en español**, con los nombres del juego:
+  `ASCENDANCY_SPANISH` (`shared/classNames.ts`) y `ASCENDANCY_FROM_SPANISH`
+  (`shared/pobBuild.ts`). Las notas traducidas dicen Knight y Master-at-Arms,
+  Assassin e Infiltrator (el 7-12 por la mañana decían «Weapon Master» y
+  «Stalker»; poe2db los corrigió ese mismo día, e «Infiltrator» coincide con
+  el anuncio de GGG). La página sigue avisando de que es traducción de las
+  notas chinas: los nombres nuevos pueden cambiar.
 - **El comercio** sale de unas preguntas frecuentes de agosto de 2025. Leer
   las notas de la 1.0 en pathofexile.com/forum: si cambian el precio de la
   pestaña de mercader, si dan una gratis o dónde se cobra, corregir la
@@ -216,6 +226,171 @@ npx vitest run tests/integration/pobEngine.test.ts tests/unit/pobBuild.test.ts
   nuevos y cuáles ya no están. Si la tabla ha cambiado de forma, falla en vez
   de escribir a medias; de red queda `npm run data:emotions:poe2db`. Después:
   `npx vitest run tests/unit/craftingPlanners.test.ts`.
+
+**4 bis. Fuera los interludios (ramas preparadas el 7-12).** Las notas del
+parche 1.0.0 en poe2db (traducidas de las de Tencent) dicen que la 1.0 quita
+los interludios y trae los actos 5 y 6. Hasta el 11 el juego sigue en 0.5:
+nada de esto se sube antes.
+
+- **Web:** rama `web-1.0` (worktree `../exile-copilot-web-10`). Quita los
+  interludios de las guías del acto 1 y del 4, de la ficha del overlay y de
+  las respuestas del Mentor («¿qué hago al acabar la campaña?», «¿cuánta
+  resistencia necesito?»). Los actos 5 y 6 salen con su penalización de
+  resistencias «sin confirmar». Fusionar en main cuando salga el parche,
+  pasar `npx vitest run` y `npm run build`, y subir.
+- **Overlay:** rama `ventanita-1.0` (worktree `../exile-copilot-ventanita-10`),
+  sobre la 0.1.20. La guía acaba en el acto 4 («✓ Acto 4 hecho: aquí termina
+  la guía. De los actos 5 y 6 aún no hay.»), en las zonas nuevas dice «Acto 5:
+  aún sin guía» y al llegar al 5 avisa de lo que quedó del 4. Subir la versión
+  a 0.1.21 y publicar como siempre.
+- **Mirar en un registro de la 1.0** (el Client.txt de alguien que llegue al
+  acto 5) cómo se llaman sus zonas. El overlay supone `G5_…` y `G6_…`, como
+  los actos 1 a 4. Si no, cambiar `unguidedActOf` (`overlay/src/progress.ts`).
+- **La penalización de resistencias de los actos 5 y 6:** mirarla en el juego
+  (el aviso al entrar en cada acto) y poner la cifra en lugar de «sin
+  confirmar»: tarjeta de `actOne.ts` y `actOneEn.ts`, `GUIDE_RESISTANCES`
+  (`server/mentor/basicsQuestions.ts`) y sus pruebas. Con la cifra en la
+  guía, el overlay avisa solo al entrar en el acto 5.
+- La guía de Steam (`docs/promo/guia-steam-acto-1.md`) ya dice «Actos 5 y 6:
+  sin confirmar»: Luis la pega en Steam.
+- Si main o `ventanita-guia` reciben commits antes del 11, rebasar las dos
+  ramas encima antes de fusionar.
+- **Más cosas de esas notas, por confirmar con las oficiales de GGG**
+  (leídas enteras el 7-12; nada de esto está hecho salvo que lo diga):
+  - **Viales (charms): 6 huecos, antes 3.** La web no dice el número en
+    ningún texto. **Hecho en `web-1.0` (c113a4b, 7-12), sin publicar:**
+    «Charm 4» a «Charm 6» ya se leen y se escriben (`SLOT_MAP` en
+    `server/adapters/pobXml.ts` y `SLOT_NAMES` en `shared/pobBuild.ts`,
+    prueba en `tests/unit/pob.test.ts`). Los nombres son supuestos, por
+    seguir la serie: con PoB2 al día (paso 4), comprobar que los llama así.
+  - **Veneno, sangrado y rotura de armadura:** se retiran las asistencias
+    Poison I-III, Bleed I-IV y Armour Break I-III; el árbol, las joyas y
+    los corruptos ya no dan probabilidad de envenenar; el veneno dura 3 s
+    (antes 2). Lo del árbol llega solo con los datos (pasos 2 y 3).
+    **Las asistencias, hecho en `web-1.0` (67a2365, 7-12), sin publicar:**
+    las notas retiran unas cuarenta («Can no longer be obtained»), no solo
+    esas diez: también las tres penetraciones, Ataques rápidos III,
+    Retención II y III, Mixtura… La lista, con la frase de cada una, está
+    en `shared/retiredSupports.ts`. Como los archivos del juego pueden
+    seguir trayéndolas, la web las quita de todo consejo
+    (`supportCandidates`) y, si preguntan por una, el Mentor dice «ya no se
+    consigue desde la 1.0» y qué pasa con las que ya se tengan cuando las
+    notas lo dicen. Pruebas: `tests/unit/retiredSupports.test.ts`; toda la
+    batería (2288) y el build pasan. A la arquera de Luis no le cambia
+    nada: sus flechas ya envenenan solas y no llevaba ninguna retirada.
+    **El 11:** 1) repasar la lista con las notas de GGG; 2) regenerar las
+    gemas el mismo día que se fusiona la rama: hasta entonces fuego, hielo
+    y rayo se quedan sin su penetración aconsejada, porque la nueva
+    («Elemental Penetration») aún no está en los datos; 3) tres nombres de
+    las notas no están en los datos de la 0.5.5 («Forked Fissures»,
+    «Catha's Brilliance», «Pitiless Critical»): mirar si aparecen; 4) las
+    unas treinta asistencias que cambian de nombre llegan con los datos;
+    5) la regla de «probabilidad de envenenar» (línea 100 de
+    `shared/supportGemAdvice.ts`) se queda: «Poison Spores» la sigue dando.
+    Para repetir la comprobación con la arquera:
+    `.tmp/luis/retiradas-web10.mts`, lanzado desde el worktree.
+  - **Seis mapas se pueden fallar** (si mueres no se repiten): The Jade
+    Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch
+    Halls y The Matriarch Halls. **Hecho en `ventanita-1.0` (f35ca23,
+    7-12), sin publicar:** en esos seis la ficha del jefe añade «Ojo: si
+    mueres aquí, pierdes el mapa.» y la línea minimizada lleva «1 intento».
+    La lista es `ONE_TRY_MAPS` de `overlay/src/endgame.ts`; los códigos se
+    cruzaron con los nombres en inglés de los archivos del juego (Sacred
+    Reservoir es `MapCavernCity`, «Reservorio sagrado», no `MapReservoir`).
+    **Por confirmar el 11 con las notas oficiales de GGG:** que son esos
+    seis y no otros, que se falla con una sola muerte, y si vale también en
+    los salones de la misión (`MapMothersoul_…_Quest`, hoy avisan). Tras
+    `npm run datos`, la prueba «los mapas que se pueden fallar» de
+    `tests/unit/ventanitaFinal.test.ts` salta si un código o un nombre ha
+    cambiado. Si la ficha del jefe está apagada en los ajustes, no avisa.
+    **Repasado el 7-12 a las 11:20:** GGG aún no había publicado las notas
+    de la 1.0 (lo último, 0.5.5h del 18-11). Las de poe2db, bajadas otra
+    vez, dan los mismos seis y la misma frase («If you die in them, you
+    will not be able to attempt them again»). Sigue sin confirmar.
+  - **Los jefes de cada mecánica dan 3 puntos de atlas, antes 6**
+    (Expedición no cambia). Los textos del atlas del overlay salen de los
+    archivos del juego (`npm run datos` en `overlay/`).
+  - **Acto 1:** «En busca de la forja» la da Renly antes, y a Una se la
+    llama directa al Enredo sombrío sin volver a Sierraclara. La guía no
+    dice nada que quede viejo (mirado el 7-12): comprobarlo al jugar.
+  - **El banco de reforja cambia de nombre** («Master Smith's Bench») y
+    cambian aleaciones, Flux y orbes de fractura: nombres en español, con
+    los textos del juego.
+  - **Liga «Conquerors of Wraeclast»** (Warrick, alijos de suministros en
+    las zonas de la campaña, tropas, castillos). **Respuesta del Mentor
+    escrita en `web-1.0` (df90c64, 7-12), en borrador:** contesta a «¿qué
+    es la liga nueva?», «¿quién es Warrick?» y «¿qué hago con los
+    suministros?» con cuatro líneas y el detalle plegado
+    (`server/mentor/leagueOneZero.ts`, prueba
+    `tests/unit/leagueOneZero.test.ts`). De GGG solo sale el nombre de la
+    liga; lo demás, de las notas traducidas de poe2db, y el detalle lo
+    dice. **El 11, con las notas oficiales delante:** 1) comprobar que se
+    llama Warrick y que los alijos son como dice; 2) poner los nombres del
+    juego en español (hoy «suministros» y «Waystones» son míos); 3) cambiar
+    las citas y la fuente por el hilo del foro, con su fecha, y quitar el
+    aviso de «no son las notas de GGG»; 4) rellenar lo que hoy contesta
+    «aún no lo sé»: dónde está Warrick y qué da por los suministros.
+  - **«¿Qué trae la 1.0?», resumen del Mentor. Escrito en `web-1.0`
+    (66dedf4, 7-12), en borrador, sin publicar.** Cuatro líneas (fecha y
+    gratis, actos 5 y 6 sin interludios, Sombra y Duelista, la liga) y el
+    detalle plegado: zonas y jefes de los actos nuevos, las cuatro
+    ascendencias en inglés, armas nuevas, 6 huecos de vial, veneno, los
+    seis mapas y los personajes del acceso anticipado. Empieza por lo que
+    se pregunta (clases, actos o todo). Sustituye a la respuesta de
+    «anunciado». Archivo `server/mentor/oneZeroSummary.ts`, prueba
+    `tests/unit/oneZeroSummary.test.ts`. Del anuncio de GGG salen la fecha,
+    que pasa a ser gratis, los actos, las clases y el nombre de la liga; lo
+    demás, de las notas traducidas, y el detalle lo dice. Probado con
+    `pregunta-web10.mts` (es, en y web), 445 pruebas del Mentor y
+    `npm run build`; **no se ha mirado en el navegador**. **El 11, con las
+    notas oficiales:** 1) repasar cada cita de `ONE_ZERO_NOTES_TRANSLATED`;
+    2) ascendencias en español con los nombres del juego; 3) fuente = hilo
+    del foro y fuera el aviso de «no son las notas de GGG»; 4) mirarlo en
+    la web antes de subir.
+- **Textos escritos a mano que las notas dejan viejos (buscado el 7-12 en
+  `web-1.0` y `ventanita-1.0`).** Casi nada:
+  - **Guía del acto 3:** «Mesa de reforja» / «Reforging Bench»
+    (`src/guides/actThree.ts` líneas 143 y 145, `actThreeEn.ts` 125 y 127).
+    Cambia de nombre; el nuevo, con los textos del juego. Sin tocar.
+  - **Asistencias retiradas** (Veneno, Sangrado, Rotura de armadura y
+    otras): hecho en `web-1.0` (67a2365), ver arriba.
+  - **Objetos de misión del interludio 2** (`server/mentor/questItems.ts`):
+    sigue en la rama; se calla solo con el parche en 1.x. Borrarlo (paso
+    «3 ter»).
+  - **Limpio, sin nada que cambiar:** puntos de atlas por jefe (ni la web
+    ni el overlay dicen la cifra), número de viales, sangre corrupta,
+    marchitamiento, debilidad crítica, «corta distancia», empalar, rotura
+    de armadura, runas (la guía solo cita la resistencia de la runa
+    desértica en armadura, que no cambia), clases de escudo y gemas de
+    espíritu. En el overlay los interludios están apagados con un
+    interruptor (`INTERLUDES` en `overlay/src/progress.ts`), no borrados.
+- **Repaso de todo el «4 bis», 7-12 a las 11:30** (foro y poe2db a la vez).
+  El foro de GGG sigue sin notas de la 1.0: en «Patch Notes» lo último es
+  0.5.5h (18-11) y en «Announcements» no hay hilo de la liga. Todo sale de
+  poe2db (`/us/Version_1.0.0`, traducción de las notas chinas). No hubo que
+  cambiar código en ninguna de las dos ramas.
+  - **Igual que el 7-12 por la mañana, letra por letra (poe2db):** las
+    nueve frases de la liga que cita el Mentor; los seis mapas y su frase;
+    fuera los interludios y sus seis misiones; actos 5 y 6; 6 huecos de
+    vial; veneno a 3 s y fuera Poison I-III, Bleed I-IV y Armour Break
+    I-III; 3 puntos de atlas por jefe de mecánica (Expedición no cambia);
+    «Master Smith's Bench»; Renly y Una en el acto 1; «Infiltrator» y
+    «Master-at-Arms».
+  - **Sigue sin decirlo ninguna fuente:** dónde está Warrick; qué da por
+    los suministros; si los salones de la misión (`_Quest`) también se
+    fallan; la penalización de resistencias de los actos 5 y 6; cómo se
+    llaman sus zonas en el registro; ningún nombre en español (la página
+    `/sp/Version_1.0.0` de poe2db está en inglés; `/us/Warrick` no existe).
+  - Dato nuevo: la tabla de ligas de poe2db (`/us/League`) pone la liga con
+    fecha 12-12-2026. El Mentor dice «11 de diciembre (hora del Pacífico)»,
+    que es lo que anunció GGG: no se toca.
+  - Copia de las notas de hoy, en texto, para comparar el día 11:
+    `.tmp/notas-1.0/poe2db-us-2026-12-07-1129.txt` (no va a git). Para
+    preguntar al Mentor de la rama: `.tmp/luis/pregunta-web10.mts`, lanzado
+    desde el worktree.
+- Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
+  (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
+  borrar lo de dentro, y después `git worktree remove`.
 
 **5. Guías por acto.** Jugar cada acto (o mirar poe2db) y comprobar zonas,
 jefes y recompensas. Repasar los dos textos (`actOne.ts` y `actOneEn.ts`, y

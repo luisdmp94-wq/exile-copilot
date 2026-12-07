@@ -20,7 +20,7 @@ import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
-import type { GuideKnowledge } from "./guideKnowledge.js";
+import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
 import { answerLeagueOneZero } from "./leagueOneZero.js";
 import { answerOneZeroSummary } from "./oneZeroSummary.js";
 import { answerQuestItemQuestion } from "./questItems.js";
@@ -813,6 +813,52 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
 }
 
 // ---------------------------------------------------------------------------
+// «¿Cómo mato a <un jefe que no está en las guías>?»
+// ---------------------------------------------------------------------------
+
+const KILL_ASK =
+  /\b(?:como (?:mato|matar|se mata|derroto|derrotar|venzo|vencer|le gano|gano)|how (?:do|can|to) (?:i |you )?(?:kill|beat|defeat))\s+(?:a la |a los |a las |al |a |el |la |the )?(.+)$/;
+/** «…a Inocencio en el acto 5»: el nombre acaba donde empieza el sitio. */
+const AFTER_NAME = /\s(?:en|del|de la|de los|con|que|in|of|with|from|at)\s.*$/;
+/** «¿Cómo mato a los enemigos más rápido?» no nombra a nadie. */
+const NOT_A_NAME =
+  /\b(?:jefes?|boss(?:es)?|enemigos?|monstruos?|bichos?|mobs?|enemies|monsters?|todo|todos|esto|eso|este|ese|esta|esa|this|that|it|him|her|them|mas|rapido|faster|mejor|better|gente|jugadores|players)\b/;
+
+/**
+ * Salió de la lista de preguntas sin respuesta («Como mato a inocencio»,
+ * 7-12-2026): el Mentor soltaba el «esto aún no lo sé» de todo. Ahora dice
+ * que ese jefe no está, cuáles sí y lo único que vale para cualquiera.
+ *
+ * Solo se llama cuando ninguna regla reconoció la pregunta. Empieza por «No
+ * encuentro ningún…» para que siga contando como pregunta sin datos
+ * (`server/mentorUnanswered.ts`): así se sabe qué jefe falta.
+ */
+export function answerUnknownBossQuestion(q: string, ctx: FirstDayContext): string | null {
+  if (!ctx.guides) return null;
+  const asked = KILL_ASK.exec(q.trim());
+  if (!asked) return null;
+  const name = asked[1]!.replace(AFTER_NAME, "").trim();
+  if (name.length < 3 || name.split(" ").length > 4 || NOT_A_NAME.test(name)) return null;
+  if ((guideInQuestion(ctx.guides, q, ctx.lang)?.named.length ?? 0) > 0) return null;
+  const en = ctx.lang === "en";
+  const acts = (en ? ctx.guides.en : ctx.guides.es).map((guide) => guide.act).sort((a, b) => a - b);
+  if (acts.length === 0) return null;
+  const range = acts.length === 1 ? `${acts[0]}` : `${acts[0]} ${en ? "to" : "a"} ${acts[acts.length - 1]}`;
+  const restores = keywordSentence(textsOf(ctx), "Checkpoint", ctx.lang, en ? /flasks/i : /frascos/i);
+  return [
+    en
+      ? `I can't find any boss called ${quote(name, ctx.lang)} in this site's guides, and I won't make it up.`
+      : `No encuentro ningún jefe llamado ${quote(name, ctx.lang)} en las guías de la web, y no me lo voy a inventar.`,
+    en
+      ? `The ones I do have are from acts ${range}. Ask by name or by act: “How do I kill the act ${acts[0]} boss?”.`
+      : `Los que sí tengo son los de los actos ${range}. Pregúntame por su nombre o por el acto: «¿Cómo mato al jefe del acto ${acts[0]}?».`,
+    restores ? `${en ? "For any boss, touch the checkpoint first:" : "Para cualquier jefe, toca antes el punto de control:"} ${quote(restores, ctx.lang)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// ---------------------------------------------------------------------------
 // «¿Cómo juego con amigos?», «¿se puede jugar solo?»
 // ---------------------------------------------------------------------------
 
@@ -933,9 +979,20 @@ function answerMaxLevel(q: string, ctx: FirstDayContext): string | null {
 /** Las monedas con las que se empieza a craftear, en el orden en que se usan sobre una pieza. */
 const CRAFT_BASICS = ["Orb_of_Transmutation", "Orb_of_Augmentation", "Regal_Orb", "Exalted_Orb", "Orb_of_Alchemy"] as const;
 
+/**
+ * «¿Hay una guía de crafteo?», «is there a crafting guide like a workflow map»
+ * (7-12-2026, de la lista de preguntas sin respuesta): pregunta por la guía,
+ * no por las monedas. La web la tiene, en la pestaña «Crafting».
+ */
+const CRAFT_GUIDE =
+  /\b(?:guias?|tutorial(?:es)?|lecciones|curso|paso a paso|guides?|lessons?|course|step by step|workflow|roadmap|flowchart|walkthrough)\b/;
+
 export function isCraftBasicsQuestion(q: string): boolean {
   if (!/\bcraft\w*\b/.test(q)) return false;
-  return /\b(?:como|que es|que son|empiezo|empezar|aprendo|aprender|funciona|explicame|how|what is|what s|whats|start|learn|works?|explain)\b/.test(q);
+  return (
+    CRAFT_GUIDE.test(q) ||
+    /\b(?:como|que es|que son|empiezo|empezar|aprendo|aprender|funciona|explicame|how|what is|what s|whats|start|learn|works?|explain)\b/.test(q)
+  );
 }
 
 function answerCraftBasics(q: string, ctx: FirstDayContext): string | null {
@@ -952,12 +1009,20 @@ function answerCraftBasics(q: string, ctx: FirstDayContext): string | null {
     keywordSentence(texts, "ItemRarity", ctx.lang, en ? /magic items can/i : /mágicos pueden/i),
     keywordSentence(texts, "ItemRarity", ctx.lang, en ? /rare items can/i : /raros pueden/i),
   ].filter((sentence): sentence is string => sentence !== null);
+  // Quien pregunta por la guía la quiere lo primero: dónde está y qué tiene dentro.
+  const asksForGuide = CRAFT_GUIDE.test(q);
+  const guide = en
+    ? "Yes: the “Crafting” tab of this site. “Learn crafting” has lessons and challenges for each step, and “Live help” tells you what to do with your own item in front of you, one step at a time."
+    : "Sí: la pestaña «Crafting» de la web. «Aprender crafting» son lecciones y desafíos para entender cada etapa, y «Ayuda en vivo» te dice qué hacer con tu pieza delante, paso a paso.";
   return join([
+    asksForGuide ? guide : "",
     `${en ? "The basics of crafting, in the game's own words:" : "Lo básico para craftear, con las palabras del juego:"}\n${lines.join("\n")}`,
     caps.length > 0 ? `${en ? "The limits, as the game puts it:" : "Los topes, según el juego:"} ${caps.map((cap) => quote(cap, ctx.lang)).join(" ")}` : "",
-    en
-      ? "Step by step, with your own item in front of you: the “Crafting” tab of this site."
-      : "Paso a paso y con tu pieza delante: la pestaña «Crafting» de la web.",
+    asksForGuide
+      ? ""
+      : en
+        ? "Step by step, with your own item in front of you: the “Crafting” tab of this site."
+        : "Paso a paso y con tu pieza delante: la pestaña «Crafting» de la web.",
     gameSource(texts, ctx.lang),
   ]);
 }

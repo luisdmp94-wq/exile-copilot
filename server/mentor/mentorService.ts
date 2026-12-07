@@ -54,9 +54,11 @@ import {
   answerItemCompareQuestion,
   isResistanceAmountQuestion,
 } from "./basicsQuestions.js";
+import { answerExplodingSkillsQuestion } from "./explodingSkills.js";
 import { answerOwnBuildQuestion, answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
   answerDyingWithoutCharacter,
+  answerUnknownBossQuestion,
   answerFirstDayQuestion,
   answerNewcomerWithCharacter,
   answerRespecQuestion,
@@ -1956,6 +1958,8 @@ async function buildAnswer(
   // I o II?», maldiciones, esbirros, atributos): reglas y datos de gemas, sin IA.
   if (deps.gems && options.intentHint === undefined) {
     const gameAnswer =
+      // Antes que elegir habilidad: «¿qué habilidades de caos explotan?» no necesita saber el arma.
+      answerExplodingSkillsQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSkillChoiceQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSupportCompareQuestion(deps.gems, options.question, options.profile, lang) ??
       answerCurseQuestion(deps.gems, options.question, options.profile, lang) ??
@@ -2072,6 +2076,17 @@ async function buildAnswer(
     const namesBoss = deps.guides ? (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0 : false;
     const survivalAnswer = namesBoss ? null : answerSurvivalQuestion(normalizedQuestion, options.profile, lang);
     if (survivalAnswer !== null) return verbatimAnswer(options, normalizedQuestion, survivalAnswer);
+  }
+
+  // «¿Cómo mato a <un jefe que no está en las guías>?»: se dice, sin gastar IA.
+  if (
+    intent === "unsupported" &&
+    options.intentHint === undefined &&
+    options.patchFeatureBlock === undefined &&
+    noDataTopicsIn(options.question, deps.gems ?? null).length === 0
+  ) {
+    const unknownBoss = answerUnknownBossQuestion(normalizedQuestion, firstDay);
+    if (unknownBoss !== null) return verbatimAnswer(options, normalizedQuestion, unknownBoss);
   }
 
   // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la

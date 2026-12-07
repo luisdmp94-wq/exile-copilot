@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { canonicalSkillName, isKnownSkillName, sameSkillName } from "@/lib/skillNames";
+import { StarterSkillButtons } from "@/components/StarterSkillButtons";
+import { useStarterSkills } from "@/hooks/useStarterSkills";
 import { texts, useLang, useText } from "@/i18n/lang";
 
 /**
@@ -61,7 +63,7 @@ const TEXT = texts(
     completeTitle: "Completa tu personaje",
     newTitle: "Tu personaje, en tres datos",
     completeLead: "Solo falta esto. El equipo y lo demás que ya tenías se quedan como están.",
-    newLead: "Con esto te hago una revisión rápida de lo que más te frena. El equipo lo añades cuando quieras.",
+    newLead: "Con esto te digo por dónde ir en el árbol de pasivas y qué te frena. El equipo lo añades cuando quieras.",
     pickClass: "Elige la clase de tu personaje.",
     needLevel: "Pon tu nivel: sin él no puedo decirte qué te frena.",
     badLevel: "El nivel va de 1 a 100.",
@@ -74,6 +76,9 @@ const TEXT = texts(
     buildHelp: "Di con qué haces daño (caos, fuego, hielo, rayo o físico) y si llevas esbirros. Es lo que más me ayuda.",
     skillsLabel: "3. Tus habilidades",
     typeAndEnter: "Escribe una y pulsa Intro",
+    starterHint: "Las primeras de tu clase. Toca la que uses: se cambia cuando quieras.",
+    starterGroup: "Habilidades de inicio de tu clase",
+    otherSkill: "¿Llevas otra? Escríbela",
     add: "Añadir",
     skillsList: "Habilidades del personaje",
     unknownSkill: (names: string) =>
@@ -90,7 +95,7 @@ const TEXT = texts(
     completeTitle: "Complete your character",
     newTitle: "Your character, in three answers",
     completeLead: "Just this is missing. Your gear and everything else you had stay as they are.",
-    newLead: "With this I'll do a quick review of what's holding you back most. You can add your gear whenever you like.",
+    newLead: "With this I'll show you where to go on the passive tree and what's holding you back. You can add your gear whenever you like.",
     pickClass: "Pick your character's class.",
     needLevel: "Enter your level: without it I can't tell what's holding you back.",
     badLevel: "Level goes from 1 to 100.",
@@ -103,6 +108,9 @@ const TEXT = texts(
     buildHelp: "Say what you deal damage with (chaos, fire, cold, lightning or physical) and whether you use minions. That helps me most.",
     skillsLabel: "3. Your skills",
     typeAndEnter: "Type one and press Enter",
+    starterHint: "Your class's first skills. Tap the one you use: you can change it any time.",
+    starterGroup: "Your class's starting skills",
+    otherSkill: "Using another one? Type it",
     add: "Add",
     skillsList: "Character skills",
     unknownSkill: (names: string) =>
@@ -240,6 +248,8 @@ function QuickCharacterForm({
   // usar la web en inglés (y al revés), y su habilidad tiene que reconocerse.
   const [otherLangNames, setOtherLangNames] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // Quien empieza de cero no sabe escribir su habilidad: se le enseñan las de inicio de su clase.
+  const starters = useStarterSkills(characterClass || null);
 
   useEffect(() => {
     let cancelled = false;
@@ -280,6 +290,11 @@ function QuickCharacterForm({
     }
     setDraftSkill("");
   };
+
+  /** Las elegidas que no son un botón de inicio: esas se enseñan como etiqueta, para poder quitarlas. */
+  const typedSkills = skills.filter(
+    (item) => !starters.some((skill) => sameSkillName(item, skill.name) || sameSkillName(item, skill.alias)),
+  );
 
   /** Habilidades que la web no conoce: se avisa sin impedir guardarlas. */
   const unknownSkills =
@@ -383,6 +398,24 @@ function QuickCharacterForm({
         >
           {t.skillsLabel}
         </Label>
+        {starters.length > 0 && (
+          <>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.starterHint}</p>
+            <div className="mt-2">
+              <StarterSkillButtons
+                skills={starters}
+                label={t.starterGroup}
+                testId="alta-habilidades-inicio"
+                isPicked={(skill) => skills.some((item) => sameSkillName(item, skill.name) || sameSkillName(item, skill.alias))}
+                onPick={(skill) => {
+                  const same = (item: string) => sameSkillName(item, skill.name) || sameSkillName(item, skill.alias);
+                  if (skills.some(same)) setSkills(skills.filter((item) => !same(item)));
+                  else if (skills.length < MAX_SKILLS) setSkills([...skills, skill.name]);
+                }}
+              />
+            </div>
+          </>
+        )}
         <div className="mt-2 flex gap-2">
           <Input
             id="alta-habilidad"
@@ -395,7 +428,7 @@ function QuickCharacterForm({
                 addSkill();
               }
             }}
-            placeholder={t.typeAndEnter}
+            placeholder={starters.length > 0 ? t.otherSkill : t.typeAndEnter}
             autoComplete="off"
             data-testid="alta-habilidad"
           />
@@ -413,13 +446,13 @@ function QuickCharacterForm({
             <option key={option} value={option} />
           ))}
         </datalist>
-        {skills.length > 0 && (
+        {typedSkills.length > 0 && (
           <ul
             className="mt-2 flex flex-wrap gap-1.5"
             aria-label={t.skillsList}
             data-testid="alta-lista-habilidades"
           >
-            {skills.map((item) => (
+            {typedSkills.map((item) => (
               <li
                 key={item}
                 className="flex items-center gap-1 rounded-full bg-secondary/70 py-0.5 pl-2.5 pr-1 text-sm"

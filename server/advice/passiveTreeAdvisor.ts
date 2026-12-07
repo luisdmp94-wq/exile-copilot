@@ -99,10 +99,15 @@ export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTree
   const versionMismatch =
     codeFamily !== null && treeFamily !== null && codeFamily !== treeFamily ? { code: codeFamily, tree: treeFamily } : null;
 
-  const empty = read.allocated.size === 0 || skills.length === 0;
+  // Sin ninguna pasiva apuntada (un personaje recién creado, 7-12-2026) se
+  // aconseja desde la salida de su clase: «¿por dónde empiezo?» no puede
+  // contestarse con «primero marca tu árbol». Con pasivas apuntadas que no se
+  // han sabido leer no se hace: ahí el árbol existe y no se ha entendido.
+  const allocated = request.passives.length === 0 && read.start !== null ? new Set([read.start]) : read.allocated;
+  const empty = allocated.size === 0 || skills.length === 0;
   const advice = empty
     ? { offence: [], defence: null }
-    : adviseTree(graph, read.allocated, read.start, {
+    : adviseTree(graph, allocated, read.start, {
         skills,
         weapons: request.weapons,
         defence: request.defence,
@@ -113,7 +118,7 @@ export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTree
 
   return {
     tree: { version: tree.source.commitMessage, commit: tree.source.commit },
-    allocated: [...read.allocated],
+    allocated: [...allocated],
     start: read.start,
     ascendancyCount: read.ascendancyCount,
     unknownCount: read.unknown.length,

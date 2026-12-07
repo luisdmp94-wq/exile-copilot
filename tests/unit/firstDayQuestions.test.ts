@@ -556,6 +556,20 @@ describe("jugar con amigos o solo, nivel máximo y crafteo", () => {
     expect(isCraftBasicsQuestion(" me gusta el crafting ")).toBe(false);
   });
 
+  it("«¿hay alguna guía de crafteo?»: primero el sí y dónde está, después las monedas", () => {
+    // Pregunta real sin respuesta (6-12): «is there a crafting guide like a workflow map».
+    const english = ask("is there a crafting guide like a workflow map", "en")!;
+    expect(english.split("\n")[0]).toMatch(/^Yes: the “Crafting” tab of this site\. “Learn crafting”.*“Live help”/);
+    expect(english).toContain("Regal Orb: “Upgrades a Magic item to a Rare item, adding 1 modifier”");
+    const spanish = ask("¿Hay alguna guía de crafteo?")!;
+    expect(spanish.split("\n")[0]).toMatch(/^Sí: la pestaña «Crafting» de la web\. «Aprender crafting».*«Ayuda en vivo»/);
+    // La pestaña ya va delante: no se repite al final.
+    expect(spanish.match(/pestaña «Crafting»/g)).toHaveLength(1);
+    // Quien pregunta cómo se hace no recibe un «Sí».
+    expect(ask("¿Cómo se craftea?")!.startsWith("Sí")).toBe(false);
+    expect(isCraftBasicsQuestion(normalizeQuestion("¿hay que craftear el arma?"))).toBe(false);
+  });
+
   it("«¿cómo desbloqueo el atlas?» es lo que hay tras la campaña", () => {
     for (const question of ["¿Cómo desbloqueo el atlas?", "¿Cómo llego a los mapas?", "¿Cuándo empiezan los mapas?"]) {
       expect(ask(question), question).toBe(ask("¿Qué hago cuando acabe la campaña?"));
