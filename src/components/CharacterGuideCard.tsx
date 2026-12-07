@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { ChevronDown, Gem, Network, Route, Swords } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
+import { classInSpanish } from "@shared/classNames.js";
 import { exportClassName } from "@shared/passiveTree.js";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { texts, useText } from "@/i18n/lang";
+import { texts, useLang, useText } from "@/i18n/lang";
 
 const TEXT = texts(
   {
@@ -102,7 +103,11 @@ export function CharacterGuideCard({
 }: CharacterGuideCardProps) {
   const t = useText(TEXT);
   // «Desconocida» y las clases que la web aún no conoce no se nombran en el título.
-  const className_ = exportClassName(profile.characterClass) !== null ? profile.characterClass : null;
+  // La clase se dice en el idioma de la web: un personaje traído de PoB2 la guarda en
+  // inglés («Mercenary») y uno creado aquí, en español («Guerrero»).
+  const { lang } = useLang();
+  const exportedClass = exportClassName(profile.characterClass);
+  const className_ = exportedClass === null ? null : lang === "es" ? classInSpanish(exportedClass) : exportedClass;
   const skills = profile.skills.map((setup) => (setup.mainSkill || setup.label || "").trim()).filter(Boolean);
   return (
     <section

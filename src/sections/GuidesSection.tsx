@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ItemSchema, type BuildMemoryEntry, type CharacterProfile, type Item } from "@shared/domain.js";
+import { classInSpanish } from "@shared/classNames.js";
 import { exportClassName } from "@shared/passiveTree.js";
 import { Button } from "@/components/ui/button";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
@@ -503,7 +504,14 @@ export function GuidesSection({
             data-testid="guia-no-es-la-del-personaje"
           >
             <span className="min-w-0 flex-1 basis-56">
-              {t.actNotCharacter(exportClassName(profile.characterClass) !== null ? t.yourClass(profile.characterClass) : t.yourCharacter)}
+              {t.actNotCharacter(
+                (() => {
+                  // En el idioma de la web: de PoB2 llega «Mercenary»; creado aquí, «Guerrero».
+                  const exportedClass = exportClassName(profile.characterClass);
+                  if (exportedClass === null) return t.yourCharacter;
+                  return t.yourClass(lang === "es" ? classInSpanish(exportedClass) : exportedClass);
+                })(),
+              )}
             </span>
             <Button type="button" variant="outline" size="sm" onClick={onOpenCharacterGuide} data-testid="guia-ir-personaje">
               {t.goCharacterGuide}

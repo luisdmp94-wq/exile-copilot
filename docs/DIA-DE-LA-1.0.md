@@ -32,6 +32,51 @@ poe2db, PoB2) y los pasos 5 y 6, que son a mano.
    día 11 debería bajar solo lo nuevo. Apuntar en la tabla de arriba cuánto
    tarda. No debe cambiar ningún archivo salvo la fecha de `meta.json`.
 
+## Repaso del 7-12-2026 (tarea 11, congelar)
+
+Estado ese día: `data:status` en verde para 0.5.5. main y `web-1.0` subidas;
+`web-1.0` ya contiene main y `ventanita-1.0` va encima de la 0.1.20. La web
+publicada, recorrida en móvil y en PC con el ejemplo: sin errores, nada se
+sale de la pantalla.
+
+**El orden del día 11, junto (antes estaba repartido):**
+
+1. Paso 1: ver qué ha cambiado.
+2. «4 bis»: fusionar `web-1.0` en main, **sin subir todavía**.
+3. Paso 3 (gemas) **ese mismo día**. Saltará a propósito
+   `tests/unit/clasesUnoCero.test.ts`: son los botones de Duelista y Sombra.
+4. Pasos 2, 3 bis, 3 ter y 4, según llegue cada fuente.
+5. Pasos 5 y 6 (a mano) y paso 8 (subir, con el sí de Luis).
+6. El overlay 0.1.21, después de subir la web. Si aún no se sabe cómo se
+   llaman las zonas del acto 5, se publica igual: acaba en el acto 4 y avisa.
+
+**Lo que faltaba o sigue abierto:**
+
+- **«Antes» 5, sin hacer:** `.tmp/pob2` no existe. Si no se lanza
+  `npm run data:pob` un día antes, la descarga grande de PoB2 cae el día 11.
+- **«Antes» 3, sin hacer:** nadie apuntado para el recorrido de «jugador
+  nuevo» (el hermano de Luis o Lidia).
+- **«Antes» 4, sin decidir:** Essences y Alloys. Sin eso `verify:1.0` (el
+  estricto) no pasa. Se sube con `verify:release` y cobertura `limited`, como
+  se hizo con la 0.5.5.
+- **Copia en R2 sin encender** (tarea de Luis, `docs/DEPLOYMENT.md`). Conviene
+  antes del día con más visitas.
+- **Render:** `DEFAULT_PATCH` y `DEFAULT_LEAGUE` solo los cambia Luis. Hasta
+  entonces la web dice «PoE2 0.5.5» y las respuestas nuevas de la 1.0 que
+  dependen del parche no salen.
+- **Cinco archivos sin commit en main** (capturas del árbol). La fusión de
+  `web-1.0` no los toca. `verify:release` los prueba tal como estén: si ese
+  día falla `screenshotRead.test.ts`, es de ese trabajo, no de la 1.0.
+- **Textos de aviso:** `docs/promo/lanzamiento-1.0.md` aún dice «actos 1 al
+  4». Repasarlo antes del paso 9.
+- **Actos 5 y 6:** el día 11 no tendrán guía. La web lo dice («sin
+  confirmar») y el overlay también. Son guías nuevas, después.
+- **La hora:** la 1.0 sale el 11 en hora del Pacífico. En España cae por la
+  tarde o la noche: mirar la hora en el anuncio. Lo largo será la noche del
+  11 y el día 12.
+- `verify:release` entero (con las ocho pruebas de humo) no se pasó el 7-12:
+  solo lint, `npm run build` y la batería. Se pasa en el paso 8.
+
 ## El día del parche
 
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
