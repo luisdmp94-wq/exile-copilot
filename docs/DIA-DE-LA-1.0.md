@@ -161,9 +161,13 @@ el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
   11-12 dice sola «que salía el 11 de diciembre»; cuando el parche de la web
   pase a 1.x deja de salir el anuncio y vuelve el «esto aún no lo sé». Ese día
   hay que escribirla de nuevo con datos: las clases ya estarán en el árbol
-  (paso 2) y hay que añadirlas a `CLASS_NAMES` (`basicsQuestions.ts`), a
-  `CLASS_EXPORT_NAME` (`shared/passiveTree.ts`) y a `CLASS_ASKS`
-  (`treeQuestion.ts`).
+  (paso 2). **Duelista y Sombra ya están** en las siete listas de clases de
+  la web, en la rama `web-1.0` (las vigila `tests/unit/clasesUnoCero.test.ts`),
+  y en `BASE_CLASSES` del overlay (rama `ventanita-1.0`). Ese día falta solo
+  **sus ascendencias en español**, con los nombres del juego:
+  `ASCENDANCY_SPANISH` (`shared/classNames.ts`) y `ASCENDANCY_FROM_SPANISH`
+  (`shared/pobBuild.ts`). Las notas traducidas dicen Knight y Weapon Master,
+  Assassin y Stalker; GGG anunció «Infiltrator»: no fiarse de esos nombres.
 - **El comercio** sale de unas preguntas frecuentes de agosto de 2025. Leer
   las notas de la 1.0 en pathofexile.com/forum: si cambian el precio de la
   pestaña de mercader, si dan una gratis o dónde se cobra, corregir la
@@ -245,6 +249,34 @@ nada de esto se sube antes.
   sin confirmar»: Luis la pega en Steam.
 - Si main o `ventanita-guia` reciben commits antes del 11, rebasar las dos
   ramas encima antes de fusionar.
+- **Más cosas de esas notas, por confirmar con las oficiales de GGG**
+  (leídas enteras el 7-12; nada de esto está hecho salvo que lo diga):
+  - **Viales (charms): 6 huecos, antes 3.** La web no dice el número en
+    ningún texto. Con PoB2 al día (paso 4), mirar si llama a los nuevos
+    «Charm 4» a «Charm 6» y añadirlos a `server/adapters/pobXml.ts` y a
+    `SLOT_NAMES` (`shared/pobBuild.ts`).
+  - **Veneno, sangrado y rotura de armadura:** se retiran las asistencias
+    Poison I-III, Bleed I-IV y Armour Break I-III; el árbol, las joyas y
+    los corruptos ya no dan probabilidad de envenenar; el veneno dura 3 s
+    (antes 2). Llega solo con las gemas y el árbol (pasos 2 y 3). Repasar
+    después la regla de «probabilidad de envenenar» de
+    `shared/supportGemAdvice.ts` y preguntar al Mentor con la arquera de
+    Luis (`.tmp/luis/pregunta.mts`): es de veneno.
+  - **Seis mapas se pueden fallar** (si mueres no se repiten): The Jade
+    Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch
+    Halls y The Matriarch Halls. El overlay no lo avisa: sin hacer.
+  - **Los jefes de cada mecánica dan 3 puntos de atlas, antes 6**
+    (Expedición no cambia). Los textos del atlas del overlay salen de los
+    archivos del juego (`npm run datos` en `overlay/`).
+  - **Acto 1:** «En busca de la forja» la da Renly antes, y a Una se la
+    llama directa al Enredo sombrío sin volver a Sierraclara. La guía no
+    dice nada que quede viejo (mirado el 7-12): comprobarlo al jugar.
+  - **El banco de reforja cambia de nombre** («Master Smith's Bench») y
+    cambian aleaciones, Flux y orbes de fractura: nombres en español, con
+    los textos del juego.
+  - **Liga «Conquerors of Wraeclast»** (Warrick, alijos de suministros en
+    las zonas de la campaña, tropas, castillos): el Mentor no sabe nada.
+    Respuesta por escribir, con las notas oficiales delante.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
