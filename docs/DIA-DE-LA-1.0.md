@@ -521,6 +521,21 @@ nada de esto se sube antes.
     la 0.5.5 (Poison I sigue). `/us/Skill_Gems` sigue sin Cyclone. Listado
     a medias y sin español: **sigue sin servir**; las gemas salen de los
     archivos del juego.
+- **Repaso del 8-12 a las 00:30** (el encargo del día 11, pegado otra vez).
+  Sin datos nuevos: RePoE 0.5.5.10, árbol de GGG 0.5.5, PoB2 v0.23.1, foro
+  sin hilos nuevos (el último sigue siendo el 4023015), notas de poe2db
+  iguales (967 de 967 líneas), `/us/Skill_Gems` sin Cyclone, web oficial
+  igual, poe.ninja con Standard y Hardcore. **Hecho, en main sin subir:**
+  - **La liga que ya terminó.** El desplegable no salía en blanco: enseñaba
+    «Runes of Aldur» en gris, sin explicar nada, y los precios se seguían
+    pidiendo a esa liga. Ahora la ficha avisa («ya terminó, elige tu liga;
+    mientras tanto los precios salen de Standard»), los precios pasan a la
+    primera liga en curso y, si el jugador elige liga en la ficha, los
+    precios la siguen (`shared/leagueStatus.ts`; `/api/meta` dice
+    `leaguesLive`, y con la lista de reserva sin red no se afirma nada).
+  - **El 11, mirar:** que la liga nueva sale la primera en poe.ninja (la
+    web coge `leagues[0]` para los precios de quien venga con la liga
+    vieja). Si saliera Standard delante, cambiar ese orden.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.

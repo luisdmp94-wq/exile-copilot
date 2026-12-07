@@ -37,6 +37,7 @@ import type {
   Recommendation,
 } from "@shared/domain.js";
 import { isEquippedItem, readCharacterLevel, withoutSecondWeaponSet } from "@shared/domain.js";
+import { leagueHasEnded } from "@shared/leagueStatus.js";
 import { NEWCOMER_MAX_LEVEL, isNewcomerProfile } from "@shared/newcomer.js";
 import { reviewCharacter } from "@shared/quickReview.js";
 import {
@@ -885,6 +886,26 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character.profile?.id]);
 
+  // Liga que ya terminó (el personaje guardado aún la nombra): los precios
+  // pasan a la primera liga en curso. La ficha no se toca: el editor lo avisa
+  // y el jugador elige la suya.
+  useEffect(() => {
+    return deferEffect(() => {
+      if (meta && leagueHasEnded(league, meta)) setLeague(meta.leagues[0]);
+    });
+  }, [league, meta]);
+
+  // Si el jugador cambia la liga en la ficha, los precios la siguen.
+  const profileLeague = character.profile?.league;
+  useEffect(() => {
+    return deferEffect(() => {
+      if (profileLeague && meta?.leagues.includes(profileLeague)) setLeague(profileLeague);
+    });
+    // Solo al cambiar la liga de la ficha: la lista de ligas no debe deshacer
+    // lo que el jugador elija después en el mercado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileLeague]);
+
   // El parche del personaje manda: si el jugador lo corrige en el expediente,
   // las peticiones dejan de usar el anterior (el servidor rechaza mezclarlos).
   const profilePatch = character.profile?.patch;
@@ -994,6 +1015,9 @@ export default function App() {
         ),
       )
     : null;
+  // Hasta saber si la liga guardada sigue en curso no se recupera el hilo: se
+  // recuperaría con la liga vieja y se tiraría un instante después.
+  const leagueSettled = !metaLoading && !leagueHasEnded(league, meta);
   useEffect(() => {
     // Durante la restauración inicial el perfil todavía puede ser null durante
     // un render. Esperamos a disponer de la clave canónica antes de comparar;
@@ -1003,6 +1027,7 @@ export default function App() {
       currentMentorInputsKey !== null &&
       !character.restoring &&
       !characterJournalLoading &&
+      leagueSettled &&
       league.length > 0 &&
       patch.length > 0 &&
       mentorThreadKey !== currentMentorInputsKey
@@ -1017,6 +1042,7 @@ export default function App() {
       currentMentorInputsKey !== null &&
       !character.restoring &&
       !characterJournalLoading &&
+      leagueSettled &&
       league.length > 0 &&
       patch.length > 0
     ) {
@@ -1028,6 +1054,7 @@ export default function App() {
     character.restoring,
     characterJournalLoading,
     league,
+    leagueSettled,
     patch,
     character.persisted,
     character.profile,

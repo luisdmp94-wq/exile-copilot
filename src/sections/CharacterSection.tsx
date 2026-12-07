@@ -58,6 +58,7 @@ import type { CharacterState } from "@/hooks/useCharacter";
 import type { EditorDrafts } from "@/hooks/useEditorDrafts";
 import { texts, useLang, useText } from "@/i18n/lang";
 import { displayProfileValue, storeProfileValue } from "@/lib/format";
+import { leagueHasEnded } from "@shared/leagueStatus.js";
 
 interface CharacterSectionProps {
   character: CharacterState;
@@ -154,6 +155,8 @@ const TEXT = texts(
     unknown: "Desconocido",
     league: "Liga",
     pickLeague: "Elige una liga",
+    leagueEnded: (old: string, now: string) =>
+      `«${old}» ya terminó. Elige tu liga de ahora. Mientras tanto, los precios salen de ${now}.`,
     patch: "Parche",
     pickPatch: "Elige un parche",
     attributesLegend: "Atributos",
@@ -240,6 +243,8 @@ const TEXT = texts(
     unknown: "Unknown",
     league: "League",
     pickLeague: "Pick a league",
+    leagueEnded: (old: string, now: string) =>
+      `"${old}" has ended. Pick your current league. Until then, prices come from ${now}.`,
     patch: "Patch",
     pickPatch: "Pick a patch",
     attributesLegend: "Attributes",
@@ -920,6 +925,15 @@ function ProfileEditor({
             />
           )}
         </div>
+        {leagueHasEnded(profile.league, meta) && meta ? (
+          <p
+            className="col-span-full text-xs text-amber-200"
+            role="status"
+            data-testid="liga-terminada"
+          >
+            {t.leagueEnded(displayProfileValue(profile.league), meta.leagues[0])}
+          </p>
+        ) : null}
       </div>
 
       <fieldset className="flex flex-col gap-2">

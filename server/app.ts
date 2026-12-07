@@ -827,11 +827,12 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // con fallback degradado a fixture si no hay red. Parches desde datos versionados.
   app.get("/meta", async (_req, res, next) => {
     try {
-      const { leagues } = await ninjaClient.getLeagues();
+      const { leagues, degraded } = await ninjaClient.getLeagues();
       const leagueIds = leagues.map((l) => l.id);
       if (!leagueIds.includes("Standard")) leagueIds.push("Standard");
       res.json({
         leagues: leagueIds,
+        leaguesLive: !degraded,
         patches,
         compatibility: patchCompatibility,
         goals: ["damage", "survival", "mapping", "bossing", "balanced"],
