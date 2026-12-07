@@ -21,6 +21,7 @@ import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import type { GuideKnowledge } from "./guideKnowledge.js";
+import { answerLeagueOneZero } from "./leagueOneZero.js";
 import { answerQuestItemQuestion } from "./questItems.js";
 import {
   ANNOUNCED_1_0,
@@ -1128,6 +1129,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     // Antes que nada: «vial de agua sagrada» no es una pregunta de monedas aunque dé un orbe.
     answerQuestItemQuestion(normalizedQuestion, ctx.lang, ctx.patch) ??
     answerMoreVsIncreased(q, ctx) ??
+    // Antes que las novedades: «¿qué liga nueva trae la 1.0?» pregunta por la liga, no por el anuncio entero.
+    answerLeagueOneZero(q, ctx) ??
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??
