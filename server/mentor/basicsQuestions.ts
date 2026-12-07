@@ -37,6 +37,9 @@ export const CLASS_NAMES: ReadonlyArray<{ exportName: string; es: string; en: st
   { exportName: "Sorceress", es: "Hechicera", en: "Sorceress" },
   { exportName: "Witch", es: "Bruja", en: "Witch" },
   { exportName: "Druid", es: "Druida", en: "Druid" },
+  // Las dos clases de la 1.0. Mientras el árbol no traiga sus ascendencias, la lista de clases no las enseña.
+  { exportName: "Duelist", es: "Duelista", en: "Duelist" },
+  { exportName: "Shadow", es: "Sombra", en: "Shadow" },
 ];
 
 // ---------------------------------------------------------------------------

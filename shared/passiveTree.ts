@@ -106,6 +106,11 @@ const CLASS_EXPORT_NAME: Record<string, string> = {
   huntress: "Huntress",
   druida: "Druid",
   druid: "Druid",
+  // Las dos clases de la 1.0: su inicio ya estaba en el árbol oficial (junto al Mercenario y al Monje).
+  duelista: "Duelist",
+  duelist: "Duelist",
+  sombra: "Shadow",
+  shadow: "Shadow",
 };
 
 /** «Bruja» o «Witch» → «Witch»; null si no se reconoce. */

@@ -37,6 +37,8 @@ const BASE_CLASSES = new Set(
     "Mercenary", "Mercenario",
     "Monk", "Monje",
     "Druid", "Druida",
+    "Duelist", "Duelista",
+    "Shadow", "Sombra",
   ].map((name) => name.toLocaleLowerCase("es")),
 );
 

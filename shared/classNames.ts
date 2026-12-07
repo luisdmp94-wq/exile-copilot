@@ -17,6 +17,9 @@ const CLASS_SPANISH: Record<string, string> = {
   ranger: "Exploradora",
   huntress: "Cazadora",
   druid: "Druida",
+  // Las dos clases de la 1.0 (11-12-2026). Sus ascendencias, cuando el juego dé los nombres en español.
+  duelist: "Duelista",
+  shadow: "Sombra",
 };
 
 export const ASCENDANCY_SPANISH: Record<string, string> = {
