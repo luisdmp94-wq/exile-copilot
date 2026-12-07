@@ -12,6 +12,8 @@ import {
   markTodo,
   relink,
   sanitizeLinks,
+  sinceLast,
+  sinceLine,
   todoRows,
   unmarkTodo,
   type Linked,
@@ -160,6 +162,8 @@ function downloadingVersion(): { version: string; percent: number } | null {
   return { version, percent: Number(percent) || 0 };
 }
 const FLASH_MS = 8000;
+/** «Desde la última vez» se queda más: son varios números y llega sin que el jugador lo pida. */
+const SINCE_MS = 20_000;
 /** La línea de subir de nivel se queda más: hay que abrir el árbol y buscar el notable. */
 const LEVEL_MS = 20_000;
 /** El último pendiente del Mentor que se marcó o se apagó, por si se pulsa «deshacer». */
@@ -328,7 +332,9 @@ function render(): void {
     card: s.bossCard && view.outside ? bossCardOf(view.area, linked?.link) : null,
     todo: s.mentorTodo && view.endgame ? todoRows(linked) : [],
     atlas: s.atlasGuide && view.atlasPlace ? atlasGuide(view.atlasDone, linked) : null,
-    linked: linked ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync) } : null,
+    linked: linked
+      ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
+      : null,
     showSummary: panel === "resumen",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
@@ -452,12 +458,18 @@ async function pasteCharacter(): Promise<void> {
     return render();
   }
   // Se apunta al personaje con el que se juega: con otro tuyo no se usa.
-  saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(linkedNow(), link) } };
+  const before = linkedNow();
+  // Qué números han cambiado desde el que había (el mismo personaje, pegado otra vez).
+  const changed = sinceLast(before?.link, link);
+  saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(before, link) } };
   persist();
   const who = saved.character ? ` Lo uso con ${saved.character}.` : "";
   // Con la clave de la web, se dice que desde ahora se pone al día solo.
   const auto = link.sync ? " Desde ahora lo traigo de la web cuando lo actualices allí." : "";
-  say(`Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.${who}${auto}`);
+  const pasted = `Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.`;
+  // Con cambios, lo que importa es qué ha mejorado: lo demás ya se dijo la primera vez.
+  if (changed) say(`${pasted} ${sinceLine(changed)}${before?.link.sync ? "" : auto}`, null, null, SINCE_MS);
+  else say(`${pasted}${who}${auto}`);
   render();
   buildTrayMenu();
 }
@@ -493,9 +505,14 @@ async function syncLinked(force = false): Promise<void> {
   const current = saved.links?.[key];
   if (!fresh || fresh.sync !== token || !current || current.link.sync !== token) return;
   if (JSON.stringify(fresh) === JSON.stringify(current.link)) return;
+  // Qué números han cambiado desde la versión que había: lo que el jugador ha mejorado.
+  const changed = sinceLast(current.link, fresh);
   saved = { ...saved, links: { ...(saved.links ?? {}), [key]: relink(current, fresh) } };
   persist();
-  say(`Personaje al día con la web: ${fresh.name}${fresh.level === null ? "" : `, nivel ${fresh.level}`}.`);
+  const who = `${fresh.name}${fresh.level === null ? "" : `, nivel ${fresh.level}`}.`;
+  // Con cambios va delante lo que ha mejorado, en corto: «Arquera, nivel 79. Desde la última vez: …».
+  if (changed) say(`${who} ${sinceLine(changed)}`, null, null, SINCE_MS);
+  else say(`Personaje al día con la web: ${who}`);
   render();
   buildTrayMenu();
 }

@@ -32,12 +32,37 @@ export const listEs = (parts: readonly string[]) =>
 // El personaje pegado desde la web
 // ---------------------------------------------------------------------------
 
+/** Lo que cambió en los números del personaje la última vez que llegó una versión nueva. */
+export interface Since {
+  /** El día de la versión que trajo el cambio (AAAA-MM-DD). */
+  day: string;
+  /** Lo que subió: «fuego 60 → 75 % ✓». */
+  better: string[];
+  /** Lo que bajó: «rayo 75 → 62 %». */
+  worse: string[];
+}
+
 export interface Linked {
   link: OverlayLink;
   /** Pendientes marcados como hechos (su `id`). */
   done: string[];
   /** Pendientes con «no avisar más». */
   muted: string[];
+  /** El último cambio de números visto al llegar una versión nueva; sin él, aún no ha habido ninguno. */
+  since?: Since;
+}
+
+/** Cuatro resistencias y la vida: no hay más que comparar. */
+const MAX_CHANGES = 5;
+
+function sanitizeSince(value: unknown): Since | null {
+  const raw = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  const day = typeof raw.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : null;
+  const lines = (list: unknown) =>
+    (Array.isArray(list) ? list : []).filter((item): item is string => typeof item === "string" && item.length > 0 && item.length <= 40).slice(0, MAX_CHANGES);
+  const better = lines(raw.better);
+  const worse = lines(raw.worse);
+  return day !== null && better.length + worse.length > 0 ? { day, better, worse } : null;
 }
 
 export function sanitizeLinked(value: unknown): Linked | null {
@@ -46,7 +71,8 @@ export function sanitizeLinked(value: unknown): Linked | null {
   if (link === null) return null;
   const ids = new Set(link.todo.map((item) => item.id));
   const strings = (list: unknown) => (Array.isArray(list) ? list.filter((item): item is string => typeof item === "string" && ids.has(item)) : []);
-  return { link, done: strings(raw.done), muted: strings(raw.muted) };
+  const since = sanitizeSince(raw.since);
+  return { link, done: strings(raw.done), muted: strings(raw.muted), ...(since ? { since } : {}) };
 }
 
 /** Los personajes pegados, por el nombre del personaje del juego con el que se pegaron. */
@@ -60,13 +86,53 @@ export function sanitizeLinks(value: unknown): Record<string, Linked> {
   );
 }
 
-/** Se pega un código nuevo: lo marcado se conserva en los consejos que siguen siendo los mismos. */
+/**
+ * «Desde la última vez» (7-12-2026): qué números del personaje han cambiado entre la versión
+ * que había y la que llega. Solo compara lo que trae el código de la web: las cuatro
+ * resistencias en mapas y la vida. Lo que no se sabe en una de las dos, no se compara.
+ * El ✓ dice que ese número está donde tiene que estar: la resistencia en el tope, la vida en
+ * la cifra orientativa de su nivel. Null si es otro personaje o no ha cambiado ningún número.
+ */
+export function sinceLast(previous: OverlayLink | null | undefined, next: OverlayLink): Since | null {
+  // Otro personaje de la web pegado encima: comparar sus números no dice nada.
+  if (!previous || previous.name !== next.name) return null;
+  const better: string[] = [];
+  const worse: string[] = [];
+  const note = (label: string, before: number | null, after: number | null, unit: string, goal: number | null) => {
+    if (before === null || after === null || before === after) return;
+    const reached = goal !== null && after >= goal ? " ✓" : "";
+    (after > before ? better : worse).push(`${label} ${before} → ${after}${unit}${reached}`);
+  };
+  note(ELEMENT_LABEL.fuego, previous.res.fire, next.res.fire, " %", CAP);
+  note(ELEMENT_LABEL.hielo, previous.res.cold, next.res.cold, " %", CAP);
+  note(ELEMENT_LABEL.rayo, previous.res.lightning, next.res.lightning, " %", CAP);
+  note(ELEMENT_LABEL.caos, previous.res.chaos, next.res.chaos, " %", CAP);
+  note("vida", previous.life, next.life, "", next.lifeTarget);
+  return better.length + worse.length > 0 ? { day: next.day, better, worse } : null;
+}
+
+/**
+ * La línea que se enseña: «Desde la última vez: fuego 60 → 75 % ✓, vida 1872 → 2050.»
+ * Lo que baja se dice aparte y sin alarma: «Ha bajado: rayo 75 → 62 %.»
+ */
+export function sinceLine(since: Since, lead = "Desde la última vez"): string {
+  if (since.better.length === 0) return `${lead}: ha bajado ${since.worse.join(", ")}.`;
+  return `${lead}: ${since.better.join(", ")}.${since.worse.length > 0 ? ` Ha bajado: ${since.worse.join(", ")}.` : ""}`;
+}
+
+/**
+ * Se pega un código nuevo: lo marcado se conserva en los consejos que siguen siendo los mismos.
+ * Si han cambiado los números del personaje se apunta el cambio; si no, se queda el último
+ * apuntado, con su día (otro personaje distinto lo borra).
+ */
 export function relink(previous: Linked | null | undefined, link: OverlayLink): Linked {
   const ids = new Set(link.todo.map((item) => item.id));
+  const since = sinceLast(previous?.link, link) ?? (previous?.link.name === link.name ? previous.since : undefined);
   return {
     link,
     done: (previous?.done ?? []).filter((id) => ids.has(id)),
     muted: (previous?.muted ?? []).filter((id) => ids.has(id)),
+    ...(since ? { since } : {}),
   };
 }
 

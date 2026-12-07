@@ -1,4 +1,4 @@
-import { ELEMENT_LABEL, ailmentText, type AtlasView, type BossCard, type BossLine, type TodoRow } from "./endgame";
+import { ELEMENT_LABEL, ailmentText, sinceLine, type AtlasView, type BossCard, type BossLine, type Since, type TodoRow } from "./endgame";
 import { stageName } from "./progress";
 import { unseenSentence, type RewardRow, type StepView } from "./run";
 import type { Settings } from "./settings";
@@ -38,8 +38,8 @@ interface OverlayState {
   /** La guía del atlas, en la guarida; null en cualquier otro sitio. */
   atlas: AtlasView | null;
   /** El personaje de la web pegado para el personaje con el que se juega. */
-  /** El personaje pegado; `auto`: vino de la web y se pone al día solo. */
-  linked: { name: string; level: number | null; day: string; auto: boolean } | null;
+  /** El personaje pegado; `auto`: vino de la web y se pone al día solo; `since`: el último cambio de sus números. */
+  linked: { name: string; level: number | null; day: string; auto: boolean; since: Since | null } | null;
 }
 
 declare global {
@@ -651,6 +651,10 @@ function draw(state: OverlayState): void {
   byId("personaje-estado").textContent = state.linked
     ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · ${state.linked.auto ? "de la web del" : "traído el"} ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
     : "Tráelo de exilecopilot.com. Son dos pasos:";
+  // El último cambio de sus números, con su día: el aviso de «Desde la última vez» dura poco.
+  const since = state.linked?.since ?? null;
+  byId("personaje-cambio").hidden = !since;
+  byId("personaje-cambio").textContent = since ? sinceLine(since, `Último cambio (${shortDay(since.day)})`) : "";
   byId("personaje-pasos-titulo").hidden = !state.linked;
   const linkedLevel = state.linked?.level ?? null;
   const behind = linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel;

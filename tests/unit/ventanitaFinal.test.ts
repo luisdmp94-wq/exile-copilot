@@ -14,6 +14,8 @@ import {
   markTodo,
   relink,
   sanitizeLinks,
+  sinceLast,
+  sinceLine,
   todoRows,
   unmarkTodo,
   verdictOf,
@@ -210,6 +212,69 @@ describe("los pendientes del Mentor", () => {
 
   it("el código de la web se lee igual en el overlay", () => {
     expect(decodeOverlayLink(`copiado: ${encodeOverlayLink(ARCHER)}`)).toEqual(ARCHER);
+  });
+});
+
+describe("desde la última vez: qué ha cambiado al llegar una versión nueva del personaje", () => {
+  const line = (next: OverlayLink, previous: OverlayLink = ARCHER) => {
+    const since = sinceLast(previous, next);
+    return since ? sinceLine(since) : null;
+  };
+  const weak: OverlayLink = { ...ARCHER, res: { fire: 60, cold: 75, lightning: 75, chaos: 25 } };
+
+  it("dice lo que ha subido, con ✓ cuando la resistencia llega al 75 %", () => {
+    expect(line({ ...weak, res: { ...weak.res, fire: 75 }, life: 2050 }, weak)).toBe("Desde la última vez: fuego 60 → 75 % ✓, vida 1872 → 2050.");
+    // Sube, pero aún no llega: sin ✓.
+    expect(line({ ...weak, res: { ...weak.res, fire: 68, chaos: 31 } }, weak)).toBe("Desde la última vez: fuego 60 → 68 %, caos 25 → 31 %.");
+  });
+
+  it("la vida lleva ✓ cuando llega a la cifra orientativa de su nivel", () => {
+    expect(line({ ...ARCHER, life: 2280 })).toBe("Desde la última vez: vida 1872 → 2280 ✓.");
+    expect(line({ ...ARCHER, life: 2279 })).toBe("Desde la última vez: vida 1872 → 2279.");
+    // La cifra es la de la versión nueva: al subir de nivel pide más vida.
+    expect(line({ ...ARCHER, level: 80, life: 2300, lifeTarget: 2400 })).toBe("Desde la última vez: vida 1872 → 2300.");
+    // Sin cifra orientativa no hay ✓ que poner.
+    expect(line({ ...ARCHER, life: 2500, lifeTarget: null })).toBe("Desde la última vez: vida 1872 → 2500.");
+  });
+
+  it("lo que baja se dice aparte, sin alarma", () => {
+    expect(line({ ...ARCHER, res: { ...ARCHER.res, lightning: 62 }, life: 2050 })).toBe("Desde la última vez: vida 1872 → 2050. Ha bajado: rayo 75 → 62 %.");
+    expect(line({ ...ARCHER, res: { ...ARCHER.res, lightning: 62, chaos: -5 } })).toBe("Desde la última vez: ha bajado rayo 75 → 62 %, caos 25 → -5 %.");
+    // Baja, pero sigue por encima de la cifra orientativa: el ✓ dice que ahí sigue bien.
+    expect(line({ ...ARCHER, life: 2300 }, { ...ARCHER, life: 2500 })).toBe("Desde la última vez: ha bajado vida 2500 → 2300 ✓.");
+  });
+
+  it("si no cambia ningún número no dice nada, aunque cambien el nivel o los consejos", () => {
+    expect(sinceLast(ARCHER, { ...ARCHER })).toBeNull();
+    expect(sinceLast(ARCHER, { ...ARCHER, level: 79, day: "2026-12-07", lifeTarget: 2400, todo: [], passives: [] })).toBeNull();
+  });
+
+  it("no compara lo que no se sabe ni un personaje con otro", () => {
+    const unknown = { ...ARCHER, life: null, res: { fire: null, cold: 75, lightning: 75, chaos: 25 } };
+    expect(sinceLast(unknown, ARCHER)).toBeNull();
+    expect(sinceLast(ARCHER, unknown)).toBeNull();
+    expect(sinceLast(null, ARCHER)).toBeNull();
+    expect(sinceLast(ARCHER, { ...ARCHER, name: "Bruja", life: 900 })).toBeNull();
+  });
+
+  it("al pegar o traer la versión nueva se apunta el cambio, con su día, y se guarda", () => {
+    const better = { ...ARCHER, day: "2026-12-07", res: { ...ARCHER.res, chaos: 40 } };
+    const again = relink(linked, better);
+    expect(again.since).toEqual({ day: "2026-12-07", better: ["caos 25 → 40 %"], worse: [] });
+    expect(sinceLine(again.since!, "Último cambio (7-12)")).toBe("Último cambio (7-12): caos 25 → 40 %.");
+    expect(sanitizeLinks({ Arquera: again }).Arquera).toEqual(again);
+    // La primera vez no hay con qué comparar.
+    expect(relink(null, ARCHER).since).toBeUndefined();
+    // Otra versión sin números nuevos: se queda el último cambio apuntado.
+    expect(relink(again, { ...better, day: "2026-12-08", level: 77 }).since).toEqual(again.since);
+    // Otro personaje pegado encima: lo apuntado era del anterior.
+    expect(relink(again, { ...better, name: "Bruja" }).since).toBeUndefined();
+  });
+
+  it("un cambio guardado sin forma se tira", () => {
+    const broken = sanitizeLinks({ Arquera: { ...linked, since: { day: "ayer", better: ["x"], worse: [] } }, Otra: { ...linked, since: { day: "2026-12-07", better: [3, ""], worse: "no" } } });
+    expect(broken.Arquera!.since).toBeUndefined();
+    expect(broken.Otra!.since).toBeUndefined();
   });
 });
 

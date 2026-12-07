@@ -241,6 +241,16 @@ el overlay»). Manda la clave y nada más; si no hay red, se queda con el que
 tiene, sin avisar. La clave solo deja leer ese resumen; al borrar los datos en
 la web deja de valer. El código hecho desde un código de PoB2 no lleva clave.
 
+Desde la 0.1.20, cuando llega una versión nueva del mismo personaje (traída de
+la web o pegada a mano) el overlay la compara con la que tenía y lo dice en una
+línea: «Arquera, nivel 79. Desde la última vez: fuego 60 → 75 % ✓, vida 1872 →
+2050.» (`sinceLast` y `sinceLine` en `src/endgame.ts`). Solo compara números
+que trae el código: las cuatro resistencias en mapas y la vida. El ✓ dice que
+ese número está en su sitio (resistencia en el 75 %, vida en la cifra
+orientativa de su nivel). Lo que baja va aparte («Ha bajado: rayo 75 → 62 %»).
+Sin números distintos se queda en «Personaje al día con la web». La línea dura
+20 segundos; el último cambio queda apuntado con su día en ⚙ → «Tu pj».
+
 La ventana puede ser tan alta como la pantalla (antes, 600 píxeles: lo de
 abajo se quedaba escondido). Con los ajustes o las recompensas abiertas, las
 listas largas (Mentor, atlas, «te falta») se apartan; y si aun así no cabe,

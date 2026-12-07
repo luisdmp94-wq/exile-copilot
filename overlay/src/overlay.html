@@ -183,6 +183,8 @@
       .fila.acciones { margin-top: 6px; }
       /* Traer el personaje de la web: dos pasos numerados, cada uno con su botón. */
       #personaje-estado { flex: 1 1 0; min-width: 0; }
+      /* El último cambio de los números del personaje: lo que mejoró, en verde como lo hecho. */
+      #personaje-cambio { margin: 0 0 4px 0; font-size: 11px; color: var(--verde); }
       #personaje-pasos { margin: 0 0 4px 0; font-size: 11px; }
       #personaje-pasos .paso { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
       #personaje-pasos button { flex-shrink: 0; }
@@ -464,6 +466,7 @@
           <span id="personaje-estado"></span>
           <button id="ajuste-quitar-personaje" data-accion="quitar-personaje" hidden>Quitar</button>
         </div>
+        <div id="personaje-cambio" hidden></div>
         <div id="personaje-pasos">
           <div id="personaje-pasos-titulo" hidden>Si cambias de equipo, ponlo al día:</div>
           <div class="paso alto"><span class="num">1</span><span class="que">Copia tu código en Path of Building 2. O cópialo en la web: <button data-accion="abrir-web">Abrir la web</button></span></div>
