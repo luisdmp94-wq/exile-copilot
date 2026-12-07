@@ -166,8 +166,11 @@ el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
   y en `BASE_CLASSES` del overlay (rama `ventanita-1.0`). Ese día falta solo
   **sus ascendencias en español**, con los nombres del juego:
   `ASCENDANCY_SPANISH` (`shared/classNames.ts`) y `ASCENDANCY_FROM_SPANISH`
-  (`shared/pobBuild.ts`). Las notas traducidas dicen Knight y Weapon Master,
-  Assassin y Stalker; GGG anunció «Infiltrator»: no fiarse de esos nombres.
+  (`shared/pobBuild.ts`). Las notas traducidas dicen Knight y Master-at-Arms,
+  Assassin e Infiltrator (el 7-12 por la mañana decían «Weapon Master» y
+  «Stalker»; poe2db los corrigió ese mismo día, e «Infiltrator» coincide con
+  el anuncio de GGG). La página sigue avisando de que es traducción de las
+  notas chinas: los nombres nuevos pueden cambiar.
 - **El comercio** sale de unas preguntas frecuentes de agosto de 2025. Leer
   las notas de la 1.0 en pathofexile.com/forum: si cambian el precio de la
   pestaña de mercader, si dan una gratis o dónde se cobra, corregir la
