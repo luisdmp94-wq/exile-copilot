@@ -216,10 +216,12 @@ async function seedProfile(request, base) {
   const demo = await (await request.get(`${base}/api/character/demo`)).json();
   const profile = demo.profile;
   const fuente = [{ kind: "user", label: "Sembrado por la prueba", retrievedAt: new Date().toISOString() }];
+  // En una carpeta nueva Git baja este archivo con saltos de Windows; el navegador
+  // los guarda como salto simple y la comparación fallaba sin que la web hiciera nada mal.
   const craftingText = readFileSync(
     join(REPO, "server", "fixtures", "phoenixCoreCrossbowAdvanced.es.txt"),
     "utf8",
-  );
+  ).replace(/\r\n/g, "\n");
   const imported = await request.post(`${base}/api/import/item-text`, {
     data: { text: craftingText, patch: "0.5.4f" },
   });
@@ -309,7 +311,7 @@ async function exerciseImplicitCraftingSaveRetry(browser, base, mode) {
     const craftingText = readFileSync(
       join(REPO, "server", "fixtures", "phoenixCoreCrossbowAdvanced.es.txt"),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     await editor.getByLabel(/Analizar objeto copiado del juego/).fill(craftingText);
     await click(editor.getByRole("button", { name: "Analizar objeto" }));
     await editor.waitFor({ state: "hidden", timeout: 20000 });
