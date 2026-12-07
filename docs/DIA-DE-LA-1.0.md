@@ -217,6 +217,38 @@ npx vitest run tests/integration/pobEngine.test.ts tests/unit/pobBuild.test.ts
   de escribir a medias; de red queda `npm run data:emotions:poe2db`. Después:
   `npx vitest run tests/unit/craftingPlanners.test.ts`.
 
+**4 bis. Fuera los interludios (ramas preparadas el 7-12).** Las notas del
+parche 1.0.0 en poe2db (traducidas de las de Tencent) dicen que la 1.0 quita
+los interludios y trae los actos 5 y 6. Hasta el 11 el juego sigue en 0.5:
+nada de esto se sube antes.
+
+- **Web:** rama `web-1.0` (worktree `../exile-copilot-web-10`). Quita los
+  interludios de las guías del acto 1 y del 4, de la ficha del overlay y de
+  las respuestas del Mentor («¿qué hago al acabar la campaña?», «¿cuánta
+  resistencia necesito?»). Los actos 5 y 6 salen con su penalización de
+  resistencias «sin confirmar». Fusionar en main cuando salga el parche,
+  pasar `npx vitest run` y `npm run build`, y subir.
+- **Overlay:** rama `ventanita-1.0` (worktree `../exile-copilot-ventanita-10`),
+  sobre la 0.1.19. La guía acaba en el acto 4 («✓ Acto 4 hecho: aquí termina
+  la guía. De los actos 5 y 6 aún no hay.»), en las zonas nuevas dice «Acto 5:
+  aún sin guía» y al llegar al 5 avisa de lo que quedó del 4. Subir la versión
+  a 0.1.20 y publicar como siempre.
+- **Mirar en un registro de la 1.0** (el Client.txt de alguien que llegue al
+  acto 5) cómo se llaman sus zonas. El overlay supone `G5_…` y `G6_…`, como
+  los actos 1 a 4. Si no, cambiar `unguidedActOf` (`overlay/src/progress.ts`).
+- **La penalización de resistencias de los actos 5 y 6:** mirarla en el juego
+  (el aviso al entrar en cada acto) y poner la cifra en lugar de «sin
+  confirmar»: tarjeta de `actOne.ts` y `actOneEn.ts`, `GUIDE_RESISTANCES`
+  (`server/mentor/basicsQuestions.ts`) y sus pruebas. Con la cifra en la
+  guía, el overlay avisa solo al entrar en el acto 5.
+- La guía de Steam (`docs/promo/guia-steam-acto-1.md`) ya dice «Actos 5 y 6:
+  sin confirmar»: Luis la pega en Steam.
+- Si main o `ventanita-guia` reciben commits antes del 11, rebasar las dos
+  ramas encima antes de fusionar.
+- Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
+  (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
+  borrar lo de dentro, y después `git worktree remove`.
+
 **5. Guías por acto.** Jugar cada acto (o mirar poe2db) y comprobar zonas,
 jefes y recompensas. Repasar los dos textos (`actOne.ts` y `actOneEn.ts`, y
 así los cuatro actos). Al terminar, cambiar `checkedPatch` y `checkedOn`
