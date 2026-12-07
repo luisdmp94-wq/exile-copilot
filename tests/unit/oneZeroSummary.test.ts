@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { answerFirstDayQuestion } from "../../server/mentor/firstDayQuestions.js";
+import { FULL_RELEASE_PAGE } from "../../server/mentor/officialSources.js";
 import { ONE_ZERO_NOTES_TRANSLATED } from "../../server/mentor/oneZeroSummary.js";
+import { ascendancyInSpanish } from "../../shared/classNames.js";
 import { splitMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 
@@ -81,6 +83,12 @@ describe("«¿Qué trae la 1.0?»: el resumen", () => {
     }
     expect(ONE_ZERO_NOTES_TRANSLATED.official).toBe(false);
     // Lo no oficial no se cuela en las fuentes oficiales.
-    expect(readFileSync("server/mentor/officialSources.ts", "utf8")).not.toMatch(/Master-at-Arms|Infiltrator|Charm Slots/);
+    // Las ascendencias ya son oficiales: están en la página del lanzamiento de GGG, en inglés y en español.
+    expect(readFileSync("server/mentor/officialSources.ts", "utf8")).not.toMatch(/Charm Slots|can now be failed/);
+    expect(FULL_RELEASE_PAGE.ascendancies.duelist.map((one) => one.es)).toEqual(["Caballero", "Maestro de armas"]);
+    expect(FULL_RELEASE_PAGE.ascendancies.shadow.map((one) => one.es)).toEqual(["Asesino", "Infiltrado"]);
+    for (const one of [...FULL_RELEASE_PAGE.ascendancies.duelist, ...FULL_RELEASE_PAGE.ascendancies.shadow]) {
+      expect(ascendancyInSpanish(one.en), one.en).toBe(one.es);
+    }
   });
 });

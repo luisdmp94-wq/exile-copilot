@@ -392,8 +392,9 @@ describe("monedas, oro y comercio", () => {
       expect(answer.startsWith("Dos clases nuevas: Sombra y Duelista («Shadow» y «Duelist»)")).toBe(true);
       expect(answer).toContain("Actos 5 y 6");
       expect(answer).toContain("view-thread/4012710");
-      // Las ascendencias salen de las notas traducidas: en inglés y diciendo de dónde.
-      expect(answer).toContain("«Knight» y «Master-at-Arms»");
+      // Las ascendencias, con el nombre en español que les da GGG en su web.
+      expect(answer).toContain("Caballero y Maestro de armas");
+      expect(answer).toContain("Asesino e Infiltrado");
       expect(answer).toContain("no son las notas de GGG");
     }
     expect((await asVisitor("¿hay clases nuevas?")).answer).toContain("Sombra y Duelista");

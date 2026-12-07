@@ -70,6 +70,11 @@ export const ASCENDANCY_FROM_SPANISH: Record<string, string> = {
   "acolito de chayula": "Acolyte of Chayula",
   oraculo: "Oracle",
   chaman: "Shaman",
+  // Las cuatro de la 1.0 (web oficial, 7-12-2026). Con PoB2 al día, mirar que las escribe así.
+  caballero: "Knight",
+  "maestro de armas": "Master-at-Arms",
+  asesino: "Assassin",
+  infiltrado: "Infiltrator",
 };
 
 function plain(text: string): string {

@@ -450,6 +450,39 @@ nada de esto se sube antes.
     `.tmp/notas-1.0/poe2db-us-2026-12-07-1129.txt` (no va a git). Para
     preguntar al Mentor de la rama: `.tmp/luis/pregunta-web10.mts`, lanzado
     desde el worktree.
+- **Repaso del 7-12 a las 22:30** (pedido por Luis: «el parche está en
+  poe2db»). Qué hay y qué no, para no repetirlo:
+  - **Las notas de poe2db**, iguales letra por letra que la copia de las
+    22:13 (`.tmp/notas-1.0/poe2db-us-2026-12-07-2213.txt`).
+  - **poe2db tiene páginas de avance de la 1.0**, enlazadas en su portada:
+    `/us/Conquerors_of_Wraeclast_gems` (96 gemas, con etiquetas y
+    descripción, en inglés también en `/sp/`), `_uniques`, `_items`,
+    `_league`, `/us/Act_5`, `/us/Act_6`, `/us/Duelist`, `/us/Shadow` y una
+    ficha por habilidad nueva (`/us/Cyclone`…). Las fichas de ascendencia
+    avisan «not official, could be fake».
+  - **Los listados que leen nuestros scripts siguen en 0.5.5:**
+    `/us/Skill_Gems` y `/us/Support_Gems` no traen ninguna gema nueva
+    (ni Cyclone ni Elemental Penetration; Poison I sigue). Probado:
+    `npm run data:gems:poe2db` solo añade Demon Magus y Shroud y pierde 28
+    asistencias sin atributo. **No sirve; el archivo se dejó como estaba.**
+    Los servidores de GGG siguen en 0.5.5.10 (`version.txt` de RePoE).
+  - **Sigue sin estar en ningún sitio:** los códigos de zona de los actos 5
+    y 6, su penalización de resistencias, «Master Smith's Bench», los tres
+    nombres que faltaban (Forked Fissures, Catha's Brilliance, Pitiless
+    Critical: 404) y el español de las gemas nuevas.
+  - **Fuente oficial nueva: la web del juego.** `pathofexile2.com/fullrelease`
+    y `/es/fullrelease` (piden JavaScript: con el navegador, no con `curl`).
+    De ahí, **hecho en main, sin subir:** el personaje de la liga se llama
+    **Varek**, no «Warrick» (eso era de la traducción; el Mentor dice Varek
+    y entiende los dos), y las cuatro ascendencias en español: **Caballero,
+    Maestro de armas, Asesino e Infiltrado** (`FULL_RELEASE_PAGE` en
+    `server/mentor/officialSources.ts`, `ASCENDANCY_SPANISH`,
+    `ASCENDANCY_FROM_SPANISH`). El resumen dice «24 zonas» (la web) y no
+    «más de 24» (las notas). Los suministros y las versiones de la liga
+    siguen saliendo solo de las notas traducidas, y el detalle lo dice.
+  - **El 11 queda:** todo lo de datos (pasos 2, 3, 3 bis y 4), el nombre
+    del juego para «suministros», dónde está Varek y qué da, y mirar que
+    PoB2 escribe «Master-at-Arms» así.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.

@@ -33,6 +33,46 @@ export const ANNOUNCED_1_0 = {
   league: "Conquerors of Wraeclast",
 } as const;
 
+/**
+ * La página del lanzamiento en la web oficial del juego, leída el 7-12-2026 en
+ * inglés y en español (pathofexile2.com/es/fullrelease). Pide JavaScript: no se
+ * lee con `curl`, hace falta un navegador. De aquí salen el nombre del
+ * personaje de la liga (Varek; las notas traducidas de poe2db dicen otro) y
+ * las cuatro ascendencias nuevas en español.
+ */
+export const FULL_RELEASE_PAGE = {
+  source: "https://pathofexile2.com/fullrelease",
+  readAt: "2026-12-07",
+  quotes: {
+    areas: "Together, Act 5 and 6 have 24 distinct areas to explore.",
+    bosses: "Face 18 new unique bosses, with multiple phases, deadly abilities, and challenging fights.",
+    varek: "In the Conquerors of Wraeclast Challenge League, join Varek and his mercenaries and conquer Wraeclast!",
+    campaign:
+      "As you progress through the Campaign, you'll discover over 70 new points of interest, offering opportunities to recruit troops and take on unique missions.",
+    stronghold:
+      "In the endgame, join Varek in establishing a stronghold for your growing army. Choose between three factions, each with its own style of fortress and unique troops to recruit.",
+    castles:
+      "Conquer castles to uncover their treasury rooms. Alongside piles of gold and useful items, you'll often find a new type of crafting material that lets you reforge your gear.",
+    reforge: "Use it to replace unwanted modifiers with random fractured modifiers which are then locked onto the item even when doing other crafts.",
+    commanders: "Assign your commander with troops and Waystones, and they'll send their army to clear maps and collect the rewards.",
+    server:
+      "Team up with all the other players in your chosen faction to conquer Wraeclast! There are over 100 castles to siege across the league.",
+  },
+  /** El personaje de la liga: se llama igual en los dos idiomas. */
+  leagueCharacter: "Varek",
+  /** Las ascendencias nuevas, como las nombra la página en cada idioma. */
+  ascendancies: {
+    shadow: [
+      { en: "Assassin", es: "Asesino" },
+      { en: "Infiltrator", es: "Infiltrado" },
+    ],
+    duelist: [
+      { en: "Knight", es: "Caballero" },
+      { en: "Master-at-Arms", es: "Maestro de armas" },
+    ],
+  },
+} as const;
+
 /** Nota de prensa del 25-8-2026: el Duelista. */
 export const DUELIST_PRESS = {
   source: "https://www.pathofexile.com/forum/view-thread/3999509",

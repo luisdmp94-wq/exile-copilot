@@ -46,6 +46,11 @@ export const ASCENDANCY_SPANISH: Record<string, string> = {
   "Acolyte of Chayula": "Acólito de Chayula",
   Oracle: "Oráculo",
   Shaman: "Chamán",
+  // Las cuatro de la 1.0, como las llama GGG en su web (pathofexile2.com/es/fullrelease, 7-12-2026).
+  Knight: "Caballero",
+  "Master-at-Arms": "Maestro de armas",
+  Assassin: "Asesino",
+  Infiltrator: "Infiltrado",
 };
 
 const ASCENDANCY_BY_LOWER = new Map(Object.entries(ASCENDANCY_SPANISH).map(([english, spanish]) => [english.toLowerCase(), spanish]));
