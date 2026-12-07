@@ -592,7 +592,13 @@ la siguiente. Nada se sube sin su sí.
 
 ### Del 8 al 10 de diciembre
 
-- [ ] **11. Congelar:** batería completa y ningún cambio de última hora.
+- [x] **11. Congelar:** batería completa y ningún cambio de última hora.
+  → Hecho el 7-12: documento del día 11 repasado (orden junto y huecos, en
+  `docs/DIA-DE-LA-1.0.md`, «Repaso del 7-12»). Web publicada recorrida en
+  móvil y PC con el ejemplo, solo lectura: sin errores. Un arreglo: la web
+  decía «Guía de tu mercenary» con personajes traídos de PoB2 o del ejemplo.
+  Lint, `npm run build` y 2293 pruebas en verde. `verify:release` entero
+  queda para el paso 8 del día 11.
 
 ### Tareas de Luis
 
