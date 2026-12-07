@@ -156,6 +156,11 @@ const SLOT_MAP: Record<string, ItemSlot> = {
   "charm 1": "charm",
   "charm 2": "charm",
   "charm 3": "charm",
+  // La 1.0 sube los huecos de vial de 3 a 6 (notas traducidas de poe2db, 7-12-2026). Nombres supuestos,
+  // por seguir la serie: comprobarlos con PoB2 al día (docs/DIA-DE-LA-1.0.md, paso «4 bis»).
+  "charm 4": "charm",
+  "charm 5": "charm",
+  "charm 6": "charm",
 };
 
 const HELD_WHEN_SECOND_SET: Partial<Record<ItemSlot, ItemSlot>> = {

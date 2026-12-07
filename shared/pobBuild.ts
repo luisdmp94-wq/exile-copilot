@@ -191,7 +191,8 @@ const SLOT_NAMES: Partial<Record<ItemSlot, string[]>> = {
   ring1: ["Ring 1"],
   ring2: ["Ring 2"],
   flask: ["Flask 1", "Flask 2"],
-  charm: ["Charm 1", "Charm 2", "Charm 3"],
+  // Del 4 al 6: los huecos de vial de la 1.0. Nombres supuestos, ver `SLOT_MAP` en `server/adapters/pobXml.ts`.
+  charm: ["Charm 1", "Charm 2", "Charm 3", "Charm 4", "Charm 5", "Charm 6"],
 };
 
 /** ¿El texto del objeto está en español (copiado de un cliente en español)? */

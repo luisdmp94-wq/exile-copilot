@@ -137,6 +137,31 @@ Implicits: 0
   });
 });
 
+describe("pob adapter — los seis huecos de vial de la 1.0", () => {
+  const charm = (id: number) => `<Item id="${id}">Rarity: RARE
+Charm ${id}
+Sapphire Charm
+Item Level: 80
+Implicits: 0</Item>`;
+  const ids = [1, 2, 3, 4, 5, 6];
+  const xml = `<PathOfBuilding2>
+    <Build level="90" className="Monk" targetVersion="0_1"/>
+    <Tree activeSpec="1"><Spec id="1" treeVersion="0_5" nodes="50459"/></Tree>
+    <Items activeItemSet="1">
+      ${ids.map(charm).join("")}
+      <ItemSet id="1">
+        ${ids.map((id) => `<Slot name="Charm ${id}" itemId="${id}"/>`).join("")}
+      </ItemSet>
+    </Items>
+  </PathOfBuilding2>`;
+
+  it("lee los viales 4 a 6 como viales, no como «otro»", () => {
+    const result = decodePobCode(makePobCode(xml));
+    expect(result.ok).toBe(true);
+    expect(result.partial.items.map((item) => item.slot)).toEqual(ids.map(() => "charm"));
+  });
+});
+
 describe("pob adapter — procedencia de versión", () => {
   const defaults = { league: "Runes of Aldur", patch: "0.5.4f" };
 
