@@ -13,11 +13,11 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
   bossNames: ["Omniphobia", "Great White One", "Prisoner", "Yama", "Diamora", "Torvian", "Hartlin"],
   title: "Act 4: the islands without missing anything",
   description:
-    "Path of Exile 2 act 4 guide for new players: the resistance tattoos, the weapon set points, Tavakai and how to reach the Interludes alive.",
+    "Path of Exile 2 act 4 guide for new players: the resistance tattoos, the weapon set points, Tavakai and how to reach act 5 alive.",
   summary: "Just enough to cross the islands without leaving anything behind. If you're short on time, read only the box below.",
   check: {
     elemental: 30,
-    nextAct: "the Interludes",
+    nextAct: "act 5",
   },
   essentials: [
     {
@@ -33,7 +33,7 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
       sourceIds: ["wiki-nieblas", "wiki-ancestros", "maxroll-subida"],
     },
     {
-      text: "Tavakai, the final boss, hits with fire, cold and lightning. In the Interludes the penalty goes up to −40%: raise all three before you leave.",
+      text: "Tavakai, the final boss, hits with fire, cold and lightning. Acts 5 and 6 take away more: raise all three before you leave.",
       sourceIds: ["wiki-tavakai", "maxroll-jefes", "wiki-resistencias"],
     },
   ],
@@ -215,14 +215,14 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
       tips: [
         {
           lead: "The three Halls of the Dead tattoos give +5% to each resistance, free.",
-          text: "Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can.",
+          text: "Aim for 30% in all three before act 5. Maxroll advises getting as close to 75% as you can.",
           bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],
       more: [
         {
-          text: "In act 4 the game takes away 30%. In the Interludes, 40%, and 50% in their areas of level 60 or more.",
+          text: "In act 4 the game takes away 30%. How much acts 5 and 6 take away is not confirmed yet; in maps, 60%.",
           sourceIds: ["wiki-resistencias"],
         },
         {
@@ -279,7 +279,7 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
           sourceIds: ["wiki-prision"],
         },
         {
-          text: "After act 4 come three Interludes before the maps. Each stretch takes away more resistance.",
+          text: "After act 4 come acts 5 and 6, and then the maps. This site has no guide for those two acts yet.",
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],

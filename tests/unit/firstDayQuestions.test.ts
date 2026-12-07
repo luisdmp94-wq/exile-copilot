@@ -331,7 +331,8 @@ describe("pasivas, ascendencia y campaña", () => {
 
   it("tras la campaña: cita la guía del último acto y dice que de los mapas no tiene guía", async () => {
     const answer = (await asVisitor("¿Qué hago cuando acabe la campaña?")).answer;
-    expect(answer).toContain("«Después del acto 4 vienen tres interludios antes de los mapas.");
+    expect(answer).toContain("«Después del acto 4 vienen los actos 5 y 6, y luego los mapas.");
+    expect(answer).not.toContain("interludio");
     expect(answer).toContain("esto aún no lo sé");
     expect(answer).toContain("«Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»");
   });

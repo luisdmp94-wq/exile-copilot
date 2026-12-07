@@ -157,7 +157,7 @@ En el acto 1 no pierdes nada. Desde el acto 2, cada acto te quita más:
 [*] Acto 2: −10 %
 [*] Acto 3: −20 %
 [*] Acto 4: −30 %
-[*] Interludios: −40 % a −50 %
+[*] Actos 5 y 6: sin confirmar
 [*] Mapas: −60 %
 [/list]
 

@@ -176,7 +176,8 @@ describe("cuánta resistencia necesito", () => {
     expect(answer).toContain("Apunta a un 30 %");
     expect(answer).toContain("no una cifra oficial");
     expect(answer).toContain("El tope normal es un 75 %");
-    expect(answer).toContain("acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, interludios −40 % a −50 %, mapas −60 %");
+    expect(answer).toContain("acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, actos 5 y 6 sin confirmar, mapas −60 %");
+    expect(answerResistanceQuestion("how much resistance do i need?", warrior, "en")).toContain("act 4 −30%, acts 5 and 6 not confirmed, maps −60%");
     expect(answer).toContain("fuego 15 %, hielo 0 %, rayo 0 %");
     expect(answer).toContain("Por debajo del 30 %: fuego, hielo, rayo");
     expect(answerResistanceQuestion("cuanta resistencia necesito?", ranger, "es")).toContain("Por debajo del 30 %: fuego, hielo.");
@@ -190,12 +191,12 @@ describe("cuánta resistencia necesito", () => {
       ["Acto 2", "−10 %"],
       ["Acto 3", "−20 %"],
       ["Acto 4", "−30 %"],
-      ["Interludios", "−40 % a −50 %"],
+      ["Actos 5 y 6", "sin confirmar"],
       ["Mapas", "−60 %"],
     ]) {
       expect(guide).toContain(`{ title: "${act}", text: "${penalty}" }`);
     }
-    expect(GUIDE_RESISTANCES.penalties.map((entry) => entry.value)).toEqual(["−10 %", "−20 %", "−30 %", "−40 % a −50 %", "−60 %"]);
+    expect(GUIDE_RESISTANCES.penalties.map((entry) => entry.value)).toEqual(["−10 %", "−20 %", "−30 %", "sin confirmar", "−60 %"]);
     expect(guide).toContain("Apunta a un 30 % en las tres.");
     expect(guide).toContain(`El tope normal es un ${GUIDE_RESISTANCES.cap} %`);
     expect(read("src/guides/actOneEn.ts")).toContain(`title: "${GUIDE_RESISTANCES.guideEn}"`);

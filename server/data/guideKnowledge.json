@@ -68,7 +68,7 @@
       "Acto 2: −10 %",
       "Acto 3: −20 %",
       "Acto 4: −30 %",
-      "Interludios: −40 % a −50 %",
+      "Actos 5 y 6: sin confirmar",
       "Mapas: −60 %"
      ],
      "lines": [
@@ -623,7 +623,7 @@
     "El juego te manda primero a Bahía de las anclas y a El final del viaje. Después, haz las islas en el orden que quieras y deja Arastas y Ngakanu para el final.",
     "En Salones de los muertos elige los tres tatuajes de resistencia (+5 % cada uno), no los de atributo: no se puede cambiar.",
     "Hay 4 puntos de pasiva de set de arma: el Tomo envuelto en niebla (tras vencer a Omnifobia) y el Tatuaje de Hinekora (La prueba de los ancestros).",
-    "Tavakai, el jefe final, pega con fuego, hielo y rayo. En los interludios la penalización sube a −40 %: sube las tres antes de salir."
+    "Tavakai, el jefe final, pega con fuego, hielo y rayo. Los actos 5 y 6 te quitan más: sube las tres antes de salir."
    ],
    "focusNote": null,
    "blocks": [
@@ -650,7 +650,7 @@
      ],
      "finalLines": [],
      "finalPrep": [
-      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas."
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes del acto 5. Maxroll aconseja acercarte al 75 % todo lo que puedas."
      ]
     },
     {
@@ -664,8 +664,8 @@
       "Caos: Yama, el Blanco."
      ],
      "lines": [
-      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
-      "En el acto 4 el juego te quita un 30 %. En los interludios, un 40 %, y un 50 % en sus zonas de nivel 60 o más.",
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes del acto 5. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
+      "En el acto 4 el juego te quita un 30 %. Cuánto quitan los actos 5 y 6 está sin confirmar; en los mapas, un 60 %.",
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
@@ -696,7 +696,7 @@
       "Los tatuajes no se pueden cambiar. Si eliges +5 a un atributo en vez de +5 % de resistencia, se queda así para siempre.",
       "Dónde está Matiki cambia de una liga a otra. Una guía antigua puede mandarte a otra isla.",
       "La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.",
-      "Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia."
+      "Después del acto 4 vienen los actos 5 y 6, y luego los mapas. Esta web aún no tiene guía de esos dos actos."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -881,7 +881,7 @@
       "Act 2: −10%",
       "Act 3: −20%",
       "Act 4: −30%",
-      "Interludes: −40% to −50%",
+      "Acts 5 and 6: not confirmed",
       "Maps: −60%"
      ],
      "lines": [
@@ -1436,7 +1436,7 @@
     "The game sends you to Kedge Bay and Journey's End first. After that, do the islands in any order and leave Arastas and Ngakanu for last.",
     "In the Halls of the Dead pick the three resistance tattoos (+5% each), not the attribute ones: you can't change it.",
     "There are 4 weapon set passive points: the Mist-shrouded Tome (after beating Omniphobia) and the Tattoo of Hinekora (Trial of the Ancestors).",
-    "Tavakai, the final boss, hits with fire, cold and lightning. In the Interludes the penalty goes up to −40%: raise all three before you leave."
+    "Tavakai, the final boss, hits with fire, cold and lightning. Acts 5 and 6 take away more: raise all three before you leave."
    ],
    "focusNote": null,
    "blocks": [
@@ -1463,7 +1463,7 @@
      ],
      "finalLines": [],
      "finalPrep": [
-      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can."
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before act 5. Maxroll advises getting as close to 75% as you can."
      ]
     },
     {
@@ -1477,8 +1477,8 @@
       "Chaos: Yama the White."
      ],
      "lines": [
-      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can.",
-      "In act 4 the game takes away 30%. In the Interludes, 40%, and 50% in their areas of level 60 or more.",
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before act 5. Maxroll advises getting as close to 75% as you can.",
+      "In act 4 the game takes away 30%. How much acts 5 and 6 take away is not confirmed yet; in maps, 60%.",
       "The cap is still 75%."
      ],
      "finalCards": [],
@@ -1509,7 +1509,7 @@
       "Tattoos can't be changed. If you pick +5 to an attribute instead of +5% resistance, it stays that way for good.",
       "Where Matiki is changes from league to league. An old guide may send you to a different island.",
       "The Goddess of Justice flask choice can be changed: go back to the statue.",
-      "After act 4 come three Interludes before the maps. Each stretch takes away more resistance."
+      "After act 4 come acts 5 and 6, and then the maps. This site has no guide for those two acts yet."
      ],
      "finalCards": [],
      "finalLines": [],

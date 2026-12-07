@@ -103,11 +103,18 @@ export const GUIDE_RESISTANCES = {
     { es: "acto 2", en: "act 2", value: "−10 %" },
     { es: "acto 3", en: "act 3", value: "−20 %" },
     { es: "acto 4", en: "act 4", value: "−30 %" },
-    { es: "interludios", en: "interludes", value: "−40 % a −50 %" },
+    // La 1.0 (11-12-2026) quitó los interludios y trajo los actos 5 y 6. Su cifra no está confirmada.
+    { es: "actos 5 y 6", en: "acts 5 and 6", value: "sin confirmar", valueEn: "not confirmed" },
     { es: "mapas", en: "maps", value: "−60 %" },
   ],
   cap: 75,
 } as const;
+
+/** «acto 2 −10 %» / «act 2 −10%»: una entrada de `GUIDE_RESISTANCES.penalties` en su idioma. */
+export function penaltyLine(entry: (typeof GUIDE_RESISTANCES.penalties)[number], lang: "es" | "en"): string {
+  if (lang === "es") return `${entry.es} ${entry.value}`;
+  return `${entry.en} ${"valueEn" in entry ? entry.valueEn : entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`;
+}
 
 /** Lo que las guías dicen del espíritu y de la ascendencia (src/guides/actOne.ts, actTwo.ts, actThree.ts). */
 export const GUIDE_REWARDS = {
@@ -290,8 +297,8 @@ export function answerResistanceQuestion(question: string, profile: CharacterPro
     : `Apunta a un ${target} % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un ${inMaps} %. El tope normal es un ${cap} %: por encima no sirve.`;
 
   const penalties = en
-    ? `Each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`).join(", ")}. What is enough today falls short in the next act.`
-    : `Cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.es} ${entry.value}`).join(", ")}. Lo que hoy te basta se queda corto en el acto siguiente.`;
+    ? `Each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "en")).join(", ")}. What is enough today falls short in the next act.`
+    : `Cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "es")).join(", ")}. Lo que hoy te basta se queda corto en el acto siguiente.`;
 
   const have = profile?.resistances ?? null;
   const elements = [

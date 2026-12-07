@@ -154,8 +154,8 @@ function joinList(parts: string[], lang: GuideCheckLang): string {
 }
 
 /**
- * «acto 2» → «el acto 2»; «los interludios» se queda igual. Lo que viene tras
- * el acto 4 ya trae su artículo: sin esto salía «para el los interludios».
+ * «acto 2» → «el acto 2»; «el acto 5» se queda igual. Lo que viene tras el
+ * acto 4 ya trae su artículo: sin esto salía «para el los interludios» (0.5).
  */
 export function withArticle(nextAct: string): string {
   return /^(el|la|los|las)\s/i.test(nextAct) ? nextAct : `el ${nextAct}`;

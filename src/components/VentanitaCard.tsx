@@ -12,7 +12,7 @@ const TEXT = texts(
     hook: "Los pasos de esta guía, encima del juego mientras juegas.",
     open: "Descargar para Windows",
     testing: "En pruebas",
-    lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía: actos 1 a 4 y los tres interludios. En mapas, el jefe de cada mapa y con qué pega.",
+    lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía de los actos 1 a 4. En mapas, el jefe de cada mapa y con qué pega.",
     points: [
       "Lee el registro del juego (Client.txt) y mira si el juego está delante, para esconderse cuando no juegas. No toca el juego.",
       "No manda nada tuyo, salvo lo que eliges tú: si pegas en él tu código de Path of Building, lo manda a esta web para leerlo (no se guarda); si pegas el que copias aquí, pregunta a esta web por tu personaje para tenerlo al día. Aparte, pregunta aquí de vez en cuando si hay una versión nueva.",
@@ -39,7 +39,7 @@ const TEXT = texts(
     hook: "This guide's steps, on top of the game while you play.",
     open: "Download for Windows",
     testing: "In testing",
-    lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step: acts 1 to 4 and the three interludes. In maps, each map's boss and what it hits with.",
+    lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step for acts 1 to 4. In maps, each map's boss and what it hits with.",
     points: [
       "It reads the game's log (Client.txt) and checks whether the game is in front, to hide when you're not playing. It doesn't touch the game.",
       "It sends nothing of yours, except what you choose: if you paste your Path of Building code into it, it sends that code to this site to read it (it isn't stored); if you paste the one you copy here, it asks this site for your character to keep it up to date. Besides that, it asks here now and then whether there's a new version.",

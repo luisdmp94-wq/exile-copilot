@@ -117,7 +117,7 @@ const CASES: ReadonlyArray<[Exclude<RouteTopic, "none">, string, Partial<MentorR
   ["defences", "voy a chapa o a esquiva", {}, /Armadura: «/],
   ["flasks", "las botellitas rojas se me vacian enseguida", {}, /Los frascos no son consumibles/],
   ["respec", "la he liado repartiendo, se puede deshacer", {}, /devolver un punto de pasiva cuesta oro/],
-  ["after_campaign", "cuando vea los creditos que queda por hacer", {}, /interludios/],
+  ["after_campaign", "cuando vea los creditos que queda por hacer", {}, /actos 5 y 6/],
   ["currencies", "para que valen las bolitas que sueltan los bichos", {}, /Orbe de transmutación/],
   ["gold", "me sobra la pasta amarilla, en que la suelto", {}, /Se puede gastar en los vendedores/],
   ["trade", "como le paso cosas a un colega", {}, /las piezas van por el mercado/],

@@ -18,7 +18,7 @@ import { readCharacterLevel, type CharacterProfile } from "../../shared/domain.j
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
-import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion } from "./basicsQuestions.js";
+import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import type { GuideKnowledge } from "./guideKnowledge.js";
 import { answerQuestItemQuestion } from "./questItems.js";
@@ -568,8 +568,8 @@ function answerAfterCampaign(q: string, ctx: FirstDayContext): string | null {
   const waystone = keywordLead(texts, "Waystone", ctx.lang, 1);
   const later = GUIDE_RESISTANCES.penalties.slice(-2);
   const penalties = en
-    ? `Resistances drop further: ${later.map((entry) => `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`).join(", ")}. Raise them before you leave act ${last.act}.`
-    : `Las resistencias bajan más: ${later.map((entry) => `${entry.es} ${entry.value}`).join(", ")}. Súbelas antes de salir del acto ${last.act}.`;
+    ? `Resistances drop further: ${later.map((entry) => penaltyLine(entry, "en")).join(", ")}. Raise them before you leave act ${last.act}.`
+    : `Las resistencias bajan más: ${later.map((entry) => penaltyLine(entry, "es")).join(", ")}. Súbelas antes de salir del acto ${last.act}.`;
   return join([
     `${
       en
@@ -579,8 +579,8 @@ function answerAfterCampaign(q: string, ctx: FirstDayContext): string | null {
     penalties,
     waystone ? `${en ? "Maps are opened with waystones. In the game's own words:" : "Los mapas se abren con piedras guía. Con las palabras del juego:"} ${quote(waystone, ctx.lang)}` : "",
     en
-      ? `How the Interludes and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. The Exile Copilot overlay (in testing, Windows, Spanish only) does follow the three Interludes step by step.`
-      : `Cómo se juegan los interludios y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. El overlay de Exile Copilot (en pruebas, solo Windows) sí sigue los tres interludios paso a paso.`,
+      ? `How acts 5 and 6 and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. In maps, the Exile Copilot overlay (in testing, Windows, Spanish only) tells you each map's boss and your next atlas step.`
+      : `Cómo se juegan los actos 5 y 6 y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. En mapas, el overlay de Exile Copilot (en pruebas, solo Windows) te dice el jefe de cada mapa y tu siguiente paso del atlas.`,
     en ? "This comes from the site's guides and the game's own text, no AI." : "Sale de las guías de la web y del texto del propio juego, sin IA.",
   ]);
 }
@@ -833,8 +833,8 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
   const drops = keywordSentence(texts, "Resistances", ctx.lang, en ? /decrease|reduced as you/i : /van disminuyendo/i);
   if (!texts || !resist) return null;
   const penalties = en
-    ? `From the site's guides, each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`).join(", ")}.`
-    : `De las guías de la web, cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.es} ${entry.value}`).join(", ")}.`;
+    ? `From the site's guides, each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "en")).join(", ")}.`
+    : `De las guías de la web, cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "es")).join(", ")}.`;
   const restores = keywordSentence(texts, "Checkpoint", ctx.lang, en ? /flasks/i : /frascos/i);
   return join([
     en
