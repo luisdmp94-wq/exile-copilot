@@ -1130,6 +1130,8 @@ async function runFlow(mode, port) {
       (await page.getByTestId("arbol-vacio").count()) === 0 && /pasivas en el árbol/.test(await treeCard.innerText()),
     );
     // Path of Building 2 en el navegador: se descarga al pedirlo y calcula.
+    // Los números de PoB2 van plegados (aligerar, 7-12-2026): se abren con un toque.
+    await page.getByTestId("arbol-pob-plegado").locator("summary").first().click();
     await page.getByTestId("pob-empezar").click();
     const pobNumbers = await page
       .getByTestId("pob-numeros")
