@@ -266,10 +266,29 @@ nada de esto se sube antes.
   - **Veneno, sangrado y rotura de armadura:** se retiran las asistencias
     Poison I-III, Bleed I-IV y Armour Break I-III; el árbol, las joyas y
     los corruptos ya no dan probabilidad de envenenar; el veneno dura 3 s
-    (antes 2). Llega solo con las gemas y el árbol (pasos 2 y 3). Repasar
-    después la regla de «probabilidad de envenenar» de
-    `shared/supportGemAdvice.ts` y preguntar al Mentor con la arquera de
-    Luis (`.tmp/luis/pregunta.mts`): es de veneno.
+    (antes 2). Lo del árbol llega solo con los datos (pasos 2 y 3).
+    **Las asistencias, hecho en `web-1.0` (67a2365, 7-12), sin publicar:**
+    las notas retiran unas cuarenta («Can no longer be obtained»), no solo
+    esas diez: también las tres penetraciones, Ataques rápidos III,
+    Retención II y III, Mixtura… La lista, con la frase de cada una, está
+    en `shared/retiredSupports.ts`. Como los archivos del juego pueden
+    seguir trayéndolas, la web las quita de todo consejo
+    (`supportCandidates`) y, si preguntan por una, el Mentor dice «ya no se
+    consigue desde la 1.0» y qué pasa con las que ya se tengan cuando las
+    notas lo dicen. Pruebas: `tests/unit/retiredSupports.test.ts`; toda la
+    batería (2288) y el build pasan. A la arquera de Luis no le cambia
+    nada: sus flechas ya envenenan solas y no llevaba ninguna retirada.
+    **El 11:** 1) repasar la lista con las notas de GGG; 2) regenerar las
+    gemas el mismo día que se fusiona la rama: hasta entonces fuego, hielo
+    y rayo se quedan sin su penetración aconsejada, porque la nueva
+    («Elemental Penetration») aún no está en los datos; 3) tres nombres de
+    las notas no están en los datos de la 0.5.5 («Forked Fissures»,
+    «Catha's Brilliance», «Pitiless Critical»): mirar si aparecen; 4) las
+    unas treinta asistencias que cambian de nombre llegan con los datos;
+    5) la regla de «probabilidad de envenenar» (línea 100 de
+    `shared/supportGemAdvice.ts`) se queda: «Poison Spores» la sigue dando.
+    Para repetir la comprobación con la arquera:
+    `.tmp/luis/retiradas-web10.mts`, lanzado desde el worktree.
   - **Seis mapas se pueden fallar** (si mueres no se repiten): The Jade
     Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch
     Halls y The Matriarch Halls. **Hecho en `ventanita-1.0` (f35ca23,
@@ -333,8 +352,8 @@ nada de esto se sube antes.
   - **Guía del acto 3:** «Mesa de reforja» / «Reforging Bench»
     (`src/guides/actThree.ts` líneas 143 y 145, `actThreeEn.ts` 125 y 127).
     Cambia de nombre; el nuevo, con los textos del juego. Sin tocar.
-  - **Regla de «probabilidad de envenenar»** (`shared/supportGemAdvice.ts`,
-    línea 100): pendiente, va con el veneno.
+  - **Asistencias retiradas** (Veneno, Sangrado, Rotura de armadura y
+    otras): hecho en `web-1.0` (67a2365), ver arriba.
   - **Objetos de misión del interludio 2** (`server/mentor/questItems.ts`):
     sigue en la rama; se calla solo con el parche en 1.x. Borrarlo (paso
     «3 ter»).
