@@ -11,10 +11,10 @@ El proceso formal de compatibilidad (evidencias, `DEFAULT_PATCH`) está en
 | 1 | `data:status` | 2 s |
 | 2 | Árbol + su prueba | 12 s + 4 s |
 | 3 | Gemas en español y en inglés | 40 s (los dos a la vez, desde el 3-12) |
-| 4 | PoB2 + traducción de objetos + sus pruebas | sin medir + 2 min 10 s + 10 s |
+| 4 | PoB2 + traducción de objetos + sus pruebas | 1 min 30 s con la copia ya bajada (7-12) + 2 min 10 s + 10 s |
 | 5 | Guías por acto | a mano: lo que se tarde en mirar cada acto |
 | 6 | Parche y liga | a mano; la auditoría tarda 2 s |
-| 8 | `verify:release` | sin medir (no se lanza con Luis jugando) |
+| 8 | `verify:release` | unos 15 min, medido a trozos el 7-12 (no se lanza con Luis jugando) |
 
 Los scripts son unos **6 minutos**. Lo largo es esperar a las fuentes (GGG,
 poe2db, PoB2) y los pasos 5 y 6, que son a mano.
@@ -52,8 +52,17 @@ sale de la pantalla.
 
 **Lo que faltaba o sigue abierto:**
 
-- **«Antes» 5, sin hacer:** `.tmp/pob2` no existe. Si no se lanza
-  `npm run data:pob` un día antes, la descarga grande de PoB2 cae el día 11.
+- **«Antes» 5, hecho el 7-12 por la noche:** `.tmp/pob2` ya está bajado
+  (790 MB, 97 s de descarga). `npm run data:pob` con la copia tarda 91 s.
+  **Ojo:** no cambió solo la fecha de `meta.json`. También cambió de sitio
+  tres parejas de gemas con el mismo nombre en `gems.json` (Mace Strike y
+  otras dos; mismo contenido, otro orden). Lo dejé como estaba. El día 11,
+  tras `data:pob -- --latest`, pasar sus dos pruebas como dice el paso 4.
+- **`verify:release` entero, pasado el 7-12** en main con la IA apagada
+  (`MENTOR_AI_ENABLED=false`): lint, build, 2293 pruebas, los dos ensayos
+  y las ocho pruebas de humo en los dos modos (1169 comprobaciones).
+- **Web aligerada publicada el 7-12** (main faf5f14; punto de vuelta: la
+  etiqueta `antes-de-aligerar-7-12`). `web-1.0` ya la lleva (f6e330a).
 - **«Antes» 3, sin hacer:** nadie apuntado para el recorrido de «jugador
   nuevo» (el hermano de Luis o Lidia).
 - **«Antes» 4, sin decidir:** Essences y Alloys. Sin eso `verify:1.0` (el
