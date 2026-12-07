@@ -66,6 +66,12 @@ export const PassiveTreeAdviceResponseSchema = z.object({
   versionMismatch: z.object({ code: z.string(), tree: z.string() }).nullable(),
   /** Las habilidades que ha tenido en cuenta, en el idioma de la web. */
   skills: z.array(z.string()),
+  /**
+   * Sin habilidad dicha y sin pasivas (quien empieza de cero): las primeras
+   * habilidades de su clase, que son las que se han tenido en cuenta. Vacío
+   * en cualquier otro caso.
+   */
+  assumedSkills: z.array(z.string()).default([]),
   offence: z.array(SuggestionSchema),
   defence: SuggestionSchema.nullable(),
 });

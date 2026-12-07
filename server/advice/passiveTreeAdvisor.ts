@@ -19,6 +19,7 @@ import {
 } from "../../shared/passiveTree.js";
 import { adviseTree, skillRole, type TreeSkill } from "../../shared/passiveTreeAdvice.js";
 import type { PassiveTreeAdviceRequest, PassiveTreeAdviceResponse } from "../../shared/passiveTreeRequest.js";
+import { starterGroupFor } from "../../shared/skillChoice.js";
 import type { GemData } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill, type GemLocale } from "./gemLocale.js";
 
@@ -73,7 +74,31 @@ export function classStartKey(tree: PassiveTreeData, characterClass: string | nu
   return classStartFor(graphFor(tree, characterClass), characterClass);
 }
 
-export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTreeAdviceRequest): PassiveTreeAdviceResponse {
+export interface TreeAdviceOptions {
+  /**
+   * Quien empieza de cero y aún no ha dicho con qué pega recibe el camino de
+   * las primeras habilidades de su clase (7-12-2026: el hermano de Luis quería
+   * ver por dónde ir y la tarjeta le pedía antes una habilidad). Solo la
+   * tarjeta del árbol lo pide: el Mentor y el overlay siguen preguntando.
+   */
+  classStarters?: boolean;
+}
+
+/** Las primeras habilidades de una clase: las de su grupo de tallado que piden la gema sin tallar más baja. */
+function classStarterGems(gems: GemData, characterClass: string | null) {
+  const group = starterGroupFor(characterClass);
+  if (group === null) return [];
+  const inGroup = gems.skills.filter((skill) => skill.grade !== null && (skill.cutGroups ?? []).includes(group));
+  if (inGroup.length === 0) return [];
+  const first = Math.min(...inGroup.map((skill) => skill.grade!));
+  return inGroup.filter((skill) => skill.grade === first);
+}
+
+export function advisePassiveTree(
+  knowledge: TreeKnowledge,
+  request: PassiveTreeAdviceRequest,
+  options: TreeAdviceOptions = {},
+): PassiveTreeAdviceResponse {
   const { tree, gems, locale } = knowledge;
   const lang = request.lang;
   const graph = graphFor(tree, request.characterClass);
@@ -93,6 +118,19 @@ export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTree
       slug: skill.slug,
     });
   });
+
+  // Sin habilidad dicha y sin pasivas: las primeras de su clase, todas con el
+  // mismo peso. Si escribió una que no se reconoce, no: ahí se le dice eso.
+  const assumedSkills: string[] = [];
+  if (options.classStarters && request.skills.length === 0 && request.passives.length === 0 && read.start !== null) {
+    // En los motivos van juntas («más daño para tus primeras habilidades»): cuáles son lo dice la tarjeta, con todas.
+    const shown = lang === "en" ? "your first skills" : "tus primeras habilidades";
+    for (const skill of classStarterGems(gems, request.characterClass)) {
+      skills.push({ name: shown, tags: skill.tags, description: [skill.description, ...skill.effects].join(" "), main: false, slug: skill.slug });
+      assumedSkills.push(localizeSkill(skill, lang, locale).name);
+    }
+    assumedSkills.sort((a, b) => a.localeCompare(b, lang));
+  }
 
   const codeFamily = treeVersionFamily(request.treeVersion);
   const treeFamily = treeVersionFamily(tree.source.commitMessage);
@@ -125,10 +163,13 @@ export function advisePassiveTree(knowledge: TreeKnowledge, request: PassiveTree
     versionMismatch,
     // Las que hacen daño, que son a las que se refiere «lo que más ayuda a…»;
     // si no hay ninguna (una build de esbirros), todas.
-    skills: (skills.some((skill) => skillRole(skill) === "damage")
-      ? skills.filter((skill) => skillRole(skill) === "damage")
-      : skills
-    ).map((skill) => skill.name),
+    skills:
+      assumedSkills.length > 0
+        ? []
+        : (skills.some((skill) => skillRole(skill) === "damage") ? skills.filter((skill) => skillRole(skill) === "damage") : skills).map(
+            (skill) => skill.name,
+          ),
+    assumedSkills,
     offence: advice.offence,
     defence: advice.defence,
   };

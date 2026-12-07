@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { canonicalSkillName, isKnownSkillName, sameSkillName } from "@/lib/skillNames";
 import { StarterSkillButtons } from "@/components/StarterSkillButtons";
 import { useStarterSkills } from "@/hooks/useStarterSkills";
+import { GROUP_LABEL, isSpellGroup, starterGroupFor } from "@shared/skillChoice.js";
 import { texts, useLang, useText } from "@/i18n/lang";
 
 /**
@@ -76,7 +77,9 @@ const TEXT = texts(
     buildHelp: "Di con qué haces daño (caos, fuego, hielo, rayo o físico) y si llevas esbirros. Es lo que más me ayuda.",
     skillsLabel: "3. Tus habilidades",
     typeAndEnter: "Escribe una y pulsa Intro",
-    starterHint: "Las primeras de tu clase. Toca la que uses: se cambia cuando quieras.",
+    // Con qué empieza la clase, según los grupos de tallado del juego («maza», «ocultismo»).
+    starterHint: (start: string, spells: boolean) =>
+      `Tu clase empieza con ${spells ? `hechizos de ${start}` : start}. Toca la habilidad que uses, o déjalo para luego: se cambia cuando quieras.`,
     starterGroup: "Habilidades de inicio de tu clase",
     otherSkill: "¿Llevas otra? Escríbela",
     add: "Añadir",
@@ -108,7 +111,8 @@ const TEXT = texts(
     buildHelp: "Say what you deal damage with (chaos, fire, cold, lightning or physical) and whether you use minions. That helps me most.",
     skillsLabel: "3. Your skills",
     typeAndEnter: "Type one and press Enter",
-    starterHint: "Your class's first skills. Tap the one you use: you can change it any time.",
+    starterHint: (start: string, spells: boolean) =>
+      `Your class starts with ${spells ? `${start} spells` : `a ${start}`}. Tap the skill you use, or leave it for later: you can change it any time.`,
     starterGroup: "Your class's starting skills",
     otherSkill: "Using another one? Type it",
     add: "Add",
@@ -250,6 +254,7 @@ function QuickCharacterForm({
   const [error, setError] = useState<string | null>(null);
   // Quien empieza de cero no sabe escribir su habilidad: se le enseñan las de inicio de su clase.
   const starters = useStarterSkills(characterClass || null);
+  const starterGroup = starterGroupFor(characterClass || null);
 
   useEffect(() => {
     let cancelled = false;
@@ -400,7 +405,9 @@ function QuickCharacterForm({
         </Label>
         {starters.length > 0 && (
           <>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.starterHint}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground" data-testid="alta-con-que-empieza">
+              {starterGroup ? t.starterHint(GROUP_LABEL[lang][starterGroup] ?? starterGroup, isSpellGroup(starterGroup)) : null}
+            </p>
             <div className="mt-2">
               <StarterSkillButtons
                 skills={starters}
