@@ -9,6 +9,7 @@
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { maxGemLevelFor } from "../../shared/quickReview.js";
+import { classStarterGems } from "../advice/passiveTreeAdvisor.js";
 import {
   assumedMaxGrade,
   supportCandidates,
@@ -272,6 +273,19 @@ export function answerSupportGemQuestion(
 
   const resolved = skillInQuestion(gems, normalized, profile);
   if (!resolved) {
+    // Aún no ha dicho ninguna habilidad (un personaje recién creado): se le
+    // nombran las primeras de su clase. «Con el nombre que tiene en el juego»
+    // no le decía nada a quien todavía no conoce ninguno (7-12-2026).
+    const starters =
+      (profile?.skills.length ?? 0) === 0
+        ? classStarterGems(gems.data, profile?.characterClass ?? null).map((skill) => localizeSkill(skill, lang, gems.locale).name).sort((a, b) => a.localeCompare(b, lang))
+        : [];
+    if (starters.length > 0) {
+      const example = starters[0];
+      return en
+        ? `You haven't told me your skill yet. Your class's first ones are ${joinNames(starters, true)}. Ask me with the one you use, for example: “Which support gem for ${example}?”. ${where}`
+        : `Aún no me has dicho tu habilidad. Las primeras de tu clase son ${joinNames(starters, false)}. Pregúntame con la que uses, por ejemplo: «¿Qué gema de asistencia pongo a ${example}?». ${where}`;
+    }
     return en
       ? `Tell me which skill it's for, by its in-game name, and I'll tell you which supports fit. ${where}`
       : `Dime para qué habilidad es, con el nombre que tiene en el juego, y te digo qué asistencias le van. ${where}`;

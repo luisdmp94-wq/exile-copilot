@@ -191,6 +191,26 @@ describe("«¿qué habilidad me cojo?»", () => {
     expect(bullets(answer)).toEqual([]);
   });
 
+  it("sin arma ni habilidades, empieza por la de su clase y lo dice", () => {
+    // 7-12-2026: a un guerrero recién creado se le preguntaba el arma.
+    const fresh = character([]);
+    const answer = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", fresh, "es")!;
+    expect(answer).toContain("Tu clase empieza con maza");
+    expect(answer).not.toContain("necesito saber tu arma");
+    expect(bullets(answer).slice(0, 3)).toEqual(["Destrozahuesos", "Embate rodante", "Terremoto"]);
+    for (const name of bullets(answer)) expect(groupsOf(name), name).toContain("Maza");
+    expect(answer).toContain("Si llevas otra arma, dime cuál.");
+    // Una clase de hechizos no «lleva otra arma».
+    const witch = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Bruja" }), "es")!;
+    expect(witch).toContain("Tu clase empieza con hechizos de ocultismo");
+    expect(witch).toContain("Si prefieres un arma, dime cuál.");
+    // Si nombra un arma, manda la que nombra; y una clase sin lista (7-12-2026) sigue preguntando.
+    expect(answerSkillBrowseQuestion(gems, "que habilidades de arco hay?", fresh, "es")).toContain("Con arco");
+    expect(answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Duelista" }), "es")).toContain(
+      "necesito saber tu arma",
+    );
+  });
+
   it("contesta en inglés", () => {
     const answer = answerSkillBrowseQuestion(gems, "which skills should i pick?", warrior, "en")!;
     expect(answer).toContain("You carry a mace");

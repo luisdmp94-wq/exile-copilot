@@ -34,6 +34,7 @@ import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
 import { CharacterProfileSchema, RecommendationMemorySchema } from "../../shared/domain.js";
+import { splitMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { visitorProfile } from "../../shared/visitorProfile.js";
 import { PRIMER_DIA } from "../../scripts/primerDiaPreguntas.js";
@@ -233,6 +234,48 @@ describe("resistencias, defensas y frascos: con las palabras del juego", () => {
     expect(answer).toContain("«Enseñarle mi personaje»");
     // Con personaje sigue contestando el motor, con sus resistencias.
     expect((await withExample("¿Por qué muero tanto?")).intent).toBe("explain_priority");
+  });
+
+  it("«¿Por qué muero tanto?» con un personaje recién creado: contesta, no le pide resistencias", async () => {
+    // 7-12-2026: un guerrero de nivel 3 sin equipo recibía «dime tus resistencias, el acto y el nivel de tu gema».
+    const fresh = (level: number, items: unknown[] = []) =>
+      CharacterProfileSchema.parse({
+        id: "novato",
+        name: "Mi guerrero",
+        characterClass: "Guerrero",
+        level,
+        levelSource: "observed",
+        league: "Standard",
+        patch: "0.5.5",
+        importedAt: "2026-12-07T00:00:00.000Z",
+        items,
+        skills: [],
+      });
+    const ask = (profile: ReturnType<typeof fresh>, lang: "es" | "en" = "es") =>
+      answerMentorQuery(
+        { question: lang === "en" ? "Why do I keep dying?" : "¿Por qué muero tanto?", profile, budget: null, goal: { kind: "balanced" }, league: "Standard", patch: "0.5.5", memory, gameOnly: true, lang },
+        deps,
+      );
+    const answer = await ask(fresh(3));
+    // «conversation»: la web la enseña como respuesta y no pone en su sitio la revisión rápida.
+    expect(answer.intent).toBe("conversation");
+    expect(answer.answer.startsWith("Con nivel 3 estás en el acto 1, y ahí el juego aún no te ha quitado resistencias")).toBe(true);
+    expect(answer.answer).toContain("el primer recorte llega al entrar en el acto 2 (−10 %)");
+    expect(answer.answer).toContain("«Si llegas a un punto de control, se rellenarán tu vida, tu maná, tus frascos y tus viales.»");
+    expect(answer.answer).toContain("«¿Cómo mato al jefe del acto 1?»");
+    expect(answer.answer).toContain("«Si mueres mucho»");
+    // Lo esencial son cuatro líneas; lo demás va plegado.
+    const { main, detail } = splitMentorAnswer(answer.answer);
+    expect(main.split("\n")).toHaveLength(4);
+    expect(detail).toContain("conde Geonor");
+    expect(detail).toContain("revisión rápida");
+    // La pregunta que propone tiene respuesta.
+    expect((await asVisitor("¿Cómo mato al jefe del acto 1?")).answer).toContain("La pelea:");
+    expect((await ask(fresh(3), "en")).answer.startsWith("At level 3 you're in act 1")).toBe(true);
+    // Pasado el acto 1, o con una pieza puesta, sigue la revisión rápida.
+    expect((await ask(fresh(30))).intent).toBe("explain_priority");
+    const worn = [{ id: "i0", name: "Cota de malla", baseType: "Cota de malla", slot: "body", rarity: "magic", itemLevel: 3, modifiers: [], sources: [] }];
+    expect((await ask(fresh(3, worn))).answer).not.toContain("Con nivel 3 estás en el acto 1");
   });
 });
 

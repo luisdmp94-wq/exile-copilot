@@ -37,6 +37,7 @@ import type {
   Recommendation,
 } from "@shared/domain.js";
 import { isEquippedItem, readCharacterLevel, withoutSecondWeaponSet } from "@shared/domain.js";
+import { NEWCOMER_MAX_LEVEL, isNewcomerProfile } from "@shared/newcomer.js";
 import { reviewCharacter } from "@shared/quickReview.js";
 import {
   MIN_BROAD_ANALYSIS_EQUIPMENT,
@@ -315,9 +316,6 @@ const REQUESTED_TOOL = typeof window === "undefined" ? null : directToolFromSear
  * descargan aparte y pueden tardar un momento: se reintenta unos segundos.
  * Devuelve cómo cancelarlo.
  */
-/** Hasta este nivel el personaje es «de cero»: recién creado, cae en su árbol. Es más o menos el acto 1. */
-const NEWCOMER_MAX_LEVEL = 12;
-
 function scrollToWhenPainted(selector: string): () => void {
   let tries = 0;
   const timer = window.setInterval(() => {
@@ -752,6 +750,8 @@ export default function App() {
   );
   // Solo cuenta como equipo lo que lleva puesto, no la pieza que está mirando.
   const wornItemCount = character.profile?.items.filter(isEquippedItem).length ?? 0;
+  // Recién creado: sin equipo y de nivel bajo. Su entrada es «Guía de tu personaje».
+  const newcomerProfile = isNewcomerProfile(character.profile ?? null);
   const characterJournal =
     character.profile && journal.journal?.characterId === character.profile.id
       ? journal.journal
@@ -1907,10 +1907,7 @@ export default function App() {
             type: "profileIncomplete",
             profileName: contextualProfileName,
             missing: mentorReadiness.issues.map((issue) => (pageLang() === "en" ? issue.labelEn : issue.label).toLowerCase()),
-            newcomer:
-              wornItemCount === 0 &&
-              typeof character.profile?.level === "number" &&
-              character.profile.level <= NEWCOMER_MAX_LEVEL,
+            newcomer: newcomerProfile,
           });
         }
       } else if (!character.restoring) {
@@ -2392,6 +2389,7 @@ export default function App() {
                 </div>
                 <div className="order-1 lg:col-span-2">
                   <OpenCase
+                    newcomer={newcomerProfile}
                     selection={selection}
                     profileReadiness={profileReadiness}
                     sessionSlot={
@@ -2452,6 +2450,7 @@ export default function App() {
                       <RecommendationsSection
                         sectionId="seccion-recomendaciones"
                         onAddGear={() => openEditor(false, "gear")}
+                        quietReview={newcomerProfile}
                         profile={engineProfile}
                         targetDraft={targetDraft}
                         budget={budget}

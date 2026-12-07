@@ -16,6 +16,8 @@
  */
 import { readCharacterLevel, type CharacterProfile } from "../../shared/domain.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
+import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
+import { isNewcomerProfile } from "../../shared/newcomer.js";
 import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
@@ -810,6 +812,53 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
       ? "Show me your character (“Show it my character”) and I'll tell you what you in particular are missing. Meanwhile: “How do I raise my resistances?”."
       : "Enséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?».",
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// «¿Por qué muero tanto?», con un personaje recién creado
+// ---------------------------------------------------------------------------
+
+/**
+ * 7-12-2026, recorrido como el hermano de Luis: un guerrero de nivel 3 tocaba
+ * «¿Por qué muero tanto?», que la web le propone, y recibía «dime tus
+ * resistencias, el acto y el nivel de tu gema». A ese nivel no hay nada de eso
+ * que mirar. Ahora le contesta lo que el juego y la guía del acto 1 dicen a
+ * quien empieza, y qué preguntar después.
+ */
+export function answerDyingAsNewcomer(ctx: FirstDayContext): string | null {
+  const profile = ctx.profile;
+  if (profile === null || visitorOf(ctx) || !isNewcomerProfile(profile)) return null;
+  const level = readCharacterLevel(profile);
+  const texts = textsOf(ctx);
+  const en = ctx.lang === "en";
+  const refill = keywordSentence(texts, "Checkpoint", ctx.lang, en ? /flasks/i : /frascos/i);
+  if (!texts || !refill || !level.known) return null;
+  const revive = keywordSentence(texts, "Checkpoint", ctx.lang, en ? /on death/i : /si mueres/i);
+  const first = GUIDE_RESISTANCES.penalties[0];
+  const actOne = (en ? ctx.guides?.en : ctx.guides?.es)?.find((guide) => guide.act === 1) ?? null;
+  const wall = actOne?.essentials[0] ?? null;
+  const main = en
+    ? [
+        `At level ${level.level} you're in act 1, and there the game hasn't taken any resistances from you yet: the first cut comes on entering ${first.en} (${first.value.replace(/ %/g, "%")}). Check this, in order:`,
+        `• Full flasks before every boss: touch the checkpoint. ${quote(refill, "en")}`,
+        "• If it's a boss that kills you, tell me which and I'll tell you how it fights: “How do I kill the act 1 boss?”.",
+        "• In your passive tree, on this page, open “If you die a lot”: the nearest nodes that make you tougher.",
+      ]
+    : [
+        `Con nivel ${level.level} estás en el acto 1, y ahí el juego aún no te ha quitado resistencias: el primer recorte llega al entrar en el ${first.es} (${first.value}). Mira esto, por orden:`,
+        `• Frascos llenos antes de cada jefe: toca el punto de control. ${quote(refill, "es")}`,
+        "• Si te mata un jefe, dime cuál y te cuento cómo pelea: «¿Cómo mato al jefe del acto 1?».",
+        "• En tu árbol de pasivas, en esta página, abre «Si mueres mucho»: los nodos cercanos que te dan más aguante.",
+      ];
+  const detail = [
+    revive ? `${en ? "Dying costs you little:" : "Morir te cuesta poco:"} ${quote(revive, ctx.lang)}` : "",
+    wall ? `${en ? "The first wall, from the act 1 guide:" : "El primer muro, de la guía del acto 1:"} ${quote(wall, ctx.lang)}` : "",
+    en
+      ? "Once you know your resistances, put them in the quick review, further down, and I'll tell you which one to raise."
+      : "Cuando sepas tus resistencias, ponlas en la revisión rápida, más abajo, y te digo cuál subir.",
+    gameSource(texts, ctx.lang),
+  ];
+  return foldedMentorAnswer(main.join("\n"), detail.filter(Boolean).join("\n\n"), ctx.lang);
 }
 
 // ---------------------------------------------------------------------------

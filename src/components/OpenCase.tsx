@@ -26,6 +26,10 @@ const TEXT = texts(
     gearOnlyTitle: "Mira qué te frena",
     gearOnlyIntro:
       "Contesta la revisión rápida, aquí abajo, y te digo qué arreglar primero. Si además pegas una pieza de tu equipo, te digo cuál cambiar.",
+    laterEyebrow: "Para más adelante",
+    laterTitle: "Cuando algo te pare",
+    laterIntro:
+      "Ahora sigue la guía de arriba: habilidades, árbol y gemas. Cuando un jefe te mate varias veces, contesta la revisión rápida y te digo qué arreglar primero.",
     addMoreItems:
       "Pega más piezas y el consejo sobre tu equipo será más completo.",
     nextStepPartial: (count: number) =>
@@ -60,6 +64,10 @@ const TEXT = texts(
     gearOnlyTitle: "See what's holding you back",
     gearOnlyIntro:
       "Answer the quick review below and I'll tell you what to fix first. Paste one of your items too and I'll tell you which to replace.",
+    laterEyebrow: "For later",
+    laterTitle: "When something stops you",
+    laterIntro:
+      "For now follow the guide above: skills, tree and gems. When a boss kills you several times, answer the quick review and I'll tell you what to fix first.",
     addMoreItems:
       "Paste more items and the advice on your gear will be more complete.",
     nextStepPartial: (count: number) =>
@@ -99,6 +107,12 @@ interface OpenCaseProps {
    */
   quickAnswer?: { title: string; action: string } | null;
   onSeeQuickReview?: () => void;
+  /**
+   * Personaje recién creado: sin equipo y de nivel bajo. Su entrada es la guía
+   * de arriba; esta tarjeta se queda en segundo plano (7-12-2026: a nivel 3 la
+   * página enseñaba tres «empieza por aquí» a la vez).
+   */
+  newcomer?: boolean;
 }
 
 /**
@@ -122,6 +136,7 @@ export function OpenCase({
   evidenceSlot,
   quickAnswer = null,
   onSeeQuickReview,
+  newcomer = false,
 }: OpenCaseProps) {
   const t = useText(TEXT);
   const isWaitingForDiagnosis = selection.kind === "generate";
@@ -132,6 +147,8 @@ export function OpenCase({
     !profileReady && profileReadiness.issues.length === 1 && profileReadiness.issues[0]?.id === "equipment";
   // Sin diagnóstico del motor, la revisión rápida ya tiene algo que decir.
   const answerFirst = quickAnswer !== null && (gearOnly || partialAnalysis);
+  // Quien acaba de empezar aún no tiene nada que revisar: la tarjeta lo dice y no grita.
+  const later = newcomer && gearOnly && !answerFirst && isWaitingForDiagnosis;
   const dominant =
     selection.kind === "session"
       ? sessionSlot
@@ -160,7 +177,11 @@ export function OpenCase({
       {/* «Tu siguiente paso»: la tarjeta la pone el envoltorio para que la
           pregunta al Mentor comparta marco con la decisión sin formar parte
           de la región del caso (que tiene su propia medida de densidad). */}
-      <div className="case-panel superficie-accion" data-testid="tu-siguiente-paso">
+      <div
+        className={later ? "case-panel superficie-panel" : "case-panel superficie-accion"}
+        data-testid="tu-siguiente-paso"
+        data-mas-adelante={later ? "true" : undefined}
+      >
       <section
         id="caso-abierto"
         tabIndex={-1}
@@ -183,13 +204,19 @@ export function OpenCase({
                   ? t.partialAvailable
                   : profileReady
                     ? t.readyToAnalyse
-                    : gearOnly
-                      ? t.gearOnlyEyebrow
-                      : t.incompleteFile}
+                    : later
+                      ? t.laterEyebrow
+                      : gearOnly
+                        ? t.gearOnlyEyebrow
+                        : t.incompleteFile}
               </p>
               <h2
                 id="caso-abierto-titulo"
-                className="dossier-title mt-1.5 text-2xl font-semibold leading-tight text-primary"
+                className={
+                  later
+                    ? "mt-1 text-lg font-semibold leading-tight text-foreground"
+                    : "dossier-title mt-1.5 text-2xl font-semibold leading-tight text-primary"
+                }
               >
                 {answerFirst && quickAnswer
                   ? quickAnswer.title
@@ -197,9 +224,11 @@ export function OpenCase({
                   ? t.whatCanICheck
                   : profileReady
                     ? t.whatToImprove
-                    : gearOnly
-                      ? t.gearOnlyTitle
-                      : t.completeCharacter}
+                    : later
+                      ? t.laterTitle
+                      : gearOnly
+                        ? t.gearOnlyTitle
+                        : t.completeCharacter}
               </h2>
               <p
                 className={`mt-2 text-sm leading-relaxed ${answerFirst ? "text-foreground" : "text-muted-foreground"}`}
@@ -211,9 +240,11 @@ export function OpenCase({
                   ? t.partialIntro(profileReadiness.equippedItemCount)
                   : profileReady
                   ? t.readyIntro
-                  : gearOnly
-                    ? t.gearOnlyIntro
-                    : t.needDataIntro}
+                  : later
+                    ? t.laterIntro
+                    : gearOnly
+                      ? t.gearOnlyIntro
+                      : t.needDataIntro}
               </p>
               {answerFirst && onSeeQuickReview && (
                 <button

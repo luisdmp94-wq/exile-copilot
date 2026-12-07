@@ -57,6 +57,7 @@ import {
 import { answerExplodingSkillsQuestion } from "./explodingSkills.js";
 import { answerOwnBuildQuestion, answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
+  answerDyingAsNewcomer,
   answerDyingWithoutCharacter,
   answerUnknownBossQuestion,
   answerFirstDayQuestion,
@@ -2121,7 +2122,8 @@ async function buildAnswer(
         const namedBoss = answerGuideQuestion(deps.guides, options.question, lang);
         if (namedBoss !== null) return gemQuestionAnswer(options, normalizedQuestion, namedBoss);
       }
-      const dyingAnswer = answerDyingWithoutCharacter(firstDay);
+      // Personaje recién creado: no hay resistencias que pedirle todavía.
+      const dyingAnswer = answerDyingWithoutCharacter(firstDay) ?? answerDyingAsNewcomer(firstDay);
       if (dyingAnswer !== null) return verbatimAnswer(options, normalizedQuestion, dyingAnswer);
     }
     if (intent === "conversation") return conversationFallback(options, normalizedQuestion);

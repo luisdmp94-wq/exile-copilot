@@ -77,7 +77,18 @@ describe("de qué habilidad habla la pregunta", () => {
 
   it("sin personaje ni nombre, no la adivina", () => {
     expect(skillInQuestion(gems, normalizeQuestion("qué gema de asistencia me pongo"), null)).toBeNull();
-    expect(ask("qué gema de asistencia me pongo", witch([]))).toContain("Dime para qué habilidad");
+    expect(ask("qué gema de asistencia me pongo", null as never)).toContain("Dime para qué habilidad");
+  });
+
+  it("a quien aún no tiene habilidades le nombra las primeras de su clase", () => {
+    // 7-12-2026: «con el nombre que tiene en el juego» no le decía nada a quien no conoce ninguno.
+    const answer = ask("qué gema de asistencia me pongo", witch([]))!;
+    expect(answer).toContain("Aún no me has dicho tu habilidad");
+    expect(answer).toContain("Las primeras de tu clase son Contagio, Exhumar y Tirador esqueleto");
+    expect(answer).toContain("«¿Qué gema de asistencia pongo a Contagio?»");
+    // Y esa pregunta de ejemplo se contesta.
+    expect(ask("¿Qué gema de asistencia pongo a Contagio?", witch([]))).toContain("Para Contagio");
+    expect(ask("which support gem do I use", witch([]), "en")).toContain("Your class's first ones are Contagion");
   });
 });
 

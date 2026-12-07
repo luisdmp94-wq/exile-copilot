@@ -26,6 +26,7 @@ import {
   isSpellGroup,
   isWeaponGroup,
   skillWeaponFit,
+  starterGroupFor,
   weaponInText,
   type SkillChoice,
   type WeaponGroup,
@@ -208,6 +209,10 @@ export function answerSkillBrowseQuestion(
   else if (carried.group) groups = [carried.group];
   else if (carried.caster) groups = ownSchools.length > 0 ? ownSchools : [...SPELL_GROUPS];
   else groups = [];
+  // Ni arma ni habilidades todavía (un personaje recién creado, 7-12-2026): su
+  // clase ya dice con qué empieza. Antes se le preguntaba el arma a un guerrero.
+  const classGroup = groups.length === 0 ? starterGroupFor(profile?.characterClass) : null;
+  if (classGroup !== null) groups = [classGroup];
 
   if (groups.length === 0) {
     const counts = WEAPON_GROUPS.map(
@@ -286,8 +291,8 @@ export function answerSkillBrowseQuestion(
       : `Estas habilidades de ${groupWords} comparten etiquetas con ${partnerName}. Compartir etiqueta quiere decir que lo que suba ese tipo de daño les vale a las dos; no sé decirte si la combinación es buena:`;
   } else if (isWeapon) {
     const have = en
-      ? carriedIsThis ? `You carry a ${groupWords}` : `With a ${groupWords}`
-      : carriedIsThis ? `Llevas ${groupWords}` : `Con ${groupWords}`;
+      ? classGroup ? `Your class starts with a ${groupWords}` : carriedIsThis ? `You carry a ${groupWords}` : `With a ${groupWords}`
+      : classGroup ? `Tu clase empieza con ${groupWords}` : carriedIsThis ? `Llevas ${groupWords}` : `Con ${groupWords}`;
     const total = en
       ? `the game has ${inGroups.length} ${groupWords} skills`
       : `el juego tiene ${inGroups.length} habilidades de ${groupWords}`;
@@ -307,9 +312,12 @@ export function answerSkillBrowseQuestion(
         : reach === null
           ? en ? "The ones you can engrave first:" : "Los que antes puedes tallar:"
           : en ? "Some of them:" : "Algunos:";
+    const lead = classGroup
+      ? en ? `Your class starts with ${groupWords} spells, which need no particular weapon.` : `Tu clase empieza con hechizos de ${groupWords}, que no piden un arma concreta.`
+      : en ? "Spells need no particular weapon." : "Los hechizos no piden un arma concreta.";
     intro = en
-      ? `Spells need no particular weapon. In ${groupWords} the game has ${inGroups.length} skills. ${fits}`
-      : `Los hechizos no piden un arma concreta. En ${groupWords} el juego tiene ${inGroups.length} habilidades. ${fits}`;
+      ? `${lead} In ${groupWords} the game has ${inGroups.length} skills. ${fits}`
+      : `${lead} En ${groupWords} el juego tiene ${inGroups.length} habilidades. ${fits}`;
   }
 
   // Pregunta por un arma que no es la suya: se avisa, no se calla.
@@ -336,7 +344,13 @@ export function answerSkillBrowseQuestion(
     (en
       ? "\"Gem level\" is the level of the uncut skill gem you need to engrave it."
       : "«Nivel de gema» es el nivel de la gema de habilidad sin tallar que hace falta para tallarla.") + reachNote;
-  return `${intro}\n${picked.map(line).join("\n")}${otherWeapon}${moreLine}\n\n${gradeNote} ${sourceNote(lang)}`;
+  // Lo supuse por su clase: se dice, por si lleva otra cosa.
+  const classNote = !classGroup
+    ? ""
+    : isWeapon
+      ? en ? "\n\nIf you carry another weapon, tell me which." : "\n\nSi llevas otra arma, dime cuál."
+      : en ? "\n\nIf you'd rather use a weapon, tell me which." : "\n\nSi prefieres un arma, dime cuál.";
+  return `${intro}\n${picked.map(line).join("\n")}${otherWeapon}${classNote}${moreLine}\n\n${gradeNote} ${sourceNote(lang)}`;
 }
 
 // ---------------------------------------------------------------------------

@@ -157,6 +157,8 @@ interface RecommendationsSectionProps {
   onEditProfile: () => void;
   /** Abre «Añadir equipo». Con esto, si solo falta el equipo, es el botón principal. */
   onAddGear?: () => void;
+  /** Personaje recién creado: la revisión rápida se ofrece sin ser el botón dorado de la página. */
+  quietReview?: boolean;
   /** Navegación recomendación → objeto; solo se usa con vínculo estructurado. */
   onFocusItem: (itemId: string, trigger: HTMLElement) => void;
   onTrackRecommendation: (recommendation: Recommendation) => void;
@@ -209,6 +211,7 @@ export function RecommendationsSection({
   onLoadDemo,
   onEditProfile,
   onAddGear,
+  quietReview = false,
   onFocusItem,
   onTrackRecommendation,
   trackingRecommendation,
@@ -337,6 +340,7 @@ export function RecommendationsSection({
                 {gearOnly && (
                   <Button
                     type="button"
+                    variant={quietReview ? "secondary" : "default"}
                     onClick={() => {
                       window.dispatchEvent(new Event(OPEN_REVIEW_EVENT));
                       document.getElementById("revision-rapida")?.scrollIntoView({ behavior: "smooth", block: "start" });

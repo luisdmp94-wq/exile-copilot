@@ -85,7 +85,7 @@ export interface TreeAdviceOptions {
 }
 
 /** Las primeras habilidades de una clase: las de su grupo de tallado que piden la gema sin tallar más baja. */
-function classStarterGems(gems: GemData, characterClass: string | null) {
+export function classStarterGems(gems: GemData, characterClass: string | null) {
   const group = starterGroupFor(characterClass);
   if (group === null) return [];
   const inGroup = gems.skills.filter((skill) => skill.grade !== null && (skill.cutGroups ?? []).includes(group));
