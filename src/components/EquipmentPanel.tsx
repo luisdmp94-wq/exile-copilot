@@ -42,6 +42,7 @@ const TEXT = texts(
     notWornHint: "No las llevas puestas: no cuentan para los consejos.",
     secondSet: "Juego de armas 2",
     secondSetHint: "Se guarda como en el juego. Los consejos miran el juego 1.",
+    secondSetEmpty: "vacío, toca para abrirlo",
     emptySlot: "Ranura vacía",
     addPiece: "Añadir pieza",
     pasteHere: "Pegar pieza",
@@ -69,6 +70,7 @@ const TEXT = texts(
     notWornHint: "You're not wearing them: they don't count towards the advice.",
     secondSet: "Weapon set 2",
     secondSetHint: "Saved like in the game. The advice looks at set 1.",
+    secondSetEmpty: "empty, tap to open",
     emptySlot: "Empty slot",
     addPiece: "Add an item",
     pasteHere: "Paste an item",
@@ -184,8 +186,9 @@ export function EquipmentPanel({
   const diagnostics = computeEquipmentDiagnostics(layout, highlightedItemIds);
   // El juego 2 se enseña cuando ya hay un arma (es cuando alguien quiere pegar
   // la segunda) o cuando ya tiene algo guardado. A quien empieza no le estorba.
+  const secondSetFilled = layout.secondSetCells.some((cell) => cell.item !== null);
   const showSecondSet =
-    layout.secondSetCells.some((cell) => cell.item !== null) ||
+    secondSetFilled ||
     layout.cells.some((cell) => cell.slot === "weapon" && cell.item !== null);
 
   return (
@@ -228,10 +231,19 @@ export function EquipmentPanel({
           </ul>
 
           {showSecondSet && (
-            <div className="mt-3 flex flex-col gap-1.5" data-testid="juego-armas-2">
-              <h4 className="rotulo-seccion text-muted-foreground">{t.secondSet}</h4>
+            // Aligerar (7-12-2026): vacío, el juego 2 es una línea que se abre; con
+            // un arma dentro se enseña entero.
+            <details
+              className="mt-3 flex flex-col gap-1.5"
+              data-testid="juego-armas-2"
+              open={secondSetFilled || undefined}
+            >
+              <summary className="rotulo-seccion cursor-pointer list-none py-1.5 text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                {t.secondSet}
+                {!secondSetFilled && <span className="ml-1.5 font-normal normal-case tracking-normal">· {t.secondSetEmpty}</span>}
+              </summary>
               <p className="text-[11px] text-muted-foreground">{t.secondSetHint}</p>
-              <ul className="grid grid-cols-2 gap-2">
+              <ul className="mt-1.5 grid grid-cols-2 gap-2">
                 {layout.secondSetCells.map((cell) => (
                   <li key={cell.slot}>
                     <EquipmentCellButton
@@ -245,7 +257,7 @@ export function EquipmentPanel({
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           )}
 
           {onAddItem && (
@@ -265,8 +277,11 @@ export function EquipmentPanel({
           <div className={cn("mt-2 flex flex-col gap-1.5", items.length === 0 && "hidden")} data-testid="flask-group">
             <h4 className="rotulo-seccion text-muted-foreground">
               {t.flasks(layout.flaskItems.length)}
+              {layout.flaskItems.length === 0 && (
+                <span className="ml-1.5 font-normal normal-case tracking-normal">· {t.noFlasks}</span>
+              )}
             </h4>
-            {layout.flaskItems.length > 0 ? (
+            {layout.flaskItems.length > 0 && (
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {layout.flaskItems.map((flask) => (
                   <li key={flask.id}>
@@ -281,15 +296,6 @@ export function EquipmentPanel({
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p
-                className={cn(
-                  "rounded-md border border-dashed border-border/70 p-2 text-xs text-muted-foreground",
-                  SURFACE,
-                )}
-              >
-                {t.noFlasks}
-              </p>
             )}
           </div>
         </div>
