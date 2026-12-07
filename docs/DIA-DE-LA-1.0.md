@@ -229,10 +229,10 @@ nada de esto se sube antes.
   resistencias «sin confirmar». Fusionar en main cuando salga el parche,
   pasar `npx vitest run` y `npm run build`, y subir.
 - **Overlay:** rama `ventanita-1.0` (worktree `../exile-copilot-ventanita-10`),
-  sobre la 0.1.19. La guía acaba en el acto 4 («✓ Acto 4 hecho: aquí termina
+  sobre la 0.1.20. La guía acaba en el acto 4 («✓ Acto 4 hecho: aquí termina
   la guía. De los actos 5 y 6 aún no hay.»), en las zonas nuevas dice «Acto 5:
   aún sin guía» y al llegar al 5 avisa de lo que quedó del 4. Subir la versión
-  a 0.1.20 y publicar como siempre.
+  a 0.1.21 y publicar como siempre.
 - **Mirar en un registro de la 1.0** (el Client.txt de alguien que llegue al
   acto 5) cómo se llaman sus zonas. El overlay supone `G5_…` y `G6_…`, como
   los actos 1 a 4. Si no, cambiar `unguidedActOf` (`overlay/src/progress.ts`).
