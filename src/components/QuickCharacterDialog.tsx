@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, UserRoundPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,7 @@ import { canonicalSkillName, isKnownSkillName, sameSkillName } from "@/lib/skill
 import { StarterSkillButtons } from "@/components/StarterSkillButtons";
 import { MentorMini } from "@/components/ContextualMentor";
 import { useClassStyle, useClassStyles, useStarterSkills } from "@/hooks/useStarterSkills";
-import { GROUP_LABEL, isSpellGroup } from "@shared/skillChoice.js";
+import { GROUP_LABEL, announcedStartFor, isSpellGroup } from "@shared/skillChoice.js";
 import { texts, useLang, useText } from "@/i18n/lang";
 
 /**
@@ -74,16 +74,21 @@ const TEXT = texts(
     classLegend: "1. Clase",
     classGroup: "Clase del personaje",
     buildLabel: "Tu build en una frase (opcional)",
-    buildPlaceholder: "Brujo de caos con esbirros",
+    buildPlaceholder: "Ej.: brujo de caos con esbirros",
     buildHelp: "Di con qué haces daño (caos, fuego, hielo, rayo o físico) y si llevas esbirros. Es lo que más me ayuda.",
     skillsLabel: "3. Tus habilidades",
-    typeAndEnter: "Escribe una y pulsa Intro",
+    typeAndEnter: "Escribe una habilidad",
     // Con qué empieza la clase y cómo se juega, contado en los datos del juego (grupos de tallado y etiquetas).
     classPick: "Toca una clase y te cuento con qué empieza.",
     classIntro: (start: string, spells: boolean, count: number, traits: string) =>
       spells
         ? `Empieza con habilidades de ${start} (sin arma fija). Hay ${count}: sobre todo ${traits}.`
         : `Empieza con ${start}. Hay ${count} habilidades de ${start}: sobre todo ${traits}.`,
+    // Duelista y Sombra, hasta que el juego traiga sus habilidades: lo que dice la web oficial y nada más.
+    classIntroNew: (start: string) =>
+      `Empieza con ${start}. Es nueva de la 1.0 y aún no tengo sus habilidades: llegan con los datos del parche.`,
+    compareRowNew: (start: string) => `con ${start}: nueva de la 1.0`,
+    levelExample: "Ej.: 9",
     and: "y",
     compareAll: (count: number) => `¿No sabes cuál? Compara las ${count}`,
     compareRow: (start: string, spells: boolean, traits: string) => (spells ? `sin arma fija (${start}): ${traits}` : `con ${start}: ${traits}`),
@@ -117,15 +122,19 @@ const TEXT = texts(
     classLegend: "1. Class",
     classGroup: "Character class",
     buildLabel: "Your build in one sentence (optional)",
-    buildPlaceholder: "Chaos warlock with minions",
+    buildPlaceholder: "E.g. chaos warlock with minions",
     buildHelp: "Say what you deal damage with (chaos, fire, cold, lightning or physical) and whether you use minions. That helps me most.",
     skillsLabel: "3. Your skills",
-    typeAndEnter: "Type one and press Enter",
+    typeAndEnter: "Type a skill",
     classPick: "Tap a class and I'll tell you what it starts with.",
     classIntro: (start: string, spells: boolean, count: number, traits: string) =>
       spells
         ? `Starts with ${start} skills (no fixed weapon). There are ${count}: mostly ${traits}.`
         : `Starts with a ${start}. There are ${count} ${start} skills: mostly ${traits}.`,
+    classIntroNew: (start: string) =>
+      `Starts with ${start}. It's new in 1.0 and I don't have its skills yet: they arrive with the patch data.`,
+    compareRowNew: (start: string) => `with ${start}: new in 1.0`,
+    levelExample: "E.g. 9",
     and: "and",
     compareAll: (count: number) => `Not sure which? Compare all ${count}`,
     compareRow: (start: string, spells: boolean, traits: string) => (spells ? `no fixed weapon (${start}): ${traits}` : `with a ${start}: ${traits}`),
@@ -269,7 +278,15 @@ function QuickCharacterForm({
   // Los nombres en el otro idioma: quien juega con el cliente en español puede
   // usar la web en inglés (y al revés), y su habilidad tiene que reconocerse.
   const [otherLangNames, setOtherLangNames] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  // El aviso sale junto al dato que falta: en el móvil el botón de guardar queda lejos del nivel.
+  const [error, setErrorState] = useState<{ field: "class" | "level"; message: string } | null>(null);
+  const setError = (message: string | null, field: "class" | "level" = "class") => setErrorState(message === null ? null : { field, message });
+  const levelInput = useRef<HTMLInputElement>(null);
+  const failLevel = (message: string) => {
+    setError(message, "level");
+    levelInput.current?.focus();
+    levelInput.current?.scrollIntoView({ block: "center" });
+  };
   // Quien empieza de cero no sabe escribir su habilidad: se le enseñan las de inicio de su clase.
   const starters = useStarterSkills(characterClass || null);
   const style = useClassStyle(characterClass || null);
@@ -277,6 +294,18 @@ function QuickCharacterForm({
     traits.length > 1 ? `${traits.slice(0, -1).join(", ")} ${t.and} ${traits[traits.length - 1]}` : (traits[0] ?? "");
   const styleTraits = style ? joinTraits(style.traits) : "";
   const allStyles = useClassStyles(CHARACTER_CLASSES);
+  // Las clases nuevas que aún no tienen lista: se presentan con lo que dice la web oficial.
+  const announcedStart = style ? null : announcedStartFor(characterClass || null, lang);
+  const announcedClasses = CHARACTER_CLASSES.flatMap((option) => {
+    const start = announcedStartFor(option, lang);
+    return start ? [{ characterClass: option, start }] : [];
+  });
+  const errorLine = (field: "class" | "level") =>
+    error?.field === field ? (
+      <p className="mt-2 text-sm text-rose-300" role="alert" data-testid="alta-error">
+        {error.message}
+      </p>
+    ) : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -335,12 +364,12 @@ function QuickCharacterForm({
     // El nivel es obligatorio: sin él la web guardaba el personaje y acto seguido
     // decía «faltan datos» (25-11-2026).
     if (level.trim() === "") {
-      setError(t.needLevel);
+      failLevel(t.needLevel);
       return;
     }
     const parsedLevel = Number(level);
     if (!Number.isInteger(parsedLevel) || parsedLevel < 1 || parsedLevel > 100) {
-      setError(t.badLevel);
+      failLevel(t.badLevel);
       return;
     }
     const pending = asInGame(draftSkill);
@@ -403,18 +432,17 @@ function QuickCharacterForm({
             <div aria-live="polite">
               {characterClass === "" ? (
                 <p className="text-muted-foreground">{t.classPick}</p>
+              ) : style && styleTraits !== "" ? (
+                <p data-testid="alta-con-que-empieza">
+                  {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
+                </p>
               ) : (
-                style &&
-                styleTraits !== "" && (
-                  <p data-testid="alta-con-que-empieza">
-                    {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
-                  </p>
-                )
+                announcedStart && <p data-testid="alta-con-que-empieza">{t.classIntroNew(announcedStart)}</p>
               )}
             </div>
             {allStyles.length > 1 && (
               <details className="mt-1" data-testid="alta-comparar-clases">
-                <summary className="cursor-pointer text-primary">{t.compareAll(allStyles.length)}</summary>
+                <summary className="cursor-pointer text-primary">{t.compareAll(allStyles.length + announcedClasses.length)}</summary>
                 <ul className="mt-1.5 space-y-1">
                   {allStyles.map((row) => (
                     <li key={row.characterClass}>
@@ -433,11 +461,27 @@ function QuickCharacterForm({
                       </button>
                     </li>
                   ))}
+                  {announcedClasses.map((row) => (
+                    <li key={row.characterClass}>
+                      <button
+                        type="button"
+                        className="text-left hover:underline"
+                        onClick={() => {
+                          setCharacterClass(row.characterClass);
+                          setError(null);
+                        }}
+                      >
+                        <span className="font-semibold text-foreground">{shownClass(row.characterClass)}</span>{" "}
+                        <span className="text-muted-foreground">{t.compareRowNew(row.start)}</span>
+                      </button>
+                    </li>
+                  ))}
                 </ul>
               </details>
             )}
           </div>
         </div>
+        {errorLine("class")}
       </fieldset>
 
       <div>
@@ -446,6 +490,7 @@ function QuickCharacterForm({
         </Label>
         <Input
           id="alta-nivel"
+          ref={levelInput}
           value={level}
           inputMode="numeric"
           maxLength={3}
@@ -453,11 +498,12 @@ function QuickCharacterForm({
             setLevel(event.target.value.replace(/[^\d]/g, ""));
             setError(null);
           }}
-          placeholder="9"
+          placeholder={t.levelExample}
           className="mt-2 w-24"
           data-testid="alta-nivel"
         />
         <p className="mt-1 text-xs text-muted-foreground">{t.levelHelp}</p>
+        {errorLine("level")}
       </div>
 
       <div>
@@ -583,16 +629,6 @@ function QuickCharacterForm({
           />
         </div>
       </div>
-
-      {error && (
-        <p
-          className="text-sm text-rose-300"
-          role="alert"
-          data-testid="alta-error"
-        >
-          {error}
-        </p>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button

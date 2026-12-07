@@ -9,6 +9,7 @@ import {
   isSpellGroup,
   isWeaponGroup,
   skillWeaponFit,
+  starterGroupFor,
   weaponInText,
   type SkillChoice,
   type SpellGroup,
@@ -36,6 +37,8 @@ const TEXT = texts(
     step1: "1 · Tu arma",
     spells: "Hechizos",
     fromCharacter: (piece: string) => `Sacado de tu personaje: ${piece}.`,
+    fromClass: (start: string, spells: boolean) =>
+      spells ? `Tu clase empieza con habilidades de ${start}. Si llevas un arma, tócala.` : `Tu clase empieza con ${start}. Si llevas otra arma, tócala.`,
     step2: (max: number) => `2 · Elige hasta ${max} habilidades`,
     weaponCount: (count: number, weapon: string) => `${count} de ${weapon}. Solo valen con esa arma en la mano.`,
     spellCount: (count: number, school: string) => `${count} de ${school}. Los hechizos no piden un arma concreta.`,
@@ -81,6 +84,8 @@ const TEXT = texts(
     step1: "1 · Your weapon",
     spells: "Spells",
     fromCharacter: (piece: string) => `Taken from your character: ${piece}.`,
+    fromClass: (start: string, spells: boolean) =>
+      spells ? `Your class starts with ${start} skills. If you use a weapon, tap it.` : `Your class starts with a ${start}. If you use another weapon, tap it.`,
     step2: (max: number) => `2 · Pick up to ${max} skills`,
     weaponCount: (count: number, weapon: string) => `${count} ${weapon} skills. They only work with that weapon in hand.`,
     spellCount: (count: number, school: string) => `${count} ${school} skills. Spells need no particular weapon.`,
@@ -184,8 +189,8 @@ function readSaved(): Saved | null {
 function handOf(
   profile: CharacterProfile | null,
   choices: readonly SkillChoice[],
-): { hand: Hand | null; piece: string | null; school: SpellGroup | null } {
-  if (!profile) return { hand: null, piece: null, school: null };
+): { hand: Hand | null; piece: string | null; school: SpellGroup | null; byClass: WeaponGroup | SpellGroup | null } {
+  if (!profile) return { hand: null, piece: null, school: null, byClass: null };
   const item = profile.items.find((entry) => entry.slot === "weapon");
   const piece = item ? item.baseType || item.name || null : null;
   const read = item ? weaponInText(`${item.name} ${item.baseType}`) : null;
@@ -204,9 +209,16 @@ function handOf(
     }
   }
   const school = [...schools.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  if (read) return { hand: read.group ?? "spells", piece, school };
+  if (read) return { hand: read.group ?? "spells", piece, school, byClass: null };
   const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  return { hand: best, piece: null, school };
+  if (best) return { hand: best, piece: null, school, byClass: null };
+  // Personaje recién creado, sin arma ni habilidades: aquello con lo que empieza su clase
+  // (7-12-2026: un guerrero nuevo abría esto y tenía que decir «maza»).
+  const starter = starterGroupFor(profile.characterClass);
+  if (starter === null) return { hand: null, piece: null, school, byClass: null };
+  return isWeaponGroup(starter)
+    ? { hand: starter, piece: null, school, byClass: starter }
+    : { hand: "spells", piece: null, school: starter, byClass: starter };
 }
 
 interface BuildConfiguratorProps {
@@ -415,6 +427,11 @@ export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConf
           </div>
           {chosenHand === null && fromProfile.hand !== null && fromProfile.piece !== null && (
             <p className="mt-1.5 text-xs text-muted-foreground">{t.fromCharacter(fromProfile.piece)}</p>
+          )}
+          {chosenHand === null && chosenSchool === null && fromProfile.byClass !== null && (
+            <p className="mt-1.5 text-xs text-muted-foreground" data-testid="monta-build-por-clase">
+              {t.fromClass(label(fromProfile.byClass), isSpellGroup(fromProfile.byClass))}
+            </p>
           )}
 
           {hand === "spells" && (

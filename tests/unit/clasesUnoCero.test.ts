@@ -7,6 +7,7 @@ import { CLASS_NAMES } from "../../server/mentor/basicsQuestions.js";
 import { answerPassiveTreeQuestion } from "../../server/mentor/treeQuestion.js";
 import { classInSpanish } from "../../shared/classNames.js";
 import { exportClassName } from "../../shared/passiveTree.js";
+import { CLASS_ANNOUNCED_START, announcedStartFor } from "../../shared/skillChoice.js";
 import { CLASS_STARTER_GROUP, SPELL_GROUPS, SPIRIT_GROUP, WEAPON_GROUPS, starterGroupFor } from "../../shared/skillChoice.js";
 import { defaultAttribute } from "../../shared/passiveTreeEdit.js";
 import { visitorProfile } from "../../shared/visitorProfile.js";
@@ -35,6 +36,17 @@ describe("Duelista y Sombra, las clases de la 1.0", () => {
     expect(list).toContain('"Sombra"');
     expect(source).toContain('Duelista: "Duelist"');
     expect(source).toContain('Sombra: "Shadow"');
+  });
+
+  it("el alta las presenta con lo que dice la web oficial, mientras no haya lista de habilidades", () => {
+    expect(announcedStartFor("Duelista", "es")).toBe("espada");
+    expect(announcedStartFor("Shadow", "es")).toBe("dagas y trampas");
+    expect(announcedStartFor("Sombra", "en")).toBe("daggers and traps");
+    // Las que ya tienen lista se presentan con sus habilidades, no con esto.
+    expect(announcedStartFor("Guerrero", "es")).toBeNull();
+    expect(announcedStartFor("", "es")).toBeNull();
+    // El día que una clase tenga grupo de tallado, se borra de `CLASS_ANNOUNCED_START`.
+    for (const name of Object.keys(CLASS_ANNOUNCED_START)) expect(CLASS_STARTER_GROUP[name], name).toBeUndefined();
   });
 
   it("un personaje importado en inglés se enseña con el nombre en español", () => {

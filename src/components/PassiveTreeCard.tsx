@@ -61,7 +61,7 @@ const TEXT = texts(
     noSkill: "Tengo tu árbol, pero no sé qué habilidad usas para hacer daño. Elígela aquí y te digo qué notables le sirven.",
     unknownSkill: (name: string) =>
       `Tengo tu árbol, pero no reconozco «${name}» como habilidad del juego. Elígela aquí y te digo qué notables le sirven.`,
-    fromStart: "Aún no tienes pasivas marcadas: te cuento el camino desde el principio.",
+    fromStart: "Aún no tienes pasivas marcadas: te cuento el camino desde el principio. Ganas un punto por nivel; cada paso dice cuántos cuesta llegar.",
     fromStartNoSkill: "Dime con qué habilidad pegas y te pinto el camino desde el principio.",
     fromStartUnknownSkill: (name: string) => `No reconozco «${name}» como habilidad del juego. Elígela aquí y te pinto el camino.`,
     changeSkill: "Cambiar de habilidad",
@@ -138,7 +138,7 @@ const TEXT = texts(
     noSkill: "I have your tree, but I don't know which skill does your damage. Pick it here and I'll show which notables help it.",
     unknownSkill: (name: string) =>
       `I have your tree, but I don't recognise “${name}” as a skill in the game. Pick it here and I'll show which notables help it.`,
-    fromStart: "You haven't marked any passives yet: I'm counting the path from the very start.",
+    fromStart: "You haven't marked any passives yet: I'm counting the path from the very start. You gain one point per level; each step says how many it costs to get there.",
     fromStartNoSkill: "Tell me which skill you hit with and I'll draw the path from the very start.",
     fromStartUnknownSkill: (name: string) => `I don't recognise “${name}” as a skill in the game. Pick it here and I'll draw the path.`,
     changeSkill: "Change skill",

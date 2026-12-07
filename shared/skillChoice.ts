@@ -145,6 +145,25 @@ export const CLASS_STARTER_GROUP: Readonly<Record<string, WeaponGroup | SpellGro
   Druid: "Primalismo",
 };
 
+/**
+ * Clases de la 1.0 que aún no tienen habilidades en los datos (7-12-2026): con
+ * qué empiezan, tal como lo dice la web oficial de Grinding Gear Games
+ * (pathofexile2.com/es/fullrelease). Sirve para presentarlas en el alta sin
+ * inventar su lista. Una clase sale de aquí el día que entra en
+ * `CLASS_STARTER_GROUP` (lo vigila `tests/unit/clasesUnoCero.test.ts`).
+ */
+export const CLASS_ANNOUNCED_START: Readonly<Record<string, { es: string; en: string }>> = {
+  Duelist: { es: "espada", en: "a sword" },
+  Shadow: { es: "dagas y trampas", en: "daggers and traps" },
+};
+
+/** Con qué empieza una clase anunciada que aún no tiene lista («Duelista» → «espada»), o null. */
+export function announcedStartFor(characterClass: string | null | undefined, lang: AdviceLang): string | null {
+  const name = exportClassName(characterClass);
+  if (!name || CLASS_STARTER_GROUP[name]) return null;
+  return CLASS_ANNOUNCED_START[name]?.[lang] ?? null;
+}
+
 /** El grupo con el que empieza esa clase («Guerrero» o «Warrior» → «Maza»), o null. */
 export function starterGroupFor(characterClass: string | null | undefined): WeaponGroup | SpellGroup | null {
   const name = exportClassName(characterClass);
