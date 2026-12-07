@@ -8,8 +8,9 @@
  * de la liga (anuncio de la ExileCon, `ANNOUNCED_1_0`). Todo lo demás sale de
  * las notas del parche 1.0.0 que publica poe2db, que son una traducción de las
  * notas chinas, no las de GGG: por eso no están en `officialSources.ts`. Los
- * nombres pueden cambiar (esas notas dicen «Stalker» y GGG anunció
- * «Infiltrator»). El día de la 1.0 (docs/DIA-DE-LA-1.0.md, paso «4 bis») se
+ * nombres pueden cambiar (el 7-12 por la mañana decían «Stalker»; ese mismo
+ * día poe2db lo corrigió a «Infiltrator», el nombre que anunció GGG; las
+ * frases de la liga no cambiaron). El día de la 1.0 (docs/DIA-DE-LA-1.0.md, paso «4 bis») se
  * contrasta con las notas oficiales, se ponen los nombres del juego en español
  * y la fuente pasa a ser el hilo del foro.
  *
