@@ -1144,6 +1144,9 @@ describe("ventanita: objetivos que se marcan solos", () => {
     expect(lich.checked).toEqual(["2:3"]);
     // Cambiar de ascendencia más tarde no marca nada más.
     expect(onLevel(lich, 60, "Infernalista").checked).toEqual(["2:3"]);
+    // Las dos clases de la 1.0 también: de «Duelista» o «Sombra» a otra cosa es ascender.
+    expect(onLevel(onLevel(play(["G2_1", "G2_13"]), 24, "Duelista"), 25, "Caballero").checked).toEqual(["2:3"]);
+    expect(onLevel(onLevel(play(["G2_1", "G2_13"]), 24, "Shadow"), 25, "Assassin").checked).toEqual(["2:3"]);
     // Vale en cualquier zona: la línea sale en la siguiente subida de nivel.
     expect(onLevel(onLevel(play(["G3_1"]), 30, "Witch"), 31, "Lich").checked).toEqual(["2:3"]);
   });
@@ -1151,7 +1154,8 @@ describe("ventanita: objetivos que se marcan solos", () => {
   it("cambiar el idioma del juego, o una clase que no conoce, no se toma por ascender", () => {
     expect(onLevel(onLevel(NEW_RUN, 4, "Warrior"), 5, "Guerrero").checked).toEqual([]);
     expect(onLevel(onLevel(NEW_RUN, 4, "Duelista"), 5, "Duelist").checked).toEqual([]);
-    expect(onLevel(onLevel(NEW_RUN, 4, "Duelista"), 30, "Gladiador").checked).toEqual([]);
+    // Templario y Merodeador están en el árbol, pero aún no se pueden jugar.
+    expect(onLevel(onLevel(NEW_RUN, 4, "Templario"), 30, "Inquisidor").checked).toEqual([]);
     // Sin clase en la línea, se conserva la última conocida.
     expect(onLevel(onLevel(NEW_RUN, 4, "Bruja"), 5)).toMatchObject({ className: "Bruja", charLevel: 5 });
   });

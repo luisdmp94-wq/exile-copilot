@@ -23,11 +23,13 @@ export type RewardKind = "puntos" | "hielo" | "fuego" | "rayo" | "espiritu" | "v
  * Las clases sin ascender, en español e inglés. La ascendencia no deja mensaje,
  * pero la línea de subida de nivel dice la clase: si pasa de una de estas a
  * otra que no lo es («Bruja» → «Liche»), el personaje ha ascendido. Una clase
- * que no esté aquí (las que traiga la 1.0) no marca nada: mejor a mano que mal.
+ * que no esté aquí no marca nada: mejor a mano que mal. Duelista y Sombra son
+ * las de la 1.0 (11-12-2026); si el juego las escribe de otra forma en la
+ * línea de nivel, tampoco marcan nada.
  */
 export const BASE_CLASSES: ReadonlySet<string> = new Set([
-  ...["Guerrero", "Mercenario", "Bruja", "Hechicera", "Exploradora", "Monje", "Cazadora", "Druida"],
-  ...["Warrior", "Mercenary", "Witch", "Sorceress", "Ranger", "Monk", "Huntress", "Druid"],
+  ...["Guerrero", "Mercenario", "Bruja", "Hechicera", "Exploradora", "Monje", "Cazadora", "Druida", "Duelista", "Sombra"],
+  ...["Warrior", "Mercenary", "Witch", "Sorceress", "Ranger", "Monk", "Huntress", "Druid", "Duelist", "Shadow"],
 ]);
 
 export interface RewardRule {
