@@ -39,7 +39,8 @@ import {
 } from "../../shared/supportGemAdvice.js";
 import { localizeSkill, localizeSupport, type GemLocale } from "../advice/gemLocale.js";
 import type { GemData } from "../../shared/supportGemAdvice.js";
-import { firstSentence, needsShield, ownSkills, sourceNote, supportFamilyIn } from "./gameQuestions.js";
+import { isRetiredSupport } from "../../shared/retiredSupports.js";
+import { answerRetiredSupportFamily, firstSentence, needsShield, ownSkills, sourceNote, supportFamilyIn } from "./gameQuestions.js";
 import { isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
@@ -506,7 +507,10 @@ export function answerWhyCombineQuestion(gems: GemKnowledge, question: string, l
   if (!found) return null;
   const en = lang === "en";
   const { family, skill } = found;
-  const tier = family.tiers[0]!;
+  const gone = answerRetiredSupportFamily(gems, family, lang);
+  if (gone) return gone;
+  // De la familia, la más baja que se siga consiguiendo.
+  const tier = family.tiers.find((support) => !isRetiredSupport(support.slug)) ?? family.tiers[0]!;
   const support = localizeSupport(tier, lang, gems.locale);
   const supportName = support.name.replace(/\s+[IVX]+$/, "");
   const shownSkill = localizeSkill(skill, lang, gems.locale);

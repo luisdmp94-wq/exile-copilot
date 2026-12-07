@@ -333,7 +333,9 @@ describe("supportCandidates — repaso de la arquera", () => {
     // «No impacta, pero envenena»: fuera críticos, cegar y empujar; el veneno se queda.
     const poison = names("Flecha de estallido venenoso", { maxGrade: 5 });
     for (const wrong of ["Supercrítico", "Cegar II", "Empuje", "Detectar punto crítico"]) expect(poison).not.toContain(wrong);
-    expect(poison).toEqual(expect.arrayContaining(["Veneno intensificado", "Veneno III", "Veneno mortífero II"]));
+    expect(poison).toEqual(expect.arrayContaining(["Veneno intensificado", "Veneno mortífero II"]));
+    // «Veneno III» ya no se consigue desde la 1.0 (`shared/retiredSupports.ts`).
+    expect(poison).not.toContain("Veneno III");
   });
 
   it("no propone a un arco lo que solo sirve cuerpo a cuerpo, con ballesta o con daño por segundo", () => {
@@ -462,9 +464,8 @@ describe("supportCandidates — casos de la medición del 24-11-2026", () => {
     }
     const slam = names("Embate rodante", { maxGrade: 5 });
     for (const wrong of ["Cortes profundos II", "Elaboración de sustancias II", "Padecimiento"]) expect(slam, wrong).not.toContain(wrong);
-    // La que da la probabilidad sigue valiendo, pero no entre las primeras.
-    expect(names("Descarga de caos")).toContain("Veneno I");
-    expect(names("Descarga de caos").slice(0, 3)).not.toContain("Veneno I");
+    // La que daba la probabilidad (Veneno I) ya no se consigue desde la 1.0: tampoco sale.
+    expect(names("Descarga de caos")).not.toContain("Veneno I");
   });
 
   it("si ya lleva la asistencia que envenena, las que mejoran el veneno vuelven a valer", () => {
@@ -541,7 +542,9 @@ describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2
   });
 
   it("en otras habilidades también manda el daño: fuego, esbirros y un embate", () => {
-    expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 3)).toEqual(["Adaptación al fuego", "Penetración de fuego II", "Maestría de fuego"]);
+    // «Penetración de fuego» ya no se consigue desde la 1.0; la nueva «Elemental Penetration» llega con las gemas de la 1.0.
+    expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 2)).toEqual(["Adaptación al fuego", "Maestría de fuego"]);
+    expect(names("Bola de fuego", { maxGrade: 5 })).not.toContain("Penetración de fuego II");
     expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 3)).not.toContain("Destello de maná");
     expect(names("Guerrero esqueleto", { maxGrade: 5 }).slice(0, 2)).toEqual(["Frenesí voraz II", "Maestría de esbirros"]);
     // «Suelo irregular» mejora unas réplicas que Embate rodante no hace él solo…

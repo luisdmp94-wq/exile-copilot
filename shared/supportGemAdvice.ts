@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRetiredSupport } from "./retiredSupports.js";
 
 /**
  * «¿Qué gema de asistencia le pongo a esta habilidad?»
@@ -1073,6 +1074,8 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
   const theme = query.build ? buildTheme(query.build) : NO_THEME;
   const best = new Map<string, GemSupport>();
   for (const support of data.supports) {
+    // Las que la 1.0 dejó de dar no se proponen, aunque sigan en los datos del juego.
+    if (isRetiredSupport(support.slug)) continue;
     if (support.grade === null || support.grade > query.maxGrade) continue;
     if (!query.attributes.includes(support.attribute)) continue;
     const family = supportFamily(support);

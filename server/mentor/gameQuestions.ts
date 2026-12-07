@@ -11,7 +11,9 @@
  */
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
+import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { maxGemLevelFor, reviewCharacter } from "../../shared/quickReview.js";
+import { RETIRED_SUPPORTS_SOURCE, isRetiredSupport, retiredSupportFate } from "../../shared/retiredSupports.js";
 import type { AdviceLang, GemAttribute, GemSkill, GemSupport } from "../../shared/supportGemAdvice.js";
 import {
   findSkillAnyLang,
@@ -21,6 +23,7 @@ import {
 } from "../advice/gemLocale.js";
 import { damageSkillsOf, playStyleOf, wastedGearLines, type DamageSkill } from "./damageSkills.js";
 import { isSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
+import { shownDate } from "./leagueOneZero.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const ROMAN_VALUE: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5 };
@@ -506,6 +509,51 @@ export function isSupportTierQuestion(gems: GemKnowledge, normalizedQuestion: st
   return supportFamilyIn(gems, normalizedQuestion) !== null && tiersAsked(normalizedQuestion).length > 0;
 }
 
+/** «Veneno I, Veneno II y Veneno III». */
+function listed(names: string[], lang: AdviceLang): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} ${lang === "en" ? "and" : "y"} ${names[names.length - 1]}`;
+}
+
+/**
+ * Toda la familia dejó de darse en la 1.0 (`shared/retiredSupports.ts`): se
+ * dice eso, qué pasa con las que ya se tengan y adónde ir. Lo que hacía ya no
+ * le sirve a quien pregunta si se la pone. Null si alguna se sigue consiguiendo.
+ */
+export function answerRetiredSupportFamily(gems: GemKnowledge, family: SupportFamily, lang: AdviceLang): string | null {
+  if (!family.tiers.every((support) => isRetiredSupport(support.slug))) return null;
+  const en = lang === "en";
+  const names = family.tiers.map((support) => localizeSupport(support, lang, gems.locale).name);
+  const head = en
+    ? `${listed(names, lang)} can no longer be obtained since 1.0.`
+    : `${listed(names, lang)} ya no se ${names.length === 1 ? "consigue" : "consiguen"} desde la 1.0.`;
+  const fate = retiredSupportFate(family.tiers[0]!.slug);
+  const owned = en
+    ? fate === "break-endurance"
+      ? "• The ones you already own now work like Break Endurance, another support."
+      : fate === "deleted"
+        ? "• The ones you already own are removed when you log in."
+        : fate === "elemental-penetration"
+          ? "• The ones you already own turn into a new support, Elemental Penetration."
+          : "• The patch notes say nothing about the ones you already own."
+    : fate === "break-endurance"
+      ? "• Las que ya tengas pasan a hacer lo mismo que «Break Endurance», otra asistencia."
+      : fate === "deleted"
+        ? "• Las que ya tengas se borran al entrar en el juego."
+        : fate === "elemental-penetration"
+          ? "• Las que ya tengas se convierten en una asistencia nueva, «Elemental Penetration»."
+          : "• De las que ya tengas, las notas del parche no dicen nada.";
+  const next = en
+    ? "• Ask me “which support gem do I put on…?” with your skill's name and I'll show the ones you can still get."
+    : "• Pregúntame «¿qué asistencia le pongo a…?» con el nombre de tu habilidad y te enseño las que sí se consiguen.";
+  const notes = RETIRED_SUPPORTS_SOURCE.source.replace(/^https?:[/][/]/, "");
+  const readAt = shownDate(RETIRED_SUPPORTS_SOURCE.fetchedAt, lang);
+  const source = en
+    ? `Source: the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes. No AI.`
+    : `Fuente: las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG. Sin IA.`;
+  return foldedMentorAnswer([head, owned, next].join("\n"), source, lang);
+}
+
 export function answerSupportCompareQuestion(
   gems: GemKnowledge,
   question: string,
@@ -520,6 +568,8 @@ export function answerSupportCompareQuestion(
   const comparing =
     asked.length > 0 || /\b(o|or|vs|mejor|better|diferencia|difference|cual|which|que hace|what does|pongo|uso|use)\b/.test(q);
   if (!comparing) return null;
+  const gone = answerRetiredSupportFamily(gems, family, lang);
+  if (gone) return gone;
 
   // «1 o 2» son la primera y la segunda de la familia, tenga el número que tenga su nombre.
   const position = (support: GemSupport) => {
@@ -536,6 +586,12 @@ export function answerSupportCompareQuestion(
     const grade = support.grade ? (ROMAN[support.grade] ?? String(support.grade)) : "?";
     const does = (good.length > 0 ? good : shown.effects).map(sentence).join(" ");
     const tradeOff = costs.length > 0 ? (en ? ` In exchange: ${costs.map(sentence).join(" ")}` : ` A cambio: ${costs.map(sentence).join(" ")}`) : "";
+    // Una de la familia que la 1.0 dejó de dar: se dice en vez de qué gema pide.
+    if (isRetiredSupport(support.slug)) {
+      return en
+        ? `• ${shown.name} (can no longer be obtained since 1.0): ${does}${tradeOff}`
+        : `• ${shown.name} (ya no se consigue desde la 1.0): ${does}${tradeOff}`;
+    }
     return en
       ? `• ${shown.name} (needs an uncut support gem of tier ${grade}): ${does}${tradeOff}`
       : `• ${shown.name} (pide una gema de asistencia sin tallar de grado ${grade}): ${does}${tradeOff}`;
@@ -544,9 +600,11 @@ export function answerSupportCompareQuestion(
   // El veredicto sale de comparar las líneas de las dos, no de suponer que la
   // de número más alto penaliza más (caso real, 24-11-2026: Disparo múltiple II
   // penaliza MENOS que la I y la frase decía lo contrario).
+  // Y solo entre las que se consiguen: «pon la III» no vale si la III ya no se da.
+  const live = tiers.filter((support) => !isRetiredSupport(support.slug));
   const verdicts: string[] = [];
-  for (let index = 1; index < tiers.length; index += 1) {
-    verdicts.push(compareTiers(tiers[index - 1]!, tiers[index]!, lang, gems));
+  for (let index = 1; index < live.length; index += 1) {
+    verdicts.push(compareTiers(live[index - 1]!, live[index]!, lang, gems));
   }
   const verdict = verdicts.length > 0 ? `\n\n${verdicts.join("\n")}` : "";
 
