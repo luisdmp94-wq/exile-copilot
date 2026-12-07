@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CharacterProfileSchema } from "../../shared/domain.js";
 import { buildTreeGraph, classStartFor } from "../../shared/passiveTree.js";
 import { treeRequestFromProfile } from "../../shared/passiveTreeRequest.js";
-import { CLASS_STARTER_GROUP, starterGroupFor, starterSkills } from "../../shared/skillChoice.js";
+import { CLASS_STARTER_GROUP, classStyle, starterGroupFor, starterSkills } from "../../shared/skillChoice.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { advisePassiveTree, loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
@@ -67,6 +67,18 @@ describe("habilidades de inicio de cada clase", () => {
       expect(count, className).toBeGreaterThanOrEqual(2);
       expect(count, className).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("presenta cada clase con lo que más llevan las habilidades de su arma", () => {
+    expect(classStyle(es, "Guerrero", "es")).toEqual({ group: "Maza", count: 23, traits: ["ataques", "cuerpo a cuerpo", "embates"] });
+    expect(classStyle(es, "Hechicera", "es")?.traits).toEqual(expect.arrayContaining(["hechizos", "fuego", "hielo", "rayo"]));
+    expect(classStyle(en, "Warrior", "en")?.traits).toEqual(["attacks", "melee", "slams"]);
+    for (const className of Object.keys(CLASS_STARTER_GROUP)) {
+      const style = classStyle(es, className, "es");
+      expect(style?.traits.length, className).toBeGreaterThanOrEqual(3);
+      expect(style?.traits.length, className).toBeLessThanOrEqual(4);
+    }
+    expect(classStyle(es, "Desconocida", "es")).toBeNull();
   });
 
   it("una clase que la web no conoce no tiene lista: se escribe la habilidad", () => {
