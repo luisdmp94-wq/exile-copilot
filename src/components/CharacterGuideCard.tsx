@@ -23,6 +23,8 @@ const TEXT = texts(
     gems: "Tus gemas de asistencia",
     gemsHelp: "Cuál poner en cada habilidad.",
     seeGems: "Ver cuál pongo",
+    foundPiece: "¿Has encontrado una pieza?",
+    comparePiece: "Compara una pieza",
   },
   {
     title: (className: string | null) => (className ? `Your ${className.toLowerCase()} guide` : "Your character guide"),
@@ -39,6 +41,8 @@ const TEXT = texts(
     gems: "Your support gems",
     gemsHelp: "Which one to put on each skill.",
     seeGems: "See which one",
+    foundPiece: "Found an item?",
+    comparePiece: "Compare an item",
   },
 );
 
@@ -51,6 +55,8 @@ interface CharacterGuideCardProps {
   buildSlot: ReactNode;
   onSeeTree: () => void;
   onSeeGems: () => void;
+  /** «Compara una pieza»: una línea al pie, fuera de los tres pasos. */
+  onComparePiece?: () => void;
   className?: string;
 }
 
@@ -99,6 +105,7 @@ export function CharacterGuideCard({
   buildSlot,
   onSeeTree,
   onSeeGems,
+  onComparePiece,
   className,
 }: CharacterGuideCardProps) {
   const t = useText(TEXT);
@@ -187,6 +194,14 @@ export function CharacterGuideCard({
           {t.gemsHelp}
         </Step>
       </ol>
+      {onComparePiece && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/60 pt-3 text-sm text-muted-foreground">
+          {t.foundPiece}
+          <Button type="button" size="sm" variant="outline" onClick={onComparePiece} data-testid="abrir-me-sirve">
+            {t.comparePiece}
+          </Button>
+        </p>
+      )}
     </section>
   );
 }

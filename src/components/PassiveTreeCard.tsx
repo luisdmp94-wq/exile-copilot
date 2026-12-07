@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2 } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2 } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { GGG_AFFILIATION_NOTICE, GGG_AFFILIATION_NOTICE_ES } from "@shared/passiveRegistry.js";
 import {
@@ -94,6 +94,9 @@ const TEXT = texts(
     source: (version: string) => `Árbol oficial de Grinding Gear Games (${version}); nombres en español del propio juego.`,
     notice: GGG_AFFILIATION_NOTICE_ES,
     edit: "Editar mi árbol",
+    moreSteps: (count: number) => (count === 1 ? "Ver el paso siguiente" : `Ver los ${count} pasos siguientes`),
+    pobFold: "Tus números con PoB2 y exportar",
+    seeMap: "Ver el mapa del árbol",
     editingTitle: "Editando tu árbol",
     editingHelp: "Toca un nodo para ver lo que da, y coge o quita desde su ficha. Coger un nodo coge el camino hasta él.",
     pointsUsed: (used: number, byLevel: number, level: number) =>
@@ -168,6 +171,9 @@ const TEXT = texts(
     source: (version: string) => `Official tree by Grinding Gear Games (${version}); Spanish names from the game itself.`,
     notice: GGG_AFFILIATION_NOTICE,
     edit: "Edit my tree",
+    moreSteps: (count: number) => (count === 1 ? "See the next step" : `See the next ${count} steps`),
+    pobFold: "Your numbers with PoB2 and export",
+    seeMap: "See the tree map",
     editingTitle: "Editing your tree",
     editingHelp: "Tap a node to see what it gives, then take or remove it from its card. Taking a node takes the path to it.",
     pointsUsed: (used: number, byLevel: number, level: number) =>
@@ -256,6 +262,42 @@ interface StepPob {
   defence: number;
   /** Puntos de su camino desde el árbol de hoy. */
   points: number;
+}
+
+
+/**
+ * Una línea que se abre (aligerar, 7-12-2026): en la tarjeta del árbol solo
+ * queda a la vista el primer paso; lo demás sigue ahí, a un toque.
+ */
+function Fold({
+  title,
+  testId,
+  children,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+}: {
+  title: ReactNode;
+  testId: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  return (
+    <details
+      className="group/fold rounded-lg border border-border bg-background/40"
+      data-testid={testId}
+      {...(open === undefined ? { open: defaultOpen || undefined } : { open })}
+      onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-foreground/90 hover:text-foreground [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/fold:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="flex flex-col gap-2 border-t border-border/60 p-3">{children}</div>
+    </details>
+  );
 }
 
 function Step({
@@ -406,6 +448,8 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
   const fromStart = !hasTree && canMarkByHand;
   const wantsAdvice = hasTree || fromStart;
   const [changingSkill, setChangingSkill] = useState(false);
+  // Aligerar (7-12-2026): a la vista queda el primer paso; el mapa se abre al pedirlo.
+  const [mapOpen, setMapOpen] = useState(false);
   const [answer, setAnswer] = useState<{ key: string; data: PassiveTreeAdviceResponse } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -486,7 +530,11 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
 
   const show = (key: string) => {
     setFocus((current) => ({ key, nonce: current.nonce + 1 }));
-    document.getElementById("arbol-pasivas-mapa")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // El mapa va plegado: «Ver en el árbol» lo abre y espera a que esté pintado.
+    setMapOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("arbol-pasivas-mapa")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
   };
 
   // ---------------------------------------------------------------------------
@@ -1132,37 +1180,62 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
                   )}
                   <p className="text-xs text-muted-foreground">{t.search}</p>
                   <ol className="flex flex-col gap-2">
-                    {ordered.steps.map((step, index) => (
+                    {ordered.steps.slice(0, 1).map((step) => (
                       <Step
                         key={step.key}
                         step={step}
-                        label={String(index + 1)}
-                        first={index === 0}
+                        label="1"
+                        first
                         onShow={() => show(step.key)}
                         pob={stepPob.get(step.key) ?? null}
                       />
                     ))}
                   </ol>
+                  {ordered.steps.length > 1 && (
+                    <Fold title={t.moreSteps(ordered.steps.length - 1)} testId="arbol-mas-pasos">
+                      <ol className="flex flex-col gap-2">
+                        {ordered.steps.slice(1).map((step, index) => (
+                          <Step
+                            key={step.key}
+                            step={step}
+                            label={String(index + 2)}
+                            first={false}
+                            onShow={() => show(step.key)}
+                            pob={stepPob.get(step.key) ?? null}
+                          />
+                        ))}
+                      </ol>
+                    </Fold>
+                  )}
                 </>
               )}
               {defence.step && (
-                <div data-testid="arbol-defensa">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                    <ShieldPlus className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                    {t.defenceTitle}
-                  </p>
+                <Fold
+                  testId="arbol-defensa"
+                  title={
+                    <span className="flex items-center gap-1.5">
+                      <ShieldPlus className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                      {t.defenceTitle}
+                    </span>
+                  }
+                >
                   <p className="text-xs text-muted-foreground">{t.defenceLead(defence.step.points)}</p>
                   <ol className="mt-2">
                     <Step step={defence.step} label="D" first onShow={() => show(defence.step!.key)} pob={defence.pob} />
                   </ol>
-                </div>
+                </Fold>
               )}
               <p className="text-xs text-muted-foreground">{t.rules}</p>
             </>
           )}
 
           {/* Sin árbol marcado PoB2 no tiene nada que calcular: se enseña al marcarlo. */}
-          {hasTree && pobPanel}
+          {hasTree && (
+            // Quien ya pidió sus números los ve abiertos; los demás, una línea.
+            <Fold title={t.pobFold} testId="arbol-pob-plegado" defaultOpen={pobEnabled}>
+              {pobPanel}
+            </Fold>
+          )}
 
           {fromStart && <p className="text-xs text-muted-foreground">{t.haveSome}</p>}
           <div className="flex flex-wrap items-center gap-2">
@@ -1183,7 +1256,10 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
               </Button>
             )}
           </div>
-          {map(data.allocated, suggestions)}
+          <Fold title={t.seeMap} testId="arbol-mapa-plegado" open={mapOpen} onOpenChange={setMapOpen}>
+            {/* El mapa pesa: solo se monta al abrirlo. */}
+            {mapOpen && map(data.allocated, suggestions)}
+          </Fold>
           <p className="text-[11px] leading-relaxed text-muted-foreground/80">
             {t.source(data.tree.version)} {t.notice}
           </p>
