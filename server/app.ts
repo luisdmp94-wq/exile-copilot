@@ -922,7 +922,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   app.post("/passive-tree/advice", guidanceLimiter, (req, res, next) => {
     try {
       const body = PassiveTreeAdviceRequestSchema.parse(req.body);
-      res.json(advisePassiveTree(treeKnowledge, body));
+      // Quien empieza de cero ve el camino de su clase sin decir antes su habilidad.
+      res.json(advisePassiveTree(treeKnowledge, body, { classStarters: true }));
     } catch (err) {
       next(err);
     }

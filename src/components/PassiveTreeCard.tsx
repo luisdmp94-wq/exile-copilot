@@ -65,6 +65,8 @@ const TEXT = texts(
     fromStartNoSkill: "Dime con qué habilidad pegas y te pinto el camino desde el principio.",
     fromStartUnknownSkill: (name: string) => `No reconozco «${name}» como habilidad del juego. Elígela aquí y te pinto el camino.`,
     changeSkill: "Cambiar de habilidad",
+    forClass: (skills: string) => `Camino para las primeras habilidades de tu clase (${skills}), en el orden en que se coge:`,
+    tellSkill: "Dime con cuál pegas y lo afino",
     haveSome: "¿Ya tienes puntos puestos? Márcalos y cuento desde ahí.",
     markMine: "Marcar las que ya tengo",
     nothing: "No veo ningún notable cerca que ayude a lo que usas. Mira el árbol: lo tienes dibujado abajo.",
@@ -137,6 +139,8 @@ const TEXT = texts(
     fromStartNoSkill: "Tell me which skill you hit with and I'll draw the path from the very start.",
     fromStartUnknownSkill: (name: string) => `I don't recognise “${name}” as a skill in the game. Pick it here and I'll draw the path.`,
     changeSkill: "Change skill",
+    forClass: (skills: string) => `The path for your class's first skills (${skills}), in the order you take it:`,
+    tellSkill: "Tell me which one you use and I'll fine-tune it",
     haveSome: "Already spent some points? Mark them and I'll count from there.",
     markMine: "Mark the ones I have",
     nothing: "I don't see any nearby notable that helps what you use. Look at the tree below.",
@@ -205,6 +209,12 @@ function joinNames(names: string[], lang: "es" | "en"): string {
   const list = names.slice(0, 2);
   if (list.length <= 1) return list[0] ?? "";
   return `${list[0]} ${lang === "es" ? "y" : "and"} ${list[1]}`;
+}
+
+/** Todos los nombres: «A, B y C». Para las primeras habilidades de la clase, que son tres o cuatro. */
+function joinAll(names: string[], lang: "es" | "en"): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${names[names.length - 1]}`;
 }
 
 function damageOf(summary: PobSummary): number {
@@ -711,6 +721,8 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
    * nodo desconocido sí se ha leído: ahí vale el recuento normal.)
    */
   const unreadTree = data !== null && data.unknownCount > 0 && data.allocated.length === 0;
+  // Las primeras habilidades de la clase, cuando el camino se ha contado con ellas (quien empieza de cero).
+  const assumed = data?.assumedSkills ?? [];
   const defence = useMemo((): { step: Suggestion | null; pob: StepPob | null } => {
     const rules = data?.defence ?? null;
     const rulesPob = rules ? (stepPob.get(rules.key) ?? null) : null;
@@ -1046,7 +1058,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
       ) : (
         <div className="mt-2 flex flex-col gap-3">
           {/* Desde el inicio y sin habilidad, la pregunta de abajo ya lo dice todo. */}
-          <p className="text-sm text-muted-foreground" hidden={fromStart && data.skills.length === 0}>
+          <p className="text-sm text-muted-foreground" hidden={fromStart && data.skills.length === 0 && assumed.length === 0}>
             {/* El nodo de inicio de la clase viene en la lista (el mapa lo pinta), pero no es un punto gastado. */}
             {fromStart ? (
               <span data-testid="arbol-desde-inicio">{t.fromStart}</span>
@@ -1066,7 +1078,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
             </p>
           )}
 
-          {data.skills.length === 0 ? (
+          {data.skills.length === 0 && assumed.length === 0 ? (
             <div className="flex flex-col items-start gap-2">
               {/* Si el jugador ya dijo una habilidad y no se reconoce, se dice eso: «no sé qué habilidad usas» mentía. */}
               <p className="text-sm text-foreground/90" data-testid="arbol-sin-habilidad">
@@ -1087,8 +1099,9 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
             <>
               {data.offence.length > 0 && (
                 <>
-                  <p className="text-sm text-foreground/90">
-                    {t.forSkills(joinNames(data.skills, lang))}{" "}
+                  <p className="text-sm text-foreground/90" data-testid={assumed.length > 0 ? "arbol-por-clase" : undefined}>
+                    {/* Quien empieza de cero ve antes el camino de su clase; su habilidad la dice después, si quiere. */}
+                    {assumed.length > 0 ? t.forClass(joinAll(assumed, lang)) : t.forSkills(joinNames(data.skills, lang))}{" "}
                     {!changingSkill && (
                       <button
                         type="button"
@@ -1096,7 +1109,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
                         onClick={() => setChangingSkill(true)}
                         data-testid="arbol-cambiar-habilidad"
                       >
-                        {t.changeSkill}
+                        {assumed.length > 0 ? t.tellSkill : t.changeSkill}
                       </button>
                     )}
                   </p>

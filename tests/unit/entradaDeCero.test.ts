@@ -94,11 +94,44 @@ describe("el árbol aconseja con cero puntos", () => {
     expect(fromZero.offence.map((step) => step.key)).toEqual(withStart.offence.map((step) => step.key));
   });
 
-  it("sin habilidad no inventa nada: la tarjeta la pregunta", () => {
+  it("sin habilidad, el Mentor y el overlay no inventan nada: se pregunta", () => {
     const advice = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", []), "es"));
     expect(advice.skills).toEqual([]);
+    expect(advice.assumedSkills).toEqual([]);
     expect(advice.offence).toEqual([]);
     expect(advice.defence).toBeNull();
+  });
+
+  it("la tarjeta del árbol sí guía sin habilidad: con las primeras de su clase, y lo dice", () => {
+    const request = treeRequestFromProfile(newcomer("Guerrero", []), "es");
+    const advice = advisePassiveTree(knowledge, request, { classStarters: true });
+    // Las mismas que salen como botones al dar de alta.
+    expect(advice.assumedSkills).toEqual(starterSkills(skillChoices(gems, locale, "es"), "Guerrero").map((skill) => skill.name));
+    expect(advice.skills).toEqual([]);
+    expect(advice.offence.length).toBeGreaterThan(0);
+    expect(advice.offence[0].reasons.join(" ")).toMatch(/tus primeras habilidades/);
+    const english = advisePassiveTree(knowledge, { ...request, lang: "en" }, { classStarters: true });
+    expect(english.assumedSkills).toContain("Rolling Slam");
+  });
+
+  it("todas las clases con lista reciben camino sin decir habilidad", () => {
+    for (const className of Object.keys(CLASS_STARTER_GROUP)) {
+      const advice = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer(className, []), "es"), { classStarters: true });
+      expect(advice.assumedSkills.length, className).toBeGreaterThanOrEqual(2);
+      expect(advice.offence.length, className).toBeGreaterThan(0);
+    }
+  });
+
+  it("en cuanto dice la suya, o si ya tiene pasivas, no se supone nada", () => {
+    const said = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", ["Embate rodante"]), "es"), { classStarters: true });
+    expect(said.assumedSkills).toEqual([]);
+    expect(said.skills).toEqual(["Embate rodante"]);
+    const unknown = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", ["Golpe inventado"]), "es"), { classStarters: true });
+    expect(unknown.assumedSkills).toEqual([]);
+    expect(unknown.offence).toEqual([]);
+    const withTree = advisePassiveTree(knowledge, treeRequestFromProfile(newcomer("Guerrero", [], [start]), "es"), { classStarters: true });
+    expect(withTree.assumedSkills).toEqual([]);
+    expect(withTree.offence).toEqual([]);
   });
 
   it("sin clase reconocida no hay salida ni consejo", () => {
