@@ -14,6 +14,7 @@ import {
 import {
   FIRST_ACT,
   GUIDES,
+  INTERLUDES,
   LAST_ACT,
   LAST_STORY_ACT,
   START,
@@ -32,6 +33,7 @@ import {
   stageName,
   stepsForCode,
   type Progress,
+  unguidedActOf,
   type RouteMode,
 } from "./progress";
 
@@ -88,7 +90,27 @@ export interface Run {
   front?: { act: number; index: number };
 }
 
-/** El último paso del último interludio está hecho (su jefe y su recompensa): no queda campaña. */
+/**
+ * Lo que dice la ventanita cuando se acaba la guía. Con los interludios (0.5)
+ * se acababa la campaña; en la 1.0 quedan los actos 5 y 6, que aún no tienen guía.
+ */
+export function guideEndTexts(): { done: string; short: string; after: string; end: string } {
+  return INTERLUDES
+    ? {
+        done: "✓ Campaña acabada: aquí termina la guía.",
+        short: "✓ Campaña acabada",
+        after: "Luego: nada más (campaña acabada)",
+        end: "Fin de la guía (actos e interludios)",
+      }
+    : {
+        done: `✓ Acto ${LAST_STORY_ACT} hecho: aquí termina la guía. De los actos 5 y 6 aún no hay.`,
+        short: `✓ Acto ${LAST_STORY_ACT} hecho`,
+        after: "Luego: actos 5 y 6 (aún sin guía)",
+        end: `Fin de la guía (actos 1 a ${LAST_STORY_ACT})`,
+      };
+}
+
+/** El último paso con guía está hecho (su jefe y su recompensa): no queda guía. Con los interludios, no queda campaña. */
 export function campaignFinished(run: Pick<Run, "checked" | "bosses">): boolean {
   return stepReady(run, LAST_ACT, routeOf(LAST_ACT).length - 1) === true;
 }
@@ -120,8 +142,12 @@ function frontAfter(front: { act: number; index: number }, progress: Progress): 
   return progress.act >= front.act ? { act: progress.act, index: progress.index } : front;
 }
 
-/** «Acto» que hace de los mapas en el aviso de resistencias: el que va tras el último interludio. */
-export const MAPS_STAGE = LAST_ACT + 1;
+/**
+ * «Acto» que hace de los mapas en el aviso de resistencias. Era el que iba tras
+ * el último interludio (4 + 3 + 1); se queda en 8 aunque la 1.0 los quitara,
+ * para que un aviso guardado siga siendo el de los mapas.
+ */
+export const MAPS_STAGE = 8;
 
 /** El acto al que se llega (5 = el interludio 1) y cuántas zonas le quedan al aviso. */
 export interface ResistDrop {
@@ -320,8 +346,12 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
         : act < front.act && act !== run.progress.act && (/_town$/i.test(code) || stepsForCode(act, code).length === 0)
           ? frontProgress
           : enterZoneKnowing(run.progress, code, isDone);
+  // Los actos 5 y 6 de la 1.0 no tienen guía, pero son campaña: se apuntan para saber si ya llegó.
+  const unguided = act === null ? unguidedActOf(code) : null;
   const visited =
-    act !== null && !run.visited.includes(normalizeCode(code)) ? [...run.visited, normalizeCode(code)] : run.visited;
+    (act !== null || unguided !== null) && !run.visited.includes(normalizeCode(code))
+      ? [...run.visited, normalizeCode(code)]
+      : run.visited;
 
   // Al dejar un acto (pasar al siguiente, o de un interludio al otro), se mira
   // qué recompensa para siempre se quedó atrás.
@@ -331,8 +361,11 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   // que quedó en el tramo de justo antes.
   const firstOfItsAct = act !== null && !run.visited.some((seen) => actOfCode(seen) === act);
   // Solo al llegar más lejos que nunca: volver a un acto por el que ya pasó no es llegar a él.
-  const leftAct =
-    act === null || act <= front.act
+  // Llegar por primera vez al acto 5 (1.0) es dejar el acto 4: se mira lo que quedó atrás.
+  const firstUnguided = unguided !== null && !run.visited.some((seen) => unguidedActOf(seen) !== null);
+  const leftAct = firstUnguided
+    ? LAST_STORY_ACT
+    : act === null || act <= front.act
       ? null
       : act <= LAST_STORY_ACT
         ? front.act
@@ -359,6 +392,9 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     : null;
   if (leftAct !== null && act !== null) {
     resistDrop = resistancePenalty(act) ? { into: act, zonesLeft: RESIST_DROP_ZONES } : null;
+  } else if (firstUnguided) {
+    // El aviso del acto 4 ya no viene a cuento, y del 5 no hay cifra confirmada que dar.
+    resistDrop = null;
   }
   // Lo mismo la primera vez que llega al final del juego (un mapa o su pueblo): ahí quita más que nunca.
   const inEndgame = act === null && isEndgamePlace(code);
@@ -778,6 +814,8 @@ export function isRestPlace(code: string | null): boolean {
 }
 
 export function outsideSentence(code: string | null): string {
+  const unguided = unguidedActOf(code);
+  if (unguided !== null) return `Acto ${unguided}: aún sin guía`;
   if (code && /^Hideout/i.test(code)) return "En tu guarida";
   if (code && /^Map/i.test(code)) return "En mapas";
   return "Fuera de la campaña";

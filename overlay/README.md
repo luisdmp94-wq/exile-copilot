@@ -11,8 +11,19 @@
 
 Una ventana pequeña encima de Path of Exile 2, al estilo de las guías de
 leveo de WoW (Polestar): sigue la zona donde estás y te dice el paso de la
-guía (actos 1 a 4, las guías de `src/guides`, y los tres interludios, que
-solo están aquí).
+guía de los actos 1 a 4 (las guías de `src/guides`).
+
+> **La 1.0 (11-12-2026) quitó los interludios** y trajo los actos 5 y 6
+> (notas del parche 1.0.0 en poe2db, traducidas de las de Tencent). Desde la
+> 0.1.21 la guía acaba en el acto 4: al acabarlo dice «✓ Acto 4 hecho: aquí
+> termina la guía. De los actos 5 y 6 aún no hay.», y en sus zonas, «Acto 5:
+> aún sin guía». Al llegar por primera vez al acto 5 avisa de lo que te
+> dejaste en el acto 4. De resistencias no avisa: la cifra de los actos 5 y 6
+> no está confirmada. **Por comprobar el 11-12:** que sus zonas se llamen
+> `G5_…` y `G6_…` en el registro (es una suposición). Lo que sigue en este
+> documento sobre los interludios es de la 0.5: el código lo guarda detrás de
+> `setInterludes` (`src/progress.ts`) y las pruebas viejas lo encienden con
+> `useGameZeroFive` (`tests/unit/ventanitaCeroCinco.ts`).
 
 - **Arrancar:** doble clic en `ventanita.cmd` (desde el código) o el acceso
   directo, si la instalaste con el instalador. La primera vez repasa tu
@@ -133,7 +144,7 @@ solo están aquí).
   en tu hoja». La cifra es la de la guía del acto 1. No dice a cuánto
   apuntar: la guía no lo dice de los mapas. Sale una vez por personaje y se
   va sola tras tres zonas.
-- **Al acabar el último paso del interludio 3** dice «Campaña acabada: aquí
+- (0.5) **Al acabar el último paso del interludio 3** dice «Campaña acabada: aquí
   termina la guía» y, debajo, lo que te dejaste para siempre. Minimizada:
   «✓ Campaña acabada · 2 pendientes».
 - **En tu guarida y en el pueblo del final del juego, lo que te dejaste**

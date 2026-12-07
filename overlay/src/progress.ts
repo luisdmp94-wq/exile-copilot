@@ -16,10 +16,36 @@ export const FIRST_ACT = 1;
 /** El último acto de la historia (los que tienen guía en la web). */
 export const LAST_STORY_ACT = GUIDES.length;
 /**
- * Por dentro, los tres interludios son tres actos más: 5, 6 y 7. El jugador
- * nunca ve «Acto 5»: ve «Interludio 1» (`stageName`).
+ * La 1.0 (11-12-2026) quitó los interludios: la campaña son seis actos y esta
+ * guía llega al 4. Las pruebas escritas para la 0.5 los vuelven a poner con
+ * `setInterludes(true)`.
+ *
+ * Con ellos, por dentro los tres interludios son tres actos más: 5, 6 y 7. El
+ * jugador nunca ve «Acto 5»: ve «Interludio 1» (`stageName`).
  */
-export const LAST_ACT = LAST_STORY_ACT + INTERLUDE_ROUTES.length;
+export let INTERLUDES = false;
+/** El último tramo con guía: el acto 4, o el interludio 3 con los interludios puestos. */
+export let LAST_ACT = LAST_STORY_ACT;
+
+export function setInterludes(on: boolean): void {
+  INTERLUDES = on;
+  LAST_ACT = LAST_STORY_ACT + (on ? INTERLUDE_ROUTES.length : 0);
+}
+
+/** El último acto del juego desde la 1.0. Del 5 y el 6 el overlay aún no tiene guía. */
+export const GAME_LAST_ACT = 6;
+
+/**
+ * El acto de una zona de la campaña que esta guía no cubre («G5_1» → 5), o
+ * null. Que sus zonas se llamen «G5_…» es una suposición: los actos 1 a 4 se
+ * llaman así, pero el 11-12 hay que mirarlo en un registro de la 1.0.
+ */
+export function unguidedActOf(code: string | null): number | null {
+  if (INTERLUDES || code === null) return null;
+  const story = /^G(\d+)_/.exec(normalizeCode(code));
+  const act = story ? Number(story[1]) : null;
+  return act !== null && act > LAST_STORY_ACT && act <= GAME_LAST_ACT ? act : null;
+}
 
 /** Qué interludio es ese acto (5 → 1); null si es un acto de la historia. */
 export function interludeOf(act: number): number | null {

@@ -4,24 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { EMPTY_ROSTER, nameId, onLog, type Roster } from "../../overlay/src/characters";
 import { ClientLogTail, parseLine, type LogEvent } from "../../overlay/src/clientLog";
-import {
-  GUIDES,
-  LAST_ACT,
-  LAST_STORY_ACT,
-  START,
-  actOfCode,
-  codesOfStep,
-  enterZone,
-  interludeOf,
-  moveStep,
-  positionIn,
-  routeOf,
-  sanitize,
-  skippedInFastRoute,
-  stageName,
-  stepsForCode,
-  type Progress,
-} from "../../overlay/src/progress";
+import { actOfCode, codesOfStep, enterZone, GUIDES, interludeOf, LAST_ACT, LAST_STORY_ACT, moveStep, positionIn, routeOf, sanitize, skippedInFastRoute, stageName, START, stepsForCode, type Progress } from "../../overlay/src/progress";
 import {
   actSeen,
   NEW_RUN,
@@ -57,6 +40,10 @@ import { DEFAULT_SETTINGS, sanitizeSettings } from "../../overlay/src/settings";
 import { sentencePieces, stepLines, stepSentences, withoutBossName } from "../../overlay/src/stepText";
 import { ZONE_CODES } from "../../overlay/src/zones";
 import { INTERLUDE_ROUTES, INTERLUDE_SOURCES, INTERLUDE_ZONE_CODES } from "../../overlay/src/interludes";
+import { useGameZeroFive } from "./ventanitaCeroCinco";
+
+// Escritas para la 0.5, con interludios. Lo de la 1.0, sin ellos, está en ventanitaUnoCero.test.ts.
+useGameZeroFive();
 
 // Líneas con el formato del Client.txt real (22-11-2026), sin datos de la cuenta.
 const AREA_LINE = '2026/11/22 20:37:15 35998734 2caa22f9 [DEBUG Client 23036] Generating level 48 area "G4_5_1" with seed 1783999174';

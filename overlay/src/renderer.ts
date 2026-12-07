@@ -1,6 +1,6 @@
 import { ELEMENT_LABEL, ailmentText, sinceLine, type AtlasView, type BossCard, type BossLine, type Since, type TodoRow } from "./endgame";
 import { stageName } from "./progress";
-import { unseenSentence, type RewardRow, type StepView } from "./run";
+import { guideEndTexts, unseenSentence, type RewardRow, type StepView } from "./run";
 import type { Settings } from "./settings";
 import { stepLines, withoutBossName } from "./stepText";
 
@@ -461,7 +461,7 @@ function draw(state: OverlayState): void {
     // Si no cabe se recorta el sitio, no la cuenta.
     const here = document.createElement("span");
     here.className = "ya";
-    here.textContent = outside ? view.outsideText : "✓ Campaña acabada";
+    here.textContent = outside ? view.outsideText : guideEndTexts().short;
     pos.replaceChildren(here);
     if (missing.length > 0) {
       const behind = document.createElement("span");
@@ -613,7 +613,7 @@ function draw(state: OverlayState): void {
     view.ready !== true
       ? null
       : view.campaignDone
-        ? "✓ Campaña acabada: aquí termina la guía."
+        ? guideEndTexts().done
         : view.boss
           ? "✓ Zona hecha: puedes seguir."
           : "✓ Ya tienes lo de esta zona: puedes seguir.",
@@ -635,7 +635,7 @@ function draw(state: OverlayState): void {
   nextZone.textContent = view.next?.zone ?? "";
   if (view.next?.back) byId("luego").replaceChildren("Luego: vuelve a ", nextZone, ` (${view.next.back})`);
   else if (view.next) byId("luego").replaceChildren("Luego: ", nextZone, view.next.reward ? ` (${view.next.reward})` : "");
-  else byId("luego").textContent = view.afterCampaign ? "Luego: nada más (campaña acabada)" : "Fin de la guía (actos e interludios)";
+  else byId("luego").textContent = view.afterCampaign ? guideEndTexts().after : guideEndTexts().end;
 
   const level = byId("nivel");
   const levelLabel = levelText(view, state.character);

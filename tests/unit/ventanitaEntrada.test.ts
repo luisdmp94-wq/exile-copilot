@@ -3,6 +3,10 @@ import { EMPTY_ROSTER, onHand, onLog, type Roster } from "../../overlay/src/char
 import { parseLine } from "../../overlay/src/clientLog";
 import { routeOf } from "../../overlay/src/progress";
 import { isRestPlace, viewOf, type Run } from "../../overlay/src/run";
+import { useGameZeroFive } from "./ventanitaCeroCinco";
+
+// Escritas para la 0.5, con interludios. Lo de la 1.0, sin ellos, está en ventanitaUnoCero.test.ts.
+useGameZeroFive();
 
 /**
  * Lo que se perdía al volver a la pantalla de entrada (1-12-2026). Client.txt

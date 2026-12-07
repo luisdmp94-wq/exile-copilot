@@ -7,6 +7,10 @@ import { GUIDES, routeOf } from "../../overlay/src/progress";
 import { NEW_RUN, onAcceptDeathHelp, onArea, onBoss, onDeath, sanitizeRun, viewOf, type Run } from "../../overlay/src/run";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "../../overlay/src/settings";
 import { ZONE_CODES } from "../../overlay/src/zones";
+import { useGameZeroFive } from "./ventanitaCeroCinco";
+
+// Escritas para la 0.5, con interludios. Lo de la 1.0, sin ellos, está en ventanitaUnoCero.test.ts.
+useGameZeroFive();
 
 /**
  * «Has muerto dos veces aquí» (30-11-2026): a la segunda muerte en una zona,

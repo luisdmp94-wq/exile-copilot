@@ -41,7 +41,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   actLabel: "acto 4",
   title: "Acto 4: las islas sin perderte nada",
   description:
-    "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo a los interludios.",
+    "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo al acto 5.",
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
   checkedPatch: "0.5.5",
@@ -50,7 +50,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
   readMinutes: 4,
   check: {
     elemental: 30,
-    nextAct: "los interludios",
+    nextAct: "el acto 5",
   },
   essentials: [
     {
@@ -66,7 +66,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
       sourceIds: ["wiki-nieblas", "wiki-ancestros", "maxroll-subida"],
     },
     {
-      text: "Tavakai, el jefe final, pega con fuego, hielo y rayo. En los interludios la penalización sube a −40 %: sube las tres antes de salir.",
+      text: "Tavakai, el jefe final, pega con fuego, hielo y rayo. Los actos 5 y 6 te quitan más: sube las tres antes de salir.",
       sourceIds: ["wiki-tavakai", "maxroll-jefes", "wiki-resistencias"],
     },
   ],
@@ -250,14 +250,14 @@ export const ACT_FOUR_GUIDE: ActGuide = {
       tips: [
         {
           lead: "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis.",
-          text: "Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
+          text: "Apunta a un 30 % en las tres antes del acto 5. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
           bossPrep: true,
           sourceIds: ["wiki-salones", "maxroll-subida"],
         },
       ],
       more: [
         {
-          text: "En el acto 4 el juego te quita un 30 %. En los interludios, un 40 %, y un 50 % en sus zonas de nivel 60 o más.",
+          text: "En el acto 4 el juego te quita un 30 %. Cuánto quitan los actos 5 y 6 está sin confirmar; en los mapas, un 60 %.",
           sourceIds: ["wiki-resistencias"],
         },
         {
@@ -314,7 +314,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
           sourceIds: ["wiki-prision"],
         },
         {
-          text: "Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia.",
+          text: "Después del acto 4 vienen los actos 5 y 6, y luego los mapas. Esta web aún no tiene guía de esos dos actos.",
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],

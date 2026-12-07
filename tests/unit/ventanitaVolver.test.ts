@@ -4,6 +4,10 @@ import { parseLine } from "../../overlay/src/clientLog";
 import { LAST_ACT, routeOf } from "../../overlay/src/progress";
 import { NEW_RUN, frontOf, onArea, onBoss, onReward, sanitizeRun, viewOf, type Run } from "../../overlay/src/run";
 import { sanitizeSettings } from "../../overlay/src/settings";
+import { useGameZeroFive } from "./ventanitaCeroCinco";
+
+// Escritas para la 0.5, con interludios. Lo de la 1.0, sin ellos, está en ventanitaUnoCero.test.ts.
+useGameZeroFive();
 
 /**
  * Volver atrás (1-12-2026). La lista de «lo que te dejaste» invita a volver a

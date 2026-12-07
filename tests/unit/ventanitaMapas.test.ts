@@ -4,6 +4,10 @@ import { parseLine } from "../../overlay/src/clientLog";
 import { DEATHS_TO_HELP, mapDeathHelp, mapsResistancePenalty } from "../../overlay/src/deaths";
 import { LAST_ACT, routeOf } from "../../overlay/src/progress";
 import { MAPS_STAGE, isEndgamePlace, onBoss, onReward, resistanceNotice, sanitizeRun, viewOf } from "../../overlay/src/run";
+import { useGameZeroFive } from "./ventanitaCeroCinco";
+
+// Escritas para la 0.5, con interludios. Lo de la 1.0, sin ellos, está en ventanitaUnoCero.test.ts.
+useGameZeroFive();
 
 /**
  * El final de la campaña y los mapas (1-12-2026). De los mapas la ventanita
