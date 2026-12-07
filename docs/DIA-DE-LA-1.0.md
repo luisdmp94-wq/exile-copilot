@@ -258,9 +258,11 @@ nada de esto se sube antes.
 - **Más cosas de esas notas, por confirmar con las oficiales de GGG**
   (leídas enteras el 7-12; nada de esto está hecho salvo que lo diga):
   - **Viales (charms): 6 huecos, antes 3.** La web no dice el número en
-    ningún texto. Con PoB2 al día (paso 4), mirar si llama a los nuevos
-    «Charm 4» a «Charm 6» y añadirlos a `server/adapters/pobXml.ts` y a
-    `SLOT_NAMES` (`shared/pobBuild.ts`).
+    ningún texto. **Hecho en `web-1.0` (c113a4b, 7-12), sin publicar:**
+    «Charm 4» a «Charm 6» ya se leen y se escriben (`SLOT_MAP` en
+    `server/adapters/pobXml.ts` y `SLOT_NAMES` en `shared/pobBuild.ts`,
+    prueba en `tests/unit/pob.test.ts`). Los nombres son supuestos, por
+    seguir la serie: con PoB2 al día (paso 4), comprobar que los llama así.
   - **Veneno, sangrado y rotura de armadura:** se retiran las asistencias
     Poison I-III, Bleed I-IV y Armour Break I-III; el árbol, las joyas y
     los corruptos ya no dan probabilidad de envenenar; el veneno dura 3 s
@@ -326,6 +328,23 @@ nada de esto se sube antes.
     2) ascendencias en español con los nombres del juego; 3) fuente = hilo
     del foro y fuera el aviso de «no son las notas de GGG»; 4) mirarlo en
     la web antes de subir.
+- **Textos escritos a mano que las notas dejan viejos (buscado el 7-12 en
+  `web-1.0` y `ventanita-1.0`).** Casi nada:
+  - **Guía del acto 3:** «Mesa de reforja» / «Reforging Bench»
+    (`src/guides/actThree.ts` líneas 143 y 145, `actThreeEn.ts` 125 y 127).
+    Cambia de nombre; el nuevo, con los textos del juego. Sin tocar.
+  - **Regla de «probabilidad de envenenar»** (`shared/supportGemAdvice.ts`,
+    línea 100): pendiente, va con el veneno.
+  - **Objetos de misión del interludio 2** (`server/mentor/questItems.ts`):
+    sigue en la rama; se calla solo con el parche en 1.x. Borrarlo (paso
+    «3 ter»).
+  - **Limpio, sin nada que cambiar:** puntos de atlas por jefe (ni la web
+    ni el overlay dicen la cifra), número de viales, sangre corrupta,
+    marchitamiento, debilidad crítica, «corta distancia», empalar, rotura
+    de armadura, runas (la guía solo cita la resistencia de la runa
+    desértica en armadura, que no cambia), clases de escudo y gemas de
+    espíritu. En el overlay los interludios están apagados con un
+    interruptor (`INTERLUDES` en `overlay/src/progress.ts`), no borrados.
 - **Repaso de todo el «4 bis», 7-12 a las 11:30** (foro y poe2db a la vez).
   El foro de GGG sigue sin notas de la 1.0: en «Patch Notes» lo último es
   0.5.5h (18-11) y en «Announcements» no hay hilo de la liga. Todo sale de
