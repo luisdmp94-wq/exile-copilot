@@ -1133,11 +1133,20 @@ async function runFlow(mode, port) {
     // Los números de PoB2 van plegados (aligerar, 7-12-2026): se abren con un toque.
     await page.getByTestId("arbol-pob-plegado").locator("summary").first().click();
     await page.getByTestId("pob-empezar").click();
-    const pobNumbers = await page
-      .getByTestId("pob-numeros")
-      .waitFor({ state: "visible", timeout: 120000 })
-      .then(() => page.getByTestId("pob-numeros").innerText())
-      .catch(() => "");
+    // En desarrollo, Vite puede recargar la página al descubrir lo que importa
+    // el worker de PoB2. Tras la recarga PoB2 sigue pedido, pero no arranca
+    // hasta que la tarjeta se ve (así está hecho, para no cargarlo en balde):
+    // se vuelve a ella mientras se espera, en vez de mirar desde arriba.
+    let pobNumbers = "";
+    for (const deadline = Date.now() + 120000; Date.now() < deadline; ) {
+      const numbers = page.getByTestId("pob-numeros");
+      if ((await numbers.count()) > 0 && (await numbers.first().isVisible().catch(() => false))) {
+        pobNumbers = await numbers.first().innerText().catch(() => "");
+        if (pobNumbers) break;
+      }
+      await page.getByTestId("arbol-pob-plegado").scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => undefined);
+      await page.waitForTimeout(500);
+    }
     check(
       `[${mode}] PoB2 corre en el navegador y da vida y resistencias`,
       /Vida\s+[\d.]+/i.test(pobNumbers) && /Fuego:/.test(pobNumbers),
