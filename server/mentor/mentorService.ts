@@ -54,6 +54,7 @@ import {
   answerItemCompareQuestion,
   isResistanceAmountQuestion,
 } from "./basicsQuestions.js";
+import { answerExplodingSkillsQuestion } from "./explodingSkills.js";
 import { answerOwnBuildQuestion, answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
   answerDyingWithoutCharacter,
@@ -1956,6 +1957,8 @@ async function buildAnswer(
   // I o II?», maldiciones, esbirros, atributos): reglas y datos de gemas, sin IA.
   if (deps.gems && options.intentHint === undefined) {
     const gameAnswer =
+      // Antes que elegir habilidad: «¿qué habilidades de caos explotan?» no necesita saber el arma.
+      answerExplodingSkillsQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSkillChoiceQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSupportCompareQuestion(deps.gems, options.question, options.profile, lang) ??
       answerCurseQuestion(deps.gems, options.question, options.profile, lang) ??

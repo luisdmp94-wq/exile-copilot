@@ -970,9 +970,20 @@ function answerMaxLevel(q: string, ctx: FirstDayContext): string | null {
 /** Las monedas con las que se empieza a craftear, en el orden en que se usan sobre una pieza. */
 const CRAFT_BASICS = ["Orb_of_Transmutation", "Orb_of_Augmentation", "Regal_Orb", "Exalted_Orb", "Orb_of_Alchemy"] as const;
 
+/**
+ * «¿Hay una guía de crafteo?», «is there a crafting guide like a workflow map»
+ * (7-12-2026, de la lista de preguntas sin respuesta): pregunta por la guía,
+ * no por las monedas. La web la tiene, en la pestaña «Crafting».
+ */
+const CRAFT_GUIDE =
+  /\b(?:guias?|tutorial(?:es)?|lecciones|curso|paso a paso|guides?|lessons?|course|step by step|workflow|roadmap|flowchart|walkthrough)\b/;
+
 export function isCraftBasicsQuestion(q: string): boolean {
   if (!/\bcraft\w*\b/.test(q)) return false;
-  return /\b(?:como|que es|que son|empiezo|empezar|aprendo|aprender|funciona|explicame|how|what is|what s|whats|start|learn|works?|explain)\b/.test(q);
+  return (
+    CRAFT_GUIDE.test(q) ||
+    /\b(?:como|que es|que son|empiezo|empezar|aprendo|aprender|funciona|explicame|how|what is|what s|whats|start|learn|works?|explain)\b/.test(q)
+  );
 }
 
 function answerCraftBasics(q: string, ctx: FirstDayContext): string | null {
@@ -989,12 +1000,20 @@ function answerCraftBasics(q: string, ctx: FirstDayContext): string | null {
     keywordSentence(texts, "ItemRarity", ctx.lang, en ? /magic items can/i : /mágicos pueden/i),
     keywordSentence(texts, "ItemRarity", ctx.lang, en ? /rare items can/i : /raros pueden/i),
   ].filter((sentence): sentence is string => sentence !== null);
+  // Quien pregunta por la guía la quiere lo primero: dónde está y qué tiene dentro.
+  const asksForGuide = CRAFT_GUIDE.test(q);
+  const guide = en
+    ? "Yes: the “Crafting” tab of this site. “Learn crafting” has lessons and challenges for each step, and “Live help” tells you what to do with your own item in front of you, one step at a time."
+    : "Sí: la pestaña «Crafting» de la web. «Aprender crafting» son lecciones y desafíos para entender cada etapa, y «Ayuda en vivo» te dice qué hacer con tu pieza delante, paso a paso.";
   return join([
+    asksForGuide ? guide : "",
     `${en ? "The basics of crafting, in the game's own words:" : "Lo básico para craftear, con las palabras del juego:"}\n${lines.join("\n")}`,
     caps.length > 0 ? `${en ? "The limits, as the game puts it:" : "Los topes, según el juego:"} ${caps.map((cap) => quote(cap, ctx.lang)).join(" ")}` : "",
-    en
-      ? "Step by step, with your own item in front of you: the “Crafting” tab of this site."
-      : "Paso a paso y con tu pieza delante: la pestaña «Crafting» de la web.",
+    asksForGuide
+      ? ""
+      : en
+        ? "Step by step, with your own item in front of you: the “Crafting” tab of this site."
+        : "Paso a paso y con tu pieza delante: la pestaña «Crafting» de la web.",
     gameSource(texts, ctx.lang),
   ]);
 }
