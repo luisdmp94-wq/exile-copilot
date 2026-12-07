@@ -161,7 +161,10 @@ el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
   11-12 dice sola «que salía el 11 de diciembre»; cuando el parche de la web
   pase a 1.x deja de salir el anuncio y vuelve el «esto aún no lo sé». Ese día
   hay que escribirla de nuevo con datos: las clases ya estarán en el árbol
-  (paso 2). **Duelista y Sombra ya están** en las siete listas de clases de
+  (paso 2). **En la rama `web-1.0` ya está escrita de nuevo (66dedf4, 7-12),
+  en borrador:** «¿Qué trae la 1.0?» da un resumen de cuatro líneas con el
+  detalle plegado, antes y después del 11 y con los datos ya en 1.x; ver
+  el «4 bis». **Duelista y Sombra ya están** en las siete listas de clases de
   la web, en la rama `web-1.0` (las vigila `tests/unit/clasesUnoCero.test.ts`),
   y en `BASE_CLASSES` del overlay (rama `ventanita-1.0`). Ese día falta solo
   **sus ascendencias en español**, con los nombres del juego:
@@ -306,6 +309,23 @@ nada de esto se sube antes.
     las citas y la fuente por el hilo del foro, con su fecha, y quitar el
     aviso de «no son las notas de GGG»; 4) rellenar lo que hoy contesta
     «aún no lo sé»: dónde está Warrick y qué da por los suministros.
+  - **«¿Qué trae la 1.0?», resumen del Mentor. Escrito en `web-1.0`
+    (66dedf4, 7-12), en borrador, sin publicar.** Cuatro líneas (fecha y
+    gratis, actos 5 y 6 sin interludios, Sombra y Duelista, la liga) y el
+    detalle plegado: zonas y jefes de los actos nuevos, las cuatro
+    ascendencias en inglés, armas nuevas, 6 huecos de vial, veneno, los
+    seis mapas y los personajes del acceso anticipado. Empieza por lo que
+    se pregunta (clases, actos o todo). Sustituye a la respuesta de
+    «anunciado». Archivo `server/mentor/oneZeroSummary.ts`, prueba
+    `tests/unit/oneZeroSummary.test.ts`. Del anuncio de GGG salen la fecha,
+    que pasa a ser gratis, los actos, las clases y el nombre de la liga; lo
+    demás, de las notas traducidas, y el detalle lo dice. Probado con
+    `pregunta-web10.mts` (es, en y web), 445 pruebas del Mentor y
+    `npm run build`; **no se ha mirado en el navegador**. **El 11, con las
+    notas oficiales:** 1) repasar cada cita de `ONE_ZERO_NOTES_TRANSLATED`;
+    2) ascendencias en español con los nombres del juego; 3) fuente = hilo
+    del foro y fuera el aviso de «no son las notas de GGG»; 4) mirarlo en
+    la web antes de subir.
 - **Repaso de todo el «4 bis», 7-12 a las 11:30** (foro y poe2db a la vez).
   El foro de GGG sigue sin notas de la 1.0: en «Patch Notes» lo último es
   0.5.5h (18-11) y en «Announcements» no hay hilo de la liga. Todo sale de
