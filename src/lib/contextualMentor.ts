@@ -49,7 +49,13 @@ export interface ContextualMentorCue {
 export type ContextualMentorEvent =
   | { type: "welcome" }
   | { type: "ready"; profileName: string }
-  | { type: "profileIncomplete"; profileName: string; missing: string[] }
+  | {
+      type: "profileIncomplete";
+      profileName: string;
+      missing: string[];
+      /** Empieza de cero (nivel bajo, sin equipo): no se le riñe por el equipo, se le señala el árbol. */
+      newcomer?: boolean;
+    }
   | { type: "workspace"; workspace: "expediente" | "plan" | "crafting" | "guias" }
   | { type: "item"; item: Item }
   | { type: "craftingItem"; item: Item }
@@ -169,6 +175,18 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         },
       };
     case "profileIncomplete":
+      // Quien empieza de cero acaba de caer en su árbol: un aviso amarillo de «me faltan
+      // datos» le tapaba el camino y le mandaba a otro formulario (7-12-2026).
+      if (event.newcomer && event.missing.length === 1 && GEAR_LABELS.has(event.missing[0] ?? "")) {
+        return {
+          id: `newcomer:${event.profileName}`,
+          source: "guide",
+          eyebrow: "Empiezas de cero",
+          title: `Ya tengo a ${event.profileName}`,
+          message: "Aquí tienes por dónde ir en tu árbol de pasivas. El equipo, cuando quieras.",
+          ask: null,
+        };
+      }
       return {
         id: `profile-incomplete:${event.profileName}:${event.missing.join("|")}`,
         source: "warning",

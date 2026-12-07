@@ -10,6 +10,7 @@
  * Aquí no se calcula daño: se dice si una habilidad SE PUEDE usar con un arma.
  */
 import { z } from "zod";
+import { exportClassName } from "./passiveTree.js";
 import { GemAttributeSchema, type AdviceLang } from "./supportGemAdvice.js";
 
 export const WEAPON_GROUPS = ["Maza", "Arco", "Lanza", "Ballesta", "Bastón"] as const;
@@ -126,3 +127,40 @@ export const SkillChoiceListResponseSchema = z.object({
   fetchedAt: z.string(),
 });
 export type SkillChoiceListResponse = z.infer<typeof SkillChoiceListResponseSchema>;
+
+/**
+ * Con qué empieza cada clase (7-12-2026): el grupo de tallado de sus primeras
+ * habilidades. La clave es el nombre de la clase en el árbol oficial
+ * (`exportClassName`). Una clase que no está aquí no tiene lista de inicio:
+ * el jugador escribe su habilidad.
+ */
+export const CLASS_STARTER_GROUP: Readonly<Record<string, WeaponGroup | SpellGroup>> = {
+  Warrior: "Maza",
+  Ranger: "Arco",
+  Huntress: "Lanza",
+  Mercenary: "Ballesta",
+  Monk: "Bastón",
+  Witch: "Ocultismo",
+  Sorceress: "Elemental",
+  Druid: "Primalismo",
+};
+
+/** El grupo con el que empieza esa clase («Guerrero» o «Warrior» → «Maza»), o null. */
+export function starterGroupFor(characterClass: string | null | undefined): WeaponGroup | SpellGroup | null {
+  const name = exportClassName(characterClass);
+  return name ? (CLASS_STARTER_GROUP[name] ?? null) : null;
+}
+
+/**
+ * Las habilidades con las que empieza esa clase: las de su grupo que se
+ * tallan con la primera gema sin tallar (nivel 1). Son tres o cuatro. Sin
+ * clase reconocida, ninguna.
+ */
+export function starterSkills(choices: readonly SkillChoice[], characterClass: string | null | undefined): SkillChoice[] {
+  const group = starterGroupFor(characterClass);
+  if (group === null) return [];
+  const inGroup = choices.filter((skill) => skill.groups.includes(group));
+  if (inGroup.length === 0) return [];
+  const first = Math.min(...inGroup.map((skill) => skill.grade));
+  return inGroup.filter((skill) => skill.grade === first).sort((a, b) => a.name.localeCompare(b.name));
+}

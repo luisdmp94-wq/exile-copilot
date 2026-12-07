@@ -65,6 +65,12 @@ const TEXT = texts(
     inExchange: "A cambio:",
     gradeNote: "«Nivel de gema» es el de la gema de habilidad sin tallar que hace falta para tallarla.",
     footer: "Esto dice qué puedes usar y por qué, no cuánto daño hace. Datos del juego y reglas fijas, sin IA.",
+    saveToCharacter: "Usar estas en mi personaje",
+    usingThese: "Guardando…",
+    usedThese: (first: string) => `Guardadas en tu personaje. ${first} cuenta como la principal: el árbol ya te guía con ella.`,
+    alreadyMine: "Ya son las de tu personaje.",
+    useHelp: "La primera de la lista será tu habilidad principal.",
+    seeTree: "Ver mi camino en el árbol",
     loading: "Cargando las habilidades…",
     failed: "No he podido cargar las habilidades. Prueba a recargar la página.",
     or: "o",
@@ -104,6 +110,12 @@ const TEXT = texts(
     inExchange: "In exchange:",
     gradeNote: "\"Gem level\" is the level of the uncut skill gem you need to engrave it.",
     footer: "This says what you can use and why, not how much damage it does. Game data and fixed rules, no AI.",
+    saveToCharacter: "Use these on my character",
+    usingThese: "Saving…",
+    usedThese: (first: string) => `Saved on your character. ${first} counts as your main skill: the tree now guides you with it.`,
+    alreadyMine: "They're already your character's.",
+    useHelp: "The first one on the list will be your main skill.",
+    seeTree: "See my path on the tree",
     loading: "Loading skills…",
     failed: "I couldn't load the skills. Try reloading the page.",
     or: "or",
@@ -199,6 +211,14 @@ function handOf(
 
 interface BuildConfiguratorProps {
   profile: CharacterProfile | null;
+  /**
+   * Guarda las elegidas como las habilidades del personaje (la primera, la
+   * principal). Sin esto la build se quedaba aquí y el árbol seguía sin saber
+   * con qué pega el jugador (7-12-2026).
+   */
+  onUseSkills?: (names: string[]) => Promise<boolean>;
+  /** Lleva al árbol del personaje, ya con esas habilidades. */
+  onSeeTree?: () => void;
 }
 
 /**
@@ -208,7 +228,7 @@ interface BuildConfiguratorProps {
  * efectividad: la web no calcula daño. Hay un recuento honesto («puedes usar
  * 3 de 4») y el porqué de cada una.
  */
-export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
+export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConfiguratorProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const [loaded, setLoaded] = useState<{ lang: string; skills: SkillChoice[] } | null>(null);
@@ -219,6 +239,9 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
   const [picked, setPicked] = useState<string[]>(saved?.picked ?? []);
   const [showAll, setShowAll] = useState(false);
   const [supports, setSupports] = useState<Record<string, SupportAdviceResponse | "loading" | "none">>({});
+  const [using, setUsing] = useState(false);
+  /** Lo último guardado en el personaje desde aquí: si la lista cambia, el aviso se va. */
+  const [usedKey, setUsedKey] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -330,6 +353,17 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
     if (fit.kind === "spell") return { usable: true, text: t.fitSpell };
     if (fit.kind === "spirit") return { usable: true, text: t.fitSpirit };
     return { usable: null, text: t.fitUnknownOne };
+  };
+
+  // ¿Las elegidas ya son, en ese orden, las primeras del personaje?
+  const alreadyMine = picked.length > 0 && picked.every((name, index) => ownNames[index] !== undefined && same(ownNames[index], name));
+  const pickedKey = picked.join("|");
+  const saveToCharacter = async () => {
+    if (!onUseSkills || picked.length === 0) return;
+    setUsing(true);
+    const ok = await onUseSkills(picked.map(shown));
+    setUsing(false);
+    if (ok) setUsedKey(pickedKey);
   };
 
   const fits = picked.map((name) => ({ name, ...fitOf(name) }));
@@ -546,6 +580,39 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
                   );
                 })}
               </ul>
+              {profile && onUseSkills && (
+                <div className="mt-3 border-t border-border/60 pt-3" data-testid="monta-build-usar">
+                  {usedKey === pickedKey ? (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="text-sm text-emerald-200" role="status" data-testid="monta-build-usadas">
+                        {t.usedThese(shown(picked[0]))}
+                      </p>
+                      {onSeeTree && (
+                        <Button type="button" size="sm" onClick={onSeeTree} data-testid="monta-build-ver-arbol">
+                          {t.seeTree}
+                        </Button>
+                      )}
+                    </div>
+                  ) : alreadyMine ? (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="text-sm text-muted-foreground">{t.alreadyMine}</p>
+                      {onSeeTree && (
+                        <Button type="button" variant="outline" size="sm" onClick={onSeeTree}>
+                          {t.seeTree}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <Button type="button" size="sm" onClick={() => void saveToCharacter()} disabled={using} data-testid="monta-build-usar-boton">
+                        {using && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                        {using ? t.usingThese : t.saveToCharacter}
+                      </Button>
+                      <p className="mt-1.5 text-xs text-muted-foreground">{t.useHelp}</p>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

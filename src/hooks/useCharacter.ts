@@ -229,6 +229,11 @@ export interface CharacterState {
   ) => Promise<CharacterProfile | null>;
   /** Apunta en el personaje cargado que esa habilidad ya lleva esa asistencia, y guarda. */
   rememberSupport: (skillName: string, supportName: string) => Promise<boolean>;
+  /**
+   * Pone esas habilidades las primeras del personaje cargado (la primera es la
+   * principal) y guarda. Las que ya tenía no se pierden: se quedan detrás.
+   */
+  putSkillsFirst: (names: string[]) => Promise<boolean>;
   /** Guarda el árbol marcado a mano (claves del árbol) y los atributos elegidos. */
   savePassives: (
     refs: string[],
@@ -752,6 +757,40 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           ];
       try {
         const res = await api.saveCharacter({ ...profile, skills });
+        setProfile(res.profile);
+        persistId(res.profile.id);
+        setDirty(false);
+        setPersisted(true);
+        return true;
+      } catch (err) {
+        toast.error(tx().noteError, { description: getErrorMessage(err) });
+        return false;
+      }
+    },
+    [profile, persistId],
+  );
+
+  const putSkillsFirst = useCallback(
+    async (names: string[]) => {
+      if (!profile) return false;
+      const key = (value: string) => value.trim().toLocaleLowerCase("es");
+      const wanted = names.map((name) => name.trim()).filter((name, index, all) => name !== "" && all.findIndex((other) => key(other) === key(name)) === index);
+      if (wanted.length === 0) return false;
+      const stamp = Date.now();
+      // Las que ya tenía conservan sus asistencias; las demás se quedan detrás.
+      const chosen = wanted.map(
+        (name, index) =>
+          profile.skills.find((setup) => key(setup.mainSkill) === key(name)) ?? {
+            id: `skill-${stamp}-${index}`,
+            label: "",
+            mainSkill: name,
+            mainSkillGemId: null,
+            supports: [],
+          },
+      );
+      const rest = profile.skills.filter((setup) => !chosen.includes(setup));
+      try {
+        const res = await api.saveCharacter({ ...profile, skills: [...chosen, ...rest] });
         setProfile(res.profile);
         persistId(res.profile.id);
         setDirty(false);
@@ -1396,6 +1435,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     createQuick,
     completeQuick,
     rememberSupport,
+    putSkillsFirst,
     savePassives,
     importBuild,
     importItemText,

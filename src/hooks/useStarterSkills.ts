@@ -1,0 +1,45 @@
+import { useEffect, useMemo, useState } from "react";
+import { starterSkills, type SkillChoice } from "@shared/skillChoice.js";
+import { api } from "@/lib/api";
+import { useLang } from "@/i18n/lang";
+
+/** La lista de «Monta tu build», pedida una vez por idioma para toda la página. */
+const loaded = new Map<string, Promise<SkillChoice[]>>();
+
+function loadSkillChoices(lang: "es" | "en"): Promise<SkillChoice[]> {
+  let pending = loaded.get(lang);
+  if (!pending) {
+    pending = api.skillChoices(lang).then((response) => response.skills);
+    loaded.set(lang, pending);
+    // Si falla, la próxima vez se vuelve a pedir.
+    pending.catch(() => loaded.delete(lang));
+  }
+  return pending;
+}
+
+/**
+ * Las habilidades con las que empieza esa clase (7-12-2026): quien empieza de
+ * cero no sabe escribir el nombre de la suya, pero sí reconocerla entre tres.
+ * Devuelve [] mientras carga, si falla o si la clase no tiene lista.
+ */
+export function useStarterSkills(characterClass: string | null | undefined): SkillChoice[] {
+  const { lang } = useLang();
+  const [choices, setChoices] = useState<{ lang: string; skills: SkillChoice[] } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadSkillChoices(lang)
+      .then((skills) => {
+        if (!cancelled) setChoices({ lang, skills });
+      })
+      .catch(() => {
+        // Sin la lista se sigue pudiendo escribir la habilidad a mano.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+  return useMemo(
+    () => (choices?.lang === lang ? starterSkills(choices.skills, characterClass) : []),
+    [choices, lang, characterClass],
+  );
+}

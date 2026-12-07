@@ -97,6 +97,13 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         question: "What should I improve first on my current character?",
       };
     case "profileIncomplete":
+      if (event.newcomer && event.missing.length === 1 && GEAR_LABELS.has(event.missing[0] ?? "")) {
+        return {
+          eyebrow: "Starting from scratch",
+          title: `I've got ${englishProfileValue(event.profileName)}`,
+          message: "Here's where to go on your passive tree. Add your gear whenever you like.",
+        };
+      }
       return {
         eyebrow: "Missing details",
         title: `I need more details on ${englishProfileValue(event.profileName)}`,
