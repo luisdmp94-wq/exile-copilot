@@ -97,9 +97,9 @@ import { ItemArtwork } from "@/components/ItemArtwork";
  * son un plan, no equipo, y viven en la sección «Build objetivo».
  *
  * Composición abstracta propia (sin silueta humana ni copia de la interfaz del
- * juego). Iconos: formas genéricas de lucide-react, ya presente en el
- * proyecto. Sin imágenes externas, arte oficial ni marcadores que simulen un
- * objeto real. Sin tipografías ni recursos remotos.
+ * juego). Los huecos llevan formas genéricas de lucide-react. Cada pieza
+ * enseña el dibujo del juego si la web la conoce (`ItemArtwork`, 8-12-2026);
+ * si no, su silueta local.
  */
 
 /** Icono abstracto por tipo de hueco. Genérico a propósito: no es arte del juego. */

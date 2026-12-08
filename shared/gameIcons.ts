@@ -75,6 +75,18 @@ export interface IconFinder {
   split: IconMatcher;
   /** El icono de un nombre exacto (para una lista o un botón), o null. */
   of: (name: string) => string | null;
+  /**
+   * El dibujo de una pieza de equipo: el del único si lo es; si no, el de su
+   * base. Un objeto mágico pegado del juego trae la base dentro del nombre
+   * («Arco de guerra del lobo»): se busca la base más larga que contenga.
+   */
+  item: (piece: GearPiece) => string | null;
+}
+
+export interface GearPiece {
+  name: string;
+  baseType: string;
+  unique: boolean;
 }
 
 const NBSP = String.fromCharCode(160);
@@ -180,7 +192,33 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
   for (const [name, url] of strict) if (!exact.has(name.toLowerCase())) exact.set(name.toLowerCase(), url);
 
   const of = (name: string): string | null => exact.get(keyOf(name.trim())) ?? null;
-  if (exact.size === 0) return { split: (text) => [text], of };
+
+  /** Únicos y bases por separado: una pieza rara puede llamarse como una gema. Clave en minúsculas. */
+  const uniques = new Map<string, string>();
+  const bases = new Map<string, string>();
+  for (const [en, es, short, kind] of input.art ?? []) {
+    const into = kind === "unique" ? uniques : kind === "base" ? bases : null;
+    if (into === null) continue;
+    const url = artUrl(short);
+    for (const name of [en, es]) if (name !== null && !into.has(keyOf(name))) into.set(keyOf(name), url);
+  }
+  const basesLongestFirst = longestFirst(bases.keys());
+  const isWordEdge = (text: string, at: number): boolean => at < 0 || at >= text.length || !/[\p{L}\p{N}]/u.test(text[at]!);
+  const baseInside = (text: string): string | null => {
+    for (const base of basesLongestFirst) {
+      const at = text.indexOf(base);
+      if (at >= 0 && isWordEdge(text, at - 1) && isWordEdge(text, at + base.length)) return bases.get(base) ?? null;
+    }
+    return null;
+  };
+  const item = (piece: GearPiece): string | null => {
+    const fromUnique = piece.unique ? uniques.get(keyOf(piece.name.trim())) : undefined;
+    if (fromUnique !== undefined) return fromUnique;
+    const base = keyOf(piece.baseType.trim());
+    return bases.get(base) ?? baseInside(base);
+  };
+
+  if (exact.size === 0) return { split: (text) => [text], of, item };
 
   const loosePatternAll =
     loose.size === 0
@@ -221,5 +259,5 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
     return pieces.length === 0 ? [text] : pieces;
   };
 
-  return { split, of };
+  return { split, of, item };
 }

@@ -110,6 +110,45 @@ describe("iconos de gemas, únicos y equipo", () => {
   });
 });
 
+describe("el dibujo de una pieza de equipo", () => {
+  const WAND = artUrl("Weapons/OneHandWeapons/Wands/Basetypes/Wand01");
+
+  it("un único lleva su propio dibujo, no el de su base", () => {
+    expect(finder.item({ name: "Bramblejack", baseType: "Withered Wand", unique: true })).toBe(artUrl("Armours/BodyArmours/Uniques/Bramblejack"));
+  });
+
+  it("una pieza rara lleva el dibujo de su base, en inglés o en español", () => {
+    expect(finder.item({ name: "Doom Song", baseType: "Withered Wand", unique: false })).toBe(WAND);
+    expect(finder.item({ name: "Canto funesto", baseType: "Varita marchita", unique: false })).toBe(WAND);
+  });
+
+  it("un objeto mágico trae la base dentro del nombre", () => {
+    expect(finder.item({ name: "Varita marchita del lobo", baseType: "Varita marchita del lobo", unique: false })).toBe(WAND);
+    expect(finder.item({ name: "Sturdy Withered Wand of Sparks", baseType: "Sturdy Withered Wand of Sparks", unique: false })).toBe(WAND);
+  });
+
+  it("una pieza rara que se llama como una gema o un único no coge ese dibujo", () => {
+    expect(finder.item({ name: "Lightning Arrow", baseType: "Withered Wand", unique: false })).toBe(WAND);
+    expect(finder.item({ name: "Bramblejack", baseType: "Soldier Helmet", unique: false })).toBeNull();
+  });
+
+  it("un único que la web no conoce se queda con el dibujo de su base", () => {
+    expect(finder.item({ name: "Único sin ficha", baseType: "Withered Wand", unique: true })).toBe(WAND);
+  });
+
+  it("una base que la web no conoce no lleva dibujo", () => {
+    expect(finder.item({ name: "Gale Crown", baseType: "Soldier Helmet", unique: false })).toBeNull();
+    expect(finder.item({ name: "x", baseType: "Withered Wandering", unique: false })).toBeNull();
+  });
+
+  it("las piezas del ejemplo tienen dibujo en la lista del servidor", () => {
+    const real = buildIconFinder(loadGameIcons());
+    for (const baseType of ["Varnished Crossbow", "Pilgrim Vestments", "Laced Boots", "Rawhide Belt", "Jade Amulet", "Iron Ring"]) {
+      expect(real.item({ name: "x", baseType, unique: false }), baseType).toContain(GAME_ART_HOST);
+    }
+  });
+});
+
 describe("la lista de iconos que manda el servidor", () => {
   const response = loadGameIcons();
 

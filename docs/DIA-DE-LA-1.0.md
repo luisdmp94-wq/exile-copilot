@@ -234,7 +234,9 @@ npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.t
 
 **3 bis-2. Iconos del juego (desde el 8-12).** La web enseña el icono de cada
 moneda, runa, gema o único junto a su nombre: en las respuestas del Mentor, en
-la Academia de crafteo y en las listas de gemas. No guarda imágenes; guarda
+la Academia de crafteo, en las listas de gemas y en cada pieza de equipo
+(`ItemArtwork`: el único por su nombre, lo demás por su base; si no la conoce,
+queda la silueta). No guarda imágenes; guarda
 dónde está cada una (`server/data/itemIcons.json`):
 - monedas, runas, esencias…: la dirección en el servidor de GGG, que da
   poe.ninja en sus listas de intercambio;
