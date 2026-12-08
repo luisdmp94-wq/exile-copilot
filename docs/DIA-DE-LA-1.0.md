@@ -232,6 +232,15 @@ npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.t
 - Después, gratis: `npx tsx scripts/mentor-primer-dia.ts` y leer las 30
   respuestas.
 
+**3 bis-2. Iconos del juego (desde el 8-12).** La web enseña el icono de cada
+moneda, runa o esencia junto a su nombre en las respuestas del Mentor y en la
+Academia de crafteo. No guarda imágenes: guarda la dirección de cada una en el
+servidor de GGG (`server/data/itemIcons.json`). Repetir `npm run data:icons`
+cuando el juego esté al día; con la liga nueva ya en poe.ninja,
+`npm run data:icons -- --league "<liga>"`, que trae también lo nuevo. Si un
+dibujo cambia y la dirección vieja deja de valer, el icono se esconde solo.
+El script falla sin tocar nada si poe.ninja devuelve menos de 150.
+
 **3 ter. Lo que el Mentor cita del foro oficial** (`server/mentor/officialSources.ts`:
 el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).
 

@@ -6,6 +6,7 @@ import {
   type PassiveTreeAdviceResponse,
 } from "@shared/passiveTreeRequest.js";
 import { SkillChoiceListResponseSchema, type SkillChoiceListResponse } from "@shared/skillChoice.js";
+import { GameIconsResponseSchema, type GameIconsResponse } from "@shared/gameIcons.js";
 import {
   GemSkillListResponseSchema,
   SupportAdviceResponseSchema,
@@ -312,6 +313,9 @@ export const api = {
 
   gemSkills: (lang: "es" | "en" = "es"): Promise<GemSkillListResponse> =>
     request(lang === "en" ? "/api/gems/skills?lang=en" : "/api/gems/skills", GemSkillListResponseSchema),
+
+  /** La ruta del icono de cada moneda, runa, esencia… en el servidor de imágenes de GGG. */
+  gameIcons: (): Promise<GameIconsResponse> => request("/api/game-icons", GameIconsResponseSchema),
 
   /** Todo lo que se puede tallar, con su arma: la lista de «Monta tu build». */
   skillChoices: (lang: "es" | "en" = "es"): Promise<SkillChoiceListResponse> =>

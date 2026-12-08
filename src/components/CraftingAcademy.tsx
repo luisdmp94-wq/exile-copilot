@@ -1,3 +1,4 @@
+import { GameIconText } from "@/components/GameIconText";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -173,7 +174,9 @@ function OptionButton({
       }`}
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{option.label}</span>
+        <span className="block text-sm font-semibold">
+          <GameIconText text={option.label} />
+        </span>
         {option.hint && (
           <span id={`pista-${option.id}`} className="mt-0.5 block text-xs text-muted-foreground">
             {option.hint}

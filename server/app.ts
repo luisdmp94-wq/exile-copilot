@@ -181,6 +181,7 @@ import {
   type UsageEvent,
 } from "../shared/visitStats.js";
 import { loadReleaseEvidenceCatalog } from "./releaseEvidenceCatalog.js";
+import { loadGameIcons } from "./gameIcons.js";
 import { FeaturedBuildCatalogSchema } from "../shared/featuredBuilds.js";
 import {
   logMentorAiDailyCap,
@@ -938,6 +939,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       skills: gemData.skills.map((skill) => ({ name: localizeSkill(skill, lang, gemLocale).name, tags: skill.tags })),
       fetchedAt: gemData.fetchedAt,
     });
+  });
+
+  // GET /game-icons — la ruta del icono de cada moneda, runa, esencia… en el
+  // servidor de imágenes de GGG. La web no guarda ni sirve ninguna imagen.
+  app.get("/game-icons", (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.json(loadGameIcons());
   });
 
   // GET /gems/skill-choices — todo lo que se puede tallar, con el arma de cada

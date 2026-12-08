@@ -1,0 +1,141 @@
+/**
+ * Los iconos del juego que la web enseña junto al nombre de una moneda, una
+ * runa, una esencia… (8-12-2026, pedido por Luis: «si los demás lo hacen, ¿por
+ * qué nosotros no?»).
+ *
+ * La web NO guarda ni reparte ninguna imagen. Guarda la dirección de cada
+ * icono en el servidor de imágenes de Grinding Gear Games (`web.poecdn.com`),
+ * la misma que usan la web oficial de comercio y poe.ninja, y el navegador la
+ * pide allí.
+ *
+ * De dónde sale cada cosa:
+ *  - la dirección del icono: poe.ninja, de sus listas de intercambio (campo
+ *    `image` de cada objeto). Solo las listas documentadas que ya usa la web
+ *    para los precios (`server/services/poeninja.ts`);
+ *  - el nombre en español: la tabla `BaseItemTypes` del propio juego, en los
+ *    dos idiomas (`scripts/lib/gameFiles.ts`). Si el juego no trae el nombre,
+ *    se queda solo el inglés: no se traduce nada a mano.
+ *
+ * Uso: npm run data:icons                       → escribe server/data/itemIcons.json
+ *      npm run data:icons -- --league Standard  → otra liga de poe.ninja
+ *      npm run data:icons -- --patch 0.5.5.10   → una versión concreta del juego
+ * Repetirlo el día de un parche (docs/DIA-DE-LA-1.0.md): la dirección de un
+ * icono cambia si GGG cambia el dibujo. Un icono que ya no carga se esconde
+ * solo en la web (`src/components/GameIconText.tsx`).
+ *
+ * Proceso OFFLINE: nunca se ejecuta al servir la web.
+ */
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { GAME_IMAGE_HOST, GAME_IMAGE_PATH } from "../shared/gameIcons.js";
+import { exportGame, resolvePatch } from "./lib/gameFiles";
+
+const OUTPUT = fileURLToPath(new URL("../server/data/itemIcons.json", import.meta.url));
+const OVERVIEW_URL = "https://poe.ninja/poe2/api/economy/exchange/current/overview";
+const USER_AGENT = process.env.POE_NINJA_USER_AGENT ?? "exile-copilot/0.1.0 (data script)";
+
+/** Las listas de intercambio de poe.ninja de las que se toman iconos. */
+const TYPES = [
+  "Currency",
+  "Fragments",
+  "Runes",
+  "Essences",
+  "UncutGems",
+  "LineageSupportGems",
+  "SoulCores",
+  "Idols",
+  "Ritual",
+  "Expedition",
+  "Delirium",
+  "Breach",
+  "Abyss",
+] as const;
+
+/** Con menos que esto algo ha fallado (poe.ninja caído, liga vacía): no se pisa el archivo. */
+const MINIMUM = 150;
+
+interface NinjaItem {
+  name?: unknown;
+  image?: unknown;
+}
+
+export interface ItemIcon {
+  /** Nombre en inglés, como lo da poe.ninja. */
+  en: string;
+  /** Nombre del juego en español, o null si el juego no lo trae. */
+  es: string | null;
+  /** Ruta de la imagen dentro del servidor de imágenes de GGG. */
+  image: string;
+  /** La lista de poe.ninja de la que sale. */
+  kind: string;
+}
+
+function leagueFromArgs(): string {
+  const flag = process.argv.indexOf("--league");
+  return (flag >= 0 ? process.argv[flag + 1] : undefined) ?? "Standard";
+}
+
+/** «Uncut Skill Gem (Level 19)» → «Uncut Skill Gem»: el icono es el mismo en todos los niveles. */
+const withoutLevel = (name: string): string => name.replace(/ \(Level \d+\)$/, "");
+
+async function overview(league: string, type: string): Promise<NinjaItem[]> {
+  const url = `${OVERVIEW_URL}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`;
+  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
+  if (!response.ok) throw new Error(`poe.ninja contestó ${response.status} en ${url}`);
+  const payload = (await response.json()) as { items?: unknown; core?: { items?: unknown } };
+  const own = Array.isArray(payload.items) ? payload.items : [];
+  const core = Array.isArray(payload.core?.items) ? payload.core.items : [];
+  return [...own, ...core] as NinjaItem[];
+}
+
+const league = leagueFromArgs();
+const patch = await resolvePatch();
+const game = exportGame(patch, [{ name: "BaseItemTypes", columns: ["Id", "Name"] }]);
+const english = game.table("English", "BaseItemTypes");
+const spanish = game.table("Spanish", "BaseItemTypes");
+
+/** Nombre en inglés → nombre en español del juego (el primero que lo tenga). */
+const spanishOf = new Map<string, string>();
+english.forEach((row, index) => {
+  const en = typeof row.Name === "string" ? row.Name.trim() : "";
+  const esName = spanish[index]?.Name;
+  const es = typeof esName === "string" ? esName.trim() : "";
+  if (en && es && !spanishOf.has(en)) spanishOf.set(en, es);
+});
+
+const icons = new Map<string, ItemIcon>();
+const rejected: string[] = [];
+for (const type of TYPES) {
+  const items = await overview(league, type);
+  for (const item of items) {
+    if (typeof item.name !== "string" || typeof item.image !== "string") continue;
+    const en = withoutLevel(item.name.trim());
+    if (!en || icons.has(en)) continue;
+    if (!GAME_IMAGE_PATH.test(item.image)) {
+      rejected.push(`${en}: ${item.image.slice(0, 80)}`);
+      continue;
+    }
+    icons.set(en, { en, es: spanishOf.get(en) ?? null, image: item.image, kind: type });
+  }
+  console.log(`[icons] ${type}: ${items.length} objetos`);
+}
+
+const list = [...icons.values()].sort((a, b) => a.en.localeCompare(b.en, "en"));
+if (list.length < MINIMUM) {
+  throw new Error(`Solo ${list.length} iconos (mínimo ${MINIMUM}). ¿La liga «${league}» tiene datos en poe.ninja? No se escribe nada.`);
+}
+
+const output = {
+  source: `poe.ninja (listas de intercambio, liga ${league}) para la dirección de cada icono; ${game.source} para el nombre en español`,
+  sourceUrl: OVERVIEW_URL,
+  imageHost: GAME_IMAGE_HOST,
+  patch,
+  fetchedAt: new Date().toISOString().slice(0, 10),
+  icons: list,
+};
+writeFileSync(OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
+
+const withoutSpanish = list.filter((icon) => icon.es === null);
+console.log(`[icons] ${list.length} iconos escritos en server/data/itemIcons.json`);
+console.log(`[icons] ${withoutSpanish.length} sin nombre en español: ${withoutSpanish.slice(0, 12).map((icon) => icon.en).join(", ")}`);
+if (rejected.length > 0) console.log(`[icons] AVISO: ${rejected.length} con una dirección que no es del generador de GGG:\n  ${rejected.slice(0, 8).join("\n  ")}`);

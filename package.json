@@ -15,6 +15,7 @@
     "data:gems": "tsx scripts/refresh-gem-data.ts",
     "data:gems:avance": "tsx scripts/refresh-gem-preview.poe2db.ts",
     "data:unicos:avance": "tsx scripts/refresh-unique-preview.poe2db.ts",
+    "data:icons": "tsx scripts/build-item-icons.ts",
     "data:gems:poe2db": "tsx scripts/refresh-gem-data.poe2db.ts",
     "data:tree": "tsx scripts/build-passive-tree.ts",
     "data:tree:poe2db": "tsx scripts/build-passive-tree.poe2db.ts",
