@@ -68,6 +68,8 @@ const TEXT = texts(
     inExchange: "A cambio:",
     gradeNote: "«Nivel de gema» es el de la gema de habilidad sin tallar que hace falta para tallarla.",
     footer: "Esto dice qué puedes usar y por qué, no cuánto daño hace. Datos del juego y reglas fijas, sin IA.",
+    // Espada, daga y trampa hasta que el juego traiga la 1.0: del avance de poe2db, en inglés.
+    previewNote: "Estas son nuevas de la 1.0: un avance de lo enseñado hasta ahora, aún en inglés. Puede cambiar el día del lanzamiento.",
     saveToCharacter: "Usar estas en mi personaje",
     usingThese: "Guardando…",
     usedThese: (first: string) => `Guardadas en tu personaje. ${first} cuenta como la principal: el árbol ya te guía con ella.`,
@@ -115,6 +117,7 @@ const TEXT = texts(
     inExchange: "In exchange:",
     gradeNote: "\"Gem level\" is the level of the uncut skill gem you need to engrave it.",
     footer: "This says what you can use and why, not how much damage it does. Game data and fixed rules, no AI.",
+    previewNote: "These are new in 1.0: a preview of what has been shown so far. It may change on launch day.",
     saveToCharacter: "Use these on my character",
     usingThese: "Saving…",
     usedThese: (first: string) => `Saved on your character. ${first} counts as your main skill: the tree now guides you with it.`,
@@ -636,6 +639,7 @@ export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConf
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {group !== null && `${t.gradeNote} `}
             {t.footer}
+            {inGroup.some((skill) => skill.preview === true) && <span data-testid="build-avance"> {t.previewNote}</span>}
           </p>
         </>
       )}

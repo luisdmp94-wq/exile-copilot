@@ -172,14 +172,22 @@ Si ese día se toca el texto de una guía por acto, después: `npm run data:guid
   vale el script antiguo, que lee poe2db (unas 930 visitas por idioma, 4
   minutos): `npm run data:gems:poe2db` y `npm run data:gems:poe2db -- --en`.
   Repetir con el nuevo cuando funcione.
-- **Botones de habilidad de Duelista y Sombra** (entrada de cero, en `web-1.0`
-  desde el 7-12). Las habilidades de inicio salen del grupo de tallado de cada
-  clase. El juego 0.5.5.10 no trae grupo de espada ni de daga, así que esas
-  dos clases escriben su habilidad. Al regenerar las gemas fallará a propósito
-  `tests/unit/clasesUnoCero.test.ts` («grupos de tallado nuevos: …»): añadir
-  esos grupos en `shared/skillChoice.ts` (`WEAPON_GROUPS`, `GROUP_LABEL`,
-  `WEAPON_WORDS`) y dar el suyo a `Duelist` y `Shadow` en
-  `CLASS_STARTER_GROUP`. Después, recorrer el alta en móvil con las dos.
+- **Botones de habilidad de Duelista y Sombra: hechos el 8-12 con el avance
+  de poe2db** (ver «Repaso del 8-12 a la 01:10» en el «4 bis»). Los grupos
+  «Espada», «Daga» y «Trampa» ya están en `shared/skillChoice.ts` y las dos
+  clases tienen el suyo en `CLASS_STARTER_GROUP`. Al regenerar las gemas con
+  la 1.0 saltarán dos pruebas a propósito:
+  1. `tests/unit/gemPreview.test.ts`, «el avance sobra»: borrar
+     `server/data/gemsPreview.json` (el código que lo lee puede quedarse: sin
+     archivo no hace nada).
+  2. `tests/unit/clasesUnoCero.test.ts`, «grupos de tallado nuevos: …», solo
+     si el juego llama a esos grupos de otra forma: cambiar los tres nombres
+     en `WEAPON_GROUPS`, `GROUP_LABEL`, `WEAPON_WORDS`, `CLASS_STARTER_GROUP`
+     y `CLASS_SECOND_GROUP`, y en `server/mentor/gameQuestions.ts`.
+  Después, recorrer el alta en móvil con las dos y mirar que las primeras
+  habilidades de cada una son las del juego (el avance decía: Duelista →
+  Bloodied Blade, Charged Slash, Engage, Sand Scour; Sombra → Ethereal Knives,
+  Shroud, Viper Strike).
 - Una línea en inglés dentro del archivo español = el juego aún no la ha
   traducido (el 3-12 pasaba con las tres «Retirada»). No es un fallo.
 
@@ -536,6 +544,43 @@ nada de esto se sube antes.
   - **El 11, mirar:** que la liga nueva sale la primera en poe.ninja (la
     web coge `leagues[0]` para los precios de quien venga con la liga
     vieja). Si saliera Standard delante, cambiar ese orden.
+- **Repaso del 8-12 a la 01:10: las gemas nuevas, del avance de poe2db.**
+  Luis: «el parche está en poe2db». Las fuentes de datos seguían igual (RePoE
+  0.5.5.10, árbol 0.5.5, PoB2 v0.23.1, foro sin hilos nuevos, notas iguales),
+  pero la página de avance `poe2db.tw/us/Conquerors_of_Wraeclast_gems` tiene
+  90 gemas nuevas con nombre, etiquetas, arma, nivel de tallado («Tier») y
+  texto, y hasta ahora no se usaba. **Hecho, en main sin subir:**
+  - `npm run data:gems:avance` (`scripts/refresh-gem-preview.poe2db.ts`) lee
+    esa página y escribe `server/data/gemsPreview.json`: 64 habilidades y 26
+    asistencias. Las etiquetas pasan a español con la tabla `GemTags` del
+    juego. Se saltan las 6 fichas de la 0.5.5 que la página repite.
+  - `server/advice/gemPreview.ts` las añade a las del juego al cargar
+    (`loadGemData` y `loadEnglishGemLocale`), solo las que el juego no trae
+    y solo mientras `gems.es.json` sea de una versión 0.x. Llevan
+    `preview: true`.
+  - **Duelista y Sombra ya tienen botones de habilidad** en el alta, en el
+    árbol y en «Monta tu build» (grupos «Espada» 14, «Daga» 12, «Trampa» 8).
+    El alta dice de la Sombra «Además tiene 8 habilidades de trampa»
+    (`CLASS_SECOND_GROUP`). `CLASS_ANNOUNCED_START` queda vacía.
+  - **Se dice que es un avance, sin ponerlo delante:** una línea bajo los
+    botones del alta, al pie de «Monta tu build», en la tarjeta de asistencias
+    y al final de las respuestas del Mentor que nombran una de esas gemas
+    (`server/mentor/previewNotice.ts`).
+  - **Límites, a propósito:** solo hay inglés (poe2db no las tiene en
+    español; no se traduce a mano); las cifras son las del nivel de gema que
+    se enseñó; las asistencias nuevas entran sin grado y las reglas no las
+    aconsejan (el Mentor sí contesta «¿qué hace Elemental Penetration?»);
+    26 habilidades no dicen nivel de tallado o arma y no salen en las listas
+    (Intimidate, Blood Rage, los estandartes, las de ascendencia…); para una
+    habilidad del avance las asistencias se eligen solo por etiquetas.
+  - Probado: recorrido de una Sombra nueva en móvil (alta → Viper Strike →
+    árbol → asistencias → «Monta tu build»), preguntas al Mentor en los dos
+    idiomas, 2341 pruebas y `npm run build` con la IA apagada.
+  - **Sigue sin estar en poe2db** (mirado otra vez): zonas de los actos 5 y 6
+    (`/us/Act_5` enseña 0 zonas y misiones a medio hacer de la 0.5.5), el
+    árbol con nombres (`/passive-1.0/` solo trae posiciones), y el español.
+  - **El 11:** `npm run data:gems` y borrar `server/data/gemsPreview.json`
+    (salta la prueba que lo pide). Ver el paso 3.
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.

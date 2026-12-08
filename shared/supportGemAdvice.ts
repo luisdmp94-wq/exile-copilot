@@ -30,6 +30,11 @@ export const GemSkillSchema = z.object({
   reserve: z.string().nullable(),
   description: z.string(),
   effects: z.array(z.string()),
+  /**
+   * Gema del avance de la 1.0 (`server/advice/gemPreview.ts`): aún no está en
+   * los archivos del juego y solo hay texto en inglés.
+   */
+  preview: z.boolean().optional(),
 });
 export type GemSkill = z.infer<typeof GemSkillSchema>;
 
@@ -1236,7 +1241,8 @@ export const SupportAdviceOptionSchema = z.object({
 export type SupportAdviceOption = z.infer<typeof SupportAdviceOptionSchema>;
 
 export const SupportAdviceResponseSchema = z.object({
-  skill: z.object({ name: z.string(), tags: z.array(z.string()) }),
+  /** `preview`: la habilidad es del avance de la 1.0 (solo sus etiquetas y un texto en inglés). */
+  skill: z.object({ name: z.string(), tags: z.array(z.string()), preview: z.boolean().optional() }),
   /** Si es una metahabilidad: qué habilidades lleva engarzadas, además de asistencias. */
   sockets: SocketedSkillsSchema.nullable().default(null),
   /** null cuando ninguna asistencia cumple las condiciones. */

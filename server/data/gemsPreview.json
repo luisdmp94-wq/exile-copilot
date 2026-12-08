@@ -1,0 +1,2163 @@
+{
+ "source": "poe2db, avance de la 1.0 (lo que Grinding Gear Games ha enseñado antes del parche)",
+ "sourceUrl": "https://poe2db.tw/us/Conquerors_of_Wraeclast_gems",
+ "patch": "1.0",
+ "fetchedAt": "2026-12-07",
+ "skills": [
+  {
+   "slug": "Covenant_of_Ghorr",
+   "name": "Covenant of Ghorr",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "Esbirro",
+    "AdE",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Forms a Covenant of Ghorr that drains your life while active to create a Swarm of Withering Bloatflies every few seconds. You and Allies deal more Damage over Time and recover Life on Kill while within the Covenant.",
+   "effects": [
+    "Spawns a Swarm every 2 seconds",
+    "Modifiers to Cooldown Recovery Rate also apply to Swarm spawn frequency",
+    "Swarm duration is 6 seconds",
+    "Covenant Buff grants 15% more Damage over Time",
+    "Covenant Buff grants Recover 1% of maximum Life on Kill",
+    "Covenant radius is 4 metres",
+    "Covenant duration is 10 seconds",
+    "Limit 1 Covenant"
+   ]
+  },
+  {
+   "slug": "Covenant_of_Beidat",
+   "name": "Covenant of Beidat",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "AdE",
+    "Físico",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Forms a Covenant of Beidat, draining your Mana while active and sacrificing all your Undead Minions on Cast to grant you Tribute of Beidat. You and Allies deal more Spell Damage and recover Mana on Kill while within the Covenant.",
+   "effects": [
+    "Sacrifices your Undead Minions when Cast to grant Tribute of Beidat for 13.6 seconds per Undead Minion Sacrificed",
+    "Covenant Buff grants 11% more Spell Damage",
+    "Covenant Buff grants Recover 1% of maximum Mana on Kill",
+    "Covenant radius is 4 metres",
+    "Covenant duration is 8 seconds",
+    "Limit 1 Covenant"
+   ]
+  },
+  {
+   "slug": "Covenant_of_KTash",
+   "name": "Covenant of K'Tash",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "AdE",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Forms a Covenant of K'Tash that drains your Energy Shield and interrupts Energy Shield Recharge while it is active. You and Allies have more Minion Damage and recover Energy Shield on Kill while within the Covenant. All Allied Minions within the Covenant gain a Soul when any Ally within the Covenant Kills.",
+   "effects": [
+    "Covenant Buff grants a Soul to all Minions within the Covenant on Kill",
+    "Covenant Buff grants 11% more Minion Damage",
+    "Covenant Buff grants Recover 1% of maximum Energy Shield on Kill",
+    "Covenant radius is 4 metres",
+    "Covenant duration is 10 seconds",
+    "Limit 1 Covenant"
+   ]
+  },
+  {
+   "slug": "Demon_Magus",
+   "name": "Demon Magus",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Esbirro",
+    "Compañero",
+    "Persistente",
+    "Metahabilidad"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Summon a Reviving Demon Magus which casts socketed Spells.",
+   "effects": [
+    "Cost of Spells cast by Minion are paid by you",
+    "Spells cast by Minion cost 50% less",
+    "Minion deals 15% more Damage per different socketed Skill"
+   ]
+  },
+  {
+   "slug": "Summon_Infernal_Hound",
+   "name": "Summon Infernal Hound",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Esbirro",
+    "Persistente",
+    "Orden",
+    "Fuego"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Summon a Reviving Infernal Hound which Ignites enemies near it. Can be Commanded to explode on a target",
+   "effects": []
+  },
+  {
+   "slug": "Arcane_Parry",
+   "name": "Arcane Parry",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Efecto beneficioso",
+    "Ataque",
+    "Persistente",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Físico",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": "30 Espíritu",
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "While active, imbues your Parry with Arcane Force over time. When fully imbued, your next successful Parry will Trigger an Arcane Wave, applying the Parried Debuff to all enemies Hit and enhancing your weapons with Mana Leech for a short duration.",
+   "effects": []
+  },
+  {
+   "slug": "Cloak_of_Darkness",
+   "name": "Cloak of Darkness",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 14,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente"
+   ],
+   "cutGroups": [
+    "Espíritu"
+   ],
+   "weapon": null,
+   "reserve": "60 Espíritu",
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "14",
+   "description": "Coalesce the shadows around you to protect you from harm While active, any Darkness that you consume will be converted into Guard.",
+   "effects": [
+    "Gain 10 Guard per Darkness consumed",
+    "Guard duration is 4 seconds"
+   ]
+  },
+  {
+   "slug": "Scapegoat",
+   "name": "Scapegoat",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente",
+    "Activación",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "18",
+   "description": "When you're caught in a sticky situation, a decoy is the perfect tool to throw pursuers off the scent. While active, being Hit Triggers the creation of a Shade near you.",
+   "effects": [
+    "Shades have 1433 maximum Life"
+   ]
+  },
+  {
+   "slug": "Dart_Traps",
+   "name": "Dart Traps",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Activación",
+    "Proyectil",
+    "Peligro"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "18",
+   "description": "This skill is Triggered when your Hazards are activated, and fires Maiming and Poisoning darts in a cross pattern",
+   "effects": [
+    "Hits inflict Poison",
+    "Maim on Hit",
+    "Fires 4 Projectiles in a circle"
+   ]
+  },
+  {
+   "slug": "Explosive_Grenade",
+   "name": "Explosive Grenade",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Proyectil",
+    "Granada",
+    "Fuego",
+    "Detonadora"
+   ],
+   "cutGroups": [
+    "Ballesta"
+   ],
+   "weapon": "Crossbow",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Fire a bouncing Grenade that unleashes a devastating fiery blast when its fuse expires",
+   "effects": [
+    "Detonation Time is 3 seconds",
+    "Converts 80% of Physical damage to Fire damage",
+    "Consumes 5 Heat if possible to",
+    "Gain 50% of damage as Fire damage",
+    "If firing multiple Projectiles, uses cooldown once for each",
+    "Projectiles cannot Fork",
+    "Explosion radius is 2.3 metres"
+   ]
+  },
+  {
+   "slug": "Scrap_Collector",
+   "name": "Scrap Collector",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 4,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente",
+    "Remanente"
+   ],
+   "cutGroups": [
+    "Espíritu"
+   ],
+   "weapon": null,
+   "reserve": "30 Espíritu",
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "12",
+   "description": "Scavenge the battlefield for scrap parts to use as explosives. While active, your Traps and Grenades leave behind Scrap Remnants when they detonate. Collecting Scraps will let you gain Ordnance which allow extra uses of your Trap and Grenade cooldowns.",
+   "effects": [
+    "58% Surpassing Chance to spawn a Scrap Part Remnant when one of your Grenades or Traps Detonates",
+    "Scrap Remnants last for 8 seconds",
+    "Gain an Ordnance after collecting 4 Scrap Parts",
+    "Ordnance can be used to bypass the cooldown of Grenade and Trap Skills",
+    "Maximum 3 Ordnance"
+   ]
+  },
+  {
+   "slug": "Guillotine",
+   "name": "Guillotine",
+   "kind": "skill",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Embate",
+    "Físico",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": "Any Martial Weapon",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Manifest the Executioner's guillotine to Slam your target after a short delay, dealing immense Bleeding damage and Culling enemies if their life is low enough. Enemies around you that can be Culled will be highlighted.",
+   "effects": [
+    "Culling Strike",
+    "Can't be Evaded",
+    "Inflicts Bleeding on Hit",
+    "Impact radius is 2.2 metres",
+    "5% chance per enemy Power to gain Executioner for 20 seconds on Killing Blow",
+    "Guillotine fall delay is 2.5 seconds"
+   ]
+  },
+  {
+   "slug": "Rain_of_Steel",
+   "name": "Rain of Steel",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 13,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Proyectil",
+    "Activación",
+    "Sostenida",
+    "Duración",
+    "Condicional"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Build Glory by Heavy Stunning enemies. When you have maximum Glory, you can call forth a hail of swords at the target location. Each sword damages enemies as it lands and leaves behind a Buried Blade.",
+   "effects": []
+  },
+  {
+   "slug": "Honourbound_Blade",
+   "name": "Honourbound Blade",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Generate Valour in combat to become Honourbound, causing your Strikes to consume Valour to launch forward Waves of Justice.",
+   "effects": []
+  },
+  {
+   "slug": "Liberators_Chariot",
+   "name": "Liberator's Chariot",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Estandarte",
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Físico",
+    "Duración",
+    "Canalización",
+    "Viaje",
+    "Condicional"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Build Glory by Attacking enemies. When you have maximum Glory, you may Channel to ride into battle on the Liberator's Chariot, causing significant Stun buildup, pushing through enemies and exploding when crashing into obstacles that cannot be pushed. A Banner is placed on the Chariot while Channelling and remains for a duration after the charge ends.",
+   "effects": []
+  },
+  {
+   "slug": "Summon_Squire",
+   "name": "Summon Squire",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Esbirro",
+    "Compañero",
+    "Persistente",
+    "Metahabilidad"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Summon a Reviving Companion to aid you in combat. Your Squire can be given equipment in the Skills Panel and will use socketed Skills.",
+   "effects": [
+    "Is one level lower than you",
+    "Has 78 to all Attributes",
+    "Has +25 to each Attribute per Socketed Gem which requires that Attribute, doubled for Single-Attribute Gems",
+    "Can only use Non-Talisman Melee Martial Weapons",
+    "Can only use Melee Attacks, Warcries and Marks",
+    "Deal 20% more Damage for each different Skill your Squire has used in the past 8 seconds"
+   ]
+  },
+  {
+   "slug": "Karui_Standard",
+   "name": "Karui Standard",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Efecto beneficioso",
+    "Persistente",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Embate",
+    "Activación",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Your placed Banners periodically thrust Earthen protrusions from the ground. Warcries performed near these protrusions will cause them to shatter, Slamming surrounding enemies and Buffing nearby Allies.",
+   "effects": []
+  },
+  {
+   "slug": "Vaal_Standard",
+   "name": "Vaal Standard",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "Efecto beneficioso",
+    "Persistente",
+    "AdE",
+    "Activación",
+    "Físico",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Your placed Banners periodically forms fields of Blood Ground, dealing damage over time and applying Corrupted Blood to enemies in its area of effect, and Buffing Allies that enter them for a short time.",
+   "effects": []
+  },
+  {
+   "slug": "Maraketh_Standard",
+   "name": "Maraketh Standard",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Efecto beneficioso",
+    "Persistente",
+    "AdE",
+    "Activación",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Your placed Banners periodically kick up Whirlwinds, Slowing enemies and Blinding them in its area of effect. Entering or leaving the Whirlwind collapses it, dealing damage, causing Knockback and Buffing nearby Allies.",
+   "effects": []
+  },
+  {
+   "slug": "Ezomyte_Standard",
+   "name": "Ezomyte Standard",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente",
+    "AdE",
+    "Aura",
+    "Metahabilidad"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "The placed banner applies socketed Curse Skills to enemies within its area of effect.",
+   "effects": [
+    "The banner's Aura also applies socketed Curse Skills to enemies.",
+    "Supported Curses have 21% reduced Magnitude."
+   ]
+  },
+  {
+   "slug": "Pyromantic_Pact",
+   "name": "Pyromantic Pact",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente",
+    "Fuego"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Causes your Non-Channelling Spells to cost additional mana based on your maximum Mana and deal extra Fire damage based on your current Mana, both doubled while you have High Mana.",
+   "effects": [
+    "Non-Channelling Spells Gain 4% of Damage as extra Fire damage for each 100 current Mana you have",
+    "Non-Channelling Spells cost an additional 6.8% of your maximum Mana",
+    "Effects are Doubled while you have High Mana"
+   ]
+  },
+  {
+   "slug": "Engulf_in_Darkness",
+   "name": "Engulf in Darkness",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Activación",
+    "Duración",
+    "Remanente"
+   ],
+   "cutGroups": [],
+   "weapon": "Any Martial Weapon, Unarmed",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "18",
+   "description": "Inflicts the Engulfed in Darkness Debuff. Explodes, dealing Attack damage if the target dies, or is Immobilised while Engulfed. The explosion leaves behind a Remnant that grants 5 Darkness when collected. Impaling an Engulfed enemy also grants 1 Darkness.",
+   "effects": [
+    "Remnants last for 12 seconds",
+    "Explosion radius is 1.8 metres",
+    "Engulfed in Darkness duration is 6 seconds"
+   ]
+  },
+  {
+   "slug": "Viper_Strike",
+   "name": "Viper Strike",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Activación",
+    "Caos"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Perform a noxious stab that Poisons enemies. If the target is further away, dash to them and Trigger Virulent Burst in addition to the stab. Ambushing a target Empowers your next few Melee Attacks to also Trigger Virulent Burst the first time they Hit a target.",
+   "effects": []
+  },
+  {
+   "slug": "Contingency_Plan",
+   "name": "Contingency Plan",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 11,
+   "tags": [
+    "Efecto beneficioso"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Refresh all your Traps' cooldowns, and Empower the next few Traps you throw to deal more damage. Does not break Stealth.",
+   "effects": [
+    "36% increased Cooldown Recovery Speed",
+    "Empowered Traps deal 22% increased Damage"
+   ]
+  },
+  {
+   "slug": "Whirling_Blades",
+   "name": "Whirling Blades",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 7,
+   "tags": [
+    "Ataque",
+    "Proyectil",
+    "Físico"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Spin forward and throw a volley of knives in a spiral around you, Impaling targets Hit. Multiple knives can hit the same target. When Ambushing, throws additional knives based on the amount of Darkness expended.",
+   "effects": [
+    "Fires 20 projectiles",
+    "Fires 1 additional projectile for each Darkness spent when Ambushing",
+    "Fires 35% more projectiles while Dual Wielding",
+    "250% more magnitude of Impale",
+    "Inflicts Impale on Hit"
+   ]
+  },
+  {
+   "slug": "Whispers_of_the_Damned",
+   "name": "Whispers of the Damned",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Grito de guerra",
+    "AdE",
+    "Caos",
+    "Duración"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Whisper a malediction that condemns all who hear it to a shared fate. Chaos damage dealt to one linked target causes every other linked targets to Lose Life equal to the Chaos damage dealt. Also Empowers your subsequent Attacks to deal extra Chaos damage. Does not break Stealth",
+   "effects": [
+    "Warcry radius is 6 metres",
+    "Links enemies' fates for 8 seconds",
+    "Empowers 1 Attack for every 10 Power of enemies in range, counting up to 50 Power",
+    "Empowered Attacks gain 42% of their damage as extra Chaos damage"
+   ]
+  },
+  {
+   "slug": "Nightmare",
+   "name": "Nightmare",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Duración",
+    "Condicional"
+   ],
+   "cutGroups": [],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Build Glory by creating Shades. When you have maximum Glory, invoke unspeakable powers to create a new Shade, then transform all of your Shades into invulnerable creatures of nightmare. These demonic shades act on their own and no longer copy your Skills, but can move and Attack freely until the energy animating them expires.",
+   "effects": []
+  },
+  {
+   "slug": "Blood_Rage",
+   "name": "Blood Rage",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Efecto beneficioso",
+    "Condicional"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Overcome the fury of battle to consume all your current Rage to gain Frenzy Charges.",
+   "effects": [
+    "Consumes all Rage on use",
+    "5% Surpassing Chance to gain a Frenzy Charge per Rage Consumed"
+   ]
+  },
+  {
+   "slug": "Molten_Forge",
+   "name": "Molten Forge",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Embate",
+    "Activación",
+    "Sostenida",
+    "Duración"
+   ],
+   "cutGroups": [],
+   "weapon": "One Hand Mace, Two Hand Mace",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "1",
+   "description": "Call down an Anvil from the sky, Slamming into the ground after a delay. Striking the Anvil creates a damaging shockwave, and builds up Forged in Flame on your Weapon, causing your Slam Skills to deal bonus Fire damage. When Ignited, the Anvil's shockwaves have increased area of effect and extra Fire Damage.",
+   "effects": []
+  },
+  {
+   "slug": "Soul_Extraction",
+   "name": "Soul Extraction",
+   "kind": "skill",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "AdE",
+    "Sostenida",
+    "Caos",
+    "Duración",
+    "Canalización"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "9",
+   "description": "Reach forward your hand and tear the souls of enemies in front of you, dealing Chaos Damage. Removes Decay on the enemy in order to do massively increased Damage.",
+   "effects": [
+    "Cone Length is 3.8 metres",
+    "Deals 18.1 Chaos damage per second",
+    "Deals +334.5 Chaos damage per second if target has Decay",
+    "Removes 334.5 Decay from targets per second"
+   ]
+  },
+  {
+   "slug": "Duplicity",
+   "name": "Duplicity",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Activación",
+    "Duración",
+    "Canalización",
+    "Remanente"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger & Parrying Shield, Dual Daggers",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "9",
+   "description": "Prepare yourself to bait an attack and take advantage. The next time a nearby enemy would Hit you, Trigger Engulf in Darkness on them and other enemies in the vicinity, and teleport behind them in Stealth, leaving a Shade in your position to take the Hit instead and retaliate. Avoiding damage in this way causes you to accumulate Heavy Stun buildup, and none of this Skill's other effects will occur if the Hit Heavy Stuns you.",
+   "effects": []
+  },
+  {
+   "slug": "Blade_Vortex",
+   "name": "Blade Vortex",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 11,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Sostenida",
+    "Físico",
+    "Duración",
+    "Canalización"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Channel to periodically Extract Impales from targets in a large radius around you, creating blades that are pulled into orbit around you. These blades disintegrate after Hitting enemies a fixed number of times, but continue orbiting if you stop Channelling. Your weapon also orbits you as a blade while Channelling, but returns to your hand when you stop.",
+   "effects": []
+  },
+  {
+   "slug": "Blade_of_Night",
+   "name": "Blade of Night",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Activación",
+    "Duración",
+    "Remanente"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Cleave with your dagger, Trigger Engulf in Darkness on enemies Hit. When Ambushing, dash to your target and Hit all enemies within a wide swathe.",
+   "effects": []
+  },
+  {
+   "slug": "Shroud",
+   "name": "Shroud",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Duración",
+    "Viaje"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Cloak yourself in shadow, dash in the target direction and enter Stealth, Triggering a Shade to appear at your previous location. Targets near the Shade take minor damage and are Blinded, and Unique monsters are Blinded in a much larger radius. This Skill can be used while using other Skills to interrupt them.",
+   "effects": []
+  },
+  {
+   "slug": "Ethereal_Knives",
+   "name": "Ethereal Knives",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "Proyectil",
+    "Físico",
+    "Caos"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Flip backwards and throw a fan of daggers, multiple of which can Hit the same target, damaging and Impaling them. Using this Skill from Stealth does not break Stealth or backflip, and throws spectral knives in a tighter spread. The spectral knives do not Hit targets or deal damage, but inflict powerful Spectral Impales.",
+   "effects": []
+  },
+  {
+   "slug": "Shadow_Assault",
+   "name": "Shadow Assault",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Strike rapidly three times, with the Final Strike creating a Shade that dashes through enemies, and causing any other Shades you have to teleport to the target and repeat the dash. When Ambushing, dash to target and immediately perform the Final Strike.",
+   "effects": []
+  },
+  {
+   "slug": "Detonate",
+   "name": "Detonate",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Detonadora"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "9",
+   "description": "Trigger all of your placed Traps, causing them to detonate in the order in which you placed them with more damage and area of effect. If you use this Skill from Stealth, all of the detonations count as Ambushing, and gain damage from your Darkness.",
+   "effects": [
+    "Has no Sockets",
+    "Traps Triggered have 26% more area of effect"
+   ]
+  },
+  {
+   "slug": "Cluster_Trap",
+   "name": "Cluster Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 13,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Proyectil",
+    "Activación",
+    "Físico",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Throw a Trap that fires a mass of small bomb Projectiles when Triggered. The bombs explode after a delay, or when Detonated. Both the Trap and the bombs Impale enemies with shrapnel when they explode.",
+   "effects": []
+  },
+  {
+   "slug": "Electrocution_Trap",
+   "name": "Electrocution Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Rayo",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Throw a Trap that discharges a blast of electricity when Triggered, Electrocuting targets caught in the blast. Any Impale on targets Hits is Electrified, causing it to deal extra Lightning damage and also Electrocute when Extracted.",
+   "effects": []
+  },
+  {
+   "slug": "Freezing_Trap",
+   "name": "Freezing Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Proyectil",
+    "Activación",
+    "Hielo",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Throw a Trap that emits an icy burst followed by a series of smaller explosions when Triggered, with very high potential to Freeze targets. Extracting Impale from a target Triggers an Ice Fragment to fly out, and explode after a short delay.",
+   "effects": []
+  },
+  {
+   "slug": "Concussive_Trap",
+   "name": "Concussive Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Duración",
+    "Compensación",
+    "Peligro",
+    "Viento"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup. Frozen targets Hit have their icy coating shattered into an explosion, Ignited targets release a cone of embers that Spread the Ignite as Ignited Ground, and any gas clouds in the area are expanded.",
+   "effects": []
+  },
+  {
+   "slug": "Null_Trap",
+   "name": "Null Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 11,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Caos",
+    "Duración",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Throws a Trap that rips a hole in space when Triggered, dealing chaos damage and Triggering Engulf In Darkness on each target hit.",
+   "effects": []
+  },
+  {
+   "slug": "Pestilent_Volley",
+   "name": "Pestilent Volley",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Proyectil",
+    "Caos",
+    "Duración",
+    "Compensación"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Jump back and throw multiple knives, which stick into their target or terrain and explode after a short delay. Knives lodged in a Poisoned enemy create a Gas Cloud in the same area, Spreading the largest active Poison affecting the enemy the knife lodged in. The cloud will detonate if hit by a Detonator skill or Ignited Ground, creating a fiery explosion.",
+   "effects": []
+  },
+  {
+   "slug": "Fire_Trap",
+   "name": "Fire Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Fuego",
+    "Detonadora",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Throw a Trap that deals Fire damage when Triggered and is particularly effective at Igniting targets.",
+   "effects": []
+  },
+  {
+   "slug": "Shrapnel_Trap",
+   "name": "Shrapnel Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Peligro"
+   ],
+   "cutGroups": [],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "1",
+   "description": "Throw a Trap that sprays shards of metal when Triggered, damaging and impaling nearby enemies.",
+   "effects": []
+  },
+  {
+   "slug": "Poison_Trap",
+   "name": "Poison Trap",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 7,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Trampa",
+    "Activación",
+    "Fuego",
+    "Caos",
+    "Detonadora",
+    "Peligro"
+   ],
+   "cutGroups": [
+    "Trampa"
+   ],
+   "weapon": "Trap",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Throw a Trap that spews Poisonous gas when Triggered. The cloud will detonate if hit by a Detonator skill or Ignited Ground, creating a fiery explosion.",
+   "effects": []
+  },
+  {
+   "slug": "Shadow_Extraction",
+   "name": "Shadow Extraction",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 7,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe"
+   ],
+   "cutGroups": [
+    "Daga"
+   ],
+   "weapon": "Dagger",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Spin forward, Hitting targets around you twice. Hitting an enemies that is Engulfed in Darkness Consumes the Debuff, manifesting a Shade that backstabs the enemy.",
+   "effects": []
+  },
+  {
+   "slug": "Eclipse",
+   "name": "Eclipse",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 13,
+   "tags": [
+    "Hechizo",
+    "Efecto beneficioso",
+    "Condicional"
+   ],
+   "cutGroups": [],
+   "weapon": "Any Martial Weapon, Unarmed",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Build Glory by gaining Darkness, When you have maximum Glory, you may entreat Prospero for aid, binding your Shades to your will. While the Skill lasts, every Attack you make counts as being used from Stealth and your Shades cannot expire. However, your Darkness drains at an accelerating rate, and the Skill ends when you run out.",
+   "effects": [
+    "Requires 100 Glory to use",
+    "Attacks count as being used from Stealth and expending maximum Darkness",
+    "Shades' durations are paused",
+    "After the first 4 seconds, drains 6 Darkness per second, increasing by 40% each second"
+   ]
+  },
+  {
+   "slug": "Grim_Bargain",
+   "name": "Grim Bargain",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 8,
+   "tags": [
+    "Efecto beneficioso",
+    "Persistente"
+   ],
+   "cutGroups": [
+    "Espíritu"
+   ],
+   "weapon": null,
+   "reserve": "60 Espíritu",
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "8",
+   "description": "You've made a dark deal with Prospero. While active, you gain Darkness on Critical Hit and your Darkness is more powerful.",
+   "effects": [
+    "Gain 5 Darkness on Critical Hit",
+    "Skills that consume Darkness count as consuming 10% increased amount of Darkness"
+   ]
+  },
+  {
+   "slug": "Bloodied_Blade",
+   "name": "Bloodied Blade",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Físico",
+    "Canalización"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Whirl forward and perform two slashing Strikes. Hitting a Parried target causes an explosion of gore that inflicts Bleeding, and consuming a Frenzy Charge to use this Skill causes the explosion from every target Hit. Holding down the Skill places you in Ready Stance, or Blood Stance if it inflicted Bleeding.",
+   "effects": []
+  },
+  {
+   "slug": "Sand_Scour",
+   "name": "Sand Scour",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Sostenida",
+    "Canalización"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Step backwards and slash forward while flinging sand, Blinding enemies and Heavy Stunning enemies that are Primed for Stun. Consumes a Frenzy Charge if possible to additionally fire Sand Disks. This Skill can be used while using other Skills to interrupt them, and can be held to enter Ready Stance after use, or Sand Stance instead if an enemy was Heavy Stunned or a Frenzy Charge was Consumed.",
+   "effects": []
+  },
+  {
+   "slug": "Engage",
+   "name": "Engage",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Stab forward with your weapon, causing Knockback and Stun buildup. Hitting an enemy that has been Parried Consumes the Debuff to cause an explosion around them and grant you a Frenzy Charge. This Skill can be used while using other Skills to interrupt them.",
+   "effects": []
+  },
+  {
+   "slug": "Charged_Slash",
+   "name": "Charged Slash",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 1,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Proyectil",
+    "Rayo"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Slash in front of you, dealing Shocking Hits. If used from Ready Stance, instead perform a spinning slash that creates Chaining Projectiles of electricity. Charges Buried Blades on Hit.",
+   "effects": []
+  },
+  {
+   "slug": "Earthrend",
+   "name": "Earthrend",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Sostenida",
+    "Duración"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Gouge the ground with your sword, creating a damaging fissure that causes a blade to erupt at its terminus. If used from Ready Stance, instead create a series of blades along the length of the fissure.",
+   "effects": []
+  },
+  {
+   "slug": "Haemorrhage",
+   "name": "Haemorrhage",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Físico",
+    "Compensación"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Perform a series of three extended slashes that open wounds in your target. Bleeding targets Hit have their Bleeding Ruptured, causing the Bleeding damage to be dealt more quickly. The Final Strike has a longer range, Ruptures more Bleeding, and is performed immediately if you use this Skill from Ready Stance. Hitting a Bleeding target causes its blood to erupt in an explosion of gore.",
+   "effects": []
+  },
+  {
+   "slug": "Intimidate",
+   "name": "Intimidate",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 3,
+   "tags": [
+    "Ataque",
+    "Grito de guerra",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Nova"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Perform a Warcry, Intimidating nearby enemies and Empowering subsequent Melee Attacks to Trigger a damaging shockwave on Hit. This Skill's cooldown can be bypassed by expending an Endurance Charge",
+   "effects": []
+  },
+  {
+   "slug": "Blade_Plunge",
+   "name": "Blade Plunge",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Sostenida",
+    "Físico",
+    "Duración",
+    "Canalización"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "Single Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Plunge your blade into the ground, damaging nearby targets and sending out multiple fissures that Trigger Buried Blade when they end. All Buried Blades explode after you finish Channelling. Channelling for an additional attack time primes the Buried Blades, causing their explosions to deal more damage in a larger area. Using this Skill from Blood Stance or Sand Stance creates Blood Pools or sand disks around the Buried Blades, damaging nearby enemies for as long as you hold the Skill.",
+   "effects": []
+  },
+  {
+   "slug": "Rending_Dash",
+   "name": "Rending Dash",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Físico",
+    "Viaje",
+    "Compensación"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Dash through an enemy or target location, dealing damage as you travel. Wind Blades on enemies Hit activate immediately and deal extra damage, and enemies suffering from Blood Loss lose extra life. Can be used in Ready Stance without breaking the stance.",
+   "effects": [
+    "Wind Blades on targets Hit immediately Activate, dealing 50% more damage",
+    "Consumes the target's Blood Loss to cause it to Lose Life equal to 70% of consumed Blood Loss at a rate of 10% of maximum Life per second",
+    "Dash width is 1.2 metres"
+   ]
+  },
+  {
+   "slug": "Perforate",
+   "name": "Perforate",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 5,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Sostenida",
+    "Físico"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Stab forward three times in rapid succession. The Final Strike in the sequence drills forward, causing rapid additional Hits that inflict Bleeding. Using this Skill from Ready Stance immediately performs the Final Strike, and additionally causes the drill's first Hit against each enemy to release a Blood Nova if you are in Blood Stance or Sand Disks if you are in Sand Stance.",
+   "effects": []
+  },
+  {
+   "slug": "Cyclone",
+   "name": "Cyclone",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 7,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Sostenida",
+    "Canalización",
+    "Viento"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "Dual Swords, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "20 (Max)",
+   "description": "Channel to spin rapidly, damaging targets around you and moving forward. Overlapping an Elemental Ground Surface takes on that Element, applying the Elemental Ground Surface's Debuff to enemies Hit. Using this Skill from Blood or Sand Stances causes blood waves or sand disks to fly out for the first few seconds of Channelling.",
+   "effects": []
+  },
+  {
+   "slug": "Slicing_Winds",
+   "name": "Slicing Winds",
+   "kind": "skill",
+   "attribute": null,
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Físico",
+    "Viento"
+   ],
+   "cutGroups": [],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "5",
+   "description": "Perform a series of slashes forward that project solid wind, dealing damage and applying Wind Blades to enemies Hit.",
+   "effects": []
+  },
+  {
+   "slug": "Echoing_Strikes",
+   "name": "Echoing Strikes",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Hechizo",
+    "Efecto beneficioso",
+    "Duración"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "1",
+   "description": "Become swift and deadly, Consuming your Frenzy Charges on use to Empower your next Strike to create afterimages that use that same Strike in additional locations.",
+   "effects": [
+    "Empower duration is 10 seconds",
+    "50% less damage with Afterimages",
+    "Creates 2 afterimages and 1 additional afterimage per Frenzy Charge Consumed"
+   ]
+  },
+  {
+   "slug": "Blade_Conduit",
+   "name": "Blade Conduit",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 9,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Rayo",
+    "Duración",
+    "Nova"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "One Hand Sword, Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Use your Sword as a conduit for Lightning, calling down a surging Nova around you, leaving behind Shocked Ground.",
+   "effects": [
+    "Converts 100% of Physical damage to Lightning damage",
+    "Explosion and Shocked Ground radius are 3 metres",
+    "Shocked Ground duration is 4 seconds"
+   ]
+  },
+  {
+   "slug": "Worldcutter",
+   "name": "Worldcutter",
+   "kind": "skill",
+   "attribute": null,
+   "grade": 11,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Cuerpo a cuerpo",
+    "Golpe",
+    "Duración",
+    "Canalización",
+    "Fases"
+   ],
+   "cutGroups": [
+    "Espada"
+   ],
+   "weapon": "Two Hand Sword",
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Channel to encase your sword with power and release to cleave the world in twain. Each Stage increases the area and damage of Strike. This Skill has its own Attack time.",
+   "effects": []
+  }
+ ],
+ "supports": [
+  {
+   "slug": "Amplification",
+   "name": "Amplification",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Rayo"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Amplification",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports any skill that Hits enemies, making its Shocks more effective.",
+   "effects": [
+    "30% increased Magnitude of Shocks inflicted with Supported Skills"
+   ]
+  },
+  {
+   "slug": "Surprise_Attack",
+   "name": "Surprise Attack",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Blind",
+   "costMultiplier": "110%",
+   "shownLevel": null,
+   "description": "Supports any skill that Hits enemies, causing it to Blind on Hit against enemies on full life.",
+   "effects": [
+    "Supported Skills Blind full life Enemies on Hit"
+   ]
+  },
+  {
+   "slug": "Find_Weakness",
+   "name": "Find Weakness",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Ambush",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports any Skill that Hits, causing them to apply Critical Weakness to targets on full life.",
+   "effects": [
+    "Supported Skills inflicts 10 Critical Weakness on Hit against Enemies on Full Life"
+   ]
+  },
+  {
+   "slug": "Ancestral_Crescendo",
+   "name": "Ancestral Crescendo",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Cuerpo a cuerpo",
+    "Golpe"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Crescendo",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports Strikes that perform a Final Strike at the end of a combination of attacks, causing the Final Strike to be Ancestrally Boosted.",
+   "effects": [
+    "Final Strike of Supported Skill is Ancestrally Boosted"
+   ]
+  },
+  {
+   "slug": "Vampirism",
+   "name": "Vampirism",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Cuerpo a cuerpo",
+    "Golpe"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Vampirism",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Strikes you use yourself, providing a powerful Vampiric Boost every few seconds. Cannot Support Skills used by Minions.",
+   "effects": [
+    "Supported Skills are Vampirically Boosted once every 6 seconds"
+   ]
+  },
+  {
+   "slug": "Open_Wound_II",
+   "name": "Open Wound II",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Open Wound",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports Attacks that Hit, increasing the duration of Bleeding they inflict and making targets take increased Physical damage from all sources for as long as that Bleed lasts.",
+   "effects": [
+    "Supported Attacks have 15% increased Bleeding duration",
+    "Targets take 15% increased Physical Damage while they are Bleeding from Supported Skills"
+   ]
+  },
+  {
+   "slug": "Open_Wound",
+   "name": "Open Wound",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Open Wound",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports Attacks that Hit, causing targets to take increased Physical damage from all sources while inflicted with Bleeding from those skills.",
+   "effects": [
+    "Targets take 15% increased Physical Damage while they are Bleeding from Supported Skills"
+   ]
+  },
+  {
+   "slug": "Living_Lightning",
+   "name": "Living Lightning",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "Ataque",
+    "Cuerpo a cuerpo",
+    "Activación",
+    "Rayo",
+    "Duración",
+    "Encadenamiento"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Living Lightning",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Skills which Hit. Living Lightning bundles are created when dealing Lightning damage with Supported Skills - bundles of living electricity that target nearby enemies with Chaining bolts. Enemies will not directly engage these bundles of lightning, and can pass through them. Cannot Support Skills used by Minions.",
+   "effects": []
+  },
+  {
+   "slug": "Wind_Blades",
+   "name": "Wind Blades",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "Cuerpo a cuerpo",
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Wind Blades",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports Melee Attacks that Hit and are made with Bladed weapons, causing them to inflict Wind Blades on Hit.",
+   "effects": [
+    "Hits from Supported Skills inflict 1 Wind Blade"
+   ]
+  },
+  {
+   "slug": "Abundant_Remnants_I",
+   "name": "Abundant Remnants I",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Remanente"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Abundant Remnants",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Skills which create Remnants, causing those Skills to create additional Remnants.",
+   "effects": [
+    "25% chance for Supported Skills to create an additional Remnant"
+   ]
+  },
+  {
+   "slug": "Fan_The_Flames",
+   "name": "Fan The Flames",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "Ataque",
+    "AdE",
+    "Activación",
+    "Fuego"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Fan The Flames",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Wind Skills which Hit. Hits with Supported Skills against Ignited targets Trigger a fiery explosion, dealing damage to that target and targets in a cone behind them.",
+   "effects": []
+  },
+  {
+   "slug": "Infernal_Empowerment",
+   "name": "Infernal Empowerment",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Activación",
+    "Fuego"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Infernal Empowerment",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Skills that can Empower Skills other than themselves. Melee Attacks Empowered by Supported Skills will cause targets to Combust when Killed.",
+   "effects": []
+  },
+  {
+   "slug": "From_the_Icy_Brink",
+   "name": "From the Icy Brink",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Esbirro",
+    "Persistente"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Crazed Minions",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Minion Skills which summon Reviving Minions. Supported Minions which have Revived Recently are empowered by the icy cold of death.",
+   "effects": [
+    "Supported Minions cause 200% more Freeze Buildup if they have Revived Recently",
+    "Supported Minions Convert 100% of Physical Damage to Cold Damage if they have Revived Recently",
+    "Supported Minions Gain 40% of Damage as Extra Cold Damage if they have Revived Recently"
+   ]
+  },
+  {
+   "slug": "Overchannel",
+   "name": "Overchannel",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Activación",
+    "Canalización"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Overchannel",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Channelling Skills. Channelling a Supported Skill for long enough causes it to deal more damage. Using a non-Channelling Skill immediately after you finish Channelling Empowers that Skill with the same bonus.",
+   "effects": [
+    "Gain Overchannel after Channelling Supported Skills for 1.5 seconds",
+    "Overchannel grants Skills 15% more damage"
+   ]
+  },
+  {
+   "slug": "Impaling_Blade_II",
+   "name": "Impaling Blade II",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "Copies parent gem level",
+   "description": "Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on Hitting a target in front of you, impaling them.",
+   "effects": [
+    "Impales on Hit",
+    "Blade length is 4 metres"
+   ]
+  },
+  {
+   "slug": "Volatile_Shades",
+   "name": "Volatile Shades",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "Copies parent gem level",
+   "description": "Supports Skills which create Shades, causing them to Trigger an explosion on death.",
+   "effects": [
+    "Explosion radius is 1.6 metres",
+    "Modifiers to Shade Damage also apply to explosion Damage"
+   ]
+  },
+  {
+   "slug": "Glorious_Carnage",
+   "name": "Glorious Carnage",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Glorious Carnage",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Skills which can require Glory, causing them to generate Glory when you kill a target.",
+   "effects": [
+    "Supported Skills generate 1 Glory when you kill an enemy"
+   ]
+  },
+  {
+   "slug": "Malignant_Growth",
+   "name": "Malignant Growth",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Hechizo",
+    "Ataque",
+    "AdE",
+    "Activación",
+    "Planta"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Accelerated Growth",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Plant Skills, causing them to Trigger a bundle of explosive blooming flowers after a delay when they Overgrow.",
+   "effects": []
+  },
+  {
+   "slug": "Elemental_Penetration",
+   "name": "Elemental Penetration",
+   "kind": "support",
+   "attribute": "Int",
+   "grade": null,
+   "tags": [
+    "Rayo",
+    "Hielo",
+    "Fuego"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Elemental Penetration",
+   "costMultiplier": "120%",
+   "shownLevel": null,
+   "description": "Supports any Skill that Hits, making those Hits Penetrate target Elemental resistances.",
+   "effects": [
+    "Supported Skills Penetrate 30% of Enemy Elemental Resistances"
+   ]
+  },
+  {
+   "slug": "Eroding_Sands",
+   "name": "Eroding Sands",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "13",
+   "description": "Supports Skills which create Sand Disks, causing those Sand Disks to Break Armour on Hit.",
+   "effects": [
+    "Hits from Sand Disks Created by Supported Skills Break 88 Armour"
+   ]
+  },
+  {
+   "slug": "Sandstorm",
+   "name": "Sandstorm",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Rayo"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Sandstorm",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Skills which create Sand Disks, causing those Sand Disks to deal extra Lightning damage but less Physical damage.",
+   "effects": [
+    "Sand Disks created by Supported Skills Gain 40% of damage as extra Lightning Damage"
+   ]
+  },
+  {
+   "slug": "Galvanising_Blades",
+   "name": "Galvanising Blades",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Galvanising Blades",
+   "costMultiplier": "130%",
+   "shownLevel": null,
+   "description": "Supports Skills which create Buried Blades, causing you and Allies to gain more damage the more Buried Blades are nearby.",
+   "effects": [
+    "Buried Blades from Supported Skills grant 3% more damage with Melee weapons to you or Allies if within 2 metres",
+    "A maximum of 5 Blades can affect each target"
+   ]
+  },
+  {
+   "slug": "Gouge",
+   "name": "Gouge",
+   "kind": "support",
+   "attribute": "Fue",
+   "grade": null,
+   "tags": [
+    "Ataque",
+    "AdE",
+    "Proyectil",
+    "Activación",
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Gouge",
+   "costMultiplier": null,
+   "shownLevel": null,
+   "description": "Supports Attacks you use yourself, causing them to carve Flesh Chunks from targets when inflicting Bleeding.",
+   "effects": []
+  },
+  {
+   "slug": "Shattering_Parry",
+   "name": "Shattering Parry",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [
+    "Físico"
+   ],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "1",
+   "description": "Supports Skills which apply Parried, causing you to Break Armour on applying the Parried Debuff.",
+   "effects": [
+    "Break 50 Armour on applying the Parried Debuff with Supported Skills"
+   ]
+  },
+  {
+   "slug": "Rending_Blade",
+   "name": "Rending Blade",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": null,
+   "costMultiplier": null,
+   "shownLevel": "2",
+   "description": "Supports Strikes you use yourself, causing a gigantic sword to periodically erupt from the earth on Hitting a target in front of you.",
+   "effects": [
+    "Blade length is 4.5 metres"
+   ]
+  },
+  {
+   "slug": "Conceal",
+   "name": "Conceal",
+   "kind": "support",
+   "attribute": "Des",
+   "grade": null,
+   "tags": [],
+   "cutGroups": [],
+   "weapon": null,
+   "reserve": null,
+   "category": "Conceal",
+   "costMultiplier": "110%",
+   "shownLevel": null,
+   "description": "Supports Skills which can put you into Stealth, causing them to grant you Darkness when they do.",
+   "effects": [
+    "Gain 10 Darkness when you enter Stealth with Supported skills"
+   ]
+  }
+ ]
+}

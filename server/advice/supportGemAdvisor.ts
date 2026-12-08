@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { withGemPreview } from "./gemPreview.js";
 import {
   GemDataSchema,
   buildTheme,
@@ -50,7 +51,8 @@ const ALTERNATIVES_SHOWN = 6;
 
 export function loadGemData(): GemData {
   const raw = readFileSync(fileURLToPath(new URL("../data/gems.es.json", import.meta.url)), "utf8");
-  return GemDataSchema.parse(JSON.parse(raw) as unknown);
+  // Hasta que el juego traiga la 1.0, se añaden las gemas del avance que aún le faltan.
+  return withGemPreview(GemDataSchema.parse(JSON.parse(raw) as unknown));
 }
 
 function buildForPrompt(build: BuildContext | null) {
@@ -207,7 +209,7 @@ export async function adviseSupportGem(
   const shownSkill = localizeSkill(skill, lang, locale);
   const show = (support: GemSupport) => localizeSupport(support, lang, locale);
   const base = {
-    skill: { name: shownSkill.name, tags: skill.tags },
+    skill: { name: shownSkill.name, tags: skill.tags, ...(skill.preview ? { preview: true } : {}) },
     sockets: socketsFor(data, skill, build, lang, locale),
     source: data.source,
     patch: data.patch,

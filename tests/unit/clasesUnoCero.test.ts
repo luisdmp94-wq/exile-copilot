@@ -38,11 +38,11 @@ describe("Duelista y Sombra, las clases de la 1.0", () => {
     expect(source).toContain('Sombra: "Shadow"');
   });
 
-  it("el alta las presenta con lo que dice la web oficial, mientras no haya lista de habilidades", () => {
-    expect(announcedStartFor("Duelista", "es")).toBe("espada");
-    expect(announcedStartFor("Shadow", "es")).toBe("dagas y trampas");
-    expect(announcedStartFor("Sombra", "en")).toBe("daggers and traps");
-    // Las que ya tienen lista se presentan con sus habilidades, no con esto.
+  it("el alta ya las presenta con sus habilidades, no con el texto de «anunciada»", () => {
+    // Desde el 8-12-2026 tienen lista (avance de poe2db): ya no hay ninguna clase solo anunciada.
+    expect(announcedStartFor("Duelista", "es")).toBeNull();
+    expect(announcedStartFor("Shadow", "es")).toBeNull();
+    expect(Object.keys(CLASS_ANNOUNCED_START)).toEqual([]);
     expect(announcedStartFor("Guerrero", "es")).toBeNull();
     expect(announcedStartFor("", "es")).toBeNull();
     // El día que una clase tenga grupo de tallado, se borra de `CLASS_ANNOUNCED_START`.
@@ -94,10 +94,11 @@ describe("Duelista y Sombra, las clases de la 1.0", () => {
 
 /**
  * Habilidades de inicio (botones al dar de alta y en el árbol). Salen de los
- * grupos de tallado de los archivos del juego. El 7-12-2026 (juego 0.5.5.10)
- * no hay grupo de espada ni de daga: Duelista y Sombra escriben su habilidad.
- * El día del parche `npm run data:gems` traerá los grupos nuevos y la primera
- * prueba de aquí fallará a propósito: es el aviso para darles sus botones.
+ * grupos de tallado. El juego 0.5.5.10 no trae grupo de espada ni de daga:
+ * desde el 8-12-2026 los pone el avance de poe2db (`server/advice/gemPreview.ts`,
+ * probado en `gemPreview.test.ts`). El día del parche `npm run data:gems`
+ * traerá los grupos del juego: si se llaman de otra forma, la primera prueba
+ * de aquí fallará a propósito, y es el aviso para ponerles su nombre.
  */
 describe("habilidades de inicio de Duelista y Sombra", () => {
   const known = new Set<string>([...WEAPON_GROUPS, ...SPELL_GROUPS, SPIRIT_GROUP]);
@@ -112,12 +113,12 @@ describe("habilidades de inicio de Duelista y Sombra", () => {
     ).toEqual([]);
   });
 
-  it("mientras no haya grupo nuevo, no tienen lista inventada", () => {
-    // Cuando lleguen los datos, cambiar esto por el grupo de cada una.
-    if (fresh.length > 0) return;
-    expect(starterGroupFor("Duelista")).toBeNull();
-    expect(starterGroupFor("Sombra")).toBeNull();
-    expect(Object.keys(CLASS_STARTER_GROUP)).not.toContain("Duelist");
-    expect(Object.keys(CLASS_STARTER_GROUP)).not.toContain("Shadow");
+  it("cada una tiene su grupo, y ese grupo tiene habilidades", () => {
+    expect(starterGroupFor("Duelista")).toBe("Espada");
+    expect(starterGroupFor("Sombra")).toBe("Daga");
+    for (const group of ["Espada", "Daga", "Trampa"]) {
+      expect(inGame, group).toContain(group);
+      expect(known.has(group), group).toBe(true);
+    }
   });
 });

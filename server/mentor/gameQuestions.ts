@@ -121,13 +121,16 @@ export function isSkillChoiceQuestion(normalizedQuestion: string): boolean {
  * solo valen con esa arma en la mano. «Ocultismo», «Elemental» y «Primalismo»
  * son hechizos y no atan a un arma.
  */
-const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón"]);
+const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga", "Trampa"]);
 const WEAPON_GROUP_EN: Record<string, string> = {
   Maza: "Mace",
   Arco: "Bow",
   Lanza: "Spear",
   Ballesta: "Crossbow",
   Bastón: "Quarterstaff",
+  Espada: "Sword",
+  Daga: "Dagger",
+  Trampa: "Trap",
 };
 
 /** Grupo de las gemas que se tallan con una gema de espíritu sin tallar. */
@@ -591,6 +594,10 @@ export function answerSupportCompareQuestion(
       return en
         ? `• ${shown.name} (can no longer be obtained since 1.0): ${does}${tradeOff}`
         : `• ${shown.name} (ya no se consigue desde la 1.0): ${does}${tradeOff}`;
+    }
+    // Una del avance de la 1.0: aún no se sabe qué grado de gema pide, y no se pone «grado ?».
+    if (support.preview && !support.grade) {
+      return en ? `• ${shown.name} (new in 1.0): ${does}${tradeOff}` : `• ${shown.name} (nueva de la 1.0): ${does}${tradeOff}`;
     }
     return en
       ? `• ${shown.name} (needs an uncut support gem of tier ${grade}): ${does}${tradeOff}`

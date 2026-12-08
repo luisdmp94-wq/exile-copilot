@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { previewLocaleEntries } from "./gemPreview.js";
 import { FORMER_GEM_NAMES } from "../../shared/gemCatalog.js";
 import {
   findSkill,
@@ -43,8 +44,9 @@ export function gemLocaleFrom(entries: GemLocaleEntry[]): GemLocale {
 export function loadEnglishGemLocale(): GemLocale {
   const path = fileURLToPath(new URL("../data/gems.en.json", import.meta.url));
   if (!existsSync(path)) return EMPTY_GEM_LOCALE;
-  const parsed = JSON.parse(readFileSync(path, "utf8")) as { skills?: GemLocaleEntry[]; supports?: GemLocaleEntry[] };
-  const locale = gemLocaleFrom([...(parsed.skills ?? []), ...(parsed.supports ?? [])]);
+  const parsed = JSON.parse(readFileSync(path, "utf8")) as { patch?: string; skills?: GemLocaleEntry[]; supports?: GemLocaleEntry[] };
+  // Las gemas del avance de la 1.0 que el juego aún no trae: las mismas que añade `loadGemData`.
+  const locale = gemLocaleFrom([...(parsed.skills ?? []), ...(parsed.supports ?? []), ...previewLocaleEntries(parsed)]);
   // Un nombre que la gema ya no tiene se reconoce igual: lleva a la misma gema.
   for (const [name, slug] of Object.entries(FORMER_GEM_NAMES)) {
     const key = normalizeGemText(name);

@@ -139,6 +139,7 @@ export function skillChoices(data: GemData, locale: GemLocale, lang: AdviceLang)
         groups: skill.cutGroups ?? [],
         summary: firstSentence(shown.description),
         needsShield: needsShield(skill),
+        ...(skill.preview ? { preview: true } : {}),
       };
     });
 }

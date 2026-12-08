@@ -13,7 +13,8 @@ import { z } from "zod";
 import { exportClassName } from "./passiveTree.js";
 import { GemAttributeSchema, type AdviceLang } from "./supportGemAdvice.js";
 
-export const WEAPON_GROUPS = ["Maza", "Arco", "Lanza", "Ballesta", "Bastón"] as const;
+// «Espada», «Daga» y «Trampa» son de la 1.0 (Duelista y Sombra).
+export const WEAPON_GROUPS = ["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga", "Trampa"] as const;
 export type WeaponGroup = (typeof WEAPON_GROUPS)[number];
 export const SPELL_GROUPS = ["Elemental", "Ocultismo", "Primalismo"] as const;
 export type SpellGroup = (typeof SPELL_GROUPS)[number];
@@ -30,6 +31,9 @@ export const GROUP_LABEL: Record<AdviceLang, Record<string, string>> = {
     Lanza: "lanza",
     Ballesta: "ballesta",
     Bastón: "bastón",
+    Espada: "espada",
+    Daga: "daga",
+    Trampa: "trampa",
     Elemental: "elemental",
     Ocultismo: "ocultismo",
     Primalismo: "primalismo",
@@ -41,6 +45,9 @@ export const GROUP_LABEL: Record<AdviceLang, Record<string, string>> = {
     Lanza: "spear",
     Ballesta: "crossbow",
     Bastón: "quarterstaff",
+    Espada: "sword",
+    Daga: "dagger",
+    Trampa: "trap",
     Elemental: "elemental",
     Ocultismo: "occult",
     Primalismo: "primal",
@@ -64,6 +71,9 @@ const WEAPON_WORDS: ReadonlyArray<{ group: WeaponGroup; pattern: RegExp }> = [
   { group: "Lanza", pattern: / (lanzas?|spears?) / },
   { group: "Bastón", pattern: / (baston|bastones|quarterstaff|quarterstaves) / },
   { group: "Maza", pattern: / (mazas?|mazos?|martillos?|garrotes?|maces?|mauls?|hammers?|clubs?) / },
+  { group: "Espada", pattern: / (espadas?|espadones?|mandobles?|swords?|greatswords?) / },
+  { group: "Daga", pattern: / (dagas?|punales?|daggers?) / },
+  { group: "Trampa", pattern: / (trampas?|traps?) / },
 ];
 /** Armas de quien lanza hechizos: no atan a ninguna habilidad de arma. */
 const CASTER_WORDS = / (baculos?|varitas?|cetros?|staff|staves|wands?|sceptres?|scepters?) /;
@@ -118,6 +128,8 @@ export const SkillChoiceSchema = z.object({
   /** Qué hace, en una frase. */
   summary: z.string(),
   needsShield: z.boolean(),
+  /** Gema del avance de la 1.0: aún no está en los archivos del juego y solo hay texto en inglés. */
+  preview: z.boolean().optional(),
 });
 export type SkillChoice = z.infer<typeof SkillChoiceSchema>;
 
@@ -143,19 +155,30 @@ export const CLASS_STARTER_GROUP: Readonly<Record<string, WeaponGroup | SpellGro
   Witch: "Ocultismo",
   Sorceress: "Elemental",
   Druid: "Primalismo",
+  // 1.0: del avance de poe2db hasta que lleguen los archivos del juego (`server/advice/gemPreview.ts`).
+  Duelist: "Espada",
+  Shadow: "Daga",
 };
 
 /**
- * Clases de la 1.0 que aún no tienen habilidades en los datos (7-12-2026): con
+ * La segunda arma de una clase: la Sombra empieza con daga y además lleva
+ * trampas (web oficial de la 1.0). Solo sirve para decirlo al presentarla; las
+ * primeras habilidades siguen saliendo de `CLASS_STARTER_GROUP`.
+ */
+export const CLASS_SECOND_GROUP: Readonly<Record<string, WeaponGroup>> = {
+  Shadow: "Trampa",
+};
+
+/**
+ * Clases anunciadas que aún no tienen habilidades en los datos (7-12-2026): con
  * qué empiezan, tal como lo dice la web oficial de Grinding Gear Games
  * (pathofexile2.com/es/fullrelease). Sirve para presentarlas en el alta sin
  * inventar su lista. Una clase sale de aquí el día que entra en
  * `CLASS_STARTER_GROUP` (lo vigila `tests/unit/clasesUnoCero.test.ts`).
+ * Vacía desde el 8-12-2026: Duelista y Sombra ya tienen sus habilidades, del
+ * avance de poe2db.
  */
-export const CLASS_ANNOUNCED_START: Readonly<Record<string, { es: string; en: string }>> = {
-  Duelist: { es: "espada", en: "a sword" },
-  Shadow: { es: "dagas y trampas", en: "daggers and traps" },
-};
+export const CLASS_ANNOUNCED_START: Readonly<Record<string, { es: string; en: string }>> = {};
 
 /** Con qué empieza una clase anunciada que aún no tiene lista («Duelista» → «espada»), o null. */
 export function announcedStartFor(characterClass: string | null | undefined, lang: AdviceLang): string | null {
@@ -247,6 +270,8 @@ export interface ClassStyle {
   count: number;
   /** Lo que más se repite entre ellas, de más a menos («ataques», «cuerpo a cuerpo»). Tres, o cuatro si empatan. */
   traits: string[];
+  /** La segunda arma de la clase y cuántas habilidades tiene (las trampas de la Sombra). */
+  also?: { group: WeaponGroup; count: number };
 }
 
 /**
@@ -266,5 +291,13 @@ export function classStyle(choices: readonly SkillChoice[], characterClass: stri
   const ranked = [...counts.entries()].filter(([, count]) => count * 4 >= inGroup.length).sort((a, b) => b[1] - a[1]);
   const cut = ranked[2]?.[1] ?? 0;
   const top = ranked.filter(([, count], index) => index < 3 || count === cut).slice(0, 4);
-  return { group, count: inGroup.length, traits: top.map(([tag]) => STYLE_TAGS[tag][lang]) };
+  const name = exportClassName(characterClass);
+  const second = name ? CLASS_SECOND_GROUP[name] : undefined;
+  const secondCount = second ? choices.filter((skill) => skill.groups.includes(second)).length : 0;
+  return {
+    group,
+    count: inGroup.length,
+    traits: top.map(([tag]) => STYLE_TAGS[tag][lang]),
+    ...(second && secondCount > 0 ? { also: { group: second, count: secondCount } } : {}),
+  };
 }

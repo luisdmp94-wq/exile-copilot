@@ -47,6 +47,7 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
+import { withPreviewNotice } from "./previewNotice.js";
 import {
   answerAscendancyQuestion,
   answerBasicsQuestion,
@@ -1403,7 +1404,10 @@ export async function answerMentorQuery(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies = {},
 ): Promise<MentorAnswer> {
-  const answer = await answerQuery(options, deps);
+  const built = await answerQuery(options, deps);
+  // Si nombra una gema del avance de la 1.0 (aún solo en inglés, de poe2db), se dice al final.
+  const marked = withPreviewNotice(built.answer, deps.gems ?? null, langOf(options));
+  const answer = marked === built.answer ? built : { ...built, answer: marked };
   // Un botón de la web no es una pregunta escrita: no nombra nada.
   if (options.intentHint !== undefined) return answer;
   // «…en los rituales»: de eso no hay datos y se dice antes del consejo, con

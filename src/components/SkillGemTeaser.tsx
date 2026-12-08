@@ -12,6 +12,8 @@ const TEXT = texts(
   {
     title: (skill: string) => `Gemas de asistencia para ${skill}`,
     lead: "Con la habilidad que me has dicho. Reglas y datos del juego, sin IA.",
+    // Habilidad del avance de la 1.0: solo se conocen sus etiquetas.
+    preview: "Tu habilidad es nueva de la 1.0 y aún solo tengo su avance: elijo por sus etiquetas. Lo afino cuando salga el parche.",
     loading: "Buscando qué le va bien…",
     first: "Empieza por",
     also: "También le van",
@@ -25,6 +27,7 @@ const TEXT = texts(
   {
     title: (skill: string) => `Support gems for ${skill}`,
     lead: "From the skill you told me. Rules and game data, no AI.",
+    preview: "Your skill is new in 1.0 and I only have its preview so far: I pick by its tags. I'll refine it once the patch is out.",
     loading: "Looking for what fits it…",
     first: "Start with",
     also: "These fit too",
@@ -141,6 +144,11 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
           )}
 
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t.upTo(ROMAN[grade] ?? String(grade))}</p>
+          {answer.skill.preview && (
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground" data-testid="gemas-habilidad-avance">
+              {t.preview}
+            </p>
+          )}
           <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onOpenAdvisor} data-testid="gemas-habilidad-abrir">
             {t.open}
             <ArrowRight className="size-4" aria-hidden="true" />

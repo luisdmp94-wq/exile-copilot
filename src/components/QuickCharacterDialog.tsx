@@ -84,7 +84,9 @@ const TEXT = texts(
       spells
         ? `Empieza con habilidades de ${start} (sin arma fija). Hay ${count}: sobre todo ${traits}.`
         : `Empieza con ${start}. Hay ${count} habilidades de ${start}: sobre todo ${traits}.`,
-    // Duelista y Sombra, hasta que el juego traiga sus habilidades: lo que dice la web oficial y nada más.
+    // La segunda arma de la clase (las trampas de la Sombra).
+    classAlso: (weapon: string, count: number) => ` Además tiene ${count} habilidades de ${weapon}.`,
+    // Una clase anunciada, hasta que el juego traiga sus habilidades: lo que dice la web oficial y nada más.
     classIntroNew: (start: string) =>
       `Empieza con ${start}. Es nueva de la 1.0 y aún no tengo sus habilidades: llegan con los datos del parche.`,
     compareRowNew: (start: string) => `con ${start}: nueva de la 1.0`,
@@ -131,6 +133,7 @@ const TEXT = texts(
       spells
         ? `Starts with ${start} skills (no fixed weapon). There are ${count}: mostly ${traits}.`
         : `Starts with a ${start}. There are ${count} ${start} skills: mostly ${traits}.`,
+    classAlso: (weapon: string, count: number) => ` It also has ${count} ${weapon} skills.`,
     classIntroNew: (start: string) =>
       `Starts with ${start}. It's new in 1.0 and I don't have its skills yet: they arrive with the patch data.`,
     compareRowNew: (start: string) => `with ${start}: new in 1.0`,
@@ -435,6 +438,7 @@ function QuickCharacterForm({
               ) : style && styleTraits !== "" ? (
                 <p data-testid="alta-con-que-empieza">
                   {t.classIntro(GROUP_LABEL[lang][style.group] ?? style.group, isSpellGroup(style.group), style.count, styleTraits)}
+                  {style.also && t.classAlso(GROUP_LABEL[lang][style.also.group] ?? style.also.group, style.also.count)}
                 </p>
               ) : (
                 announcedStart && <p data-testid="alta-con-que-empieza">{t.classIntroNew(announcedStart)}</p>

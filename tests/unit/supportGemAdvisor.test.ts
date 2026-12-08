@@ -174,7 +174,8 @@ describe("metahabilidades: llevan habilidades engarzadas, no solo asistencias", 
   });
 
   it("cada metahabilidad de los datos dice qué lleva engarzado", () => {
-    const meta = data.skills.filter((skill) => skill.tags.includes("Metahabilidad"));
+    // Las del avance de la 1.0 (en inglés, de poe2db) no cuentan: sus textos llegan con el parche.
+    const meta = data.skills.filter((skill) => skill.tags.includes("Metahabilidad") && !skill.preview);
 
     // Son 26 desde que los datos traen también las gemas de dos atributos (19-11-2026).
     expect(meta.length).toBeGreaterThanOrEqual(20);

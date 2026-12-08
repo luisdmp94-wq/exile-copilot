@@ -17,7 +17,9 @@ interface StarterSkillButtonsProps {
 /** Una fila por habilidad: su nombre, en qué se distingue de las otras y qué hace, en una frase. Se elige con un toque. */
 export function StarterSkillButtons({ skills, isPicked, onPick, disabled = false, label, testId }: StarterSkillButtonsProps) {
   const { lang } = useLang();
-  return (
+  // Duelista y Sombra, hasta que el juego traiga la 1.0: sus habilidades salen del avance de poe2db, en inglés.
+  const preview = skills.some((skill) => skill.preview === true);
+  const list = (
     <ul className="flex flex-col gap-1.5" role="group" aria-label={label} data-testid={testId}>
       {skills.map((skill) => {
         const picked = isPicked(skill);
@@ -49,5 +51,16 @@ export function StarterSkillButtons({ skills, isPicked, onPick, disabled = false
         );
       })}
     </ul>
+  );
+  if (!preview) return list;
+  return (
+    <>
+      {list}
+      <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground" data-testid="habilidades-avance">
+        {lang === "en"
+          ? "1.0 preview: what the developers have shown so far. It may change on launch day."
+          : "Avance de la 1.0: lo que se ha enseñado hasta ahora, aún en inglés. Puede cambiar el día del lanzamiento."}
+      </p>
+    </>
   );
 }

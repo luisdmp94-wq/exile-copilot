@@ -204,9 +204,13 @@ describe("«¿qué habilidad me cojo?»", () => {
     const witch = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Bruja" }), "es")!;
     expect(witch).toContain("Tu clase empieza con hechizos de ocultismo");
     expect(witch).toContain("Si prefieres un arma, dime cuál.");
-    // Si nombra un arma, manda la que nombra; y una clase sin lista (7-12-2026) sigue preguntando.
+    // Si nombra un arma, manda la que nombra.
     expect(answerSkillBrowseQuestion(gems, "que habilidades de arco hay?", fresh, "es")).toContain("Con arco");
+    // Las clases de la 1.0 ya tienen lista (8-12-2026, avance de poe2db); una clase que la web no conoce sigue preguntando.
     expect(answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Duelista" }), "es")).toContain(
+      "Tu clase empieza con espada",
+    );
+    expect(answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Templario" }), "es")).toContain(
       "necesito saber tu arma",
     );
   });
