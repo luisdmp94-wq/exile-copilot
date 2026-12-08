@@ -37,6 +37,7 @@
     "Gemling Legionnaire": [
       "The additional Quality effects granted by the Advanced Thaumaturgy Ascendancy Passive Skill have been updated for the following skills (values listed at 20 quality):",
       "Ancestral Warrior Totem: Now has 6% increased Attack Speed per Active Totem (previously 50% increased Totem Life).",
+      "Arc: Projectiles deal 2% more Damage with Hits for each remaining Chain (previously 3%).",
       "Arctic Armour: Now has 5% increased Armour per Stage (previously 20%).",
       "Ball Lightning: Now has +10% chance to fire 8 additional Projectiles in a circle (previously 30% less Projectile Speed).",
       "Barrage: Now has 10% Chance to not Remove Charges on use (previously 20%).",
@@ -93,7 +94,7 @@
       "Skeletal Reaver: Now has Break Armour equal to 15% of Physical Damage Dealt (previously 30%).",
       "Skeletal Storm Mage: Now has 20% Increased Minion Cast Speed (previously 30%).",
       "Skyfall: Now has 40% increased damage against Frozen enemies (previously 20%).",
-      "Snap: Now has 40% Increased Cooldown Recovery Rate (previously 100%).",
+      "Snap: Now has 20% more Area of Effect (previously 100% increased Cooldown Recovery Rate).",
       "Spark: Now has Fires +3 Projectiles (previously +4).",
       "Spearfield: Now has +20 to Maximum active spears (previously 20% more Attack Speed).",
       "Spiral Volley: Now has Benefits from Consuming Charges have 10% chance to be doubled (previously 20%).",
@@ -189,6 +190,7 @@
     "Acolyte of Chayula": [
       "Added a new Ascendancy Passive Skill, Order of the Keepers. This grants you a Companion, a Keeper of the Flame. The Keeper will use socketed Quarterstaff Attacks.",
       "Added a new Ascendancy Passive Skill, Shared Teachings. This grants the Dreamer's Path Skill, which allows you to take the position of your Keeper of the Flame, exploding the body you left behind. You or your Keepers Melee Hits grant the other Flame Training, Gaining Extra Chaos damage with Attacks per stack.",
+      "Added a new Ascendancy Passive Skill, Herald of the Dreamer. This grants the Herald of Chayula Reservation Skill, which makes non-Herald Attack Hits inflict Decay, and creates explosions of Chaos Damage when Consuming Decay via Killing Blows on afflicted enemies. Also grants the Active Skill Dreamer's Wrath, which can be used to cause these Herald explosions on living targets that have Decay.",
       "The Unravelling Ascendancy Passive Skill now requires Waking Dream, and is now a multi-choice Passive with 4 options available. One of these options grants the previous benefits from Unravelling, with the other 3 being:",
       "Your Chaos Damage also contributes to Freeze Buildup.",
       "Your Chaos Damage also contributes to Flammability and Ignite Magnitudes.",

@@ -748,6 +748,34 @@ nada de esto se sube antes.
     pasa a tener únicos de verdad.
   - Probado: 2370 pruebas y `npm run build` con la IA apagada; en la web, en
     móvil, dos preguntas (visitante y con una Sombra creada).
+- **Repaso del 8-12 a las 15:00: GGG ha editado las notas.** (El encargo del
+  día 11, pegado otra vez.) Las fuentes de datos, iguales: juego 0.5.5.10,
+  árbol 0.5.5, PoB2 v0.23.1, poe.ninja solo con Standard y Hardcore, noticias
+  sin nada nuevo. Lo que sí cambió: las notas (`/community/post/683`) llevan
+  al final un desplegable, «Updates for 8th December», con esto:
+  - **Únicos que cambian de nombre:** Keepers' Oblation → Benevolence, Dead
+    Ringer → Graveturn Bell, Rod of Enervation → Sable Edge, Feast of Entropy
+    → Vile Communion. «Aerisvane's Wings» pasa a llamarse «Pledge of
+    Absolution» y «The Dancing Mirage», «Vow of Noama». Faltaba «Reworked
+    Unique item: Candlemaker».
+  - **Legionario gemita:** línea nueva de Arc (2 % por cadena, antes 3 %) y
+    Snap pasa a «20% more Area of Effect».
+  - **Acólito de Chayula:** nodo nuevo, «Herald of the Dreamer» (da «Herald of
+    Chayula» y «Dreamer's Wrath»).
+  - Contagion (una aclaración), desaparece la línea de Essence Drain y un
+    arreglo de Supercharged Slam.
+  - **Hecho:** copia nueva en `.tmp/dia-1.0/notas-1.0.txt` (la de la mañana,
+    `notas-1.0-0812-manana.txt`); corte repetido
+    (`server/data/oneZeroAscendancyNotes.json`: Arc, Snap y el nodo nuevo) y la
+    ficha del Acólito en `ASCENDANCY_CHANGES_1_0` con su tercer nodo. La web no
+    cita los únicos renombrados ni esas habilidades: nada más que tocar.
+  - **El 11, lo primero:** comparar otra vez las notas con la copia, porque
+    GGG las edita sin cambiar la dirección. Guardar el texto de la página con
+    un receptor local (formulario `POST` a 127.0.0.1) y pasar `diff`; el
+    resumen de GGG está en el desplegable del final. Los iconos de «Aerisvane's
+    Wings» y «The Dancing Mirage» cambiarán de nombre solos con `data:icons`.
+  - **El overlay 0.1.21 no se toca hasta el 11:** el juego sigue con
+    interludios hasta que cierren los servidores (11-12, 08:00).
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.

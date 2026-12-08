@@ -233,10 +233,12 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     name: "Acolyte of Chayula",
     owner: "Monk",
     re: /\bacolit[oa]s? de chayula\b|\bacolytes? of chayula\b|\bchayula\b/,
-    short: "gana un compañero y dos nodos nuevos.",
+    short: "gana un compañero y tres nodos nuevos.",
     es: [
       "Nodo nuevo, «Order of the Keepers»: te da un compañero, un «Keeper of the Flame», que usa los ataques de bastón que le engarces.",
       "Nodo nuevo, «Shared Teachings»: da «Dreamer's Path». Ocupas el sitio de tu compañero y el cuerpo que dejas explota.",
+      // Añadido por GGG a las notas el 8-12 («Updates for 8th December»).
+      "Nodo nuevo, «Herald of the Dreamer»: da la reserva «Herald of Chayula». Tus golpes de ataque aplican «Decay», y el enemigo que muere con «Decay» estalla en daño de caos. Da también «Dreamer's Wrath», que provoca ese estallido en enemigos vivos.",
       "«Desmoronamiento» pide «Soñar despierto» y pasa a dar a elegir entre 4 opciones. Una es lo que daba antes.",
       "«Regalo de Chayula»: además, el 20 % del daño físico lo recibes como caos.",
       "«Tormento interno» desaparece.",
