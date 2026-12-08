@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { Check } from "lucide-react";
 import { skillStyle, type SkillChoice } from "@shared/skillChoice.js";
 import { useLang } from "@/i18n/lang";
@@ -38,6 +39,7 @@ export function StarterSkillButtons({ skills, isPicked, onPick, disabled = false
             >
               <span className="block text-sm font-semibold text-foreground">
                 {picked && <Check className="mr-1 inline size-3.5 text-primary" aria-hidden="true" />}
+                <GameIcon name={skill.name} />
                 {skill.name}
                 {style.length > 0 && (
                   <span className="ml-2 text-[11px] font-medium uppercase tracking-wide text-primary/90" data-testid="habilidad-estilo">

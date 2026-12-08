@@ -1,27 +1,64 @@
 /**
- * Iconos del juego junto al nombre de una moneda, una runa, una esencia…
- * (8-12-2026).
+ * Iconos del juego junto al nombre de una moneda, una runa, una gema, un
+ * único… (8-12-2026).
  *
- * La web no guarda imágenes: guarda la ruta de cada icono en el servidor de
- * imágenes de Grinding Gear Games y el navegador la pide allí. La lista la
- * escribe `npm run data:icons` (`scripts/build-item-icons.ts`).
+ * La web no guarda imágenes. Guarda dónde está cada una y el navegador la pide
+ * allí:
+ *  - monedas, runas, esencias…: el servidor de imágenes de Grinding Gear Games
+ *    (`web.poecdn.com`), con la ruta que da poe.ninja;
+ *  - gemas, únicos y equipo: `image.ggpk.exposed`, el servicio de la comunidad
+ *    que RePoE recomienda a quien hace herramientas, con la ruta del dibujo
+ *    dentro del juego.
+ * La lista la escribe `npm run data:icons` (`scripts/build-item-icons.ts`).
  *
- * Aquí está lo que comparten servidor y web: la forma de la lista y la función
- * que, dado un texto, dice dónde va cada icono. No toca el texto: lo trocea.
+ * Aquí está lo que comparten servidor y web: la forma de la lista y el
+ * buscador que, dado un texto, dice dónde va cada icono. No toca el texto: lo
+ * trocea.
  */
 import { z } from "zod";
 
-/** El único sitio del que la web carga iconos. La política de seguridad del servidor solo abre este. */
+/** Servidor de imágenes de GGG. La política de seguridad del servidor solo abre este y el de abajo. */
 export const GAME_IMAGE_HOST = "https://web.poecdn.com";
 
 /** Solo rutas del generador de imágenes de GGG: nada de direcciones completas ni de otra forma. */
 export const GAME_IMAGE_PATH = /^\/gen\/image\/[A-Za-z0-9_-]+\/[a-f0-9]+\/[A-Za-z0-9_.-]+\.png$/;
 
-/** Lo que el servidor manda a la web: [nombre en inglés, nombre en español o null, ruta de la imagen]. */
+/** Servicio de la comunidad que sirve los dibujos del juego por su ruta. */
+export const GAME_ART_HOST = "https://image.ggpk.exposed";
+
+/** La ruta de un dibujo dentro del juego, tal como la da `ItemVisualIdentity.DDSFile`. */
+export const GAME_ART_PATH = /^Art\/2DItems\/[A-Za-z0-9_/' -]+\.dds$/;
+
+const ART_PREFIX = "Art/2DItems/";
+const ART_SUFFIX = ".dds";
+
+/** La misma ruta sin el principio ni el final, que son siempre iguales: así viaja a la web. */
+export const shortArtPath = (path: string): string => path.slice(ART_PREFIX.length, -ART_SUFFIX.length);
+
+const SHORT_ART_PATH = /^[A-Za-z0-9_/' -]+$/;
+
+export const GameArtKindSchema = z.enum(["gem", "unique", "base"]);
+export type GameArtKind = z.infer<typeof GameArtKindSchema>;
+
+/**
+ * Lo que el servidor manda a la web.
+ *  - `icons`: [nombre en inglés, nombre en español o null, ruta en el servidor de GGG];
+ *  - `art`: [nombre en inglés, nombre en español o null, ruta corta del dibujo, qué es].
+ */
 export const GameIconsResponseSchema = z.object({
   icons: z.array(z.tuple([z.string().min(1), z.string().min(1).nullable(), z.string().regex(GAME_IMAGE_PATH)])),
+  art: z
+    .array(z.tuple([z.string().min(1), z.string().min(1).nullable(), z.string().regex(SHORT_ART_PATH), GameArtKindSchema]))
+    .default([]),
 });
 export type GameIconsResponse = z.infer<typeof GameIconsResponseSchema>;
+export type GameIconsInput = z.input<typeof GameIconsResponseSchema>;
+
+/** La dirección completa de un dibujo del juego a partir de su ruta corta. */
+export function artUrl(short: string): string {
+  const encoded = short.split("/").map(encodeURIComponent).join("/");
+  return `${GAME_ART_HOST}/poe2/${ART_PREFIX}${encoded}${ART_SUFFIX}?format=webp`;
+}
 
 /** Un trozo de texto que lleva icono delante. */
 export interface IconPiece {
@@ -33,28 +70,54 @@ export interface IconPiece {
 export type TextPiece = string | IconPiece;
 export type IconMatcher = (text: string) => TextPiece[];
 
+export interface IconFinder {
+  /** Trocea un texto: cada nombre conocido sale como pieza con su icono. */
+  split: IconMatcher;
+  /** El icono de un nombre exacto (para una lista o un botón), o null. */
+  of: (name: string) => string | null;
+}
+
+const NBSP = String.fromCharCode(160);
+const SPACE = `[ ${NBSP}]`;
+
 const escapeForPattern = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Comillas rectas o tipográficas, lo mismo da. */
 const plainQuotes = (value: string): string => value.replace(/’/g, "'");
 
-const keyOf = (value: string): string => plainQuotes(value).replace(/\u00a0/g, " ").toLowerCase();
+const plainSpaces = (value: string): string => value.split(NBSP).join(" ");
+
+const keyOf = (value: string): string => plainSpaces(plainQuotes(value)).toLowerCase();
 
 const PLURAL = "(?:e?s)?";
+const NOT_AFTER_WORD = "(?<![\\p{L}\\p{N}])";
+const NOT_BEFORE_WORD = "(?![\\p{L}\\p{N}])";
+
+const wordPattern = (word: string): string => escapeForPattern(word).replace(/'/g, "['’]");
 
 /**
- * El nombre como patrón: admite el plural en la primera y en la última palabra
- * («Orbes exaltados», «Exalted Orbs», «Orbes de alquimia»).
+ * Una moneda como patrón: admite el plural en la primera y en la última
+ * palabra («Orbes exaltados», «Exalted Orbs», «Orbes de alquimia»).
  */
-function patternOf(name: string): string {
+function loosePattern(name: string): string {
   const words = name.split(" ");
   return words
     .map((word, index) => {
-      const core = escapeForPattern(word).replace(/'/g, "['’]");
       const edge = index === 0 || index === words.length - 1;
-      return edge && /\p{L}$/u.test(word) ? `${core}${PLURAL}` : core;
+      return edge && /\p{L}$/u.test(word) ? `${wordPattern(word)}${PLURAL}` : wordPattern(word);
     })
-    .join("[ \\u00a0]");
+    .join(SPACE);
+}
+
+/**
+ * Una gema, un único o una base como patrón: tal como lo escribe el juego, con
+ * su mayúscula. Los nombres de una sola palabra («Brutalidad», «Ira»,
+ * «Precisión») son también palabras corrientes: solo cuentan entre comillas.
+ */
+function strictPattern(name: string): string {
+  const words = name.split(" ");
+  const body = words.map(wordPattern).join(SPACE);
+  return words.length === 1 ? `(?<=[«"“])${body}(?=[»"”])` : `${NOT_AFTER_WORD}${body}${NOT_BEFORE_WORD}`;
 }
 
 const withoutPlural = (word: string): string[] => {
@@ -76,43 +139,87 @@ function singularForms(found: string): string[] {
   return forms;
 }
 
+const longestFirst = (names: Iterable<string>): string[] => [...names].sort((a, b) => b.length - a.length);
+
+interface Found {
+  at: number;
+  text: string;
+  image: string;
+}
+
 /**
- * Prepara el buscador de nombres. Devuelve una función que trocea un texto:
- * cada nombre conocido sale como pieza con su icono, y solo la primera vez que
- * aparece (un texto que nombra cinco veces el Orbe exaltado lleva un icono, no
- * cinco).
+ * Prepara el buscador de nombres.
  *
+ * Al trocear un texto, cada objeto lleva icono solo la primera vez que aparece
+ * (un texto que nombra cinco veces el Orbe exaltado lleva un icono, no cinco).
  * Los nombres más largos van primero: «Orbe exaltado perfecto» no se queda en
  * «Orbe exaltado».
  */
-export function buildIconMatcher(list: GameIconsResponse["icons"]): IconMatcher {
-  const imageOf = new Map<string, string>();
-  for (const [en, es, image] of list) {
-    if (!imageOf.has(keyOf(en))) imageOf.set(keyOf(en), image);
-    if (es !== null && !imageOf.has(keyOf(es))) imageOf.set(keyOf(es), image);
+export function buildIconFinder(input: GameIconsInput): IconFinder {
+  /** Monedas y demás: se reconocen sin mirar mayúsculas y en plural. Clave en minúsculas. */
+  const loose = new Map<string, string>();
+  for (const [en, es, image] of input.icons) {
+    const url = `${GAME_IMAGE_HOST}${image}`;
+    if (!loose.has(keyOf(en))) loose.set(keyOf(en), url);
+    if (es !== null && !loose.has(keyOf(es))) loose.set(keyOf(es), url);
   }
-  if (imageOf.size === 0) return (text) => [text];
 
-  const names = [...imageOf.keys()].sort((a, b) => b.length - a.length);
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.map(patternOf).join("|")})(?![\\p{L}\\p{N}])`, "giu");
+  /** Gemas, únicos y equipo: solo tal como los escribe el juego. Clave con sus mayúsculas. */
+  const strict = new Map<string, string>();
+  for (const [en, es, short] of input.art ?? []) {
+    const url = artUrl(short);
+    for (const name of [en, es]) {
+      if (name === null) continue;
+      const key = plainSpaces(plainQuotes(name));
+      if (!loose.has(key.toLowerCase()) && !strict.has(key)) strict.set(key, url);
+    }
+  }
 
-  return (text) => {
+  /** Para pedir el icono de un nombre exacto, sin mirar mayúsculas. */
+  const exact = new Map<string, string>(loose);
+  for (const [name, url] of strict) if (!exact.has(name.toLowerCase())) exact.set(name.toLowerCase(), url);
+
+  const of = (name: string): string | null => exact.get(keyOf(name.trim())) ?? null;
+  if (exact.size === 0) return { split: (text) => [text], of };
+
+  const loosePatternAll =
+    loose.size === 0
+      ? null
+      : new RegExp(`${NOT_AFTER_WORD}(?:${longestFirst(loose.keys()).map(loosePattern).join("|")})${NOT_BEFORE_WORD}`, "giu");
+  const strictPatternAll = strict.size === 0 ? null : new RegExp(longestFirst(strict.keys()).map(strictPattern).join("|"), "gu");
+
+  const split: IconMatcher = (text) => {
+    const found: Found[] = [];
+    if (loosePatternAll !== null) {
+      for (const match of text.matchAll(loosePatternAll)) {
+        const image = singularForms(keyOf(match[0]))
+          .map((form) => loose.get(form))
+          .find((value) => value !== undefined);
+        if (image !== undefined) found.push({ at: match.index ?? 0, text: match[0], image });
+      }
+    }
+    if (strictPatternAll !== null) {
+      for (const match of text.matchAll(strictPatternAll)) {
+        const image = strict.get(plainSpaces(plainQuotes(match[0])));
+        if (image !== undefined) found.push({ at: match.index ?? 0, text: match[0], image });
+      }
+    }
+    // De izquierda a derecha; si dos empiezan en el mismo sitio, el más largo.
+    found.sort((a, b) => a.at - b.at || b.text.length - a.text.length);
+
     const pieces: TextPiece[] = [];
     const shown = new Set<string>();
     let from = 0;
-    for (const match of text.matchAll(pattern)) {
-      const found = match[0];
-      const image = singularForms(keyOf(found))
-        .map((form) => imageOf.get(form))
-        .find((value) => value !== undefined);
-      if (image === undefined || shown.has(image)) continue;
-      shown.add(image);
-      const at = match.index ?? 0;
-      if (at > from) pieces.push(text.slice(from, at));
-      pieces.push({ icon: `${GAME_IMAGE_HOST}${image}`, text: found });
-      from = at + found.length;
+    for (const item of found) {
+      if (item.at < from || shown.has(item.image)) continue;
+      shown.add(item.image);
+      if (item.at > from) pieces.push(text.slice(from, item.at));
+      pieces.push({ icon: item.image, text: item.text });
+      from = item.at + item.text.length;
     }
     if (from < text.length) pieces.push(text.slice(from));
     return pieces.length === 0 ? [text] : pieces;
   };
+
+  return { split, of };
 }

@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { useEffect, useState } from "react";
 import { ArrowRight, Gem } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
@@ -122,6 +123,7 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
           <div className="mt-3 rounded-lg border border-primary/30 bg-primary/[0.06] px-3 py-2.5" data-testid="gemas-habilidad-primera">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t.first}</p>
             <p className="mt-0.5 text-base font-semibold text-foreground">
+              <GameIcon name={answer.recommended.name} />
               {answer.recommended.name}{" "}
               <span className="text-xs font-normal text-muted-foreground">· {t.tier(ROMAN[answer.recommended.grade] ?? String(answer.recommended.grade))}</span>
             </p>
@@ -134,7 +136,10 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
               <ul className="mt-1.5 space-y-1.5">
                 {answer.alternatives.slice(0, 2).map((option) => (
                   <li key={option.name} className="text-sm leading-relaxed text-muted-foreground">
-                    <span className="font-semibold text-foreground">{option.name}</span>
+                    <span className="font-semibold text-foreground">
+                      <GameIcon name={option.name} />
+                      {option.name}
+                    </span>
                     {" — "}
                     {supportMainBenefit(option)}
                   </li>

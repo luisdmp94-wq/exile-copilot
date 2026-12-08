@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ServerConfig } from "../../server/config";
 import { loadGameIcons } from "../../server/gameIcons";
 import { securityHeaders } from "../../server/security";
-import { buildIconMatcher, GAME_IMAGE_HOST, GAME_IMAGE_PATH, GameIconsResponseSchema, type TextPiece } from "../../shared/gameIcons";
+import { artUrl, buildIconFinder, GAME_ART_HOST, GAME_IMAGE_HOST, GAME_IMAGE_PATH, GameIconsResponseSchema, type TextPiece } from "../../shared/gameIcons";
 
 const EXALTED = "/gen/image/abc/0123456789/CurrencyAddModToRare.png";
 const PERFECT = "/gen/image/abd/0123456789/CurrencyAddModToRarePerfect.png";
@@ -17,7 +17,16 @@ const LIST: Array<[string, string | null, string]> = [
   ["Thaumaturgic Flux", null, "/gen/image/abg/0123456789/Flux.png"],
 ];
 
-const match = buildIconMatcher(LIST);
+const ART: Array<[string, string | null, string, "gem" | "unique" | "base"]> = [
+  ["Lightning Arrow", "Flecha de rayo", "Gems/New/LightningArrowSkillGem", "gem"],
+  ["Brutality", "Brutalidad", "Gems/New/NewSupport/BrutalitySupportGem", "gem"],
+  ["Bramblejack", null, "Armours/BodyArmours/Uniques/Bramblejack", "unique"],
+  ["Greed's Embrace", "Abrazo de avaricia", "Armours/BodyArmours/Uniques/Greeds Embrace", "unique"],
+  ["Withered Wand", "Varita marchita", "Weapons/OneHandWeapons/Wands/Basetypes/Wand01", "base"],
+];
+
+const finder = buildIconFinder({ icons: LIST, art: ART });
+const match = finder.split;
 const icons = (pieces: TextPiece[]) => pieces.filter((piece): piece is { icon: string; text: string } => typeof piece !== "string");
 const joined = (pieces: TextPiece[]) => pieces.map((piece) => (typeof piece === "string" ? piece : piece.text)).join("");
 
@@ -62,7 +71,42 @@ describe("iconos del juego junto al nombre", () => {
   });
 
   it("sin lista devuelve el texto tal cual", () => {
-    expect(buildIconMatcher([])("Orbe exaltado")).toEqual(["Orbe exaltado"]);
+    expect(buildIconFinder({ icons: [] }).split("Orbe exaltado")).toEqual(["Orbe exaltado"]);
+  });
+});
+
+describe("iconos de gemas, únicos y equipo", () => {
+  it("pone el dibujo del juego a una gema y a un único con nombre de varias palabras", () => {
+    const pieces = match("Usa Flecha de rayo y ponte Abrazo de avaricia.");
+    expect(icons(pieces)).toEqual([
+      { icon: `${GAME_ART_HOST}/poe2/Art/2DItems/Gems/New/LightningArrowSkillGem.dds?format=webp`, text: "Flecha de rayo" },
+      { icon: `${GAME_ART_HOST}/poe2/Art/2DItems/Armours/BodyArmours/Uniques/Greeds%20Embrace.dds?format=webp`, text: "Abrazo de avaricia" },
+    ]);
+    expect(joined(pieces)).toBe("Usa Flecha de rayo y ponte Abrazo de avaricia.");
+  });
+
+  it("solo los reconoce como los escribe el juego, con su mayúscula", () => {
+    expect(icons(match("una flecha de rayo cualquiera"))).toHaveLength(0);
+    expect(icons(match("Varitas marchitas"))).toHaveLength(0);
+  });
+
+  it("un nombre de una sola palabra solo cuenta entre comillas: «Brutalidad» sí, la brutalidad no", () => {
+    expect(icons(match("Brutalidad sube el daño físico."))).toHaveLength(0);
+    expect(icons(match("Pon «Brutalidad» en la habilidad."))).toEqual([{ icon: artUrl("Gems/New/NewSupport/BrutalitySupportGem"), text: "Brutalidad" }]);
+    expect(icons(match("Bramblejack es un único."))).toHaveLength(0);
+    expect(icons(match('The "Bramblejack" unique.'))).toHaveLength(1);
+  });
+
+  it("da el icono de un nombre exacto, de una palabra o de varias, sin mirar mayúsculas", () => {
+    expect(finder.of("Brutalidad")).toBe(artUrl("Gems/New/NewSupport/BrutalitySupportGem"));
+    expect(finder.of("lightning arrow")).toBe(artUrl("Gems/New/LightningArrowSkillGem"));
+    expect(finder.of("Orbe exaltado")).toBe(`${GAME_IMAGE_HOST}${EXALTED}`);
+    expect(finder.of("Algo que no existe")).toBeNull();
+  });
+
+  it("una moneda y una gema seguidas llevan cada una su icono, sin pisarse", () => {
+    const pieces = match("Gasta un Orbe exaltado y talla Flecha de rayo.");
+    expect(icons(pieces).map((piece) => piece.text)).toEqual(["Orbe exaltado", "Flecha de rayo"]);
   });
 });
 
@@ -82,19 +126,33 @@ describe("la lista de iconos que manda el servidor", () => {
     for (const [, , image] of response.icons) expect(image).toMatch(GAME_IMAGE_PATH);
   });
 
+  it("trae gemas, únicos y equipo con el dibujo del juego, y ninguna gema con el hueco «BlankGem»", () => {
+    const kinds = new Map<string, number>();
+    for (const [, , short, kind] of response.art) {
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+      expect(short.endsWith("BlankGem")).toBe(false);
+    }
+    expect(kinds.get("gem")).toBeGreaterThan(300);
+    expect(kinds.get("unique")).toBeGreaterThan(200);
+    expect(kinds.get("base")).toBeGreaterThan(500);
+    const real = buildIconFinder(response);
+    expect(real.of("Flecha de rayo")).toContain("LightningArrowSkillGem");
+    expect(real.of("Varita marchita")).toContain("Wand01");
+  });
+
   it("el buscador se construye con la lista entera y reconoce una respuesta real", () => {
-    const real = buildIconMatcher(response.icons);
-    const pieces = real("Usa un Orbe de transmutación y después un Orbe de aumento. El Orbe regio lo vuelve raro.");
+    const real = buildIconFinder(response);
+    const pieces = real.split("Usa un Orbe de transmutación y después un Orbe de aumento. El Orbe regio lo vuelve raro.");
     expect(icons(pieces).map((piece) => piece.text)).toEqual(["Orbe de transmutación", "Orbe de aumento", "Orbe regio"]);
   });
 });
 
 describe("la política de seguridad de la web publicada", () => {
-  it("deja cargar imágenes solo de la propia web y del servidor de imágenes de GGG", () => {
+  it("deja cargar imágenes solo de la propia web y de los dos sitios de iconos", () => {
     const headers = new Map<string, string>();
     const handler = securityHeaders({ nodeEnv: "production" } as ServerConfig);
     handler({} as never, { setHeader: (name: string, value: string) => headers.set(name, value) } as never, () => undefined);
     const policy = headers.get("Content-Security-Policy") ?? "";
-    expect(policy).toContain(`img-src 'self' data: ${GAME_IMAGE_HOST};`);
+    expect(policy).toContain(`img-src 'self' data: ${GAME_IMAGE_HOST} ${GAME_ART_HOST};`);
   });
 });

@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Gem, Loader2, Minus, Plus, Sparkles, UserCheck, X } from "lucide-react";
 import type { BuildMemoryEntry, CharacterProfile } from "@shared/domain.js";
@@ -924,7 +925,10 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
                 .slice(0, 1)
                 .map((option) => (
                   <p key={option.name} className="mt-1.5 leading-relaxed text-foreground/90" data-testid="asistencia-engarza-encaja">
-                    {t.socketsFits} <span className="font-semibold text-primary">{option.name}</span>. {option.description}
+                    {t.socketsFits} <span className="font-semibold text-primary">
+                      <GameIcon name={option.name} />
+                      {option.name}
+                    </span>. {option.description}
                   </p>
                 ))}
               {answer.sockets.options.length > 0 && (
@@ -936,7 +940,10 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
                   <ul className="mt-2 space-y-1.5" data-testid="asistencia-engarza-lista">
                     {answer.sockets.options.map((option) => (
                       <li key={option.name}>
-                        <span className="font-semibold text-foreground">{option.name}</span>
+                        <span className="font-semibold text-foreground">
+                          <GameIcon name={option.name} />
+                          {option.name}
+                        </span>
                         <span className="block text-muted-foreground">{option.description}</span>
                       </li>
                     ))}
@@ -949,7 +956,11 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
             <>
               <p className="text-base font-semibold text-foreground" data-testid="asistencia-elegida">
                 {t.inSkill} {answer.skill.name}
-                {t.put} <span className="text-primary">{pick.name}</span>
+                {t.put}{" "}
+                <span className="text-primary">
+                  <GameIcon name={pick.name} />
+                  {pick.name}
+                </span>
               </p>
               <p className="mt-1 text-sm leading-relaxed text-foreground/90">{pick.reason}</p>
               <OptionDetails option={pick} t={t} />
@@ -973,7 +984,10 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
                   <ul className="mt-2 space-y-1.5 text-sm" data-testid="asistencia-otras">
                     {answer.alternatives.map((option) => (
                       <li key={option.name}>
-                        <span className="font-semibold text-foreground">{option.name}</span>{" "}
+                        <span className="font-semibold text-foreground">
+                          <GameIcon name={option.name} />
+                          {option.name}
+                        </span>{" "}
                         <span className="text-xs text-muted-foreground">({t.attributeLower[option.attribute]})</span>
                         <span className="block text-muted-foreground">{option.effects[0] ?? option.description}</span>
                       </li>
@@ -1007,7 +1021,10 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
               {plan.assignments.map((item, index) => (
                 <li key={`${item.skill}-${item.support.name}`} data-testid="asistencia-reparto-linea">
                   <p className="text-base font-semibold text-foreground">
-                    {index + 1}. <span className="text-primary">{item.support.name}</span> {t.inSkillMany} {item.skill}
+                    {index + 1}. <span className="text-primary">
+                      <GameIcon name={item.support.name} />
+                      {item.support.name}
+                    </span> {t.inSkillMany} {item.skill}
                   </p>
                   <p className="mt-0.5 text-sm leading-relaxed text-foreground/90">{item.reason}</p>
                   <OptionDetails option={item.support} t={t} />

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { buildIconMatcher, type IconMatcher } from "@shared/gameIcons.js";
+import { buildIconFinder, type IconFinder } from "@shared/gameIcons.js";
 import { api } from "@/lib/api";
 
 /**
@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
  * Mientras llega la lista, o si no llega, la web enseña el texto tal cual: los
  * iconos son un adorno que ayuda a reconocer el objeto, nunca una condición.
  */
-let matcher: IconMatcher | null = null;
+let finder: IconFinder | null = null;
 let asked = false;
 const listeners = new Set<() => void>();
 
@@ -19,7 +19,7 @@ function load(): void {
     .gameIcons()
     .then((response) => {
       // Un navegador antiguo puede no entender el patrón: se queda sin iconos.
-      matcher = buildIconMatcher(response.icons);
+      finder = buildIconFinder(response);
       for (const listener of listeners) listener();
     })
     .catch(() => {
@@ -36,10 +36,10 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** El buscador de iconos, o null mientras no se ha cargado la lista. */
-export function useIconMatcher(): IconMatcher | null {
+export function useIconFinder(): IconFinder | null {
   return useSyncExternalStore(
     subscribe,
-    () => matcher,
+    () => finder,
     () => null,
   );
 }

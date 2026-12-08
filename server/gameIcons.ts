@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { GAME_IMAGE_PATH, type GameIconsResponse } from "../shared/gameIcons.js";
+import { GAME_ART_PATH, GAME_IMAGE_PATH, GameArtKindSchema, shortArtPath, type GameIconsResponse } from "../shared/gameIcons.js";
 
 const ItemIconsFileSchema = z.object({
   source: z.string(),
@@ -23,6 +23,17 @@ const ItemIconsFileSchema = z.object({
       kind: z.string(),
     }),
   ),
+  /** Gemas, únicos y equipo: la ruta del dibujo dentro del juego. */
+  art: z
+    .array(
+      z.object({
+        en: z.string().min(1),
+        es: z.string().min(1).nullable(),
+        path: z.string().regex(GAME_ART_PATH),
+        kind: GameArtKindSchema,
+      }),
+    )
+    .default([]),
 });
 
 let cache: GameIconsResponse | undefined;
@@ -32,9 +43,13 @@ export function loadGameIcons(): GameIconsResponse {
   try {
     const raw = readFileSync(fileURLToPath(new URL("./data/itemIcons.json", import.meta.url)), "utf8");
     const file = ItemIconsFileSchema.parse(JSON.parse(raw) as unknown);
-    cache = { icons: file.icons.map((icon) => [icon.en, icon.es, icon.image]) };
+    cache = {
+      icons: file.icons.map((icon) => [icon.en, icon.es, icon.image]),
+      // Un único se llama igual en los dos idiomas casi siempre: no se manda dos veces.
+      art: file.art.map((entry) => [entry.en, entry.es === entry.en ? null : entry.es, shortArtPath(entry.path), entry.kind]),
+    };
   } catch {
-    cache = { icons: [] };
+    cache = { icons: [], art: [] };
   }
   return cache;
 }

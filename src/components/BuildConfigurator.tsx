@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Hammer, HelpCircle, Loader2, X } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
@@ -485,6 +486,7 @@ export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConf
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className="text-sm font-semibold text-foreground">
                             {isPicked && <Check className="mr-1 inline size-3.5 text-primary" aria-hidden="true" />}
+                            <GameIcon name={skill.name} />
                             {skill.name}
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -572,7 +574,10 @@ export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConf
                         <div className="mt-1.5 text-sm leading-relaxed">
                           <p className="text-foreground/90">
                             <span className="text-xs font-semibold uppercase tracking-wide text-primary">{t.first}</span>{" "}
-                            <span className="font-semibold text-foreground">{answer.recommended.name}</span>
+                            <span className="font-semibold text-foreground">
+                              <GameIcon name={answer.recommended.name} />
+                              {answer.recommended.name}
+                            </span>
                             {/* «Furia I · grado I» dice lo mismo dos veces. */}
                             {!ENDS_IN_GRADE.test(answer.recommended.name) && (
                               <span className="text-xs text-muted-foreground">
@@ -588,7 +593,10 @@ export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConf
                               <ul className="mt-0.5 space-y-1">
                                 {answer.alternatives.slice(0, 2).map((option) => (
                                   <li key={option.name} className="text-muted-foreground">
-                                    <span className="font-semibold text-foreground">{option.name}</span> — {benefitLine(option, t.inExchange)}
+                                    <span className="font-semibold text-foreground">
+                                      <GameIcon name={option.name} />
+                                      {option.name}
+                                    </span> — {benefitLine(option, t.inExchange)}
                                   </li>
                                 ))}
                               </ul>
