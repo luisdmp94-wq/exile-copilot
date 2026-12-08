@@ -602,7 +602,14 @@ la siguiente. Nada se sube sin su sí.
 
 ### Tareas de Luis
 
-- [ ] Encender la copia en R2 (pasos en `docs/DEPLOYMENT.md`).
+- [x] Encender la copia en R2 (pasos en `docs/DEPLOYMENT.md`).
+  → Encendida el 8-12-2026: R2 activado (0 $ al mes), bucket privado
+  `exile-copilot-copias`, borrado a los 30 días del prefijo `exile-copilot/`,
+  token de cuenta «Object Read & Write» solo para ese bucket y las cuatro
+  variables en Render. Primera copia subida al arrancar:
+  `exile-copilot/exile-copilot-2026-12-08T17-31-52Z.db.gz` (249,8 kB), vista
+  en el panel de Cloudflare. **Sin hacer:** bajarla y abrirla
+  (`node dist-server/server/backup/cli.js check` desde la Shell de Render).
 - [ ] Poner la clave nueva de Groq en su `.env` local.
 
 ## Etapa 2 · 11 al 25 de diciembre: lanzar y medir

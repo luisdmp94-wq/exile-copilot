@@ -68,8 +68,9 @@ sale de la pantalla.
 - **«Antes» 4, sin decidir:** Essences y Alloys. Sin eso `verify:1.0` (el
   estricto) no pasa. Se sube con `verify:release` y cobertura `limited`, como
   se hizo con la 0.5.5.
-- **Copia en R2 sin encender** (tarea de Luis, `docs/DEPLOYMENT.md`). Conviene
-  antes del día con más visitas.
+- **Copia en R2 encendida el 8-12** (`docs/DEPLOYMENT.md`): cada noche a las
+  3:00 UTC, 30 días guardados. Primera copia en el bucket (249,8 kB). Falta
+  solo la prueba de bajarla y abrirla (`backup -- check`, Shell de Render).
 - **Render:** `DEFAULT_PATCH` y `DEFAULT_LEAGUE` solo los cambia Luis. Hasta
   entonces la web dice «PoE2 0.5.5» y las respuestas nuevas de la 1.0 que
   dependen del parche no salen.
