@@ -23,6 +23,7 @@
  */
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
+import { FULL_RELEASE_FAQ } from "./officialOneZero.js";
 import { ANNOUNCED_1_0, FULL_RELEASE_PAGE } from "./officialSources.js";
 
 /**
@@ -48,11 +49,18 @@ const LEAGUE = [
   "\\bsuministros?\\b|\\bsupplies\\b|\\bsupply cache",
   "\\b(?:liga|temporada) nueva\\b|\\bnueva (?:liga|temporada)\\b|\\bnew (?:challenge )?league\\b",
   "\\b(?:liga|temporada) de (?:la )?(?:1 0|version 1|lanzamiento)\\b|\\b1 0 league\\b|\\blaunch league\\b",
+  // «¿Cómo funciona la liga?», «¿cómo entro en la liga?», «¿tengo que jugar la liga?» (8-12-2026).
+  "\\bcomo (?:funciona|va|se juega|entro en|me uno a|juego|se entra en) (?:a |en )?la (?:liga|temporada)\\b|\\bde que va la (?:liga|temporada)\\b",
+  "\\b(?:tengo|hay) que jugar (?:en )?la (?:liga|temporada)\\b|\\bmerece la pena la (?:liga|temporada)\\b",
+  "\\bhow does the league work\\b|\\bhow do i (?:join|play|enter) the (?:new )?league\\b|\\bdo i (?:need|have) to play (?:in )?the (?:new )?league\\b",
 ].join("|");
 const LEAGUE_RE = new RegExp(LEAGUE);
 /** «Warrick» es como lo llaman las notas traducidas: quien las haya leído preguntará así. */
 const VAREK_RE = /\bvarek\b|\bwarrick\b/;
 const SUPPLIES_RE = /\bsuministros?\b|\bsupplies\b|\bsupply cache/;
+/** «¿Cómo entro en la liga?», «¿tengo que jugarla?»: lo primero, cómo se entra. */
+const JOIN_RE =
+  /\bcomo (?:entro|me uno|juego|se entra)\b|\b(?:tengo|hay) que jugar\b|\bmerece la pena\b|\bhow do i (?:join|play|enter)\b|\bdo i (?:need|have) to play\b/;
 
 /** Pregunta por la liga de la 1.0, por Varek o por los suministros (pregunta ya normalizada). */
 export function isLeagueOneZeroQuestion(q: string): boolean {
@@ -67,10 +75,11 @@ export const shownDate = (iso: string, lang: AdviceLang) => {
 export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Date }): string | null {
   if (!isLeagueOneZeroQuestion(q)) return null;
   const en = ctx.lang === "en";
-  const out = (ctx.now ?? new Date()).toISOString().slice(0, 10) >= ANNOUNCED_1_0.releaseDate;
+  // Desde la hora exacta que da GGG en sus preguntas frecuentes (8-12-2026), no desde la medianoche del día 11.
+  const out = (ctx.now ?? new Date()).toISOString() >= FULL_RELEASE_FAQ.launchAt;
   const name = ANNOUNCED_1_0.league;
   const varek = FULL_RELEASE_PAGE.leagueCharacter;
-  const focus = SUPPLIES_RE.test(q) ? "supplies" : VAREK_RE.test(q) ? "varek" : "league";
+  const focus = SUPPLIES_RE.test(q) ? "supplies" : VAREK_RE.test(q) ? "varek" : JOIN_RE.test(q) ? "join" : "league";
 
   const when = en
     ? out
@@ -86,15 +95,19 @@ export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Da
         varek: `${varek} leads a band of mercenaries. You join him, recruit troops and capture castles.`,
         supplies: `Supplies are small caches hidden around the campaign areas. Kill the monsters guarding them and take the supplies back to ${varek}.`,
         gap: `Where ${varek} stands and what he gives you for the supplies, I don't know yet: nothing I have read says.`,
+        join: `To play the new league, create a character and pick the league banner with the “${name}” logo. You don't have to, but GGG recommends it.`,
       }
     : {
         league: `La liga nueva se llama «${name}»; ${when}.`,
         varek: `${varek} manda un grupo de mercenarios. Te unes a él, reclutas tropas y tomas castillos.`,
         supplies: `Los suministros («supplies») son alijos pequeños escondidos por las zonas de la campaña. Mata a los monstruos que los guardan y llévaselos a ${varek}.`,
         gap: `Dónde está ${varek} y qué te da por los suministros, aún no lo sé: nada de lo que he leído lo dice.`,
+        join: `Para jugar la liga nueva, crea un personaje y elige el estandarte con el logo de «${name}». No es obligatoria, pero GGG la recomienda.`,
       };
   const order =
-    focus === "supplies"
+    focus === "join"
+      ? [lines.join, lines.league, lines.varek, lines.supplies]
+      : focus === "supplies"
       ? [lines.supplies, lines.varek, lines.league, lines.gap]
       : focus === "varek"
         ? [lines.varek, lines.supplies, lines.league, lines.gap]
@@ -115,7 +128,8 @@ export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Da
         "• Commanders: give one troops and Waystones and their army runs maps for you.",
         "• Everyone together: once you finish the endgame storyline, you fight alongside your faction over more than 100 castles.",
         "• It comes in Standard, Hardcore and Solo Self-Found versions.",
-        `Source: Grinding Gear Games' full release page (${page}, read on ${pageAt}) and its ExileCon announcement (${announcedAt}, ${thread}). The supplies and the league versions, only from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and they call ${varek} “Warrick”. No AI.`,
+        "• To play it: create a character and pick the league banner with the “Conquerors of Wraeclast” logo. GGG recommends it: it has mechanics the base game lacks, and challenges with cosmetic rewards.",
+        `Source: Grinding Gear Games' full release page (${page}, read on ${pageAt}) and its ExileCon announcement (${announcedAt}, ${thread}). The supplies and the league versions, only from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and they call ${varek} “Warrick”. How to join, from GGG's 1.0 FAQ (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). No AI.`,
       ]
     : [
         "• En la campaña: más de 70 sitios nuevos donde reclutar tropas y hacer misiones.",
@@ -124,8 +138,9 @@ export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Da
         "• Los comandantes: les das tropas y mapas («Waystones») y su ejército los hace por ti.",
         "• Entre todos: al acabar la historia del final del juego, peleas con tu facción por más de 100 castillos.",
         "• Hay versión normal, Hardcore y Solo Self-Found.",
+        "• Para jugarla: crea un personaje y elige el estandarte con el logo de «Conquerors of Wraeclast». GGG la recomienda: tiene mecánicas que el juego base no tiene, y desafíos con premios de aspecto.",
         "• «Suministros» es traducción mía: el nombre del juego llega el día 11.",
-        `Fuente: la página del lanzamiento de Grinding Gear Games (${page}, leída el ${pageAt}) y su anuncio de la ExileCon (${announcedAt}, ${thread}). Los suministros y las versiones de la liga, solo de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG, y llaman «Warrick» a ${varek}. Sin IA.`,
+        `Fuente: la página del lanzamiento de Grinding Gear Games (${page}, leída el ${pageAt}) y su anuncio de la ExileCon (${announcedAt}, ${thread}). Los suministros y las versiones de la liga, solo de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG, y llaman «Warrick» a ${varek}. Cómo se entra, de las preguntas frecuentes de la 1.0 de GGG (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). Sin IA.`,
       ];
   return foldedMentorAnswer(main, detail.join("\n"), ctx.lang);
 }

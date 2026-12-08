@@ -28,14 +28,14 @@ const CLASS_ASKS: ReadonlyArray<{ asks: RegExp; exportName: string; es: string; 
   { asks: /\bhechicer[oa]s?\b|\bsorceress\b/, exportName: "Sorceress", es: "la Hechicera", esOf: "de la Hechicera", en: "the Sorceress" },
   { asks: /\bbruj[oa]s?\b|\bwitch\b/, exportName: "Witch", es: "la Bruja", esOf: "de la Bruja", en: "the Witch" },
   { asks: /\bdruidas?\b|\bdruids?\b/, exportName: "Druid", es: "la Druida", esOf: "de la Druida", en: "the Druid" },
-  // Las dos clases de la 1.0. «Sombra» es también una palabra corriente («a la sombra de un árbol»):
+  // Las dos clases de la 1.0. GGG escribe «el Sombra» en su web en español (8-12-2026). «Sombra» es también una palabra corriente («a la sombra de un árbol»):
   // solo vale dicha como clase («soy sombra», «mi sombra», «con la sombra», «a shadow»).
   { asks: /\bduelistas?\b|\bduelists?\b/, exportName: "Duelist", es: "el Duelista", esOf: "del Duelista", en: "the Duelist" },
   {
-    asks: /\b(?:soy|mi|como|una) sombra\b|\b(?:con|para) (?:la|mi|una) sombra\b|\b(?:a|my|as|play|playing) shadow\b/,
+    asks: /\b(?:soy|mi|como|una|un) sombra\b|\b(?:con|para) (?:la|el|mi|una|un) sombra\b|\b(?:a|my|as|play|playing) shadow\b/,
     exportName: "Shadow",
-    es: "la Sombra",
-    esOf: "de la Sombra",
+    es: "el Sombra",
+    esOf: "del Sombra",
     en: "the Shadow",
   },
 ];

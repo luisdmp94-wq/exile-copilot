@@ -212,7 +212,9 @@ export function answerSkillBrowseQuestion(
   else groups = [];
   // Ni arma ni habilidades todavía (un personaje recién creado, 7-12-2026): su
   // clase ya dice con qué empieza. Antes se le preguntaba el arma a un guerrero.
-  const classGroup = groups.length === 0 ? starterGroupFor(profile?.characterClass) : null;
+  // Sin personaje, la clase que nombra la pregunta: «soy duelista, ¿qué habilidad me cojo?» (8-12-2026).
+  const askedClass = ` ${q} `.split(" ").find((word) => starterGroupFor(word) !== null) ?? null;
+  const classGroup = groups.length === 0 ? (starterGroupFor(profile?.characterClass) ?? starterGroupFor(askedClass)) : null;
   if (classGroup !== null) groups = [classGroup];
 
   if (groups.length === 0) {

@@ -24,6 +24,7 @@ import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuesti
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
 import { answerLeagueOneZero } from "./leagueOneZero.js";
+import { answerOneZeroMechanics, answerOneZeroPreview } from "./oneZeroPreview.js";
 import { answerOneZeroSummary } from "./oneZeroSummary.js";
 import { answerQuestItemQuestion } from "./questItems.js";
 import {
@@ -1207,6 +1208,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerMoreVsIncreased(q, ctx) ??
     // Antes que las novedades: «¿qué liga nueva trae la 1.0?» pregunta por la liga, no por el anuncio entero.
     answerLeagueOneZero(q, ctx) ??
+    // Lo nuevo de la 1.0 con nombre propio (ascendencias, monedas, únicos, la hora): antes que el resumen entero.
+    answerOneZeroPreview(q, ctx) ??
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??
@@ -1220,6 +1223,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerMaxLevel(q, ctx) ??
     answerCraftBasics(q, ctx) ??
     // Al final: cualquier regla más concreta de arriba gana a la definición a secas.
-    answerKeywordDefinition(q, ctx)
+    answerKeywordDefinition(q, ctx) ??
+    // Y detrás de la definición del juego: el sigilo, las posturas y los actos 5 y 6, con lo que GGG ha contado.
+    answerOneZeroMechanics(q, ctx)
   );
 }

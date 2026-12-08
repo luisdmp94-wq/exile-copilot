@@ -41,7 +41,8 @@ export function namesPreviewGem(text: string, names: readonly string[], lang: "e
 
 export function withPreviewNotice(answer: string, gems: GemKnowledge | null, lang: "es" | "en"): string {
   const names = previewGemNames(gems);
-  if (names.length === 0 || answer.includes(PREVIEW_NOTE[lang]) || !namesPreviewGem(answer, names, lang)) return answer;
+  // Una respuesta que ya cita su página de poe2db (lo nuevo de la 1.0, `oneZeroPreview.ts`) ya dice de dónde sale.
+  if (names.length === 0 || answer.includes(PREVIEW_NOTE[lang]) || answer.includes("poe2db.tw/") || !namesPreviewGem(answer, names, lang)) return answer;
   return answer.includes(RULES_NOTE[lang])
     ? answer.replace(RULES_NOTE[lang], `${RULES_NOTE[lang]} ${PREVIEW_NOTE[lang]}`)
     : `${answer}\n\n${PREVIEW_NOTE[lang]}`;

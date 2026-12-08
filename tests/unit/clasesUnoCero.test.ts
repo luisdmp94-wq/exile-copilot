@@ -84,10 +84,10 @@ describe("Duelista y Sombra, las clases de la 1.0", () => {
 
   it("«sombra» como palabra corriente no es decir tu clase", () => {
     const answer = answerPassiveTreeQuestion(knowledge, "Uso Bola de fuego a la sombra de un árbol, ¿dónde pongo los puntos de pasiva?", visitor, "es");
-    expect(answer ?? "").not.toMatch(/la Sombra|de la Sombra/);
+    expect(answer ?? "").not.toMatch(/(?:el|la|del) Sombra/);
     // Dicha como clase, sí.
-    for (const said of ["Con la sombra uso Bola de fuego", "Mi sombra usa Bola de fuego", "Juego una sombra con Bola de fuego"]) {
-      expect(answerPassiveTreeQuestion(knowledge, `${said}, ¿dónde pongo los puntos de pasiva?`, visitor, "es"), said).toMatch(/^Desde la salida de la Sombra/);
+    for (const said of ["Con la sombra uso Bola de fuego", "Con el sombra uso Bola de fuego", "Mi sombra usa Bola de fuego", "Juego una sombra con Bola de fuego"]) {
+      expect(answerPassiveTreeQuestion(knowledge, `${said}, ¿dónde pongo los puntos de pasiva?`, visitor, "es"), said).toMatch(/^Desde la salida del Sombra/);
     }
   });
 });

@@ -1,0 +1,148 @@
+/**
+ * Lo que Grinding Gear Games ha escrito de la 1.0 en su web nueva, leído el
+ * 8-12-2026. Sigue a `officialSources.ts` (que guarda lo del foro viejo y la
+ * primera lectura de la página del lanzamiento).
+ *
+ * Dos fuentes, las dos de GGG:
+ *  - La página del lanzamiento, en español y en inglés, abriendo cada pestaña
+ *    (las ascendencias y los cambios de clases van en pestañas que un
+ *    `innerText` a secas no enseña). Pide JavaScript: hace falta un navegador.
+ *  - Las preguntas frecuentes del lanzamiento (`/community/post/93`), solo en
+ *    inglés. OJO: desde el 7-12-2026 las noticias de GGG salen en
+ *    `pathofexile2.com/community/announcement`, no en el foro viejo. Las notas
+ *    del parche saldrán ahí.
+ *
+ * Las frases están copiadas tal cual, cada una en el idioma en que GGG la
+ * escribe. Nada de aquí sale de memoria.
+ */
+
+/** Dónde publica GGG las noticias desde el 7-12-2026 («A Fresh Look for News and Forum», /community/post/115). */
+export const NEWS_SITE = "https://pathofexile2.com/community/announcement";
+
+type Both = { es: string; en: string };
+
+export const FULL_RELEASE_TEXTS = {
+  source: { es: "https://pathofexile2.com/es/fullrelease", en: "https://pathofexile2.com/fullrelease" },
+  readAt: "2026-12-08",
+  /** GGG escribe «el Sombra» y «el Duelista». */
+  ascendancies: {
+    Knight: {
+      es: "El Caballero guía a sus seguidores a la gloria desde la primera línea. Carga hacia tus enemigos, inspira a tus aliados, reclama el campo de batalla y defiende tu honor.",
+      en: "The Knight leads his followers to glory from the front lines. Charge through your enemies, inspire your allies, claim the battleground and uphold your honour.",
+    },
+    "Master-at-Arms": {
+      es: "El Maestro de armas ha dedicado su vida a su oficio hasta convertirse en un experto en mil formas de combate. Sea cual sea la lucha, tiene las habilidades y el armamento para prevalecer.",
+      en: "The Master-at-Arms has dedicated his life to his craft, becoming an expert in a thousand forms of combat. Whatever the fight, he has the skills and the weaponry to prevail.",
+    },
+    Assassin: {
+      es: "El Asesino mata a sus objetivos sin que lo vean venir. Contrato a contrato, paga su deuda a Prospero con sangre.",
+      en: "The Assassin delivers deaths to his targets before they ever lay eyes on him. One contract at a time, he repays his debt to Prospero in blood.",
+    },
+    Infiltrator: {
+      es: "El Infiltrado es un ladrón experto que ha robado muchos de los secretos mejor guardados de Wraeclast. Pero cuando encuentra un artefacto que puede ayudarlo en sus propios fines perversos, se lo queda para él.",
+      en: "The Infiltrator is a master thief who has stolen many of Wraeclast's best-kept secrets. But when he happens on an artefact that can help with his own nefarious ends, he keeps it for himself.",
+    },
+  } satisfies Record<string, Both>,
+  stealth: {
+    what: {
+      es: "Mientras estás en sigilo, los monstruos no pueden verte hasta que estás muy cerca de ellos.",
+      en: "While in Stealth, monsters can't see you until you get within a short distance of them.",
+    },
+    daggers: {
+      es: "Estar en las sombras también potencia tus habilidades de dagas, ya que les otorga una serie de bonificaciones adicionales, desde activar explosiones de veneno hasta crear clones de sombras que distraen a tus enemigos.",
+      en: "Being in the shadows also empowers your dagger skills, granting them a range of additional bonuses, from triggering poison explosions to creating shadow clones that distract your enemies.",
+    },
+  },
+  traps: {
+    how: {
+      es: "Prepara tus trampas mientras estás en sigilo, y actívalas automáticamente al golpear. ¡Las trampas explotan en el orden en que las lanzaste, lo que te permite crear el combo perfecto!",
+      en: "Prepare your traps while in stealth, then trigger them automatically as you strike. Traps explode in the order they were thrown, allowing you to set up the perfect combo!",
+    },
+    combos: {
+      es: "Cada trampa puede interactuar de formas únicas con al menos tres trampas diferentes, lo que ofrece una gran variedad de combinaciones posibles.",
+      en: "Each trap can interact with at least three others in unique ways, offering a huge variety of possible combinations.",
+    },
+  },
+  stances: {
+    ready: {
+      es: "Usa la Postura preparada para potenciar tus habilidades de espada, ¡y mejorar cada una de ellas de formas distintas!",
+      en: "Use Ready Stance to empower your sword skills, enhancing each of them in different ways!",
+    },
+    sand: {
+      es: "Aturde a tus enemigos para entrar en la Postura de arena y desatar discos de arena en el campo de batalla.",
+      en: "Stun your enemies to enter Sand Stance and unleash sand disks across the battlefield.",
+    },
+    blood: {
+      es: "Para los ataques entrantes para cambiar a la Postura de sangre y hacer sangrar a tus enemigos con cada impacto.",
+      en: "Parry attacks to switch to Blood Stance and make your enemies bleed with every hit.",
+    },
+  },
+  /** «Mejoras para las clases existentes»: los cuatro ejemplos que da la página. */
+  reworks: {
+    Mercenary: {
+      es: "Ahora puedes recargar la munición en segundo plano mientras usas otros tipos de munición, lo que hace que sea mucho más rápido y fácil cambiar entre ellos.",
+      en: "You can now reload ammunition in the background while using other ammo types, making it much faster and easier to switch between them.",
+    },
+    Infernalist: {
+      es: "La Infernalista tiene un nuevo esbirro demoníaco que puede lanzar cualquier hechizo que se le asigne, ahora puede tener hasta tres sabuesos infernales y tiene nuevas habilidades de Cónclave que te permiten hacer tratos con los Señores de los demonios para obtener diversos beneficios a cambio de un sacrificio.",
+      en: "The Infernalist has a new demonic minion that can cast any spell it is given, can now have up to three Infernal Hounds, and has new Covenant skills that let you make deals with the Demon Lords in exchange for various benefits at the cost of a sacrifice.",
+    },
+    "Blood Mage": {
+      es: "La mecánica de la sangre corrupta se ha rediseñado, y ahora los enemigos afectados recibirán el doble de daño de todas las fuentes y consumirán la corrupción. La Maga de sangre también tiene nuevas habilidades y maldiciones, que te permiten liberar oleadas de sangre almacenada, convertir a tus enemigos en esbirros y crear tentáculos de sangre para corromper a tus enemigos.",
+      en: "The Corrupted Blood mechanic has been reworked, making affected enemies take double damage from all sources and consuming the corruption. The Blood Mage also has new skills and curses, allowing you to unleash tides of stored blood, turn enemies into your minions, and create tendrils of blood to corrupt your enemies.",
+    },
+    "Acolyte of Chayula": {
+      es: "El Acólito de Chayula ahora puede invocar a un compañero que puede usar cualquier habilidad de bastón. También puedes sacrificar tu propia vida para transferir tu alma a tu clon, lo que hará que tu antiguo cuerpo explote.",
+      en: "The Acolyte of Chayula can now summon a companion that can use any Quarterstaff skill. You can also sacrifice your own life to transfer your soul into your clone, causing your old body to explode.",
+    },
+  } satisfies Record<string, Both>,
+  areas: {
+    es: "Desde las retorcidas barriadas y las opulentas haciendas hasta el Distrito del templo y la Gran arena, cada área ofrece algo único para descubrir.",
+    en: "From the twisted slums and opulent estates to the Temple District and the Grand Arena, each area brings something unique to discover.",
+  },
+  rares: {
+    es: "Además, descubre más de 20 encuentros nuevos con monstruos raros especiales, cada uno con sus propias mecánicas y sorpresas.",
+    en: "In addition, discover over 20 new Champion Rare encounters, each with its own mechanics and surprises.",
+  },
+  uniques: {
+    es: "El lanzamiento completo de la 1.0 incorpora más de 40 objetos únicos nuevos y el rediseño de más de 70 objetos únicos existentes con modificadores, habilidades y efectos visuales mejorados",
+    en: "The 1.0 Full Release introduces over 40 new Unique Items and revamps more than 70 existing ones with improved modifiers, skills, and visuals",
+  },
+  supports: {
+    es: "También hemos reequilibrado enormemente las gemas de asistencia, mejorando las recomendaciones, haciendo que los tipos de daño se adapten mejor a las habilidades a las que asisten, y mejorando una gran cantidad de gemas que no estaban funcionando bien para que sean mucho más útiles.",
+    en: "We’ve also massively rebalanced Support Gems, improving recommendations, making damage types more adaptable to the skills they support, and buffing a wide range of underperforming gems to make them much more useful.",
+  },
+  tree: {
+    es: "También hemos movido todos los engarces de joyas a los grupos de habilidades, para que puedas valorar qué grupos necesita realmente tu build en lugar de ir a por cada engarce de joya.",
+    en: "We’ve also moved all Jewel Sockets into the clusters, so now you can consider which clusters your build really needs instead of going after every Jewel Socket.",
+  },
+} as const;
+
+/** «Path of Exile 2: 1.0 Full Release FAQ». Solo está en inglés, también en la web en español. */
+export const FULL_RELEASE_FAQ = {
+  source: "https://pathofexile2.com/community/post/93",
+  postedBy: "Natalia_GGG (Grinding Gear Games)",
+  postedAt: "2026-12-07",
+  readAt: "2026-12-08",
+  /** La página da las horas en la del navegador; estas son las de su `datetime`, en UTC. */
+  launchAt: "2026-12-11T19:00:00.000Z",
+  realmsDownAt: "2026-12-11T07:00:00.000Z",
+  quotes: {
+    downtime: "To give everyone more time to download the update, we will close the realm down 12 hours before launch",
+    free: "Yes. Path of Exile 2 leaves Early Access and becomes a free-to-play game on December 11th.",
+    recommend:
+      "We highly recommend creating a character in the new league, as it usually contains new in-game mechanics not available in the base game yet, as well as challenges with exclusive cosmetic rewards.",
+    join: "Create a character and select the league banner featuring the 'Conquerors of Wraeclast' logo.",
+    achievements: "Yes, at 1.0 release, Path of Exile 2 will have 25 achievements, which will also be available on Steam.",
+    steamDeck: "Yes, Path of Exile 2 is fully supported on Steam Deck.",
+    preDownload:
+      "New players joining us for the Full Release will be able to download the standalone PC client when the realms go down on December 10. Downloads for new players on other platforms will become available when the game launches on December 11.",
+    size: "Around 150 GB.",
+    characters:
+      "When the Runes of Aldur and Forbidden Rites Leagues end on December 7th PST, your existing characters will move onto the permanent Early Access leagues. While we highly recommend creating a new character for the 1.0 launch, you will still be able to access your existing ones. Be mindful of the balance changes we’ve made though, as they will likely affect your builds.",
+    interlude:
+      "If you have a character progressing in the Interlude, after migration, they will end up in Kingsmarch at the end of the Act Four.",
+    endgame:
+      "If you have a character progressing in the Endgame, after migration, they will retain access to the Atlas and all Endgame features. You will still be able to run Acts 5 and 6 from the beginning as if you hadn’t completed them yet, if you wish.",
+  },
+} as const;

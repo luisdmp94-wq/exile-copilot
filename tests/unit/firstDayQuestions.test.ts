@@ -445,10 +445,12 @@ describe("monedas, oro y comercio", () => {
   });
 
   it("la 1.0: «sale» hasta el día que sale, «salió» después, y sigue contestando con los datos ya en la 1.0", () => {
-    const ask = (patch: string, day: string) =>
-      answerFirstDayQuestion(normalizeQuestion("¿Qué trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T12:00:00Z`) })!;
+    const ask = (patch: string, day: string, hour = "12") =>
+      answerFirstDayQuestion(normalizeQuestion("¿Qué trae la 1.0?"), { guides, profile: null, lang: "es", patch, now: new Date(`${day}T${hour}:00:00Z`) })!;
     expect(ask("0.5.5", "2026-12-10").startsWith("La 1.0 sale el 11 de diciembre")).toBe(true);
-    const launchDay = ask("0.5.5", "2026-12-11");
+    // El día 11 sale a las 19:00 UTC (preguntas frecuentes de GGG, 7-12-2026): a mediodía aún no ha salido.
+    expect(ask("0.5.5", "2026-12-11").startsWith("La 1.0 sale el 11 de diciembre")).toBe(true);
+    const launchDay = ask("0.5.5", "2026-12-11", "19");
     expect(launchDay.startsWith("La 1.0 salió el 11 de diciembre")).toBe(true);
     expect(launchDay).toContain("aún son del parche 0.5.5");
     // Con los datos de la web ya en la 1.0, el resumen sigue; sobra el aviso de los datos viejos.

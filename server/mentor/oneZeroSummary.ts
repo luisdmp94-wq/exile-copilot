@@ -21,7 +21,9 @@
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { LEAGUE_NOTES_TRANSLATED, shownDate } from "./leagueOneZero.js";
+import { FULL_RELEASE_FAQ } from "./officialOneZero.js";
 import { ANNOUNCED_1_0, DUELIST_PRESS, FULL_RELEASE_PAGE } from "./officialSources.js";
+import { launchTimeLine } from "./oneZeroPreview.js";
 
 /**
  * Notas del parche 1.0.0 en poe2db (traducción, no oficial). Frases copiadas
@@ -58,24 +60,21 @@ const ACTS_RE = /\bactos?\b|\bacts?\b|\bcampana\b|\bcampaign\b/;
 /** El resumen de la 1.0. Empieza por lo que se pregunta: las clases, los actos o todo. */
 export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: string; now?: Date }): string {
   const en = ctx.lang === "en";
-  const out = (ctx.now ?? new Date()).toISOString().slice(0, 10) >= ANNOUNCED_1_0.releaseDate;
+  // Desde la hora exacta que da GGG en sus preguntas frecuentes (8-12-2026), no desde la medianoche del día 11.
+  const out = (ctx.now ?? new Date()).toISOString() >= FULL_RELEASE_FAQ.launchAt;
   const league = ANNOUNCED_1_0.league;
   const [shadow, duelist] = ANNOUNCED_1_0.classes;
   const focus = CLASSES_RE.test(q) ? "classes" : ACTS_RE.test(q) ? "acts" : "all";
 
   const lines = en
     ? {
-        date: out
-          ? "1.0 came out on December 11 (Pacific time) and the game became free to play."
-          : "1.0 comes out on December 11 (Pacific time) and the game becomes free to play.",
+        date: `${launchTimeLine("en", ctx.now)} The game ${out ? "became" : "becomes"} free to play.`,
         acts: "Acts 5 and 6: the campaign is complete. The Interludes are gone.",
         classes: `Two new classes: ${shadow.en} and ${duelist.en}, with two ascendancies each.`,
         league: `New league: “${league}”. Ask me “What is the new league?”.`,
       }
     : {
-        date: out
-          ? "La 1.0 salió el 11 de diciembre (hora del Pacífico) y el juego pasó a ser gratis."
-          : "La 1.0 sale el 11 de diciembre (hora del Pacífico) y el juego pasa a ser gratis.",
+        date: `${launchTimeLine("es", ctx.now)} El juego ${out ? "pasó" : "pasa"} a ser gratis.`,
         acts: "Actos 5 y 6: la campaña queda completa. Los interludios desaparecen.",
         classes: `Dos clases nuevas: ${shadow.es} y ${duelist.es} («${shadow.en}» y «${duelist.en}»), con dos ascendencias cada una.`,
         league: `Liga nueva: «${league}». Pregúntame «¿Qué es la liga nueva?».`,
@@ -106,24 +105,34 @@ export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: 
         `• Ascendancies: Duelist, ${knight.en} and ${master.en}; Shadow, ${assassin.en} and ${infiltrator.en}.`,
         "• The Duelist fights in melee with a sword, and handles sword and shield.",
         "• New weapons: swords, daggers and traps.",
+        "• Passive tree: reworked, with hundreds of new stats. Jewel sockets now sit inside the clusters.",
+        "• Unique items: over 40 new and more than 70 reworked. Ask me “Which new uniques are there?”.",
+        "• Support gems: massively rebalanced. Existing classes change too: ask me “Which classes change?”.",
         "• Charms: up to 6 slots, it was 3.",
         "• Poison: lasts 3 seconds, it was 2. The passive tree and jewels no longer give chance to poison.",
         "• Six maps can be failed: if you die inside, you can't try them again.",
         "• Your Early Access characters stay, with their items. No new characters can be made in that realm.",
-        oldData ? `• My gem, tree and item data is still from patch ${ctx.patch}: I can't advise you on the new classes yet.` : "",
-        `Source: the date, free to play, Acts 5 and 6, the two classes and the league's name, from Grinding Gear Games' ExileCon announcement (${announcedAt}, ${thread}); the Duelist, from its press release (${pressAt}); the ascendancies, the areas and the bosses, from its full release page (${page}, read on ${pageAt}). The rest, from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and a name may change. No AI.`,
+        oldData
+          ? `• Of the new classes I already have the skills shown so far and what GGG says of their ascendancies. My tree and item data is still from patch ${ctx.patch}.`
+          : "",
+        `Source: the date, free to play, Acts 5 and 6, the two classes and the league's name, from Grinding Gear Games' ExileCon announcement (${announcedAt}, ${thread}); the Duelist, from its press release (${pressAt}); the ascendancies, the areas and the bosses, from its full release page (${page}, read on ${pageAt}); the hour, from its 1.0 FAQ (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). The rest, from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and a name may change. No AI.`,
       ]
     : [
         "• Actos 5 y 6: vuelves a Oriath. 24 zonas y 18 jefes únicos nuevos.",
         `• Ascendencias: Duelista, ${knight.es} y ${master.es}; Sombra, ${assassin.es} e ${infiltrator.es}.`,
         "• El Duelista pelea cuerpo a cuerpo con espada, y maneja espada y escudo.",
         "• Armas nuevas: espadas, dagas y trampas.",
+        "• Árbol de pasivas: rehecho, con cientos de estadísticas nuevas. Los engarces de joya pasan a estar dentro de los grupos.",
+        "• Objetos únicos: más de 40 nuevos y más de 70 rehechos. Pregúntame «¿Qué únicos nuevos hay?».",
+        "• Gemas de asistencia: reequilibradas a fondo. También cambian clases que ya había: pregúntame «¿Qué clases cambian?».",
         "• Viales: hasta 6 huecos, antes 3.",
         "• Veneno: dura 3 segundos, antes 2. El árbol y las joyas ya no dan probabilidad de envenenar.",
         "• Seis mapas se pueden fallar: si mueres dentro, no puedes repetirlos.",
         "• Tus personajes del acceso anticipado se conservan, con sus objetos. En ese reino ya no se crean personajes nuevos.",
-        oldData ? `• Mis datos de gemas, árbol y objetos aún son del parche ${ctx.patch}: de las clases nuevas todavía no puedo aconsejarte.` : "",
-        `Fuente: la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases y el nombre de la liga, del anuncio de Grinding Gear Games en la ExileCon (${announcedAt}, ${thread}); lo del Duelista, de su nota de prensa (${pressAt}); las ascendencias, las zonas y los jefes, de su página del lanzamiento (${page}, leída el ${pageAt}). Lo demás, de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG y algún nombre puede cambiar. Sin IA.`,
+        oldData
+          ? `• De las clases nuevas ya tengo las habilidades que se han enseñado y lo que GGG cuenta de sus ascendencias. Mis datos del árbol y de objetos aún son del parche ${ctx.patch}.`
+          : "",
+        `Fuente: la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases y el nombre de la liga, del anuncio de Grinding Gear Games en la ExileCon (${announcedAt}, ${thread}); lo del Duelista, de su nota de prensa (${pressAt}); las ascendencias, las zonas y los jefes, de su página del lanzamiento (${page}, leída el ${pageAt}); la hora, de sus preguntas frecuentes de la 1.0 (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). Lo demás, de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG y algún nombre puede cambiar. Sin IA.`,
       ];
   return foldedMentorAnswer(main, detail.filter(Boolean).join("\n"), ctx.lang);
 }

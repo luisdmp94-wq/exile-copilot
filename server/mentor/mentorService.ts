@@ -47,6 +47,7 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
+import { answerGemReshaping } from "./oneZeroPreview.js";
 import { withPreviewNotice } from "./previewNotice.js";
 import {
   answerAscendancyQuestion,
@@ -1919,6 +1920,13 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const compareAnswer = answerItemCompareQuestion(options.question, options.profile, lang);
     if (compareAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, compareAnswer);
+  }
+
+  // «¿Puedo deshacer una gema de asistencia?» (8-12-2026): habla de asistencias,
+  // pero no pide cuál poner. Va antes que el consejero de gemas.
+  if (options.intentHint === undefined) {
+    const reshaping = answerGemReshaping(` ${normalizedQuestion} `, { lang });
+    if (reshaping !== null) return verbatimAnswer(options, normalizedQuestion, reshaping);
   }
 
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del

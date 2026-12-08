@@ -95,6 +95,14 @@ poe2db: salen de los archivos del juego en cuanto el parche está en los
 servidores de GGG. Mientras tanto la web sigue funcionando con
 los datos de la 0.5.5 y dice «PoE2 0.5.5»: no hay que correr.
 
+**OJO, las noticias de GGG han cambiado de sitio (visto el 8-12).** Desde el
+7-12 salen en `https://pathofexile2.com/community/announcement`, no en el
+foro viejo (`pathofexile.com/forum`), que por eso sigue sin hilos nuevos. Las
+notas del parche saldrán ahí. Pide JavaScript: se lee con el navegador, no con
+`curl`. Lo último que hay: las preguntas frecuentes del lanzamiento
+(`/community/post/93`, 7-12). **Hora oficial: 11-12 a las 19:00 UTC (20:00 en
+España). Los servidores cierran 12 horas antes, a las 08:00.**
+
 **1. Ver qué ha cambiado.**
 
 ```
@@ -581,6 +589,49 @@ nada de esto se sube antes.
     árbol con nombres (`/passive-1.0/` solo trae posiciones), y el español.
   - **El 11:** `npm run data:gems` y borrar `server/data/gemsPreview.json`
     (salta la prueba que lo pide). Ver el paso 3.
+- **Repaso del 8-12 a la 02:00: lo demás que ya se puede contar de la 1.0.**
+  Luis: «ponte las pilas que el parche sale el día 11». Leídas otra vez la
+  página oficial del lanzamiento (abriendo sus pestañas, en español y en
+  inglés), las preguntas frecuentes de GGG y las páginas de avance y de wiki
+  de poe2db. **Hecho, en main sin subir:**
+  - `server/mentor/officialOneZero.ts`: los textos de GGG en los dos idiomas
+    (las cuatro ascendencias, sigilo, trampas, posturas, los cuatro cambios de
+    clases, árbol, únicos, asistencias) y sus preguntas frecuentes (hora,
+    tamaño, qué pasa con los personajes, cómo se entra en la liga).
+  - `server/mentor/oneZeroPreview.ts`: el Mentor contesta ya «¿qué
+    ascendencias tiene el Duelista?», «¿qué hace el Caballero?», «¿Asesino o
+    Infiltrado?», «¿qué es el sigilo?», «¿cómo funcionan las trampas?», «¿qué
+    son las posturas?», «¿qué cambia en el Mercenario?», «¿qué clases
+    cambian?», «¿puedo deshacer una gema de asistencia?», «¿qué monedas nuevas
+    hay?», «¿qué hace Scarlet Hide?», «¿qué únicos nuevos hay?», «¿qué hace
+    Abyssus?», «¿a qué hora sale?», «¿se borran mis personajes?», «¿cuánto
+    ocupa?», «¿qué hay en el acto 5?». En español y en inglés.
+  - `npm run data:unicos:avance` (`scripts/refresh-unique-preview.poe2db.ts`)
+    escribe `server/data/uniquesPreview.json`: los 17 únicos enseñados, en
+    inglés.
+  - Además: «¿cómo entro en la liga?» y «¿cómo funciona la liga?»; «soy
+    duelista, ¿qué habilidad me cojo?» sin personaje; un Duelista o Sombra con
+    personaje ya no oye «no sé tu clase» al preguntar por su ascendencia; el
+    resumen «¿Qué trae la 1.0?» da la hora y ya no dice que de las clases
+    nuevas no puede aconsejar; «sale/salió» cambia a las 19:00 UTC del 11, no
+    a medianoche; el árbol dice «el Sombra», como GGG.
+  - **De dónde sale cada cosa, y así lo dice el detalle plegado:** de GGG, lo
+    de `officialOneZero.ts`. Del avance de poe2db (lo que GGG enseñó, en
+    inglés): monedas y únicos. De la **wiki** de poe2db (jugadores, no GGG):
+    los nodos del Caballero, lo poco de las otras tres ascendencias (dos
+    llevan «not official, could be fake»), deshacer gemas («Gem Reshaping») y
+    los nombres de zonas y jefes de los actos 5 y 6.
+  - **El 11, con las notas oficiales:** 1) las ascendencias dejan de salir de
+    aquí solas cuando el árbol las traiga (`ascendanciesOfClass`); mirar que
+    la regla de siempre las enseña bien. 2) Contrastar lo de la wiki
+    (`POE2DB_WIKI` en `oneZeroPreview.ts`) y borrar lo que estuviera mal. 3)
+    Poner los nombres en español de las monedas, de «Gem Reshaping» y de las
+    zonas. 4) Si el juego ya trae «Sigilo» y «Postura» entre sus palabras
+    clave, gana su definición sola (van detrás de `answerKeywordDefinition`).
+    5) `npm run data:unicos:avance` otra vez, o borrar el archivo si la web
+    pasa a tener únicos de verdad.
+  - Probado: 2370 pruebas y `npm run build` con la IA apagada; en la web, en
+    móvil, dos preguntas (visitante y con una Sombra creada).
 - Al acabar, borrar los dos worktrees. Su `node_modules` es un enlace
   (unión de Windows) a las carpetas de siempre: quitarlo con `rmdir` sin
   borrar lo de dentro, y después `git worktree remove`.
