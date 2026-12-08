@@ -281,14 +281,29 @@ Weaver's Trap; además Spirits of Solerai y Soul Rend). Llegan con
 `npm run data:gems`. Las notas dicen que el árbol «will be available shortly
 before release».
 
-**Para el novato, aún sin contar en la web:** escudos partidos en tres clases
-(«Tower Shields», «Crest Shields», «Targes»; los Targes dan «Parry»), frascos
-rehechos, casi todo el crítico fuera del árbol, sangrado 30 %, ignición 5 s,
-niveles de gema de hechizo recortados en bastones y varitas, compañeros que
-reviven a los 15 s, «Death Recap», nombres de objeto en inglés como opción,
-macOS, y tres habilidades con nombre nuevo (Galvanic Shards → Shockburst
-Shards, Shockburst Rounds → Galvanic Rounds, Mirage Archer → Projected
-Mirage).
+**Para el novato, ya contado por el Mentor (8-12, `server/mentor/oneZeroChanges.ts`):**
+escudos partidos en tres clases («Tower Shields», «Crest Shields», «Targes»;
+los Targes dan «Parry»), frascos (lo que sube es lo que dan el árbol y el
+cinturón), casi todo el crítico fuera del árbol, sangrado 30 % y 8 s en
+monstruos, quemadura 5 s, compañeros que reviven a los 15 s, «Death Recap»,
+nombres de objeto en inglés como opción, macOS, y los nombres nuevos: tres
+habilidades (Galvanic Shards → Shockburst Shards, Shockburst Rounds → Galvanic
+Rounds, Mirage Archer → Projected Mirage) y 29 asistencias
+(`RENAMED_SUPPORTS_1_0`). Cada respuesta lleva su frase de las notas; salta solo
+si la pregunta habla de un cambio («¿han cambiado los frascos?», no «¿qué
+frasco me pongo?»).
+
+**El día 11, con las gemas ya regeneradas** (`npm run data:gems`): los nombres
+nuevos pasan a estar en español en los datos. Repasar entonces ese archivo:
+poner el nombre nuevo en español, y quitar «la ficha de esta web sigue siendo
+la de antes». La prueba «cada asistencia de la lista existe hoy con ese
+nombre» se salta sola cuando las gemas dejan de ser 0.x. Con el árbol nuevo,
+quitar también «El árbol de esta web sigue siendo el de antes» (se quita solo
+cuando el parche de la web pasa a 1.x).
+
+**Sigue sin contar:** niveles de gema de hechizo recortados en bastones y
+varitas. Y qué separa a «Tower Shields» de «Crest Shields»: las notas no lo
+dicen.
 
 **3 ter. Lo que el Mentor cita del foro oficial** (`server/mentor/officialSources.ts`:
 el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).

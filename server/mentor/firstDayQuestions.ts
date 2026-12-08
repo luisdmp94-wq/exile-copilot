@@ -24,6 +24,7 @@ import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuesti
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
 import { answerLeagueOneZero } from "./leagueOneZero.js";
+import { answerOneZeroChanges } from "./oneZeroChanges.js";
 import { answerOneZeroMechanics, answerOneZeroPreview } from "./oneZeroPreview.js";
 import { answerOneZeroSummary } from "./oneZeroSummary.js";
 import { answerQuestItemQuestion } from "./questItems.js";
@@ -1210,6 +1211,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerLeagueOneZero(q, ctx) ??
     // Lo nuevo de la 1.0 con nombre propio (ascendencias, monedas, únicos, la hora): antes que el resumen entero.
     answerOneZeroPreview(q, ctx) ??
+    // Lo que cambia con la 1.0 en lo que ya había (escudos, frascos, crítico…): antes que el resumen entero.
+    answerOneZeroChanges(q, ctx) ??
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??

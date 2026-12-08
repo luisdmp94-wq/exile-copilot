@@ -1,5 +1,6 @@
 import { PREVIEW_NOTE } from "../advice/gemPreview.js";
 import type { GemKnowledge } from "./gemQuestion.js";
+import { PATCH_NOTES_1_0 } from "./officialOneZero.js";
 
 /**
  * Gemas del avance de la 1.0 en una respuesta del Mentor (8-12-2026).
@@ -13,6 +14,9 @@ const RULES_NOTE = {
   es: "Sale de los datos del juego y de reglas fijas, sin IA.",
   en: "This comes from the game's data and fixed rules, no AI.",
 } as const;
+
+/** Una respuesta que cita las notas oficiales del parche (`oneZeroChanges.ts`) ya dice de dónde sale, y no es del avance. */
+const OFFICIAL_NOTES = PATCH_NOTES_1_0.source.replace("https://", "");
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -42,7 +46,7 @@ export function namesPreviewGem(text: string, names: readonly string[], lang: "e
 export function withPreviewNotice(answer: string, gems: GemKnowledge | null, lang: "es" | "en"): string {
   const names = previewGemNames(gems);
   // Una respuesta que ya cita su página de poe2db (lo nuevo de la 1.0, `oneZeroPreview.ts`) ya dice de dónde sale.
-  if (names.length === 0 || answer.includes(PREVIEW_NOTE[lang]) || answer.includes("poe2db.tw/") || !namesPreviewGem(answer, names, lang)) return answer;
+  if (names.length === 0 || answer.includes(PREVIEW_NOTE[lang]) || answer.includes("poe2db.tw/") || answer.includes(OFFICIAL_NOTES) || !namesPreviewGem(answer, names, lang)) return answer;
   return answer.includes(RULES_NOTE[lang])
     ? answer.replace(RULES_NOTE[lang], `${RULES_NOTE[lang]} ${PREVIEW_NOTE[lang]}`)
     : `${answer}\n\n${PREVIEW_NOTE[lang]}`;

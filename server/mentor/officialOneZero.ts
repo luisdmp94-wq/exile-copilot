@@ -177,5 +177,39 @@ export const PATCH_NOTES_1_0 = {
     beltCharms: "Implicit Modifiers on Belts now grant +1-2 Charm Slots (previously +1-3).",
     moltenTenet: "Has been renamed to Molten Tenet, and can once again be obtained.",
     englishNames: "Added the option to have English item names display when playing in other languages.",
+    // Lo que cambia para el novato (`oneZeroChanges.ts`, 8-12-2026).
+    targesParry: "Targes now grant Parry instead of Raise Shield.",
+    parryLevels: "Parry and Raise Shield now have inherent gem level scaling from level 1 to 20, previously these skills only had one level.",
+    flasksGoal:
+      "The goal is to have investment into Flasks be more meaningful by significantly enhancing your Flasks potency and allowing for much better sustain.",
+    flaskFixedDuration:
+      "Flask Passive Skills that granted additional bonuses during Flask Effects have been changed to instead grant them for a fixed duration.",
+    flaskLifePassives:
+      "The values of Life Recovery from Flasks Passive Skills have been multiplied by approximately 2 times their current value. This results in most of them granting 20% (previously 10%).",
+    flaskManaPassives:
+      "The values of Mana Flask Recovery Rate Passive Skills have been multiplied by approximately 2.5 times their current value. This results in most granting 25% (previously 10%).",
+    flaskChargePassives:
+      "The values of Flask Passive Skills granting Flask charges per Second has been multiplied by approximately 2.5 times their current value. This results in most granting 0.25 charges per Second (previously 0.1).",
+    flaskNewPassives: "Added 35 new Flask Passive Skills to the Huntress and Ranger section of the Passive Skill Tree.",
+    flaskNewManaPassives: "Added 23 new Mana Flask Passive Skills to the Witch and Sorcerer section of the Passive Skill Tree.",
+    beltFlaskCharges:
+      "Added a new set of Prefix Modifiers that can roll on Belts that grant your Flasks +0.56-0.62 Flask Charges per second at the highest Tier.",
+    critTree:
+      "Removed almost all sources of increased Critical Hit chance from the Passive Skill Tree, as part of the suite of changes intended to bring crit scaling into line with other damage scaling options and prevent 100% crit chance from being easily reachable. The existing passive nodes have generally been replaced with conditional damage from Critically Hitting or Critical Damage Bonus.",
+    weaponCrit: "Adjusted the Attack Speed, Critical Hit Chance and base Damage of many Martial Weapons.",
+    bleedMagnitude:
+      "The base Magnitude of Bleeding is now Physical damage per second equal to 30% of the Pre-mitigation Physical damage of the Hit that inflicted it (previously 15%).",
+    bleedDuration: "Bleeding now has a base duration of 8 seconds on Monsters (previously 5 seconds). Players and Minions are not affected by this change.",
+    igniteDuration: "The base duration of Ignite is now 5 seconds (previously 4 seconds).",
+    ailmentsTree:
+      "Removed sources of Bleeding and Poison from the Passive Skill Tree, to support the goal of these ailments being harder to inflict but more powerful.",
+    bleedSupports: "Bleed I, II, III, and IV: Can no longer be obtained.",
+    companions: "Companions now have a separate Revival Timer, reviving after 15 seconds. Non-Companion Minions will continue to revive after 7.5 seconds.",
+    hound: "The Summoned Infernal Hound granted by the Loyal Hellhound Ascendancy Passive Skill is no longer considered a Companion",
+    emergencyAid: "Emergency Aid. This grants Your Companions use your Life Flasks when reaching Low Life.",
+    galvanicShards: "Galvanic Shards: Has been renamed to Shockburst Shards.",
+    shockburstRounds: "Shockburst Rounds: Has been renamed to Galvanic Rounds.",
+    mirageArcher: "Mirage Archer: Has been renamed to Projected Mirage.",
+    deathRecap: "Added the new Death Recap UI.",
   },
 } as const;
