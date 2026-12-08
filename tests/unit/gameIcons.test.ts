@@ -245,3 +245,50 @@ describe("la política de seguridad de la web publicada", () => {
     expect(policy).toContain(`img-src 'self' data: ${GAME_IMAGE_HOST} ${GAME_ART_HOST};`);
   });
 });
+
+/*
+ * 8-12-2026: el buscador probaba miles de nombres en cada letra del texto y al
+ * abrir «Actos» la página se quedaba parada varios segundos. Ahora solo prueba
+ * los nombres que empiezan por las letras que hay en ese sitio; debe trocear
+ * exactamente igual.
+ */
+describe("el buscador busca por cómo empieza cada nombre", () => {
+  const GOLD = "/gen/image/abh/0123456789/Gold.png";
+  const short = buildIconFinder({
+    icons: [...LIST, ["Gold", "Oro", GOLD]],
+    art: [...ART, ["Ire", "Ira", "Gems/New/IreSkillGem", "gem"]],
+  });
+
+  it("vale un nombre más corto que la clave, con plural y sin mirar mayúsculas", () => {
+    expect(icons(short.split("Guarda el oro."))).toEqual([{ icon: `${GAME_IMAGE_HOST}${GOLD}`, text: "oro" }]);
+    expect(icons(short.split("ORO y más oros."))[0]?.text).toBe("ORO");
+    expect(icons(short.split("El tesoro no es una moneda."))).toEqual([]);
+    expect(icons(short.split("Talla «Ira» cuando puedas."))).toEqual([{ icon: artUrl("Gems/New/IreSkillGem"), text: "Ira" }]);
+    expect(icons(short.split("La ira no es una gema."))).toEqual([]);
+  });
+
+  it("vale el plural en una primera palabra corta: «Orbs of Alchemy»", () => {
+    expect(icons(short.split("Two Orbs of Alchemy, please."))).toEqual([{ icon: `${GAME_IMAGE_HOST}${ALCHEMY}`, text: "Orbs of Alchemy" }]);
+  });
+
+  it("el nombre puede empezar con espacio duro o comilla tipográfica dentro de la clave", () => {
+    const nbsp = String.fromCharCode(160);
+    expect(icons(short.split(`Usa un Orb${nbsp}of${nbsp}Alchemy.`))).toHaveLength(1);
+    expect(icons(short.split("«Greed’s Embrace» da oro."))[0]?.text).toBe("Greed’s Embrace");
+  });
+
+  it("con la lista entera del juego, una guía larga se trocea sin parar la página", () => {
+    const real = buildIconFinder(loadGameIcons());
+    const lines = Array.from(
+      { length: 300 },
+      (_, index) =>
+        `Paso ${index}: gasta un Orbe exaltado en la Ballesta barnizada, talla Flecha de rayo y guarda los Orbes de alquimia para «Abrazo de avaricia» después del jefe del acto.`,
+    );
+    const started = performance.now();
+    const found = lines.map((line) => icons(real.split(line)).map((piece) => piece.text));
+    const elapsed = performance.now() - started;
+    expect(found[0]).toEqual(["Orbe exaltado", "Ballesta barnizada", "Flecha de rayo", "Orbes de alquimia", "Abrazo de avaricia"]);
+    // Con la expresión única de antes esto tardaba varios segundos.
+    expect(elapsed).toBeLessThan(1500);
+  });
+});

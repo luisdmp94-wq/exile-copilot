@@ -381,7 +381,7 @@ const APP_TEXT = texts(
     targetAdded: "Build añadida como objetivo",
     targetAddedDetail: "Tu personaje actual no se ha modificado.",
     regenerate: "Los datos han cambiado — vuelve a generar las recomendaciones",
-    mentorReset: "Los datos han cambiado — la conversación con el mentor se ha reiniciado",
+    mentorReset: "Tu personaje ha cambiado: el Mentor empieza una conversación nueva",
     completeToSave: "Completa tu personaje antes de guardar esta acción",
     completeToCheck: "Completa tu personaje antes de comprobar esta mejora",
     missing: (what: string) => `Faltan ${what}.`,
@@ -464,7 +464,7 @@ const APP_TEXT = texts(
     targetAdded: "Build added as your target",
     targetAddedDetail: "Your current character hasn't changed.",
     regenerate: "Your data changed — generate the recommendations again",
-    mentorReset: "Your data changed — the mentor conversation was restarted",
+    mentorReset: "Your character changed: the Mentor starts a new conversation",
     completeToSave: "Complete your character before saving this action",
     completeToCheck: "Complete your character before checking this upgrade",
     missing: (what: string) => `Missing: ${what}.`,
@@ -2808,6 +2808,7 @@ export default function App() {
                     importText={editorDrafts.pastedBuild}
                     onImportTextChange={editorDrafts.setPastedBuild}
                     onImportPlan={(content) => character.importBuild(content, activePatchId || "Desconocido", "target")}
+                    featuredCount={featuredBuilds.result?.builds.length}
                   />
                 </div>
               </Suspense>

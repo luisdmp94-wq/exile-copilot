@@ -25,6 +25,7 @@ const TEXT = texts(
     referenceBadge: "Referencia, no verificada",
     planBadge: "Plan .build oficial importado",
     openHint: "Opcional. Elige una de las 10 de arriba o ábrelo para pegar la tuya.",
+    openHintNoFeatured: "Opcional. Ábrelo para pegar la build que quieres alcanzar.",
     chosenTitle: (name: string) => `Tu objetivo: ${name}`,
     chosenHint: "Ábrelo para cambiarlo o quitarlo.",
     engineDataSummary: "Qué información usa el Mentor",
@@ -49,6 +50,7 @@ const TEXT = texts(
     referenceBadge: "Reference, not verified",
     planBadge: "Official .build plan imported",
     openHint: "Optional. Pick one of the 10 above or open this to paste your own.",
+    openHintNoFeatured: "Optional. Open this to paste the build you want to reach.",
     chosenTitle: (name: string) => `Your target: ${name}`,
     chosenHint: "Open it to change or remove it.",
     engineDataSummary: "What the Mentor uses",
@@ -124,6 +126,8 @@ interface TargetSectionProps {
   importText: string;
   onImportTextChange: (value: string) => void;
   onImportPlan: (content: string) => Promise<unknown>;
+  /** Cuántas builds destacadas hay arriba ahora mismo: sin ninguna, la pista no las nombra. */
+  featuredCount?: number;
 }
 
 /** Build objetivo opcional: solo una referencia, nunca verdad absoluta. */
@@ -136,6 +140,7 @@ export function TargetSection({
   importText,
   onImportTextChange,
   onImportPlan,
+  featuredCount,
 }: TargetSectionProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -174,7 +179,7 @@ export function TargetSection({
           )}
         </div>
         <span className="mt-1.5 block text-xs text-muted-foreground">
-          {draft.name.trim() ? t.chosenHint : t.openHint}
+          {draft.name.trim() ? t.chosenHint : featuredCount === 0 ? t.openHintNoFeatured : t.openHint}
         </span>
       </summary>
       <div className="flex flex-col gap-6 border-t border-border/70 px-6 py-6">

@@ -26,7 +26,7 @@ export function MentorAnswerText({ text, className }: { text: string; className?
       </p>
       {detail !== null && (
         <details className="mt-2" data-testid="mentor-mas-detalle">
-          <summary className="cursor-pointer text-xs font-medium text-primary hover:underline">{t.more}</summary>
+          <summary className="cursor-pointer py-2 text-xs font-medium text-primary hover:underline">{t.more}</summary>
           <p className={cn("mt-2 whitespace-pre-wrap break-words text-foreground/85", className)}>
             <GameIconText text={detail} />
           </p>

@@ -124,6 +124,8 @@ const typedKey = (value: string): string =>
 const PLURAL = "(?:e?s)?";
 const NOT_AFTER_WORD = "(?<![\\p{L}\\p{N}])";
 const NOT_BEFORE_WORD = "(?![\\p{L}\\p{N}])";
+const QUOTED_START = '(?<=[«"“])';
+const QUOTED_END = '(?=[»"”])';
 
 const wordPattern = (word: string): string => escapeForPattern(word).replace(/'/g, "['’]");
 
@@ -149,7 +151,7 @@ function loosePattern(name: string): string {
 function strictPattern(name: string, quotedOnly: boolean): string {
   const words = name.split(" ");
   const body = words.map(wordPattern).join(SPACE);
-  if (words.length === 1 || quotedOnly) return `(?<=[«"“])${body}(?=[»"”])`;
+  if (words.length === 1 || quotedOnly) return `${QUOTED_START}${body}${QUOTED_END}`;
   // Con varias palabras vale el plural de la última («Lesser Desert Runes»):
   // si no, el icono caía en mitad, en el nombre corto que lleva dentro.
   const plural = /\p{L}$/u.test(name) ? PLURAL : "";
@@ -181,6 +183,95 @@ interface Found {
   at: number;
   text: string;
   image: string;
+}
+
+/** Un nombre como patrón suelto, que se prueba en un punto del texto. Se compila la primera vez que hace falta. */
+interface NameCandidate {
+  /** Su puesto en la lista de más largo a más corto: el que manda si dos encajan en el mismo sitio. */
+  rank: number;
+  source: string;
+  pattern: RegExp | null;
+}
+
+/**
+ * Los nombres ordenados por cómo empiezan.
+ *
+ * Antes todos iban en una sola expresión con miles de alternativas, y el
+ * navegador las probaba una a una en cada letra del texto: abrir «Actos» dejaba
+ * la página congelada varios segundos (8-12-2026). Ahora, en cada sitio donde
+ * puede empezar un nombre, solo se prueban los que empiezan por esas letras. El
+ * resultado es el mismo: de izquierda a derecha y, en cada sitio, el más largo.
+ */
+interface NameIndex {
+  byStart: Map<string, NameCandidate[]>;
+  /** Largos de clave que existen, de mayor a menor. */
+  lengths: number[];
+  flags: string;
+  /** Si el patrón no mira mayúsculas, la clave va en minúsculas. */
+  fold: boolean;
+}
+
+const START_LENGTH = 4;
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+const byRank = (a: NameCandidate, b: NameCandidate): number => a.rank - b.rank;
+
+function buildNameIndex(
+  names: string[],
+  source: (name: string) => string,
+  flags: string,
+  /** El principio del nombre que el patrón exige letra por letra. */
+  fixedStart: (name: string) => string,
+): NameIndex {
+  const byStart = new Map<string, NameCandidate[]>();
+  const lengths = new Set<number>();
+  names.forEach((name, rank) => {
+    const key = fixedStart(name).slice(0, START_LENGTH);
+    if (key.length === 0) return;
+    lengths.add(key.length);
+    const candidate: NameCandidate = { rank, source: source(name), pattern: null };
+    const bucket = byStart.get(key);
+    if (bucket) bucket.push(candidate);
+    else byStart.set(key, [candidate]);
+  });
+  return { byStart, lengths: [...lengths].sort((a, b) => b - a), flags, fold: flags.includes("i") };
+}
+
+/** Los nombres del índice que hay en el texto, de izquierda a derecha y sin pisarse. */
+function findNames(text: string, index: NameIndex): Array<{ at: number; text: string }> {
+  const found: Array<{ at: number; text: string }> = [];
+  // Mismo largo que el texto: solo cambian comillas y espacios duros, uno por uno.
+  const plain = plainSpaces(plainQuotes(text));
+  let at = 0;
+  while (at < text.length) {
+    // Ningún nombre empieza pegado a una letra o a un número.
+    if (at > 0 && WORD_CHAR.test(text[at - 1]!)) {
+      at += 1;
+      continue;
+    }
+    const start = index.fold ? plain.slice(at, at + START_LENGTH).toLowerCase() : plain.slice(at, at + START_LENGTH);
+    let candidates: NameCandidate[] | null = null;
+    for (const length of index.lengths) {
+      if (start.length < length) continue;
+      const bucket = index.byStart.get(start.length === length ? start : start.slice(0, length));
+      if (bucket === undefined) continue;
+      candidates = candidates === null ? bucket : [...candidates, ...bucket].sort(byRank);
+    }
+    let end = at;
+    if (candidates !== null) {
+      for (const candidate of candidates) {
+        candidate.pattern ??= new RegExp(candidate.source, index.flags);
+        candidate.pattern.lastIndex = at;
+        const match = candidate.pattern.exec(text);
+        if (match !== null && match[0].length > 0) {
+          found.push({ at, text: match[0] });
+          end = at + match[0].length;
+          break;
+        }
+      }
+    }
+    at = end > at ? end : at + 1;
+  }
+  return found;
 }
 
 /**
@@ -265,32 +356,41 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
 
   if (exact.size === 0) return { split: (text) => [text], of, item, names };
 
-  const loosePatternAll =
+  // Un navegador antiguo puede no entender estos patrones: que falle aquí, al
+  // preparar el buscador (la web se queda sin iconos), y no al pintar un texto.
+  new RegExp(`${NOT_AFTER_WORD}x${NOT_BEFORE_WORD}`, "iuy");
+  new RegExp(`${QUOTED_START}x${QUOTED_END}`, "uy");
+
+  const looseIndex =
     loose.size === 0
       ? null
-      : new RegExp(`${NOT_AFTER_WORD}(?:${longestFirst(loose.keys()).map(loosePattern).join("|")})${NOT_BEFORE_WORD}`, "giu");
-  const strictPatternAll = strict.size === 0 ? null : new RegExp(
-          longestFirst(strict.keys())
-            .map((name) => strictPattern(name, quotedOnly.has(name)))
-            .join("|"),
-          "gu",
+      : buildNameIndex(
+          longestFirst(loose.keys()),
+          (name) => `${NOT_AFTER_WORD}(?:${loosePattern(name)})${NOT_BEFORE_WORD}`,
+          "iuy",
+          // Solo la primera palabra es fija: detrás puede llevar el plural.
+          (name) => name.split(" ")[0]!,
         );
+  const strictIndex =
+    strict.size === 0
+      ? null
+      : buildNameIndex(longestFirst(strict.keys()), (name) => strictPattern(name, quotedOnly.has(name)), "uy", (name) => name);
 
   const split: IconMatcher = (text) => {
     const found: Found[] = [];
-    if (loosePatternAll !== null) {
-      for (const match of text.matchAll(loosePatternAll)) {
-        const image = singularForms(keyOf(match[0]))
+    if (looseIndex !== null) {
+      for (const match of findNames(text, looseIndex)) {
+        const image = singularForms(keyOf(match.text))
           .map((form) => loose.get(form))
           .find((value) => value !== undefined);
-        if (image !== undefined) found.push({ at: match.index ?? 0, text: match[0], image });
+        if (image !== undefined) found.push({ at: match.at, text: match.text, image });
       }
     }
-    if (strictPatternAll !== null) {
-      for (const match of text.matchAll(strictPatternAll)) {
-        const written = plainSpaces(plainQuotes(match[0]));
+    if (strictIndex !== null) {
+      for (const match of findNames(text, strictIndex)) {
+        const written = plainSpaces(plainQuotes(match.text));
         const image = strict.get(written) ?? strict.get(written.replace(/s$/, "")) ?? strict.get(written.replace(/es$/, ""));
-        if (image !== undefined) found.push({ at: match.index ?? 0, text: match[0], image });
+        if (image !== undefined) found.push({ at: match.at, text: match.text, image });
       }
     }
     // De izquierda a derecha; si dos empiezan en el mismo sitio, el más largo.

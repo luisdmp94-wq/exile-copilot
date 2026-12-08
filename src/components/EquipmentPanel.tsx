@@ -485,10 +485,10 @@ function EquipmentCellButton({ slot, item, highlighted, active, onSelect, onAdd 
         </span>
       </span>
       <span className="mt-1 flex min-w-0 items-center gap-2">
-        <ItemArtwork item={item} className="size-11 rounded-sm" />
+        <ItemArtwork item={item} className="size-9 rounded-sm" />
         <span className="min-w-0">
-          <span className={cn("line-clamp-2 text-sm font-medium", rarity.text)}>{item.name}</span>
-          <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{item.baseType}</span>
+          <span className={cn("line-clamp-3 break-words text-[13px] font-medium leading-snug", rarity.text)}>{item.name}</span>
+          <span className="mt-0.5 line-clamp-2 break-words text-[10px] leading-tight text-muted-foreground">{item.baseType}</span>
         </span>
       </span>
     </button>
