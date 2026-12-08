@@ -320,7 +320,9 @@ describe("supportCandidates — repaso de la arquera", () => {
     // «Escarcha cortante»: no asiste habilidades que consuman el congelamiento.
     expect(names("Disparo certero", { maxGrade: 5 })).not.toContain("Escarcha cortante II");
     // Las que sí encajan siguen ahí.
-    expect(names("Flecha de rayo", { maxGrade: 5 })).toEqual(expect.arrayContaining(["Alineación II", "Proyectiles de nova I", "Ferocidad"]));
+    expect(names("Flecha de rayo", { maxGrade: 5 })).toEqual(expect.arrayContaining(["Proyectiles de nova I", "Ferocidad"]));
+    // «Alineación» ya no se consigue desde la 1.0 (notas oficiales, 8-12-2026): no se aconseja a nadie.
+    expect(names("Flecha de rayo", { maxGrade: 5 })).not.toContain("Alineación II");
   });
 
   it("hace caso a lo que la propia habilidad no admite", () => {

@@ -42,7 +42,7 @@ import { loadGemPreview } from "../advice/gemPreview.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { GUIDE_REWARDS, isAscendancyQuestion } from "./basicsQuestions.js";
 import { shownDate } from "./leagueOneZero.js";
-import { FULL_RELEASE_FAQ, FULL_RELEASE_TEXTS } from "./officialOneZero.js";
+import { FULL_RELEASE_FAQ, FULL_RELEASE_TEXTS, PATCH_NOTES_1_0 } from "./officialOneZero.js";
 import { ANNOUNCED_1_0, FULL_RELEASE_PAGE, HOODED_ONE_QUEST } from "./officialSources.js";
 
 export interface OneZeroPreviewContext {
@@ -138,17 +138,19 @@ export const NEW_CURRENCIES = {
   },
 } as const;
 
-/** Únicos que cambian, según la lista de la misma página de avance. Solo los nombres: no dice qué cambia. */
+/**
+ * Únicos que cambian. Los nombres, como los escriben las notas oficiales del
+ * parche (8-12-2026); dos que traía la página de avance y las notas no nombran
+ * («The Fallen Formation», «Redblade Banner») se han quitado.
+ */
 export const CHANGED_UNIQUES = [
   "Ezomyte Peak",
-  "The Fallen Formation",
-  "Redblade Banner",
-  "Blueflame Bracers",
+  "Blue Flame Bracers",
   "Beetlebite",
   "Thunderstep",
   "Deathblow",
   "Alpha's Howl",
-  "The Everlasting Gaze",
+  "Everlasting Gaze",
   "Keelhaul",
   "Xoph's Blood",
   "Radiant Grief",
@@ -205,6 +207,23 @@ const officialSource = (lang: AdviceLang) =>
   lang === "en"
     ? `Grinding Gear Games' full release page (${bare(FULL_RELEASE_TEXTS.source.en)}, read on ${shownDate(FULL_RELEASE_TEXTS.readAt, lang)})`
     : `la página del lanzamiento de Grinding Gear Games (${bare(FULL_RELEASE_TEXTS.source.es)}, leída el ${shownDate(FULL_RELEASE_TEXTS.readAt, lang)})`;
+/**
+ * Únicos de la página de avance que las notas oficiales no dan por nuevos sino
+ * por rehechos con otro nombre: nombre nuevo → nombre de antes.
+ * («Reworked Unique item: Infernoclasp.» · `PATCH_NOTES_1_0.quotes.moltenTenet`).
+ */
+const RENAMED_IN_NOTES: Record<string, string> = { "Molten Tenet": "Infernoclasp" };
+
+/**
+ * Los cinturones que se enseñaron antes del parche traían «(1-3) Charm Slots»;
+ * las notas oficiales lo dejan en 1-2 (`PATCH_NOTES_1_0.quotes.beltCharms`).
+ */
+const withOfficialBeltCharms = (implicit: string): string => implicit.replace("(1-3) Charm Slots", "(1-2) Charm Slots");
+
+const patchNotesSource = (lang: AdviceLang) =>
+  lang === "en"
+    ? `Grinding Gear Games' 1.0.0 patch notes (${bare(PATCH_NOTES_1_0.source)}, read on ${shownDate(PATCH_NOTES_1_0.readAt, lang)})`
+    : `las notas del parche 1.0.0 de Grinding Gear Games (${bare(PATCH_NOTES_1_0.source)}, leídas el ${shownDate(PATCH_NOTES_1_0.readAt, lang)})`;
 const wikiSource = (url: string, lang: AdviceLang) =>
   lang === "en"
     ? `poe2db's community wiki (${bare(url)}, read on ${shownDate(POE2DB_WIKI.fetchedAt, lang)}): players write it, it is not GGG's and it may be wrong`
@@ -514,32 +533,37 @@ export function answerGemReshaping(q: string, ctx: OneZeroPreviewContext): strin
   const { lang } = ctx;
   const en = lang === "en";
   const out = isOut(ctx);
-  const { name, quotes, source } = POE2DB_WIKI.gemReshaping;
+  const { name, source } = POE2DB_WIKI.gemReshaping;
   const hooded = HOODED_ONE_QUEST[en ? "en" : "es"];
   return answer(
     en
       ? [
           out
-            ? "Since 1.0, it seems so: you pay gold and a cut support gem goes back to being an uncut one."
-            : "With 1.0, it seems so: you pay gold and a cut support gem goes back to being an uncut one. In 0.5.5 you can't.",
-          `• It is called “${name}”.`,
-          `• It should be available after you rescue ${hooded.npc} (act ${HOODED_ONE_QUEST.act}, quest “${hooded.quest}”).`,
-          "• It talks about support gems only: nothing about skill gems.",
+            ? `Since 1.0, yes: ${hooded.npc} reshapes a cut gem back into an uncut one, for gold.`
+            : `With 1.0, yes: ${hooded.npc} reshapes a cut gem back into an uncut one, for gold. In 0.5.5 you can't.`,
+          "• It works for skill gems and for support gems.",
+          "• You get an uncut gem of the same type and level.",
+          "• A gem that can't be cut from an uncut gem can't be reshaped.",
+          `• You meet ${hooded.npc} in act ${HOODED_ONE_QUEST.act}, quest “${hooded.quest}”.`,
         ]
       : [
           out
-            ? "Desde la 1.0, parece que sí: pagas oro y la gema de asistencia ya tallada vuelve a ser una gema sin tallar."
-            : "Con la 1.0, parece que sí: pagas oro y la gema de asistencia ya tallada vuelve a ser una gema sin tallar. En la 0.5.5 no se puede.",
-          `• En inglés se llama «${name}»; su nombre en español aún no lo tengo.`,
-          `• Debería estar disponible tras rescatar ${hooded.npc.replace(/^el /, "al ")} (acto ${HOODED_ONE_QUEST.act}, misión «${hooded.quest}»).`,
-          "• Habla solo de gemas de asistencia: de las de habilidad no dice nada.",
+            ? `Desde la 1.0, sí: ${hooded.npc} convierte una gema ya tallada en una gema sin tallar, a cambio de oro.`
+            : `Con la 1.0, sí: ${hooded.npc} convierte una gema ya tallada en una gema sin tallar, a cambio de oro. En la 0.5.5 no se puede.`,
+          "• Vale para gemas de habilidad y para gemas de asistencia.",
+          "• Te devuelve una gema sin tallar del mismo tipo y nivel.",
+          "• Una gema que no se talla a partir de una gema sin tallar no se puede deshacer.",
+          `• ${hooded.npc.replace(/^el /, "Al ")} lo conoces en el acto ${HOODED_ONE_QUEST.act}, misión «${hooded.quest}».`,
         ],
     [
       en
-        ? `• What the page says, word for word: ${quotes.map((quote) => quoted(quote, lang)).join(" ")}`
-        : `• Lo que dice la página, tal cual: ${quotes.map((quote) => quoted(quote, lang)).join(" ")}`,
-      en ? "• How much gold it costs and who does it, it doesn't say." : "• Cuánto oro cuesta y quién lo hace, no lo dice.",
-      sourceLine([wikiSource(source, lang)], lang),
+        ? `• What GGG's patch notes say, word for word: ${quoted(PATCH_NOTES_1_0.quotes.reshape, lang)}`
+        : `• Lo que dicen las notas del parche de GGG, tal cual: ${quoted(PATCH_NOTES_1_0.quotes.reshape, lang)}`,
+      en ? "• How much gold it costs, they don't say." : "• Cuánto oro cuesta, no lo dicen.",
+      en
+        ? `• poe2db's community wiki calls it “${name}” (${bare(source)}); the patch notes give it no name.`
+        : `• La wiki de poe2db lo llama «${name}» (${bare(source)}); las notas del parche no le ponen nombre.`,
+      sourceLine([patchNotesSource(lang)], lang),
     ],
     lang,
   );
@@ -672,16 +696,21 @@ function answerNewUniques(q: string, ctx: OneZeroPreviewContext): string | null 
   if (one) {
     const kind = itemClassShown(one, lang);
     const needs = one.requires ? (en ? ` Requires: ${one.requires}.` : ` Pide: ${requiresShown(one.requires, lang)}.`) : "";
+    const formerly = RENAMED_IN_NOTES[one.name] ?? null;
     return answer(
       [
-        en
-          ? `${one.name} is a new 1.0 unique: ${kind}, “${one.base}” base.${needs} What it gives:`
-          : `${one.name} es un único nuevo de la 1.0: ${kind}, base «${one.base}».${needs} Lo que da, aún en inglés:`,
+        formerly
+          ? en
+            ? `${one.name} is the unique “${formerly}”, reworked and renamed in 1.0; it can be obtained again: ${kind}, “${one.base}” base.${needs} What it gives:`
+            : `${one.name} es el único «${formerly}», rehecho y con nombre nuevo en la 1.0; vuelve a poder conseguirse: ${kind}, base «${one.base}».${needs} Lo que da, aún en inglés:`
+          : en
+            ? `${one.name} is a new 1.0 unique: ${kind}, “${one.base}” base.${needs} What it gives:`
+            : `${one.name} es un único nuevo de la 1.0: ${kind}, base «${one.base}».${needs} Lo que da, aún en inglés:`,
         ...one.grants.map((skill) => (en ? `• Grants the skill “${skill}”.` : `• Da la habilidad «${skill}».`)),
         ...one.mods.map((mod) => `• ${mod}`),
       ],
       [
-        one.implicits.length > 0 ? `• ${en ? "From the base" : "De la base"}: ${one.implicits.join("; ")}.` : "",
+        one.implicits.length > 0 ? `• ${en ? "From the base" : "De la base"}: ${one.implicits.map(withOfficialBeltCharms).join("; ")}.` : "",
         one.properties.length > 0 ? `• ${en ? "The one shown had" : "El que se enseñó tenía"}: ${one.properties.join("; ")}.` : "",
         en
           ? "• These are the numbers of the item that was shown: they can roll differently and may change."
@@ -711,8 +740,8 @@ function answerNewUniques(q: string, ctx: OneZeroPreviewContext): string | null 
     ],
     [
       en
-        ? `• Reworked ones the same page names (it doesn't say what changes): ${CHANGED_UNIQUES.join(", ")}.`
-        : `• Rehechos que nombra la misma página (no dice qué les cambia): ${CHANGED_UNIQUES.join(", ")}.`,
+        ? `• Some of the reworked ones, as GGG's patch notes name them: ${CHANGED_UNIQUES.join(", ")}.`
+        : `• Algunos de los rehechos, como los nombran las notas del parche de GGG: ${CHANGED_UNIQUES.join(", ")}.`,
       sourceLine([`${en ? "the counts, from" : "las cuentas, de"} ${officialSource(lang)}`, source], lang),
     ],
     lang,

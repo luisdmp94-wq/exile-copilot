@@ -23,12 +23,14 @@ describe("«¿Qué trae la 1.0?»: el resumen", () => {
     // Ni rótulo de IA ni fuente delante: van plegados.
     expect(main).not.toMatch(/IA|Fuente|poe2db/);
     expect(detail).toContain("Viales: hasta 6 huecos, antes 3.");
-    expect(detail).toContain("Veneno: dura 3 segundos, antes 2.");
+    expect(detail).toContain("Veneno: dura 4 segundos, antes 2.");
+    expect(detail).toContain("devolución del árbol de pasivas");
     expect(detail).toContain("Seis mapas se pueden fallar");
     expect(detail).toContain("personajes del acceso anticipado se conservan");
     expect(detail).toContain("view-thread/4012710");
     expect(detail).toContain("poe2db.tw/us/Version_1.0.0");
-    expect(detail).toContain("no son las notas de GGG");
+    // 8-12-2026: contrastado con las notas oficiales del parche.
+    expect(detail).toContain("con las notas oficiales de GGG (pathofexile2.com/community/post/683)");
   });
 
   it("empieza por lo que se pregunta: las clases, los actos o todo", () => {
@@ -73,7 +75,7 @@ describe("«¿Qué trae la 1.0?»: el resumen", () => {
       "Trap Base Types",
       "Interludes have been removed",
       "Charm Slots is now 6 was 3",
-      "Poison is now 3 seconds was 2 seconds",
+      "Poison now has a base duration of 4 seconds (previously 2)",
       "Jewels no longer grant chance to Poison",
       "can now be failed",
       "The Matriarch Halls",

@@ -146,3 +146,36 @@ export const FULL_RELEASE_FAQ = {
       "If you have a character progressing in the Endgame, after migration, they will retain access to the Atlas and all Endgame features. You will still be able to run Acts 5 and 6 from the beginning as if you hadn’t completed them yet, if you wish.",
   },
 } as const;
+
+/**
+ * «Content Update 1.0.0 — Path of Exile 2: Full Release»: las notas oficiales
+ * del parche, publicadas el 8-12-2026. Solo en inglés. Frases copiadas tal cual.
+ * Con ellas se contrastó ese día lo que la web tenía de fuentes anteriores.
+ */
+export const PATCH_NOTES_1_0 = {
+  source: "https://pathofexile2.com/community/post/683",
+  title: "Content Update 1.0.0 — Path of Exile 2: Full Release",
+  postedBy: "Stacey_GGG (Grinding Gear Games)",
+  postedAt: "2026-12-08",
+  readAt: "2026-12-08",
+  quotes: {
+    areas: "There are 24 distinct areas to explore in Acts 5 and 6 combined",
+    varric: "In the Conquerors of Wraeclast Challenge League, join Varric and his mercenaries and conquer Wraeclast!",
+    hardcore:
+      "The Hardcore variations of Conquerors of Wraeclast are parented to their Standard Conquerors of Wraeclast equivalent, meaning if you die in Hardcore Conquerors of Wraeclast you can continue on in the Standard Conquerors of Wraeclast League.",
+    macos: "Added support for macOS, available for both the standalone Path of Exile client and Steam client.",
+    experience:
+      "Adjusted the experience gained throughout the campaign, in order to reduce cases of players becoming underlevelled relative to the monsters they are fighting.",
+    poisonDuration: "Poison now has a base duration of 4 seconds (previously 2).",
+    treeRefund:
+      "Due to the sheer amount of Passive Skill Tree additions, removals and alterations, existing characters have been granted a free Passive Tree refund.",
+    treeData: "The Passive Skill Tree data and JSON with the full range of changes will be available shortly before release!",
+    reshape:
+      "The Hooded One can now reshape your skill and support gems in exchange for gold, turning them into an uncut gem of the matching type and level. Gems that cannot be crafted using an uncut gem cannot be reshaped.",
+    shields:
+      "Shields have been split into three different item classes: Tower Shields, Crest Shields, and Targes. All three, as well as Bucklers, are still considered Shields. Existing items have been updated to their new respective item class.",
+    beltCharms: "Implicit Modifiers on Belts now grant +1-2 Charm Slots (previously +1-3).",
+    moltenTenet: "Has been renamed to Molten Tenet, and can once again be obtained.",
+    englishNames: "Added the option to have English item names display when playing in other languages.",
+  },
+} as const;

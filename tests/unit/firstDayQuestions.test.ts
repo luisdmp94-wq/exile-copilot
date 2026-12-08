@@ -438,7 +438,7 @@ describe("monedas, oro y comercio", () => {
       // Las ascendencias, con el nombre en español que les da GGG en su web.
       expect(answer).toContain("Caballero y Maestro de armas");
       expect(answer).toContain("Asesino e Infiltrado");
-      expect(answer).toContain("no son las notas de GGG");
+      expect(answer).toContain("notas oficiales de GGG");
     }
     expect((await asVisitor("¿hay clases nuevas?")).answer).toContain("Sombra y Duelista");
     expect((await asVisitor("What new classes does 1.0 bring?", "en")).answer.startsWith("Two new classes: Shadow and Duelist")).toBe(true);

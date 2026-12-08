@@ -44,7 +44,7 @@ export const LEAGUE_NOTES_TRANSLATED = {
 } as const;
 
 const LEAGUE = [
-  "\\bvarek\\b|\\bwarrick\\b",
+  "\\bvarek\\b|\\bwarrick\\b|\\bvarric\\b",
   "\\bconquerors? of wraeclast\\b|\\bconquistadores de wraeclast\\b",
   "\\bsuministros?\\b|\\bsupplies\\b|\\bsupply cache",
   "\\b(?:liga|temporada) nueva\\b|\\bnueva (?:liga|temporada)\\b|\\bnew (?:challenge )?league\\b",
@@ -55,8 +55,12 @@ const LEAGUE = [
   "\\bhow does the league work\\b|\\bhow do i (?:join|play|enter) the (?:new )?league\\b|\\bdo i (?:need|have) to play (?:in )?the (?:new )?league\\b",
 ].join("|");
 const LEAGUE_RE = new RegExp(LEAGUE);
-/** «Warrick» es como lo llaman las notas traducidas: quien las haya leído preguntará así. */
-const VAREK_RE = /\bvarek\b|\bwarrick\b/;
+/**
+ * «Warrick» es como lo llaman las notas traducidas, y «Varric» las notas
+ * oficiales del parche (8-12-2026); la web oficial del lanzamiento dice
+ * «Varek» en inglés y en español. Quien haya leído unas u otras preguntará así.
+ */
+const VAREK_RE = /\bvarek\b|\bwarrick\b|\bvarric\b/;
 const SUPPLIES_RE = /\bsuministros?\b|\bsupplies\b|\bsupply cache/;
 /** «¿Cómo entro en la liga?», «¿tengo que jugarla?»: lo primero, cómo se entra. */
 const JOIN_RE =
@@ -127,7 +131,8 @@ export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Da
         "• Castles: capture them and open their treasury rooms. They hold gold, items and a new material that swaps modifiers you don't want for random ones that stay locked on the item.",
         "• Commanders: give one troops and Waystones and their army runs maps for you.",
         "• Everyone together: once you finish the endgame storyline, you fight alongside your faction over more than 100 castles.",
-        "• It comes in Standard, Hardcore and Solo Self-Found versions.",
+        "• It comes in Standard, Hardcore and Solo Self-Found versions. If you die in Hardcore, the character carries on in the Standard league.",
+        `• GGG's patch notes spell the name “Varric”; its release page says “${varek}”. It is the same character.`,
         "• To play it: create a character and pick the league banner with the “Conquerors of Wraeclast” logo. GGG recommends it: it has mechanics the base game lacks, and challenges with cosmetic rewards.",
         `Source: Grinding Gear Games' full release page (${page}, read on ${pageAt}) and its ExileCon announcement (${announcedAt}, ${thread}). The supplies and the league versions, only from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and they call ${varek} “Warrick”. How to join, from GGG's 1.0 FAQ (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). No AI.`,
       ]
@@ -137,7 +142,8 @@ export function answerLeagueOneZero(q: string, ctx: { lang: AdviceLang; now?: Da
         "• Los castillos: los tomas y abres sus salas del tesoro. Dan oro, objetos y un material nuevo que cambia modificadores que no quieres por otros al azar, que quedan fijos en el objeto.",
         "• Los comandantes: les das tropas y mapas («Waystones») y su ejército los hace por ti.",
         "• Entre todos: al acabar la historia del final del juego, peleas con tu facción por más de 100 castillos.",
-        "• Hay versión normal, Hardcore y Solo Self-Found.",
+        "• Hay versión normal, Hardcore y Solo Self-Found. Si mueres en Hardcore, el personaje sigue en la liga normal.",
+        `• Las notas del parche de GGG escriben el nombre «Varric»; su página del lanzamiento dice «${varek}». Es el mismo personaje.`,
         "• Para jugarla: crea un personaje y elige el estandarte con el logo de «Conquerors of Wraeclast». GGG la recomienda: tiene mecánicas que el juego base no tiene, y desafíos con premios de aspecto.",
         "• «Suministros» es traducción mía: el nombre del juego llega el día 11.",
         `Fuente: la página del lanzamiento de Grinding Gear Games (${page}, leída el ${pageAt}) y su anuncio de la ExileCon (${announcedAt}, ${thread}). Los suministros y las versiones de la liga, solo de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG, y llaman «Warrick» a ${varek}. Cómo se entra, de las preguntas frecuentes de la 1.0 de GGG (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). Sin IA.`,

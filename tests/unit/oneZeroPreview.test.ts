@@ -164,11 +164,15 @@ describe("lo nuevo de la 1.0: deshacer una gema de asistencia", () => {
     expect(reshaping("I cut the wrong support gem", "en")).toContain("Gem Reshaping");
   });
 
-  it("dice que es de la wiki y que antes de la 1.0 no se puede", () => {
+  it("lo cuenta con las notas oficiales: habilidad y asistencia, y antes de la 1.0 no se puede", () => {
     const answer = reshaping("¿Puedo deshacer una gema de asistencia?") ?? "";
     expect(answer).toContain("En la 0.5.5 no se puede");
-    expect(answer).toContain("tras rescatar al Encapuchado");
-    expect(answer).toContain("no es de GGG");
+    expect(answer).toContain("el Encapuchado convierte una gema ya tallada en una gema sin tallar, a cambio de oro");
+    expect(answer).toContain("Vale para gemas de habilidad y para gemas de asistencia");
+    expect(answer).toContain("Al Encapuchado lo conoces en el acto");
+    expect(answer).toContain("The Hooded One can now reshape your skill and support gems in exchange for gold");
+    expect(answer).toContain("notas del parche 1.0.0 de Grinding Gear Games (pathofexile2.com/community/post/683");
+    expect(answer).not.toContain("parece");
     expect(reshaping("¿Puedo deshacer una gema de asistencia?", "es", after)).not.toContain("0.5.5");
   });
 

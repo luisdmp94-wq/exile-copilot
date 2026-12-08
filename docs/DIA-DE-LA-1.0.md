@@ -233,13 +233,60 @@ npx vitest run tests/unit/firstDayQuestions.test.ts tests/unit/basicsQuestions.t
   respuestas.
 
 **3 bis-2. Iconos del juego (desde el 8-12).** La web enseña el icono de cada
-moneda, runa o esencia junto a su nombre en las respuestas del Mentor y en la
-Academia de crafteo. No guarda imágenes: guarda la dirección de cada una en el
-servidor de GGG (`server/data/itemIcons.json`). Repetir `npm run data:icons`
-cuando el juego esté al día; con la liga nueva ya en poe.ninja,
-`npm run data:icons -- --league "<liga>"`, que trae también lo nuevo. Si un
-dibujo cambia y la dirección vieja deja de valer, el icono se esconde solo.
-El script falla sin tocar nada si poe.ninja devuelve menos de 150.
+moneda, runa, gema o único junto a su nombre: en las respuestas del Mentor, en
+la Academia de crafteo y en las listas de gemas. No guarda imágenes; guarda
+dónde está cada una (`server/data/itemIcons.json`):
+- monedas, runas, esencias…: la dirección en el servidor de GGG, que da
+  poe.ninja en sus listas de intercambio;
+- gemas, únicos y equipo: la ruta del dibujo dentro del juego
+  (`ItemVisualIdentity`), que el navegador pide a `image.ggpk.exposed`, el
+  servicio de la comunidad que RePoE recomienda a quien hace herramientas.
+
+Repetir `npm run data:icons` cuando el juego esté al día (después de
+`data:gems` y `data:items-en`, porque solo guarda las gemas y bases que la web
+ya conoce); con la liga nueva ya en poe.ninja,
+`npm run data:icons -- --league "<liga>"`. Si un dibujo cambia, el icono viejo
+se esconde solo. El script falla sin tocar nada si poe.ninja devuelve menos de
+150 o si las tablas del juego dan menos de 300 gemas.
+
+**3 bis-3. Notas oficiales del parche, leídas el 8-12.** GGG publicó ese día
+«Content Update 1.0.0» en `pathofexile2.com/community/post/683` (categoría
+«Patch Notes», no «News»). Copia en `.tmp/dia-1.0/notas-1.0.txt` (fuera de
+git). Las citas que usa la web: `PATCH_NOTES_1_0` en
+`server/mentor/officialOneZero.ts`. **Corregido con ellas:**
+- El veneno dura 4 segundos, no 3 (la traducción de poe2db decía 3).
+- Deshacer una gema: lo hace el Encapuchado, por oro, con gemas de habilidad
+  y de asistencia. Ya no sale de la wiki.
+- Asistencias retiradas (`shared/retiredSupports.ts`), ya con las frases
+  oficiales: «Branching Fissures» (no «Forked»), «Inexorable Critical I y II»
+  (no «Pitiless»), «Fire Penetration II» sin conversión, y seis familias que
+  faltaban (Alignment, Barbs III, Crackling Barrier, Execrate, Reinforced
+  Totems, Syzygy).
+- «Molten Tenet» no es nuevo: es «Infernoclasp» rehecho. Los cinturones dan
+  1-2 huecos de vial, no 1-3.
+- Las notas escriben «Varric»; la web del lanzamiento, «Varek». El Mentor
+  dice Varek, entiende los tres nombres y lo cuenta en el detalle.
+- El banco se llama «Forgemaster's Bench» (más arriba pone «Master Smith's
+  Bench», de la traducción).
+
+**Sigue sin confirmar, porque las notas no lo nombran:** los nodos de las
+cuatro ascendencias nuevas, los nombres de zonas y jefes de los actos 5 y 6,
+las seis monedas nuevas (y sus niveles 64 y 65), dónde está Varek y qué da.
+**Falta por datos:** las notas nombran habilidades que el avance de gemas no
+trae (Duelista: Eviscerate, Gladiator's Prowess, Sandblast, Seething Metal,
+Shock and Awe, Skewer; Sombra: Cobra Lash, Jagged Edge, Viper's Bite,
+Weaver's Trap; además Spirits of Solerai y Soul Rend). Llegan con
+`npm run data:gems`. Las notas dicen que el árbol «will be available shortly
+before release».
+
+**Para el novato, aún sin contar en la web:** escudos partidos en tres clases
+(«Tower Shields», «Crest Shields», «Targes»; los Targes dan «Parry»), frascos
+rehechos, casi todo el crítico fuera del árbol, sangrado 30 %, ignición 5 s,
+niveles de gema de hechizo recortados en bastones y varitas, compañeros que
+reviven a los 15 s, «Death Recap», nombres de objeto en inglés como opción,
+macOS, y tres habilidades con nombre nuevo (Galvanic Shards → Shockburst
+Shards, Shockburst Rounds → Galvanic Rounds, Mirage Archer → Projected
+Mirage).
 
 **3 ter. Lo que el Mentor cita del foro oficial** (`server/mentor/officialSources.ts`:
 el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).

@@ -21,7 +21,7 @@
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { LEAGUE_NOTES_TRANSLATED, shownDate } from "./leagueOneZero.js";
-import { FULL_RELEASE_FAQ } from "./officialOneZero.js";
+import { FULL_RELEASE_FAQ, PATCH_NOTES_1_0 } from "./officialOneZero.js";
 import { ANNOUNCED_1_0, DUELIST_PRESS, FULL_RELEASE_PAGE } from "./officialSources.js";
 import { launchTimeLine } from "./oneZeroPreview.js";
 
@@ -46,7 +46,8 @@ export const ONE_ZERO_NOTES_TRANSLATED = {
     interludes:
       "As the Interludes have been removed, the following quests have been retired: Recruit the Ezomytes, Recruit the Maraketh, Recruit the Vaal, Clearing the Way, Howling Winds and The Siege of Oriath.",
     charms: "The maximum number of Charm Slots is now 6 was 3.",
-    poisonDuration: "The base duration of Poison is now 3 seconds was 2 seconds.",
+    // La traducción decía 3 segundos; las notas oficiales, 4 (`PATCH_NOTES_1_0.quotes.poisonDuration`).
+    poisonDuration: PATCH_NOTES_1_0.quotes.poisonDuration,
     poisonChance: "The Passive Skill Tree, Corrupted base type modifiers and Jewels no longer grant chance to Poison.",
     maps: "The following Maps can now be failed. If you die in them, you will not be able to attempt them again: The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls and The Matriarch Halls.",
     earlyAccess:
@@ -109,13 +110,15 @@ export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: 
         "• Unique items: over 40 new and more than 70 reworked. Ask me “Which new uniques are there?”.",
         "• Support gems: massively rebalanced. Existing classes change too: ask me “Which classes change?”.",
         "• Charms: up to 6 slots, it was 3.",
-        "• Poison: lasts 3 seconds, it was 2. The passive tree and jewels no longer give chance to poison.",
+        "• Poison: lasts 4 seconds, it was 2. The passive tree and jewels no longer give chance to poison.",
+        "• Characters you already had get a free passive tree refund: the tree changed too much.",
+        "• Experience in the campaign was adjusted so you fall behind the monsters' level less often.",
         "• Six maps can be failed: if you die inside, you can't try them again.",
         "• Your Early Access characters stay, with their items. No new characters can be made in that realm.",
         oldData
           ? `• Of the new classes I already have the skills shown so far and what GGG says of their ascendancies. My tree and item data is still from patch ${ctx.patch}.`
           : "",
-        `Source: the date, free to play, Acts 5 and 6, the two classes and the league's name, from Grinding Gear Games' ExileCon announcement (${announcedAt}, ${thread}); the Duelist, from its press release (${pressAt}); the ascendancies, the areas and the bosses, from its full release page (${page}, read on ${pageAt}); the hour, from its 1.0 FAQ (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). The rest, from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes, and a name may change. No AI.`,
+        `Source: the date, free to play, Acts 5 and 6, the two classes and the league's name, from Grinding Gear Games' ExileCon announcement (${announcedAt}, ${thread}); the Duelist, from its press release (${pressAt}); the ascendancies, the areas and the bosses, from its full release page (${page}, read on ${pageAt}); the hour, from its 1.0 FAQ (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). The rest, from the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}), checked on ${shownDate(PATCH_NOTES_1_0.readAt, ctx.lang)} against GGG's official patch notes (${PATCH_NOTES_1_0.source.replace(/^https?:\/\//, "")}). No AI.`,
       ]
     : [
         "• Actos 5 y 6: vuelves a Oriath. 24 zonas y 18 jefes únicos nuevos.",
@@ -126,13 +129,15 @@ export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: 
         "• Objetos únicos: más de 40 nuevos y más de 70 rehechos. Pregúntame «¿Qué únicos nuevos hay?».",
         "• Gemas de asistencia: reequilibradas a fondo. También cambian clases que ya había: pregúntame «¿Qué clases cambian?».",
         "• Viales: hasta 6 huecos, antes 3.",
-        "• Veneno: dura 3 segundos, antes 2. El árbol y las joyas ya no dan probabilidad de envenenar.",
+        "• Veneno: dura 4 segundos, antes 2. El árbol y las joyas ya no dan probabilidad de envenenar.",
+        "• Los personajes que ya tenías reciben gratis la devolución del árbol de pasivas: ha cambiado demasiado.",
+        "• La experiencia de la campaña se ha ajustado para que te quedes menos veces por debajo del nivel de los monstruos.",
         "• Seis mapas se pueden fallar: si mueres dentro, no puedes repetirlos.",
         "• Tus personajes del acceso anticipado se conservan, con sus objetos. En ese reino ya no se crean personajes nuevos.",
         oldData
           ? `• De las clases nuevas ya tengo las habilidades que se han enseñado y lo que GGG cuenta de sus ascendencias. Mis datos del árbol y de objetos aún son del parche ${ctx.patch}.`
           : "",
-        `Fuente: la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases y el nombre de la liga, del anuncio de Grinding Gear Games en la ExileCon (${announcedAt}, ${thread}); lo del Duelista, de su nota de prensa (${pressAt}); las ascendencias, las zonas y los jefes, de su página del lanzamiento (${page}, leída el ${pageAt}); la hora, de sus preguntas frecuentes de la 1.0 (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). Lo demás, de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG y algún nombre puede cambiar. Sin IA.`,
+        `Fuente: la fecha, que pasa a ser gratis, los actos 5 y 6, las dos clases y el nombre de la liga, del anuncio de Grinding Gear Games en la ExileCon (${announcedAt}, ${thread}); lo del Duelista, de su nota de prensa (${pressAt}); las ascendencias, las zonas y los jefes, de su página del lanzamiento (${page}, leída el ${pageAt}); la hora, de sus preguntas frecuentes de la 1.0 (${FULL_RELEASE_FAQ.source.replace(/^https?:\/\//, "")}). Lo demás, de las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}), contrastado el ${shownDate(PATCH_NOTES_1_0.readAt, ctx.lang)} con las notas oficiales de GGG (${PATCH_NOTES_1_0.source.replace(/^https?:\/\//, "")}). Sin IA.`,
       ];
   return foldedMentorAnswer(main, detail.filter(Boolean).join("\n"), ctx.lang);
 }

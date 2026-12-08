@@ -27,13 +27,15 @@ describe("asistencias que la 1.0 deja de dar", () => {
     expect(retiredSupportFate("Poison_I")).toBeNull();
   });
 
-  it("cada grupo lleva su frase de las notas, que no son las de GGG", () => {
+  it("cada grupo lleva su frase de las notas oficiales de GGG", () => {
     for (const group of RETIRED_SUPPORTS_1_0) {
       expect(group.quote, group.names.join(", ")).toMatch(/no longer be obtained/i);
       // La frase nombra a la familia: no se cuela un nombre que las notas no digan.
-      expect(group.quote.startsWith(group.names[0]!.replace(/\s+I$/, "")), group.names[0]).toBe(true);
+      // Las notas oficiales escriben «Lighting Penetration», con errata: se copia tal cual.
+      const quote = group.quote.replace(/^Lighting /, "Lightning ");
+      expect(quote.startsWith(group.names[0]!.replace(/\s+I$/, "")), group.names[0]).toBe(true);
     }
-    expect(RETIRED_SUPPORTS_SOURCE.official).toBe(false);
+    expect(RETIRED_SUPPORTS_SOURCE.official).toBe(true);
   });
 
   it("ninguna habilidad recibe como consejo una que ya no se consigue", () => {
@@ -54,8 +56,8 @@ describe("asistencias que la 1.0 deja de dar", () => {
     expect(main).toContain("¿qué asistencia le pongo a…?");
     expect(answer).not.toMatch(/pon Sangrado|pide una gema/);
     expect(main).not.toMatch(/IA|Fuente|poe2db/);
-    expect(detail).toContain("poe2db.tw/us/Version_1.0.0");
-    expect(detail).toContain("no son las notas de GGG");
+    expect(detail).toContain("pathofexile2.com/community/post/683");
+    expect(detail).toContain("notas del parche 1.0.0 de Grinding Gear Games");
   });
 
   it.runIf(inData("Poison_II"))("lo mismo con Veneno, en español y en inglés", () => {

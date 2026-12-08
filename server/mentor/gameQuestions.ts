@@ -552,8 +552,8 @@ export function answerRetiredSupportFamily(gems: GemKnowledge, family: SupportFa
   const notes = RETIRED_SUPPORTS_SOURCE.source.replace(/^https?:[/][/]/, "");
   const readAt = shownDate(RETIRED_SUPPORTS_SOURCE.fetchedAt, lang);
   const source = en
-    ? `Source: the translated 1.0.0 patch notes on poe2db (${notes}, read on ${readAt}): they are not GGG's own notes. No AI.`
-    : `Fuente: las notas del parche 1.0.0 traducidas que publica poe2db (${notes}, leídas el ${readAt}): no son las notas de GGG. Sin IA.`;
+    ? `Source: Grinding Gear Games' 1.0.0 patch notes (${notes}, read on ${readAt}). No AI.`
+    : `Fuente: las notas del parche 1.0.0 de Grinding Gear Games (${notes}, leídas el ${readAt}). Sin IA.`;
   return foldedMentorAnswer([head, owned, next].join("\n"), source, lang);
 }
 
