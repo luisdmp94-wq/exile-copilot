@@ -86,6 +86,43 @@ describe("lo que cambia con la 1.0: cada tema, con su cita", () => {
     expect(parts("¿Cuánto dura la ignición?").detail).toContain(`«${NOTES.igniteDuration}»`);
   });
 
+  it("báculos y varitas: menos niveles de gema de hechizo, con las cifras de antes", () => {
+    for (const question of [
+      "¿Han cambiado los bastones en la 1.0?",
+      "¿Qué pasa con las varitas en el parche?",
+      "¿Cuántos niveles de gema de hechizo da un báculo?",
+      "¿Han recortado los niveles de gema de hechizo?",
+      "¿Cuántos niveles a los hechizos puede dar una varita?",
+    ]) {
+      const { main, detail } = parts(question);
+      expect(main, question).toContain("los báculos y las varitas dan menos niveles a las gemas de hechizo");
+      expect(main, question).toContain("hasta +4 a todas las gemas de hechizo (antes +6)");
+      expect(main, question).toContain("Varita: hasta +3 a todas (antes +4)");
+      expect(main, question).toContain("Foco: +1 a todas (antes hasta +2)");
+      expect(main.split("\n"), question).toHaveLength(4);
+      expect(detail, question).toContain(`«${NOTES.staffAllSpells}»`);
+      expect(detail, question).toContain(`«${NOTES.wandTagSpells}»`);
+      expect(detail, question).toContain("«Báculo» es el «Staff» de hechizos y «Bastón» es el «Quarterstaff»");
+      expect(detail, question).toContain("pathofexile2.com/community/post/683");
+    }
+    // Quien dice «bastón» puede hablar del de golpear: se le cuenta también lo suyo, con su cita.
+    expect(parts("¿Han cambiado los bastones en la 1.0?").detail).toContain(`«${NOTES.twoHandDamage}»`);
+    expect(parts("¿Qué pasa con las varitas en el parche?").detail).not.toContain("bastones de golpear");
+    expect(direct("did staves change in 1.0?", "en")).toContain("Staff: up to +4 to all spell gems (was +6)");
+    expect(direct("how many spell gem levels can a wand give?", "en")).toContain("Wand: up to +3 to all (was +4)");
+    // Elegir pieza es otra pregunta.
+    for (const question of [
+      "¿Qué varita me compro?",
+      "¿Me conviene una varita con +3 a nivel de hechizos de frío?",
+      "¿Cambio la varita por un báculo?",
+      "¿A qué nivel puedo usar este bastón?",
+      "¿Cuándo cambio de foco?",
+      "¿Cómo subo el nivel de mis gemas?",
+    ]) {
+      expect(direct(question), question).toBeNull();
+    }
+  });
+
   it("compañeros: 15 segundos, y los demás esbirros 7,5", () => {
     for (const question of ["¿Cuánto tarda en revivir mi compañero?", "¿Cuándo revive mi compañero?", "¿Qué cambia con los compañeros?"]) {
       const { main, detail } = parts(question);

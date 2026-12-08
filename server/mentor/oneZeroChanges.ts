@@ -4,7 +4,8 @@
  * «¿Qué cambia con los escudos?», «¿han cambiado los frascos?», «¿sigue
  * habiendo crítico en el árbol?», «¿cuánto dura la quemadura?», «¿cuánto tarda
  * en revivir mi compañero?», «¿qué ha pasado con Esquirlas galvánicas?»,
- * «¿sale en Mac?», «¿puedo ver los nombres de los objetos en inglés?».
+ * «¿sale en Mac?», «¿puedo ver los nombres de los objetos en inglés?»,
+ * «¿cuántos niveles de gema da un báculo?», «¿han cambiado las varitas?».
  *
  * Todo sale de las notas oficiales del parche («Content Update 1.0.0»,
  * `PATCH_NOTES_1_0`): cada dato de la respuesta está en una frase copiada tal
@@ -277,6 +278,79 @@ function answerCrit(q: string, ctx: OneZeroChangesContext): string | null {
             : "",
           "• Las notas también retocan la probabilidad de crítico de base de muchas armas.",
           wordForWord([NOTES.critTree, NOTES.weaponCrit, NOTES.treeRefund], lang),
+        ],
+        lang,
+      );
+}
+
+// ---------------------------------------------------------------------------
+// Niveles de gema de hechizo en báculos, varitas y focos
+// ---------------------------------------------------------------------------
+
+/**
+ * El juego en español llama «Báculo» al «Staff» de hechizos y «Bastón» al
+ * «Quarterstaff» de golpear. Mucha gente dice «bastón» por los dos: se entiende
+ * y se aclara en la respuesta. («quarterstaff» es una sola palabra: no casa con «staff».)
+ */
+const STAFF = /\bbaculos?\b|\bbaston(?:es)?\b|\bstaffs?\b|\bstaves\b/;
+const SAID_BASTON = /\bbaston(?:es)?\b/;
+const WAND = /\bvaritas?\b|\bwands?\b/;
+const FOCUS = /\bfocos?\b|\bfoci\b|\bfocus\b/;
+const SPELL_GEM_LEVELS =
+  /\bnivel(?:es)? (?:de |a |al |para )(?:todas? )?(?:l[oa]s? |mis |tus |sus )?(?:gemas?|hechizos?|habilidad(?:es)? de hechizos?)\b|\b(?:spell|gem)s? (?:gem |skill )?levels?\b|\blevels? (?:to|of|for) (?:all )?(?:my )?(?:spell|gem)s?\b/;
+const SPELL = /\bhechizos?\b|\bspells?\b/;
+const HOW_MANY = /\bcuant[oa]s?\b|\bmaximo\b|\btope\b|\bhow many\b|\bhow much\b|\bmax(?:imum)?\b/;
+const LOWERED = /\bbajad\w+|\bbajan\b|\brecort\w+|\breducid\w+|\blowered\b|\breduced\b|\bcut\b/;
+
+function answerSpellGemLevels(q: string, ctx: OneZeroChangesContext): string | null {
+  const weapon = STAFF.test(q) || WAND.test(q) || FOCUS.test(q);
+  const levels = SPELL_GEM_LEVELS.test(q);
+  const change = asksChange(q) || (LOWERED.test(q) && !SWAP.test(q));
+  // «¿Me conviene una varita con +3 a nivel de hechizos?» es una pregunta de equipo, no de aquí.
+  const asked = weapon ? change || (levels && HOW_MANY.test(q)) : levels && SPELL.test(q) && change;
+  if (!asked) return null;
+  const { lang } = ctx;
+  const quotes = [
+    wordForWord([NOTES.gemLevelsGoal, NOTES.staffAllSpells, NOTES.staffTagSpells, NOTES.wandAllSpells, NOTES.wandTagSpells, NOTES.focusAllSpells], lang),
+    wordForWord([NOTES.casterDamagePrefixes, NOTES.castSpeedWands, NOTES.castSpeedStaves], lang),
+  ];
+  return lang === "en"
+    ? answer(
+        [
+          `${since(ctx)}, staves and wands give fewer levels to spell gems.`,
+          "• Staff: up to +4 to all spell gems (was +6), and up to +5 to those with one tag, such as fire (was +7).",
+          "• Wand: up to +3 to all (was +4), and up to +4 to those with one tag (was +5).",
+          "• Focus: +1 to all (was up to +2).",
+        ],
+        [
+          "• Why: GGG doesn't want gem levels to beat every other source of damage on spellcasters.",
+          "• Those modifiers are now prefixes; they used to be suffixes.",
+          "• Spell damage prefixes on staves, wands and foci go from “increased” to “more” damage, with generally lower numbers. GGG says the numbers aren't final yet.",
+          "• Cast speed at the highest tier: 28-30% on wands and foci (was 33-35%) and 43-48% on staves (was 50-52%).",
+          "• Whether the items you already own change, the notes don't say.",
+          "• This is about staves, not quarterstaves.",
+          ...quotes,
+        ],
+        lang,
+      )
+    : answer(
+        [
+          `${since(ctx)} los báculos y las varitas dan menos niveles a las gemas de hechizo.`,
+          "• Báculo («Staff»): hasta +4 a todas las gemas de hechizo (antes +6) y hasta +5 a las de una sola etiqueta, como fuego (antes +7).",
+          "• Varita: hasta +3 a todas (antes +4) y hasta +4 a las de una sola etiqueta (antes +5).",
+          "• Foco: +1 a todas (antes hasta +2).",
+        ],
+        [
+          "• Ojo con el nombre: en el juego en español, «Báculo» es el «Staff» de hechizos y «Bastón» es el «Quarterstaff» de golpear. Esto va de los báculos.",
+          SAID_BASTON.test(q)
+            ? `• De los bastones de golpear las notas cambian otra cosa: las armas marciales a dos manos pegan unas 1,3 veces lo que una de una mano (antes 1,4). ${quoted(NOTES.twoHandDamage, lang)}`
+            : "",
+          "• Por qué: GGG no quiere que los niveles de gema pesen más que cualquier otra fuente de daño en los personajes de hechizos.",
+          "• Esos modificadores pasan a ser prefijos; antes eran sufijos.",
+          "• Los prefijos de daño de hechizos de báculos, varitas y focos pasan de daño «aumentado» a «más» daño, con cifras en general más bajas. GGG avisa de que aún no son las definitivas.",
+          "• Velocidad de lanzamiento en el nivel más alto: 28-30 % en varitas y focos (antes 33-35 %) y 43-48 % en báculos (antes 50-52 %).",
+          "• Si cambian las piezas que ya tienes, las notas no lo dicen.",
+          ...quotes,
         ],
         lang,
       );
@@ -597,6 +671,7 @@ export function answerOneZeroChanges(q: string, ctx: OneZeroChangesContext): str
     answerShields(q, ctx) ??
     answerFlasks(q, ctx) ??
     answerCrit(q, ctx) ??
+    answerSpellGemLevels(q, ctx) ??
     answerBleedAndIgnite(q, ctx) ??
     answerCompanions(q, ctx) ??
     answerMac(q, ctx) ??

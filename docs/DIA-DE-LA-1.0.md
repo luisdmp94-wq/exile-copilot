@@ -244,6 +244,14 @@ dónde está cada una (`server/data/itemIcons.json`):
   (`ItemVisualIdentity`), que el navegador pide a `image.ggpk.exposed`, el
   servicio de la comunidad que RePoE recomienda a quien hace herramientas.
 
+Los únicos llevan su nombre del juego en español desde el 8-12 (columna
+`Text2` de `Words`; antes se leía `Text`, que es siempre inglés). Con esa
+lista Mercado traduce lo que escribe el jugador («Orbe de alquimia», «Abrazo
+de avaricia») y la tabla contesta en español (`finder.names`,
+`src/lib/marketNames.ts`). Las guías de los actos también llevan iconos. La
+lista de poe.ninja cambia de un día a otro (lo que se comercia): es normal que
+entren y salgan unas decenas.
+
 Repetir `npm run data:icons` cuando el juego esté al día (después de
 `data:gems` y `data:items-en`, porque solo guarda las gemas y bases que la web
 ya conoce); con la liga nueva ya en poe.ninja,
@@ -301,9 +309,16 @@ nombre» se salta sola cuando las gemas dejan de ser 0.x. Con el árbol nuevo,
 quitar también «El árbol de esta web sigue siendo el de antes» (se quita solo
 cuando el parche de la web pasa a 1.x).
 
-**Sigue sin contar:** niveles de gema de hechizo recortados en bastones y
-varitas. Y qué separa a «Tower Shields» de «Crest Shields»: las notas no lo
-dicen.
+**Niveles de gema de hechizo (8-12, `answerSpellGemLevels`):** el Mentor ya
+cuenta el recorte con cita: báculo +4 a todas (antes +6) y +5 a una etiqueta
+(antes +7); varita +3 y +4 (antes +4 y +5); foco +1 (antes hasta +2). Ojo con
+el nombre: el juego en español llama «Báculo» al «Staff» de hechizos y
+«Bastón» al «Quarterstaff» de golpear; el Mentor entiende «bastón» y lo aclara.
+**El día 11**, con `npm run data:item-mods` regenerado, comprobar que «¿qué
+báculo me compro?» ya da +4 y no +6 como tope.
+
+**Sigue sin contar:** qué separa a «Tower Shields» de «Crest Shields»: las
+notas no lo dicen.
 
 **3 ter. Lo que el Mentor cita del foro oficial** (`server/mentor/officialSources.ts`:
 el anuncio de la 1.0, el comercio y con quién se devuelven las pasivas).

@@ -114,7 +114,7 @@ export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: 
         "• Characters you already had get a free passive tree refund: the tree changed too much.",
         "• Experience in the campaign was adjusted so you fall behind the monsters' level less often.",
         "• Six maps can be failed: if you die inside, you can't try them again.",
-        "• More changes I can tell you about: shields, flasks, crit on the tree, bleeding and ignite, companions, skills with a new name, macOS.",
+        "• More changes I can tell you about: shields, flasks, crit on the tree, bleeding and ignite, companions, skills with a new name, macOS, gem levels on staves and wands.",
         "• Your Early Access characters stay, with their items. No new characters can be made in that realm.",
         oldData
           ? `• Of the new classes I already have the skills shown so far and what GGG says of their ascendancies. My tree and item data is still from patch ${ctx.patch}.`
@@ -134,7 +134,7 @@ export function answerOneZeroSummary(q: string, ctx: { lang: AdviceLang; patch: 
         "• Los personajes que ya tenías reciben gratis la devolución del árbol de pasivas: ha cambiado demasiado.",
         "• La experiencia de la campaña se ha ajustado para que te quedes menos veces por debajo del nivel de los monstruos.",
         "• Seis mapas se pueden fallar: si mueres dentro, no puedes repetirlos.",
-        "• Más cambios que te puedo contar: escudos, frascos, crítico en el árbol, sangrado y quemadura, compañeros, habilidades con nombre nuevo, macOS.",
+        "• Más cambios que te puedo contar: escudos, frascos, crítico en el árbol, sangrado y quemadura, compañeros, habilidades con nombre nuevo, macOS, niveles de gema en báculos y varitas.",
         "• Tus personajes del acceso anticipado se conservan, con sus objetos. En ese reino ya no se crean personajes nuevos.",
         oldData
           ? `• De las clases nuevas ya tengo las habilidades que se han enseñado y lo que GGG cuenta de sus ascendencias. Mis datos del árbol y de objetos aún son del parche ${ctx.patch}.`

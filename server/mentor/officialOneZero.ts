@@ -211,5 +211,23 @@ export const PATCH_NOTES_1_0 = {
     shockburstRounds: "Shockburst Rounds: Has been renamed to Galvanic Rounds.",
     mirageArcher: "Mirage Archer: Has been renamed to Projected Mirage.",
     deathRecap: "Added the new Death Recap UI.",
+    // Niveles de gema de hechizo en báculos, varitas y focos (`answerSpellGemLevels`, 8-12-2026).
+    gemLevelsGoal:
+      "A number of changes have been made to reduce the amount to which gem level modifiers outcompete all other sources of damage for spellcaster builds",
+    staffAllSpells: "Staff modifiers can now grant up to +4 levels to all Spell Gems (previously +6), and these modifiers are now prefixes instead of suffixes.",
+    staffTagSpells:
+      "Staff modifiers can now grant up to +5 levels to specific Spell Gem tags (previously +7), and these modifiers are now prefixes instead of suffixes.",
+    wandAllSpells: "Wand modifiers can now grant up to +3 levels to all Spell Gems (previously +4), and these modifiers are now prefixes instead of suffixes.",
+    wandTagSpells:
+      "Wand modifiers can now grant up to +4 levels to specific Spell Gem tags (previously +5), and these modifiers are now prefixes instead of suffixes.",
+    focusAllSpells: "Focus modifiers can now grant +1 levels to all Spell Gems (previously up to +2), and this modifier is now a prefix instead of a suffix.",
+    casterDamagePrefixes:
+      "Prefixes on Staves, Wands and Foci that grant increased Spell damage or increased Damage of a specific type have been changed to grant more damage of the appropriate type instead. The values of these modifiers have not been finalised, though they will generally be lower than the modifiers they replaced, particularly at higher tiers.",
+    castSpeedWands:
+      "Increased Cast Speed Modifiers on Wands and Foci now have values of 28-30% at Tier 1 (previously 33-35%), with lower Tiers being adjusted accordingly.",
+    castSpeedStaves:
+      "Increased Cast Speed Modifiers on Staves now have values of 43-48% at Tier 1 (previously 50-52%), with lower Tiers being adjusted accordingly.",
+    twoHandDamage:
+      "Two-handed Martial Weapons now deal roughly 1.3 times the damage of a One-handed Martial Weapon (previously roughly 1.4 times the damage). This affects Quarterstaves, Two-hand Maces, and Crossbows.",
   },
 } as const;
