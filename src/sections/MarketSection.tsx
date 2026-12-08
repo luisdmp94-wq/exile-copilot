@@ -36,6 +36,7 @@ import {
   formatNumber,
   GOAL_LABELS,
 } from "@/lib/format";
+import { GameIcon } from "@/components/GameIconText";
 import { useFormatLabels } from "@/lib/formatLabels";
 import { marketName } from "@/lib/marketNames";
 import { texts, useText } from "@/i18n/lang";
@@ -164,6 +165,13 @@ const TEXT = texts(
     budgetCurrency: "Budget currency",
   },
 );
+
+/** El nombre con el que la lista de iconos conoce cada moneda de precio. El oro no tiene icono en esa lista. */
+const CURRENCY_ICON_NAME: Partial<Record<CurrencyKind, string>> = {
+  chaos: "Chaos Orb",
+  exalted: "Exalted Orb",
+  divine: "Divine Orb",
+};
 
 export function MarketSection({
   meta,
@@ -326,6 +334,7 @@ export function MarketSection({
                     {" "}
                     · {t.primaryCurrency}{" "}
                     <span className="font-medium text-foreground">
+                      <GameIcon name={CURRENCY_ICON_NAME[prices.primaryCurrency] ?? ""} />
                       {labels.currency[prices.primaryCurrency]}
                     </span>
                   </>
@@ -395,7 +404,10 @@ export function MarketSection({
                   <TableRow key={quote.itemName}>
                     <TableCell className="font-medium">
                       <div className="flex flex-col gap-1">
-                        <span>{quote.itemName}</span>
+                        <span>
+                          <GameIcon name={quote.itemName} />
+                          {quote.itemName}
+                        </span>
                         <div className="flex flex-wrap gap-1">
                           {quote.fromCache && (
                             <Badge
@@ -430,7 +442,10 @@ export function MarketSection({
                         </span>
                       )}
                     </TableCell>
-                    <TableCell>{labels.currency[quote.currency]}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <GameIcon name={CURRENCY_ICON_NAME[quote.currency] ?? ""} />
+                      {labels.currency[quote.currency]}
+                    </TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">
                       {formatDateTime(quote.fetchedAt)}
                     </TableCell>

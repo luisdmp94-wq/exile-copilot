@@ -37,6 +37,7 @@ import { SacrificePlanner } from "@/components/SacrificePlanner";
 import { CraftingBaseWorkbench } from "@/components/CraftingBaseWorkbench";
 import { CraftingRepairBanner } from "@/components/CraftingRepairBanner";
 import { CraftingExpertBlueprint } from "@/components/CraftingExpertBlueprint";
+import { GameIcon } from "@/components/GameIconText";
 import { CraftingTargetEvidencePanel } from "@/components/CraftingTargetEvidencePanel";
 import { CraftingGoalPicker } from "@/components/CraftingGoalPicker";
 import { CraftingProtectionPicker } from "@/components/CraftingProtectionPicker";
@@ -1436,7 +1437,7 @@ export function CraftingActionPlanner({
           <p className="text-xs font-semibold text-primary/75">
             {route.eyebrow}
           </p>
-          <p className="mt-1 text-sm font-semibold text-foreground">{route.headline}</p>
+          <p className="mt-1 text-sm font-semibold text-foreground"><GameIcon name={route.headline} />{route.headline}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{route.summary}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {route.currencyActions.map((action) => (

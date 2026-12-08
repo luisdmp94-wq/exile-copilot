@@ -125,10 +125,10 @@
     },
     {
       "id": "demo-item-ring1",
-      "name": "Band of Sparks",
+      "name": "Tempest Band",
       "baseType": "Iron Ring",
       "slot": "ring1",
-      "rarity": "magic",
+      "rarity": "rare",
       "itemLevel": 68,
       "modifiers": [
         { "id": "demo-mod-r1", "text": "Adds 3 to 7 Lightning Damage to Attacks", "kind": "explicit", "values": [3, 7], "verified": false }

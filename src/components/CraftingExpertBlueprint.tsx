@@ -8,6 +8,7 @@ import {
   type CraftingProjectAttempt,
   type NumberedCraftingProjectAttempt,
 } from "@/lib/craftingProject";
+import { GameIcon } from "@/components/GameIconText";
 import { Button } from "@/components/ui/button";
 import { texts, useLang, useText, type Lang } from "@/i18n/lang";
 
@@ -327,6 +328,7 @@ export function CraftingExpertBlueprint({
                 : allBlocked ? t.nothingNowEyebrow : blueprint.eyebrow}
             </p>
             <h4 id="crafting-expert-blueprint-title" className="mt-1 text-xl font-semibold">
+              {answer && <GameIcon name={answer.label} />}
               {answer ? answer.label : allBlocked ? t.nothingNowTitle : blueprint.headline}
             </h4>
           </div>
