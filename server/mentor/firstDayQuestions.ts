@@ -21,6 +21,7 @@ import { isNewcomerProfile } from "../../shared/newcomer.js";
 import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
+import { RESISTANCE_RUNES, resistanceStatus } from "./gearAdvice.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
 import { answerAscendancyChanges } from "./ascendancyOneZero.js";
@@ -321,6 +322,86 @@ function answerRaiseResistances(q: string, ctx: FirstDayContext): string | null 
       ? "This comes from the game's own text and the site's act guides, no AI."
       : "Sale del texto del propio juego y de las guías por acto de la web, sin IA.",
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// «¿Qué hago con las runas?»
+// ---------------------------------------------------------------------------
+
+/**
+ * 8-12-2026: «qué hago con las runas» acababa en «necesito tu equipo». «Runas
+ * de Aldur» es la liga, el «círculo de runas» es de un jefe, y quien pregunta
+ * el precio no pregunta para qué sirven.
+ */
+export function isRuneQuestion(q: string): boolean {
+  if (!/\brunas?\b|\brunes?\b/.test(q)) return false;
+  if (/\baldur\b|\bcirculo\b|\bcircle\b|\bescarcha\b|\bfrost\b|\bliga\b|\bleague\b/.test(q)) return false;
+  return !/\b(?:cuanto|precio|vale|valen|cuesta|cuestan|comprar?|vender?|vendo|price|worth|cost|costs|buy|sell)\b/.test(q);
+}
+
+function answerRunes(q: string, ctx: FirstDayContext): string | null {
+  if (!isRuneQuestion(q)) return null;
+  const en = ctx.lang === "en";
+  const texts = textsOf(ctx);
+  // La cifra (+10, +14, +18) es la de la guía del acto 2: si la guía deja de decirla, la respuesta también.
+  const figures = guideLinesAbout(ctx.guides, ctx.lang, en ? /\brune\b.*\+10%, \+14% or \+18%/i : /\bruna\b.*\+10 %, \+14 % o \+18 %/i, {
+    blocks: ["resistencias"],
+    route: false,
+    max: 1,
+  });
+  const socket = texts?.currencies["Artificers_Orb"]?.[ctx.lang] ?? null;
+  // Sin la frase de las guías ni el texto del juego no hay de dónde sacarlo: mejor callar.
+  if (figures.length === 0 && !socket) return null;
+
+  const capital = (word: string) => `${word[0]!.toUpperCase()}${word.slice(1)}`;
+  const runes = RESISTANCE_RUNES.map((rune) =>
+    en ? `• ${capital(rune.en)}: ${rune.rune}.` : `• ${capital(rune.es)}: ${rune.runeEs} («${rune.rune}»).`,
+  );
+  const visitor = visitorOf(ctx);
+  const status = visitor ? null : resistanceStatus(ctx.profile);
+  const worst =
+    status && status.totalMissing > 0 ? [...RESISTANCE_RUNES].sort((a, b) => status.missing[b.key] - status.missing[a.key])[0]! : null;
+  const mine = worst
+    ? en
+      ? `The one your character is shortest on is ${worst.en}: start with the ${worst.rune}.`
+      : `A tu personaje la que más le falta es ${worst.es}: empieza por la ${worst.runeEs}.`
+    : "";
+  // Solo se sabe con un código de PoB2, que escribe «Rune: None» en la pieza.
+  const empty = visitor
+    ? []
+    : (ctx.profile?.items ?? []).filter((item) => (item.rawText ?? "").split(/\r\n?|\n/).some((line) => /^rune:\s*none$/i.test(line.trim())));
+  const emptyLine =
+    empty.length === 0
+      ? ""
+      : en
+        ? `With an empty rune socket right now: ${empty.map((item) => quote(item.name, ctx.lang)).join(", ")}.`
+        : `Con un hueco de runa vacío ahora mismo: ${empty.map((item) => quote(item.name, ctx.lang)).join(", ")}.`;
+
+  const main = [
+    en
+      ? "Runes go into the sockets of your gear: weapons and armour. Early on, the one you notice most is a resistance rune in a piece of armour, to cover whichever one you're short on:"
+      : "Las runas se engarzan en los huecos de tu equipo: armas y armaduras. Al empezar, la que más se nota es una runa de resistencia en una armadura, para tapar la que te falte:",
+    ...runes,
+    mine,
+  ].filter(Boolean);
+  const detail = [
+    figures.length > 0
+      ? en
+        ? "Each one gives +10%, +14% or +18% of its resistance, from lesser to greater."
+        : "Cada una da +10 %, +14 % o +18 % de su resistencia, de menor a mayor."
+      : "",
+    emptyLine,
+    socket
+      ? `${en ? "No socket on the piece?" : "¿La pieza no tiene hueco?"} ${socket.name}, ${en ? "in the game's own words:" : "con las palabras del juego:"} ${quote(socket.effect, ctx.lang)}.`
+      : "",
+    en
+      ? "Which rune suits your weapon best, and what the other runes give, I don't have."
+      : "Qué runa le conviene a tu arma, y qué dan las demás runas, no lo tengo.",
+    en
+      ? "This comes from the game's own text and the site's act guides, no AI."
+      : "Sale del texto del propio juego y de las guías por acto de la web, sin IA.",
+  ];
+  return foldedMentorAnswer(main.join("\n"), detail.filter(Boolean).join("\n\n"), ctx.lang);
 }
 
 // ---------------------------------------------------------------------------
@@ -1220,6 +1301,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerPatchNews(q, ctx) ??
     answerClassChoice(q, ctx) ??
     answerRaiseResistances(q, ctx) ??
+    // Detrás de las resistencias: «¿subo las resis con runas?» ya está contestada.
+    answerRunes(q, ctx) ??
     answerDefences(q, ctx) ??
     answerFlasks(q, ctx) ??
     answerAfterCampaign(q, ctx) ??

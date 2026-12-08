@@ -17,6 +17,7 @@ import {
   isMoreVsIncreasedQuestion,
   isPatchNewsQuestion,
   isRespecQuestion,
+  isRuneQuestion,
   isTradeQuestion,
 } from "../../server/mentor/firstDayQuestions.js";
 import { goldRespecAt, loadGameTexts } from "../../server/mentor/gameTexts.js";
@@ -187,6 +188,23 @@ describe("clase y arma: no elige por el jugador", () => {
 });
 
 describe("resistencias, defensas y frascos: con las palabras del juego", () => {
+  it("«¿Qué hago con las runas?» dice dónde van y cuál tapa cada resistencia, sin pedir el equipo (8-12-2026)", async () => {
+    const visitor = (await asVisitor("que hago con las runas")).answer;
+    expect(visitor).not.toContain("necesito tu equipo");
+    expect(visitor).toContain("Las runas se engarzan en los huecos de tu equipo");
+    expect(visitor).toContain("• Rayo: runa de tormenta («Storm Rune»).");
+    expect(visitor).toContain(`«${texts.currencies.Artificers_Orb!.es.effect}»`);
+    // La cifra es la de la guía del acto 2: si la guía cambia, la respuesta deja de darla.
+    expect(guides.es.flatMap((guide) => guide.blocks.flatMap((block) => block.lines)).some((line) => line.includes("+10 %, +14 % o +18 %"))).toBe(true);
+    expect(visitor).toContain("+10 %, +14 % o +18 %");
+    // Con personaje, por cuál empezar: al ejemplo le falta sobre todo rayo.
+    expect((await withExample("¿Para qué sirven las runas?")).answer).toContain("la que más le falta es rayo: empieza por la runa de tormenta");
+    expect((await asVisitor("What do I do with runes?", "en")).answer).toContain("• Lightning: Storm Rune.");
+    // El precio y la liga «Runas de Aldur» son otras preguntas.
+    expect(isRuneQuestion(normalizeQuestion("¿Cuánto vale una runa desértica?"))).toBe(false);
+    expect(isRuneQuestion(normalizeQuestion("¿Qué pasa con la liga Runas de Aldur?"))).toBe(false);
+  });
+
   it("«¿Cómo subo las resistencias?» cita el juego, las guías y las recompensas para siempre", async () => {
     const answer = (await asVisitor("¿Cómo subo las resistencias?")).answer;
     expect(answer).toContain("«Las resistencias se pueden mejorar con el equipamiento, las pasivas y los objetos de misión.»");

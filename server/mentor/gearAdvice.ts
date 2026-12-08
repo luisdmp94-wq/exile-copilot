@@ -45,6 +45,9 @@ const ELEMENTS: ReadonlyArray<{ key: Element; es: string; en: string; filter: st
   { key: "lightning", es: "rayo", en: "lightning", filter: "+#% total to Lightning Resistance", rune: "Storm Rune", runeEs: "runa de tormenta" },
 ];
 
+/** Qué runa tapa cada resistencia: la misma tabla, para quien pregunta por las runas a secas. */
+export const RESISTANCE_RUNES = ELEMENTS;
+
 const CAP = GUIDE_RESISTANCES.cap;
 /** Lo que quitan los mapas, de la misma tarjeta «Resistencias» de las guías que usa el overlay («−60 %»). */
 const MAPS_PENALTY = -Number(/\d+/.exec(GUIDE_RESISTANCES.penalties[GUIDE_RESISTANCES.penalties.length - 1]!.value)![0]);
