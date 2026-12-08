@@ -244,7 +244,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
     ? [
         "Welcome. To get started in Path of Exile 2, in this order:",
         "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
-        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
+        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Acts → act 1.",
         "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
         "",
         "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
@@ -252,7 +252,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
     : [
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
         "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
-        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
+        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Actos → acto 1.",
         "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
         "",
         "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
@@ -624,10 +624,10 @@ function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | 
     return en
       ? `I checked your weapon, ${supportsOf}, your attributes and its gem level (${gemLevel}, as high as your level allows): I see nothing to fix there.\n\n` +
           `Where to go next to hit harder: the passive tree (ask me “Where do I put my passive points?”) and a better weapon ` +
-          `(when one drops, Guides → “Compare an item” tells you if it beats yours).`
+          `(when one drops, Acts → “Compare an item” tells you if it beats yours).`
       : `He revisado tu arma, ${supportsOf}, tus atributos y el nivel de su gema (${gemLevel}, lo que te deja tu nivel): ahí no veo nada que arreglar.\n\n` +
           `Por dónde seguir para pegar más: el árbol de pasivas (pregúntame «¿Dónde pongo los puntos de pasiva?») y un arma mejor ` +
-          `(cuando te caiga una, Guías → «Compara una pieza» te dice si gana a la tuya).`;
+          `(cuando te caiga una, Actos → «Compara una pieza» te dice si gana a la tuya).`;
   }
   const gemLine =
     skill && max !== null

@@ -127,7 +127,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
       }
       if (event.workspace === "guias") {
         return {
-          eyebrow: "Guides",
+          eyebrow: "Acts",
           title: "You're in the act guides",
           message: "Take your time. Each guide lets you check whether your character is ready for the next act.",
         };

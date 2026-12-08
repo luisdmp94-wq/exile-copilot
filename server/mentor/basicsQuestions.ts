@@ -234,8 +234,8 @@ export function answerItemCompareQuestion(question: string, profile: CharacterPr
   const q = normalizeQuestion(question);
 
   const where = en
-    ? "That is decided by comparing the two items, and the site does it: Guides → open your act → “Gems and items” → “Compare an item”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
-    : "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
+    ? "That is decided by comparing the two items, and the site does it: Acts → open your act → “Gems and items” → “Compare an item”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
+    : "Eso se decide comparando las dos piezas, y la web lo hace: Actos → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
 
   // La pieza de la que habla, si la web la conoce.
   const asked = SLOT_WORDS.find((entry) => entry.asks.test(q)) ?? null;
@@ -340,8 +340,8 @@ export function answerResistanceQuestion(question: string, profile: CharacterPro
   }
 
   const source = en
-    ? `This is in Guides → “${GUIDE_RESISTANCES.guideEn}” → “Resistances”. It comes from the site's guides, no AI.`
-    : `Está en Guías → «${GUIDE_RESISTANCES.guideEs}» → «Resistencias». Sale de las guías de la web, sin IA.`;
+    ? `This is in Acts → “${GUIDE_RESISTANCES.guideEn}” → “Resistances”. It comes from the site's guides, no AI.`
+    : `Está en Actos → «${GUIDE_RESISTANCES.guideEs}» → «Resistencias». Sale de las guías de la web, sin IA.`;
 
   return join([goal, penalties, mine, source]);
 }

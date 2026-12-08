@@ -268,8 +268,8 @@ export function answerSupportGemQuestion(
   if (!ungated && !isSupportGemQuestion(normalized) && !asksGemsForNamedSkill(gems, normalized)) return null;
   const en = lang === "en";
   const where = en
-    ? "To fine-tune it with your uncut gem's tier and your free slots: Guides → “Which support gem do I use?”."
-    : "Para afinarlo con el grado de tu gema sin tallar y tus huecos: Guías → «¿Qué gema de asistencia pongo?».";
+    ? "To fine-tune it with your uncut gem's tier and your free slots: Acts → “Which support gem do I use?”."
+    : "Para afinarlo con el grado de tu gema sin tallar y tus huecos: Actos → «¿Qué gema de asistencia pongo?».";
 
   const resolved = skillInQuestion(gems, normalized, profile);
   if (!resolved) {

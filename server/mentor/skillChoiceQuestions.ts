@@ -57,8 +57,8 @@ const VAGUE_TAGS = new Set(["AdE", "Duración", "Repetible", "Activación", "Con
 /** Dónde está el configurador en la web. Se dice igual en todas las respuestas. */
 const configuratorLine = (lang: AdviceLang) =>
   lang === "en"
-    ? "To do it with clicks: in Guides, \"Build your own\" (gems and items tab)."
-    : "Para hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).";
+    ? "To do it with clicks: in Acts, \"Build your own\" (gems and items tab)."
+    : "Para hacerlo con clics: en Actos, «Monta tu build» (pestaña de gemas y piezas).";
 
 const noDamageNote = (lang: AdviceLang) =>
   lang === "en"
@@ -688,8 +688,8 @@ export function answerWeaponChoiceQuestion(
     ? "Which one is best I can't tell you with data: I don't calculate damage."
     : "Cuál es la mejor no lo sé con datos: no calculo el daño.";
   const compare = en
-    ? "To see whether another weapon beats yours: Guides → “Compare an item”."
-    : "Para saber si otra arma mejora la tuya: Guías → «Compara una pieza».";
+    ? "To see whether another weapon beats yours: Acts → “Compare an item”."
+    : "Para saber si otra arma mejora la tuya: Actos → «Compara una pieza».";
 
   if (carried.group) {
     const weapon = label(carried.group, lang);

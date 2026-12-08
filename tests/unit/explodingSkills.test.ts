@@ -56,7 +56,7 @@ describe("«¿cómo hago daño explosivo con caos?»: las habilidades que explot
     // Diez frases y el resto contado.
     const evidence = (splitMentorAnswer(fire).detail ?? "").split("\n").filter((line) => line.includes("«") && line.endsWith(".»"));
     expect(evidence.length).toBeLessThanOrEqual(10);
-    expect(fire).toMatch(/…y \d+ más\. Todas, con su texto: en Guías, «Monta tu build»\./);
+    expect(fire).toMatch(/…y \d+ más\. Todas, con su texto: en Actos, «Monta tu build»\./);
   });
 
   it("en inglés, con los nombres del juego", () => {

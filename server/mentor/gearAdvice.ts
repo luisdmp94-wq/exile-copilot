@@ -1048,8 +1048,8 @@ export function answerGearSearchQuestion(
           ? `${wearing}I don't have the list of lines for that kind of ${name} yet, and I won't make one up.`
           : `${wearing}De ese tipo de ${name} aún no tengo la lista de líneas, y no me la voy a inventar.`,
         en
-          ? "What I can do: compare two of them. Guides → open your act → “Gems and items” → “Compare an item”."
-          : "Lo que sí puedo: comparar dos. Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza».",
+          ? "What I can do: compare two of them. Acts → open your act → “Gems and items” → “Compare an item”."
+          : "Lo que sí puedo: comparar dos. Actos → abre tu acto → «Gemas y piezas» → «Compara una pieza».",
       ].join("\n\n");
     }
     // De dos anillos, el que ya da tanta resistencia como cabe pedirle se queda (4-12-2026: con uno de 101 %

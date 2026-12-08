@@ -129,7 +129,7 @@ describe("las guías por acto como datos del Mentor", () => {
     const bosses = act.blocks.find((block) => block.id === "jefes")!;
     expect(answer).toContain(bosses.intro);
     for (const card of bosses.cards) expect(answer).toContain(card);
-    expect(answer).toContain("Guías → acto 3");
+    expect(answer).toContain("Actos → acto 3");
   });
 
   it("reconoce el acto por el nombre de un jefe y no por palabras corrientes", () => {

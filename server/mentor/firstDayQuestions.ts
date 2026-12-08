@@ -775,13 +775,13 @@ export function answerNewcomerWithCharacter(lang: AdviceLang): string {
     ? [
         "Welcome. With your character in front of me, in this order:",
         "• Ask me “What should I improve now?”: I give you one thing, the one holding you back most.",
-        "• Read “The essentials” in your act's guide: it's short and says what not to skip and how the boss fights. It's in Guides.",
+        "• Read “The essentials” in your act's guide: it's short and says what not to skip and how the boss fights. It's in Acts.",
         "• For your main skill, ask me “Which support gem should I use?”.",
       ].join("\n")
     : [
         "Bienvenido. Con tu personaje delante, por este orden:",
         "• Pregúntame «¿Qué mejoro ahora?»: te digo una sola cosa, la que más te frena.",
-        "• Lee «Lo esencial» de la guía de tu acto: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías.",
+        "• Lee «Lo esencial» de la guía de tu acto: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Actos.",
         "• Para tu habilidad principal, pregúntame «¿Qué gema de asistencia pongo?».",
       ].join("\n");
 }

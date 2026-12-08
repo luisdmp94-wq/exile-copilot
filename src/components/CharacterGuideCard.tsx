@@ -11,7 +11,7 @@ import { texts, useLang, useText } from "@/i18n/lang";
 const TEXT = texts(
   {
     title: (className: string | null) => (className ? `Guía de tu ${className.toLocaleLowerCase("es")}` : "Guía de tu personaje"),
-    lead: "Lo de tu personaje, en tres pasos. La ruta de cada acto va aparte, en «Guías».",
+    lead: "Lo de tu personaje, en tres pasos. La ruta de cada acto va aparte, en «Actos».",
     skills: "Tus habilidades",
     noSkills: "Aún no has elegido ninguna.",
     main: "principal",
@@ -29,7 +29,7 @@ const TEXT = texts(
   },
   {
     title: (className: string | null) => (className ? `Your ${className.toLowerCase()} guide` : "Your character guide"),
-    lead: "Your character, in three steps. Each act's route is separate, under “Guides”.",
+    lead: "Your character, in three steps. Each act's route is separate, under “Acts”.",
     skills: "Your skills",
     noSkills: "You haven't picked any yet.",
     main: "main",

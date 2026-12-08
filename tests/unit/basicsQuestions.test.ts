@@ -118,7 +118,7 @@ describe("comparar dos piezas manda al comparador de la web", () => {
       items: [item("arma", "weapon", "Vara del pecador", { baseType: "Varita de hueso", rarity: "unique", itemLevel: 40 })],
     });
     const answer = answerItemCompareQuestion(LUIS, unique, "es")!;
-    expect(answer).toContain("Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza»");
+    expect(answer).toContain("Actos → abre tu acto → «Gemas y piezas» → «Compara una pieza»");
     expect(answer).toContain("Ctrl+Alt+C");
     expect(answer).toContain("Ahora llevas de arma: «Vara del pecador» (Varita de hueso, única, nivel de objeto 40)");
     expect(answer).toContain("Que sea única o amarilla no decide");

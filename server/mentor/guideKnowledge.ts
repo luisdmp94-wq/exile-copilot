@@ -223,8 +223,8 @@ const REWARD_ASK = /\b(recompensas?|permanentes?|salt\w+|opcional(es)?|merece|re
 const bullets = (lines: readonly string[]) => lines.map((line) => `• ${line}`).join("\n");
 const sourceLine = (guide: GuideKnowledgeAct, en: boolean) =>
   en
-    ? `This is from the site's ${guide.label} guide${guide.draft ? " (still a draft)" : ""}: Guides → ${guide.label}.`
-    : `Sale de la guía del ${guide.label} de la web${guide.draft ? " (aún en borrador)" : ""}: Guías → ${guide.label}.`;
+    ? `This is from the site's ${guide.label} guide${guide.draft ? " (still a draft)" : ""}: Acts → ${guide.label}.`
+    : `Sale de la guía del ${guide.label} de la web${guide.draft ? " (aún en borrador)" : ""}: Actos → ${guide.label}.`;
 
 /**
  * «¿Cómo mato al jefe del acto 1?», «¿cómo mato a Geonor?»: la respuesta

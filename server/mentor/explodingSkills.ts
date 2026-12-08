@@ -172,7 +172,7 @@ export function answerExplodingSkillsQuestion(
     evidence.push(
       en
         ? `• …and ${unshown} more. All of them, with their text: Guides, “Build your own”.`
-        : `• …y ${unshown} más. Todas, con su texto: en Guías, «Monta tu build».`,
+        : `• …y ${unshown} más. Todas, con su texto: en Actos, «Monta tu build».`,
     );
   }
   const first = (groups[0]?.[1] ?? notCut)[0]!;

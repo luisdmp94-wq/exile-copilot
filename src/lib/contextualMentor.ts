@@ -219,7 +219,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         ? {
             id: "workspace:guias",
             source: "guide",
-            eyebrow: "Guías",
+            eyebrow: "Actos",
             title: "Estás en las guías por acto",
             message:
               "Léelas sin prisa. Al final de cada guía puedes comprobar si tu personaje está listo para el siguiente acto.",

@@ -42,7 +42,7 @@ const AREA_LABELS: Record<string, string> = {
   expediente: "Personaje y mentor",
   plan: "Plan y mercado",
   crafting: "Crafting",
-  guias: "Guías",
+  guias: "Actos",
 };
 
 /** Por cada origen de los últimos 7 días: visitantes, qué áreas abren y qué usan. */

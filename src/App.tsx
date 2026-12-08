@@ -371,7 +371,7 @@ const APP_TEXT = texts(
     crafting: "Crafting",
     craftingHint: "Mejorar un objeto paso a paso",
     guidesTitle: "Guías por acto",
-    guides: "Guías",
+    guides: "Actos",
     guidesHint: "Cómo pasar cada acto sin morir",
     pricesNote: "Los precios proceden de poe.ninja y las referencias de builds de la comunidad no están verificadas.",
     patchBlocked: (patch: string) =>
@@ -454,7 +454,7 @@ const APP_TEXT = texts(
     crafting: "Crafting",
     craftingHint: "Improve an item step by step",
     guidesTitle: "Act guides",
-    guides: "Guides",
+    guides: "Acts",
     guidesHint: "How to get through each act alive",
     pricesNote: "Prices come from poe.ninja, and community build references are not verified.",
     patchBlocked: (patch: string) =>
@@ -578,7 +578,7 @@ export default function App() {
   // Elemento que abrió el detalle: puede ser un hueco del paperdoll o el botón
   // «Ver el objeto evaluado» del caso. Al cerrar se le devuelve el foco.
   const dialogTriggerRef = useRef<HTMLElement | null>(null);
-  // Guía abierta en «Guías». Cada una tiene su dirección (/guias/acto-2) para
+  // Guía abierta en «Actos». Cada una tiene su dirección (/guias/acto-2) para
   // poder enlazarla y abrirla directamente.
   const [guideSlug, setGuideSlug] = useState(
     () =>
