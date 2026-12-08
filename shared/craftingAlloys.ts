@@ -64,17 +64,17 @@ export const ALLOY_CLASS_RESTRICTION_SOURCES = [
   {
     patch: "0.5.2",
     url: "https://www.pathofexile.com/forum/view-thread/3960375",
-    fact: "Transcendent Alloy dejó de poder aplicarse a Foci y Varas.",
+    fact: "La Aleación sobresaliente («Transcendent Alloy») dejó de poder aplicarse a Foci y Varas.",
   },
   {
     patch: "0.5.3",
     url: "https://www.pathofexile.com/forum/view-thread/3968601",
-    fact: "Transcendent Alloy volvió a admitir Foci y Varas con valores inferiores.",
+    fact: "La Aleación sobresaliente («Transcendent Alloy») volvió a admitir Foci y Varas con valores inferiores.",
   },
 ] as const;
 
 export const ALLOY_RESULT_UNKNOWN_LABEL =
-  "Falta comprobar qué modificador reemplazó el Alloy y qué crafted modifier añadió.";
+  "Falta comprobar qué modificador reemplazó la aleación y qué modificador fabricado añadió.";
 export const ALLOY_RESULT_UNKNOWN_LABEL_EN =
   "Still need to check which modifier the Alloy replaced and which crafted modifier it added.";
 
@@ -137,7 +137,7 @@ export function evaluateAlloyPlan(
       "blocked",
       state.unmodifiableExceptChaos
         ? t(
-            "El objeto solo admite acciones de caos; un Alloy no se ha verificado como tal.",
+            "El objeto solo admite acciones de caos; una aleación no se ha verificado como tal.",
             "The item only accepts chaos actions; an Alloy hasn't been confirmed as one.",
           )
         : t("El objeto declara que no puede modificarse.", "The item says it can't be modified."),
@@ -148,7 +148,7 @@ export function evaluateAlloyPlan(
       item,
       "needs-data",
       t(
-        "El objeto tiene un estado especial cuya interacción con Alloys todavía no está verificada.",
+        "El objeto tiene un estado especial cuya interacción con las aleaciones todavía no está verificada.",
         "The item has a special state whose interaction with Alloys isn't confirmed yet.",
       ),
     );
@@ -171,7 +171,7 @@ export function evaluateAlloyPlan(
       item,
       "blocked",
       t(
-        "El objeto ya contiene un crafted modifier. GGG limita los objetos a uno y no se ha verificado que este Alloy sustituya precisamente ese crafted modifier.",
+        "El objeto ya contiene un modificador fabricado. GGG limita los objetos a uno y no se ha verificado que esta aleación sustituya precisamente ese modificador.",
         "The item already has a crafted modifier. GGG limits items to one, and it isn't confirmed that this Alloy replaces that exact crafted modifier.",
       ),
     );
@@ -221,7 +221,7 @@ export function evaluateAlloyPlan(
       item,
       "needs-data",
       t(
-        "Confirma que una de las clases escritas en el tooltip corresponde a la pieza seleccionada. Las restricciones de Alloys han cambiado entre parches y no se pueden deducir por el nombre.",
+        "Confirma que una de las clases escritas en el tooltip corresponde a la pieza seleccionada. Las restricciones de las aleaciones han cambiado entre parches y no se pueden deducir por el nombre.",
         "Confirm that one of the classes written in the tooltip matches the selected item. Alloy restrictions have changed between patches and can't be guessed from the name.",
       ),
     );

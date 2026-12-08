@@ -436,10 +436,10 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         ? state.tool === "currency"
           ? "sin moneda elegida"
           : state.tool === "essence"
-            ? "Essence todavía sin preflight completo"
+            ? "esencia todavía sin comprobar del todo"
             : isMentorPlannerTool(state.tool)
               ? `mirando ${MENTOR_PLANNER_TOOL_NAMES[state.tool].es}`
-              : "Alloy todavía sin preflight completo"
+              : "aleación todavía sin comprobar del todo"
         : OBSERVED_CRAFTING_ACTIONS.find((action) => action.id === state.action)?.label ??
           "moneda observada";
       const buildCopy = state.buildIntent === null

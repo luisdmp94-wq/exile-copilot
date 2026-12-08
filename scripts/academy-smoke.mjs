@@ -231,8 +231,9 @@ async function runFlow(mode, port) {
     );
     await standaloneDialog.getByRole("button", { name: "Analizar objeto" }).click();
     await page.getByTestId("coach-objeto").getByText("Núcleo de prueba").waitFor({ timeout: 15000 });
+    // El diálogo puede cerrarse entre mirar si está y leerlo: entonces no hay nada que leer.
     const closingEditorText = (await standaloneDialog.isVisible())
-      ? await standaloneDialog.innerText()
+      ? await standaloneDialog.innerText({ timeout: 2000 }).catch(() => "")
       : "";
     check(
       `[${mode}] el importador no se transforma en el editor durante su cierre`,

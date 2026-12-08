@@ -852,7 +852,7 @@ function craftingContextAnswer(
             ? "Todavía no has elegido una moneda compatible."
             : isMentorPlannerTool(state.tool)
               ? `Has abierto ${MENTOR_PLANNER_TOOL_NAMES[state.tool].es}: ese panel dice si se puede usar en la pieza y qué pasaría.`
-              : `Has abierto ${state.tool === "essence" ? "Essences" : "Alloys"}, pero su preflight todavía se completa dentro de ese panel.`
+              : `Has abierto ${state.tool === "essence" ? "Esencias" : "Aleaciones"}, pero su comprobación todavía se completa dentro de ese panel.`
           : `La moneda preparada es ${
               OBSERVED_CRAFTING_ACTIONS.find((candidate) => candidate.id === state.action)?.label ??
               "la moneda mostrada"

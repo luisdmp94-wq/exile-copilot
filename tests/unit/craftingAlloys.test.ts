@@ -92,7 +92,7 @@ describe("evaluateAlloyPlan", () => {
       plan(),
     );
     expect(evaluation.status).toBe("blocked");
-    expect(evaluation.reason).toContain("ya contiene un crafted modifier");
+    expect(evaluation.reason).toContain("ya contiene un modificador fabricado");
   });
 
   it("bloquea corrupción y pide evidencia para estados especiales", () => {

@@ -40,12 +40,13 @@ const TEXT = texts(
     } as Record<keyof typeof STATUS, string>,
     eyebrow: "Mecánica guiada P2",
     intro:
-      "Registra el tooltip que tienes delante. El asesor comprueba el reemplazo y el límite de un modificador fabricado; no deduce el efecto por el nombre del Alloy.",
-    name: "Nombre exacto del Alloy",
+      "Registra el tooltip que tienes delante. El asesor comprueba el reemplazo y el límite de un modificador fabricado; no deduce el efecto por el nombre de la aleación.",
+    title: "Aleaciones",
+    name: "Nombre exacto de la aleación",
     namePlaceholder: "Cópialo desde el juego",
     classes: "Clases de objeto admitidas por el tooltip",
     classesPlaceholder: "Ballestas, arcos… (separadas por comas)",
-    tooltip: "Tooltip completo del Alloy",
+    tooltip: "Tooltip completo de la aleación",
     tooltipPlaceholder: "Pega aquí el texto completo, incluida la condición del objetivo",
     removal: "Cómo se elige el modificador reemplazado",
     guaranteed: "Modificador fabricado garantizado",
@@ -57,14 +58,14 @@ const TEXT = texts(
     stopConditions: (count: number) => ` · ${count} condición${count === 1 ? "" : "es"} de parada`,
     editIntention: "Cambiar lo que busco",
     protection: "Lo que proteges",
-    confirmClass: "Confirmo que el tooltip del Alloy nombra la clase de este objeto.",
+    confirmClass: "Confirmo que el tooltip de la aleación nombra la clase de este objeto.",
     confirmSnapshot: "El objeto sigue igual que cuando lo pegué aquí.",
-    confirmTooltip: "He copiado estos datos desde el Alloy real que voy a usar.",
+    confirmTooltip: "He copiado estos datos desde la aleación real que voy a usar.",
     confirmReplacement: "Acepto que el resultado reemplazará exactamente un modificador explícito actual.",
     confirmCraftedLimit: "Entiendo que el objeto solo puede contener un modificador fabricado.",
-    confirmNotSpent: "Confirmo que todavía no he aplicado el Alloy.",
+    confirmNotSpent: "Confirmo que todavía no he aplicado la aleación.",
     preparing: "Preparando…",
-    create: "Crear comprobación de Alloy",
+    create: "Crear comprobación de aleación",
     closeActive: "Cierra la comprobación activa para iniciar otra.",
     sourceBefore: (patch: string) =>
       `GGG documenta el reemplazo y el límite de un modificador fabricado desde el parche ${patch}: `,
@@ -80,6 +81,7 @@ const TEXT = texts(
     eyebrow: "Guided mechanic P2",
     intro:
       "Enter the tooltip you have in front of you. The advisor checks the replacement and the one-crafted-modifier limit; it doesn't guess the effect from the Alloy's name.",
+    title: "Alloys",
     name: "Exact Alloy name",
     namePlaceholder: "Copy it from the game",
     classes: "Item classes the tooltip accepts",
@@ -195,7 +197,7 @@ export function AlloyPlanner({
             {t.eyebrow}
           </p>
           <h3 id={`crafting-alloys-title-${item.id}`} className="mt-1 font-medium text-foreground">
-            Alloys
+            {t.title}
           </h3>
           <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
             {t.intro}

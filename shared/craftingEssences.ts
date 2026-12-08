@@ -62,7 +62,7 @@ export const ESSENCE_MECHANIC_SOURCE = {
 } as const;
 
 export const ESSENCE_RESULT_UNKNOWN_LABEL =
-  "Falta comprobar qué modificador desapareció y cuál añadió realmente la Essence.";
+  "Falta comprobar qué modificador desapareció y cuál añadió realmente la esencia.";
 export const ESSENCE_RESULT_UNKNOWN_LABEL_EN =
   "Still need to check which modifier disappeared and which one the Essence actually added.";
 
@@ -113,11 +113,11 @@ export function evaluateEssencePlan(
       "blocked",
       operation === "magic-to-rare"
         ? t(
-            "Las Essences Menor, Normal y Superior observadas oficialmente requieren un objeto mágico.",
+            "Las esencias menor, normal y superior observadas oficialmente requieren un objeto mágico.",
             "Lesser, Normal and Greater Essences, as officially documented, need a magic item.",
           )
         : t(
-            "Las Essences Perfectas u obtenidas mediante corrupción requieren un objeto raro.",
+            "Las esencias perfectas u obtenidas mediante corrupción requieren un objeto raro.",
             "Perfect Essences and those obtained through corruption need a rare item.",
           ),
     );
@@ -150,7 +150,7 @@ export function evaluateEssencePlan(
       "blocked",
       state.unmodifiableExceptChaos
         ? t(
-            "El objeto declara que solo puede modificarse mediante una acción de caos; esta Essence no se ha verificado como tal.",
+            "El objeto declara que solo puede modificarse mediante una acción de caos; esta esencia no se ha verificado como tal.",
             "The item says it can only be modified by a chaos action; this Essence hasn't been confirmed as one.",
           )
         : t("El objeto declara que no puede modificarse.", "The item says it can't be modified."),
@@ -171,7 +171,7 @@ export function evaluateEssencePlan(
       plan,
       "needs-data",
       t(
-        "El objeto tiene un estado especial cuya interacción con Essences todavía no está verificada.",
+        "El objeto tiene un estado especial cuya interacción con las esencias todavía no está verificada.",
         "The item has a special state whose interaction with Essences isn't confirmed yet.",
       ),
     );
@@ -182,7 +182,7 @@ export function evaluateEssencePlan(
       plan,
       "needs-data",
       t(
-        "Copia el nombre y el efecto garantizado exactos del tooltip de la Essence; no se deducen por el nombre.",
+        "Copia el nombre y el efecto garantizado exactos del tooltip de la esencia; no se deducen por el nombre.",
         "Copy the exact name and guaranteed effect from the Essence tooltip; they aren't guessed from the name.",
       ),
     );

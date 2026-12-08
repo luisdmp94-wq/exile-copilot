@@ -229,12 +229,12 @@ const TEXT = texts(
         description: "Transmutación, Aumento, Regio y Exaltado.",
       },
       essence: {
-        label: "Essences",
+        label: "Esencias",
         eyebrow: "Mod garantizado",
         description: "Añade un efecto conocido y comprueba el reemplazo.",
       },
       alloy: {
-        label: "Alloys",
+        label: "Aleaciones",
         eyebrow: "Fabricación",
         description: "Cambia una línea por la que anuncia su descripción.",
       },
@@ -344,8 +344,8 @@ const TEXT = texts(
     goalAlreadyMet: "Objetivo ya cumplido",
     prepareAction: (label: string, single: boolean) => `${single ? "Preparar " : "Elegir "}${label}`,
     reviewRisky: "Revisar opciones con riesgo",
-    reviewEssence: "Revisar una Essence",
-    reviewAlloy: "Revisar un Alloy",
+    reviewEssence: "Revisar una esencia",
+    reviewAlloy: "Revisar una aleación",
     repaste: "Pegar el objeto de nuevo",
     demoProject: "Proyecto de demostración: sin gasto real",
     demoDetail: "Puedes estudiar la base, la parada y las rutas, pero esta pieza no existe en tu cuenta. El Taller no preparará monedas ni pedirá un resultado.",
@@ -368,7 +368,7 @@ const TEXT = texts(
     noFullData: "Sin datos completos para calcular probabilidades.",
     whatTool: "¿Con qué vas a intentarlo?",
     toolsAria: "Herramientas de crafting",
-    advancedGate: "Essences y Alloys en revisión para este parche. Las monedas básicas siguen disponibles.",
+    advancedGate: "Esencias y aleaciones en revisión para este parche. Las monedas básicas siguen disponibles.",
     corruptedStillTakes: "Las monedas normales ya no valen en esta pieza. Lo que sí admite una pieza corrupta:",
     availableCurrency: "Monedas disponibles",
     onlyCompatible: "Solo te dejo usar lo que encaja con la pieza que has pegado.",
@@ -387,14 +387,15 @@ const TEXT = texts(
     prepareCraft: "Preparar este craft",
     cancel: "Cancelar",
     chooseAction: "Elegir esta acción",
-    essenceEyebrow: "Essence",
+    essenceEyebrow: "Esencia",
+    essenceTitle: "Esencias",
     essenceIntro:
-      "Introduce la Essence real que tienes delante. El asesor valida el tipo de operación y prepara una comparación antes/después; no adivina el efecto por su nombre.",
-    essenceType: "Tipo de Essence",
+      "Introduce la esencia real que tienes delante. El asesor valida el tipo de operación y prepara una comparación antes/después; no adivina el efecto por su nombre.",
+    essenceType: "Tipo de esencia",
     exactName: "Nombre exacto",
-    namePlaceholder: "Ej.: Essence of…",
+    namePlaceholder: "Ej.: Esencia de…",
     guaranteedEffect: "Efecto garantizado exacto del tooltip",
-    effectPlaceholder: "Copia únicamente lo que la Essence declara que añadirá a este tipo de objeto",
+    effectPlaceholder: "Copia únicamente lo que la esencia declara que añadirá a este tipo de objeto",
     plan: "Plan:",
     planMustKeep: (count: number) => ` · ${count} protegida${count === 1 ? "" : "s"}`,
     noneMustKeep: " · nada protegido",
@@ -405,14 +406,14 @@ const TEXT = texts(
     rareToRare: "Raro → raro, reemplazando 1 modificador al azar",
     anyAtRisk: "No elijas qué modificador desaparece: cualquiera de los explícitos actuales está en riesgo.",
     confirmSnapshot: "El objeto sigue igual que cuando lo pegué aquí.",
-    confirmEssenceTooltip: "He copiado el nombre y el efecto desde la Essence que voy a usar, no desde una guía antigua.",
+    confirmEssenceTooltip: "He copiado el nombre y el efecto desde la esencia que voy a usar, no desde una guía antigua.",
     confirmRandomRemoval: "Acepto que se retirará al azar un modificador explícito actual.",
-    confirmEssenceNotSpent: "Confirmo que todavía no he aplicado la Essence.",
-    createEssence: "Crear comprobación de Essence",
+    confirmEssenceNotSpent: "Confirmo que todavía no he aplicado la esencia.",
+    createEssence: "Crear comprobación de esencia",
     openCraftingTab: "Abre la pestaña Crafting para iniciar una comprobación persistente.",
     essenceSourceBefore: (patch: string) => `Regla estructural verificada desde el parche ${patch}: `,
     essenceSourceLink: "notas oficiales de GGG",
-    essenceSourceAfter: ". La tabla exhaustiva de efectos por Essence y tipo de objeto no está incorporada.",
+    essenceSourceAfter: ". La tabla exhaustiva de efectos por esencia y tipo de objeto no está incorporada.",
   },
   {
     alignedTitle: (label: string) => `In line with ${label}`,
@@ -599,6 +600,7 @@ const TEXT = texts(
     essenceEyebrow: "Guided mechanic P1",
     essenceIntro:
       "Enter the real Essence you have in front of you. The advisor checks the kind of operation and prepares a before/after comparison; it doesn't guess the effect from its name.",
+    essenceTitle: "Essences",
     essenceType: "Essence type",
     exactName: "Exact name",
     namePlaceholder: "E.g. Essence of…",
@@ -2192,7 +2194,7 @@ function EssencePlanner({
             {t.essenceEyebrow}
           </p>
           <h3 id={`crafting-essences-title-${item.id}`} className="mt-1 font-medium text-foreground">
-            Essences
+            {t.essenceTitle}
           </h3>
           <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
             {t.essenceIntro}

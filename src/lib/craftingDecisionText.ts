@@ -24,29 +24,29 @@ const ES = {
     randomRemoval: (count: number) => `Se retirará al azar 1 de los ${count} modificadores explícitos observados.`,
     keepMods: "Los modificadores actuales deberían conservarse durante la mejora de mágico a raro.",
     hypothesisRemoval:
-      "La Essence retirará un modificador explícito al azar y añadirá el efecto garantizado copiado de su tooltip.",
-    hypothesisUpgrade: "La Essence elevará el objeto mágico a raro y añadirá el efecto garantizado copiado de su tooltip.",
+      "La esencia retirará un modificador explícito al azar y añadirá el efecto garantizado copiado de su tooltip.",
+    hypothesisUpgrade: "La esencia elevará el objeto mágico a raro y añadirá el efecto garantizado copiado de su tooltip.",
     expected: (text: string) => `Efecto garantizado declarado: ${text}`,
     observation:
-      "Conserva este snapshot. Si aplicas la Essence, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
+      "Conserva este snapshot. Si aplicas la esencia, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
     noPool: "No existe un pool completo y redistribuible para estimar probabilidades de afijos.",
-    matchTooltip: "El nombre y el efecto deben coincidir con el tooltip de la Essence que vas a gastar.",
+    matchTooltip: "El nombre y el efecto deben coincidir con el tooltip de la esencia que vas a gastar.",
     checkProtected: "La comparación debe comprobar uno por uno los modificadores protegidos.",
   },
   alloy: {
     hypothesis:
-      "El Alloy reemplazará un modificador explícito y añadirá el modificador fabricado garantizado copiado del tooltip.",
+      "La aleación reemplazará un modificador explícito y añadirá el modificador fabricado garantizado copiado del tooltip.",
     expected: (text: string) => `Modificador fabricado garantizado declarado: ${text}`,
     observation:
-      "Conserva este snapshot. Si aplicas el Alloy, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
-    noMatrix: "No existe una matriz pública completa Alloy × tipo de objeto para validar el efecto por nombre.",
+      "Conserva este snapshot. Si aplicas la aleación, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
+    noMatrix: "No existe una matriz pública completa aleación × tipo de objeto para validar el efecto por nombre.",
     selectionUnverified: "No está verificado cómo se elige el modificador reemplazado.",
     anyReplaced: (count: number) => `Cualquiera de los ${count} modificadores explícitos observados puede ser reemplazado.`,
     playerSelected: "Elige dentro del juego únicamente el modificador que aceptaste reemplazar.",
     criterionUnverified: "GGG confirma el reemplazo de un modificador, pero el criterio de selección no está verificado.",
     classes: (list: string) =>
       `El tooltip declara estas clases: ${list}. El jugador confirmó que la pieza seleccionada pertenece a una de ellas.`,
-    matchTooltip: "El Alloy y su efecto deben coincidir con el tooltip completo registrado en esta sesión.",
+    matchTooltip: "La aleación y su efecto deben coincidir con el tooltip completo registrado en esta sesión.",
     sameSnapshotNoCrafted:
       "El objeto debe seguir coincidiendo con el snapshot importado y no contener otro modificador fabricado.",
     protectedFlagged: "Ningún modificador marcado como imprescindible puede desaparecer sin quedar señalado.",

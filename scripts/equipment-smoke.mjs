@@ -551,7 +551,13 @@ async function runFlow(mode, port) {
     // El CSS `uppercase` afecta a innerText: se compara sin distinguir mayúsculas.
     check(`[${mode}] el detalle separa los tipos de modificador`, /expl[íi]citos/i.test(textoDialogo));
     check(`[${mode}] el detalle muestra requisitos`, textoDialogo.includes("Nivel 68"));
-    check(`[${mode}] el detalle muestra una ilustración local del objeto`, await dialogo.locator(".item-artwork svg").isVisible());
+    // La silueta local se esconde en cuanto carga el dibujo del juego: vale cualquiera
+    // de los dos (mirar solo la silueta dependía de lo que tardara la imagen).
+    check(
+      `[${mode}] el detalle muestra una ilustración local del objeto`,
+      (await dialogo.locator(".item-artwork svg").first().isVisible()) ||
+        (await dialogo.locator('.item-artwork [data-testid="dibujo-pieza"]').first().isVisible()),
+    );
     check(
       `[${mode}] el detalle lleva al banco sin duplicar el planificador`,
       textoDialogo.includes("Analizar y trabajar esta pieza") &&
@@ -1406,9 +1412,9 @@ async function runFlow(mode, port) {
     if (reemplazoProtegido) await revisarRiesgo.click();
     const estadoRutaLlena = await rutaTrasResultado.getAttribute("data-route-state");
     const essenceNoRevisada =
-      (await rutaTrasResultado.getByRole("button", { name: "Revisar una Essence" }).count()) === 0;
+      (await rutaTrasResultado.getByRole("button", { name: "Revisar una esencia" }).count()) === 0;
     const alloyNoRevisado =
-      (await rutaTrasResultado.getByRole("button", { name: "Revisar un Alloy" }).count()) === 0;
+      (await rutaTrasResultado.getByRole("button", { name: "Revisar una aleación" }).count()) === 0;
     const gateAvanzadoVisible = await craftingWorkspace
       .getByTestId("crafting-advanced-patch-gate")
       .isVisible();
