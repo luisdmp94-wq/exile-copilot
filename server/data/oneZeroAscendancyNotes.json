@@ -1,0 +1,217 @@
+{
+  "source": "https://pathofexile2.com/community/post/683",
+  "readAt": "2026-12-08",
+  "note": "Apartado «Ascendancy Changes» de las notas oficiales del parche 1.0.0, frase a frase y tal cual. Lo escribe .tmp/dia-1.0/ascendencias-notas.mjs desde la copia de las notas.",
+  "general": [
+    "Existing multi-choice nodes on Ascendancy Classes have been updated to display as a list instead of the previous radial options. Existing characters with these nodes will need to reselect their choices."
+  ],
+  "sections": {
+    "Warbringer": [
+      "The Turtle Charm Ascendancy Passive Skill now causes you to take 15% of Damage from Blocked Hits (previously 20%).",
+      "The Wooden Wall Ascendancy Passive Skill now causes 30% of Damage from Hits to be taken from your nearest Totem's Life before you (previously 20%).",
+      "The Ancestral Spirits Skill granted by the Answered Call Ascendancy Passive Skill now have additional effects.",
+      "The Ancestral Jadecaster now causes enemies it pins to take 20% increased Physical damage.",
+      "The Ancestral Jade Hulk now also grants 25% surpassing chance for slams to cause Aftershocks to allies buffed by its warcry.",
+      "The Ancestral Warhorn now causes allies it buffs to deal splash damage with Strikes.",
+      "The Ancestral Spirit Turtle now causes you to gain an Endurance Charge every 6 seconds while inside its aura.",
+      "The small Passive Skills providing increased Block Chance now have values of 8% (previously 6%)."
+    ],
+    "Smith of Kitava": [
+      "The Fire Spell on Hit Skill granted by Heat of the Forge Ascendancy Passive Skill now grants socketed skills 20–400% increased Damage at levels 1-20. Quality now grants 0-30% increased Energy gained (previously 0-15%).",
+      "Weapons manifested by Manifest Weapon from the Living Weapon Ascendancy Passive Skill have been forged anew, and now deal 50% more damage."
+    ],
+    "Titan": [
+      "The Earthbreaker Ascendancy Passive Skill now grants 35% Surpassing chance for Slam Skills you use yourself to cause an additional Aftershock (previously 25%)."
+    ],
+    "Oracle": [
+      "The Harmony Within Ascendancy Passive Skill now also grants 50% increased Cost Efficiency of Skills used by Totems.",
+      "The Inevitable Critical Hits granted by the Forced Outcome Notable now have 50% less Critical Damage Bonus per missed Critical Hit (previously 30%).",
+      "The First Sting Notable Passive Skill revealed by The Unseen Path now grants 50% chance to Poison against non-Poisoned enemies (previously 30%), and now grants 30% increased Magnitude of Poison you inflict on targets that are not poisoned (previously 80%)."
+    ],
+    "Tactician": [
+      "The Whoever Pays Best Ascendancy Passive Skill now grants Skills can store up to double their maximum Glory. It no longer grants There is no Limit to the number of Banners you can place, as this is now standard behaviour."
+    ],
+    "Witchhunter": [
+      "The Sorcery Ward Skill granted by the Obsessive Rituals Ascendancy Passive Skill now has Barrier can take Elemental Damage equal to 30% of your Armour and Evasion Rating, up to a maximum of 5,000 (previously 32,000)."
+    ],
+    "Gemling Legionnaire": [
+      "The additional Quality effects granted by the Advanced Thaumaturgy Ascendancy Passive Skill have been updated for the following skills (values listed at 20 quality):",
+      "Ancestral Warrior Totem: Now has 6% increased Attack Speed per Active Totem (previously 50% increased Totem Life).",
+      "Arctic Armour: Now has 5% increased Armour per Stage (previously 20%).",
+      "Ball Lightning: Now has +10% chance to fire 8 additional Projectiles in a circle (previously 30% less Projectile Speed).",
+      "Barrage: Now has 10% Chance to not Remove Charges on use (previously 20%).",
+      "Berserk: Now has +5 to Maximum Rage (previously +8).",
+      "Bone Cage: Now has 20% more Area of Effect (previously 40% more magnitude of Bleeding inflicted).",
+      "Boneshatter: Now has 20% more Area of Effect (previously +2m to Radius).",
+      "Bonestorm: Now has 60% more Impale Magnitude (previously 20% chance to not remove Charges on use).",
+      "Briarpatch: Now has 20% more Area of Effect (previously +0.6m to Radius).",
+      "Cast on Critical: Now has Buff grants 10% Increased Critical Hit Chance (previously 20%).",
+      "Cast on Dodge: Now has Buff grants 0.5 metres to Dodge Roll Distance (previously 1 metre).",
+      "Charged Staff: Now has 10% Chance to not Remove Charges on use (previously 20%).",
+      "Cluster Grenade: Now has Gains 10% of damage as Cold damage and Gains 10% of Damage as Lightning damage (previously 40% reduced Detonation Time).",
+      "Conductive Runes: Now has 20% more Area of Effect (previously +0.6m to Radius).",
+      "Contagion: Now has 20% more Area of Effect (previously 50%).",
+      "Despair: Now has 20% more Area of Effect (previously 50% reduced mana cost).",
+      "Detonate Living: Now has 20% more Area of Effect (previously +0.4m to Radius).",
+      "Ember Fusillade: Now has 40% less Duration and 25% less Damage (previously 40% reduced Duration and 20% less Cast Speed).",
+      "Enfeeble: Now has 20% more Area of Effect (previously 50% reduced mana cost).",
+      "Explosive Spear: Now has Gain 25% of damage as Extra Fire Damage (previously 20% chance to not remove Charges on use).",
+      "Eye of Winter: Now has Projectiles have 20% chance to return to you (previously 50%).",
+      "Falling Thunder: Now has 20% increased Magnitude of Shocks inflicted (previously 20% chance to not consume a charge).",
+      "Feral Invocation: Now has 20% increased Reservation Efficiency (previously 40%).",
+      "Flameblast: Now has 10% more Magnitude of Damaging Ailments per Stage (previously 40%).",
+      "Flicker Strike: Now has 30% more damage against Enemies on Full Life (previously 20% chance to not remove Charges on use)",
+      "Freezing Mark: Now has Buff grants +10% of damage Gained as Cold damage (previously 50% reduced mana cost).",
+      "Frostbolt: Now has +10% chance to fire 8 additional Projectiles in a circle (previously 40% more Projectile Speed).",
+      "Frost Darts: Now has Forks 1 Additional Time (previously Forks 2 Additional Times).",
+      "Frostflame Nova: Now has 40% increased damage against Frozen Enemies (previously 20%).",
+      "Frost Wall: Now has 100% increased Ice Crystal Life (previously 400%).",
+      "Fury of the Mountain: Now has +3 to Fissure Limit (previously 20% more Attack Speed).",
+      "Glacial Bolt: Now has 20% more Area of Effect (previously +1m to Radius).",
+      "Glacial Cascade: Now has 20% more Area of Effect (previously 20% more Attack Speed).",
+      "Glacial Lance: Now has Gains 25% of damage as extra Cold Damage (previously 20% chance to not remove Charges on use).",
+      "Hailstorm Rounds: Now has 40% more duration of Freeze (previously Penetrates 60% Cold Resistance).",
+      "Hammer of the Gods: Now has Skills have a 20% Chance to not consume Glory (previously 50%).",
+      "Hand of Chayula: Now has gains 20% of damage as Chaos damage (previously 50% reduced mana cost).",
+      "Herald of Blood: Now has Buff grants 20% increased Physical damage (previously 15%).",
+      "Ice Nova: Now has 20% chance to not consume Infusions (previously 40%).",
+      "Ice Shot: Now has 20% Reduced Movement Speed Penalty (previously 40%).",
+      "Infernal Cry: Now has 20% more Area of Effect (previously +3m to Radius).",
+      "Leylines: Now has 20% more Area of Effect (previously +1m to Radius).",
+      "Lightning Conduit: Now has +2 additional bolts if a Shocked enemy is in the target area (previously +4).",
+      "Lightning Rod: Now has +2 to Maximum Lightning Rods (previously 20% more Attack Speed).",
+      "Lightning Spear: Now has Benefits from Consuming Charges have 10% chance to be doubled (previously 20%).",
+      "Lightning Warp: Now has 20% more Cast Speed (previously 40%).",
+      "Lunar Assault: Now has 40% more duration of Freeze (previously Penetrates 20% Cold Resistance).",
+      "Mirage Archer, now Projected Mirage: Now has 20% Increased Reservation Efficiency (previously 40%).",
+      "Oil Barrage: Now has Gain 25% of Damage as extra Lightning Damage (previously 20% chance to not remove Charges on use)",
+      "Perfect Strike: Now has 30% more Damage against Heavy Stunned enemies (previously 40% more Attack Speed).",
+      "Rapid Shot: Now has 20% more Attack Speed (previously +30 to Maximum Heat).",
+      "Rolling Slam: Now has 20% more Area of Effect (previously Break Armour equal to 40% of Physical Damage Dealt).",
+      "Shockchain Arrow: Now has 5% more Projectile Damage for each remaining Chain (previously 20% more Attack Speed).",
+      "Skeletal Cleric: Now has Minions take 20% reduced damage (previously 40%).",
+      "Skeletal Reaver: Now has Break Armour equal to 15% of Physical Damage Dealt (previously 30%).",
+      "Skeletal Storm Mage: Now has 20% Increased Minion Cast Speed (previously 30%).",
+      "Skyfall: Now has 40% increased damage against Frozen enemies (previously 20%).",
+      "Snap: Now has 40% Increased Cooldown Recovery Rate (previously 100%).",
+      "Spark: Now has Fires +3 Projectiles (previously +4).",
+      "Spearfield: Now has +20 to Maximum active spears (previously 20% more Attack Speed).",
+      "Spiral Volley: Now has Benefits from Consuming Charges have 10% chance to be doubled (previously 20%).",
+      "Storm Wave: Now has 20% more Area of Effect (previously +4m to Radius).",
+      "Sunder: Now has Inflicts Sundered Armour on hitting Fully Armour Broken targets, causing +10% additional increased Physical damage taken. (previously 20% more Attack Speed).",
+      "Supercharged Slam: Now has 100% more Stun Buildup (previously 300%).",
+      "Tempest Bell: Now has Bell is destroyed after +5 Hits (previously +10).",
+      "Thunderous Leap: Now has 20% chance to cause an Aftershock (previously 40%).",
+      "Tornado: Now has +1 to tornado limit (previously +2).",
+      "Twister: Now has 20% more Duration (previously 20% more Projectile Speed).",
+      "Unearth: Now has 30% more Minion Attack Speed (previously 50%).",
+      "Voltaic Mark: Now has Buff grants +10% of damage Gained as Lightning damage (previously 50% reduced mana cost).",
+      "Vulnerability: Now has 20% more Area of Effect (previously 50% reduced mana cost).",
+      "Walking Calamity: Now has 20% Chance to not consume Glory (previously 25%).",
+      "Wave of Frost: Now has Enemies Frozen by this Skill take 20% Increased Damage (previously 40%).",
+      "Whirling Slash: Now has Elemental Whirlwinds Gain +15% of damage as damage of the corresponding Type (previously 10% more Attack Speed).",
+      "Whirlwind Lance: Now has Elemental Whirlwinds Gain +15% of damage as damage of the corresponding Type (previously 50%).",
+      "Wind Blast: Now has Break Armour Equal to 20% of Physical Damage Dealt (previously 40%).",
+      "Wind Dancer: Now has 40% more damage per Stage (previously 50%)."
+    ],
+    "Deadeye": [
+      "The Gathering Winds Ascendancy Passive Skill no longer mentions that you lose all Tailwind on Hit. This is purely a descriptional change, as this is the default behaviour of Tailwind."
+    ],
+    "Pathfinder": [
+      "The Running Assault Ascendancy Passive Skill now grants 40% less Movement Speed Penalty from using Skills while moving (previously 30%).",
+      "The Sustainable Practices Ascendancy Passive Skill now grants 60% of Evasion Rating also grants Elemental Damage reduction (previously 50%).",
+      "Shattering Concoction: Now has 90-281% Added Attack Damage effectiveness (previously 70-185%).",
+      "Shattering Concoction: Now has 12% Critical Hit Chance (previously 11%).",
+      "Shattering Concoction: Now grants 20% increased Freeze Duration.",
+      "Shattering Concoction: Quality now grants 30% increased Exposure Effect (previously 20% increased Freeze Duration).",
+      "Fulminating Concoction: Now has 90-281% Added Attack Damage effectiveness (previously 70-185%).",
+      "Fulminating Concoction: Now has 9% Critical Hit Chance (previously 8%).",
+      "Fulminating Concoction: Quality now grants 30% more Magnitude of Shock inflicted (previously 40% more chance to Shock).",
+      "Explosive Concoction: Now deals 17 to 25 Fire Damage at Gem level 1 (previously 14-21), scaling up to 461 to 691 damage at Gem level 20 (previously 384 to 576).",
+      "Explosive Concoction: Now has 100-408% Added Attack Damage effectiveness (previously 70-185%).",
+      "Explosive Concoction Mini Flasks: now has 80-327% Added Attack Damage Effectiveness (previously 50-145%).",
+      "Explosive Concoction: Explosion Radius is now 2 metres (previously 1.8 metres).",
+      "Explosive Concoction Mini Flasks: Explosion Radius is now 1.4 metres (previously 1.2 metres).",
+      "Bleeding Concoction: Now has 70-218% Added Attack Damage effectiveness (previously 70-185%)."
+    ],
+    "Spirit Walker": [
+      "A number of Unique Beasts that can be Tamed after allocating The Natural Order Ascendancy Passive Skill have been updated:",
+      "The Tamed Ashar, the Sand Mother now deals added Chaos Damage instead of inflicting Impale.",
+      "The Tamed Akthi, the Final Sting now deals added Chaos Damage instead of inflicting Impale.",
+      "The Tamed Chetza, the Feathered Plague now deals more Physical Damage instead of inflicting Corrupted Blood.",
+      "The Tamed Karash, The Dune Dweller now deals added Chaos Damage instead of inflicting Impale.",
+      "The Tamed Scourge of the Skies now deals more Physical Damage instead of inflicting Corrupted Blood.",
+      "Added two new Unique Tamed Beast companions that can be Tamed after allocating The Natural Order Ascendancy Passive Skill: The Vermin Lord, and Siro, the Tortured Beast.",
+      "The Primal Bounty Skill (granted by the Ascendancy Passive Skill of the same name) now grants Empowered Skills 20% - 25% increased Projectile Speed at Gem levels 1-20 (previously 30% - 68%). It now additionally grants Empowered Skills 5% - 8% of Damage as Extra Cold Damage at Gem levels 1-20. Quality now grants 20% increased Projectile Speed at 20% quality (previously 30%).",
+      "Primal Bounty now interacts more favourably with the Olroth's Conviction Lineage Support when the Mhacha's Gift passive skill is allocated. It now tracks the number of skill empowerments remaining separately for each owl feather you spend, rather than always removing the buff after three empowerments.",
+      "The Spirit Walker had mixed up two aspects of the Goddess, but the Spirit set her straight. Updated the names on two Spirit Walker Ascendancy Passive Skills to The Catha's Guidance and The Mórrigan's Balance, to reflect this new wisdom."
+    ],
+    "Ritualist": [
+      "The Blood Boil skill granted by the Corrupted Lifeforce Ascendancy Passive Skill has been reworked. Applying Blood Boils now cause targets to take 0.2-0.3% of their Corrupted Blood as Physical Damage over 1 second per Blood Boil, and Blood Boil pops when targets die now inflict Corrupted Blood on surrounding enemies equal to 2% of the slain target's maximum Life."
+    ],
+    "Blood Mage": [
+      "Added a new Ascendancy Passive Skill, Dominion of Blood, which grants the Dominate Skill. This Curses all targets in an area after a short delay, summoning any slain monsters under your control for a short duration.",
+      "The Blood Barbs Ascendancy Passive Skill has been reworked, now granting the Exsanguinate Skill. This Skill expels your own blood as Chaining blood tendrils in a cone in front of you. Enemies Hit by the tendrils take Physical damage and are inflicted with Corrupted Blood.",
+      "The Sanguine Tides Ascendancy Passive Skill has been reworked. It now requires the Vitality Siphon Passive Skill, and grants the Blood Reservoir Skill. While active, this skill stores blood equal to a percentage of the life you recover from Leech. Using this Skill violently expels the stored blood, damaging enemies around you for a short duration.",
+      "The Gore Spike Ascendancy Passive Skill has been removed."
+    ],
+    "Infernalist": [
+      "The Pyromantic Pact Ascendancy Passive Skill has been reworked, it now grants the Pyromantic Pact Skill, and Gain 5% of Damage as Extra Fire Damage. The Skill causes your Non-Channelling Spells to cost additional Mana based on your maximum Mana and deal extra Fire damage based on your current Mana, both doubled while you have High Mana.",
+      "The Summoned Infernal Hound granted by the Loyal Hellhound Ascendancy Passive Skill is no longer considered a Companion, and now has a Command Skill to Command the Minion to charge at a target and explode dealing Fire damage.",
+      "Added a new Ascendancy Passive Skill, Loyal Pack, which grants Summon 2 additional Infernal Hounds. This requires Loyal Hellhound to allocate.",
+      "Added a new Ascendancy Passive Skill, Vassal of K'Tash, which grants the Summon Demon Magus Skill. This Skill Summons a Reviving Demon Magus which casts socketed Spells.",
+      "Added a new multi-choice Ascendancy Passive Skill, Infernal Covenant. These Covenant Skills are area Buffs which consume a percentage of a resource to Buff you and Allies in the area. The available choices are:",
+      "Grants Skill: Covenant of Beidat. Forms a Covenant of Beidat, draining your Mana while active and sacrificing all your Undead Minions on Cast to grant you Tribute of Beidat. You and Allies deal more Spell Damage and recover Mana on Kill while within the Covenant.",
+      "Grants Skill: Covenant of Ghorr. Forms a Covenant of Ghorr that drains your Life while active to create a Swarm of Withering Bloatflies every few seconds. You and Allies deal more Damage over Time and recover Life on Kill while within the Covenant.",
+      "Grants Skill: Covenant of K'Tash. Forms a Covenant of K'Tash that drains your Energy Shield and interrupts Energy Shield Recharge while it is active. You and Allies have more Minion Damage and recover Energy Shield on Kill while within the Covenant. All Allied Minions within the Covenant gain a Soul when any Ally within the Covenant Kills.",
+      "The Beidat's Gaze, Beidat's Hand, and Beidat's Will Ascendancy Passive Skills each now reserve 33% of Maximum Life (previously 25%).",
+      "The Altered Flesh Ascendancy Passive Skill now grants 15% of Physical Damage is taken as Fire Damage (previously 20% of Physical Damage is taken as Chaos Damage).",
+      "The Bringer of Flame, Grinning Immolation and Seething Body Ascendancy Passive Skills have been removed."
+    ],
+    "Lich": [
+      "The Price of Power Ascendancy Passive Skill now specifies that it cannot add additional Power Charge consumption or add damage to Spells that already consume Power Charges, now stating Spells which do not already consume Power Charges consume a Power Charge if able to deal 40% more Damage. This is not a functional change."
+    ],
+    "Abyssal Lich": [
+      "Umbral Souls granted by the Umbral Well Ascendancy Passive Skill have had their bonuses adjusted:",
+      "Skeletal Warriors now grant 10% increased Block chance (previously 15% increased Attack Damage).",
+      "Skeletal Snipers now grant 25% chance to Pierce (previously 15% increased Projectile Speed).",
+      "Skeletal Clerics now grant 15% increased maximum Energy Shield previously 30% increased Energy Shield Recharge Rate).",
+      "Skeletal Arsonists now grant 20% increased Ignite Magnitude (previously 15% increased Area of Effect).",
+      "Skeletal Storm Mages now grant 20% increased Mana Regeneration Rate (previously 25% increased Spell Damage).",
+      "Skeletal Frost Mages now grant 10% of Damage Gained as Extra Cold Damage (previously 35% increased maximum Energy Shield).",
+      "Skeletal Brutes now grant 25% increased Immobilisation buildup (previously 60% increased Stun buildup).",
+      "Skeletal Reavers now grant 20% increased Impale Magnitude (previously 6% increased Skill Speed)."
+    ],
+    "Disciple of Varashta": [
+      "The Kelari's Malediction Skill granted by the Kelari's Malediction Ascendancy Passive Skill no longer scales its beetle spawning frequency negatively with increased Skill Effect Duration. It instead now scales with Cooldown Recovery Speed.",
+      "The Ruzhan's Trap Ascendancy Passive Skill and the Skill it grants have been renamed to \"Ruzhan's Gambit\"."
+    ],
+    "Acolyte of Chayula": [
+      "Added a new Ascendancy Passive Skill, Order of the Keepers. This grants you a Companion, a Keeper of the Flame. The Keeper will use socketed Quarterstaff Attacks.",
+      "Added a new Ascendancy Passive Skill, Shared Teachings. This grants the Dreamer's Path Skill, which allows you to take the position of your Keeper of the Flame, exploding the body you left behind. You or your Keepers Melee Hits grant the other Flame Training, Gaining Extra Chaos damage with Attacks per stack.",
+      "The Unravelling Ascendancy Passive Skill now requires Waking Dream, and is now a multi-choice Passive with 4 options available. One of these options grants the previous benefits from Unravelling, with the other 3 being:",
+      "Your Chaos Damage also contributes to Freeze Buildup.",
+      "Your Chaos Damage also contributes to Flammability and Ignite Magnitudes.",
+      "Your Chaos Damage also contributes to Shock Chance.",
+      "The Chayula's Gift Ascendancy Passive Skill now also grants 20% of Physical Damage taken as Chaos Damage.",
+      "The Inner Turmoil Ascendancy Passive Skill has been removed.",
+      "The illusion created by the Void Illusion skill (granted by the Grasp of the Void Ascendancy Passive Skill) is now a Shade. Its behaviour is otherwise unchanged.",
+      "Archon of Chayula: Now has the Sustained tag."
+    ],
+    "Martial Artist": [
+      "The Hollow Form Skill granted by the Hollow Form Technique Ascendancy Skill now has You cannot gain Power Charges while using this Skill.",
+      "The Fist of Stone Gloves Modifiers from the Way of the Stone Ascendancy Passive Skill have been adjusted:",
+      "The Base Critical Hit Chance Modifier now grants up to +2% to Critical Hit Chance (previously +3%).",
+      "The Area of Effect for Attacks Modifier now grants up to 22% increased Area of Effect for Attacks (previously 32%).",
+      "The faster start of Energy Shield Recharge Modifier now grants up to 33% faster start of Energy Shield Recharge (previously 55%).",
+      "Explicit and Implicit Modifiers that were per 1 Player level are now Per 2 Player Levels, for example +1 to Maximum Energy Shield Per 2 Player Levels."
+    ],
+    "Invoker": [
+      "The I am the Blizzard... Ascendancy Passive Skill now grants 15% of Damage as Extra Cold Damage (previously 10%).",
+      "The I am the Thunder... Ascendancy Passive Skill now grants 15% of Damage as Extra Lightning Damage (previously 10%).",
+      "The Unbound Avatar Skill granted by the ...and I Shall Rage Ascendancy Passive Skill now grants 50% more Elemental Damage while Unbound (previously 40%) and causes all damage dealt to contribute to Shock, Ignite, Chill and Freeze. It no longer grants more chance or buildup for elemental ailments.",
+      "The ...and Protect me from Harm Ascendancy Passive Skill now grants 25% less Evasion Rating (previously 35%).",
+      "The Elemental Expression Skill granted by the ...and Scatter Them to the Winds Ascendancy Passive Skill is now an attack. The Fiery Explosion converts 100% of Physical damage to Fire damage and deals 95–296% base damage at levels 1-20. The Arcing Bolt converts 100% of Physical damage to Lightning damage and deals 85–265% base damage at levels 1-20. The Icy Wave converts 100% of Physical damage to Cold damage and deals 75–234% base damage at levels 1-20."
+    ]
+  }
+}

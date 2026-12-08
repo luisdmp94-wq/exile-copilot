@@ -40,6 +40,7 @@ import { exportClassName } from "../../shared/passiveTree.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { loadGemPreview } from "../advice/gemPreview.js";
 import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
+import { ascendancyChangeDetail, ascendancySourceLine } from "./ascendancyOneZero.js";
 import { GUIDE_REWARDS, isAscendancyQuestion } from "./basicsQuestions.js";
 import { shownDate } from "./leagueOneZero.js";
 import { FULL_RELEASE_FAQ, FULL_RELEASE_TEXTS, PATCH_NOTES_1_0 } from "./officialOneZero.js";
@@ -454,6 +455,8 @@ function answerClassReworks(q: string, ctx: OneZeroPreviewContext): string | nul
   if (one) {
     const gemPreview = loadGemPreview();
     const others = REWORKED.filter((entry) => entry !== one).map((entry) => (en ? entry.en : entry.es));
+    // Nodo a nodo, de las notas del parche (8-12-2026). El Mercenario es una clase: se pregunta por su ascendencia.
+    const nodes = ascendancyChangeDetail(one.id, lang);
     // Gemas nuevas de la Infernalista que el avance ya trae, si sigue ahí.
     const preview =
       one.id === "Infernalist"
@@ -466,7 +469,13 @@ function answerClassReworks(q: string, ctx: OneZeroPreviewContext): string | nul
         en
           ? `• It is one of the four examples GGG gives; the others are ${listed(others, lang)}.`
           : `• Es uno de los cuatro ejemplos que da GGG; los otros son ${listed(others, lang)}.`,
-        en ? "• It gives no numbers: just that description." : "• Cifras no da: solo esa descripción.",
+        nodes.length > 0
+          ? en
+            ? "• Node by node, below: it is in the patch notes."
+            : "• Nodo a nodo, abajo: lo traen las notas del parche."
+          : en
+            ? "• Its ascendancies change too. Ask me about yours: “What changes for the Tactician?”."
+            : "• Sus ascendencias también cambian. Pregúntame por la tuya: «¿Qué cambia en el Estratega?».",
       ],
       [
         preview.length > 0
@@ -489,6 +498,8 @@ function answerClassReworks(q: string, ctx: OneZeroPreviewContext): string | nul
               lang,
             )
           : source,
+        ...nodes,
+        nodes.length > 0 ? ascendancySourceLine(lang) : "",
       ],
       lang,
     );
@@ -503,6 +514,9 @@ function answerClassReworks(q: string, ctx: OneZeroPreviewContext): string | nul
       en
         ? "• They are examples: GGG says more classes changed, without naming them."
         : "• Son ejemplos: GGG dice que cambian más, sin nombrarlas.",
+      en
+        ? "• The patch notes change 19 ascendancies, node by node. Ask me about yours: “What changes for the Pathfinder?”."
+        : "• Las notas del parche traen cambios en 19 ascendencias, nodo a nodo. Pregúntame por la tuya: «¿Qué cambia en la Rastreadora?».",
       source,
     ],
     lang,

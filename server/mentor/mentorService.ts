@@ -47,6 +47,7 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
+import { answerAscendancyChanges } from "./ascendancyOneZero.js";
 import { answerOneZeroChanges } from "./oneZeroChanges.js";
 import { answerGemReshaping } from "./oneZeroPreview.js";
 import { withPreviewNotice } from "./previewNotice.js";
@@ -1930,6 +1931,9 @@ async function buildAnswer(
     if (reshaping !== null) return verbatimAnswer(options, normalizedQuestion, reshaping);
     // Lo que cambia con la 1.0 (escudos, frascos, crítico, sangrado, compañeros, nombres nuevos, macOS):
     // «crítico en el árbol» y «habilidades que cambian de nombre» se las quedaban el árbol y el consejero.
+    // «¿Qué cambia en mi ascendencia?», «¿qué nodos cambian en el titán?»: se las quedaban el árbol o el resumen.
+    const ascendancy = answerAscendancyChanges(` ${normalizedQuestion} `, { lang, profile: options.profile, gems: deps.gems ?? null });
+    if (ascendancy !== null) return verbatimAnswer(options, normalizedQuestion, ascendancy);
     const changes = answerOneZeroChanges(` ${normalizedQuestion} `, { lang, patch: options.patch, gems: deps.gems ?? null });
     if (changes !== null) return verbatimAnswer(options, normalizedQuestion, changes);
   }

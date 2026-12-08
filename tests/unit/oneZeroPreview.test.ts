@@ -314,6 +314,6 @@ describe("lo nuevo de la 1.0: la liga y el resumen", () => {
     expect(answer).not.toContain("todavía no puedo aconsejarte");
     expect(answer).toContain("a las 20:00, hora peninsular española");
     expect(answer).toContain("«¿Qué únicos nuevos hay?»");
-    expect(answer).toContain("«¿Qué clases cambian?»");
+    expect(answer).toContain("«¿Qué cambia en mi clase?»");
   });
 });

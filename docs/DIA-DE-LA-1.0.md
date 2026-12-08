@@ -289,6 +289,23 @@ Weaver's Trap; además Spirits of Solerai y Soul Rend). Llegan con
 `npm run data:gems`. Las notas dicen que el árbol «will be available shortly
 before release».
 
+**«¿Qué cambia en mi clase?» (8-12 tarde, `server/mentor/ascendancyOneZero.ts`):**
+el Mentor cuenta el apartado «Ascendancy Changes» de las notas, nodo a nodo:
+19 ascendencias con cambios y 4 que las notas no nombran. Con el personaje
+cargado contesta de SU ascendencia. Las frases, tal cual, están en
+`server/data/oneZeroAscendancyNotes.json` (las corta
+`.tmp/dia-1.0/ascendencias-notas.mjs` de la copia de las notas). **El día 11:**
+los nodos y habilidades nuevos van en inglés entre comillas («Loyal Pack»,
+«Dominion of Blood», «Order of the Keepers»…): con los archivos del juego ya
+en 1.0, sacar su nombre en español (tabla `PassiveSkills`; guion de ejemplo en
+`.tmp/dia-1.0/nodos-ascendencia.mts`) y ponerlo en `ASCENDANCY_CHANGES_1_0`.
+Si GGG edita las notas, repetir el corte.
+
+**Filtro de botín (8-12 tarde, `server/mentor/lootFilter.ts`):** el Mentor
+explica qué es y dónde se elige. **El día 11**, con el juego puesto, mirar que
+la opción sigue en Opciones → Juego → «Filtro de objetos» (hoy sale del LÉEME
+de NeverSink y de los textos del juego 0.5.5.10).
+
 **Para el novato, ya contado por el Mentor (8-12, `server/mentor/oneZeroChanges.ts`):**
 escudos partidos en tres clases («Tower Shields», «Crest Shields», «Targes»;
 los Targes dan «Parry»), frascos (lo que sube es lo que dan el árbol y el

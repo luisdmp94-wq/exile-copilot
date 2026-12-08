@@ -23,7 +23,9 @@ import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
 import { CLASS_NAMES, GUIDE_RESISTANCES, ascendancyInSpanish, isExaltedOrbQuestion, penaltyLine } from "./basicsQuestions.js";
 import { goldRespecAt, keywordLead, keywordSentence, loadGameTexts, type GameTexts } from "./gameTexts.js";
 import { guideInQuestion, type GuideKnowledge } from "./guideKnowledge.js";
+import { answerAscendancyChanges } from "./ascendancyOneZero.js";
 import { answerLeagueOneZero } from "./leagueOneZero.js";
+import { answerLootFilter } from "./lootFilter.js";
 import { answerOneZeroChanges } from "./oneZeroChanges.js";
 import { answerOneZeroMechanics, answerOneZeroPreview } from "./oneZeroPreview.js";
 import { answerOneZeroSummary } from "./oneZeroSummary.js";
@@ -1209,6 +1211,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerMoreVsIncreased(q, ctx) ??
     // Antes que las novedades: «¿qué liga nueva trae la 1.0?» pregunta por la liga, no por el anuncio entero.
     answerLeagueOneZero(q, ctx) ??
+    // «¿Qué cambia en mi clase?», «¿qué cambia en el liche?»: nodo a nodo, de las notas. Antes que el resumen entero.
+    answerAscendancyChanges(q, ctx) ??
     // Lo nuevo de la 1.0 con nombre propio (ascendencias, monedas, únicos, la hora): antes que el resumen entero.
     answerOneZeroPreview(q, ctx) ??
     // Lo que cambia con la 1.0 en lo que ya había (escudos, frascos, crítico…): antes que el resumen entero.
@@ -1222,6 +1226,8 @@ export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDay
     answerCurrency(q, ctx) ??
     answerGold(q, ctx) ??
     answerTrade(q, ctx) ??
+    // «¿Qué es un filtro de botín?», «no veo lo que cae»: detrás del comercio, que tiene sus propios filtros.
+    answerLootFilter(q, ctx) ??
     answerGroupPlay(q, ctx) ??
     answerMaxLevel(q, ctx) ??
     answerCraftBasics(q, ctx) ??
