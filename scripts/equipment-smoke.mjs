@@ -55,6 +55,7 @@
  *  40. sin errores de consola relevantes (se excluye solo el 404 preexistente
  *      de /favicon.ico en el servidor de desarrollo, ajeno a este hito)
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -450,7 +451,7 @@ async function runFlow(mode, port) {
     const externas = [];
     page.on("request", (req) => {
       const url = req.url();
-      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externas.push(`${req.resourceType()} ${url}`);
       }
     });
@@ -540,12 +541,12 @@ async function runFlow(mode, port) {
     await dialogo.waitFor({ timeout: 15000 });
     check(`[${mode}] Enter abre el detalle`, await dialogo.isVisible());
 
-    await dialogo.locator(".item-artwork svg").waitFor({ timeout: 15000 });
+    await dialogo.locator(".item-artwork").first().waitFor({ timeout: 15000 });
 
     const textoDialogo = await dialogo.innerText();
     check(
       `[${mode}] el detalle muestra nombre y base`,
-      textoDialogo.includes("Doom Song") && textoDialogo.includes("Varnished Crossbow"),
+      textoDialogo.includes("Canción de condenación") && textoDialogo.includes("Ballesta barnizada"),
     );
     // El CSS `uppercase` afecta a innerText: se compara sin distinguir mayúsculas.
     check(`[${mode}] el detalle separa los tipos de modificador`, /expl[íi]citos/i.test(textoDialogo));
@@ -1446,7 +1447,7 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] sin <img> remotas (${imgs.length} imágenes)`,
-      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE)),
+      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE) || isGameArtUrl(s)),
     );
     const erroresRelevantes = erroresConsola.filter(
       (e) =>

@@ -86,6 +86,21 @@ export function isAllowedSmokeImageUrl(value, baseUrl) {
 }
 
 /**
+ * Los servidores de imágenes del juego (`shared/gameIcons.ts`). Desde el
+ * 8-12-2026 los dibujos de monedas, gemas y equipo se piden allí a propósito:
+ * no cuentan como una petición externa que se haya colado.
+ */
+const GAME_ART_ORIGINS = ["https://web.poecdn.com", "https://image.ggpk.exposed"];
+
+export function isGameArtUrl(value) {
+  try {
+    return GAME_ART_ORIGINS.includes(new URL(value).origin);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Cómo arrancar una herramienta local (`vite`, `tsx`) desde un smoke.
  *
  * Las herramientas se invocan por su ruta DENTRO de `node_modules`, usando el

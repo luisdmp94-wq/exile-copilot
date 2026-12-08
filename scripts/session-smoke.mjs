@@ -10,6 +10,7 @@
  * Cada modo usa una base SQLite temporal y su propio puerto. Nunca toca la
  * base real. Sin peticiones a hosts externos.
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -135,7 +136,7 @@ async function runFlow(mode, port) {
 
     page.on("request", (request) => {
       const url = request.url();
-      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externalRequests.push(url);
       }
     });

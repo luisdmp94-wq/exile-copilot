@@ -609,7 +609,7 @@ async function runFlow(mode, port) {
     check(
       `[${mode}] las cuatro áreas conservan nombres completos en ancho intermedio`,
       intermediateNavigation.map((tab) => tab.label.toLocaleLowerCase("es")).join("|") ===
-        "personaje|plan|crafting|guías" &&
+        "personaje|plan|crafting|actos" &&
         intermediateNavigation.every((tab) => !tab.clipped),
     );
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -1183,8 +1183,8 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] los objetos importados conservan su identidad visible`,
-      (await page.getByRole("button", { name: /Guantes: Oblivion Paw/ }).count()) === 1 &&
-        (await page.getByRole("button", { name: /Botas: Golem Tread/ }).count()) === 1,
+      (await page.getByRole("button", { name: /Guantes: Zarpa de olvido/ }).count()) === 1 &&
+        (await page.getByRole("button", { name: /Botas: Rodadura de gólem/ }).count()) === 1,
     );
     const richCharacterId = await page.evaluate(() =>
       localStorage.getItem("exile-copilot:characterId"),
@@ -1281,13 +1281,13 @@ async function runFlow(mode, port) {
     check(
       `[${mode}] pegar una segunda pieza en un hueco ocupado no la oculta ni sustituye en silencio`,
       (await collisionDialog.getByText("Ese hueco ya está ocupado").isVisible()) &&
-        (await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).isVisible()) &&
+        (await collisionDialog.getByRole("button", { name: "Sustituir Zarpa de olvido" }).isVisible()) &&
         (await collisionDialog.getByRole("button", { name: "Guardarla sin ponérmela" }).isVisible()) &&
         // Unos guantes no van al juego de armas 2: ese botón es solo para las manos.
         (await collisionDialog.getByTestId("pieza-al-juego-2").count()) === 0 &&
         (await page.locator("#item-text").inputValue()) === REPLACEMENT_GLOVES,
     );
-    await collisionDialog.getByRole("button", { name: "Sustituir Oblivion Paw" }).click();
+    await collisionDialog.getByRole("button", { name: "Sustituir Zarpa de olvido" }).click();
     await collisionDialog.waitFor({ state: "hidden", timeout: 15000 });
     await page.locator('input[value="Replacement Grip"]').waitFor({
       state: "visible",
@@ -1335,7 +1335,7 @@ async function runFlow(mode, port) {
       `[${mode}] «¿Me sirve lo que he encontrado?» lee la pieza pegada y la compara con los guantes puestos (${meSirveKind})`,
       (await meSirve.getByTestId("me-sirve-pieza").innerText()).includes("Replacement Grip") &&
         ["better", "worse", "tie", "blocked"].includes(meSirveKind) &&
-        meSirveText.includes("Fist Wraps"),
+        meSirveText.includes("Agarre de víbora"),
     );
     await irA(page, "expediente");
     await page.getByText("Demo Gemling").first().waitFor({ timeout: 10000 });
@@ -1500,9 +1500,9 @@ async function runFlow(mode, port) {
     await page.getByTestId("coach-eleccion").waitFor({ timeout: 10000 });
 
     // La protección pertenece al perfil de demostración completo, no solo a la
-    // primera pieza seleccionada. Cambiar a Gale Crown conserva el mismo límite.
+    // primera pieza seleccionada. Cambiar a «Corona de vendaval» conserva el mismo límite.
     await page.getByText("Trabajar con otra pieza", { exact: true }).click();
-    await page.getByRole("button", { name: /Gale Crown/ }).click();
+    await page.getByRole("button", { name: /Corona de vendaval/ }).click();
     await page.getByRole("button", { name: /Más defensa/ }).click();
     await page.getByRole("button", { name: "vida máxima", exact: true }).click();
     check(
@@ -1845,6 +1845,7 @@ async function runFlow(mode, port) {
       `[${mode}] la bienvenida ofrece varios expedientes sin recargar la portada`,
       (await savedRows.count()) >= 2 &&
         !(await savedCharacters.innerText()).includes("Oblivion Paw") &&
+        !(await savedCharacters.innerText()).includes("Zarpa de olvido") &&
         !(await savedCharacters.innerText()).includes("Notas"),
     );
     if (partialCharacterId !== null) {
@@ -2180,7 +2181,7 @@ async function runFlow(mode, port) {
     await page.getByTestId("idioma-en").click();
     check(
       `[${mode}] el botón EN pasa el menú al inglés`,
-      (await page.getByTestId("tab-guias").innerText()).includes("Guides"),
+      (await page.getByTestId("tab-guias").innerText()).includes("Acts"),
     );
     await page.getByTestId("tab-guias").click();
     await page.getByTestId("guia-vistas").waitFor({ timeout: 15000 });
@@ -2197,7 +2198,7 @@ async function runFlow(mode, port) {
     await page.getByTestId("idioma-es").click();
     check(
       `[${mode}] el botón ES lo devuelve al español`,
-      (await page.getByTestId("tab-guias").innerText()).includes("Guías") &&
+      (await page.getByTestId("tab-guias").innerText()).includes("Actos") &&
         (await page.getByTestId("english-soon").count()) === 0,
     );
     await page.getByTestId("guia-vistas").waitFor({ timeout: 15000 });

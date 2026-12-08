@@ -10,6 +10,7 @@
  * base del usuario, no escribe capturas en el repo y detiene solo el proceso
  * que esta prueba ha creado.
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -195,7 +196,7 @@ async function runFlow(mode, port) {
           errors.push("Payload no JSON en POST /api/recommendations");
         }
       }
-      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externalRequests.push(url);
       }
     });

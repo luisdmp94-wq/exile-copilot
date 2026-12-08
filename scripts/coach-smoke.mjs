@@ -25,6 +25,7 @@
  *  12. Teclado: se puede recorrer y el foco no cae en contenido oculto.
  *  13. Sin peticiones externas ni errores de consola relevantes.
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -446,7 +447,7 @@ async function runFlow(mode, port) {
     const externas = [];
     page.on("request", (req) => {
       const url = req.url();
-      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externas.push(`${req.resourceType()} ${url}`);
       }
     });
@@ -659,8 +660,8 @@ async function runFlow(mode, port) {
       `[${mode}] una pieza propia pegada desde una demo restaurada abandona el perfil ficticio`,
       ownProfileTitle === "Personaje provisional" &&
         ownProfileEquipment.includes("Núcleo de fénix") &&
-        !ownProfileEquipment.includes("Doom Song") &&
-        !ownProfileEquipment.includes("Gale Crown"),
+        !ownProfileEquipment.includes("Canción de condenación") &&
+        !ownProfileEquipment.includes("Corona de vendaval"),
     );
     await page.reload({ waitUntil: "networkidle" });
     await irA(page, "expediente");
@@ -668,7 +669,7 @@ async function runFlow(mode, port) {
       `[${mode}] el expediente propio separado sobrevive sin equipo ficticio`,
       (await page.locator("#expediente-titulo").innerText()) === "Personaje provisional" &&
         (await page.getByTestId("equipment-grid").innerText()).includes("Núcleo de fénix") &&
-        !(await page.getByTestId("equipment-grid").innerText()).includes("Doom Song"),
+        !(await page.getByTestId("equipment-grid").innerText()).includes("Canción de condenación"),
     );
 
     // --- 2. Con piezas reales --------------------------------------------

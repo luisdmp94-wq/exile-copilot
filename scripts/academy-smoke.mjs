@@ -28,6 +28,7 @@
  *  15. El nivel avanzado recorre contrato, protección, salida y riesgos.
  *  16. Sin peticiones externas ni errores de consola relevantes.
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn, execSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -184,7 +185,7 @@ async function runFlow(mode, port) {
     const externas = [];
     page.on("request", (req) => {
       const url = req.url();
-      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externas.push(`${req.resourceType()} ${url}`);
       }
     });
@@ -797,7 +798,7 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] sin <img> remotas (${imgs.length} imágenes)`,
-      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE)),
+      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE) || isGameArtUrl(s)),
     );
     const erroresRelevantes = erroresConsola.filter((e) => !esFaviconAusente(e));
     check(
