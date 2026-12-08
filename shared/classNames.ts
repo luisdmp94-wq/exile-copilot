@@ -64,3 +64,39 @@ export function classInSpanish(name: string): string {
 export function ascendancyInSpanish(name: string): string {
   return ASCENDANCY_BY_LOWER.get(name.trim().toLowerCase()) ?? name;
 }
+
+/*
+ * Y al revés (8-12-2026): un personaje creado con la web en español guarda
+ * «Hechicera», y con la web en inglés se leía «Hechicera · level 5».
+ */
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase();
+
+const CLASS_ENGLISH = new Map(
+  Object.entries(CLASS_SPANISH).map(([english, spanish]) => [plain(spanish), `${english[0]!.toUpperCase()}${english.slice(1)}`]),
+);
+const ASCENDANCY_ENGLISH = new Map(Object.entries(ASCENDANCY_SPANISH).map(([english, spanish]) => [plain(spanish), english]));
+
+/** «Bruja» → «Witch». Lo que no se conoce (o ya está en inglés) se deja igual. */
+export function classInEnglish(name: string): string {
+  return CLASS_ENGLISH.get(plain(name)) ?? name;
+}
+
+/** «Liche» → «Lich». Lo que no se conoce (o ya está en inglés) se deja igual. */
+export function ascendancyInEnglish(name: string): string {
+  return ASCENDANCY_ENGLISH.get(plain(name)) ?? name;
+}
+
+/** La clase con el nombre del juego en el idioma de la web. */
+export function classIn(lang: "es" | "en", name: string): string {
+  return lang === "es" ? classInSpanish(name) : classInEnglish(name);
+}
+
+/** La ascendencia con el nombre del juego en el idioma de la web. */
+export function ascendancyIn(lang: "es" | "en", name: string): string {
+  return lang === "es" ? ascendancyInSpanish(name) : ascendancyInEnglish(name);
+}

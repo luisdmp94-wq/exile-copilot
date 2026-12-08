@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SavedCharacterSummary } from "@shared/api.js";
-import { texts, useText } from "@/i18n/lang";
+import { ascendancyIn, classIn } from "@shared/classNames.js";
+import { texts, useLang, useText } from "@/i18n/lang";
 import { displayProfileValue } from "@/lib/format";
 
 interface WelcomePanelProps {
@@ -143,6 +144,7 @@ export function WelcomePanel({
   onLoadMoreSavedCharacters,
 }: WelcomePanelProps) {
   const t = useText(TEXT);
+  const { lang } = useLang();
   const runAction = (action: (typeof INTENCIONES)[number]["action"]) => {
     if (action === "import") onGoToImport();
     else if (action === "new") onStartNew();
@@ -279,7 +281,7 @@ export function WelcomePanel({
                       {displayProfileValue(entry.name)}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {entry.ascendancy || displayProfileValue(entry.characterClass)}
+                      {entry.ascendancy ? ascendancyIn(lang, entry.ascendancy) : classIn(lang, displayProfileValue(entry.characterClass))}
                       {entry.level !== null ? t.level(entry.level) : t.levelUnknown}
                     </span>
                   </span>
