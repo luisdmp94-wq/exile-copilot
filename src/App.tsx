@@ -395,7 +395,7 @@ const APP_TEXT = texts(
     noCountOff: "Este navegador vuelve a contar en las estadísticas.",
     craftingRunning: "Crafting en curso",
     craftingChecking: (action: string, item: string) =>
-      `Estás comprobando ${action} en ${item}. El preflight y el resultado viven en el banco de Crafting para no duplicar la sesión.`,
+      `Estás comprobando ${action} en ${item}. La comprobación previa y el resultado están en el banco de Crafting para no duplicar la sesión.`,
     craftingContinue: "Continuar en Crafting",
     planLoading: "Preparando el plan y el mercado…",
     guidesLoading: "Abriendo las guías…",

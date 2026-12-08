@@ -220,7 +220,8 @@ describe("poe.ninja — caché con ETag (endpoints documentados)", () => {
       await vi.advanceTimersByTimeAsync(1_000);
       const result = await pending;
 
-      expect(signals).toHaveLength(2);
+      // «Currency» y las seis listas de únicos («Storm Cantor» puede ser un único): todas a la vez, en un solo plazo.
+      expect(signals).toHaveLength(7);
       expect(signals.every((signal) => signal.aborted)).toBe(true);
       expect(result.degraded).toBe(true);
       expect(result.quotes.every((quote) => quote.verified === false)).toBe(true);
@@ -425,6 +426,87 @@ describe("poe.ninja — caché con ETag (endpoints documentados)", () => {
       expect(calls[0]?.headers["If-None-Match"]).toBeUndefined();
     },
   );
+});
+
+describe("poe.ninja — runas, esencias y todos los únicos (8-12-2026)", () => {
+  /** Como contesta hoy poe.ninja: los nombres van en `items`; `core.items` solo trae las monedas de referencia. */
+  const exchangeBody = (type: string, lines: Array<{ id: string; name: string; value: number }>) =>
+    JSON.stringify({
+      core: {
+        items: [{ id: "divine", name: "Divine Orb" }],
+        rates: { exalted: 105, chaos: 35.44 },
+        primary: "divine",
+      },
+      items: lines.map((line) => ({ id: line.id, name: line.name, category: type })),
+      lines: lines.map((line) => ({ id: line.id, primaryValue: line.value })),
+    });
+  const LISTS: Record<string, string> = {
+    Currency: exchangeBody("Currency", [
+      { id: "divine", name: "Divine Orb", value: 1 },
+      { id: "alch", name: "Orb of Alchemy", value: 0.0014 },
+    ]),
+    Runes: exchangeBody("Runes", [{ id: "iron-rune", name: "Iron Rune", value: 0.0005 }]),
+    Essences: exchangeBody("Essences", [{ id: "essence-of-flames", name: "Essence of Flames", value: 0.079 }]),
+    UniqueArmours: JSON.stringify({ lines: [{ id: 1, name: "Greed's Embrace", baseType: "Vaal Cuirass", primaryValue: 0.2 }] }),
+  };
+  function serviceByType() {
+    const asked: string[] = [];
+    const fetchImpl: FetchLike = async (url) => {
+      const type = new URL(url).searchParams.get("type") ?? "";
+      asked.push(type);
+      return {
+        status: 200,
+        headers: { get: () => null },
+        text: () => Promise.resolve(LISTS[type] ?? JSON.stringify({ lines: [] })),
+      };
+    };
+    const config = offlineConfig({ poeNinjaOffline: false, poeNinjaCacheTtlSeconds: 900 });
+    const service = new PriceService(new PoeNinjaClient({ db: createDatabase(":memory:"), config, fetchImpl }));
+    return { service, asked };
+  }
+
+  it("una moneda que no es de referencia tiene precio: su nombre viene en `items`", async () => {
+    const { service, asked } = serviceByType();
+    const result = await service.getQuotes(["Orb of Alchemy"], LEAGUE);
+    expect(result.quotes[0]).toMatchObject({ itemName: "Orb of Alchemy", value: 0.0014, verified: true, currency: "divine" });
+    expect(asked).toEqual(["Currency"]);
+  });
+
+  it("una runa y una esencia: se pide su lista y ninguna más", async () => {
+    const { service, asked } = serviceByType();
+    const result = await service.getQuotes(["Iron Rune", "Essence of Flames"], LEAGUE);
+    expect(result.quotes.map((quote) => quote.value)).toEqual([0.0005, 0.079]);
+    expect(result.quotes.every((quote) => quote.verified)).toBe(true);
+    expect(asked.sort()).toEqual(["Currency", "Essences", "Runes"]);
+  });
+
+  it("un único que no es un arma: se miran las seis listas de únicos", async () => {
+    const { service, asked } = serviceByType();
+    const result = await service.getQuotes([{ name: "Greed's Embrace", rarity: "unique" }], LEAGUE);
+    expect(result.quotes[0]).toMatchObject({ value: 0.2, verified: true });
+    expect(asked.filter((type) => type.startsWith("Unique")).sort()).toEqual([
+      "UniqueAccessories",
+      "UniqueArmours",
+      "UniqueCharms",
+      "UniqueFlasks",
+      "UniqueJewels",
+      "UniqueWeapons",
+    ]);
+  });
+
+  it("un objeto raro del personaje no cuesta ni una petición de más", async () => {
+    const { service, asked } = serviceByType();
+    const result = await service.getQuotes([{ name: "Rune Volley", rarity: "rare" }], LEAGUE);
+    expect(result.quotes[0]?.verified).toBe(false);
+    expect(asked).toEqual(["Currency"]);
+  });
+
+  it("lo que no está en ninguna lista sigue sin precio, y lo dice en claro", async () => {
+    const { service } = serviceByType();
+    const result = await service.getQuotes(["Objeto inventado"], LEAGUE);
+    expect(result.quotes[0]?.value).toBeNull();
+    expect(result.quotes[0]?.detail).toContain("no aparece en las listas de precios consultadas de poe.ninja");
+  });
 });
 
 describe("poe.ninja — getLeagues", () => {

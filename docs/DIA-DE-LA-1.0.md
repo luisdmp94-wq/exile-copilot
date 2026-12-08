@@ -252,6 +252,17 @@ de avaricia») y la tabla contesta en español (`finder.names`,
 lista de poe.ninja cambia de un día a otro (lo que se comercia): es normal que
 entren y salgan unas decenas.
 
+**Precios de Mercado (8-12 tarde).** Esa misma lista dice a Mercado en qué
+lista de poe.ninja buscar cada objeto: una runa en «Runes», una esencia en
+«Essences» (`exchangeListOf` en `server/services/poeninja.ts`). Un objeto de
+intercambio nuevo de la 1.0 no tendrá precio hasta repetir `data:icons`. Los
+únicos se buscan en seis listas («UniqueWeapons», «UniqueArmours»,
+«UniqueAccessories», «UniqueFlasks», «UniqueJewels», «UniqueCharms»); el 8-12
+poe.ninja las tenía vacías en Standard, así que **el día 11 hay que probar un
+único con la liga nueva**. Ese día se arregló también que solo tuvieran precio
+el divino, el exaltado y el caos: poe.ninja pasó los nombres de `core.items` a
+`items`.
+
 Repetir `npm run data:icons` cuando el juego esté al día (después de
 `data:gems` y `data:items-en`, porque solo guarda las gemas y bases que la web
 ya conoce); con la liga nueva ya en poe.ninja,

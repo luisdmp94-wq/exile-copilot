@@ -19,36 +19,36 @@ const ES = {
     noOtherAction: "No realizar otra acción de crafting antes de copiar el resultado.",
     protectedStay: "Los modificadores marcados como imprescindibles deben seguir presentes en el resultado.",
   },
-  sameSnapshot: "El objeto debe seguir coincidiendo con el snapshot importado.",
+  sameSnapshot: "El objeto debe seguir coincidiendo con la copia importada.",
   essence: {
     randomRemoval: (count: number) => `Se retirará al azar 1 de los ${count} modificadores explícitos observados.`,
     keepMods: "Los modificadores actuales deberían conservarse durante la mejora de mágico a raro.",
     hypothesisRemoval:
-      "La esencia retirará un modificador explícito al azar y añadirá el efecto garantizado copiado de su tooltip.",
-    hypothesisUpgrade: "La esencia elevará el objeto mágico a raro y añadirá el efecto garantizado copiado de su tooltip.",
+      "La esencia retirará un modificador explícito al azar y añadirá el efecto garantizado copiado de su texto del juego.",
+    hypothesisUpgrade: "La esencia elevará el objeto mágico a raro y añadirá el efecto garantizado copiado de su texto del juego.",
     expected: (text: string) => `Efecto garantizado declarado: ${text}`,
     observation:
-      "Conserva este snapshot. Si aplicas la esencia, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
+      "Conserva esta copia. Si aplicas la esencia, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
     noPool: "No existe un pool completo y redistribuible para estimar probabilidades de afijos.",
-    matchTooltip: "El nombre y el efecto deben coincidir con el tooltip de la esencia que vas a gastar.",
+    matchTooltip: "El nombre y el efecto deben coincidir con el texto de la esencia que vas a gastar.",
     checkProtected: "La comparación debe comprobar uno por uno los modificadores protegidos.",
   },
   alloy: {
     hypothesis:
-      "La aleación reemplazará un modificador explícito y añadirá el modificador fabricado garantizado copiado del tooltip.",
+      "La aleación reemplazará un modificador explícito y añadirá el modificador fabricado garantizado copiado del texto del juego.",
     expected: (text: string) => `Modificador fabricado garantizado declarado: ${text}`,
     observation:
-      "Conserva este snapshot. Si aplicas la aleación, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
+      "Conserva esta copia. Si aplicas la aleación, no realices ninguna otra acción: copia inmediatamente el objeto resultante y vuelve a importarlo.",
     noMatrix: "No existe una matriz pública completa aleación × tipo de objeto para validar el efecto por nombre.",
     selectionUnverified: "No está verificado cómo se elige el modificador reemplazado.",
     anyReplaced: (count: number) => `Cualquiera de los ${count} modificadores explícitos observados puede ser reemplazado.`,
     playerSelected: "Elige dentro del juego únicamente el modificador que aceptaste reemplazar.",
     criterionUnverified: "GGG confirma el reemplazo de un modificador, pero el criterio de selección no está verificado.",
     classes: (list: string) =>
-      `El tooltip declara estas clases: ${list}. El jugador confirmó que la pieza seleccionada pertenece a una de ellas.`,
-    matchTooltip: "La aleación y su efecto deben coincidir con el tooltip completo registrado en esta sesión.",
+      `El texto del juego declara estas clases: ${list}. El jugador confirmó que la pieza seleccionada pertenece a una de ellas.`,
+    matchTooltip: "La aleación y su efecto deben coincidir con el texto completo del juego registrado en esta sesión.",
     sameSnapshotNoCrafted:
-      "El objeto debe seguir coincidiendo con el snapshot importado y no contener otro modificador fabricado.",
+      "El objeto debe seguir coincidiendo con la copia importada y no contener otro modificador fabricado.",
     protectedFlagged: "Ningún modificador marcado como imprescindible puede desaparecer sin quedar señalado.",
   },
 };

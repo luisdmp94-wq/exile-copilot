@@ -870,7 +870,7 @@ function craftingContextAnswer(
             ? "Contrato y preflight completos: puedes preparar la sesión, sin asumir que el resultado esté garantizado."
             : state.preflightConfirmed
               ? "Has confirmado el riesgo, pero el contrato aún no reúne todo lo necesario para preparar la sesión."
-              : "El gasto sigue bloqueado hasta completar el contrato y confirmar el preflight.";
+              : "El gasto sigue bloqueado hasta completar el contrato y confirmar la comprobación previa.";
         return (
           `Contrato avanzado para ${goal}. ${buildContext} ${protection} ${stop} ${action} ${status} ` +
           "El Mentor no añadirá una receta, un peso ni una probabilidad que el banco no haya demostrado."

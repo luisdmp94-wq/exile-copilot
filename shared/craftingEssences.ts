@@ -182,7 +182,7 @@ export function evaluateEssencePlan(
       plan,
       "needs-data",
       t(
-        "Copia el nombre y el efecto garantizado exactos del tooltip de la esencia; no se deducen por el nombre.",
+        "Copia el nombre y el efecto garantizado exactos del texto de la esencia; no se deducen por el nombre.",
         "Copy the exact name and guaranteed effect from the Essence tooltip; they aren't guessed from the name.",
       ),
     );
@@ -205,7 +205,7 @@ export function evaluateEssencePlan(
     "compatible",
     operation === "magic-to-rare"
       ? t(
-          "La rareza y los estados observables encajan: la acción elevará el objeto mágico a raro y añadirá el efecto indicado por el tooltip.",
+          "La rareza y los estados observables encajan: la acción elevará el objeto mágico a raro y añadirá el efecto indicado por el texto del juego.",
           "The rarity and visible states fit: this will upgrade the magic item to rare and add the effect the tooltip shows.",
         )
       : t(

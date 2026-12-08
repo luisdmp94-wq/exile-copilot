@@ -394,7 +394,7 @@ const TEXT = texts(
     essenceType: "Tipo de esencia",
     exactName: "Nombre exacto",
     namePlaceholder: "Ej.: Esencia de…",
-    guaranteedEffect: "Efecto garantizado exacto del tooltip",
+    guaranteedEffect: "Efecto garantizado exacto del texto del juego",
     effectPlaceholder: "Copia únicamente lo que la esencia declara que añadirá a este tipo de objeto",
     plan: "Plan:",
     planMustKeep: (count: number) => ` · ${count} protegida${count === 1 ? "" : "s"}`,

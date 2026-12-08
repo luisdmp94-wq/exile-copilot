@@ -71,7 +71,7 @@ export function assessCraftingImportIssue(
       title: en ? "This item can't take this craft" : "Esta pieza no admite este craft",
       summary: en
         ? "The tooltip was read fine, but it shows a state that blocks this route. Copying it again won't make it modifiable."
-        : "El tooltip sí se ha leído, pero declara un estado que bloquea esta ruta. Volver a copiarlo no lo hará modificable.",
+        : "El texto del juego sí se ha leído, pero declara un estado que bloquea esta ruta. Volver a copiarlo no lo hará modificable.",
       retryCopy: false,
     };
   }
@@ -128,7 +128,7 @@ export function assessCraftingImportIssue(
         : "El texto parece completo, pero falta clasificar una línea",
       summary: en
         ? "The tooltip has advanced headers and still one line wasn't classified. Copy the report so the case can be reproduced and fixed."
-        : "El tooltip contiene cabeceras avanzadas y aun así una línea quedó sin clasificar. Copia el informe para poder reproducir y corregir el caso.",
+        : "El texto del juego contiene cabeceras avanzadas y aun así una línea quedó sin clasificar. Copia el informe para poder reproducir y corregir el caso.",
       retryCopy: true,
     };
   }
@@ -312,7 +312,7 @@ export function buildCraftingImportReport(input: {
   return [
     "EXILE COPILOT — INFORME LOCAL DE LECTURA DE OBJETO",
     `Formato: ${CRAFTING_IMPORT_REPORT_VERSION}`,
-    `Huella del tooltip: ${craftingTooltipFingerprint(input.item.rawText)}`,
+    `Huella del texto del juego: ${craftingTooltipFingerprint(input.item.rawText)}`,
     `Parche declarado: ${input.patch.trim() || "Desconocido"}`,
     `Categoría: ${issue.kind} · ${issue.label}`,
     `Estado del diagnóstico: ${diagnosis.state}`,

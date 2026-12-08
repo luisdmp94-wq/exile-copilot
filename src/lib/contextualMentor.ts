@@ -494,7 +494,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
       const status = state.stopAlreadyReached
         ? "La condición ya se cumple: no debes gastar para perseguir el mismo resultado."
         : state.ready
-          ? "El contrato y el preflight están completos; revisa una última vez antes de abrir la sesión."
+          ? "El contrato y la comprobación previa están completos; revisa una última vez antes de abrir la sesión."
           : "El contrato aún no autoriza el gasto: completa lo que falta antes de preparar la sesión.";
       return {
         id: `crafting-advanced:${event.itemName}:${state.goalCategory}:${state.projectPhase}:${state.baseDecision}:${state.targetEvidence ?? "unknown"}:${state.localObservationCount ?? 0}:${state.modPoolCoverage ?? "unknown"}:${state.attemptCount}:${state.latestBranch ?? "none"}:${state.buildIntent?.source ?? "none"}:${state.buildIntent?.alignment ?? "unknown"}:${state.buildIntent?.suggestedCategories.join(",") ?? "none"}:${state.protectedModifierCount}:${state.stopCriteria.length}:${state.tool}:${state.action ?? "none"}:${state.variant ?? "none"}:${state.preflightConfirmed}`,

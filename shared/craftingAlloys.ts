@@ -10,9 +10,9 @@ export const AlloyRemovalSelectionSchema = z.enum([
 export type AlloyRemovalSelection = z.infer<typeof AlloyRemovalSelectionSchema>;
 
 export const ALLOY_REMOVAL_LABELS: Record<AlloyRemovalSelection, string> = {
-  random: "El tooltip declara una retirada aleatoria",
-  "player-selected": "El tooltip permite elegir qué se reemplaza",
-  unspecified: "El tooltip no aclara cómo se elige",
+  random: "El texto del juego declara una retirada aleatoria",
+  "player-selected": "El texto del juego permite elegir qué se reemplaza",
+  unspecified: "El texto del juego no aclara cómo se elige",
 };
 
 export const ALLOY_REMOVAL_LABELS_EN: Record<AlloyRemovalSelection, string> = {
@@ -211,7 +211,7 @@ export function evaluateAlloyPlan(
       item,
       "needs-data",
       t(
-        "Copia el tooltip completo y registra literalmente las clases admitidas y el modificador fabricado garantizado.",
+        "Copia el texto completo del juego y registra literalmente las clases admitidas y el modificador fabricado garantizado.",
         "Copy the full tooltip and write down, word for word, the item classes it accepts and the guaranteed crafted modifier.",
       ),
     );
@@ -221,7 +221,7 @@ export function evaluateAlloyPlan(
       item,
       "needs-data",
       t(
-        "Confirma que una de las clases escritas en el tooltip corresponde a la pieza seleccionada. Las restricciones de las aleaciones han cambiado entre parches y no se pueden deducir por el nombre.",
+        "Confirma que una de las clases escritas en el texto del juego corresponde a la pieza seleccionada. Las restricciones de las aleaciones han cambiado entre parches y no se pueden deducir por el nombre.",
         "Confirm that one of the classes written in the tooltip matches the selected item. Alloy restrictions have changed between patches and can't be guessed from the name.",
       ),
     );
@@ -237,7 +237,7 @@ export function evaluateAlloyPlan(
         )
       : plan.removalSelection === "player-selected"
         ? t(
-            "La evidencia declarada encaja y el tooltip indica que el jugador elige el modificador reemplazado; la selección final sigue perteneciendo al juego.",
+            "La evidencia declarada encaja y el texto del juego indica que el jugador elige el modificador reemplazado; la selección final sigue perteneciendo al juego.",
             "The evidence you entered fits and the tooltip says you choose the replaced modifier; the final pick still happens in the game.",
           )
         : t(

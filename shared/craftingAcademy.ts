@@ -70,7 +70,7 @@ export const ACADEMY_CONCEPTS: Record<AcademyConceptId, { label: string; recap: 
   },
   "limite-magico": {
     label: "El límite del mágico",
-    recap: "El tooltip observado declara un máximo de 2 modificadores en objetos mágicos.",
+    recap: "El texto observado del juego declara un máximo de 2 modificadores en objetos mágicos.",
   },
   regio: {
     label: "Cuándo usar Regio",
@@ -425,8 +425,8 @@ export const CRAFTING_ACADEMY_LESSONS: readonly AcademyLesson[] = [
         explanation:
           "Es un objeto raro. Tiene 3 modificadores explícitos, y el límite total observado para un raro es 6. Un mágico no podría pasar de 2.",
         why: [
-          "El tooltip observado de Orbe de aumento declara que los objetos mágicos pueden tener hasta dos modificadores aleatorios.",
-          "El tooltip observado de Orbe exaltado declara que los objetos raros pueden tener hasta seis.",
+          "El texto observado de Orbe de aumento declara que los objetos mágicos pueden tener hasta dos modificadores aleatorios.",
+          "El texto observado de Orbe exaltado declara que los objetos raros pueden tener hasta seis.",
           "La rareza decide qué monedas son siquiera compatibles: cada una exige una rareza de partida concreta.",
         ],
         misconception:
@@ -486,7 +486,7 @@ export const CRAFTING_ACADEMY_LESSONS: readonly AcademyLesson[] = [
         why: [
           "Esta es la limitación que el banco repite en cada diagnóstico: un hueco libre no garantiza que una moneda concreta pueda o deba usarse.",
           "Exile Copilot no muestra probabilidades, pesos ni costes porque no están verificados con las fuentes locales disponibles.",
-          "El límite total (2 en mágicos, 6 en raros) procede de los tooltips observados y puede cambiar con un parche.",
+          "El límite total (2 en mágicos, 6 en raros) procede de los textos del juego observados y puede cambiar con un parche.",
         ],
         misconception:
           "Confundir «hay sitio» con «va a salir bien» es la forma más rápida de gastar monedas sin un motivo.",
@@ -582,9 +582,9 @@ export const CRAFTING_ACADEMY_LESSONS: readonly AcademyLesson[] = [
         ],
         expectedOptionId: "no-limite",
         explanation:
-          "No quedan huecos. El tooltip observado declara un máximo de 2 modificadores en objetos mágicos, y este ya los tiene.",
+          "No quedan huecos. El texto observado del juego declara un máximo de 2 modificadores en objetos mágicos, y este ya los tiene.",
         why: [
-          "El límite total observado para mágicos es 2; para raros, 6. Ambos proceden de los tooltips del 22/08/2026.",
+          "El límite total observado para mágicos es 2; para raros, 6. Ambos proceden de los textos del juego del 22/08/2026.",
           "Aumento AÑADE un modificador; ninguna evidencia local dice que reemplace uno existente.",
           "El nivel del objeto no aparece en ninguna fuente local como forma de superar ese límite.",
         ],

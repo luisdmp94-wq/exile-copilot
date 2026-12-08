@@ -220,7 +220,7 @@ const TEXT = texts(
     rollMiddle: "Media+",
     rollHigh: "Alta",
     maxSteps: "Máximo de pasos",
-    tooltipRange: "Rango visible del tooltip; no es una probabilidad.",
+    tooltipRange: "Rango visible del texto del juego; no es una probabilidad.",
     protectedLabel: "Protegido:",
     unresolvedProtections: (lines: string) =>
       `No encuentro en la pieza: ${lines}. No lo trataré como protegido hasta que coincida con una línea real.`,
@@ -247,7 +247,7 @@ const TEXT = texts(
     tier: (tier: number) => `Grado ${tier}`,
     rollMiddlePercent: (percent: number) => `Media · ${percent}%`,
     rollLow: "Baja",
-    weaponTitleAttr: "Calculado únicamente desde las cifras visibles del tooltip",
+    weaponTitleAttr: "Calculado únicamente desde las cifras visibles del texto del juego",
     weaponPerformance: "Rendimiento del arma",
     physical: "Físico",
     elemental: "Elemental",

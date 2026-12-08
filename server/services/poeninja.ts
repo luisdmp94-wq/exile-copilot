@@ -37,9 +37,50 @@ const LEAGUES_CACHE_KEY = "__leagues__";
 /** Tolera un desfase breve de reloj, pero nunca fechas futuras arbitrarias. */
 const MAX_CACHE_FUTURE_SKEW_MS = 60_000;
 
-/** Tipos consultados para resolver precios (MVP): divisa + armas únicas. */
+/**
+ * Listas de poe.ninja de las que salen los precios (8-12-2026).
+ *  - «Currency» se pide siempre: trae también las tasas de cambio.
+ *  - Las demás listas de intercambio (runas, esencias, fragmentos…) se piden
+ *    solo cuando se pregunta por algo suyo. Qué objeto va en qué lista lo dice
+ *    `server/data/itemIcons.json` (`npm run data:icons`), que sale de esas
+ *    mismas listas.
+ *  - Las listas de únicos se piden solo cuando el nombre puede ser un único.
+ * Los nombres de lista están comprobados contra poe.ninja (contestan 200).
+ */
 export const CURRENCY_TYPES = ["Currency"] as const;
-export const ITEM_TYPES = ["UniqueWeapons"] as const;
+export const EXTRA_EXCHANGE_TYPES = [
+  "Fragments",
+  "Runes",
+  "Essences",
+  "UncutGems",
+  "LineageSupportGems",
+  "SoulCores",
+  "Idols",
+  "Ritual",
+  "Expedition",
+  "Delirium",
+  "Breach",
+  "Abyss",
+] as const;
+export const ITEM_TYPES = ["UniqueWeapons", "UniqueArmours", "UniqueAccessories", "UniqueFlasks", "UniqueJewels", "UniqueCharms"] as const;
+
+/** Nombre en inglés (en minúsculas) → lista de intercambio de poe.ninja en la que está. */
+let exchangeListByName: Map<string, string> | null = null;
+function exchangeListOf(name: string): string | null {
+  if (exchangeListByName === null) {
+    exchangeListByName = new Map();
+    try {
+      const raw = readFileSync(fileURLToPath(new URL("../data/itemIcons.json", import.meta.url)), "utf8");
+      const parsed = JSON.parse(raw) as { icons?: Array<{ en?: unknown; kind?: unknown }> };
+      for (const icon of parsed.icons ?? []) {
+        if (typeof icon.en === "string" && typeof icon.kind === "string") exchangeListByName.set(icon.en.trim().toLowerCase(), icon.kind);
+      }
+    } catch {
+      // Sin la lista de iconos solo se consulta «Currency», como antes.
+    }
+  }
+  return exchangeListByName.get(name.trim().toLowerCase()) ?? null;
+}
 
 export type FetchLike = (
   url: string,
@@ -80,6 +121,12 @@ interface ExchangeCoreItem {
 }
 
 interface ExchangeOverview {
+  /**
+   * Los objetos de la lista, con su nombre. Desde finales de 2026 poe.ninja
+   * los manda aquí; `core.items` trae solo las monedas de referencia (divino,
+   * exaltado, caos). Antes venían todos en `core.items`: se leen los dos.
+   */
+  items?: ExchangeCoreItem[];
   core?: {
     items?: ExchangeCoreItem[];
     rates?: Record<string, number>;
@@ -439,11 +486,23 @@ export class PriceService {
   }
 
   async getQuotes(queries: Array<string | PriceQuery>, league: string): Promise<QuotesResult> {
+    // Qué listas hacen falta: «Currency» siempre; la lista propia de cada
+    // objeto de intercambio que se pregunta (una runa → «Runes»); y las de
+    // únicos solo si algún nombre puede serlo. Así un objeto raro del
+    // personaje no cuesta ni una petición de más.
+    const exchangeTypes = new Set<string>(CURRENCY_TYPES);
+    let mayNeedUniques = false;
+    for (const rawQuery of queries) {
+      const query: PriceQuery = typeof rawQuery === "string" ? { name: rawQuery } : rawQuery;
+      const list = exchangeListOf(query.name);
+      if (list !== null && (EXTRA_EXCHANGE_TYPES as readonly string[]).includes(list)) exchangeTypes.add(list);
+      else if (list === null && (query.rarity === undefined || query.rarity === "unique")) mayNeedUniques = true;
+    }
     // Exchange y stash son independientes: consultarlos en paralelo mantiene el
     // peor caso dentro de un solo plazo externo, no la suma de ambos.
     const [currencyResults, itemResults] = await Promise.all([
-      Promise.all(CURRENCY_TYPES.map((type) => this.#client.getOverview(league, type))),
-      Promise.all(ITEM_TYPES.map((type) => this.#client.getOverview(league, type))),
+      Promise.all([...exchangeTypes].map((type) => this.#client.getOverview(league, type))),
+      Promise.all((mayNeedUniques ? ITEM_TYPES : []).map((type) => this.#client.getOverview(league, type))),
     ]);
     const currencyOverviews = currencyResults.filter(
       (overview): overview is OverviewResult => overview !== null,
@@ -507,7 +566,7 @@ export class PriceService {
       // a) Divisas (exchange): lines[].id → core.items[].name; valor = primaryValue.
       for (const ov of currencyOverviews) {
         const exchange = asExchangeOverview(ov.payload);
-        const itemsById = new Map((exchange.core?.items ?? []).map((i) => [i.id, i.name]));
+        const itemsById = new Map([...(exchange.core?.items ?? []), ...(exchange.items ?? [])].map((i) => [i.id, i.name]));
         const line = (exchange.lines ?? []).find((l) => {
           const lineName = (itemsById.get(l.id) ?? l.id).toLowerCase();
           return lineName === needle;
@@ -586,7 +645,7 @@ export class PriceService {
         detail:
           query.rarity !== undefined && query.rarity !== "unique"
             ? `No verificado — "${name}" no es único: los precios de mercado de únicos no aplican a objetos ${query.rarity}.`
-            : `No verificado — "${name}" no aparece en los overviews consultados de poe.ninja.`,
+            : `No verificado — "${name}" no aparece en las listas de precios consultadas de poe.ninja.`,
       } satisfies PriceQuote;
     });
 
