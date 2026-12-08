@@ -920,7 +920,9 @@ describe("api (integración, app Express con db :memory:)", () => {
         await postJson("/import/build", { content: richPobCode, patch: "0.5.4f", intent: "character", ...(lang ? { lang } : {}) }),
       )).profile.items as Array<{ name: string; baseType: string; rawText: string; modifiers: Array<{ text: string }> }>;
     const spanish = await send();
-    const gloves = spanish.find((item) => item.name === "Oblivion Paw")!;
+    // El nombre del raro, también: «Oblivion Paw» → «Zarpa de olvido».
+    expect(spanish.find((item) => item.name === "Oblivion Paw")).toBeUndefined();
+    const gloves = spanish.find((item) => item.name === "Zarpa de olvido")!;
     // El nombre de un raro no tiene traducción; la base y los modificadores sí.
     expect(gloves.baseType).toBe("Vendajes vaal forjados con runas");
     expect(gloves.modifiers.map((modifier) => modifier.text)).toContain("+18% a la resistencia al fuego");
@@ -1076,11 +1078,29 @@ describe("api (integración, app Express con db :memory:)", () => {
     expect(weapon(english).baseType).toBe("Varnished Crossbow");
     expect(weapon(spanish).baseType).toBe("Ballesta barnizada");
     expect(weapon(spanish).modifiers[0]!.text).toBe("Daño físico aumentado un 28%");
+    expect((spanish.items as Array<{ slot: string; name: string }>).find((item) => item.slot === "weapon")!.name).toBe("Canción de condenación");
     // Todas las bases del ejemplo existen en el juego: ninguna se queda en inglés.
     for (const item of spanish.items) expect(english.items.map((other: { baseType: string }) => other.baseType)).not.toContain(item.baseType);
     // Lo demás del personaje no cambia.
     expect(spanish.resistances).toEqual(english.resistances);
     expect(spanish.items).toHaveLength(english.items.length);
+  });
+
+  it("un personaje guardado con raros en inglés y bases en español se pone al día al abrirlo", async () => {
+    const profile = (await jsonOf(await fetch(`${base}/character/demo?lang=es`))).profile;
+    // Como quedaba un código de PoB2 importado antes del 8-12-2026.
+    const weapon = profile.items.find((item: { slot: string }) => item.slot === "weapon");
+    weapon.name = "Doom Song";
+    const saved = await fetch(`${base}/character`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: "" },
+      body: JSON.stringify({ profile }),
+    });
+    expect(saved.status).toBe(200);
+    const cookie = saved.headers.get("set-cookie")?.split(";")[0] ?? "";
+    const opened = await jsonOf(await fetch(`${base}/character/${profile.id}`, { headers: { cookie } }));
+    const names = (opened.profile.items as Array<{ slot: string; name: string }>).filter((item) => item.slot === "weapon").map((item) => item.name);
+    expect(names).toEqual(["Canción de condenación"]);
   });
 
   it("GET /character/demo devuelve el snapshot de demostración", async () => {

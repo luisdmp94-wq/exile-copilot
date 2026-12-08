@@ -6,6 +6,8 @@ import {
   itemToEnglish,
   itemToSpanish,
   spanishModLine,
+  spanishRareName,
+  withSpanishRareNames,
   type ItemTranslations,
 } from "../../shared/itemTranslation.js";
 
@@ -26,7 +28,39 @@ describe("los objetos de un código de PoB2 se enseñan en español", () => {
     expect(spanishModLine("esto no es un modificador", translations)).toBeNull();
   });
 
-  it("la base y el nombre del único se traducen; el nombre de un raro se queda", () => {
+  it("el nombre de un objeto raro se monta con las dos palabras del juego", () => {
+    // Las dos piezas reales pegadas del juego en español que hay en el corpus.
+    expect(spanishRareName("Phoenix Core", translations)).toBe("Núcleo de fénix");
+    expect(spanishRareName("Soul Branch", translations)).toBe("Rama de alma");
+    // La primera palabra concuerda con la segunda.
+    expect(spanishRareName("Chimeric Clasp", translations)).toBe("Broche quimérico");
+    expect(spanishRareName("Hypnotic Choker", translations)).toBe("Gargantilla hipnótica");
+    // «horrible» vale para los dos géneros: el juego solo da singular y plural.
+    expect(spanishRareName("Dire Visage", translations)).toBe("Máscara horrible");
+    // Lo que el juego no construye así se queda sin tocar.
+    expect(spanishRareName("Cord of the Fallen", translations)).toBeNull();
+    expect(spanishRareName("Wretch Shell", translations)).toBeNull();
+    expect(spanishRareName("Núcleo de fénix", translations)).toBeNull();
+  });
+
+  it("un personaje guardado antes pone en español los raros que tienen la base en español", () => {
+    const [spanishBase, englishBase] = Object.entries(translations.bases).find(([es, en]) => es !== en)!;
+    const piece = (id: string, rarity: string, name: string, baseType: string) => ({ id, rarity, name, baseType, slot: "helmet", modifiers: [], sources: [] });
+    const items = [
+      piece("a", "rare", "Rune Volley", spanishBase),
+      // Entera en inglés: es de quien usa la web en inglés.
+      piece("b", "rare", "Rune Volley", englishBase),
+      // Un único que se llamara así no se toca.
+      piece("c", "unique", "Rune Volley", spanishBase),
+      piece("d", "rare", "Salva de runa", spanishBase),
+    ] as never;
+    const next = withSpanishRareNames(items, translations);
+    expect(next.map((item) => item.name)).toEqual(["Salva de runa", "Rune Volley", "Rune Volley", "Salva de runa"]);
+    // Ya al día: devuelve la misma lista, y así no se vuelve a guardar el personaje.
+    expect(withSpanishRareNames(next, translations)).toBe(next);
+  });
+
+  it("la base, el nombre del único y el del raro se ponen en español", () => {
     const [spanishBase, englishBase] = Object.entries(translations.bases).find(([es, en]) => es !== en)!;
     const [spanishUnique, englishUnique] = Object.entries(translations.uniques).find(([es, en]) => es !== en)!;
     const item = (rarity: "rare" | "unique" | "normal", name: string) => ({
@@ -40,7 +74,9 @@ describe("los objetos de un código de PoB2 se enseñan en español", () => {
       sources: [],
     });
     const rare = itemToSpanish(item("rare", "Horror Visage") as never, translations);
-    expect(rare.name).toBe("Horror Visage");
+    expect(rare.name).toBe("Máscara de horror");
+    // Un nombre que el juego no construye así se queda como venía.
+    expect(itemToSpanish(item("rare", "Cord of the Fallen") as never, translations).name).toBe("Cord of the Fallen");
     expect(rare.baseType).toBe(spanishBase);
     expect(rare.modifiers[0]!.text).toBe("+25% a la resistencia al fuego");
     // PoB2 vuelve a leer el texto original: no se toca.

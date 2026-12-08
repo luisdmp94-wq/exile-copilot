@@ -50,7 +50,7 @@
     },
     {
       "id": "demo-item-body",
-      "name": "Wretch Shell",
+      "name": "Dusk Shell",
       "baseType": "Pilgrim Vestments",
       "slot": "body",
       "rarity": "rare",
@@ -66,7 +66,7 @@
     },
     {
       "id": "demo-item-gloves",
-      "name": "Fist Wraps",
+      "name": "Viper Grip",
       "baseType": "Sectioned Bracers",
       "slot": "gloves",
       "rarity": "rare",
@@ -81,7 +81,7 @@
     },
     {
       "id": "demo-item-boots",
-      "name": "Trail Treads",
+      "name": "Storm Stride",
       "baseType": "Laced Boots",
       "slot": "boots",
       "rarity": "rare",
@@ -96,7 +96,7 @@
     },
     {
       "id": "demo-item-belt",
-      "name": "Cord of the Fallen",
+      "name": "Dragon Cord",
       "baseType": "Rawhide Belt",
       "slot": "belt",
       "rarity": "rare",
@@ -110,7 +110,7 @@
     },
     {
       "id": "demo-item-amulet",
-      "name": "Eye of the Void",
+      "name": "Void Eye",
       "baseType": "Jade Amulet",
       "slot": "amulet",
       "rarity": "rare",

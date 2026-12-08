@@ -29,6 +29,11 @@
  *         plural) con números de ejemplo, lleve o no un modificador detrás.
  *    Una pareja solo vale si las dos frases llevan los mismos números en el
  *    mismo orden. Lo que más veces se da en modificadores de verdad gana.
+ *  - rareNames: el nombre de un objeto raro son dos palabras de `Words`
+ *    («Phoenix Core»): una de la lista 1 y otra de la lista 2. En español el
+ *    juego pone primero la segunda («Núcleo», con su género en `Inflection`)
+ *    y detrás la primera, que trae una forma por género y número («de fénix»,
+ *    o «quimérico / quimérica / quiméricos / quiméricas»).
  *  - «Otorga la habilidad: …» no va en esta tabla: la web lo traduce con los
  *    nombres de las gemas (`parseGrantedSkill` en `shared/itemTranslation.ts`).
  *
@@ -109,7 +114,7 @@ const game = exportGame(
     },
     { name: "BaseItemTypes", columns: ["Id", "Name", "ItemClass", "DropLevel"] },
     { name: "ItemClasses", columns: ["Id", "Name"] },
-    { name: "Words", columns: ["Wordlist", "Text", "Text2"] },
+    { name: "Words", columns: ["Wordlist", "Text", "Text2", "Inflection"] },
     { name: "UniqueStashLayout", columns: ["WordsKey"] },
     { name: "SoulCoreStats", columns: ["Stats", "StatsValues", "BondedStats", "BondedStatsValues"] },
     { name: "ClientStrings", columns: ["Id", "Text"] },
@@ -418,6 +423,61 @@ wordsEs.forEach((row, index) => {
 const keptUniques = keepFormer(uniques, previous?.uniques);
 
 // ---------------------------------------------------------------------------
+// Nombres de los objetos raros
+// ---------------------------------------------------------------------------
+
+/** Las dos listas de `Words` de las que sale el nombre de un objeto raro. */
+const RARE_FIRST_WORDS = 1;
+const RARE_SECOND_WORDS = 2;
+const NBSP = String.fromCharCode(160);
+const tidyWord = (text: string) => text.split(NBSP).join(" ").replace(/\s+/g, " ").trim();
+
+/** «<if:MS>{ quimérico}<elif:FS>{ quimérica}» → { MS: "quimérico", FS: "quimérica" }; sin marcas, una sola forma. */
+function wordForms(text: string): string | Record<string, string> | null {
+  if (!text.includes("<")) return tidyWord(text) || null;
+  const forms: Record<string, string> = {};
+  for (const match of text.matchAll(/<(?:el)?if:([A-Z]{2})>\{([^}]*)\}/g)) forms[match[1]!] = tidyWord(match[2]!);
+  const values = Object.values(forms);
+  if (values.length === 0 || values.some((value) => !value)) return null;
+  return values.every((value) => value === values[0]) ? values[0]! : forms;
+}
+
+const rarePrefixes: Record<string, string | Record<string, string>> = {};
+const rareSuffixes: Record<string, [string, string]> = {};
+const rareClashes = new Set<string>();
+wordsEs.forEach((row, index) => {
+  const list = Number(row.Wordlist);
+  if (list !== RARE_FIRST_WORDS && list !== RARE_SECOND_WORDS) return;
+  const english = tidyWord(String(wordsEn[index]!.Text ?? ""));
+  const spanish = String(row.Text2 ?? "");
+  if (!english || english.includes(" ") || UNFINISHED.test(english) || UNFINISHED.test(spanish)) return;
+  if (list === RARE_FIRST_WORDS) {
+    const forms = wordForms(spanish);
+    if (forms === null) return;
+    if (english in rarePrefixes && JSON.stringify(rarePrefixes[english]) !== JSON.stringify(forms)) rareClashes.add(english);
+    rarePrefixes[english] = forms;
+  } else {
+    const word = tidyWord(spanish);
+    // M, F, MP o FP; sin número es singular.
+    const inflection = String(row.Inflection ?? "").trim();
+    if (!word || !/^[MF]P?$/.test(inflection)) return;
+    const entry: [string, string] = [word, inflection.length === 1 ? `${inflection}S` : inflection];
+    if (english in rareSuffixes && JSON.stringify(rareSuffixes[english]) !== JSON.stringify(entry)) rareClashes.add(english);
+    rareSuffixes[english] = entry;
+  }
+});
+// Una palabra con dos traducciones distintas no se puede saber cuál toca: fuera.
+for (const word of rareClashes) {
+  delete rarePrefixes[word];
+  delete rareSuffixes[word];
+}
+if (Object.keys(rarePrefixes).length < 100 || Object.keys(rareSuffixes).length < 300) {
+  throw new Error(`Pocas palabras para los nombres raros (${Object.keys(rarePrefixes).length} y ${Object.keys(rareSuffixes).length}): ¿ha cambiado la tabla Words?`);
+}
+const sortedByKey = <T,>(table: Record<string, T>): Record<string, T> =>
+  Object.fromEntries(Object.entries(table).sort(([a], [b]) => a.localeCompare(b, "en")));
+
+// ---------------------------------------------------------------------------
 // Salida
 // ---------------------------------------------------------------------------
 
@@ -437,7 +497,9 @@ const output = {
   mods: mods_,
   bases: ordered(bases, previous?.bases),
   uniques: ordered(uniques, previous?.uniques),
+  rareNames: { prefixes: sortedByKey(rarePrefixes), suffixes: sortedByKey(rareSuffixes) },
 };
+console.log(`[items-en] nombres raros: ${Object.keys(rarePrefixes).length} primeras palabras y ${Object.keys(rareSuffixes).length} segundas${rareClashes.size > 0 ? `; ${rareClashes.size} con dos traducciones, fuera` : ""}`);
 
 console.log(`[items-en] ${realMods} modificadores de objeto → ${fromMods} plantillas; con todas las variantes de las frases (${variantsSeen}), ${fresh.size}`);
 console.log(`[items-en] ${runeLines} líneas de runas y núcleos`);

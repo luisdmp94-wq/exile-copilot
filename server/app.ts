@@ -2,7 +2,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { itemToSpanish, type ItemTranslations } from "../shared/itemTranslation.js";
+import { itemToSpanish, withSpanishRareNames, type ItemTranslations } from "../shared/itemTranslation.js";
 import { pobContentDigests } from "../shared/pobBuild.js";
 import { ZodError } from "zod";
 import {
@@ -438,9 +438,12 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     const order = repairStoredSkillOrder(mentorGems, items.profile);
     // La segunda arma que «Conservar ambas» dejaba escondida pasa al juego 2.
     const tidy = tidyWeaponSets(order.profile.items);
-    const sets = tidy !== order.profile.items;
+    // Los objetos raros de un código de PoB2 importado antes del 8-12-2026
+    // se quedaron con el nombre en inglés junto a la base en español.
+    const named = withSpanishRareNames(tidy, itemTables().translations);
+    const sets = named !== order.profile.items;
     return {
-      profile: sets ? { ...order.profile, items: tidy } : order.profile,
+      profile: sets ? { ...order.profile, items: named } : order.profile,
       changed: items.repairedItemIds.length > 0 || order.changed || sets,
     };
   };
