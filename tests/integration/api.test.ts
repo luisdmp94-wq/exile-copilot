@@ -1067,6 +1067,22 @@ describe("api (integración, app Express con db :memory:)", () => {
     expect(missingBody.error).toBe("personaje-no-encontrado");
   });
 
+  it("GET /character/demo?lang=es da las piezas con el texto del juego en español", async () => {
+    const english = (await jsonOf(await fetch(`${base}/character/demo`))).profile;
+    const spanish = (await jsonOf(await fetch(`${base}/character/demo?lang=es`))).profile;
+    expect(CharacterProfileSchema.safeParse(spanish).success).toBe(true);
+    const weapon = (profile: { items: Array<{ slot: string; baseType: string; modifiers: Array<{ text: string }> }> }) =>
+      profile.items.find((item) => item.slot === "weapon")!;
+    expect(weapon(english).baseType).toBe("Varnished Crossbow");
+    expect(weapon(spanish).baseType).toBe("Ballesta barnizada");
+    expect(weapon(spanish).modifiers[0]!.text).toBe("Daño físico aumentado un 28%");
+    // Todas las bases del ejemplo existen en el juego: ninguna se queda en inglés.
+    for (const item of spanish.items) expect(english.items.map((other: { baseType: string }) => other.baseType)).not.toContain(item.baseType);
+    // Lo demás del personaje no cambia.
+    expect(spanish.resistances).toEqual(english.resistances);
+    expect(spanish.items).toHaveLength(english.items.length);
+  });
+
   it("GET /character/demo devuelve el snapshot de demostración", async () => {
     const res = await fetch(`${base}/character/demo`);
     expect(res.status).toBe(200);

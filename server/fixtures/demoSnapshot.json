@@ -35,7 +35,7 @@
     {
       "id": "demo-item-helmet",
       "name": "Gale Crown",
-      "baseType": "Soldier Helmet",
+      "baseType": "Soldier Helm",
       "slot": "helmet",
       "rarity": "rare",
       "itemLevel": 78,

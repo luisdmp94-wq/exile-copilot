@@ -1142,10 +1142,18 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   });
 
   // GET /character/demo — snapshot interno de demostración precargado
-  app.get("/character/demo", (_req, res, next) => {
+  app.get("/character/demo", (req, res, next) => {
     try {
       const raw = readFileSync(fileURLToPath(fixtureUrl("demoSnapshot.json")), "utf8");
-      const fixture = CharacterProfileSchema.parse(JSON.parse(raw));
+      const stored = CharacterProfileSchema.parse(JSON.parse(raw));
+      // El ejemplo está guardado en inglés. Con la web en español (`?lang=es`)
+      // sus piezas salen como las de un código de PoB2 importado: la base, el
+      // único y los modificadores con el texto del juego en español (8-12-2026).
+      const tables = req.query.lang === "es" ? itemTables() : null;
+      const fixture =
+        tables === null
+          ? stored
+          : { ...stored, items: stored.items.map((item) => itemToSpanish(item, tables.translations, tables.gems)) };
       // La demo no puede reutilizar un id global: si un visitante la guarda,
       // el siguiente recibiría el id de un personaje que pertenece a otra
       // sesión y el Mentor respondería «No existe ese personaje». Cada carga

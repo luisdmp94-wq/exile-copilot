@@ -143,7 +143,7 @@ describe("el dibujo de una pieza de equipo", () => {
 
   it("las piezas del ejemplo tienen dibujo en la lista del servidor", () => {
     const real = buildIconFinder(loadGameIcons());
-    for (const baseType of ["Varnished Crossbow", "Pilgrim Vestments", "Laced Boots", "Rawhide Belt", "Jade Amulet", "Iron Ring"]) {
+    for (const baseType of ["Varnished Crossbow", "Soldier Helm", "Yelmo de soldado", "Pilgrim Vestments", "Laced Boots", "Rawhide Belt", "Jade Amulet", "Iron Ring"]) {
       expect(real.item({ name: "x", baseType, unique: false }), baseType).toContain(GAME_ART_HOST);
     }
   });

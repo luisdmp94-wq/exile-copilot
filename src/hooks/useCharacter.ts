@@ -595,7 +595,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   const loadDemo = useCallback(async () => {
     setBusy("demo");
     try {
-      const res = await api.demoCharacter();
+      const res = await api.demoCharacter(pageLang());
       setProfile(res.profile);
       setWarnings([]);
       setOrigin("demo");

@@ -338,8 +338,9 @@ export const api = {
   saveCharacter: (profile: CharacterProfile): Promise<SaveCharacterResponse> =>
     request("/api/character", SaveCharacterResponseSchema, jsonInit({ profile })),
 
-  demoCharacter: (): Promise<DemoCharacterResponse> =>
-    request("/api/character/demo", DemoCharacterResponseSchema),
+  /** El ejemplo. En español, sus piezas llegan con el texto del juego en español. */
+  demoCharacter: (lang: "es" | "en" = "es"): Promise<DemoCharacterResponse> =>
+    request(`/api/character/demo?lang=${lang}`, DemoCharacterResponseSchema),
 
   getCharacter: (id: string): Promise<GetCharacterResponse> =>
     request(`/api/character/${encodeURIComponent(id)}`, GetCharacterResponseSchema, undefined, STARTUP),
