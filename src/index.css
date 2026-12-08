@@ -552,6 +552,15 @@
     transition: transform 220ms ease 700ms, opacity 220ms ease 700ms;
   }
 
+  /* Sobre un botón de la página («Cambiar habilidades», `data-mascot-lift`) sube
+     lo justo para dejarlo a la vista, sin irse. Cuánto, lo dice
+     ContextualMentor.tsx. Va antes que las reglas que la apartan: si toca
+     apartarla, ganan ellas. */
+  .mentor-floating-shell[data-collapsed="true"][data-lift] {
+    transform: translateY(calc(-1 * var(--mascot-lift, 0px)));
+    transition-delay: 0ms;
+  }
+
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea):focus)
     .mentor-floating-shell[data-collapsed="true"]:not(:focus-within) {
     transform: translateY(calc(100% + 2rem));

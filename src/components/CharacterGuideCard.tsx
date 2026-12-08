@@ -61,6 +61,10 @@ interface CharacterGuideCardProps {
   className?: string;
 }
 
+/*
+ * Los tres botones llevan `data-mascot-lift`: en un PC quedan a la derecha,
+ * justo donde descansa la mascota, que sube para no taparlos.
+ */
 function Step({
   number,
   icon,
@@ -145,7 +149,7 @@ export function CharacterGuideCard({
               variant={skills.length === 0 && !buildOpen ? "default" : "outline"}
               aria-expanded={buildOpen}
               onClick={() => onBuildOpenChange(!buildOpen)}
-              data-testid="guia-personaje-habilidades"
+              data-testid="guia-personaje-habilidades" data-mascot-lift
             >
               {buildOpen ? t.closeSkills : skills.length === 0 ? t.pickSkills : t.changeSkills}
               <ChevronDown className={cn("size-4 transition-transform", buildOpen && "rotate-180")} aria-hidden="true" />
@@ -178,7 +182,7 @@ export function CharacterGuideCard({
               size="sm"
               variant={skills.length > 0 ? "default" : "outline"}
               onClick={onSeeTree}
-              data-testid="guia-personaje-arbol"
+              data-testid="guia-personaje-arbol" data-mascot-lift
             >
               {t.seeTree}
             </Button>
@@ -191,7 +195,7 @@ export function CharacterGuideCard({
           icon={<Gem className="size-4 shrink-0 text-primary" aria-hidden="true" />}
           title={t.gems}
           action={
-            <Button type="button" size="sm" variant="outline" onClick={onSeeGems} data-testid="guia-personaje-gemas">
+            <Button type="button" size="sm" variant="outline" onClick={onSeeGems} data-testid="guia-personaje-gemas" data-mascot-lift>
               {t.seeGems}
             </Button>
           }

@@ -642,16 +642,30 @@ export function ContextualMentor({
    * aparta igual que sobre el mapa del árbol (`data-aside`, index.css) y vuelve
    * cuando el botón sale de ahí. Se mira el sitio donde descansa, no donde
    * está: apartada se ha movido. Sincronización con el DOM, sin renders.
+   *
+   * Sobre un botón de la página que no es del Mentor («Cambiar habilidades»,
+   * `data-mascot-lift`) no se va: sube lo justo para quedar encima de él y
+   * sigue a la vista. Apartarla ahí la hacía desaparecer nada más abrir la
+   * página, que es donde caen esos botones en un PC (8-12-2026). Solo si no
+   * cabe por encima (toparía con la cabecera) se aparta como con los otros.
    */
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell) return;
-    if (placement !== "floating" || !contentCollapsed) {
+    const rest = () => {
       shell.removeAttribute("data-aside");
+      shell.removeAttribute("data-lift");
+      shell.style.removeProperty("--mascot-lift");
+    };
+    if (placement !== "floating" || !contentCollapsed) {
+      rest();
       return;
     }
     const MARGIN = 8;
+    /** Hasta dónde puede subir: por debajo de la cabecera fija. */
+    const CEILING = 88;
     let frame = 0;
+    let landing = 0;
     const check = () => {
       frame = 0;
       const style = window.getComputedStyle(shell);
@@ -659,19 +673,54 @@ export function ContextualMentor({
       const bottom = window.innerHeight - (Number.parseFloat(style.bottom) || 0);
       const left = right - shell.offsetWidth;
       const top = bottom - shell.offsetHeight;
-      const covered = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot-clear]")).some((target) => {
-        const box = target.getBoundingClientRect();
-        return (
-          box.width > 0 &&
-          box.height > 0 &&
-          box.left < right + MARGIN &&
-          box.right > left - MARGIN &&
-          box.top < bottom + MARGIN &&
-          box.bottom > top - MARGIN
-        );
-      });
-      if (covered) shell.setAttribute("data-aside", "true");
-      else shell.removeAttribute("data-aside");
+      const boxesOf = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLElement>(selector))
+          .map((target) => target.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0);
+      /** ¿Cae la caja bajo la mascota, subida `lift` píxeles desde su sitio? */
+      const under = (box: DOMRect, lift: number) =>
+        box.left < right + MARGIN &&
+        box.right > left - MARGIN &&
+        box.top < bottom - lift + MARGIN &&
+        box.bottom > top - lift - MARGIN;
+      const clear = boxesOf("[data-mascot-clear]");
+      if (clear.some((box) => under(box, 0))) {
+        rest();
+        shell.setAttribute("data-aside", "true");
+        return;
+      }
+      // Sube hasta no tapar ningún botón marcado: tres seguidos se saltan de uno en uno.
+      const marked = [...clear, ...boxesOf("[data-mascot-lift]")];
+      let lift = 0;
+      for (let pass = 0; pass < 8; pass += 1) {
+        const covered = marked.filter((box) => under(box, lift));
+        if (covered.length === 0) break;
+        lift = Math.ceil(bottom + MARGIN - Math.min(...covered.map((box) => box.top)));
+      }
+      if (lift === 0) {
+        if (shell.getAttribute("data-lift") === "true") {
+          // Baja ya, sin el respiro de cuando vuelve de apartarse: esperando
+          // arriba taparía el botón que viene detrás. La marca se quita al llegar.
+          shell.setAttribute("data-lift", "false");
+          shell.style.removeProperty("--mascot-lift");
+          shell.removeAttribute("data-aside");
+          window.clearTimeout(landing);
+          landing = window.setTimeout(() => {
+            if (shell.getAttribute("data-lift") === "false") shell.removeAttribute("data-lift");
+          }, 300);
+        } else if (shell.getAttribute("data-lift") !== "false") {
+          rest();
+        } else {
+          shell.removeAttribute("data-aside");
+        }
+      } else if (top - lift < CEILING || marked.some((box) => under(box, lift))) {
+        rest();
+        shell.setAttribute("data-aside", "true");
+      } else {
+        shell.removeAttribute("data-aside");
+        shell.style.setProperty("--mascot-lift", `${lift}px`);
+        shell.setAttribute("data-lift", "true");
+      }
     };
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(check);
@@ -689,7 +738,8 @@ export function ContextualMentor({
       window.removeEventListener("scroll", schedule, { capture: true });
       window.removeEventListener("resize", schedule);
       observer.disconnect();
-      shell.removeAttribute("data-aside");
+      window.clearTimeout(landing);
+      rest();
     };
   }, [placement, contentCollapsed, speechVisible]);
 
