@@ -18,6 +18,7 @@ import { classInSpanish } from "@shared/classNames.js";
 import { exportClassName } from "@shared/passiveTree.js";
 import { Button } from "@/components/ui/button";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
+import { GameIconText } from "@/components/GameIconText";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
 import { PieceCompareTool, type PieceCompareMode } from "@/components/PieceCompareTool";
@@ -326,13 +327,13 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                   </span>
                 )}
                 <span className="block text-foreground/85">
-                  {step.text}
+                  <GameIconText text={step.text} />
                   <SourceRefs guide={guide} ids={step.sourceIds} />
                 </span>
                 {step.gems && step.gems.length > 0 && (
                   <span className="mt-0.5 block text-xs text-sky-200/90" data-testid="guia-ruta-gemas">
                     <Gem className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
-                    <span className="font-semibold">{t.gems(step.gems.length)}</span> {step.gems.join(" · ")}
+                    <span className="font-semibold">{t.gems(step.gems.length)}</span> <GameIconText text={step.gems.join(" · ")} />
                   </span>
                 )}
                 {step.skip && (
@@ -345,7 +346,9 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                     <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
                     {t.moreDetail}
                   </summary>
-                  <p className="mt-0.5 text-foreground/85">{step.detail}</p>
+                  <p className="mt-0.5 text-foreground/85">
+                    <GameIconText text={step.detail} />
+                  </p>
                 </details>
               )}
               </div>
@@ -363,7 +366,7 @@ function TipList({ guide, tips }: { guide: ActGuide; tips: GuideTip[] }) {
       {tips.map((tip, index) => (
         <li key={index} className="text-sm leading-relaxed text-foreground/90">
           {tip.lead && <strong className="font-semibold text-foreground">{tip.lead} </strong>}
-          {tip.text}
+          <GameIconText text={tip.text} />
           <SourceRefs guide={guide} ids={tip.sourceIds} />
         </li>
       ))}
@@ -396,7 +399,9 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
           {block.cards.map((card) => (
             <div key={card.title} className="rounded-lg bg-secondary/60 p-3">
               <h3 className="text-sm font-semibold text-foreground">{card.title}</h3>
-              <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{card.text}</p>
+              <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
+                <GameIconText text={card.text} />
+              </p>
             </div>
           ))}
         </div>
@@ -646,7 +651,7 @@ export function GuidesSection({
             <li key={index} className="flex gap-2.5 text-sm leading-relaxed text-foreground">
               <span className="font-semibold tabular-nums text-primary">{index + 1}</span>
               <span>
-                {tip.text}
+                <GameIconText text={tip.text} />
                 <SourceRefs guide={guide} ids={tip.sourceIds} />
               </span>
             </li>
