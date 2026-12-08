@@ -77,12 +77,12 @@ describe("iconos del juego junto al nombre", () => {
 
 describe("iconos de gemas, únicos y equipo", () => {
   it("pone el dibujo del juego a una gema y a un único con nombre de varias palabras", () => {
-    const pieces = match("Usa Flecha de rayo y ponte Abrazo de avaricia.");
+    const pieces = match("Usa Flecha de rayo y ponte «Abrazo de avaricia».");
     expect(icons(pieces)).toEqual([
       { icon: `${GAME_ART_HOST}/poe2/Art/2DItems/Gems/New/LightningArrowSkillGem.dds?format=webp`, text: "Flecha de rayo" },
       { icon: `${GAME_ART_HOST}/poe2/Art/2DItems/Armours/BodyArmours/Uniques/Greeds%20Embrace.dds?format=webp`, text: "Abrazo de avaricia" },
     ]);
-    expect(joined(pieces)).toBe("Usa Flecha de rayo y ponte Abrazo de avaricia.");
+    expect(joined(pieces)).toBe("Usa Flecha de rayo y ponte «Abrazo de avaricia».");
   });
 
   it("solo los reconoce como los escribe el juego, con su mayúscula", () => {
@@ -107,6 +107,56 @@ describe("iconos de gemas, únicos y equipo", () => {
   it("una moneda y una gema seguidas llevan cada una su icono, sin pisarse", () => {
     const pieces = match("Gasta un Orbe exaltado y talla Flecha de rayo.");
     expect(icons(pieces).map((piece) => piece.text)).toEqual(["Orbe exaltado", "Flecha de rayo"]);
+  });
+});
+
+describe("los dos nombres de lo que tiene precio", () => {
+  it("da el inglés y el español, se escriba como se escriba", () => {
+    expect(finder.names("Orbe exaltado")).toEqual({ en: "Exalted Orb", es: "Orbe exaltado" });
+    expect(finder.names("  orbes de ALQUIMIA ")?.en).toBe("Orb of Alchemy");
+    expect(finder.names("orbe de artifice")?.en).toBe("Artificer's Orb");
+    expect(finder.names("Exalted Orbs")?.es).toBe("Orbe exaltado");
+    expect(finder.names("Abrazo de avaricia")?.en).toBe("Greed's Embrace");
+  });
+
+  it("no inventa: una gema, una base o un nombre desconocido no tienen precio", () => {
+    expect(finder.names("Flecha de rayo")).toBeNull();
+    expect(finder.names("Varita marchita")).toBeNull();
+    expect(finder.names("Orbe inventado")).toBeNull();
+  });
+
+  it("los únicos de la lista del servidor traen su nombre del juego en español", () => {
+    const real = buildIconFinder(loadGameIcons());
+    expect(real.names("Abrazo de avaricia")).toEqual({ en: "Greed's Embrace", es: "Abrazo de avaricia" });
+    const uniques = loadGameIcons().art.filter(([, , , kind]) => kind === "unique");
+    expect(uniques.filter(([en, es]) => es !== null && es !== en).length).toBeGreaterThan(300);
+  });
+});
+
+describe("un único en español dentro de una frase", () => {
+  it("solo lleva dibujo entre comillas: su nombre puede ser una frase corriente", () => {
+    const art = artUrl("Armours/BodyArmours/Uniques/Greeds Embrace");
+    expect(icons(match("Llevas «Abrazo de avaricia» en el pecho."))).toEqual([{ icon: art, text: "Abrazo de avaricia" }]);
+    expect(icons(match("Abrazo de avaricia es lo que te da el oro."))).toEqual([]);
+    // En inglés sigue como estaba, y pedir el dibujo por su nombre exacto también.
+    expect(icons(match("Greed's Embrace is a body armour."))).toHaveLength(1);
+    expect(finder.of("Abrazo de avaricia")).toBe(art);
+    expect(finder.item({ name: "Abrazo de avaricia", baseType: "Coraza", unique: true })).toBe(art);
+  });
+
+  it("con la lista del servidor, «De la nada» y «El pacto» no ponen icono en una frase normal", () => {
+    const real = buildIconFinder(loadGameIcons());
+    for (const text of ["De la nada te sale un jefe.", "El pacto con el Encapuchado es gratis.", "Golpe mortal es una asistencia."]) {
+      expect(icons(real.split(text)), text).toEqual([]);
+    }
+  });
+});
+
+describe("el plural de un nombre de varias palabras", () => {
+  it("«Withered Wands» lleva el dibujo de la base, entero", () => {
+    expect(icons(match("Two Withered Wands dropped."))).toEqual([
+      { icon: artUrl("Weapons/OneHandWeapons/Wands/Basetypes/Wand01"), text: "Withered Wands" },
+    ]);
   });
 });
 

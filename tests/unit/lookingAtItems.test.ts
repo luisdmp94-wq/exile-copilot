@@ -11,7 +11,9 @@ import {
 import { emptySlotsRule } from "../../server/engine/rules.js";
 import { buildEquipmentLayout } from "../../src/lib/equipment.js";
 import { planImportedItemPlacement } from "../../src/lib/importedItemPlacement.js";
-import { marketName } from "../../src/lib/marketNames.js";
+import { marketLabel, marketName, marketQuery } from "../../src/lib/marketNames.js";
+import { loadGameIcons } from "../../server/gameIcons.js";
+import { buildIconFinder } from "../../shared/gameIcons.js";
 
 /**
  * Revisión del 26-11-2026: pegar una pieza para analizarla la «equipaba», y la
@@ -114,5 +116,32 @@ describe("nombres de moneda para poe.ninja", () => {
   it("deja como estaba lo que no reconoce", () => {
     expect(marketName(" Temporalis ")).toBe("Temporalis");
     expect(marketName("Exalted Orb")).toBe("Exalted Orb");
+  });
+  const finder = buildIconFinder(loadGameIcons());
+
+  it("con la lista de nombres del juego traduce también runas, esencias y únicos", () => {
+    expect(marketName("Orbe de alquimia", finder)).toBe("Orb of Alchemy");
+    expect(marketName("orbes de anulacion", finder)).toBe("Orb of Annulment");
+    expect(marketName("Runa desértica", finder)).toBe("Desert Rune");
+    expect(marketName("Esencia del abismo", finder)).toBe("Essence of the Abyss");
+    // Un único en español, como lo trae un personaje importado («Usar mis únicos»).
+    expect(marketName("Abrazo de avaricia", finder)).toBe("Greed's Embrace");
+    expect(marketName("Temporalis", finder)).toBe("Temporalis");
+    expect(marketName("algo que no existe", finder)).toBe("algo que no existe");
+  });
+
+  it("la tabla dice «Orbe exaltado» a quien escribió «Orbe exaltado», no «Exalted Orb»", () => {
+    const query = marketQuery("Orbe exaltado,  orbes divinos , Temporalis,", finder);
+    expect(query.names).toEqual(["Exalted Orb", "Divine Orb", "Temporalis"]);
+    expect(query.names.map((name) => marketLabel(name, "es", finder, query.typed))).toEqual(["Orbe exaltado", "Orbe divino", "Temporalis"]);
+    // En inglés la tabla enseña el nombre de poe.ninja.
+    expect(marketLabel("Exalted Orb", "en", finder, query.typed)).toBe("Exalted Orb");
+  });
+
+  it("sin la lista de nombres enseña lo que escribió el jugador", () => {
+    const query = marketQuery("Orbe exaltado, Exalted Orb");
+    expect(query.names).toEqual(["Exalted Orb", "Exalted Orb"]);
+    expect(marketLabel("Exalted Orb", "es", null, query.typed)).toBe("Orbe exaltado");
+    expect(marketLabel("Chaos Orb", "es", null, query.typed)).toBe("Chaos Orb");
   });
 });

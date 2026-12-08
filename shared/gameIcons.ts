@@ -81,6 +81,18 @@ export interface IconFinder {
    * («Arco de guerra del lobo»): se busca la base más larga que contenga.
    */
   item: (piece: GearPiece) => string | null;
+  /**
+   * Los dos nombres de algo que tiene precio (moneda, runa, esencia, único…),
+   * lo escriba el jugador en español o en inglés, con o sin tilde, en singular
+   * o en plural. Mercado lo usa para preguntar en inglés y contestar en el
+   * idioma de la página.
+   */
+  names: (name: string) => ItemNames | null;
+}
+
+export interface ItemNames {
+  en: string;
+  es: string | null;
 }
 
 export interface GearPiece {
@@ -100,6 +112,14 @@ const plainQuotes = (value: string): string => value.replace(/’/g, "'");
 const plainSpaces = (value: string): string => value.split(NBSP).join(" ");
 
 const keyOf = (value: string): string => plainSpaces(plainQuotes(value)).toLowerCase();
+
+/** Como lo teclea alguien con prisa: sin tildes, sin espacios de más. */
+const typedKey = (value: string): string =>
+  keyOf(value)
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const PLURAL = "(?:e?s)?";
 const NOT_AFTER_WORD = "(?<![\\p{L}\\p{N}])";
@@ -126,10 +146,14 @@ function loosePattern(name: string): string {
  * su mayúscula. Los nombres de una sola palabra («Brutalidad», «Ira»,
  * «Precisión») son también palabras corrientes: solo cuentan entre comillas.
  */
-function strictPattern(name: string): string {
+function strictPattern(name: string, quotedOnly: boolean): string {
   const words = name.split(" ");
   const body = words.map(wordPattern).join(SPACE);
-  return words.length === 1 ? `(?<=[«"“])${body}(?=[»"”])` : `${NOT_AFTER_WORD}${body}${NOT_BEFORE_WORD}`;
+  if (words.length === 1 || quotedOnly) return `(?<=[«"“])${body}(?=[»"”])`;
+  // Con varias palabras vale el plural de la última («Lesser Desert Runes»):
+  // si no, el icono caía en mitad, en el nombre corto que lleva dentro.
+  const plural = /\p{L}$/u.test(name) ? PLURAL : "";
+  return `${NOT_AFTER_WORD}${body}${plural}${NOT_BEFORE_WORD}`;
 }
 
 const withoutPlural = (word: string): string[] => {
@@ -178,12 +202,20 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
 
   /** Gemas, únicos y equipo: solo tal como los escribe el juego. Clave con sus mayúsculas. */
   const strict = new Map<string, string>();
-  for (const [en, es, short] of input.art ?? []) {
+  /**
+   * Un único en español suele ser una frase corriente («De la nada», «El
+   * pacto», «Golpe mortal»): en un texto solo cuenta entre comillas, que es
+   * como lo escribe la web cuando nombra un objeto.
+   */
+  const quotedOnly = new Set<string>();
+  for (const [en, es, short, kind] of input.art ?? []) {
     const url = artUrl(short);
     for (const name of [en, es]) {
       if (name === null) continue;
       const key = plainSpaces(plainQuotes(name));
-      if (!loose.has(key.toLowerCase()) && !strict.has(key)) strict.set(key, url);
+      if (loose.has(key.toLowerCase()) || strict.has(key)) continue;
+      strict.set(key, url);
+      if (kind === "unique" && name === es && es !== en) quotedOnly.add(key);
     }
   }
 
@@ -218,13 +250,31 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
     return bases.get(base) ?? baseInside(base);
   };
 
-  if (exact.size === 0) return { split: (text) => [text], of, item };
+  /** Lo que tiene precio, por cualquiera de sus dos nombres. Primero todos los ingleses: son los que entiende poe.ninja. */
+  const priced = new Map<string, ItemNames>();
+  const pricedRows: ItemNames[] = [
+    ...input.icons.map(([en, es]) => ({ en, es })),
+    ...(input.art ?? []).filter(([, , , kind]) => kind === "unique").map(([en, es]) => ({ en, es })),
+  ];
+  for (const row of pricedRows) if (!priced.has(typedKey(row.en))) priced.set(typedKey(row.en), row);
+  for (const row of pricedRows) if (row.es !== null && !priced.has(typedKey(row.es))) priced.set(typedKey(row.es), row);
+  const names = (name: string): ItemNames | null =>
+    singularForms(typedKey(name))
+      .map((form) => priced.get(form))
+      .find((value) => value !== undefined) ?? null;
+
+  if (exact.size === 0) return { split: (text) => [text], of, item, names };
 
   const loosePatternAll =
     loose.size === 0
       ? null
       : new RegExp(`${NOT_AFTER_WORD}(?:${longestFirst(loose.keys()).map(loosePattern).join("|")})${NOT_BEFORE_WORD}`, "giu");
-  const strictPatternAll = strict.size === 0 ? null : new RegExp(longestFirst(strict.keys()).map(strictPattern).join("|"), "gu");
+  const strictPatternAll = strict.size === 0 ? null : new RegExp(
+          longestFirst(strict.keys())
+            .map((name) => strictPattern(name, quotedOnly.has(name)))
+            .join("|"),
+          "gu",
+        );
 
   const split: IconMatcher = (text) => {
     const found: Found[] = [];
@@ -238,7 +288,8 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
     }
     if (strictPatternAll !== null) {
       for (const match of text.matchAll(strictPatternAll)) {
-        const image = strict.get(plainSpaces(plainQuotes(match[0])));
+        const written = plainSpaces(plainQuotes(match[0]));
+        const image = strict.get(written) ?? strict.get(written.replace(/s$/, "")) ?? strict.get(written.replace(/es$/, ""));
         if (image !== undefined) found.push({ at: match.index ?? 0, text: match[0], image });
       }
     }
@@ -259,5 +310,5 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
     return pieces.length === 0 ? [text] : pieces;
   };
 
-  return { split, of, item };
+  return { split, of, item, names };
 }

@@ -104,7 +104,7 @@ const game = exportGame(patch, [
   { name: "BaseItemTypes", columns: ["Id", "Name", "ItemVisualIdentity"] },
   { name: "ItemVisualIdentity", columns: ["Id", "DDSFile"] },
   { name: "UniqueStashLayout", columns: ["WordsKey", "ItemVisualIdentityKey"] },
-  { name: "Words", columns: ["Text"] },
+  { name: "Words", columns: ["Text", "Text2"] },
 ]);
 const english = game.table("English", "BaseItemTypes");
 const spanish = game.table("Spanish", "BaseItemTypes");
@@ -184,9 +184,14 @@ const wordsEn = game.table("English", "Words");
 const wordsEs = game.table("Spanish", "Words");
 for (const row of game.table("English", "UniqueStashLayout")) {
   const word = typeof row.WordsKey === "number" ? row.WordsKey : -1;
-  const en = typeof wordsEn[word]?.Text === "string" ? (wordsEn[word]!.Text as string).trim() : "";
-  const esText = wordsEs[word]?.Text;
-  addArt(en, typeof esText === "string" && esText.trim() ? esText.trim() : null, artOf(row.ItemVisualIdentityKey), "unique");
+  // `Text2` es el nombre que se enseña; `Text` es siempre el inglés, también en
+  // la tabla en español. Hasta el 8-12 se leía `Text` en las dos y ningún único
+  // tenía nombre en español: «Abrazo de avaricia» se quedaba sin su dibujo.
+  const shown = (row: Record<string, unknown> | undefined, column: string): string =>
+    typeof row?.[column] === "string" ? (row[column] as string).trim() : "";
+  const en = shown(wordsEn[word], "Text2") || shown(wordsEn[word], "Text");
+  const es = shown(wordsEs[word], "Text2");
+  addArt(en, es || null, artOf(row.ItemVisualIdentityKey), "unique");
 }
 
 const artList = [...art.values()].sort((a, b) => a.en.localeCompare(b.en, "en"));

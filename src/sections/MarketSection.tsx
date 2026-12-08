@@ -38,8 +38,9 @@ import {
 } from "@/lib/format";
 import { GameIcon } from "@/components/GameIconText";
 import { useFormatLabels } from "@/lib/formatLabels";
-import { marketName } from "@/lib/marketNames";
-import { texts, useText } from "@/i18n/lang";
+import { useIconFinder } from "@/lib/gameIcons";
+import { marketLabel, marketQuery } from "@/lib/marketNames";
+import { texts, useLang, useText } from "@/i18n/lang";
 
 interface MarketSectionProps {
   meta: MetaResponse | null;
@@ -69,7 +70,7 @@ const TEXT = texts(
     chooseLeague: "Elige una liga",
     itemsToCheck: "Objetos a consultar",
     namesPlaceholder: "p. ej. Orbe exaltado, Orbe divino",
-    englishNamesHint: "Sin precio: poe.ninja usa los nombres en inglés. Prueba con el nombre en inglés tal cual sale en la wiki.",
+    englishNamesHint: "Sin precio: poe.ninja no lo tiene con ese nombre. Mira cómo se escribe en el juego o prueba en inglés.",
     useMyUniques: "Usar mis únicos",
     missingLeague: "Falta: elige una liga",
     missingItem: "Falta: escribe al menos un objeto",
@@ -188,7 +189,11 @@ export function MarketSection({
 }: MarketSectionProps) {
   const t = useText(TEXT);
   const labels = useFormatLabels();
+  const { lang } = useLang();
+  const finder = useIconFinder();
   const [namesText, setNamesText] = useState("");
+  // Lo que escribió el jugador, por si la lista de nombres del juego no ha llegado.
+  const [typedNames, setTypedNames] = useState<ReadonlyMap<string, string>>(() => new Map());
   const [undeclaredCurrency, setUndeclaredCurrency] =
     useState<CurrencyKind>(budget?.currency ?? "exalted");
   // El aviso de «falta algo» no puede aparecer antes de que el jugador toque
@@ -286,12 +291,11 @@ export function MarketSection({
                   setTouched(true);
                   return;
                 }
-                void market.queryPrices(
-                  league,
-                  // «Orbe exaltado» → «Exalted Orb»: poe.ninja solo sabe inglés.
-                  namesText.split(",").map((n) => marketName(n)),
-                  patch,
-                );
+                // «Orbe exaltado» → «Exalted Orb»: poe.ninja solo sabe inglés.
+                // La tabla vuelve a decir «Orbe exaltado».
+                const query = marketQuery(namesText, finder);
+                setTypedNames(query.typed);
+                void market.queryPrices(league, query.names, patch);
               }}
             >
               {loading ? (
@@ -406,7 +410,7 @@ export function MarketSection({
                       <div className="flex flex-col gap-1">
                         <span>
                           <GameIcon name={quote.itemName} />
-                          {quote.itemName}
+                          {marketLabel(quote.itemName, lang, finder, typedNames)}
                         </span>
                         <div className="flex flex-wrap gap-1">
                           {quote.fromCache && (
