@@ -598,6 +598,26 @@
     transition: transform 220ms ease 700ms, opacity 220ms ease 700ms;
   }
 
+  /* Al cargar la página entra con un respiro. La portada tarda un instante en
+     saber que lleva la mascota grande junto al título; sin esto, la de la
+     esquina se veía medio segundo y se iba. Solo cuenta mientras espera
+     (`backwards`): después manda lo que digan las demás reglas. */
+  .mentor-floating-shell {
+    animation: mentor-shell-enter 240ms ease 900ms backwards;
+  }
+
+  @keyframes mentor-shell-enter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mentor-floating-shell {
+      animation-duration: 1ms;
+    }
+  }
+
   /* Sobre un botón de la página («Cambiar habilidades», `data-mascot-lift`) sube
      lo justo para dejarlo a la vista, sin irse. Cuánto, lo dice
      ContextualMentor.tsx. Va antes que las reglas que la apartan: si toca

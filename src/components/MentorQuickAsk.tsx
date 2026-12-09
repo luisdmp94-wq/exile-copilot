@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
 import { texts, useText } from "@/i18n/lang";
 import { looksLikeGameItemText } from "@/lib/gameItemText";
-import { GameIconText } from "@/components/GameIconText";
 
 const TEXT = texts(
   {
@@ -75,7 +74,11 @@ export function MentorQuickAsk({
         data-testid="mentor-pregunta-rapida-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!canSend) return;
+          if (!canSend) {
+            // En la portada el botón no se apaga: sin texto, lleva a la caja.
+            document.getElementById("mentor-pregunta-rapida")?.focus();
+            return;
+          }
           onAsk(question.trim());
           setQuestion("");
         }}
@@ -102,7 +105,8 @@ export function MentorQuickAsk({
             onPasteItem(pasted);
           }}
         />
-        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
+        {/* En la portada es el botón principal: apagado parecía roto (9-12-2026). */}
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!large && !canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>
@@ -124,8 +128,7 @@ export function MentorQuickAsk({
             data-testid="mentor-ejemplo"
             onClick={() => onAsk(example)}
           >
-            {/* El icono del juego delante de la moneda que nombre la pregunta. */}
-            <span><GameIconText text={example} /></span>
+            {example}
           </Button>
         ))}
       </div>

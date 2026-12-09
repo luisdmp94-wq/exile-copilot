@@ -245,6 +245,11 @@ export function MentorMini() {
  */
 export function MentorHero() {
   const ref = useRef<HTMLSpanElement>(null);
+  // Antes de pintar: si se espera al observador, la de la esquina se ve un
+  // instante al cargar y luego se va (lo vio Luis al recargar, 10-12-2026).
+  useLayoutEffect(() => {
+    document.body.dataset.heroMascot = "visible";
+  }, []);
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
