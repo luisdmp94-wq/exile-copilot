@@ -2022,8 +2022,12 @@ export default function App() {
 
   // La bienvenida sustituye a los paneles vacíos, pero no debe aparecer mientras
   // se restaura un personaje guardado (si no, parpadearía antes de cargarlo).
+  // Si este navegador no recuerda ningún personaje, sale ya: esperar a que el
+  // servidor lo confirme pintaba «Restaurando tu último personaje…» una
+  // décima de segundo en cada visita nueva y en cada recarga (Luis, 10-12-2026).
+  const [rememberedAtLoad] = useState(hasRememberedCharacter);
   const showWelcome =
-    !hasProfile && !character.restoring && character.restorationError === null;
+    !hasProfile && (!character.restoring || !rememberedAtLoad) && character.restorationError === null;
 
   const evidenceSlot =
     selection.kind === "recommendation" || selection.kind === "journal" ? (
