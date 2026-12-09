@@ -38,6 +38,7 @@ import {
 } from "@/lib/format";
 import { GameIcon } from "@/components/GameIconText";
 import { useFormatLabels } from "@/lib/formatLabels";
+import { readablePrice } from "@/lib/marketPrice";
 import { useIconFinder } from "@/lib/gameIcons";
 import { marketLabel, marketQuery } from "@/lib/marketNames";
 import { texts, useLang, useText } from "@/i18n/lang";
@@ -103,6 +104,7 @@ const TEXT = texts(
     colChecked: "Consultado",
     notVerified: "No verificado",
     unverifiedValue: "Valor de referencia sin verificar",
+    under: (amount: string) => `menos de ${amount}`,
     contextSummary: "Afinar presupuesto y objetivo (opcional)",
     contextBody1: "Este contexto ayuda a interpretar los resultados, pero no hace falta para consultar precios.",
     contextBody2: "Un dato sin verificar nunca se presenta como una compra segura.",
@@ -155,6 +157,7 @@ const TEXT = texts(
     colChecked: "Checked",
     notVerified: "Not verified",
     unverifiedValue: "Reference value, not verified",
+    under: (amount: string) => `under ${amount}`,
     contextSummary: "Fine-tune budget and goal (optional)",
     contextBody1: "This helps read the results, but you don't need it to check prices.",
     contextBody2: "Unverified data is never shown as a safe buy.",
@@ -399,12 +402,22 @@ export function MarketSection({
                 <TableRow>
                   <TableHead>{t.colItem}</TableHead>
                   <TableHead className="text-right">{t.colPrice}</TableHead>
-                  <TableHead>{t.colCurrency}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t.colCurrency}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t.colChecked}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {prices.quotes.map((quote) => (
+                {prices.quotes.map((quote) => {
+                  // «0,001 Divino» no se entiende: lo barato se dice en la moneda pequeña.
+                  const shown = quote.value === null ? null : readablePrice(quote.value, quote.currency, prices.rates?.values ?? null);
+                  const amount = shown === null ? "" : shown.under ? t.under(formatNumber(shown.amount)) : formatNumber(shown.amount);
+                  const currency = shown?.currency ?? quote.currency;
+                  // El precio tal como llega, para quien quiera la cifra exacta.
+                  const exact =
+                    shown !== null && quote.value !== null && (shown.converted || shown.under)
+                      ? `${quote.value.toLocaleString(lang === "en" ? "en-GB" : "es-ES", { maximumSignificantDigits: 3 })} ${labels.currency[quote.currency]}`
+                      : undefined;
+                  return (
                   <TableRow key={quote.itemName}>
                     <TableCell className="font-medium">
                       <div className="flex flex-col gap-1">
@@ -432,29 +445,38 @@ export function MarketSection({
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right" data-testid="market-precio">
                       {quote.value === null ? (
                         <span className="text-muted-foreground">{t.notVerified}</span>
                       ) : quote.verified ? (
-                        formatNumber(quote.value)
+                        <span title={exact}>{amount}</span>
                       ) : (
                         <span
                           className="text-muted-foreground/70"
-                          title={t.unverifiedValue}
+                          title={exact ? `${t.unverifiedValue} · ${exact}` : t.unverifiedValue}
                         >
-                          ~{formatNumber(quote.value)}
+                          ~{amount}
+                        </span>
+                      )}
+                      {/* En un móvil la columna de la moneda no cabía (se veía «Mo» y el
+                          icono): la moneda va debajo de la cifra. */}
+                      {quote.value !== null && (
+                        <span className="block text-xs font-normal text-muted-foreground sm:hidden" data-testid="market-moneda-movil">
+                          <GameIcon name={CURRENCY_ICON_NAME[currency] ?? ""} />
+                          {labels.currency[currency]}
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <GameIcon name={CURRENCY_ICON_NAME[quote.currency] ?? ""} />
-                      {labels.currency[quote.currency]}
+                    <TableCell className="hidden whitespace-nowrap sm:table-cell" data-testid="market-moneda">
+                      <GameIcon name={CURRENCY_ICON_NAME[currency] ?? ""} />
+                      {labels.currency[currency]}
                     </TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">
                       {formatDateTime(quote.fetchedAt)}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
             {prices.quotes.some((quote) => quote.value === null) && (
