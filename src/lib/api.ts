@@ -109,6 +109,13 @@ function slowMessage(): string {
     : "El servidor tardó demasiado en responder. Inténtalo de nuevo.";
 }
 
+/** El servidor contestó con un fallo que no explica: sin código técnico a la vista. */
+function serverErrorMessage(): string {
+  return pageLang() === "en"
+    ? "The server didn't answer properly. Please try again in a moment."
+    : "El servidor no ha respondido bien. Inténtalo de nuevo en un momento.";
+}
+
 function offlineMessage(): string {
   return pageLang() === "en"
     ? "We couldn't reach Exile Copilot. Check your connection and try again in a moment."
@@ -237,7 +244,7 @@ async function request<S extends z.ZodTypeAny>(
         );
       }
       throw new ApiRequestError(
-        `Error del servidor (HTTP ${res.status})`,
+        serverErrorMessage(),
         res.status,
         undefined,
         res.headers.get("x-request-id") ?? undefined,
@@ -250,8 +257,10 @@ async function request<S extends z.ZodTypeAny>(
         .slice(0, 3)
         .map((issue) => `${issue.path.join(".") || "(raíz)"}: ${issue.message}`)
         .join("; ");
+      // El detalle es para quien arregla la web, no para el jugador.
+      console.warn(`Respuesta inesperada del servidor en ${path} — ${issues}`);
       throw new ApiRequestError(
-        `Respuesta inesperada del servidor en ${path} — ${issues}`,
+        serverErrorMessage(),
         res.status,
         undefined,
         res.headers.get("x-request-id") ?? undefined,
