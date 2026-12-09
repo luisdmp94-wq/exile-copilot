@@ -2722,7 +2722,6 @@ export default function App() {
                     <Compass className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="rotulo-seccion text-primary/70">Plan</p>
                     <h2
                       id="operaciones-titulo"
                       className="dossier-title text-2xl font-semibold text-foreground"
@@ -2853,7 +2852,6 @@ export default function App() {
                     <Hammer className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="rotulo-seccion text-primary/70">{t.crafting}</p>
                     <h2
                       id="crafting-area-titulo"
                       className="dossier-title text-2xl font-semibold text-foreground"

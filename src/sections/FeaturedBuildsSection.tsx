@@ -6,7 +6,6 @@ import {
   ExternalLink,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Target,
 } from "lucide-react";
 import {
@@ -38,7 +37,6 @@ const TEXT = texts(
       unknown: "Coste sin verificar",
     } as Record<FeaturedBuild["budgetBand"], string>,
     externalSource: "fuente externa",
-    kicker: "Selección de la temporada",
     title: "10 builds destacadas",
     verifiedCount: (count: number, slots: number) => `${count} / ${slots} verificadas`,
     tenSlots: "10 plazas",
@@ -81,7 +79,6 @@ const TEXT = texts(
       unknown: "Cost not verified",
     } as Record<FeaturedBuild["budgetBand"], string>,
     externalSource: "external source",
-    kicker: "This season's picks",
     title: "10 featured builds",
     verifiedCount: (count: number, slots: number) => `${count} / ${slots} verified`,
     tenSlots: "10 slots",
@@ -187,11 +184,7 @@ export function FeaturedBuildsSection({
       >
         <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none sm:px-6">
           <span>
-            <span className="rotulo-seccion flex items-center gap-2 text-primary/80">
-              <Sparkles className="size-4" aria-hidden="true" />
-              {t.kicker}
-            </span>
-            <span className="dossier-title mt-1 block text-xl font-semibold text-foreground">
+            <span className="dossier-title block text-xl font-semibold text-foreground">
               {t.title}
             </span>
           </span>
@@ -231,11 +224,7 @@ export function FeaturedBuildsSection({
       <header className="border-b border-border/70 px-6 py-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="rotulo-seccion flex items-center gap-2 text-primary/80">
-              <Sparkles className="size-4" aria-hidden="true" />
-              {t.kicker}
-            </p>
-            <h2 className="dossier-title mt-1 text-xl font-semibold text-foreground">
+            <h2 className="dossier-title text-xl font-semibold text-foreground">
               {t.title}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Coins, Database, Loader2, PackageSearch, Radar, WalletCards } from "lucide-react";
+import { Coins, Loader2, PackageSearch, Radar, WalletCards } from "lucide-react";
 import type { MetaResponse } from "@shared/api.js";
 import type {
   Budget,
@@ -66,7 +66,6 @@ const TEXT = texts(
   {
     kicker: "Mercado",
     title: "Cuánto cuesta cada cosa hoy",
-    query: "Consulta",
     league: "Liga",
     chooseLeague: "Elige una liga",
     itemsToCheck: "Objetos a consultar",
@@ -119,7 +118,6 @@ const TEXT = texts(
   {
     kicker: "Market",
     title: "What things cost today",
-    query: "Price check",
     league: "League",
     chooseLeague: "Choose a league",
     itemsToCheck: "Items to check",
@@ -234,10 +232,6 @@ export function MarketSection({
       </CardHeader>
       <CardContent className="flex flex-col gap-5 px-4 py-5 sm:gap-6 sm:p-6">
         <div className="market-console flex flex-col gap-3 p-4 sm:p-5">
-          <p className="rotulo-seccion flex items-center gap-2 text-primary/70">
-            <Database className="size-4" aria-hidden="true" />
-            {t.query}
-          </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(10rem,0.65fr)_minmax(0,1.35fr)]">
             <div className="intel-field">
               <Label htmlFor="market-league">{t.league}</Label>
