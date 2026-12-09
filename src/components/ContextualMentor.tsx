@@ -237,6 +237,37 @@ export function MentorMini() {
   );
 }
 
+/**
+ * La mascota grande junto al título de la portada (9-12-2026): es lo único
+ * propio que se ve en la primera pantalla. Mientras está a la vista, la
+ * flotante de la esquina se aparta (`body[data-hero-mascot]`, en index.css)
+ * para que no haya dos iguales; vuelve al bajar o al abrir la conversación.
+ */
+export function MentorHero() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) document.body.dataset.heroMascot = "visible";
+        else delete document.body.dataset.heroMascot;
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      delete document.body.dataset.heroMascot;
+    };
+  }, []);
+  return (
+    <span ref={ref} className="mentor-mini" data-size="hero" aria-hidden="true" data-testid="portada-mascota">
+      <MentorRobot state="ready" source="guide" />
+    </span>
+  );
+}
+
 /** Se decide una vez, al cargar: en Navidad, o con `?gorro=1` para verlo antes. */
 const SHOW_CHRISTMAS_HAT =
   typeof window !== "undefined" && (isChristmasSeason(new Date()) || hatRequested(window.location.search));

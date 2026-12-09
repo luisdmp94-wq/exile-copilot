@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Las cifras de los títulos. El «1» de Marcellus parece una «I» y el «0» una
+ * «O»: «10 builds» se leía «IO builds». Solo los números salen de Gilda
+ * Display, que casa con ella; el navegador la baja si un título lleva cifras.
+ */
+@font-face {
+  font-family: "Titulo Cifras";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/gilda-display/files/gilda-display-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -186,11 +200,29 @@
     background: hsl(var(--card));
   }
 
-  /** Antes una serif de expediente; ahora la misma Inter, con más peso. */
-  .dossier-title {
-    font-family: inherit;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+  /**
+   * Los títulos llevan letra propia (9-12-2026): Marcellus, de trazo grabado,
+   * que recuerda a la del juego. Con Inter en todo, la web parecía una más de
+   * las hechas con IA. Solo tiene un peso: sin negrita falsa.
+   *
+   * La llevan también los títulos de sección (h1-h3 de 18 px o más) sin tocar
+   * cada componente; los subtítulos pequeños siguen en Inter.
+   */
+  .dossier-title,
+  .titulo-juego,
+  :is(h1, h2, h3):is(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl) {
+    font-family: "Titulo Cifras", "Marcellus", Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0;
+  }
+
+  /**
+   * Filas de la portada: sin caja. Una línea fina arriba las separa; el marco
+   * queda para el Mentor y «Empiezo de cero», que son las dos puertas.
+   */
+  .fila-portada {
+    @apply border-t border-border/70 px-1 pt-4;
   }
 
   /**
@@ -386,6 +418,20 @@
     display: none;
   }
 
+  /** En la portada, junto al título del Mentor: es lo único nuestro que se ve. */
+  .mentor-mini[data-size="hero"] .mentor-robot {
+    width: 4.4rem;
+    height: 5rem;
+    filter: drop-shadow(0 0.5rem 0.7rem hsl(228 30% 2% / 0.5));
+  }
+
+  @media (min-width: 640px) {
+    .mentor-mini[data-size="hero"] .mentor-robot {
+      width: 7.4rem;
+      height: 8.4rem;
+    }
+  }
+
   .mentor-robot__art {
     position: absolute;
     z-index: 1;
@@ -579,6 +625,15 @@
   .mentor-floating-shell[data-collapsed="true"][data-aside="true"]:not(:has(:focus-visible)),
   body:has([data-mascot-aside]:active) .mentor-floating-shell[data-collapsed="true"]:not(:has(:focus-visible)),
   body:has([data-mascot-aside] :focus-visible) .mentor-floating-shell[data-collapsed="true"]:not(:has(:focus-visible)) {
+    transform: translateY(calc(100% + 2rem));
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0ms;
+  }
+
+  /* En la portada la mascota ya está, grande, junto al título del Mentor: la de
+     la esquina se aparta mientras esa se ve, salvo que tenga algo que decir. */
+  body[data-hero-mascot="visible"] .mentor-floating-shell[data-collapsed="true"][data-speaking="false"]:not(:has(:focus-visible)) {
     transform: translateY(calc(100% + 2rem));
     opacity: 0;
     pointer-events: none;

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
 import { texts, useText } from "@/i18n/lang";
 import { looksLikeGameItemText } from "@/lib/gameItemText";
+import { GameIconText } from "@/components/GameIconText";
 
 const TEXT = texts(
   {
@@ -107,7 +108,7 @@ export function MentorQuickAsk({
         </Button>
       </form>
       {onPasteItem && !examplesOnly && (
-        <p className="text-xs text-muted-foreground" data-testid="mentor-pegar-pieza-pista">
+        <p className={large ? "text-sm text-muted-foreground" : "text-xs text-muted-foreground"} data-testid="mentor-pegar-pieza-pista">
           {t.pasteHint}
         </p>
       )}
@@ -123,7 +124,8 @@ export function MentorQuickAsk({
             data-testid="mentor-ejemplo"
             onClick={() => onAsk(example)}
           >
-            {example}
+            {/* El icono del juego delante de la moneda que nombre la pregunta. */}
+            <span><GameIconText text={example} /></span>
           </Button>
         ))}
       </div>

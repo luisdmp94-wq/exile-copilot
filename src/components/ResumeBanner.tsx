@@ -36,13 +36,15 @@ interface ResumeBannerProps {
   /** El acto del personaje, si se sabe: manda sobre la última guía abierta. */
   characterAct?: CharacterAct | null;
   className?: string;
+  /** En la portada va como fila, sin caja (9-12-2026: menos cajas iguales). */
+  plain?: boolean;
 }
 
 /**
  * «Sigues por aquí»: el acto y la zona en la que iba, con un botón para
  * seguir. Solo sale si ha marcado algo en una ruta o abierto una guía.
  */
-export function ResumeBanner({ onContinue, characterAct = null, className }: ResumeBannerProps) {
+export function ResumeBanner({ onContinue, characterAct = null, className, plain = false }: ResumeBannerProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const act = characterAct?.act ?? null;
@@ -67,7 +69,8 @@ export function ResumeBanner({ onContinue, characterAct = null, className }: Res
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-primary/35 bg-primary/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+        plain ? "fila-portada" : "rounded-xl border border-primary/35 bg-primary/[0.06] px-4 py-3",
         className,
       )}
       aria-label={t.kicker}
@@ -76,7 +79,7 @@ export function ResumeBanner({ onContinue, characterAct = null, className }: Res
       <div className="flex min-w-0 items-start gap-3">
         <BookOpen className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t.kicker}</p>
+          <p className="text-sm font-semibold text-primary">{t.kicker}</p>
           <p className="text-sm font-semibold text-foreground">
             {point.starting ? t.starting(point.actLabel) : t.progress(point.actLabel, point.done, point.total)}
           </p>

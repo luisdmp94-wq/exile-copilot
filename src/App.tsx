@@ -67,7 +67,7 @@ import {
 } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader } from "@/components/AppHeader";
-import { ContextualMentor } from "@/components/ContextualMentor";
+import { ContextualMentor, MentorHero } from "@/components/ContextualMentor";
 import { DataPrivacyDialog } from "@/components/DataPrivacyDialog";
 import { ReportProblemDialog, ReportProblemLink } from "@/components/ReportProblemDialog";
 import { DonationLink } from "@/components/DonationLink";
@@ -248,6 +248,7 @@ function OverlayDoorCard({
   onOpen,
   testId,
   className,
+  plain = false,
 }: {
   title: string;
   testing: string;
@@ -257,11 +258,14 @@ function OverlayDoorCard({
   /** El botón lleva este id; la tarjeta, el mismo con «-tarjeta». */
   testId: string;
   className?: string;
+  /** En la portada va como fila, sin caja (9-12-2026: menos cajas iguales). */
+  plain?: boolean;
 }) {
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+        plain ? "fila-portada" : "rounded-xl border border-border bg-card px-4 py-3",
         className,
       )}
       aria-label={title}
@@ -2213,6 +2217,7 @@ export default function App() {
                   onOpenChange={setMentorBriefingOpen}
                   title={t.doorTitle}
                   lead={t.doorLead}
+                  heroArt={<MentorHero />}
                   askSlot={
                     <MentorQuickAsk
                       examplesOnly={mentorBriefingOpen}
@@ -2254,7 +2259,7 @@ export default function App() {
                 >
                   <Sprout className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-semibold text-foreground">{t.doorZero}</span>
+                    <span className="titulo-juego block text-xl text-foreground">{t.doorZero}</span>
                     <span className="mt-1 flex flex-col gap-0.5" data-testid="portada-como-se-usa">
                       {t.doorZeroSteps.map((step, index) => (
                         <span key={step} className="flex gap-2 text-sm text-muted-foreground">
@@ -2266,7 +2271,7 @@ export default function App() {
                   </span>
                   <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 </button>
-                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} />
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
                 {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
                     enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
                     a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
@@ -2277,8 +2282,9 @@ export default function App() {
                   go={t.doorOverlayGo}
                   onOpen={openVentanita}
                   testId="portada-ventanita"
+                  plain
                 />
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
+                <div className="fila-portada flex flex-wrap items-center gap-x-5 gap-y-2 !pt-2 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
                     className="py-2 font-semibold text-primary underline-offset-4 hover:underline"
@@ -2303,7 +2309,7 @@ export default function App() {
                   </button>
                 </div>
                 <details
-                  className="group rounded-xl border border-border/70 bg-card/40"
+                  className="group border-t border-border/70"
                   data-testid="portada-mas"
                   open={moreToolsOpen}
                   onToggle={(event) => {
@@ -2317,11 +2323,11 @@ export default function App() {
                     }
                   }}
                 >
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-1 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
                     {t.doorMore}
                     <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
-                  <div className="flex flex-col gap-4 border-t border-border/60 px-3 pb-4">
+                  <div className="flex flex-col gap-4 pb-4">
                 <WelcomePanel
                   compact
                   loadingDemo={character.busy === "demo"}

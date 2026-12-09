@@ -175,9 +175,12 @@ export function WelcomePanel({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="intenciones-iniciales">
+        {/* Filas, no cajas (9-12-2026): tres cajas con su icono en un círculo, una
+            debajo de otra, era el aspecto de serie de una web hecha con IA. */}
+        <div className="flex flex-col divide-y divide-border/70" data-testid="intenciones-iniciales">
           {INTENCIONES.map(({ icon: Icon, action }) => {
             const { titulo, texto, cta } = t.intents[action];
+            const primary = action === PRIMARY_ACTION;
             return (
             <button
               key={action}
@@ -191,59 +194,52 @@ export function WelcomePanel({
                     : "bienvenida-objeto"
               }
               data-intent={action}
-              data-primary={action === PRIMARY_ACTION ? "true" : undefined}
-              className={`group flex flex-col items-start rounded-md p-4 text-left transition-all hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transform-none motion-reduce:transition-none sm:p-5 ${
-                action === PRIMARY_ACTION
-                  ? "superficie-accion gap-2 border-primary/70 bg-primary/[0.08] sm:col-span-2 lg:min-h-32 lg:flex-row lg:items-center lg:gap-3"
-                  : "min-h-24 gap-2 border border-border/80 bg-background/65 hover:border-primary/50 hover:bg-primary/[0.04]"
-              }`}
+              data-primary={primary ? "true" : undefined}
+              className="group flex flex-wrap items-center gap-x-3 gap-y-2 px-1 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring first:pt-1"
             >
-              <span className="grid size-9 place-items-center rounded-full border border-primary/35 bg-primary/10 text-primary sm:size-10">
-                <Icon className="size-4 sm:size-5" aria-hidden="true" />
+              <Icon className="size-6 shrink-0 self-start text-primary" aria-hidden="true" />
+              <span className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
+                <span className="titulo-juego text-xl text-foreground group-hover:text-primary">{titulo}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{texto}</span>
               </span>
-              <span className={action === PRIMARY_ACTION ? "flex flex-1 flex-col gap-1" : "flex flex-col gap-0.5"}>
-                <span className="text-lg font-semibold text-foreground sm:text-xl">{titulo}</span>
-                <span className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{texto}</span>
-              </span>
-              <span className={`flex items-center gap-2 text-xs font-semibold ${
-                action === PRIMARY_ACTION
-                  ? "mt-auto min-h-11 rounded-md bg-primary px-4 text-primary-foreground lg:mt-0"
-                  : "mt-auto text-primary"
+              <span className={`flex shrink-0 items-center gap-2 text-sm font-semibold max-sm:ml-9 ${
+                primary
+                  ? "min-h-10 rounded-md bg-primary px-4 text-primary-foreground"
+                  : "min-h-10 text-primary"
               }`}>
-                {action === "import" && <Upload className="size-3.5" aria-hidden="true" />}
+                {action === "import" && <Upload className="size-4" aria-hidden="true" />}
                 {cta}
-                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
               </span>
             </button>
             );
           })}
+          {onOpenGuides && (
+            <button
+              type="button"
+              onClick={onOpenGuides}
+              className="group flex items-center gap-3 px-1 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="bienvenida-guias"
+            >
+              <BookOpen className="size-6 shrink-0 self-start text-primary" aria-hidden="true" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="titulo-juego text-xl text-foreground group-hover:text-primary">{t.guideTitle}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{t.guideText}</span>
+              </span>
+              <ArrowRight className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        {onOpenGuides && (
-          <button
-            type="button"
-            onClick={onOpenGuides}
-            className="group flex items-center gap-3 rounded-md border border-border/80 bg-background/65 px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            data-testid="bienvenida-guias"
-          >
-            <BookOpen className="size-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-semibold text-foreground">{t.guideTitle}</span>
-              <span className="text-xs text-muted-foreground">{t.guideText}</span>
-            </span>
-            <ArrowRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-          </button>
-        )}
-
         {onOpenTool && (
-          <div className="flex flex-wrap items-center gap-2" data-testid="bienvenida-herramientas">
-            <span className="text-xs text-muted-foreground sm:text-sm">{t.toolsLead}</span>
+          <div className="flex flex-wrap items-center gap-2 px-1" data-testid="bienvenida-herramientas">
+            <span className="text-sm text-muted-foreground">{t.toolsLead}</span>
             {(Object.keys(t.tools) as Array<keyof typeof t.tools>).map((tool) => (
               <button
                 key={tool}
                 type="button"
                 onClick={() => onOpenTool(tool)}
-                className="min-h-9 rounded-full border border-border/80 bg-background/65 px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+                className="min-h-9 rounded-md border border-border bg-background/65 px-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-testid={`bienvenida-herramienta-${tool}`}
               >
                 {t.tools[tool]}
@@ -309,7 +305,7 @@ export function WelcomePanel({
         )}
 
         <div
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/55 pt-3 text-xs text-muted-foreground"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/70 px-1 pt-3 text-sm text-muted-foreground"
           data-testid="bienvenida-ayuda-secundaria"
         >
           <span>{t.tryFirst}</span>

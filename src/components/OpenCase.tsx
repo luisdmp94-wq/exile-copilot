@@ -314,6 +314,7 @@ export function MentorBriefing({
   title,
   lead,
   hero = false,
+  heroArt,
 }: {
   children: ReactNode;
   open: boolean;
@@ -323,6 +324,8 @@ export function MentorBriefing({
   lead?: string;
   /** En la portada es lo único de la primera pantalla: título grande y más aire. */
   hero?: boolean;
+  /** La mascota junto al título de la portada; se va al abrir la conversación. */
+  heroArt?: ReactNode;
   /**
    * La caja para preguntar y sus ejemplos. Va en la misma tarjeta, debajo, y
    * se ve con la conversación cerrada: es lo primero de la página (28-11-2026,
@@ -348,12 +351,14 @@ export function MentorBriefing({
           }
           data-testid="mentor-briefing-toggle"
         >
-          <span>
+          <span className={hero ? "flow-root min-w-0 flex-1" : undefined}>
+            {/* Flota a la derecha: el título la rodea y la frase de debajo recupera el ancho. */}
+            {hero && heroArt && <span className="float-right -mt-1 ml-3 group-open:hidden sm:-mt-3 sm:ml-6">{heroArt}</span>}
             <span
               id="mentor-briefing-titulo"
               className={
                 hero
-                  ? "dossier-title block text-3xl font-semibold leading-tight text-foreground group-open:text-lg sm:text-5xl sm:group-open:text-xl"
+                  ? "dossier-title block text-balance text-3xl font-semibold leading-tight text-foreground group-open:text-lg sm:text-5xl sm:group-open:text-xl"
                   : "dossier-title block text-lg font-semibold text-foreground"
               }
             >
