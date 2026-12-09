@@ -228,7 +228,7 @@ const SAYS_NEW_PATTERNS: readonly RegExp[] = [
 ];
 /** Pregunta por dónde empezar, diga o no que es nuevo. */
 const ASKS_WHERE_TO_START =
-  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b/;
+  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bque hago (?:lo )?primero (?:cuando|al) (?:entro|entrar|empiezo|empezar)\b|\bque hago (?:cuando|al) (?:entro|entrar|empiezo|empezar) (?:al |en el )?juego\b|\bwhat (?:do|should) i do (?:first )?when i (?:start|join|log in)\b/;
 
 /**
  * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
@@ -2137,7 +2137,10 @@ async function buildAnswer(
     if (focus === "survival") {
       // «El verdugo me mata»: nombra a un jefe de una guía, así que contesta
       // la guía y no el «sin ver tu personaje no sé por qué mueres» (3-12-2026).
-      if (deps.guides && (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0) {
+      // «El jefe del acto 1 me mata siempre» (9-12-2026) tampoco lo nombra, pero dice cuál es.
+      const actBoss =
+        /\b(?:jefe|jefa|boss)\b.*\b(?:acto|act) [1-6]\b|\b(?:acto|act) [1-6]\b.*\b(?:jefe|jefa|boss)\b/.test(normalizedQuestion);
+      if (deps.guides && (actBoss || (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0)) {
         const finalBoss = answerFinalBossQuestion(deps.guides, options.question, lang);
         if (finalBoss !== null) return verbatimAnswer(options, normalizedQuestion, finalBoss);
         const namedBoss = answerGuideQuestion(deps.guides, options.question, lang);

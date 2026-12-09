@@ -14,6 +14,7 @@ import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { maxGemLevelFor, reviewCharacter } from "../../shared/quickReview.js";
 import { RETIRED_SUPPORTS_SOURCE, isRetiredSupport, retiredSupportFate } from "../../shared/retiredSupports.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import type { AdviceLang, GemAttribute, GemSkill, GemSupport } from "../../shared/supportGemAdvice.js";
 import {
   findSkillAnyLang,
@@ -24,6 +25,7 @@ import {
 import { damageSkillsOf, playStyleOf, wastedGearLines, type DamageSkill } from "./damageSkills.js";
 import { isSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
 import { shownDate } from "./leagueOneZero.js";
+import { isLootFilterQuestion } from "./lootFilter.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const ROMAN_VALUE: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5 };
@@ -564,6 +566,8 @@ export function answerSupportCompareQuestion(
   lang: AdviceLang,
 ): string | null {
   const q = normalizeQuestion(question);
+  // «¿Qué filtro de botín uso?» (9-12-2026) es el filtro del suelo, no la asistencia «Botín».
+  if (isLootFilterQuestion(` ${q} `)) return null;
   const family = supportFamilyIn(gems, q);
   if (!family) return null;
   const en = lang === "en";
@@ -663,10 +667,14 @@ export function answerCurseQuestion(
   const usesBlasphemy = blasphemy !== null && socketed.has(normalizeQuestion(blasphemy.name));
   const name = (skill: GemSkill) => localizeSkill(skill, lang, gems.locale).name;
 
+  // Sin personaje (9-12-2026) no se dice «no veo ninguna en tu personaje»: no hay personaje que mirar.
+  const noCharacter = profile === null || isVisitorProfile(profile);
   const have =
-    mine.length > 0
+    mine.length === 0 && noCharacter
+      ? ""
+      : mine.length > 0
       ? en
-        ? `You have: ${mine.map(name).join(", ")}${usesBlasphemy ? ` (and ${name(blasphemy!)})` : ""}.`
+        ? `You have:${mine.map(name).join(", ")}${usesBlasphemy ? ` (and ${name(blasphemy!)})` : ""}.`
         : `Llevas: ${mine.map(name).join(", ")}${usesBlasphemy ? ` (y ${name(blasphemy!)})` : ""}.`
       : en
         ? "I don't see any curse on your character."
@@ -680,7 +688,7 @@ export function answerCurseQuestion(
   };
   const list =
     others.length > 0
-      ? `${en ? "The other curses in the game:" : "Las otras maldiciones que hay en el juego:"}\n${others.map(line).join("\n")}`
+      ? `${mine.length === 0 ? (en ? "The curses in the game:" : "Las maldiciones que hay en el juego:") : en ? "The other curses in the game:" : "Las otras maldiciones que hay en el juego:"}\n${others.map(line).join("\n")}`
       : "";
 
   // Lo que dice la propia Blasfemia de añadir otra: se cita, no se resume.

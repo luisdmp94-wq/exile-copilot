@@ -666,7 +666,8 @@ const CURRENCY_ASKS: ReadonlyArray<{ slug: string; asks: RegExp; tipEs?: RegExp;
   { slug: "Scroll_of_Wisdom", asks: /\bpergaminos?\b|\bscrolls? of wisdom\b|\bwisdom scrolls?\b/ },
   { slug: "Orb_of_Transmutation", asks: /\btransmutacion\b|\btransmutation\b|\btransmutes?\b/, tipEs: /transmutaci[oó]n/i, tipEn: /transmutation/i },
   { slug: "Orb_of_Augmentation", asks: /\borbes? de aumento\b|\baugmentation\b|\baugment orbs?\b/, tipEs: /orbe de aumento/i, tipEn: /augmentation/i },
-  { slug: "Regal_Orb", asks: /\bregios?\b|\bregal(?:es)?\b/, tipEs: /orbes? regios?/i, tipEn: /regal orbs?/i },
+  // «Orbe de regalía» (9-12-2026): así lo llaman muchos jugadores, por el inglés «Regal».
+  { slug: "Regal_Orb", asks: /\bregios?\b|\bregal(?:es)?\b|\bregalias?\b/, tipEs: /orbes? regios?/i, tipEn: /regal orbs?/i },
   { slug: "Orb_of_Alchemy", asks: /\balquimia\b|\balchemy\b|\balchs?\b/ },
   { slug: "Chaos_Orb", asks: /\borbes? del? caos\b|\bchaos orbs?\b/ },
   { slug: "Vaal_Orb", asks: /\borbes? vaal\b|\bvaal orbs?\b/ },

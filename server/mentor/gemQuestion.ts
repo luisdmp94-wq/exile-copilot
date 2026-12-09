@@ -47,7 +47,9 @@ export function isSupportSocketQuestion(normalizedQuestion: string): boolean {
   const supports = /\b(asistencias?|soportes?|apoyo|gemas?|supports?|gems?)\b/.test(q);
   const more =
     /\b(mas|consigo|conseguir|consiguen|saco|sacar|abro|abrir|anado|anadir|desbloqueo|desbloquear|aumento|aumentar|tercer|cuarto|quinto)\b/.test(q) ||
-    /\b(more|get|add|unlock|extra|another|third|fourth|fifth)\b/.test(q);
+    /\b(more|get|add|unlock|extra|another|third|fourth|fifth)\b/.test(q) ||
+    // «¿Cuántos huecos de asistencia puedo tener?» (9-12-2026): la misma respuesta, que dice 3, 4 y 5.
+    /\b(cuantos|cuantas|maximo|how many|max|maximum)\b/.test(q);
   return sockets && supports && more;
 }
 

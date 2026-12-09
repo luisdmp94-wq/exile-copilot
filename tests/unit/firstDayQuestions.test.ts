@@ -199,6 +199,42 @@ describe("clase y arma: no elige por el jugador", () => {
   });
 });
 
+describe("preguntas de jugador nuevo que se entendían mal (9-12-2026)", () => {
+  it("«orbe de regalía» es el Orbe regio", async () => {
+    expect((await asVisitor("para que sirve un orbe de regalia")).answer).toMatch(/^Orbe regio, con las palabras del juego/);
+  });
+
+  it("«¿qué filtro de botín uso?» es el filtro del suelo, no la asistencia «Botín»", async () => {
+    expect((await asVisitor("que filtro de botin uso")).answer).toMatch(/^Un filtro de botín esconde/);
+    expect((await asVisitor("que asistencia botin pongo, la 1 o la 2")).answer).toMatch(/^Botín, por grados/);
+  });
+
+  it("«¿cuántos huecos de asistencia puedo tener?» son los orbes de joyero", async () => {
+    expect((await asVisitor("cuantos huecos de asistencia puedo tener")).answer).toMatch(/^Los huecos \(engarces\) de asistencia/);
+  });
+
+  it("«¿qué es el maná y por qué se me acaba?» es quedarse sin maná", async () => {
+    expect((await asVisitor("que es el maná y por que se me acaba")).answer).toMatch(/^Te quedas sin maná/);
+  });
+
+  it("«¿qué hago primero cuando entro al juego?» son los primeros pasos, no «necesito tu equipo»", async () => {
+    expect((await asVisitor("que hago primero cuando entro al juego")).answer).toMatch(/^Bienvenido\. Para empezar/);
+  });
+
+  it("«el jefe del acto 1 me mata siempre» cuenta cómo pelea ese jefe", async () => {
+    const boss = (await asVisitor("como mato al jefe del acto 1")).answer;
+    expect((await asVisitor("el jefe del acto 1 me mata siempre")).answer).toBe(boss);
+    // Sin jefe, lo de siempre.
+    expect((await asVisitor("me matan mucho en el acto 2 que hago")).answer).toMatch(/^Sin ver tu personaje no sé por qué mueres/);
+  });
+
+  it("sin personaje, las maldiciones no dicen «no veo ninguna en tu personaje»", async () => {
+    const answer = (await asVisitor("que son las maldiciones")).answer;
+    expect(answer).toMatch(/^Las maldiciones que hay en el juego:/);
+    expect(answer).not.toContain("tu personaje");
+  });
+});
+
 describe("resistencias, defensas y frascos: con las palabras del juego", () => {
   it("«¿Qué hago con las runas?» dice dónde van y cuál tapa cada resistencia, sin pedir el equipo (8-12-2026)", async () => {
     const visitor = (await asVisitor("que hago con las runas")).answer;
