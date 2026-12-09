@@ -20,6 +20,13 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://exilecopilot.com/og/exile-copilot.jpg" />
     <!-- social:end -->
+    <!-- Las letras y la mascota se piden a la vez que el programa. Si se piden
+         cuando ya hay algo pintado, la portada sale una décima con otra letra
+         y sin mascota, y luego salta (lo vio Luis al recargar, 10-12-2026). -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/gilda-display/files/gilda-display-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" />
+    <link rel="preload" as="image" type="image/webp" href="/mascot/copiloto-sin-ojos.webp" />
   </head>
   <body>
     <div id="root"></div>
