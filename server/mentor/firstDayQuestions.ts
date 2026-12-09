@@ -1141,7 +1141,8 @@ const CRAFT_BASICS = ["Orb_of_Transmutation", "Orb_of_Augmentation", "Regal_Orb"
  * no por las monedas. La web la tiene, en la pestaña «Crafting».
  */
 const CRAFT_GUIDE =
-  /\b(?:guias?|tutorial(?:es)?|lecciones|curso|paso a paso|guides?|lessons?|course|step by step|workflow|roadmap|flowchart|walkthrough)\b/;
+  // «¿Me enseñas a craftear?» (9-12-2026) también pide la guía: «ñ» ya plegada a «n».
+  /\b(?:guias?|tutorial(?:es)?|lecciones|curso|paso a paso|ensen(?:a|as|ame|ar|arme|ais)|guides?|lessons?|course|step by step|workflow|roadmap|flowchart|walkthrough|teach(?:es)?)\b/;
 
 export function isCraftBasicsQuestion(q: string): boolean {
   if (!/\bcraft\w*\b/.test(q)) return false;

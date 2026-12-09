@@ -646,6 +646,13 @@ describe("jugar con amigos o solo, nivel máximo y crafteo", () => {
     expect(isCraftBasicsQuestion(normalizeQuestion("¿hay que craftear el arma?"))).toBe(false);
   });
 
+  it("«¿me enseñas a hacer crafting avanzado?» es pedir la guía, no un «no lo sé» (9-12-2026)", () => {
+    for (const question of ["me enseñas a hacer crafting avanzado?", "Enséñame a craftear"]) {
+      expect(ask(question)!.split("\n")[0], question).toMatch(/^Sí: la pestaña «Crafting» de la web\./);
+    }
+    expect(ask("can you teach me crafting?", "en")!.split("\n")[0]).toMatch(/^Yes: the “Crafting” tab/);
+  });
+
   it("«¿cómo desbloqueo el atlas?» es lo que hay tras la campaña", () => {
     for (const question of ["¿Cómo desbloqueo el atlas?", "¿Cómo llego a los mapas?", "¿Cuándo empiezan los mapas?"]) {
       expect(ask(question), question).toBe(ask("¿Qué hago cuando acabe la campaña?"));
