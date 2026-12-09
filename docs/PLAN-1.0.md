@@ -68,12 +68,14 @@ la siguiente. Nada se sube sin su sí.
   → El 28-11 por la tarde, **publicado en main con el «sí, publícalo» de Luis.**
   Antes de subir se repitieron lint, pruebas, `npm run build` y los dos
   recorridos de humo.
-- [ ] **6. Botón de donación** discreto.
+- [x] **6. Botón de donación** discreto.
   → Hecho el 25-11 salvo un dato: enlace de Ko-fi en el pie («¿Te ha servido?
   Invítame a un café»), junto a «Privacidad» y «Avisar de un problema». Los
   clics se cuentan en `/estadisticas` y el aviso de privacidad lo dice. **Falta
   el enlace de Ko-fi de Luis:** se pone en `shared/donation.ts`; mientras esté
   vacío, el enlace no se ve. Subido así el 25-11.
+  → 9-12: **publicado** con `https://ko-fi.com/exilecopilot` (main 86252d9);
+  propinas por PayPal (cuenta personal), comprobado en exilecopilot.com.
 - [x] **7. Recorrer como novato las tres puertas** (guías, revisión rápida,
   árbol con PoB2) y arreglar cada atasco.
   → Hecho el 25-11: recorrido en local como visitante nuevo; 17 atascos en la
