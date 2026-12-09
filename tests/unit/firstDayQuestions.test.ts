@@ -177,6 +177,18 @@ describe("clase y arma: no elige por el jugador", () => {
     expect((await asVisitor("Which class is best to start?", "en")).answer).toContain("• Warrior: Titan");
   });
 
+  it("«¿Qué clase me recomiendas para la 1.0?» ayuda a elegir y avisa de las clases nuevas, no cuenta las novedades (9-12-2026)", async () => {
+    const answer = (await asVisitor("Que clase me recomiendas para la 1.0?")).answer;
+    expect(answer).toContain("Cuál es la mejor no lo sé con datos");
+    expect(answer).toContain("La 1.0 trae clases nuevas: Duelista y Sombra.");
+    expect(answer).not.toContain("Actos 5 y 6");
+    const en = (await asVisitor("Which class do you recommend for 1.0?", "en")).answer;
+    expect(en).toContain("1.0 brings new classes: Duelist and Shadow.");
+    // Sin nombrar la 1.0, igual que antes; y «¿qué clases nuevas trae la 1.0?» sigue siendo el resumen.
+    expect((await asVisitor("¿Qué clase es mejor para empezar?")).answer).not.toContain("clases nuevas");
+    expect((await asVisitor("¿Qué clases nuevas trae la 1.0?")).answer).toContain("Dos clases nuevas: Sombra y Duelista");
+  });
+
   it("«¿Qué arma me conviene usar?» no dice cuál pega más", async () => {
     const visitor = (await asVisitor("¿Qué arma me conviene usar?")).answer;
     expect(visitor).toContain("Cuál es la mejor no lo sé con datos");

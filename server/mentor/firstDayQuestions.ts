@@ -168,8 +168,14 @@ const NAMES_1_0 = /\b1 0\b|\bversion 1\b|\blanzamiento\b|\bacceso anticipado\b|\
 /** Pregunta por un parche que ya ha salido: de esos no hay notas en los datos. */
 const PAST_PATCH = /\bultimo parche\b|\bnotas del? parche\b|\bpatch notes\b|\blatest patch\b|\bque (?:ha )?cambi(?:a|o|ado)\b/;
 
+/** Pide elegir clase («¿qué clase me recomiendas para la 1.0?»), no saber cuáles trae. */
+const CHOOSES_CLASS =
+  /\b(?:mejor|mejores|empezar|empiezo|elijo|elegir|escojo|escoger|cojo|coger|pillo|hago|recomiendas?|recomendable|facil|faciles|principiantes?|novatos?|fuerte|fuertes)\b|\b(?:best|start|pick|choose|beginners?|easiest|easy|strongest|recommend)\b/;
+
 function answerPatchNews(q: string, ctx: FirstDayContext): string | null {
   if (!isPatchNewsQuestion(q)) return null;
+  // «¿Qué clase me recomiendas para la 1.0?» es elegir clase; la respuesta de clases avisa de las nuevas.
+  if (isClassChoiceQuestion(q) && CHOOSES_CLASS.test(q)) return null;
   const en = ctx.lang === "en";
   const patch = ctx.patch.trim();
   const before10 = /^0[.]/.test(patch);
@@ -244,13 +250,29 @@ function answerClassChoice(q: string, ctx: FirstDayContext): string | null {
     list.length > 0
       ? `${en ? "The classes and their ascendancies, from the official tree:" : "Las clases y sus ascendencias, según el árbol oficial:"}\n${list.join("\n")}`
       : "";
+  // Nombra la 1.0 y el árbol de la web aún no trae sus clases nuevas: se dice, para que no parezca que no existen.
+  const missing = NAMES_1_0.test(q)
+    ? CLASS_NAMES.filter((entry) => {
+        try {
+          return ascendanciesOfClass(entry.exportName).length === 0;
+        } catch {
+          return true;
+        }
+      }).map((entry) => (en ? entry.en : entry.es))
+    : [];
+  const newClasses =
+    missing.length === 0
+      ? ""
+      : en
+        ? `1.0 brings new classes: ${missing.join(" and ")}. They aren't in the site's tree yet; ask me “What new classes does 1.0 bring?”.`
+        : `La 1.0 trae clases nuevas: ${missing.join(" y ")}. Aún no están en el árbol de la web; pregúntame «¿Qué clases nuevas trae la 1.0?».`;
   const next = en
     ? "To choose, think about the weapon you fancy and ask me “What build should I make to start?” or “Which bow skills are there?”."
     : "Para elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».";
   const source = en
     ? "This comes from the official passive tree and the game's gem data, no AI."
     : "Sale del árbol oficial de pasivas y de los datos de gemas del juego, sin IA.";
-  return join([`${honest}\n${decides}`, classes, next, source]);
+  return join([`${honest}\n${decides}`, classes, newClasses, next, source]);
 }
 
 // ---------------------------------------------------------------------------
