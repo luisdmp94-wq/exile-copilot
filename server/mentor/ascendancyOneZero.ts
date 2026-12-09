@@ -305,7 +305,10 @@ const NOT_A_PATCH_CHANGE =
   /\bcuando\b|\bwhen\b|\bse cambian?\b|\bcomo (?:se )?cambi\w+|\bhow (?:do|to|can)\b|\bpor (?:un|una|otro|otra)\b|\bfor an?\b|\bsi (?:pongo|uso|llevo|cambio|juego|me)\b|\bif i\b|\bentre\b|\bbetween\b|\bdiferenc\w+|\bdifferen\w+|\bvs\b|\bversus\b|\bmejor\b|\bbest\b|\bbetter\b|\belij\w+|\beleg\w+|\bchoose\b|\bpick\b/;
 const MINE =
   /\bmi (?:clase|ascendencia|personaje|pj|build)\b|\ba mi\b|\bme (?:afecta\w*|cambia\w*|toca\w*)\b|\bmy (?:class|ascendancy|character|build)\b|\baffects? me\b|\bfor me\b/;
-const asksChange = (q: string) => !NOT_A_PATCH_CHANGE.test(q) && (CHANGED.test(q) || (PATCH.test(q) && NEWS.test(q)));
+/** «¿Qué mejoras ha recibido la Cazadora para la 1.0?» (9-12-2026): solo junto a la 1.0, que «mejoras» a secas es otra cosa. */
+const IMPROVED = /\bmejoras?\b|\bmejoran\b|\brecibid[oa]s?\b|\bimprovements?\b|\bimproved\b|\breceived\b/;
+const asksChange = (q: string) =>
+  !NOT_A_PATCH_CHANGE.test(q) && (CHANGED.test(q) || (PATCH.test(q) && (NEWS.test(q) || IMPROVED.test(q))));
 
 // ---------------------------------------------------------------------------
 // Piezas del texto

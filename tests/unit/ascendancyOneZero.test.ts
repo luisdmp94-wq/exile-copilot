@@ -71,6 +71,16 @@ describe("«¿qué cambia en…?»: una ascendencia con nombre", () => {
     expect(parts("what changed for the witch hunter?", null, "en").main).toContain("What changes in the Witch Hunter ascendancy with 1.0:");
   });
 
+  it("«¿qué mejoras ha recibido la Cazadora para la 1.0?» son sus cambios; «mejoras» sin la 1.0, no (9-12-2026)", () => {
+    expect(parts("que mejoras ha recibido la cazadora para la 1.0?").main.split("\n")[0]).toBe(
+      "Lo que cambia en las ascendencias de Cazadora con la 1.0:",
+    );
+    expect(parts("what improvements did the huntress get in 1.0?", null, "en").main.split("\n")[0]).toBe(
+      "What changes in the Huntress ascendancies with 1.0:",
+    );
+    expect(direct("¿qué mejoras le hago a la cazadora?")).toBeNull();
+  });
+
   it("muchos cambios: los cuatro primeros delante y el resto, plegado", () => {
     const { main, detail } = parts("¿Qué cambia en mi clase?", playing("Witch", "Infernalist"));
     expect(main.split("\n")).toHaveLength(6);
