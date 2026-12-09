@@ -9,7 +9,7 @@ import { looksLikeGameItemText } from "@/lib/gameItemText";
 
 const TEXT = texts(
   {
-    label: "Pregúntale al mentor",
+    label: "Pregúntale al Mentor",
     // Corto: en el móvil el texto largo se cortaba, y los ejemplos ya van debajo.
     placeholder: "Escribe tu pregunta",
     ask: "Preguntar",
@@ -21,7 +21,7 @@ const TEXT = texts(
     examples: ["¿Por qué muero tanto?", "¿Qué gema de asistencia pongo?", "¿Qué habilidad me cojo?"],
   },
   {
-    label: "Ask the mentor",
+    label: "Ask the Mentor",
     placeholder: "Type your question",
     ask: "Ask",
     examplesLabel: "Example questions",

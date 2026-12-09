@@ -660,7 +660,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         eyebrow: "Memoria actualizada",
         title: `Has guardado «${event.title}»`,
         message:
-          "El mentor la tratará como tu única acción activa y evitará proponerte tareas paralelas hasta que registres el resultado.",
+          "El Mentor la tratará como tu única acción activa y evitará proponerte tareas paralelas hasta que registres el resultado.",
         ask: {
           question: `¿Por qué ${event.title} debe seguir siendo mi prioridad mientras observo el resultado?`,
           intent: "explain_priority",

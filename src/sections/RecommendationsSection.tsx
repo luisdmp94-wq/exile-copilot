@@ -34,7 +34,7 @@ const TEXT = texts(
   {
     title: "Próximas mejoras",
     generate: "Generar recomendaciones",
-    activeStepTitle: "El mentor ya te ha dado un siguiente paso",
+    activeStepTitle: "El Mentor ya te ha dado un siguiente paso",
     activeStepBody: (title: string) =>
       `Termina «${title}» e informa del resultado antes de generar tareas nuevas. Así evitamos recomendaciones paralelas o crafts encadenados a ciegas.`,
     versionIssueTitle: "La build pertenece a otra versión",
@@ -71,7 +71,7 @@ const TEXT = texts(
   {
     title: "Next upgrades",
     generate: "Get recommendations",
-    activeStepTitle: "Your mentor already gave you a next step",
+    activeStepTitle: "Your Mentor already gave you a next step",
     activeStepBody: (title: string) =>
       `Finish "${title}" and report how it went before asking for new tasks. That way you don't get parallel recommendations or blind chains of crafts.`,
     versionIssueTitle: "This build is from a different game version",

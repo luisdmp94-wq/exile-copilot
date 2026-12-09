@@ -235,7 +235,7 @@ export function FeaturedBuildsSection({
               <Sparkles className="size-4" aria-hidden="true" />
               {t.kicker}
             </p>
-            <h2 className="dossier-title mt-2 text-3xl font-semibold text-foreground">
+            <h2 className="dossier-title mt-1 text-xl font-semibold text-foreground">
               {t.title}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">

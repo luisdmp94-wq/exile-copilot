@@ -593,7 +593,7 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
               type="checkbox"
               checked={useCharacter}
               onChange={(event) => setUseCharacter(event.target.checked)}
-              className="mt-1 size-4 shrink-0 accent-primary"
+              className="mt-0.5 size-5 shrink-0 accent-primary"
               data-testid="asistencia-usar-personaje"
             />
             <span className="min-w-0">
@@ -865,7 +865,7 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
           </div>
         ) : (
           <details className="group">
-            <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1 py-1 text-sm text-muted-foreground hover:text-foreground">
               <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
               {t.refine}
             </summary>

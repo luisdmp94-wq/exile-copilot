@@ -89,8 +89,8 @@ const TEXT = texts(
     introCraftingOpen:
       "Exile Copilot no toca tu objeto: usa la moneda en PoE2, copia el resultado y vuelve a pegarlo aquí.",
     introOpen:
-      "Haz una sola prueba, vuelve con lo que ocurrió y el mentor decidirá si cerramos o mantenemos el caso.",
-    introIdle: "El mentor recuerda qué estamos intentando, qué falta por ver y una sola acción.",
+      "Haz una sola prueba, vuelve con lo que ocurrió y el Mentor decidirá si cerramos o mantenemos el caso.",
+    introIdle: "El Mentor recuerda qué estamos intentando, qué falta por ver y una sola acción.",
     staleTitle: "La decisión anterior ya no vale",
     staleBody:
       "Otra pestaña cambió la memoria. Los botones viejos se han desactivado. Revisa el estado actual antes de seguir.",
@@ -244,8 +244,8 @@ const TEXT = texts(
     introCraftingOpen:
       "Exile Copilot doesn't change the item: do the action inside PoE2, copy the full result and come back to compare it.",
     introOpen:
-      "Do one test, come back with what happened and the mentor will decide whether to close the case or keep it open.",
-    introIdle: "The mentor remembers what we're trying, what we still need to see and one single action.",
+      "Do one test, come back with what happened and the Mentor will decide whether to close the case or keep it open.",
+    introIdle: "The Mentor remembers what we're trying, what we still need to see and one single action.",
     staleTitle: "The previous decision is out of date",
     staleBody:
       "Another tab changed the memory. The old buttons have been turned off. Check the current state before you go on.",

@@ -239,7 +239,7 @@ function ItemDetailContent({
         }
       }}
     >
-        <DialogHeader className="flex-row items-center gap-3 text-left">
+        <DialogHeader className="flex-row items-center gap-3 px-0 pr-6 text-left">
           <ItemArtwork item={item} className="size-16 rounded-md" decorative={false} />
           <div>
             <DialogTitle className={cn("text-lg", rarity.text)}>{item.name}</DialogTitle>

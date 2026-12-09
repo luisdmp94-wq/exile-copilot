@@ -20,7 +20,7 @@ const TEXT = texts(
     completeCharacter: "Completa tu personaje",
     partialIntro: (count: number) =>
       `Solo veo ${count} ${count === 1 ? "pieza tuya" : "piezas tuyas"}. Te aconsejo con tus habilidades y tus números; de las piezas que no veo no digo nada.`,
-    readyIntro: "El mentor revisará tu personaje y elegirá una sola prioridad.",
+    readyIntro: "El Mentor revisará tu personaje y elegirá una sola prioridad.",
     needDataIntro: "Con lo que tengo aún no puedo recomendarte una mejora sin inventar. Abajo te digo qué falta.",
     gearOnlyEyebrow: "Tu siguiente paso",
     gearOnlyTitle: "Mira qué te frena",
@@ -58,7 +58,7 @@ const TEXT = texts(
     completeCharacter: "Complete your character",
     partialIntro: (count: number) =>
       `I can only see ${count} of your ${count === 1 ? "item" : "items"}. I'll advise you from your skills and numbers; I say nothing about the gear I can't see.`,
-    readyIntro: "The mentor will review your character and pick a single priority.",
+    readyIntro: "The Mentor will review your character and pick a single priority.",
     needDataIntro: "With what I have I can't suggest an upgrade without guessing. Below I tell you what's missing.",
     gearOnlyEyebrow: "Your next step",
     gearOnlyTitle: "See what's holding you back",

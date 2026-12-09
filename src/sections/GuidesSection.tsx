@@ -300,7 +300,7 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(keyOf(index))}
-                className="mt-1 size-4 shrink-0 accent-primary"
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
               />
               {/* El desplegable va fuera de la etiqueta: dentro, abrirlo marcaría la zona como hecha. */}
               <div className={cn("min-w-0 flex-1 text-sm leading-relaxed", checked && "opacity-55")}>
@@ -310,19 +310,19 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 </span>
                 <span
                   className={cn(
-                    "ml-2 rounded-full border px-1.5 py-px text-[11px]",
+                    "ml-2 inline-block whitespace-nowrap rounded-full border px-1.5 py-px text-[11px]",
                     ROUTE_PRIORITY[step.priority].className,
                   )}
                 >
                   {t.priority[step.priority]}
                 </span>
                 {index === nextIndex && doneCount > 0 && (
-                  <span className="ml-1 rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground">
+                  <span className="ml-1 inline-block whitespace-nowrap rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground">
                     {t.nextStep}
                   </span>
                 )}
                 {step.optional && step.priority !== "clave" && (
-                  <span className="ml-1 rounded-full border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+                  <span className="ml-1 inline-block whitespace-nowrap rounded-full border border-border px-1.5 py-px text-[11px] text-muted-foreground">
                     {t.optional}
                   </span>
                 )}
@@ -342,8 +342,8 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
               </label>
               {step.detail && (
                 <details className="group mt-0.5" data-testid="guia-ruta-detalle">
-                  <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-                    <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center gap-1 py-1 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                     {t.moreDetail}
                   </summary>
                   <p className="mt-0.5 text-foreground/85">
@@ -409,7 +409,7 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
       <TipList guide={guide} tips={block.tips} />
       {block.more && block.more.length > 0 && (
         <details className="group mt-3 border-t border-border pt-2.5" data-testid={`guia-mas-${block.id}`}>
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 py-1 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             {t.moreDetail}
           </summary>
@@ -669,18 +669,20 @@ export function GuidesSection({
       ))}
 
       <section aria-labelledby="guia-fuentes" className="px-1 pt-2" data-testid="guia-fuentes">
-        <details>
-        <summary className="cursor-pointer list-none py-1.5 [&::-webkit-details-marker]:hidden">
-          <h2 id="guia-fuentes" className="inline text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <details className="group/fuentes">
+        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 py-1.5 text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <h2 id="guia-fuentes" className="text-sm font-semibold">
             {t.sources} ({guide.sources.length})
           </h2>
+          <ChevronDown className="size-4 shrink-0 transition-transform group-open/fuentes:rotate-180" aria-hidden="true" />
         </summary>
-        <ol className="mt-2 list-inside list-disc space-y-1 text-xs text-muted-foreground">
+        {/* 9-12-2026: antes eran enlaces de 12 px y 16 px de alto, difíciles de tocar en el móvil. */}
+        <ol className="mt-1 text-sm text-muted-foreground">
           {guide.sources.map((source) => (
             <li key={source.id} id={`fuente-${source.id}`}>
-              <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
-                {source.label}
-                <ExternalLink className="size-3" aria-hidden="true" />
+              <a href={source.url} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-1.5 py-1.5 leading-snug hover:text-foreground hover:underline">
+                <span className="min-w-0">{source.label}</span>
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               </a>
             </li>
           ))}

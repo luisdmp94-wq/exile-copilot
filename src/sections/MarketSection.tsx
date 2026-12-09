@@ -223,16 +223,17 @@ export function MarketSection({
       : null;
 
   return (
-    <Card className="intel-card">
-      <CardHeader className="border-b border-border/70 px-6 py-6">
+    <Card className="intel-card gap-0 py-0">
+      {/* 9-12-2026: tarjeta, cabecera y contenido sumaban cada uno su relleno: en el móvil quedaba un hueco grande arriba y el campo de objetos muy estrecho. */}
+      <CardHeader className="border-b border-border/70 px-5 py-4 sm:px-6 [.border-b]:pb-4">
         <p className="rotulo-seccion flex items-center gap-2 text-primary/70">
           <Radar className="size-4" aria-hidden="true" />
           {t.kicker}
         </p>
-        <CardTitle className="dossier-title text-3xl">{t.title}</CardTitle>
+        <CardTitle className="dossier-title text-xl font-semibold">{t.title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6 px-6 py-6">
-        <div className="market-console flex flex-col gap-3 p-5">
+      <CardContent className="flex flex-col gap-5 px-4 py-5 sm:gap-6 sm:p-6">
+        <div className="market-console flex flex-col gap-3 p-4 sm:p-5">
           <p className="rotulo-seccion flex items-center gap-2 text-primary/70">
             <Database className="size-4" aria-hidden="true" />
             {t.query}

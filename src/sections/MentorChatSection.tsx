@@ -88,7 +88,7 @@ const TEXT = texts(
     deepMissing: (missing: string) => `Para una respuesta a fondo me falta: ${missing}.`,
     // La pregunta ya se ve arriba como burbuja: aquí no se repite.
     deepPending: "Tu pregunta queda guardada: te la contesto a fondo cuando lo completes.",
-    patchTitle: (patchId: string) => `El mentor está esperando la revisión de ${patchId}`,
+    patchTitle: (patchId: string) => `El Mentor está esperando la revisión de ${patchId}`,
     patchBody: (summary: string) =>
       `${summary} No propondrá mejoras ni acciones mecánicas usando datos del parche anterior.`,
     loading: "Consultando tu personaje, tu diario y el motor…",
@@ -163,7 +163,7 @@ const TEXT = texts(
     reviewOpenFull: "See the full review",
     deepMissing: (missing: string) => `For an in-depth answer I'm missing: ${missing}.`,
     deepPending: "Your question is saved: I'll answer it in depth once you complete it.",
-    patchTitle: (patchId: string) => `The mentor is waiting for the ${patchId} review`,
+    patchTitle: (patchId: string) => `The Mentor is waiting for the ${patchId} review`,
     patchBody: (summary: string) =>
       `${summary} It won't suggest upgrades or mechanical actions using data from the previous patch.`,
     loading: "Checking your character, your journal and the engine…",

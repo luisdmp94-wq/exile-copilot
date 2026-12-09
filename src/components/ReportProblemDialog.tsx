@@ -21,7 +21,7 @@ const TEXT = texts(
     label: "¿Qué ha pasado?",
     placeholder: "Por ejemplo: al escribir una habilidad en la ficha completa, el cuadro pierde el foco con cada letra.",
     includeTech: "Incluir datos técnicos para encontrar el fallo:",
-    areas: { expediente: "Personaje y mentor", plan: "Plan y mercado", crafting: "Crafting", guias: "Actos", otra: "Otra" } as Record<FeedbackArea, string>,
+    areas: { expediente: "Personaje y Mentor", plan: "Plan y mercado", crafting: "Crafting", guias: "Actos", otra: "Otra" } as Record<FeedbackArea, string>,
     privacy: "No enviamos tu personaje, tu IP ni nada que te identifique. Los avisos se borran a los 90 días.",
     send: "Enviar aviso",
     cancel: "Cancelar",

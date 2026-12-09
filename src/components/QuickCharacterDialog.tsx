@@ -637,7 +637,7 @@ function QuickCharacterForm({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          className="min-h-9 py-1.5 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
           onClick={onOpenFullEditor}
           data-testid="alta-rapida-completo"
         >

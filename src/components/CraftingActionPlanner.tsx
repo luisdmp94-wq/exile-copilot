@@ -529,7 +529,7 @@ const TEXT = texts(
     protectOptional: "Anything you don't want to lose? (optional)",
     characterSuggestion: "Suggestion from your character",
     useGoal: (goal: string) => `Use ${goal}`,
-    whyPath: "See why the mentor suggests this path",
+    whyPath: "See why the Mentor suggests this path",
     alignedCount: (aligned: number, total: number) => `${aligned}/${total} aligned`,
     worthGoingOn: "Worth going on?",
     inFavour: "In favour",

@@ -43,7 +43,7 @@ const SLOT_LABELS_EN: Record<ItemSlot, string> = {
 };
 
 const AREA_EN: Record<string, string> = {
-  mentor: "the mentor",
+  mentor: "the Mentor",
   mercado: "the market",
   recomendaciones: "recommendations",
   diario: "the journal",
@@ -434,7 +434,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         eyebrow: "Memory updated",
         title: `You saved “${event.title}”`,
         message:
-          "The mentor will treat it as your one active action and won't suggest parallel tasks until you record the result.",
+          "The Mentor will treat it as your one active action and won't suggest parallel tasks until you record the result.",
         question: `Why should ${event.title} stay my priority while I watch the result?`,
       };
     case "session":

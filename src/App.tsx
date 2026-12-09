@@ -364,7 +364,7 @@ const APP_TEXT = texts(
     retry: "Reintentar conexión",
     areas: "Áreas de Exile Copilot",
     dossierShort: "Personaje",
-    dossier: "Personaje y mentor",
+    dossier: "Personaje y Mentor",
     dossierHint: "Tu personaje y qué mejorar primero",
     planShort: "Plan",
     plan: "Plan y mercado",
@@ -382,7 +382,7 @@ const APP_TEXT = texts(
     targetAdded: "Build añadida como objetivo",
     targetAddedDetail: "Tu personaje actual no se ha modificado.",
     regenerate: "Los datos han cambiado — vuelve a generar las recomendaciones",
-    mentorReset: "Tu personaje ha cambiado: el Mentor empieza una conversación nueva",
+    mentorReset: "El Mentor empieza una conversación nueva con los datos de tu personaje.",
     completeToSave: "Completa tu personaje antes de guardar esta acción",
     completeToCheck: "Completa tu personaje antes de comprobar esta mejora",
     missing: (what: string) => `Faltan ${what}.`,
@@ -429,7 +429,7 @@ const APP_TEXT = texts(
     sheetNewTitle: "Crear personaje",
     sheetImportTitle: "Añadir tu personaje",
     sheetEditTitle: "Editar personaje",
-    sheetMemoryText: "Guarda este personaje para que el mentor pueda recordar próximos pasos y sesiones.",
+    sheetMemoryText: "Guarda este personaje para que el Mentor pueda recordar próximos pasos y sesiones.",
     sheetItemText: "Pega la pieza copiada en PoE2. Al analizarla pasas a Crafting con ella.",
     sheetNewText: "Completa únicamente lo que sabes. Los datos desconocidos pueden quedarse vacíos.",
     sheetImportText: "Trae tu personaje actual desde Path of Building 2. Los archivos .build de objetivo se importan en Plan y mercado.",
@@ -465,7 +465,7 @@ const APP_TEXT = texts(
     targetAdded: "Build added as your target",
     targetAddedDetail: "Your current character hasn't changed.",
     regenerate: "Your data changed — generate the recommendations again",
-    mentorReset: "Your character changed: the Mentor starts a new conversation",
+    mentorReset: "The Mentor starts a new conversation with your character's details.",
     completeToSave: "Complete your character before saving this action",
     completeToCheck: "Complete your character before checking this upgrade",
     missing: (what: string) => `Missing: ${what}.`,
@@ -511,7 +511,7 @@ const APP_TEXT = texts(
     sheetNewTitle: "Create a character",
     sheetImportTitle: "Add your character",
     sheetEditTitle: "Edit your character",
-    sheetMemoryText: "Save this character so the mentor can remember your next steps and sessions.",
+    sheetMemoryText: "Save this character so the Mentor can remember your next steps and sessions.",
     sheetItemText: "Paste the item you copied in PoE2. Once it's read you go to Crafting with it.",
     sheetNewText: "Fill in only what you know. Anything you don't know can stay empty.",
     sheetImportText: "Bring your current character over from Path of Building 2. Target .build files are imported in Plan & market.",
@@ -2709,7 +2709,7 @@ export default function App() {
                 {/* Encabezado del área, no una caja aparte: antes era un panel
                     de 85 px de alto que solo contenía su propio título. */}
                 <header
-                  className="mb-6 flex items-center gap-3 border-b border-border/70 pb-4"
+                  className="flex items-center gap-3 border-b border-border/70 pb-4"
                   aria-labelledby="operaciones-titulo"
                 >
                   <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/40 bg-primary/10 text-primary">
@@ -2728,7 +2728,7 @@ export default function App() {
                 {/* 7-12-2026: quien empieza (nivel 3) abría Plan y veía builds de nivel 68 sin saber si eran para él. */}
                 {character.profile !== null && character.profile.level !== null && character.profile.level <= NEWCOMER_MAX_LEVEL && (
                   <p
-                    className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
                     data-testid="plan-aun-no"
                   >
                     <span className="min-w-0 flex-1 basis-56">{t.planTooEarly(character.profile.level)}</span>
@@ -2739,7 +2739,7 @@ export default function App() {
                 )}
                 {savedNextAction && (
                   <section
-                    className="mb-6 flex flex-col gap-3 rounded-md border border-primary/35 bg-primary/[0.04] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-md border border-primary/35 bg-primary/[0.04] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                     aria-labelledby="plan-siguiente-paso-titulo"
                     data-testid="plan-siguiente-paso"
                   >
@@ -2765,7 +2765,8 @@ export default function App() {
                     </Button>
                   </section>
                 )}
-                <div className="mb-7">
+                {/* Sin margen propio: la pestaña ya separa cada bloque (gap-6); con los dos, el hueco salía doble. */}
+                <div>
                   <FeaturedBuildsSection
                     result={featuredBuilds.result}
                     loading={featuredBuilds.loading}
@@ -2838,7 +2839,7 @@ export default function App() {
                 {/* El mismo encabezado que Plan: sin él cada pestaña parecía
                     una herramienta distinta. */}
                 <header
-                  className="mb-6 flex items-center gap-3 border-b border-border/70 pb-4"
+                  className="flex items-center gap-3 border-b border-border/70 pb-4"
                   aria-labelledby="crafting-area-titulo"
                   data-testid="crafting-cabecera"
                 >
