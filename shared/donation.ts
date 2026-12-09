@@ -5,7 +5,7 @@
  * Vacío = el enlace no se enseña. Donar no desbloquea nada: GGG no deja cobrar
  * funciones y la web es igual para todos.
  */
-export const DONATION_URL = "";
+export const DONATION_URL: string = "https://ko-fi.com/exilecopilot";
 
 /**
  * Solo una página de Ko-fi bien escrita llega al pie. Una errata o cualquier
