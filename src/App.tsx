@@ -81,6 +81,7 @@ import { PassiveTreeCard } from "@/components/PassiveTreeCard";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
 import { CharacterGuideCard } from "@/components/CharacterGuideCard";
 import { ResumeBanner } from "@/components/ResumeBanner";
+import { characterActOf } from "@/lib/resumePoint";
 import { CharacterStrip } from "@/components/CharacterStrip";
 import { MentorQuickAsk } from "@/components/MentorQuickAsk";
 import { RecommendationsSection } from "@/sections/RecommendationsSection";
@@ -731,6 +732,11 @@ export default function App() {
   const mentor = useMentor();
   // Lo que el jugador ya contestó en la revisión rápida (se relee al cambiar).
   const quickReviewForm = useQuickReviewForm(character.profile);
+  // «Sigues por aquí» lleva al acto del personaje: el que dijo en la revisión rápida o el de su nivel.
+  const characterAct = useMemo(() => {
+    const review = quickReviewInput({ ...quickReviewForm });
+    return characterActOf(review.act, review.level);
+  }, [quickReviewForm]);
   // El personaje que ven el motor y el Mentor: el guardado más esas respuestas
   // (nivel, habilidad principal, resistencias). Ver `profileWithQuickReview`.
   const engineProfile = useMemo(
@@ -2260,7 +2266,7 @@ export default function App() {
                   </span>
                   <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 </button>
-                <ResumeBanner onContinue={continueGuide} />
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} />
                 {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
                     enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
                     a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
@@ -2384,7 +2390,7 @@ export default function App() {
                     preguntar), después el equipo junto a lo que frena al
                     personaje, y al final lo avanzado. En móvil el equipo va
                     antes que la conversación: sigue en la primera pantalla. */}
-                <ResumeBanner onContinue={continueGuide} className="order-0 lg:col-span-2" />
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} className="order-0 lg:col-span-2" />
                 {/* El Mentor al centro (28-11-2026): la caja para preguntar es
                     lo primero de la página, y la conversación se abre ahí
                     mismo. Va antes que «tu siguiente paso» también en móvil. */}

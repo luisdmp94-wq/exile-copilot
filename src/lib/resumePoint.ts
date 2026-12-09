@@ -2,8 +2,10 @@
  * «Sigues por aquí»: en qué acto y en qué paso de la ruta iba el jugador.
  *
  * Sale de lo que ya guarda la guía en el navegador (las zonas marcadas de
- * cada acto) y de la última guía abierta. Nada sale de su equipo.
+ * cada acto) y de la última guía abierta; con personaje, de su acto. Nada
+ * sale de su equipo.
  */
+import { resistancePenaltyFor } from "@shared/pobBuild.js";
 import type { ActGuide, GuideRouteStep } from "../guides/guide";
 import { guidesFor } from "../guides";
 
@@ -75,10 +77,28 @@ function finished(guide: ActGuide, done: Set<string>): boolean {
 }
 
 /**
+ * El acto del personaje (8-12-2026: con un personaje de nivel 5, haber abierto
+ * la guía del acto 4 por curiosidad dejaba «Sigues por aquí» en el acto 4).
+ * `sure`: lo dijo el jugador en la revisión rápida. Si no, sale de su nivel,
+ * con los mismos cortes que la penalización de resistencias, y es orientativo.
+ * Los actos 5 y 6 y los mapas (7) no tienen guía todavía.
+ */
+export interface CharacterAct {
+  act: number;
+  sure: boolean;
+}
+
+export function characterActOf(declared: number | "maps" | null, level: number | null): CharacterAct | null {
+  if (declared !== null) return { act: declared === "maps" ? 7 : declared, sure: true };
+  if (level === null) return null;
+  return { act: 1 + resistancePenaltyFor(level) / -10, sure: false };
+}
+
+/**
  * Dónde sigue el jugador, o null si no ha empezado ninguna guía (o ya las ha
  * terminado todas: entonces no hay nada que «seguir»).
  */
-export function readResumePoint(store: Store, lang: "es" | "en"): ResumePoint | null {
+export function readResumePoint(store: Store, lang: "es" | "en", character: CharacterAct | null = null): ResumePoint | null {
   const spanishGuides = [...guidesFor("es")].sort((a, b) => a.act - b.act);
   const localized = new Map(guidesFor(lang).map((guide) => [guide.slug, guide]));
   const show = (spanish: ActGuide, done: Set<string>) => pointFor(localized.get(spanish.slug) ?? spanish, spanish, done);
@@ -105,5 +125,10 @@ export function readResumePoint(store: Store, lang: "es" | "en"): ResumePoint | 
     last = null;
   }
   const lastGuide = spanishGuides.find((guide) => guide.slug === last);
-  return lastGuide && (lastGuide.route?.length ?? 0) > 0 ? show(lastGuide, new Set()) : null;
+  if (!lastGuide) return null;
+  // Con personaje manda su acto, no la última guía que se miró. Si el acto
+  // sale solo del nivel, la guía de al lado también vale: los niveles bailan.
+  const near = character !== null && !character.sure && Math.abs(lastGuide.act - character.act) <= 1;
+  const guide = character === null || near ? lastGuide : spanishGuides.find((candidate) => candidate.act === character.act);
+  return guide && (guide.route?.length ?? 0) > 0 ? show(guide, new Set()) : null;
 }

@@ -4,6 +4,7 @@ import type { GuideRouteStep } from "../../src/guides/guide.js";
 import {
   LAST_GUIDE_STORAGE_KEY,
   ROUTE_STORAGE_PREFIX,
+  characterActOf,
   nextRouteIndex,
   readResumePoint,
 } from "../../src/lib/resumePoint.js";
@@ -58,6 +59,32 @@ describe("«Sigues por aquí»", () => {
     const point = readResumePoint(store({ [LAST_GUIDE_STORAGE_KEY]: actTwo.slug }), "es")!;
     expect(point.slug).toBe(actTwo.slug);
     expect(point.starting).toBe(true);
+  });
+
+  it("con personaje manda su acto, no la última guía que se miró (8-12-2026)", () => {
+    const actOne = guides.find((guide) => guide.act === 1)!;
+    const actFour = guides.find((guide) => guide.act === 4)!;
+    const opened = store({ [LAST_GUIDE_STORAGE_KEY]: actFour.slug });
+    // Nivel 5 y la guía del acto 4 abierta por curiosidad: sigue en el acto 1.
+    expect(readResumePoint(opened, "es", characterActOf(null, 5))!.slug).toBe(actOne.slug);
+    // Lo que dijo en la revisión rápida manda sobre el nivel.
+    expect(readResumePoint(opened, "es", characterActOf(2, 5))!.slug).toBe(actTwo.slug);
+    // Nivel 70 o «ya estoy en mapas»: la campaña quedó atrás, no hay nada que seguir.
+    expect(readResumePoint(opened, "es", characterActOf(null, 70))).toBeNull();
+    expect(readResumePoint(opened, "es", characterActOf("maps", 40))).toBeNull();
+    // El nivel es orientativo: la guía de al lado de su acto vale (acaba el acto 1 con nivel 14 y ya lee el 2).
+    expect(readResumePoint(store({ [LAST_GUIDE_STORAGE_KEY]: actTwo.slug }), "es", characterActOf(null, 14))!.slug).toBe(actTwo.slug);
+    // Sin saber su nivel, como antes: la última abierta.
+    expect(readResumePoint(opened, "es", characterActOf(null, null))!.slug).toBe(actFour.slug);
+    // Sin haber abierto ninguna guía sigue sin salir: el personaje solo corrige a dónde lleva.
+    expect(readResumePoint(store({}), "es", characterActOf(null, 5))).toBeNull();
+    // Lo marcado manda siempre: es lo que el jugador ha hecho.
+    const marked = store({ [ROUTE_STORAGE_PREFIX + actTwo.slug]: JSON.stringify([actTwoRoute[0]!.zone]), [LAST_GUIDE_STORAGE_KEY]: actFour.slug });
+    expect(readResumePoint(marked, "es", characterActOf(null, 70))!.slug).toBe(actTwo.slug);
+  });
+
+  it("el acto que toca a cada nivel sale de los cortes de la penalización de resistencias", () => {
+    expect([1, 14, 15, 27, 28, 37, 38, 47, 48, 64, 65, 100].map((level) => characterActOf(null, level)!.act)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 7]);
   });
 
   it("en inglés enseña la zona en inglés, aunque se marcó con el nombre en español", () => {
