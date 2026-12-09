@@ -99,8 +99,10 @@ export function ExperimentalMusicPlayer() {
           !active ? (expanded ? t.close : t.open) : expanded ? t.minimize : t.open
         }
       >
+        {/* En los móviles más estrechos el icono cede su sitio al nombre de la
+            web, que salía cortado: «Música» se sigue leyendo. */}
         <span
-          className={`grid size-5 shrink-0 place-items-center rounded-full ${
+          className={`hidden size-5 shrink-0 place-items-center rounded-full min-[380px]:grid ${
             active ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary/90"
           }`}
           aria-hidden="true"

@@ -167,10 +167,13 @@ export function AppHeader({
           </span>
           {/* Con el botón de volver, en un móvil no queda sitio ni para una
               letra entera del nombre: se veía media «E». En ese caso se deja
-              solo el sello, que sigue llevando al inicio. */}
+              solo el sello, que sigue llevando al inicio.
+              Sin ese botón, en un móvil el nombre salía «Exile …» (8-12-2026):
+              cuando no cabe en una línea va en dos, «Exile» sobre «Copilot».
+              Por debajo de 340 px no cabe ni así y queda el sello. */}
           <h1
             className={cn(
-              "dossier-title min-w-0 truncate text-base leading-none text-foreground sm:text-lg",
+              "dossier-title min-w-0 overflow-hidden text-base leading-[1.05] text-foreground max-[339px]:hidden sm:truncate sm:text-lg sm:leading-none",
               canGoBack && "hidden min-[430px]:block",
             )}
           >
