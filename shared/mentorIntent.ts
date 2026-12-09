@@ -265,6 +265,8 @@ const ENEMY_SURVIVES_RES: readonly RegExp[] = [
   /\b(?:tarda|tardan|cuesta|cuestan)\b.*\b(?:morir|caer)\b/,
   /\b(?:won t|wont|doesn t|doesnt|don t|dont|never|not) die\b/,
   /\b(?:take|takes|taking) (?:forever|ages|so long|too long) to die\b/,
+  // «Jugadores que oneshotean bosses» (9-12-2026): quien mata de un golpe es el jugador; «me oneshotean» sigue siendo morir.
+  /(?<!\b(?:me|nos|te) )\bone ?shot\w*\b.*\b(?:boss|bosses|jefes?|enemigos?|monstruos?|bichos?|mobs?|enemies|monsters?)\b/,
 ];
 
 /** Palabras que nombran una pieza de equipo (o su rareza: «única», «amarilla»). */

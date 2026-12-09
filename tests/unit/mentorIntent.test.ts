@@ -253,6 +253,19 @@ describe("foco daño («me falta daño»)", () => {
     expect(classifyMentorQuestion("no me muero nunca pero no mato").focus).toBe("survival");
   });
 
+  it("matar a los jefes de un golpe es daño; que te maten de un golpe, morir (9-12-2026)", () => {
+    for (const question of [
+      "¿Por qué si he mejorado todo el equipo aún no tengo daño explosivo como veo a jugadores que oneshotean bosses?",
+      "como hago para oneshotear jefes",
+      "how do people one shot bosses",
+    ]) {
+      expect(classifyMentorQuestion(question).focus, question).toBe("damage");
+    }
+    for (const question of ["me oneshotean los bosses", "los bosses me oneshotean", "el jefe me hace oneshot", "bosses one shot me", "i get one shot by bosses"]) {
+      expect(classifyMentorQuestion(question).focus, question).toBe("survival");
+    }
+  });
+
   it("«mi mayor problema» se entiende, y «what's my main problem» no es pedir una cifra", () => {
     expect(classifyMentorQuestion("¿cuál es mi mayor problema?").intent).toBe("explain_priority");
     expect(classifyMentorQuestion("what is my biggest problem").intent).toBe("explain_priority");
