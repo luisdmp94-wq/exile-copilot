@@ -479,8 +479,15 @@
     height: 100%;
     overflow: visible;
     pointer-events: none;
-    --eye-core: hsl(46 100% 84%);
-    --eye-edge: hsl(36 96% 56%);
+    --eye-core: hsl(50 100% 80%);
+    --eye-edge: hsl(32 98% 54%);
+  }
+
+  /* El canto naranja que define el ojo, como en el dibujo original. */
+  .mentor-robot__eyes-open {
+    stroke: var(--eye-edge);
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
 
   /* Gorro de Navidad: otra capa SVG, por encima del casco y de los ojos. */

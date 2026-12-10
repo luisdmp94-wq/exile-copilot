@@ -218,8 +218,8 @@ function MentorRobot({
         className="mentor-robot__art"
         src="/mascot/copiloto-sin-ojos.webp"
         alt=""
-        width={300}
-        height={341}
+        width={472}
+        height={537}
         draggable="false"
       />
       <MentorEyes />
@@ -324,15 +324,21 @@ function MentorEyes() {
       focusable="false"
     >
       <defs>
-        <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+        {/* Como en el dibujo original: centro claro, borde naranja y un halo
+            cálido que se derrama sobre el visor. */}
+        <radialGradient id={fill} cx="0.5" cy="0.66" r="0.66">
           <stop className="mentor-robot__eye-core" offset="0" />
+          <stop className="mentor-robot__eye-core" offset="0.5" />
           <stop className="mentor-robot__eye-edge" offset="1" />
-        </linearGradient>
-        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="9" result="blur" />
+        </radialGradient>
+        <filter id={glow} x="-90%" y="-110%" width="280%" height="320%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="17" result="far" />
+          <feColorMatrix in="far" type="matrix" values="1 0 0 0 0  0 0.62 0 0 0  0 0 0.25 0 0  0 0 0 0.85 0" result="halo" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="near" />
+          <feColorMatrix in="near" type="matrix" values="1 0 0 0 0  0 0.8 0 0 0  0 0 0.5 0 0  0 0 0 1 0" result="rim" />
           <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="blur" />
+            <feMergeNode in="halo" />
+            <feMergeNode in="rim" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
@@ -341,11 +347,11 @@ function MentorEyes() {
         <g className="mentor-robot__eyes-open" fill={`url(#${fill})`}>
           <path
             className="mentor-robot__eye"
-            d="M366 524C366 486 384 464 406 464C428 464 446 486 446 524Q406 516 366 524Z"
+            d="M370 526C370 490 386 468 407 468C428 468 444 490 444 526Q407 518 370 526Z"
           />
           <path
             className="mentor-robot__eye"
-            d="M582 524C582 486 603 464 627 464C651 464 672 486 672 524Q627 516 582 524Z"
+            d="M584 526C584 490 604 468 628 468C652 468 672 490 672 526Q628 518 584 526Z"
           />
         </g>
         {/* Ojos contentos («^ ^») mientras habla con una respuesta. */}
