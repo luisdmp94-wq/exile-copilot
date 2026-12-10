@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import hatImage from "@/assets/mascota/gorro-navidad.webp?inline";
 import { ArrowRight, Bot, ChevronDown, ChevronUp, Compass, HeartCrack, MessageCircleMore, Sparkles, Swords, X } from "lucide-react";
 import { texts, useText } from "@/i18n/lang";
 import type { MentorAnswer } from "@shared/mentorQuery.js";
@@ -278,52 +279,17 @@ const SHOW_CHRISTMAS_HAT =
   typeof window !== "undefined" && (isChristmasSeason(new Date()) || hatRequested(window.location.search));
 
 /**
- * Gorro de Navidad sobre el casco. Va en el mismo viewBox que la ilustración
- * (1176 × 1337), como los ojos, así que queda colocado a cualquier tamaño.
- */
-/** Mechones de la vuelta de piel, siguiendo la curva del casco: [x, y, radio]. */
-const HAT_FUR_TUFTS: ReadonlyArray<readonly [number, number, number]> = [
-  [384, 224, 32],
-  [436, 188, 35],
-  [488, 161, 33],
-  [540, 145, 36],
-  [592, 139, 34],
-  [645, 145, 36],
-  [697, 161, 33],
-  [750, 187, 35],
-  [802, 223, 32],
-];
-
-/** Mechones del pompón, alrededor de su centro. */
-const HAT_POMPOM_TUFTS: ReadonlyArray<readonly [number, number, number]> = [
-  [928, 206, 40],
-  [900, 190, 24],
-  [920, 174, 24],
-  [948, 180, 24],
-  [960, 206, 24],
-  [946, 232, 24],
-  [918, 238, 24],
-  [898, 218, 24],
-];
-
-/**
- * Gorro de Navidad. Va pintado como la mascota: luz desde arriba a la
- * izquierda, sombra propia a la derecha, pliegues, y una vuelta de piel con
- * mechones que proyecta sombra sobre el casco. Todo son formas y degradados
- * (sin filtros), así no cuesta nada mientras la mascota se mueve.
+ * Gorro de Navidad sobre el casco. Es una imagen ya pintada (paño con sus
+ * pliegues y piel con pelo), no formas sueltas: así casa con la ilustración
+ * de la mascota y no cuesta nada mientras se mueve. Va dentro del programa
+ * (`?inline`) para que salga a la vez que la mascota, sin otra petición.
+ *
+ * El dibujo de origen es `gorro-navidad.svg`, junto a la imagen, en las
+ * coordenadas de la ilustración (1176 × 1337): ocupa x 250…1050, y −180…360.
+ * Para cambiarlo se retoca ese SVG y se vuelve a pintar a 640 px de ancho, con
+ * fondo transparente.
  */
 function MentorChristmasHat() {
-  const id = useId().replace(/:/g, "");
-  const red = `gorro-rojo-${id}`;
-  const shade = `gorro-sombra-${id}`;
-  const light = `gorro-luz-${id}`;
-  const fur = `gorro-piel-${id}`;
-  const pompom = `gorro-pompon-${id}`;
-  const clip = `gorro-recorte-${id}`;
-  const body =
-    "M 394 200 C 398 110, 500 10, 640 -24 C 740 -46, 840 -10, 880 70 C 904 112, 922 150, 924 190 " +
-    "C 900 152, 860 126, 806 132 C 808 160, 808 190, 800 216 Q 590 60 394 200 Z";
-  const band = "M 382 222 Q 590 58 804 222";
   return (
     <svg
       className="mentor-robot__hat"
@@ -333,107 +299,7 @@ function MentorChristmasHat() {
       focusable="false"
       data-testid="mascota-gorro"
     >
-      <defs>
-        <linearGradient id={red} gradientUnits="userSpaceOnUse" x1="430" y1="0" x2="880" y2="230">
-          <stop offset="0" stopColor="hsl(6 86% 58%)" />
-          <stop offset="0.45" stopColor="hsl(358 80% 45%)" />
-          <stop offset="1" stopColor="hsl(348 76% 26%)" />
-        </linearGradient>
-        <radialGradient id={shade}>
-          <stop offset="0" stopColor="hsl(344 80% 10%)" stopOpacity="0.75" />
-          <stop offset="1" stopColor="hsl(344 80% 10%)" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={light}>
-          <stop offset="0" stopColor="hsl(18 100% 78%)" stopOpacity="0.8" />
-          <stop offset="1" stopColor="hsl(18 100% 78%)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={fur} gradientUnits="userSpaceOnUse" x1="560" y1="100" x2="620" y2="270">
-          <stop offset="0" stopColor="hsl(40 60% 99%)" />
-          <stop offset="0.55" stopColor="hsl(215 30% 92%)" />
-          <stop offset="1" stopColor="hsl(218 28% 74%)" />
-        </linearGradient>
-        <radialGradient id={pompom} gradientUnits="userSpaceOnUse" cx="910" cy="182" r="78">
-          <stop offset="0" stopColor="hsl(40 60% 99%)" />
-          <stop offset="0.6" stopColor="hsl(215 30% 90%)" />
-          <stop offset="1" stopColor="hsl(218 28% 72%)" />
-        </radialGradient>
-        <clipPath id={clip}>
-          <path d={body} />
-        </clipPath>
-      </defs>
-
-      {/* Sombra que el gorro deja sobre el casco, bajo la vuelta de piel. */}
-      <g fill="none" strokeLinecap="round" stroke="hsl(230 40% 4%)">
-        <path d={band} strokeWidth="78" opacity="0.16" transform="translate(4 24)" />
-        <path d={band} strokeWidth="64" opacity="0.24" transform="translate(3 14)" />
-      </g>
-
-      {/* El cuerpo rojo y su volumen, recortado a su propia silueta. */}
-      <path d={body} fill={`url(#${red})`} />
-      <g clipPath={`url(#${clip})`}>
-        {/* Sombra propia: el lado derecho y la parte que se dobla. */}
-        <ellipse cx="812" cy="176" rx="215" ry="116" fill={`url(#${shade})`} />
-        <ellipse cx="892" cy="128" rx="92" ry="92" fill={`url(#${shade})`} />
-        {/* Luz de arriba a la izquierda. */}
-        <ellipse cx="520" cy="70" rx="185" ry="64" transform="rotate(-30 520 70)" fill={`url(#${light})`} />
-        {/* Pliegues: cada uno con su sombra y su canto iluminado. */}
-        <g fill="none" strokeLinecap="round">
-          <path d="M 610 40 C 706 24, 800 56, 850 116" stroke="hsl(346 80% 14%)" strokeOpacity="0.55" strokeWidth="13" />
-          <path d="M 606 24 C 706 6, 806 38, 858 98" stroke="hsl(14 100% 76%)" strokeOpacity="0.35" strokeWidth="7" />
-          <path d="M 462 170 C 486 112, 540 64, 606 46" stroke="hsl(346 80% 14%)" strokeOpacity="0.32" strokeWidth="11" />
-          <path d="M 704 142 C 740 126, 776 124, 806 132" stroke="hsl(346 80% 12%)" strokeOpacity="0.5" strokeWidth="10" />
-          {/* Canto cálido a la izquierda, como el brillo dorado de la armadura. */}
-          <path d="M 400 196 C 404 112, 504 16, 640 -18" stroke="hsl(36 100% 72%)" strokeOpacity="0.55" strokeWidth="9" />
-        </g>
-      </g>
-      <path d={body} fill="none" stroke="hsl(348 78% 15%)" strokeWidth="6" strokeLinejoin="round" />
-
-      {/* La vuelta de piel: borde oscuro por debajo, mechones claros encima. */}
-      <g fill="hsl(220 24% 52%)" stroke="hsl(220 24% 52%)" strokeLinecap="round">
-        <path d={band} fill="none" strokeWidth="54" transform="translate(3 9)" />
-        {HAT_FUR_TUFTS.map(([x, y, r]) => (
-          <circle key={`s-${x}`} cx={x + 3} cy={y + 9} r={r} stroke="none" />
-        ))}
-      </g>
-      <g fill={`url(#${fur})`}>
-        <path d={band} fill="none" stroke={`url(#${fur})`} strokeWidth="50" strokeLinecap="round" />
-        {HAT_FUR_TUFTS.map(([x, y, r]) => (
-          <circle key={`f-${x}`} cx={x} cy={y} r={r} />
-        ))}
-      </g>
-      {/* Separación entre mechones y brillo en lo alto de cada uno. */}
-      <g fill="none" stroke="hsl(218 26% 66%)" strokeOpacity="0.75" strokeWidth="6" strokeLinecap="round">
-        {HAT_FUR_TUFTS.slice(0, -1).map(([x, y], index) => {
-          const [nextX, nextY] = HAT_FUR_TUFTS[index + 1];
-          const midX = (x + nextX) / 2;
-          const midY = (y + nextY) / 2;
-          return <path key={`c-${x}`} d={`M ${midX - 3} ${midY + 6} q 5 16 -2 30`} />;
-        })}
-      </g>
-      <g fill="hsl(0 0% 100%)" fillOpacity="0.9">
-        {HAT_FUR_TUFTS.map(([x, y, r]) => (
-          <ellipse key={`h-${x}`} cx={x - 8} cy={y - r * 0.42} rx={r * 0.5} ry={r * 0.3} />
-        ))}
-      </g>
-
-      {/* El pompón: su sombra, sus mechones y su brillo. */}
-      <circle cx="936" cy="224" r="58" fill="hsl(230 40% 4%)" opacity="0.2" />
-      <g fill="hsl(220 24% 52%)">
-        {HAT_POMPOM_TUFTS.map(([x, y, r]) => (
-          <circle key={`ps-${x}-${y}`} cx={x + 4} cy={y + 8} r={r + 2} />
-        ))}
-      </g>
-      <g fill={`url(#${pompom})`}>
-        {HAT_POMPOM_TUFTS.map(([x, y, r]) => (
-          <circle key={`pf-${x}-${y}`} cx={x} cy={y} r={r + 2} />
-        ))}
-      </g>
-      <g fill="none" stroke="hsl(218 26% 66%)" strokeOpacity="0.7" strokeWidth="5" strokeLinecap="round">
-        <path d="M 932 212 q 10 12 6 28" />
-        <path d="M 954 196 q 12 4 16 16" />
-        <path d="M 910 220 q -2 12 6 22" />
-      </g>
-      <ellipse cx="912" cy="184" rx="22" ry="14" transform="rotate(-28 912 184)" fill="hsl(0 0% 100%)" fillOpacity="0.92" />
+      <image href={hatImage} x="250" y="-180" width="800" height="540" />
     </svg>
   );
 }
