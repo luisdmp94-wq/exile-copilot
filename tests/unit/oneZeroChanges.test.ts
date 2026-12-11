@@ -57,17 +57,23 @@ describe("lo que cambia con la 1.0: cada tema, con su cita", () => {
     }
   });
 
-  it("crítico: casi todo fuera del árbol, y se dice que el árbol de la web es el de antes", () => {
+  it("crítico: casi todo fuera del árbol, y se dice qué árbol tiene la web", () => {
+    const ask = (question: string, treeVersion: string, patch = "0.5.5") =>
+      answerOneZeroChanges(` ${normalizeQuestion(question)} `, { lang: "es", patch, treeVersion, gems, now: patch === "0.5.5" ? before : after }) ?? "";
     for (const question of ["¿Qué pasa con el crítico en la 1.0?", "¿Sigue habiendo crítico en el árbol?", "¿Han quitado el crítico de las pasivas?"]) {
-      const { main, detail } = parts(question);
-      expect(main, question).toContain("casi toda la probabilidad de golpe crítico desaparece del árbol de pasivas");
-      expect(detail, question).toContain(`«${NOTES.critTree}»`);
-      expect(detail, question).toContain("El árbol de esta web sigue siendo el de antes");
+      const answer = ask(question, "0.5.5");
+      expect(answer, question).toContain("casi toda la probabilidad de golpe crítico desaparece del árbol de pasivas");
+      expect(answer, question).toContain(`«${NOTES.critTree}»`);
+      expect(answer, question).toContain("El árbol de esta web sigue siendo el de antes");
     }
-    // Con los datos de la web ya en 1.x, el árbol es el nuevo: ese aviso sobra.
-    const fresh = answerOneZeroChanges(` ${normalizeQuestion("¿Sigue habiendo crítico en el árbol?")} `, { lang: "es", patch: "1.0.0", gems, now: after });
+    // GGG publica el árbol antes que el parche: la web puede tener ya el de la 1.0 con los demás datos en 0.5.5.
+    const preview = ask("¿Sigue habiendo crítico en el árbol?", "1.0.0 preview");
+    expect(preview).not.toContain("El árbol de esta web sigue siendo el de antes");
+    expect(preview).toContain("El árbol de esta web ya es el de la 1.0, en vista previa");
+    // Con el árbol definitivo no hace falta ningún aviso.
+    const fresh = ask("¿Sigue habiendo crítico en el árbol?", "1.0.0", "1.0.0");
     expect(fresh).toContain("Desde la 1.0 casi toda");
-    expect(fresh).not.toContain("El árbol de esta web sigue siendo el de antes");
+    expect(fresh).not.toContain("El árbol de esta web");
   });
 
   it("sangrado y quemadura: las cifras de antes y de ahora", () => {

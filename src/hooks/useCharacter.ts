@@ -13,6 +13,7 @@ import {
 } from "@shared/craftingDiagnosis.js";
 import type { BuildTargetPlan } from "@shared/gggBuildPlanner.js";
 import type { PlanResolution } from "@shared/passiveRegistry.js";
+import { treeVersionAfterEdit } from "@shared/passiveTree.js";
 import type { SavedCharacterSummary } from "@shared/api.js";
 import type { QuickCharacterInput } from "@/components/QuickCharacterDialog";
 import { ApiRequestError, api, getErrorMessage } from "@/lib/api";
@@ -810,7 +811,9 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       const next: CharacterProfile = {
         ...profile,
         // Marcado sobre el árbol de la web: el aviso «tu código es de otro árbol» ya no aplica.
-        ...(profile.pobImport && treeVersion ? { pobImport: { ...profile.pobImport, passiveTreeVersion: treeVersion } } : {}),
+        ...(profile.pobImport && treeVersion
+          ? { pobImport: { ...profile.pobImport, passiveTreeVersion: treeVersionAfterEdit(treeVersion, profile.patch) } }
+          : {}),
         passives: {
           allocated: refs.map((ref) => ({ ref, isOfficialId: false })),
           ...(Object.keys(attributeChoices).length > 0 ? { attributeChoices } : {}),

@@ -349,8 +349,10 @@ function draw(
     const nodeX = toX(node.x);
     const nodeY = toY(node.y);
     const lift = Math.max(16, (FRAME_UNITS[node.kind] * view.scale) / 2 + 12);
-    // Los nodos pequeños no tienen nombre en español: mejor «Nodo pequeño» que «Melee Damage».
-    const shownName = lang === "es" && !node.nameEs ? KIND_NAMES_ES[node.kind] : nodeName(node, lang);
+    // Un nodo pequeño sin nombre en español: mejor «Nodo pequeño» que «Melee Damage». Un notable o una
+    // clave sí llevan su nombre aunque esté en inglés: es el que dice la tarjeta y el que se busca en el juego.
+    const named = node.kind === "notable" || node.kind === "keystone";
+    const shownName = lang === "es" && !node.nameEs && !named ? KIND_NAMES_ES[node.kind] : nodeName(node, lang);
     const text = `${suggestion.label} · ${shownName}`;
     const pill = ctx.measureText(text).width + 14;
     // Con el nodo a la vista, su etiqueta se queda entera dentro del mapa: pegada

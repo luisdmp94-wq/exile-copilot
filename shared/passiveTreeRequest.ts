@@ -56,7 +56,12 @@ const SuggestionSchema = z.object({
 });
 
 export const PassiveTreeAdviceResponseSchema = z.object({
-  tree: z.object({ version: z.string(), commit: z.string() }),
+  tree: z.object({
+    version: z.string(),
+    commit: z.string(),
+    /** El español es de un juego anterior al árbol: hay nodos nuevos en inglés. */
+    spanishBehind: z.boolean().optional(),
+  }),
   /** Nodos del árbol principal que tiene cogidos (claves del árbol). */
   allocated: z.array(z.string()),
   start: z.string().nullable(),

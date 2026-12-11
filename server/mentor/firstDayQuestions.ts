@@ -250,7 +250,7 @@ function answerClassChoice(q: string, ctx: FirstDayContext): string | null {
     list.length > 0
       ? `${en ? "The classes and their ascendancies, from the official tree:" : "Las clases y sus ascendencias, según el árbol oficial:"}\n${list.join("\n")}`
       : "";
-  // Nombra la 1.0 y el árbol de la web aún no trae sus clases nuevas: se dice, para que no parezca que no existen.
+  // Nombra la 1.0 y la lista de ascendencias aún no trae sus clases nuevas (el árbol dibujado sí, desde el 11-12): se dice, para que no parezca que no existen.
   const missing = NAMES_1_0.test(q)
     ? CLASS_NAMES.filter((entry) => {
         try {
@@ -264,8 +264,8 @@ function answerClassChoice(q: string, ctx: FirstDayContext): string | null {
     missing.length === 0
       ? ""
       : en
-        ? `1.0 brings new classes: ${missing.join(" and ")}. They aren't in the site's tree yet; ask me “What new classes does 1.0 bring?”.`
-        : `La 1.0 trae clases nuevas: ${missing.join(" y ")}. Aún no están en el árbol de la web; pregúntame «¿Qué clases nuevas trae la 1.0?».`;
+        ? `1.0 brings new classes: ${missing.join(" and ")}. Their ascendancies aren't in this list yet; ask me “What new classes does 1.0 bring?”.`
+        : `La 1.0 trae clases nuevas: ${missing.join(" y ")}. Sus ascendencias aún no están en esta lista; pregúntame «¿Qué clases nuevas trae la 1.0?».`;
   const next = en
     ? "To choose, think about the weapon you fancy and ask me “What build should I make to start?” or “Which bow skills are there?”."
     : "Para elegir, piensa qué arma te apetece y pregúntame «¿Qué build me hago para empezar?» o «¿Qué habilidades hay de arco?».";

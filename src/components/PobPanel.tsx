@@ -179,6 +179,8 @@ interface PobPanelProps {
   /** Cambia cuando cambia lo que se exportaría: el código viejo se borra. */
   exportKey: string;
   version: string | null;
+  /** PoB2 calcula con un árbol de otra versión que el de la web: se avisa con los números. */
+  treeNote?: string | null;
 }
 
 function useFormat() {
@@ -344,6 +346,7 @@ export function PobPanel(props: PobPanelProps) {
   const main = analysis?.main ?? null;
   const base = editing ? baseline?.main ?? null : null;
   const noteLines: string[] = [];
+  if (props.treeNote) noteLines.push(props.treeNote);
   if (notes?.noClass) noteLines.push(t.noteNoClass);
   if (notes && notes.spanishItems > 0) noteLines.push(t.noteSpanish(notes.spanishItems));
   if (notes && notes.translatedItems > 0) {

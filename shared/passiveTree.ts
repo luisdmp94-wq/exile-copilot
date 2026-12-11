@@ -49,6 +49,8 @@ export interface PassiveTreeData {
     commitMessage: string;
     commitDate: string;
     spanishFrom: string;
+    /** Versión del juego de la que sale el español («0.5.5.10»). Sin ella, el español es de poe2db. */
+    spanishPatch?: string;
     generatedAt: string;
     generatedBy: string;
   };
@@ -246,6 +248,44 @@ export function pathTo(reach: Reach, target: string): string[] {
 export function treeVersionFamily(value: string | null | undefined): string | null {
   const match = /^\s*(\d+)[_.](\d+)/.exec(value ?? "");
   return match ? `${match[1]}.${match[2]}` : null;
+}
+
+/** GGG publica el árbol de un parche antes de que salga, con «preview» en la etiqueta («1.0.0 preview»). */
+export function isPreviewTree(version: string | null | undefined): boolean {
+  return /preview/i.test(version ?? "");
+}
+
+/** La versión del árbol tal como la lee el jugador: «1.0.0 preview» → «1.0 (vista previa)»; «0.5.5» se queda igual. */
+export function treeVersionLabel(version: string, lang: "es" | "en"): string {
+  if (!isPreviewTree(version)) return version;
+  const family = treeVersionFamily(version) ?? version.replace(/\s*preview\s*/i, "").trim();
+  return lang === "es" ? `${family} (vista previa)` : `${family} (preview)`;
+}
+
+/**
+ * ¿El español sale de un juego más viejo que el árbol? Pasa cuando GGG publica
+ * el árbol antes que el parche: los nodos nuevos se quedan en inglés hasta
+ * repetir `npm run data:tree` con el juego ya actualizado.
+ */
+export function spanishBehindTree(source: Pick<PassiveTreeData["source"], "commitMessage" | "spanishPatch">): boolean {
+  const tree = treeVersionFamily(source.commitMessage);
+  const game = treeVersionFamily(source.spanishPatch);
+  return tree !== null && game !== null && tree !== game;
+}
+
+/**
+ * Qué versión de árbol se apunta en un personaje importado de PoB2 cuando el
+ * jugador marca sus pasivas a mano en el árbol de la web. Si el árbol de la
+ * web y el parche del personaje son de la misma familia, la del árbol. Si no
+ * (GGG publica el árbol antes que el parche: árbol 1.0, personaje 0.5.5),
+ * ninguna: ya no hay un código de otra versión que avisar, y apuntar «1.0»
+ * haría que la web le pidiera convertir en PoB2 una build que marcó aquí.
+ */
+export function treeVersionAfterEdit(treeVersion: string | null, patch: string | null | undefined): string | undefined {
+  if (!treeVersion) return undefined;
+  const tree = treeVersionFamily(treeVersion);
+  const own = treeVersionFamily(patch);
+  return tree !== null && own !== null && tree !== own ? undefined : treeVersion;
 }
 
 /** Nombre del nodo en el idioma de la web. */

@@ -28,15 +28,19 @@
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { normalizeGemText, type AdviceLang, type GemData } from "../../shared/supportGemAdvice.js";
+import { isPreviewTree } from "../../shared/passiveTree.js";
 import { loadEnglishGemLocale, type GemLocale } from "../advice/gemLocale.js";
+import { loadPassiveTree } from "../advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../advice/supportGemAdvisor.js";
 import { shownDate } from "./leagueOneZero.js";
 import { FULL_RELEASE_FAQ, PATCH_NOTES_1_0 } from "./officialOneZero.js";
 
 export interface OneZeroChangesContext {
   lang: AdviceLang;
-  /** El parche de los datos de la web («0.5.5»): con 0.x, el árbol de la web aún es el de antes. */
+  /** El parche de los datos de la web («0.5.5»). */
   patch?: string;
+  /** Solo para las pruebas: la versión del árbol de la web («0.5.5», «1.0.0 preview»). Sin ella, la del árbol cargado. */
+  treeVersion?: string;
   /** Las gemas ya cargadas, para dar el nombre en español de la que cambia. Sin ellas, se cargan. */
   gems?: { data: GemData; locale: GemLocale } | null;
   /** Solo para las pruebas: qué día es hoy. */
@@ -125,8 +129,10 @@ const wordForWord = (quotes: readonly string[], lang: AdviceLang) =>
   `• ${lang === "en" ? "Word for word" : "Tal cual, en inglés"}: ${quotes.map((quote) => quoted(quote, lang)).join(" ")}`;
 const answer = (main: string[], detail: string[], lang: AdviceLang) =>
   foldedMentorAnswer(main.filter(Boolean).join("\n"), [...detail.filter(Boolean), sourceLine(lang)].join("\n"), lang);
-/** Con los datos de la web aún en 0.x, su árbol es el de antes del parche. */
-const oldTree = (ctx: OneZeroChangesContext) => /^0[.]/.test((ctx.patch ?? "").trim());
+/** La versión del árbol que dibuja la web: GGG lo publica antes que el parche, así que no es la de los demás datos. */
+const siteTree = (ctx: OneZeroChangesContext) => (ctx.treeVersion ?? loadPassiveTree().source.commitMessage).trim();
+/** Con el árbol de la web aún en 0.x, es el de antes del parche. */
+const oldTree = (ctx: OneZeroChangesContext) => /^0[._]/.test(siteTree(ctx));
 
 // ---------------------------------------------------------------------------
 // ¿La pregunta habla de un cambio?
@@ -258,7 +264,9 @@ function answerCrit(q: string, ctx: OneZeroChangesContext): string | null {
           "• Characters you already had get a free passive tree refund: if your build lived on tree crit, redo the tree.",
           old
             ? "• Which exact nodes change I don't know yet: GGG publishes the new tree shortly before release. This site's tree is still the old one: if I suggest a crit chance node, it is from before."
-            : "",
+            : isPreviewTree(siteTree(ctx))
+              ? "• This site's tree is already the 1.0 one, as a preview: GGG may still change a node at launch."
+              : "",
           "• The notes also adjust the base crit chance of many martial weapons.",
           wordForWord([NOTES.critTree, NOTES.weaponCrit, NOTES.treeRefund], lang),
         ],
@@ -275,7 +283,9 @@ function answerCrit(q: string, ctx: OneZeroChangesContext): string | null {
           "• Los personajes que ya tenías reciben gratis la devolución del árbol: si tu build vivía del crítico del árbol, rehazlo.",
           old
             ? "• Qué nodos exactos cambian aún no lo sé: GGG publica el árbol nuevo poco antes del lanzamiento. El árbol de esta web sigue siendo el de antes: si te aconsejo un nodo de probabilidad de crítico, es de antes."
-            : "",
+            : isPreviewTree(siteTree(ctx))
+              ? "• El árbol de esta web ya es el de la 1.0, en vista previa: GGG aún puede cambiar algún nodo en el lanzamiento."
+              : "",
           "• Las notas también retocan la probabilidad de crítico de base de muchas armas.",
           wordForWord([NOTES.critTree, NOTES.weaponCrit, NOTES.treeRefund], lang),
         ],

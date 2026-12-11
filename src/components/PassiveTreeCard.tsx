@@ -5,10 +5,14 @@ import { GGG_AFFILIATION_NOTICE, GGG_AFFILIATION_NOTICE_ES } from "@shared/passi
 import {
   classStartFor,
   exportClassName,
+  isPreviewTree,
   nodeName,
   nodeStats,
   readAllocated,
+  spanishBehindTree,
   treeForClass,
+  treeVersionFamily,
+  treeVersionLabel,
   type TreeGraph,
 } from "@shared/passiveTree.js";
 import {
@@ -91,7 +95,12 @@ const TEXT = texts(
       `Tu código es del árbol ${code} y la web usa el ${tree}: algún nodo puede no casar. Vuelve a exportarlo desde Path of Building 2 actualizado.`,
     unknown: (count: number) => `${count} ${count === 1 ? "nodo de tu código no está" : "nodos de tu código no están"} en este árbol.`,
     rules: "Lo eligen reglas con el árbol oficial y tus habilidades, sin IA. Tú decides.",
-    source: (version: string) => `Árbol oficial de Grinding Gear Games (${version}); nombres en español del propio juego.`,
+    source: (version: string) => `Árbol oficial de Grinding Gear Games, versión ${version}; nombres en español del propio juego.`,
+    pobOtherTree: (pob: string, web: string) =>
+      `PoB2 aún calcula con el árbol ${pob} y este es el ${web}: en los nodos que han cambiado, sus números no cuadran.`,
+    previewBadge: (family: string) => `Árbol ${family} · vista previa`,
+    previewNote: (english: boolean) =>
+      `GGG puede cambiar nodos en el lanzamiento.${english ? " Los nodos nuevos salen en inglés por ahora." : ""}`,
     notice: GGG_AFFILIATION_NOTICE_ES,
     edit: "Editar mi árbol",
     moreSteps: (count: number) => (count === 1 ? "Ver el paso siguiente" : `Ver los ${count} pasos siguientes`),
@@ -168,7 +177,11 @@ const TEXT = texts(
       `Your code is from tree ${code} and the site uses ${tree}: some nodes may not match. Export it again from an updated Path of Building 2.`,
     unknown: (count: number) => `${count} ${count === 1 ? "node from your code isn't" : "nodes from your code aren't"} on this tree.`,
     rules: "Picked by rules with the official tree and your skills, no AI. You decide.",
-    source: (version: string) => `Official tree by Grinding Gear Games (${version}); Spanish names from the game itself.`,
+    source: (version: string) => `Official tree by Grinding Gear Games, version ${version}; Spanish names from the game itself.`,
+    pobOtherTree: (pob: string, web: string) =>
+      `PoB2 still computes with the ${pob} tree and this one is ${web}: for nodes that changed, its numbers are off.`,
+    previewBadge: (family: string) => `${family} tree · preview`,
+    previewNote: () => "GGG may change nodes at launch.",
     notice: GGG_AFFILIATION_NOTICE,
     edit: "Edit my tree",
     moreSteps: (count: number) => (count === 1 ? "See the next step" : `See the next ${count} steps`),
@@ -755,6 +768,14 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
 
   // Con los números de PoB2, primero lo que más daño da por punto.
   const classGraph = useMemo(() => (graph && classTree ? { ...graph, data: classTree } : graph), [graph, classTree]);
+  // La versión del árbol: la dice el consejo o, sin él (tarjeta vacía, editando), el árbol ya cargado.
+  const shownVersion = data?.tree.version ?? graph?.data.source.commitMessage ?? null;
+  const previewFamily = isPreviewTree(shownVersion) ? (treeVersionFamily(shownVersion) ?? "") : null;
+  const spanishBehind = data?.tree.spanishBehind ?? (graph ? spanishBehindTree(graph.data.source) : false);
+  // GGG publica el árbol antes de que PoB2 saque su versión: mientras, el motor calcula con el árbol anterior.
+  const pobFamily = pobStatus.state === "ready" ? treeVersionFamily(pobStatus.meta.treeVersion) : null;
+  const webFamily = treeVersionFamily(shownVersion);
+  const pobTreeNote = pobFamily !== null && webFamily !== null && pobFamily !== webFamily ? t.pobOtherTree(pobFamily, webFamily) : null;
   const ordered = useMemo(() => {
     const steps = data?.offence ?? [];
     if (!data || !classGraph || !start || stepPob.size === 0) return { steps, reordered: false };
@@ -983,6 +1004,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
       makeCode={makeCode}
       exportKey={exportKey}
       version={pobStatus.state === "ready" ? pobStatus.meta.pobVersion : null}
+      treeNote={pobTreeNote}
     />
   );
 
@@ -1057,6 +1079,15 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
         <Network className="size-5 shrink-0 text-primary" aria-hidden="true" />
         {t.title}
       </h2>
+      {previewFamily !== null && (
+        // GGG publica el árbol antes que el parche: se dice arriba, en corto, en todos los estados de la tarjeta.
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground" data-testid="arbol-vista-previa">
+          <span className="mr-1.5 inline-block rounded border border-primary/40 px-1.5 py-0.5 font-medium text-primary">
+            {t.previewBadge(previewFamily)}
+          </span>{" "}
+          {t.previewNote(spanishBehind)}
+        </p>
+      )}
 
       {editing ? (
         <div className="mt-2">{editor}</div>
@@ -1115,7 +1146,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
               t.unread(data.unknownCount)
             ) : (
               <>
-                {t.summary(data.allocated.filter((key) => key !== data.start).length, data.tree.version)}{" "}
+                {t.summary(data.allocated.filter((key) => key !== data.start).length, treeVersionLabel(data.tree.version, lang))}{" "}
                 {data.unknownCount > 0 && data.versionMismatch === null ? t.unknown(data.unknownCount) : null}
               </>
             )}
@@ -1261,13 +1292,13 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
             {mapOpen && map(data.allocated, suggestions)}
           </Fold>
           <p className="text-[11px] leading-relaxed text-muted-foreground/80">
-            {t.source(data.tree.version)} {t.notice}
+            {t.source(treeVersionLabel(data.tree.version, lang))} {t.notice}
           </p>
         </div>
       )}
       {editing && data && (
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground/80">
-          {t.source(data.tree.version)} {t.notice}
+          {t.source(treeVersionLabel(data.tree.version, lang))} {t.notice}
         </p>
       )}
     </section>

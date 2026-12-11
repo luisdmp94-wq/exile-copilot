@@ -13,6 +13,7 @@ import {
   readAllocated,
   exportClassName,
   treeForClass,
+  spanishBehindTree,
   treeVersionFamily,
   type PassiveTreeData,
   type TreeGraph,
@@ -155,7 +156,11 @@ export function advisePassiveTree(
       });
 
   return {
-    tree: { version: tree.source.commitMessage, commit: tree.source.commit },
+    tree: {
+      version: tree.source.commitMessage,
+      commit: tree.source.commit,
+      ...(spanishBehindTree(tree.source) ? { spanishBehind: true } : {}),
+    },
     allocated: [...allocated],
     start: read.start,
     ascendancyCount: read.ascendancyCount,

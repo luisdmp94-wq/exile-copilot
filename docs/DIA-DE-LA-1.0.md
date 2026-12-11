@@ -147,6 +147,36 @@ npx vitest run tests/unit/passiveTree.test.ts
 - Hasta que se haga, quien pegue un código de PoB2 de la 1.0 ve el aviso
   «Tu código es del árbol 1.0 y la web usa el 0.5».
 
+**Hecho el 11-12 a las 03:30 con la vista previa de GGG** (`73854d1d`,
+«1.0.0 preview»; español del juego 0.5.5.10, porque los archivos de la 1.0 no
+llegan hasta las 20:00). Frente al árbol 0.5.5: **462 nodos nuevos, 96 que ya
+no están**. Se quedan en inglés, sin inventar nada: **495 nombres de 4481**
+(160 de los 1104 notables y claves) y los efectos de **725 nodos de 4410**.
+
+- **Repetir este paso después de las 20:00**, con el juego ya en 1.0 (y otra
+  vez si GGG sube el árbol definitivo). Las dos cuentas deben volver a 0;
+  `passiveTree.test.ts` vuelve a exigirlo solo en cuanto el español sea de la
+  misma versión que el árbol.
+- **Ojo, ids reutilizados.** De la 0.5 a la 1.0 GGG ha dado otro nombre a 394
+  ids («accuracy6» era «Accuracy» y es «Frenzy Charge Duration»). El script
+  heredaba el español por `id` y les ponía el nombre del nodo viejo. Ahora
+  solo vale si el juego llama igual al nodo en inglés; si no, coge el español
+  de otra pasiva con el mismo nombre inglés (cuando el juego lo traduce
+  siempre igual) o lo deja en inglés. El resumen lo cuenta en una línea nueva.
+- **El personaje de ejemplo** se rehace con `npx tsx scripts/build-demo-passives.ts`
+  cada vez que cambie el árbol (lo vigila `demoPassives.test.ts`).
+- La tarjeta dice **«Árbol 1.0 · vista previa»** mientras la etiqueta del
+  commit de GGG lleve «preview», y «los nodos nuevos salen en inglés» mientras
+  el español sea de un juego anterior. Las dos frases se quitan solas.
+- **El motor de PoB2 sigue con el árbol 0.5** hasta el paso 4: el panel «Tus
+  números con PoB2» lo avisa con los números y se quita solo.
+- Pegar un código de PoB2 de la 1.0 ya no da el aviso del árbol, pero «Editar
+  personaje» sigue diciendo «Incompatibilidad de versión… analizando con
+  0.5.5» hasta que Luis cambie `DEFAULT_PATCH` en Render.
+- Un personaje importado de PoB2 que marca su árbol a mano en la web ya no se
+  queda con «árbol 1.0» apuntado mientras su parche sea 0.5.5
+  (`treeVersionAfterEdit`): antes la web le pedía convertir la build en PoB2.
+
 **3. Gemas** (consejero de gemas, revisión rápida, Mentor). Desde el 3-12
 salen de **los archivos del juego**, no de poe2db: se leen en cuanto el parche
 esté en los servidores de GGG.
@@ -335,8 +365,8 @@ nuevos pasan a estar en español en los datos. Repasar entonces ese archivo:
 poner el nombre nuevo en español, y quitar «la ficha de esta web sigue siendo
 la de antes». La prueba «cada asistencia de la lista existe hoy con ese
 nombre» se salta sola cuando las gemas dejan de ser 0.x. Con el árbol nuevo,
-quitar también «El árbol de esta web sigue siendo el de antes» (se quita solo
-cuando el parche de la web pasa a 1.x).
+quitar también «El árbol de esta web sigue siendo el de antes» (se quitó solo
+el 11-12: desde ese día mira el árbol cargado, no el parche de la web).
 
 **Niveles de gema de hechizo (8-12, `answerSpellGemLevels`):** el Mentor ya
 cuenta el recorte con cita: báculo +4 a todas (antes +6) y +5 a una etiqueta
