@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Coins, Database, Loader2, PackageSearch, Radar, WalletCards } from "lucide-react";
+import { Coins, Loader2, PackageSearch, Radar, WalletCards } from "lucide-react";
 import type { MetaResponse } from "@shared/api.js";
 import type {
   Budget,
@@ -36,9 +36,12 @@ import {
   formatNumber,
   GOAL_LABELS,
 } from "@/lib/format";
+import { GameIcon } from "@/components/GameIconText";
 import { useFormatLabels } from "@/lib/formatLabels";
-import { marketName } from "@/lib/marketNames";
-import { texts, useText } from "@/i18n/lang";
+import { readablePrice } from "@/lib/marketPrice";
+import { useIconFinder } from "@/lib/gameIcons";
+import { marketLabel, marketQuery } from "@/lib/marketNames";
+import { texts, useLang, useText } from "@/i18n/lang";
 
 interface MarketSectionProps {
   meta: MetaResponse | null;
@@ -63,12 +66,11 @@ const TEXT = texts(
   {
     kicker: "Mercado",
     title: "Cuánto cuesta cada cosa hoy",
-    query: "Consulta",
     league: "Liga",
     chooseLeague: "Elige una liga",
     itemsToCheck: "Objetos a consultar",
     namesPlaceholder: "p. ej. Orbe exaltado, Orbe divino",
-    englishNamesHint: "Sin precio: poe.ninja usa los nombres en inglés. Prueba con el nombre en inglés tal cual sale en la wiki.",
+    englishNamesHint: "Sin precio: poe.ninja no lo tiene con ese nombre. Mira cómo se escribe en el juego o prueba en inglés.",
     useMyUniques: "Usar mis únicos",
     missingLeague: "Falta: elige una liga",
     missingItem: "Falta: escribe al menos un objeto",
@@ -101,6 +103,7 @@ const TEXT = texts(
     colChecked: "Consultado",
     notVerified: "No verificado",
     unverifiedValue: "Valor de referencia sin verificar",
+    under: (amount: string) => `menos de ${amount}`,
     contextSummary: "Afinar presupuesto y objetivo (opcional)",
     contextBody1: "Este contexto ayuda a interpretar los resultados, pero no hace falta para consultar precios.",
     contextBody2: "Un dato sin verificar nunca se presenta como una compra segura.",
@@ -115,7 +118,6 @@ const TEXT = texts(
   {
     kicker: "Market",
     title: "What things cost today",
-    query: "Price check",
     league: "League",
     chooseLeague: "Choose a league",
     itemsToCheck: "Items to check",
@@ -153,6 +155,7 @@ const TEXT = texts(
     colChecked: "Checked",
     notVerified: "Not verified",
     unverifiedValue: "Reference value, not verified",
+    under: (amount: string) => `under ${amount}`,
     contextSummary: "Fine-tune budget and goal (optional)",
     contextBody1: "This helps read the results, but you don't need it to check prices.",
     contextBody2: "Unverified data is never shown as a safe buy.",
@@ -164,6 +167,13 @@ const TEXT = texts(
     budgetCurrency: "Budget currency",
   },
 );
+
+/** El nombre con el que la lista de iconos conoce cada moneda de precio. El oro no tiene icono en esa lista. */
+const CURRENCY_ICON_NAME: Partial<Record<CurrencyKind, string>> = {
+  chaos: "Chaos Orb",
+  exalted: "Exalted Orb",
+  divine: "Divine Orb",
+};
 
 export function MarketSection({
   meta,
@@ -180,7 +190,11 @@ export function MarketSection({
 }: MarketSectionProps) {
   const t = useText(TEXT);
   const labels = useFormatLabels();
+  const { lang } = useLang();
+  const finder = useIconFinder();
   const [namesText, setNamesText] = useState("");
+  // Lo que escribió el jugador, por si la lista de nombres del juego no ha llegado.
+  const [typedNames, setTypedNames] = useState<ReadonlyMap<string, string>>(() => new Map());
   const [undeclaredCurrency, setUndeclaredCurrency] =
     useState<CurrencyKind>(budget?.currency ?? "exalted");
   // El aviso de «falta algo» no puede aparecer antes de que el jugador toque
@@ -207,20 +221,17 @@ export function MarketSection({
       : null;
 
   return (
-    <Card className="intel-card">
-      <CardHeader className="border-b border-border/70 px-6 py-6">
+    <Card className="intel-card gap-0 py-0">
+      {/* 9-12-2026: tarjeta, cabecera y contenido sumaban cada uno su relleno: en el móvil quedaba un hueco grande arriba y el campo de objetos muy estrecho. */}
+      <CardHeader className="border-b border-border/70 px-5 py-4 sm:px-6 [.border-b]:pb-4">
         <p className="rotulo-seccion flex items-center gap-2 text-primary/70">
           <Radar className="size-4" aria-hidden="true" />
           {t.kicker}
         </p>
-        <CardTitle className="dossier-title text-3xl">{t.title}</CardTitle>
+        <CardTitle className="dossier-title text-xl font-semibold">{t.title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6 px-6 py-6">
-        <div className="market-console flex flex-col gap-3 p-5">
-          <p className="rotulo-seccion flex items-center gap-2 text-primary/70">
-            <Database className="size-4" aria-hidden="true" />
-            {t.query}
-          </p>
+      <CardContent className="flex flex-col gap-5 px-4 py-5 sm:gap-6 sm:p-6">
+        <div className="market-console flex flex-col gap-3 p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(10rem,0.65fr)_minmax(0,1.35fr)]">
             <div className="intel-field">
               <Label htmlFor="market-league">{t.league}</Label>
@@ -278,12 +289,11 @@ export function MarketSection({
                   setTouched(true);
                   return;
                 }
-                void market.queryPrices(
-                  league,
-                  // «Orbe exaltado» → «Exalted Orb»: poe.ninja solo sabe inglés.
-                  namesText.split(",").map((n) => marketName(n)),
-                  patch,
-                );
+                // «Orbe exaltado» → «Exalted Orb»: poe.ninja solo sabe inglés.
+                // La tabla vuelve a decir «Orbe exaltado».
+                const query = marketQuery(namesText, finder);
+                setTypedNames(query.typed);
+                void market.queryPrices(league, query.names, patch);
               }}
             >
               {loading ? (
@@ -326,6 +336,7 @@ export function MarketSection({
                     {" "}
                     · {t.primaryCurrency}{" "}
                     <span className="font-medium text-foreground">
+                      <GameIcon name={CURRENCY_ICON_NAME[prices.primaryCurrency] ?? ""} />
                       {labels.currency[prices.primaryCurrency]}
                     </span>
                   </>
@@ -386,16 +397,29 @@ export function MarketSection({
                 <TableRow>
                   <TableHead>{t.colItem}</TableHead>
                   <TableHead className="text-right">{t.colPrice}</TableHead>
-                  <TableHead>{t.colCurrency}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t.colCurrency}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t.colChecked}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {prices.quotes.map((quote) => (
+                {prices.quotes.map((quote) => {
+                  // «0,001 Divino» no se entiende: lo barato se dice en la moneda pequeña.
+                  const shown = quote.value === null ? null : readablePrice(quote.value, quote.currency, prices.rates?.values ?? null);
+                  const amount = shown === null ? "" : shown.under ? t.under(formatNumber(shown.amount)) : formatNumber(shown.amount);
+                  const currency = shown?.currency ?? quote.currency;
+                  // El precio tal como llega, para quien quiera la cifra exacta.
+                  const exact =
+                    shown !== null && quote.value !== null && (shown.converted || shown.under)
+                      ? `${quote.value.toLocaleString(lang === "en" ? "en-GB" : "es-ES", { maximumSignificantDigits: 3 })} ${labels.currency[quote.currency]}`
+                      : undefined;
+                  return (
                   <TableRow key={quote.itemName}>
                     <TableCell className="font-medium">
                       <div className="flex flex-col gap-1">
-                        <span>{quote.itemName}</span>
+                        <span>
+                          <GameIcon name={quote.itemName} />
+                          {marketLabel(quote.itemName, lang, finder, typedNames)}
+                        </span>
                         <div className="flex flex-wrap gap-1">
                           {quote.fromCache && (
                             <Badge
@@ -416,26 +440,38 @@ export function MarketSection({
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right" data-testid="market-precio">
                       {quote.value === null ? (
                         <span className="text-muted-foreground">{t.notVerified}</span>
                       ) : quote.verified ? (
-                        formatNumber(quote.value)
+                        <span title={exact}>{amount}</span>
                       ) : (
                         <span
                           className="text-muted-foreground/70"
-                          title={t.unverifiedValue}
+                          title={exact ? `${t.unverifiedValue} · ${exact}` : t.unverifiedValue}
                         >
-                          ~{formatNumber(quote.value)}
+                          ~{amount}
+                        </span>
+                      )}
+                      {/* En un móvil la columna de la moneda no cabía (se veía «Mo» y el
+                          icono): la moneda va debajo de la cifra. */}
+                      {quote.value !== null && (
+                        <span className="block text-xs font-normal text-muted-foreground sm:hidden" data-testid="market-moneda-movil">
+                          <GameIcon name={CURRENCY_ICON_NAME[currency] ?? ""} />
+                          {labels.currency[currency]}
                         </span>
                       )}
                     </TableCell>
-                    <TableCell>{labels.currency[quote.currency]}</TableCell>
+                    <TableCell className="hidden whitespace-nowrap sm:table-cell" data-testid="market-moneda">
+                      <GameIcon name={CURRENCY_ICON_NAME[currency] ?? ""} />
+                      {labels.currency[currency]}
+                    </TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">
                       {formatDateTime(quote.fetchedAt)}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
             {prices.quotes.some((quote) => quote.value === null) && (

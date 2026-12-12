@@ -120,7 +120,8 @@ export function maxPassivePoints(level: number): number {
 /** Atributo por defecto de un nodo «+5 a cualquier atributo» según la clase. */
 export function defaultAttribute(characterClass: string | null | undefined): "str" | "dex" | "int" {
   const name = (characterClass ?? "").toLowerCase();
-  if (/warrior|guerrero|mercenar|druid/.test(name)) return "str";
-  if (/ranger|exploradora|huntress|cazadora|monk|monje/.test(name)) return "dex";
+  // Duelista y Sombra (1.0) salen del mismo sitio del árbol que el Mercenario y el Monje.
+  if (/warrior|guerrero|mercenar|druid|duelist/.test(name)) return "str";
+  if (/ranger|exploradora|huntress|cazadora|monk|monje|shadow|sombra/.test(name)) return "dex";
   return "int";
 }

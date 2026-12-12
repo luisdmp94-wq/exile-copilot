@@ -85,8 +85,8 @@ describe("las diez builds publicadas", () => {
     expect(new Set(catalog.entries.map((entry) => entry.id)).size).toBe(10);
     expect(new Set(catalog.entries.map((entry) => entry.ascendancy)).size).toBe(10);
     for (const entry of catalog.entries) {
-      expect(entry.league).toBe("Forbidden Rites");
-      expect(entry.patch).toBe("0.5.5");
+      expect(entry.league).toBe("Conquerors of Wraeclast");
+      expect(entry.patch).toBe("1.0");
       expect(entry.status).toBe("verified");
       expect(entry.verifiedAt).not.toBeNull();
     }

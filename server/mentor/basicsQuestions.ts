@@ -14,6 +14,7 @@
  *  - textos del propio juego copiados de poe2db, con su fecha.
  * Lo que ninguna de las cuatro trae se dice que no se sabe.
  */
+import { ascendancyInSpanish as sharedAscendancyInSpanish } from "../../shared/classNames.js";
 import type { CharacterProfile } from "../../shared/domain.js";
 import { isItemSwapQuestion, normalizeQuestion } from "../../shared/mentorIntent.js";
 import { exportClassName } from "../../shared/passiveTree.js";
@@ -37,6 +38,9 @@ export const CLASS_NAMES: ReadonlyArray<{ exportName: string; es: string; en: st
   { exportName: "Sorceress", es: "Hechicera", en: "Sorceress" },
   { exportName: "Witch", es: "Bruja", en: "Witch" },
   { exportName: "Druid", es: "Druida", en: "Druid" },
+  // Las dos clases de la 1.0. Mientras el árbol no traiga sus ascendencias, la lista de clases no las enseña.
+  { exportName: "Duelist", es: "Duelista", en: "Duelist" },
+  { exportName: "Shadow", es: "Sombra", en: "Shadow" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -103,13 +107,22 @@ export const GUIDE_RESISTANCES = {
     { es: "acto 2", en: "act 2", value: "−10 %" },
     { es: "acto 3", en: "act 3", value: "−20 %" },
     { es: "acto 4", en: "act 4", value: "−30 %" },
-    { es: "interludios", en: "interludes", value: "−40 % a −50 %" },
+    // La 1.0 (11-12-2026) quitó los interludios y trajo los actos 5 y 6. Cifras de la tabla
+    // `ResistancePenaltyPerAreaLevel` del juego 1.0.0.2.7 (12-12-2026); las dos últimas zonas del acto 5 ya quitan −50 %.
+    { es: "acto 5", en: "act 5", value: "−40 %" },
+    { es: "acto 6", en: "act 6", value: "−50 %" },
     { es: "mapas", en: "maps", value: "−60 %" },
   ],
   cap: 75,
 } as const;
 
-/** Lo que las guías dicen del espíritu y de la ascendencia (src/guides/actOne.ts, actTwo.ts, actThree.ts). */
+/** «acto 2 −10 %» / «act 2 −10%»: una entrada de `GUIDE_RESISTANCES.penalties` en su idioma. */
+export function penaltyLine(entry: (typeof GUIDE_RESISTANCES.penalties)[number], lang: "es" | "en"): string {
+  if (lang === "es") return `${entry.es} ${entry.value}`;
+  return `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`;
+}
+
+/** Lo que las guías dicen del espíritu y de la ascendencia (src/guides/actOne.ts, actTwo.ts, actThree.ts, actFive.ts). */
 export const GUIDE_REWARDS = {
   spirit: [
     { es: "El rey de las nieblas da +30 de espíritu para siempre.", en: "The King in the Mists gives +30 spirit for good.", actEs: "acto 1", actEn: "act 1" },
@@ -118,6 +131,12 @@ export const GUIDE_REWARDS = {
       en: "Ignagduk gives +30 spirit for good.",
       actEs: "acto 3, zona opcional",
       actEn: "act 3, optional zone",
+    },
+    {
+      es: "El Cráneo con costra de gemas da +40 de espíritu para siempre.",
+      en: "The Gemcrust Skull gives +40 spirit for good.",
+      actEs: "acto 5, Cripta infestada, opcional",
+      actEn: "act 5, Blighted Crypt, optional",
     },
   ],
   ascendancy: {
@@ -159,7 +178,8 @@ const ASCENDANCY_SPANISH_DISPLAY: Record<string, string> = {
 
 export function ascendancyInSpanish(english: string): string {
   const key = Object.keys(ASCENDANCY_SPANISH_DISPLAY).find((spanish) => ASCENDANCY_FROM_SPANISH[spanish] === english);
-  return key ? ASCENDANCY_SPANISH_DISPLAY[key]! : english;
+  // Las cuatro de la 1.0 («Knight», «Master at Arms»…) están en la lista común de nombres (12-12-2026).
+  return key ? ASCENDANCY_SPANISH_DISPLAY[key]! : sharedAscendancyInSpanish(english);
 }
 
 // ---------------------------------------------------------------------------
@@ -224,8 +244,8 @@ export function answerItemCompareQuestion(question: string, profile: CharacterPr
   const q = normalizeQuestion(question);
 
   const where = en
-    ? "That is decided by comparing the two items, and the site does it: Guides → open your act → “Gems and items” → “Compare an item”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
-    : "Eso se decide comparando las dos piezas, y la web lo hace: Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
+    ? "That is decided by comparing the two items, and the site does it: Acts → open your act → “Gems and items” → “Compare an item”. Copy each item in the game with Ctrl+Alt+C and paste it in its box: it tells you which one to keep and why."
+    : "Eso se decide comparando las dos piezas, y la web lo hace: Actos → abre tu acto → «Gemas y piezas» → «Compara una pieza». Copia cada pieza en el juego con Ctrl+Alt+C y pégala en su casilla: te dice cuál conviene y por qué.";
 
   // La pieza de la que habla, si la web la conoce.
   const asked = SLOT_WORDS.find((entry) => entry.asks.test(q)) ?? null;
@@ -290,8 +310,8 @@ export function answerResistanceQuestion(question: string, profile: CharacterPro
     : `Apunta a un ${target} % en fuego, hielo y rayo mientras subes de nivel. Es la referencia de las guías de la comunidad, no una cifra oficial. En mapas, a un ${inMaps} %. El tope normal es un ${cap} %: por encima no sirve.`;
 
   const penalties = en
-    ? `Each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`).join(", ")}. What is enough today falls short in the next act.`
-    : `Cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => `${entry.es} ${entry.value}`).join(", ")}. Lo que hoy te basta se queda corto en el acto siguiente.`;
+    ? `Each act takes more away: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "en")).join(", ")}. What is enough today falls short in the next act.`
+    : `Cada acto te quita más: ${GUIDE_RESISTANCES.penalties.map((entry) => penaltyLine(entry, "es")).join(", ")}. Lo que hoy te basta se queda corto en el acto siguiente.`;
 
   const have = profile?.resistances ?? null;
   const elements = [
@@ -330,8 +350,8 @@ export function answerResistanceQuestion(question: string, profile: CharacterPro
   }
 
   const source = en
-    ? `This is in Guides → “${GUIDE_RESISTANCES.guideEn}” → “Resistances”. It comes from the site's guides, no AI.`
-    : `Está en Guías → «${GUIDE_RESISTANCES.guideEs}» → «Resistencias». Sale de las guías de la web, sin IA.`;
+    ? `This is in Acts → “${GUIDE_RESISTANCES.guideEn}” → “Resistances”. It comes from the site's guides, no AI.`
+    : `Está en Actos → «${GUIDE_RESISTANCES.guideEs}» → «Resistencias». Sale de las guías de la web, sin IA.`;
 
   return join([goal, penalties, mine, source]);
 }
@@ -583,6 +603,12 @@ const TAG_KEYWORDS: ReadonlyArray<{ tag: string; keyword: RegExp; es: string; en
   { tag: "Caos", keyword: /\bchaos\b|\bpoison/, es: "caos", en: "chaos" },
 ];
 
+/** Cómo empieza la respuesta de «¿cómo cambio de ascendencia?»: por ahí se reconoce para que salga tal cual. */
+export const ASCENDANCY_CHANGE_LEAD = {
+  es: "Para cambiarla, con las palabras del juego:",
+  en: "To change it, in the game's own words:",
+} as const;
+
 export function answerAscendancyQuestion(
   gems: GemKnowledge | null,
   question: string,
@@ -600,7 +626,7 @@ export function answerAscendancyQuestion(
   const q = ` ${normalizeQuestion(question)} `;
   // «¿Cuándo…?» y «¿cómo…?» quieren primero dónde se consigue; «¿cuál es mejor?», que no se elige por él.
   const asksWhen = /\b(cuando|como|donde|when|how|where)\b/.test(q) && !/\b(mejor|mejores|best|better)\b/.test(q);
-  const asksChange = /\b(cambi\w+|change|switch|swap)\b/.test(q);
+  const asksChange = /\b(cambi\w+|change|switch|swap|respec\w*|reset\w*|resete\w*|reinici\w*)\b/.test(q);
 
   // La clase: la del personaje o, si no la hay, la que nombre la pregunta («¿qué ascendencias tiene la bruja?»).
   const ownClass = exportClassName(profile?.characterClass ?? null);
@@ -621,9 +647,19 @@ export function answerAscendancyQuestion(
     : null;
   const change = changeText
     ? en
-      ? `To change it, in the game's own words: “${changeText}”`
-      : `Para cambiarla, con las palabras del juego: «${changeText}»`
+      ? `${ASCENDANCY_CHANGE_LEAD.en} “${changeText}”`
+      : `${ASCENDANCY_CHANGE_LEAD.es} «${changeText}»`
     : "";
+  // «¿Cómo cambio de ascendencia?»: lo primero, cómo se cambia (5-12-2026: salía detrás de cómo se consigue o de «cuál es mejor»).
+  if (change) {
+    const carried = profile?.ascendancy ? (en ? `You have ${profile.ascendancy} now.` : `Ahora llevas ${shownName(profile.ascendancy)}.`) : "";
+    return join([
+      change,
+      carried,
+      en ? "Which one to switch to: ask me “Which ascendancy should I pick?”." : "A cuál cambiar: pregúntame «¿Qué ascendencia me cojo?».",
+      en ? "The quote is the game's own text, no AI." : "La cita es el texto del propio juego, sin IA.",
+    ]);
+  }
 
   if (options.length === 0) {
     const unknown =

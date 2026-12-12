@@ -371,7 +371,7 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
     title: "Frenar un reemplazo",
     skill: "No arriesgar una línea protegida a ciegas",
     situation:
-      "Quieres saber si una Essence o un Alloy podría sustituir alguna de las tres líneas visibles, pero todavía no has leído la descripción completa de ninguno dentro del juego.",
+      "Quieres saber si una esencia o una aleación podría sustituir alguna de las tres líneas visibles, pero todavía no has leído la descripción completa de ninguno dentro del juego.",
     item: ITEM_REEMPLAZO,
     contract: {
       objective: "Evaluar si es seguro sustituir la línea prescindible",
@@ -387,7 +387,7 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
       routes: [
         {
           id: "essence",
-          label: "Essence",
+          label: "Esencia",
           legal: false,
           risk: "replacement",
           tooltipVerified: false,
@@ -395,7 +395,7 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
         },
         {
           id: "alloy",
-          label: "Alloy",
+          label: "Aleación",
           legal: false,
           risk: "replacement",
           tooltipVerified: false,
@@ -406,8 +406,8 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
     question: "¿Qué haces antes de elegir herramienta?",
     options: [
       option("av-pedir-tooltip", "request-tooltip", "Leer ambos recursos dentro del juego", "Comprobar efecto, compatibilidad y riesgo antes de usarlos"),
-      option("av-essence", "compare-risks", "Elegir Essence por el nombre", "Parece más específica"),
-      option("av-alloy", "compare-risks", "Elegir Alloy por descarte", "La otra no inspira confianza"),
+      option("av-essence", "compare-risks", "Elegir la esencia por el nombre", "Parece más específica"),
+      option("av-alloy", "compare-risks", "Elegir la aleación por descarte", "La otra no inspira confianza"),
     ],
     expectedDecision: "request-tooltip",
     explanation:
@@ -524,7 +524,7 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
       routes: [
         {
           id: "essence",
-          label: "Essence verificada",
+          label: "Esencia verificada",
           legal: true,
           risk: "replacement",
           tooltipVerified: true,
@@ -532,7 +532,7 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
         },
         {
           id: "alloy",
-          label: "Alloy verificado",
+          label: "Aleación verificada",
           legal: true,
           risk: "replacement",
           tooltipVerified: true,
@@ -543,8 +543,8 @@ export const CRAFTING_ADVANCED_ACADEMY_SCENARIOS: readonly AdvancedAcademyScenar
     question: "¿Qué puede afirmar honestamente el mentor?",
     options: [
       option("av-comparar", "compare-risks", "Comparar consecuencias y dejarme elegir", "No hay un ganador demostrado"),
-      option("av-elegir-essence", "request-tooltip", "Essence es siempre mejor", "Su línea está garantizada"),
-      option("av-elegir-alloy", "request-tooltip", "Alloy es siempre más avanzado", "Tiene más condiciones"),
+      option("av-elegir-essence", "request-tooltip", "La esencia es siempre mejor", "Su línea está garantizada"),
+      option("av-elegir-alloy", "request-tooltip", "La aleación es siempre más avanzada", "Tiene más condiciones"),
     ],
     expectedDecision: "compare-risks",
     explanation:

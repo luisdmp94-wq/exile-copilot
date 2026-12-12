@@ -43,7 +43,7 @@ const SLOT_LABELS_EN: Record<ItemSlot, string> = {
 };
 
 const AREA_EN: Record<string, string> = {
-  mentor: "the mentor",
+  mentor: "the Mentor",
   mercado: "the market",
   recomendaciones: "recommendations",
   diario: "the journal",
@@ -97,6 +97,13 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         question: "What should I improve first on my current character?",
       };
     case "profileIncomplete":
+      if (event.newcomer && event.missing.length === 1 && GEAR_LABELS.has(event.missing[0] ?? "")) {
+        return {
+          eyebrow: "Starting from scratch",
+          title: `I've got ${englishProfileValue(event.profileName)}`,
+          message: "Here's where to go on your passive tree. Add your gear whenever you like.",
+        };
+      }
       return {
         eyebrow: "Missing details",
         title: `I need more details on ${englishProfileValue(event.profileName)}`,
@@ -120,7 +127,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
       }
       if (event.workspace === "guias") {
         return {
-          eyebrow: "Guides",
+          eyebrow: "Acts",
           title: "You're in the act guides",
           message: "Take your time. Each guide lets you check whether your character is ready for the next act.",
         };
@@ -427,7 +434,7 @@ function englishCopy(event: ContextualMentorEvent): EnglishCopy {
         eyebrow: "Memory updated",
         title: `You saved “${event.title}”`,
         message:
-          "The mentor will treat it as your one active action and won't suggest parallel tasks until you record the result.",
+          "The Mentor will treat it as your one active action and won't suggest parallel tasks until you record the result.",
         question: `Why should ${event.title} stay my priority while I watch the result?`,
       };
     case "session":

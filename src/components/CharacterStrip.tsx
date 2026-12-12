@@ -5,7 +5,7 @@ const UNKNOWN_CLASS = new Set(["", "desconocida", "desconocido", "unknown"]);
 import { displayProfileValue, formatCharacterLevel, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { texts, useLang, useText } from "@/i18n/lang";
-import { ascendancyInSpanish, classInSpanish } from "@shared/classNames.js";
+import { ascendancyIn, classIn } from "@shared/classNames.js";
 
 const TEXT = texts(
   {
@@ -119,8 +119,9 @@ export function CharacterStrip({ profile: savedProfile, persisted, reviewResista
     ? t.draft
     : [
         // Un código de PoB2 trae «Witch · Lich»: en español se dice como en el juego.
-        lang === "es" ? classInSpanish(displayProfileValue(profile.characterClass)) : displayProfileValue(profile.characterClass),
-        profile.ascendancy && lang === "es" ? ascendancyInSpanish(profile.ascendancy) : profile.ascendancy,
+        // Y uno creado con la web en español guarda «Hechicera»: en inglés, «Sorceress».
+        classIn(lang, displayProfileValue(profile.characterClass)),
+        profile.ascendancy ? ascendancyIn(lang, profile.ascendancy) : profile.ascendancy,
         t.level(formatCharacterLevel(profile)),
       ]
         .filter((part) => part !== null && part !== undefined && part !== "")
@@ -183,7 +184,9 @@ export function CharacterStrip({ profile: savedProfile, persisted, reviewResista
               data-source={fromReview !== null ? "review" : "profile"}
               data-tone={tone}
             >
-              <div className="flex items-baseline justify-between gap-1 text-xs">
+              {/* En inglés «Lightning» y «Chaos» no caben al lado del número (en un
+                  móvil salía «Light…», y en PC le faltaba un píxel): el número va debajo. */}
+              <div className={cn("flex text-xs", lang === "en" ? "flex-col gap-0.5" : "items-baseline justify-between gap-1")}>
                 <dt className="truncate text-muted-foreground">{label}</dt>
                 <dd className={cn("font-semibold tabular-nums", TONE_VALUE[tone])}>
                   {value === null ? "—" : `${value}%`}
@@ -199,7 +202,7 @@ export function CharacterStrip({ profile: savedProfile, persisted, reviewResista
           );
         })}
         <div className="hidden min-w-0 lg:block" data-testid="franja-vida">
-          <div className="flex items-baseline justify-between gap-1 text-xs">
+          <div className={cn("flex text-xs", lang === "en" ? "flex-col gap-0.5" : "items-baseline justify-between gap-1")}>
             <dt className="flex items-center gap-1 truncate text-muted-foreground">
               <Heart className="size-3 shrink-0" aria-hidden="true" />
               {t.life}

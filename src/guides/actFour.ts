@@ -44,9 +44,12 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo al acto 5.",
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
-  checkedPatch: "0.5.5",
-  bossNames: ["Omnifobia", "gran blanco", "prisionero", "Yama", "Diamora", "Torvian", "Hartlin"],
-  checkedOn: "21-11-2026",
+  // 12-12-2026: contrastada con las notas de la 1.0 (no tocan zonas, jefes ni premios de los actos 1-4)
+  // y con los nombres de zona de los archivos del juego 1.0.0.2.4 (`.tmp/dia-1.0/zonas.mts`).
+  checkedPatch: "1.0",
+  // El jefe final también, desde el 12-12-2026: su nombre sale además en el acto 6 y ya no basta solo.
+  bossNames: ["Tavakai", "Omnifobia", "gran blanco", "prisionero", "Yama", "Diamora", "Torvian", "Hartlin"],
+  checkedOn: "12-12-2026",
   readMinutes: 4,
   check: {
     elemental: 30,
@@ -257,8 +260,8 @@ export const ACT_FOUR_GUIDE: ActGuide = {
       ],
       more: [
         {
-          text: "En el acto 4 el juego te quita un 30 %. Cuánto quitan los actos 5 y 6 está sin confirmar; en los mapas, un 60 %.",
-          sourceIds: ["wiki-resistencias"],
+          text: "En el acto 4 el juego te quita un 30 %. En el acto 5, un 40 % (un 50 % en sus dos últimas zonas); en el acto 6, un 50 %; en los mapas, un 60 %.",
+          sourceIds: ["wiki-resistencias", "juego-1.0"],
         },
         {
           text: "El tope sigue siendo un 75 %.",
@@ -314,7 +317,7 @@ export const ACT_FOUR_GUIDE: ActGuide = {
           sourceIds: ["wiki-prision"],
         },
         {
-          text: "Después del acto 4 vienen los actos 5 y 6, y luego los mapas. Esta web aún no tiene guía de esos dos actos.",
+          text: "Después del acto 4 vienen los actos 5 y 6, y luego los mapas. Los dos actos tienen su guía aquí.",
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],
@@ -385,6 +388,11 @@ export const ACT_FOUR_GUIDE: ActGuide = {
       id: "wiki-tavakai",
       label: "PoE2 Wiki — Tavakai, the Chieftain",
       url: "https://www.poe2wiki.net/wiki/Tavakai,_the_Chieftain",
+    },
+    {
+      id: "juego-1.0",
+      label: "Archivos del juego 1.0.0.2.7 de Grinding Gear Games (penalización de resistencias por nivel de zona), leídos con la herramienta abierta pathofexile-dat",
+      url: "https://github.com/SnosMe/poe-dat-viewer",
     },
     {
       id: "ggg-050",

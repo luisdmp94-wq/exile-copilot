@@ -101,6 +101,11 @@ export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 // GET /api/meta
 export const MetaResponseSchema = z.object({
   leagues: z.array(z.string()),
+  /**
+   * La lista viene ahora mismo de poe.ninja (no de la reserva sin red). Solo
+   * entonces se puede decir que una liga que falta ha terminado.
+   */
+  leaguesLive: z.boolean().optional(),
   patches: z.array(PatchVersionSchema),
   compatibility: PatchCompatibilityRegistrySchema,
   goals: z.array(z.enum(["damage", "survival", "mapping", "bossing", "balanced"])),

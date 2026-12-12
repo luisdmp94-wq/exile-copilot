@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { useEffect, useState } from "react";
 import { ArrowRight, Gem } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
@@ -12,6 +13,8 @@ const TEXT = texts(
   {
     title: (skill: string) => `Gemas de asistencia para ${skill}`,
     lead: "Con la habilidad que me has dicho. Reglas y datos del juego, sin IA.",
+    // Habilidad del avance de la 1.0: solo se conocen sus etiquetas.
+    preview: "Tu habilidad es nueva de la 1.0 y aún solo tengo su avance: elijo por sus etiquetas. Lo afino cuando salga el parche.",
     loading: "Buscando qué le va bien…",
     first: "Empieza por",
     also: "También le van",
@@ -25,6 +28,7 @@ const TEXT = texts(
   {
     title: (skill: string) => `Support gems for ${skill}`,
     lead: "From the skill you told me. Rules and game data, no AI.",
+    preview: "Your skill is new in 1.0 and I only have its preview so far: I pick by its tags. I'll refine it once the patch is out.",
     loading: "Looking for what fits it…",
     first: "Start with",
     also: "These fit too",
@@ -119,6 +123,7 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
           <div className="mt-3 rounded-lg border border-primary/30 bg-primary/[0.06] px-3 py-2.5" data-testid="gemas-habilidad-primera">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t.first}</p>
             <p className="mt-0.5 text-base font-semibold text-foreground">
+              <GameIcon name={answer.recommended.name} />
               {answer.recommended.name}{" "}
               <span className="text-xs font-normal text-muted-foreground">· {t.tier(ROMAN[answer.recommended.grade] ?? String(answer.recommended.grade))}</span>
             </p>
@@ -131,7 +136,10 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
               <ul className="mt-1.5 space-y-1.5">
                 {answer.alternatives.slice(0, 2).map((option) => (
                   <li key={option.name} className="text-sm leading-relaxed text-muted-foreground">
-                    <span className="font-semibold text-foreground">{option.name}</span>
+                    <span className="font-semibold text-foreground">
+                      <GameIcon name={option.name} />
+                      {option.name}
+                    </span>
                     {" — "}
                     {supportMainBenefit(option)}
                   </li>
@@ -141,6 +149,11 @@ export function SkillGemTeaser({ profile, onOpenAdvisor }: SkillGemTeaserProps) 
           )}
 
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t.upTo(ROMAN[grade] ?? String(grade))}</p>
+          {answer.skill.preview && (
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground" data-testid="gemas-habilidad-avance">
+              {t.preview}
+            </p>
+          )}
           <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onOpenAdvisor} data-testid="gemas-habilidad-abrir">
             {t.open}
             <ArrowRight className="size-4" aria-hidden="true" />

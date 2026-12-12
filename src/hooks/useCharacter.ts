@@ -13,6 +13,7 @@ import {
 } from "@shared/craftingDiagnosis.js";
 import type { BuildTargetPlan } from "@shared/gggBuildPlanner.js";
 import type { PlanResolution } from "@shared/passiveRegistry.js";
+import { treeVersionAfterEdit } from "@shared/passiveTree.js";
 import type { SavedCharacterSummary } from "@shared/api.js";
 import type { QuickCharacterInput } from "@/components/QuickCharacterDialog";
 import { ApiRequestError, api, getErrorMessage } from "@/lib/api";
@@ -229,6 +230,11 @@ export interface CharacterState {
   ) => Promise<CharacterProfile | null>;
   /** Apunta en el personaje cargado que esa habilidad ya lleva esa asistencia, y guarda. */
   rememberSupport: (skillName: string, supportName: string) => Promise<boolean>;
+  /**
+   * Pone esas habilidades las primeras del personaje cargado (la primera es la
+   * principal) y guarda. Las que ya tenía no se pierden: se quedan detrás.
+   */
+  putSkillsFirst: (names: string[]) => Promise<boolean>;
   /** Guarda el árbol marcado a mano (claves del árbol) y los atributos elegidos. */
   savePassives: (
     refs: string[],
@@ -590,7 +596,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   const loadDemo = useCallback(async () => {
     setBusy("demo");
     try {
-      const res = await api.demoCharacter();
+      const res = await api.demoCharacter(pageLang());
       setProfile(res.profile);
       setWarnings([]);
       setOrigin("demo");
@@ -765,13 +771,49 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     [profile, persistId],
   );
 
+  const putSkillsFirst = useCallback(
+    async (names: string[]) => {
+      if (!profile) return false;
+      const key = (value: string) => value.trim().toLocaleLowerCase("es");
+      const wanted = names.map((name) => name.trim()).filter((name, index, all) => name !== "" && all.findIndex((other) => key(other) === key(name)) === index);
+      if (wanted.length === 0) return false;
+      const stamp = Date.now();
+      // Las que ya tenía conservan sus asistencias; las demás se quedan detrás.
+      const chosen = wanted.map(
+        (name, index) =>
+          profile.skills.find((setup) => key(setup.mainSkill) === key(name)) ?? {
+            id: `skill-${stamp}-${index}`,
+            label: "",
+            mainSkill: name,
+            mainSkillGemId: null,
+            supports: [],
+          },
+      );
+      const rest = profile.skills.filter((setup) => !chosen.includes(setup));
+      try {
+        const res = await api.saveCharacter({ ...profile, skills: [...chosen, ...rest] });
+        setProfile(res.profile);
+        persistId(res.profile.id);
+        setDirty(false);
+        setPersisted(true);
+        return true;
+      } catch (err) {
+        toast.error(tx().noteError, { description: getErrorMessage(err) });
+        return false;
+      }
+    },
+    [profile, persistId],
+  );
+
   const savePassives = useCallback(
     async (refs: string[], attributeChoices: Record<string, "str" | "dex" | "int">, treeVersion: string | null) => {
       if (!profile) return false;
       const next: CharacterProfile = {
         ...profile,
         // Marcado sobre el árbol de la web: el aviso «tu código es de otro árbol» ya no aplica.
-        ...(profile.pobImport && treeVersion ? { pobImport: { ...profile.pobImport, passiveTreeVersion: treeVersion } } : {}),
+        ...(profile.pobImport && treeVersion
+          ? { pobImport: { ...profile.pobImport, passiveTreeVersion: treeVersionAfterEdit(treeVersion, profile.patch) } }
+          : {}),
         passives: {
           allocated: refs.map((ref) => ({ ref, isOfficialId: false })),
           ...(Object.keys(attributeChoices).length > 0 ? { attributeChoices } : {}),
@@ -1396,6 +1438,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     createQuick,
     completeQuick,
     rememberSupport,
+    putSkillsFirst,
     savePassives,
     importBuild,
     importItemText,

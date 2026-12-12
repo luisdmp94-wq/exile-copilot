@@ -811,7 +811,7 @@ export function assessCoachRollMinimum(
       minimum,
       label: en
         ? "The tooltip doesn't show a range to check your minimum roll against."
-        : "El tooltip no muestra un rango con el que comprobar tu tirada mínima.",
+        : "El texto del juego no muestra un rango con el que comprobar tu tirada mínima.",
     };
   }
   const fulfilled = comparable.some(
@@ -2037,7 +2037,7 @@ export function readPurposefulCraftResult(input: {
           decisionKind: "stop",
           verdictText: en
             ? `The result matches ${focusLabel}, but the tooltip doesn't let me check ${rollMinimumLabel}. Since it's a loose item, stop and decide whether you accept the value before spending another orb.`
-            : `El resultado coincide con ${focusLabel}, pero el tooltip no permite comprobar ${COACH_ROLL_MINIMUM_LABELS[rollMinimum]}. Como es un objeto suelto, detente y decide si aceptas el valor antes de gastar otra moneda.`,
+            : `El resultado coincide con ${focusLabel}, pero el texto del juego no permite comprobar ${COACH_ROLL_MINIMUM_LABELS[rollMinimum]}. Como es un objeto suelto, detente y decide si aceptas el valor antes de gastar otra moneda.`,
           nextStep: null,
           goalFit,
           directionNote,
@@ -2191,7 +2191,7 @@ export function readPurposefulCraftResult(input: {
         decisionKind: "stop",
         verdictText: en
           ? "The modifier matches, but the tooltip doesn't let me check the minimum roll you picked. Don't spend another orb until you decide whether you accept that value without comparing it."
-          : "El afijo coincide, pero el tooltip no permite comprobar la tirada mínima que elegiste. No gastes otra moneda hasta decidir si aceptas ese valor sin compararlo.",
+          : "El afijo coincide, pero el texto del juego no permite comprobar la tirada mínima que elegiste. No gastes otra moneda hasta decidir si aceptas ese valor sin compararlo.",
         nextStep: null,
         goalFit,
         directionNote,

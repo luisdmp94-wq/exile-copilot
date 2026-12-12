@@ -35,6 +35,12 @@ export interface QuickReviewInput {
   usesCurse: boolean | null;
   /** Otras habilidades que lleva (nombres), para ver si la principal tiene pareja. */
   otherSkills: string[];
+  /**
+   * Con qué pega: «attack» (arco, ballesta, maza…), «spell» (varita, báculo) o
+   * null si no se sabe. Sale del arma que lleva. Cambia el consejo del arma:
+   * a una arquera no se le habla de hechizos (5-12-2026).
+   */
+  weaponKind?: "attack" | "spell" | null;
 }
 
 export interface QuickReviewFinding {
@@ -138,6 +144,16 @@ const WORDS = {
     weaponTitle: (gap: number) => `Tu arma va ${gap} niveles por detrás de ti`,
     weaponAction:
       "Mira lo que venden en el pueblo cada vez que subas de nivel y busca un arma de tu nivel. Si usas hechizos, que tenga «+ al nivel de las gemas de hechizo»: es lo que más daño da.",
+    weaponActionSpell:
+      "Mira lo que venden en el pueblo cada vez que subas de nivel y busca un arma de tu nivel que tenga «+ al nivel de las gemas de hechizo»: es lo que más daño da.",
+    weaponActionAttack:
+      "Mira lo que venden en el pueblo cada vez que subas de nivel y busca un arma de tu nivel. Qué líneas pedirle te lo dice el Mentor: «¿Qué arma busco?».",
+    weaponActionMaps: (spell: boolean) =>
+      `Busca una de tu nivel en el mercado.${spell ? " Que tenga «+ al nivel de las gemas de hechizo»: es lo que más daño da." : ""} Qué líneas pedirle te lo dice el Mentor: «¿Qué arma busco?».`,
+    weaponHowMaps: [
+      "En el sitio de comercio oficial, filtra por tu tipo de arma y por las líneas que te diga el Mentor.",
+      "Un arma única barata también vale: en el mercado muchas cuestan muy poco.",
+    ],
     weaponHow: [
       "Los vendedores renuevan lo que venden cada vez que subes de nivel: vuelve a mirar en cada pueblo.",
       "Si encuentras un arma normal (blanca) de tu nivel, usa un Orbe de transmutación y uno de aumento: con suerte sale la línea que buscas.",
@@ -182,6 +198,16 @@ const WORDS = {
     weaponTitle: (gap: number) => `Your weapon is ${gap} levels behind you`,
     weaponAction:
       "Check the town vendors every time you level up and look for a weapon close to your level. If you cast spells, get one with \"+ to Level of all Spell Skills\": it's the biggest damage boost.",
+    weaponActionSpell:
+      "Check the town vendors every time you level up and look for a weapon close to your level with \"+ to Level of all Spell Skills\": it's the biggest damage boost.",
+    weaponActionAttack:
+      "Check the town vendors every time you level up and look for a weapon close to your level. The Mentor tells you which lines to look for: “What weapon should I look for?”.",
+    weaponActionMaps: (spell: boolean) =>
+      `Look for one at your level on trade.${spell ? " Get one with \"+ to Level of all Spell Skills\": it's the biggest damage boost." : ""} The Mentor tells you which lines to look for: “What weapon should I look for?”.`,
+    weaponHowMaps: [
+      "On the official trade site, filter by your weapon type and by the lines the Mentor gives you.",
+      "A cheap unique weapon works too: many cost very little on trade.",
+    ],
     weaponHow: [
       "Vendors restock every time you level up: check again in every town.",
       "If you find a normal (white) weapon at your level, use an Orb of Transmutation and an Orb of Augmentation: with luck you get the line you want.",
@@ -246,8 +272,16 @@ export function reviewCharacter(input: QuickReviewInput, lang: QuickReviewLang =
         id: "weapon",
         severity: Math.min(92, 70 + gap),
         title: w.weaponTitle(gap),
-        action: w.weaponAction,
-        how: [...w.weaponHow],
+        // En mapas, al mercado; a quien ataca no se le habla de hechizos.
+        action:
+          input.act === "maps"
+            ? w.weaponActionMaps(input.weaponKind === "spell")
+            : input.weaponKind === "attack"
+              ? w.weaponActionAttack
+              : input.weaponKind === "spell"
+                ? w.weaponActionSpell
+                : w.weaponAction,
+        how: [...(input.act === "maps" ? w.weaponHowMaps : w.weaponHow)],
       });
     }
   } else if (input.weaponItemLevel === null) {
@@ -342,4 +376,26 @@ export function reviewCharacter(input: QuickReviewInput, lang: QuickReviewLang =
     missing: missingKeys.map((gap) => w.missing[gap]),
     missingKeys,
   };
+}
+
+/**
+ * Con qué pega, visto en el arma: varitas y báculos son de hechizos; arcos,
+ * ballestas, mazas, lanzas, bastones y demás, de ataques. Un cetro (espíritu,
+ * esbirros) o un arma que no se reconoce: no se sabe. Clase y base juntas: de
+ * un código de PoB2 la clase llega como «Weapons» y lo que dice qué es está en
+ * la base («Ironwood Shortbow»).
+ */
+export function weaponKindOf(item: { itemClass?: string | null; baseType: string } | null | undefined): "attack" | "spell" | null {
+  if (!item) return null;
+  const words = `${item.itemClass ?? ""} ${item.baseType}`;
+  if (/\bwands?\b|varita|\bstaff\b|\bstaves\b|b[aá]culo/i.test(words)) return "spell";
+  if (/sceptre|cetro/i.test(words)) return null;
+  if (
+    /bow\b|\barco|crossbow|ballesta|\bmaces?\b|\bmaza|spear|\blanza|quarterstaff|bast[oó]n|\baxe|\bhacha|sword|espada|dagger|\bdaga|claw|\bgarra|flail|mangual/i.test(
+      words,
+    )
+  ) {
+    return "attack";
+  }
+  return null;
 }

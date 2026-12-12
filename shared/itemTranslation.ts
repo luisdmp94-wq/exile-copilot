@@ -11,6 +11,16 @@ export interface ItemTranslations {
   mods: Record<string, string>;
   bases: Record<string, string>;
   uniques: Record<string, string>;
+  /**
+   * Las dos palabras del nombre de un objeto raro («Phoenix Core»), en inglés:
+   *  - `prefixes`: la primera → su forma en español, o una por género y
+   *    número (`MS`, `FS`, `MP`, `FP`) si cambia;
+   *  - `suffixes`: la segunda → [palabra en español, género y número].
+   */
+  rareNames?: {
+    prefixes: Record<string, string | Record<string, string>>;
+    suffixes: Record<string, string[]>;
+  };
 }
 
 /** Un rango «(5—8)», como los escribe el script de datos, o un número suelto «25», «1.5», «0,5». */
@@ -223,11 +233,57 @@ export function spanishModLine(line: string, translations: ItemTranslations): st
 }
 
 /**
+ * El nombre de un objeto raro en español, como lo escribe el juego: «Phoenix
+ * Core» → «Núcleo de fénix», «Chimeric Clasp» → «Broche quimérico». Primero va
+ * la segunda palabra; la primera concuerda con ella. null si alguna de las dos
+ * no está en las listas del juego, o si no se sabe qué forma toca.
+ */
+export function spanishRareName(name: string, translations: ItemTranslations): string | null {
+  const tables = translations.rareNames;
+  const words = name.trim().split(/\s+/);
+  if (tables === undefined || words.length !== 2) return null;
+  const forms = tables.prefixes[words[0]!];
+  const noun = tables.suffixes[words[1]!];
+  if (forms === undefined || noun === undefined) return null;
+  const [word, inflection] = noun;
+  if (word === undefined || inflection === undefined) return null;
+  let complement: string | undefined;
+  if (typeof forms === "string") complement = forms;
+  else if (forms[inflection] !== undefined) complement = forms[inflection];
+  else {
+    // «fulgente» vale para los dos géneros: el juego solo da la forma de cada número.
+    const sameNumber = [...new Set(Object.entries(forms).filter(([key]) => key[1] === inflection[1]).map(([, value]) => value))];
+    if (sameNumber.length === 1) complement = sameNumber[0];
+  }
+  return complement === undefined ? null : `${word} ${complement}`;
+}
+
+/**
+ * Los personajes importados de PoB2 antes del 8-12-2026 se guardaron con la
+ * base en español y el nombre de los objetos raros en inglés («Rune Volley ·
+ * Arco de palo»). Aquí se pone ese nombre en español. Solo toca una pieza rara
+ * cuya base ya está en español: una pieza en inglés entera es de alguien que
+ * usa la web en inglés, y se deja. Devuelve la misma lista si no cambia nada.
+ */
+export function withSpanishRareNames(items: Item[], translations: ItemTranslations): Item[] {
+  let changed = false;
+  const next = items.map((item) => {
+    if (item.rarity !== "rare") return item;
+    const english = translations.bases[item.baseType];
+    if (english === undefined || english === item.baseType) return item;
+    const name = spanishRareName(item.name, translations);
+    if (name === null || name === item.name) return item;
+    changed = true;
+    return { ...item, name };
+  });
+  return changed ? next : items;
+}
+
+/**
  * Un objeto leído de un código de PoB2 (siempre en inglés) con la base, el
- * nombre del único y los modificadores en español, como los enseña el cliente
- * en español. Lo que no está en las tablas se queda como venía; el nombre de
- * un objeto raro («Horror Visage») no está en ninguna. `rawText` no se toca:
- * es lo que PoB2 vuelve a leer para calcular.
+ * nombre y los modificadores en español, como los enseña el cliente en
+ * español. Lo que no está en las tablas se queda como venía. `rawText` no se
+ * toca: es lo que PoB2 vuelve a leer para calcular.
  */
 export function itemToSpanish(
   item: Item,
@@ -242,7 +298,9 @@ export function itemToSpanish(
       ? (tables.uniques.get(item.name.trim().toLowerCase()) ?? item.name)
       : base !== null && item.name.trim().toLowerCase() === item.baseType.trim().toLowerCase()
         ? base
-        : item.name;
+        : item.rarity === "rare"
+          ? (spanishRareName(item.name, translations) ?? item.name)
+          : item.name;
   const line = (text: string): string => {
     const granted = /^Grants Skill\s*:\s*Level\s+(\d+)\s+(.+)$/i.exec(text.trim());
     if (granted) {

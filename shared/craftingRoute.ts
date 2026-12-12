@@ -86,7 +86,7 @@ export function buildCraftingRoute(
       headline: en ? "To go on you need to replace, not add" : "Para seguir necesitas reemplazar, no añadir",
       summary: en
         ? "Check a real Essence or Alloy. The app will ask for its tooltip before calling the step compatible; it doesn't guess the effect from the name."
-        : "Mira una Essence o un Alloy que tengas. Antes te pediré lo que dice su descripción en el juego: no doy por hecho su efecto por el nombre.",
+        : "Mira una esencia o una aleación que tengas. Antes te pediré lo que dice su descripción en el juego: no doy por hecho su efecto por el nombre.",
       currencyActions: [],
       toolSuggestions: ["essence", "alloy"],
     };

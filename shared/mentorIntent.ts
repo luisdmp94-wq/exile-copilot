@@ -104,6 +104,27 @@ const NEXT_IMPROVEMENT_PATTERNS: readonly string[] = [
   "mejorarla",
   "no se que hacer",
   "no se como seguir",
+  // «¿Está bien mi build?» (5-12-2026): no se puntúa una build; se dice qué la frena más.
+  "esta bien mi build",
+  "mi build esta bien",
+  "es buena mi build",
+  "mi build es buena",
+  "que tal mi build",
+  "que tal voy",
+  "voy bien",
+  "esta bien mi personaje",
+  "mi personaje esta bien",
+  "valora mi build",
+  "is my build good",
+  "is my build ok",
+  "is my build fine",
+  "is my build any good",
+  "is my character good",
+  "how is my build",
+  "how s my build",
+  "rate my build",
+  "am i doing ok",
+  "am i doing well",
   // Inglés
   "stuck",
   "help me",
@@ -144,6 +165,11 @@ const SURVIVAL_PATTERNS: readonly string[] = [
   "muerto",
   "muertes",
   "me matan",
+  // Jugando con alguien (5-12-2026): «juego con un amigo y morimos mucho».
+  "morimos",
+  "nos matan",
+  "we die",
+  "we keep dying",
   "me mata",
   "me revientan",
   "me pegan",
@@ -239,6 +265,8 @@ const ENEMY_SURVIVES_RES: readonly RegExp[] = [
   /\b(?:tarda|tardan|cuesta|cuestan)\b.*\b(?:morir|caer)\b/,
   /\b(?:won t|wont|doesn t|doesnt|don t|dont|never|not) die\b/,
   /\b(?:take|takes|taking) (?:forever|ages|so long|too long) to die\b/,
+  // «Jugadores que oneshotean bosses» (9-12-2026): quien mata de un golpe es el jugador; «me oneshotean» sigue siendo morir.
+  /(?<!\b(?:me|nos|te) )\bone ?shot\w*\b.*\b(?:boss|bosses|jefes?|enemigos?|monstruos?|bichos?|mobs?|enemies|monsters?)\b/,
 ];
 
 /** Palabras que nombran una pieza de equipo (o su rareza: «única», «amarilla»). */

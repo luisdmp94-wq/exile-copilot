@@ -3,9 +3,9 @@
 // (tabla LiquidEmotionOutcomes y las frases de stat_descriptions.csd).
 import type { EmotionData } from "./craftingEmotions.js";
 
-export const EMOTION_DATA_READ_AT = "2026-12-03";
+export const EMOTION_DATA_READ_AT = "2026-12-12";
 /** La versión del juego de la que se leyó. */
-export const EMOTION_DATA_PATCH = "0.5.5.10";
+export const EMOTION_DATA_PATCH = "1.0.0.2.4";
 
 export const EMOTION_DATA: EmotionData[] = [
   {
@@ -13,9 +13,9 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Ira líquida diluida","en":"Diluted Liquid Ire"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"prefix","text":{"es":"Armadura aumentada un (10—20)%","en":"(10—20)% increased Armour"}},
-      {"jewel":"sapphire","affix":"prefix","text":{"es":"Escudo de energía máximo aumentado un (10—20)%","en":"(10—20)% increased maximum Energy Shield"}},
-      {"jewel":"emerald","affix":"prefix","text":{"es":"Evasión aumentada un (10—20)%","en":"(10—20)% increased Evasion Rating"}},
+      {"jewel":"ruby","affix":"prefix","text":{"es":"Armadura aumentada un (12—18)%","en":"(12—18)% increased Armour"}},
+      {"jewel":"sapphire","affix":"prefix","text":{"es":"Escudo de energía máximo aumentado un (12—18)%","en":"(12—18)% increased maximum Energy Shield"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Evasión aumentada un (12—18)%","en":"(12—18)% increased Evasion Rating"}},
     ],
   },
   {
@@ -23,9 +23,9 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Culpa líquida diluida","en":"Diluted Liquid Guilt"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño de fuego aumentado un (5—15)%","en":"(5—15)% increased Fire Damage"}},
-      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de hielo aumentado un (5—15)%","en":"(5—15)% increased Cold Damage"}},
-      {"jewel":"emerald","affix":"prefix","text":{"es":"Daño de rayo aumentado un (5—15)%","en":"(5—15)% increased Lightning Damage"}},
+      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño de fuego aumentado un (8—12)%","en":"(8—12)% increased Fire Damage"}},
+      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de hielo aumentado un (8—12)%","en":"(8—12)% increased Cold Damage"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Daño de rayo aumentado un (8—12)%","en":"(8—12)% increased Lightning Damage"}},
     ],
   },
   {
@@ -33,9 +33,9 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Codicia líquida diluida","en":"Diluted Liquid Greed"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño físico global aumentado un (5—15)%","en":"(5—15)% increased Global Physical Damage"}},
-      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de caos aumentado un (7—13)%","en":"(7—13)% increased Chaos Damage"}},
-      {"jewel":"emerald","affix":"prefix","text":{"es":"Daño elemental aumentado un (5—15)%","en":"(5—15)% increased Elemental Damage"}},
+      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño físico global aumentado un (8—12)%","en":"(8—12)% increased Global Physical Damage"}},
+      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de caos aumentado un (8—12)%","en":"(8—12)% increased Chaos Damage"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Daño elemental aumentado un (8—12)%","en":"(8—12)% increased Elemental Damage"}},
     ],
   },
   {
@@ -43,7 +43,7 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Paranoia líquida","en":"Liquid Paranoia"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño de ataques aumentado un (5—15)%","en":"(5—15)% increased Attack Damage"}},
+      {"jewel":"ruby","affix":"prefix","text":{"es":"Daño de ataques aumentado un (8—12)%","en":"(8—12)% increased Attack Damage"}},
       {"jewel":"sapphire","affix":"suffix","text":{"es":"Velocidad de lanzamiento de hechizos aumentada un (2—4)%","en":"(2—4)% increased Cast Speed"}},
       {"jewel":"emerald","affix":"suffix","text":{"es":"Velocidad de ataque aumentada un (2—4)%","en":"(2—4)% increased Attack Speed"}},
     ],
@@ -54,7 +54,7 @@ export const EMOTION_DATA: EmotionData[] = [
     target: "basic",
     outcomes: [
       {"jewel":"ruby","affix":"suffix","text":{"es":"El (4—6)% de los costos de maná de las habilidades se convierte en costos de vida","en":"(4—6)% of Skill Mana Costs Converted to Life Costs"}},
-      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de hechizos aumentado un (5—15)%","en":"(5—15)% increased Spell Damage"}},
+      {"jewel":"sapphire","affix":"prefix","text":{"es":"Daño de hechizos aumentado un (8—12)%","en":"(8—12)% increased Spell Damage"}},
       {"jewel":"emerald","affix":"suffix","text":{"es":"Velocidad de recuperación del enfriamiento aumentada un (3—5)%","en":"(3—5)% increased Cooldown Recovery Rate"}},
     ],
   },
@@ -63,7 +63,7 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Disgusto líquido","en":"Liquid Disgust"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"suffix","text":{"es":"Velocidad de regeneración de vida aumentada un (5—10)%","en":"(5—10)% increased Life Regeneration rate"}},
+      {"jewel":"ruby","affix":"suffix","text":{"es":"Velocidad de regeneración de vida aumentada un (6—9)%","en":"(6—9)% increased Life Regeneration rate"}},
       {"jewel":"sapphire","affix":"suffix","text":{"es":"Recuperas el (1—2)% de tu maná máximo al matar","en":"Recover (1—2)% of maximum Mana on Kill"}},
       {"jewel":"emerald","affix":"suffix","text":{"es":"Recuperas el (1—2)% de tu vida máxima al matar","en":"Recover (1—2)% of maximum Life on Kill"}},
     ],
@@ -74,8 +74,8 @@ export const EMOTION_DATA: EmotionData[] = [
     target: "basic",
     outcomes: [
       {"jewel":"ruby","affix":"suffix","text":{"es":"Ganas 1 de furia al impactar cuerpo a cuerpo","en":"Gain 1 Rage on Melee Hit"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Probabilidad de impacto crítico de los hechizos aumentada un (5—15)%","en":"(5—15)% increased Critical Hit Chance for Spells"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Probabilidad de impacto crítico de los ataques aumentada un (6—16)%","en":"(6—16)% increased Critical Hit Chance for Attacks"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Duración de los efectos de las habilidades aumentada un (6—9)%","en":"(6—9)% increased Skill Effect Duration"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Magnitud de los estados alterados que aplicas aumentada un (8—12)%","en":"(8—12)% increased Magnitude of Ailments you inflict"}},
     ],
   },
   {
@@ -83,9 +83,9 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Miedo líquido concentrado","en":"Concentrated Liquid Fear"},
     target: "basic",
     outcomes: [
-      {"jewel":"ruby","affix":"suffix","text":{"es":"Velocidad de los gritos de guerra aumentada un (10—20)%","en":"(10—20)% increased Warcry Speed"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Bonificación de daño crítico de los hechizos aumentada un (10—20)%","en":"(10—20)% increased Critical Spell Damage Bonus"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Bonificación de daño crítico del daño de los ataques aumentada un (10—20)%","en":"(10—20)% increased Critical Damage Bonus for Attack Damage"}},
+      {"jewel":"ruby","affix":"suffix","text":{"es":"Bonificación de daño crítico aumentada un (12—18)%","en":"(12—18)% increased Critical Damage Bonus"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Bonificación de daño crítico aumentada un (12—18)%","en":"(12—18)% increased Critical Damage Bonus"}},
+      {"jewel":"emerald","affix":"suffix","text":{"es":"Bonificación de daño crítico aumentada un (12—18)%","en":"(12—18)% increased Critical Damage Bonus"}},
     ],
   },
   {
@@ -175,8 +175,8 @@ export const EMOTION_DATA: EmotionData[] = [
     target: "time-lost",
     outcomes: [
       {"jewel":"ruby","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Ganas 1 de furia al impactar cuerpo a cuerpo","en":"Notable Passive Skills in Radius also grant Gain 1 Rage on Melee Hit"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Probabilidad de impacto crítico de los hechizos aumentada un (3—7)%","en":"Notable Passive Skills in Radius also grant (3—7)% increased Critical Hit Chance for Spells"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Probabilidad de impacto crítico de los ataques aumentada un (3—7)%","en":"Notable Passive Skills in Radius also grant (3—7)% increased Critical Hit Chance for Attacks"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Duración de los efectos de las habilidades aumentada un (3—5)%","en":"Notable Passive Skills in Radius also grant (3—5)% increased Skill Effect Duration"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Magnitud de los estados alterados que aplicas aumentada un (4—6)%","en":"Notable Passive Skills in Radius also grant (4—6)% increased Magnitude of Ailments you inflict"}},
     ],
   },
   {
@@ -184,9 +184,9 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Miedo líquido concentrado antiguo","en":"Ancient Concentrated Liquid Fear"},
     target: "time-lost",
     outcomes: [
-      {"jewel":"ruby","affix":"suffix","text":{"es":"Las habilidades pasivas pequeñas dentro del radio también otorgan Velocidad de los gritos de guerra aumentada un (2—3)%","en":"Small Passive Skills in Radius also grant (2—3)% increased Warcry Speed"}},
-      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Bonificación de daño crítico de los hechizos aumentada un (5—10)%","en":"Notable Passive Skills in Radius also grant (5—10)% increased Critical Spell Damage Bonus"}},
-      {"jewel":"emerald","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Bonificación de daño crítico del daño de los ataques aumentada un (5—10)%","en":"Notable Passive Skills in Radius also grant (5—10)% increased Critical Damage Bonus for Attack Damage"}},
+      {"jewel":"ruby","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Bonificación de daño crítico aumentada un (6—9)%","en":"Notable Passive Skills in Radius also grant (6—9)% increased Critical Damage Bonus"}},
+      {"jewel":"sapphire","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Bonificación de daño crítico aumentada un (6—9)%","en":"Notable Passive Skills in Radius also grant (6—9)% increased Critical Damage Bonus"}},
+      {"jewel":"emerald","affix":"suffix","text":{"es":"Las habilidades pasivas notables dentro del radio también otorgan Bonificación de daño crítico aumentada un (6—9)%","en":"Notable Passive Skills in Radius also grant (6—9)% increased Critical Damage Bonus"}},
     ],
   },
   {
@@ -254,10 +254,10 @@ export const EMOTION_DATA: EmotionData[] = [
     name: {"es":"Melancolía líquida potente antigua","en":"Ancient Potent Liquid Melancholy"},
     target: "time-lost",
     outcomes: [
-      {"jewel":"ruby","affix":"prefix","text":{"es":"Aumenta el radio a muy grande","en":"Upgrades Radius to Very Large"}},
-      {"jewel":"sapphire","affix":"prefix","text":{"es":"Aumenta el radio a muy grande","en":"Upgrades Radius to Very Large"}},
-      {"jewel":"emerald","affix":"prefix","text":{"es":"Aumenta el radio a muy grande","en":"Upgrades Radius to Very Large"}},
-      {"jewel":"diamond","affix":"prefix","text":{"es":"Aumenta el radio a muy grande","en":"Upgrades Radius to Very Large"}},
+      {"jewel":"ruby","affix":"prefix","text":{"es":"Aumenta el radio a grande / Efecto de las habilidades pasivas pequeñas dentro del radio reducido un 25%","en":"Upgrades Radius to Large / 25% reduced Effect of Small Passive Skills in Radius"}},
+      {"jewel":"sapphire","affix":"prefix","text":{"es":"Aumenta el radio a grande / Efecto de las habilidades pasivas pequeñas dentro del radio reducido un 25%","en":"Upgrades Radius to Large / 25% reduced Effect of Small Passive Skills in Radius"}},
+      {"jewel":"emerald","affix":"prefix","text":{"es":"Aumenta el radio a grande / Efecto de las habilidades pasivas pequeñas dentro del radio reducido un 25%","en":"Upgrades Radius to Large / 25% reduced Effect of Small Passive Skills in Radius"}},
+      {"jewel":"diamond","affix":"prefix","text":{"es":"Aumenta el radio a grande / Efecto de las habilidades pasivas pequeñas dentro del radio reducido un 25%","en":"Upgrades Radius to Large / 25% reduced Effect of Small Passive Skills in Radius"}},
     ],
   },
   {

@@ -6,6 +6,7 @@ import {
   type PassiveTreeAdviceResponse,
 } from "@shared/passiveTreeRequest.js";
 import { SkillChoiceListResponseSchema, type SkillChoiceListResponse } from "@shared/skillChoice.js";
+import { GameIconsResponseSchema, type GameIconsResponse } from "@shared/gameIcons.js";
 import {
   GemSkillListResponseSchema,
   SupportAdviceResponseSchema,
@@ -106,6 +107,13 @@ function slowMessage(): string {
   return pageLang() === "en"
     ? "The server took too long to answer. Please try again."
     : "El servidor tardó demasiado en responder. Inténtalo de nuevo.";
+}
+
+/** El servidor contestó con un fallo que no explica: sin código técnico a la vista. */
+function serverErrorMessage(): string {
+  return pageLang() === "en"
+    ? "The server didn't answer properly. Please try again in a moment."
+    : "El servidor no ha respondido bien. Inténtalo de nuevo en un momento.";
 }
 
 function offlineMessage(): string {
@@ -236,7 +244,7 @@ async function request<S extends z.ZodTypeAny>(
         );
       }
       throw new ApiRequestError(
-        `Error del servidor (HTTP ${res.status})`,
+        serverErrorMessage(),
         res.status,
         undefined,
         res.headers.get("x-request-id") ?? undefined,
@@ -249,8 +257,10 @@ async function request<S extends z.ZodTypeAny>(
         .slice(0, 3)
         .map((issue) => `${issue.path.join(".") || "(raíz)"}: ${issue.message}`)
         .join("; ");
+      // El detalle es para quien arregla la web, no para el jugador.
+      console.warn(`Respuesta inesperada del servidor en ${path} — ${issues}`);
       throw new ApiRequestError(
-        `Respuesta inesperada del servidor en ${path} — ${issues}`,
+        serverErrorMessage(),
         res.status,
         undefined,
         res.headers.get("x-request-id") ?? undefined,
@@ -313,6 +323,9 @@ export const api = {
   gemSkills: (lang: "es" | "en" = "es"): Promise<GemSkillListResponse> =>
     request(lang === "en" ? "/api/gems/skills?lang=en" : "/api/gems/skills", GemSkillListResponseSchema),
 
+  /** La ruta del icono de cada moneda, runa, esencia… en el servidor de imágenes de GGG. */
+  gameIcons: (): Promise<GameIconsResponse> => request("/api/game-icons", GameIconsResponseSchema),
+
   /** Todo lo que se puede tallar, con su arma: la lista de «Monta tu build». */
   skillChoices: (lang: "es" | "en" = "es"): Promise<SkillChoiceListResponse> =>
     request(lang === "en" ? "/api/gems/skill-choices?lang=en" : "/api/gems/skill-choices", SkillChoiceListResponseSchema),
@@ -334,8 +347,9 @@ export const api = {
   saveCharacter: (profile: CharacterProfile): Promise<SaveCharacterResponse> =>
     request("/api/character", SaveCharacterResponseSchema, jsonInit({ profile })),
 
-  demoCharacter: (): Promise<DemoCharacterResponse> =>
-    request("/api/character/demo", DemoCharacterResponseSchema),
+  /** El ejemplo. En español, sus piezas llegan con el texto del juego en español. */
+  demoCharacter: (lang: "es" | "en" = "es"): Promise<DemoCharacterResponse> =>
+    request(`/api/character/demo?lang=${lang}`, DemoCharacterResponseSchema),
 
   getCharacter: (id: string): Promise<GetCharacterResponse> =>
     request(`/api/character/${encodeURIComponent(id)}`, GetCharacterResponseSchema, undefined, STARTUP),

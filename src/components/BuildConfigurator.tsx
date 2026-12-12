@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/GameIconText";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Hammer, HelpCircle, Loader2, X } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
@@ -9,6 +10,7 @@ import {
   isSpellGroup,
   isWeaponGroup,
   skillWeaponFit,
+  starterGroupFor,
   weaponInText,
   type SkillChoice,
   type SpellGroup,
@@ -36,6 +38,8 @@ const TEXT = texts(
     step1: "1 · Tu arma",
     spells: "Hechizos",
     fromCharacter: (piece: string) => `Sacado de tu personaje: ${piece}.`,
+    fromClass: (start: string, spells: boolean) =>
+      spells ? `Tu clase empieza con habilidades de ${start}. Si llevas un arma, tócala.` : `Tu clase empieza con ${start}. Si llevas otra arma, tócala.`,
     step2: (max: number) => `2 · Elige hasta ${max} habilidades`,
     weaponCount: (count: number, weapon: string) => `${count} de ${weapon}. Solo valen con esa arma en la mano.`,
     spellCount: (count: number, school: string) => `${count} de ${school}. Los hechizos no piden un arma concreta.`,
@@ -65,6 +69,14 @@ const TEXT = texts(
     inExchange: "A cambio:",
     gradeNote: "«Nivel de gema» es el de la gema de habilidad sin tallar que hace falta para tallarla.",
     footer: "Esto dice qué puedes usar y por qué, no cuánto daño hace. Datos del juego y reglas fijas, sin IA.",
+    // Espada, daga y trampa hasta que el juego traiga la 1.0: del avance de poe2db, en inglés.
+    previewNote: "Estas son nuevas de la 1.0: un avance de lo enseñado hasta ahora, aún en inglés. Puede cambiar el día del lanzamiento.",
+    saveToCharacter: "Usar estas en mi personaje",
+    usingThese: "Guardando…",
+    usedThese: (first: string) => `Guardadas en tu personaje. ${first} cuenta como la principal: el árbol ya te guía con ella.`,
+    alreadyMine: "Ya son las de tu personaje.",
+    useHelp: "La primera de la lista será tu habilidad principal.",
+    seeTree: "Ver mi camino en el árbol",
     loading: "Cargando las habilidades…",
     failed: "No he podido cargar las habilidades. Prueba a recargar la página.",
     or: "o",
@@ -75,6 +87,8 @@ const TEXT = texts(
     step1: "1 · Your weapon",
     spells: "Spells",
     fromCharacter: (piece: string) => `Taken from your character: ${piece}.`,
+    fromClass: (start: string, spells: boolean) =>
+      spells ? `Your class starts with ${start} skills. If you use a weapon, tap it.` : `Your class starts with a ${start}. If you use another weapon, tap it.`,
     step2: (max: number) => `2 · Pick up to ${max} skills`,
     weaponCount: (count: number, weapon: string) => `${count} ${weapon} skills. They only work with that weapon in hand.`,
     spellCount: (count: number, school: string) => `${count} ${school} skills. Spells need no particular weapon.`,
@@ -104,6 +118,13 @@ const TEXT = texts(
     inExchange: "In exchange:",
     gradeNote: "\"Gem level\" is the level of the uncut skill gem you need to engrave it.",
     footer: "This says what you can use and why, not how much damage it does. Game data and fixed rules, no AI.",
+    previewNote: "These are new in 1.0: a preview of what has been shown so far. It may change on launch day.",
+    saveToCharacter: "Use these on my character",
+    usingThese: "Saving…",
+    usedThese: (first: string) => `Saved on your character. ${first} counts as your main skill: the tree now guides you with it.`,
+    alreadyMine: "They're already your character's.",
+    useHelp: "The first one on the list will be your main skill.",
+    seeTree: "See my path on the tree",
     loading: "Loading skills…",
     failed: "I couldn't load the skills. Try reloading the page.",
     or: "or",
@@ -172,8 +193,8 @@ function readSaved(): Saved | null {
 function handOf(
   profile: CharacterProfile | null,
   choices: readonly SkillChoice[],
-): { hand: Hand | null; piece: string | null; school: SpellGroup | null } {
-  if (!profile) return { hand: null, piece: null, school: null };
+): { hand: Hand | null; piece: string | null; school: SpellGroup | null; byClass: WeaponGroup | SpellGroup | null } {
+  if (!profile) return { hand: null, piece: null, school: null, byClass: null };
   const item = profile.items.find((entry) => entry.slot === "weapon");
   const piece = item ? item.baseType || item.name || null : null;
   const read = item ? weaponInText(`${item.name} ${item.baseType}`) : null;
@@ -192,13 +213,28 @@ function handOf(
     }
   }
   const school = [...schools.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  if (read) return { hand: read.group ?? "spells", piece, school };
+  if (read) return { hand: read.group ?? "spells", piece, school, byClass: null };
   const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  return { hand: best, piece: null, school };
+  if (best) return { hand: best, piece: null, school, byClass: null };
+  // Personaje recién creado, sin arma ni habilidades: aquello con lo que empieza su clase
+  // (7-12-2026: un guerrero nuevo abría esto y tenía que decir «maza»).
+  const starter = starterGroupFor(profile.characterClass);
+  if (starter === null) return { hand: null, piece: null, school, byClass: null };
+  return isWeaponGroup(starter)
+    ? { hand: starter, piece: null, school, byClass: starter }
+    : { hand: "spells", piece: null, school: starter, byClass: starter };
 }
 
 interface BuildConfiguratorProps {
   profile: CharacterProfile | null;
+  /**
+   * Guarda las elegidas como las habilidades del personaje (la primera, la
+   * principal). Sin esto la build se quedaba aquí y el árbol seguía sin saber
+   * con qué pega el jugador (7-12-2026).
+   */
+  onUseSkills?: (names: string[]) => Promise<boolean>;
+  /** Lleva al árbol del personaje, ya con esas habilidades. */
+  onSeeTree?: () => void;
 }
 
 /**
@@ -208,7 +244,7 @@ interface BuildConfiguratorProps {
  * efectividad: la web no calcula daño. Hay un recuento honesto («puedes usar
  * 3 de 4») y el porqué de cada una.
  */
-export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
+export function BuildConfigurator({ profile, onUseSkills, onSeeTree }: BuildConfiguratorProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const [loaded, setLoaded] = useState<{ lang: string; skills: SkillChoice[] } | null>(null);
@@ -219,6 +255,9 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
   const [picked, setPicked] = useState<string[]>(saved?.picked ?? []);
   const [showAll, setShowAll] = useState(false);
   const [supports, setSupports] = useState<Record<string, SupportAdviceResponse | "loading" | "none">>({});
+  const [using, setUsing] = useState(false);
+  /** Lo último guardado en el personaje desde aquí: si la lista cambia, el aviso se va. */
+  const [usedKey, setUsedKey] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -332,6 +371,17 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
     return { usable: null, text: t.fitUnknownOne };
   };
 
+  // ¿Las elegidas ya son, en ese orden, las primeras del personaje?
+  const alreadyMine = picked.length > 0 && picked.every((name, index) => ownNames[index] !== undefined && same(ownNames[index], name));
+  const pickedKey = picked.join("|");
+  const saveToCharacter = async () => {
+    if (!onUseSkills || picked.length === 0) return;
+    setUsing(true);
+    const ok = await onUseSkills(picked.map(shown));
+    setUsing(false);
+    if (ok) setUsedKey(pickedKey);
+  };
+
   const fits = picked.map((name) => ({ name, ...fitOf(name) }));
   const usableCount = fits.filter((entry) => entry.usable === true).length;
   const unknownCount = fits.filter((entry) => entry.usable === null).length;
@@ -382,6 +432,11 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
           {chosenHand === null && fromProfile.hand !== null && fromProfile.piece !== null && (
             <p className="mt-1.5 text-xs text-muted-foreground">{t.fromCharacter(fromProfile.piece)}</p>
           )}
+          {chosenHand === null && chosenSchool === null && fromProfile.byClass !== null && (
+            <p className="mt-1.5 text-xs text-muted-foreground" data-testid="monta-build-por-clase">
+              {t.fromClass(label(fromProfile.byClass), isSpellGroup(fromProfile.byClass))}
+            </p>
+          )}
 
           {hand === "spells" && (
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t.school}>
@@ -431,6 +486,7 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className="text-sm font-semibold text-foreground">
                             {isPicked && <Check className="mr-1 inline size-3.5 text-primary" aria-hidden="true" />}
+                            <GameIcon name={skill.name} />
                             {skill.name}
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -518,7 +574,10 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
                         <div className="mt-1.5 text-sm leading-relaxed">
                           <p className="text-foreground/90">
                             <span className="text-xs font-semibold uppercase tracking-wide text-primary">{t.first}</span>{" "}
-                            <span className="font-semibold text-foreground">{answer.recommended.name}</span>
+                            <span className="font-semibold text-foreground">
+                              <GameIcon name={answer.recommended.name} />
+                              {answer.recommended.name}
+                            </span>
                             {/* «Furia I · grado I» dice lo mismo dos veces. */}
                             {!ENDS_IN_GRADE.test(answer.recommended.name) && (
                               <span className="text-xs text-muted-foreground">
@@ -534,7 +593,10 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
                               <ul className="mt-0.5 space-y-1">
                                 {answer.alternatives.slice(0, 2).map((option) => (
                                   <li key={option.name} className="text-muted-foreground">
-                                    <span className="font-semibold text-foreground">{option.name}</span> — {benefitLine(option, t.inExchange)}
+                                    <span className="font-semibold text-foreground">
+                                      <GameIcon name={option.name} />
+                                      {option.name}
+                                    </span> — {benefitLine(option, t.inExchange)}
                                   </li>
                                 ))}
                               </ul>
@@ -546,12 +608,46 @@ export function BuildConfigurator({ profile }: BuildConfiguratorProps) {
                   );
                 })}
               </ul>
+              {profile && onUseSkills && (
+                <div className="mt-3 border-t border-border/60 pt-3" data-testid="monta-build-usar">
+                  {usedKey === pickedKey ? (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="text-sm text-emerald-200" role="status" data-testid="monta-build-usadas">
+                        {t.usedThese(shown(picked[0]))}
+                      </p>
+                      {onSeeTree && (
+                        <Button type="button" size="sm" onClick={onSeeTree} data-testid="monta-build-ver-arbol">
+                          {t.seeTree}
+                        </Button>
+                      )}
+                    </div>
+                  ) : alreadyMine ? (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="text-sm text-muted-foreground">{t.alreadyMine}</p>
+                      {onSeeTree && (
+                        <Button type="button" variant="outline" size="sm" onClick={onSeeTree}>
+                          {t.seeTree}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <Button type="button" size="sm" onClick={() => void saveToCharacter()} disabled={using} data-testid="monta-build-usar-boton">
+                        {using && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                        {using ? t.usingThese : t.saveToCharacter}
+                      </Button>
+                      <p className="mt-1.5 text-xs text-muted-foreground">{t.useHelp}</p>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {group !== null && `${t.gradeNote} `}
             {t.footer}
+            {inGroup.some((skill) => skill.preview === true) && <span data-testid="build-avance"> {t.previewNote}</span>}
           </p>
         </>
       )}

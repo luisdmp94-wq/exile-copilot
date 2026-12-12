@@ -220,7 +220,7 @@ export function useMentor(): MentorState {
         return { status: "journal-stale" };
       }
       dispatch({ type: "failed", message, requestId });
-      toast.error(pageLang() === "en" ? "Couldn't reach the mentor" : "No se pudo consultar al mentor", {
+      toast.error(pageLang() === "en" ? "Couldn't reach the Mentor" : "No se pudo consultar al Mentor", {
         description: message,
       });
       return { status: "error", message };

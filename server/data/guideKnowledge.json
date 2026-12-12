@@ -6,7 +6,7 @@
    "label": "acto 1",
    "title": "Acto 1: cómo no morir antes del acto 2",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "molinero hinchado",
     "Beira",
@@ -68,7 +68,8 @@
       "Acto 2: −10 %",
       "Acto 3: −20 %",
       "Acto 4: −30 %",
-      "Interludios: −40 % a −50 %",
+      "Acto 5: −40 %",
+      "Acto 6: −50 %",
       "Mapas: −60 %"
      ],
      "lines": [
@@ -195,7 +196,7 @@
    "label": "acto 2",
    "title": "Acto 2: cómo cruzar el desierto sin morir",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Matajefes",
     "Rudja",
@@ -390,8 +391,9 @@
    "label": "acto 3",
    "title": "Acto 3: cómo salir vivo de la jungla vaal",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
+    "Doryani",
     "Puñoplateado",
     "Quijada negra",
     "Ignagduk",
@@ -609,8 +611,9 @@
    "label": "acto 4",
    "title": "Acto 4: las islas sin perderte nada",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
+    "Tavakai",
     "Omnifobia",
     "gran blanco",
     "prisionero",
@@ -623,7 +626,7 @@
     "El juego te manda primero a Bahía de las anclas y a El final del viaje. Después, haz las islas en el orden que quieras y deja Arastas y Ngakanu para el final.",
     "En Salones de los muertos elige los tres tatuajes de resistencia (+5 % cada uno), no los de atributo: no se puede cambiar.",
     "Hay 4 puntos de pasiva de set de arma: el Tomo envuelto en niebla (tras vencer a Omnifobia) y el Tatuaje de Hinekora (La prueba de los ancestros).",
-    "Tavakai, el jefe final, pega con fuego, hielo y rayo. En los interludios la penalización sube a −40 %: sube las tres antes de salir."
+    "Tavakai, el jefe final, pega con fuego, hielo y rayo. Los actos 5 y 6 te quitan más: sube las tres antes de salir."
    ],
    "focusNote": null,
    "blocks": [
@@ -650,7 +653,7 @@
      ],
      "finalLines": [],
      "finalPrep": [
-      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas."
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes del acto 5. Maxroll aconseja acercarte al 75 % todo lo que puedas."
      ]
     },
     {
@@ -664,8 +667,8 @@
       "Caos: Yama, el Blanco."
      ],
      "lines": [
-      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes de los interludios. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
-      "En el acto 4 el juego te quita un 30 %. En los interludios, un 40 %, y un 50 % en sus zonas de nivel 60 o más.",
+      "Los tres tatuajes de Salones de los muertos dan +5 % a cada resistencia, gratis. Apunta a un 30 % en las tres antes del acto 5. Maxroll aconseja acercarte al 75 % todo lo que puedas.",
+      "En el acto 4 el juego te quita un 30 %. En el acto 5, un 40 % (un 50 % en sus dos últimas zonas); en el acto 6, un 50 %; en los mapas, un 60 %.",
       "El tope sigue siendo un 75 %."
      ],
      "finalCards": [],
@@ -696,7 +699,7 @@
       "Los tatuajes no se pueden cambiar. Si eliges +5 a un atributo en vez de +5 % de resistencia, se queda así para siempre.",
       "Dónde está Matiki cambia de una liga a otra. Una guía antigua puede mandarte a otra isla.",
       "La elección de frascos de la Diosa de la justicia sí se puede cambiar: vuelve a la estatua.",
-      "Después del acto 4 vienen tres interludios antes de los mapas. Cada tramo te quita más resistencia."
+      "Después del acto 4 vienen los actos 5 y 6, y luego los mapas. Los dos actos tienen su guía aquí."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -810,6 +813,400 @@
      "reward": null
     }
    ]
+  },
+  {
+   "act": 5,
+   "slug": "acto-5",
+   "label": "acto 5",
+   "title": "Acto 5: Oriath sin dejarte la vida ni el espíritu",
+   "draft": false,
+   "checkedPatch": "1.0",
+   "bossNames": [
+    "Odyg",
+    "Ursea",
+    "alimañas",
+    "Coloso",
+    "Thrax",
+    "Phanos",
+    "Caelus",
+    "Siro",
+    "Armando",
+    "Paulius",
+    "Nero",
+    "Magnus"
+   ],
+   "essentials": [
+    "Dos misiones opcionales dan algo para siempre: el Vial misterioso (+5 % de vida, en Las cisternas) y el Cráneo con costra de gemas (+40 de espíritu, en la Cripta infestada).",
+    "Hay 4 puntos de pasiva de set de arma: un libro de Thrax (La gran arena) y otro de Armando (Casa de placer). Los dos son opcionales.",
+    "El juego te quita un 40 % de resistencias en este acto, y un 50 % en sus dos últimas zonas, donde está el jefe final.",
+    "Lumerius, el jefe final, pega con fuego y rayo en dos fases. Sube esas dos antes de La plaza del salvador."
+   ],
+   "focusNote": "Lumerius pega con rayo y fuego, y en su zona el juego ya te quita un 50 %.",
+   "blocks": [
+    {
+     "id": "jefes",
+     "title": "Lumerius y otros jefes",
+     "intro": "Lumerius, el Salvador, al final, en La plaza del salvador (nivel 60). Tiene dos fases.",
+     "cards": [
+      "Lumerius · fase 1: Golpes, proyectiles y artillería que cae en marcas del suelo: sal de ellas. La artillería es de fuego.",
+      "Fase 2: Rayos láser que siempre electrocutan y un lanzallamas que quema. Muévete sin parar.",
+      "Antes de entrar: Aquí el juego ya te quita un 50 %. Mira tu rayo y tu fuego en la hoja (tecla C)."
+     ],
+     "lines": [
+      "Entra con al menos un 30 % de resistencia al rayo y al fuego, ya con el −50 % de esa zona.",
+      "De dónde sale esto: de las habilidades de cada jefe en los archivos del juego 1.0. Aún no hay guías de jugadores de estos jefes; las tácticas finas llegarán jugando.",
+      "Siro, la Bestia torturada: hace sangrar, se enfurece cuando le pegas y roba vida al golpear a quien está sangrando.",
+      "Nero, Pontífice de Utopía: se teletransporta entre runas, lanza rayos y fuego desde el cielo e invoca un demonio que le da más poder.",
+      "Armando, el Artista (opcional): llena la sala de humo, crea copias de humo de sí mismo y sus explosiones de humo queman.",
+      "Magnus, el Martillo del Salvador: golpes al suelo y giros de hielo, y hace sonar sus campanas."
+     ],
+     "finalCards": [
+      "Lumerius · fase 1: Golpes, proyectiles y artillería que cae en marcas del suelo: sal de ellas. La artillería es de fuego.",
+      "Fase 2: Rayos láser que siempre electrocutan y un lanzallamas que quema. Muévete sin parar.",
+      "Antes de entrar: Aquí el juego ya te quita un 50 %. Mira tu rayo y tu fuego en la hoja (tecla C)."
+     ],
+     "finalLines": [
+      "Entra con al menos un 30 % de resistencia al rayo y al fuego, ya con el −50 % de esa zona."
+     ],
+     "finalPrep": [
+      "Entra con al menos un 30 % de resistencia al rayo y al fuego, ya con el −50 % de esa zona.",
+      "El juego te quita un 40 % en el acto 5 y un 50 % en Terrazas nobles y La plaza del salvador. Apunta a un 30 % en las tres, la misma referencia que en los actos anteriores."
+     ]
+    },
+    {
+     "id": "resistencias",
+     "title": "Resistencias",
+     "intro": "Qué pega con cada cosa, según el juego:",
+     "cards": [
+      "Fuego: Odyg, Thrax, Phanos, Caelus, Armando, Nero y Lumerius.",
+      "Hielo: Magnus.",
+      "Rayo: Caelus, Nero y Lumerius.",
+      "Sangrado: Ursea y Siro."
+     ],
+     "lines": [
+      "El juego te quita un 40 % en el acto 5 y un 50 % en Terrazas nobles y La plaza del salvador. Apunta a un 30 % en las tres, la misma referencia que en los actos anteriores.",
+      "En el acto 6 el juego te quita un 50 %; en los mapas, un 60 %.",
+      "El tope sigue siendo un 75 %."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "mejoras",
+     "title": "Recompensas para siempre",
+     "intro": "Todas están en misiones opcionales y son fáciles de pasar por alto.",
+     "cards": [],
+     "lines": [
+      "Vial misterioso: +5 % de vida máxima. Molino de agua de Las cisternas y vuelta con Elwynian.",
+      "Cráneo con costra de gemas: +40 de espíritu. Cripta infestada, bajando desde Las Tumbas Santificadas.",
+      "Dos libros de especialización: 4 puntos de pasiva de set de arma. Thrax (La gran arena) y Armando (Casa de placer).",
+      "Otras recompensas que no son para siempre: unas botas a elegir («Acorralados»), una gema de habilidad sin tallar de nivel 14 (Cripta infestada) y 5 Monedas del renegado (Casa de placer)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "trampas",
+     "title": "Trampas del acto",
+     "intro": "Lo que más pilla a los novatos.",
+     "cards": [],
+     "lines": [
+      "Recoger no basta. El Vial se bebe, el Cráneo se consume y los libros se usan (clic derecho). Si no, no cuentan.",
+      "La penalización sube a mitad de acto: en Terrazas nobles pasa del 40 % al 50 %, justo antes del jefe final.",
+      "Si juegas la liga, Varric te manda a zonas que no son de la historia (Cantera de esclavos, Templo herético y otras).",
+      "Después del acto 5 viene el acto 6, el último, y luego los mapas."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    }
+   ],
+   "route": [
+    {
+     "zone": "Puerto de Oriath",
+     "text": "Libera al hombre crucificado, Cedrus. Después mata a Odyg, el Sargento de la guardia, antes de que avise a los demás. Pega con fuego.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El escondite",
+     "text": "El pueblo del acto: aquí están Cedrus, Elwynian y el Encapuchado. Habla con Elwynian: su misión del pozo da vida para siempre.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Las barriadas de Teópolis",
+     "text": "Busca la entrada a Las cisternas. Ursea, la Matrona de las barriadas, hace sangrar y llama a sus crías.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Las cisternas",
+     "text": "Mata al Señor de las alimañas para seguir. Antes, destruye los nidos de cucarachas del Molino de agua y vuelve con Elwynian: bébete su Vial misterioso. Es la misión opcional «Restablecer el suministro». El Vial misterioso da +5 % de vida máxima para siempre.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "+5 % de vida"
+    },
+    {
+     "zone": "Plaza de los patrones",
+     "text": "El cruce del acto: de aquí salen La gran arena y el Panteón eterno. En la plaza está el Coloso profano.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "La gran arena",
+     "text": "Misión opcional de Cedrus («Querida Veronica»). Vence a Thrax, Cíclope de Trarthus, recoge a Veronica y habla con Elwynian: te da un libro de especialización. Thrax pega con fuego. El libro da 2 puntos de pasiva de set de arma: úsalo con clic derecho.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "2 puntos de pasiva"
+    },
+    {
+     "zone": "Panteón eterno",
+     "text": "Sigue a Cedrus y al Encapuchado. Phanos, Último discípulo de Auria, pega con fuego.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Las Tumbas Santificadas",
+     "text": "Paso hacia Los jardines de Cecilia. Caelus, el Caballero de la plaga, pega con fuego y rayo. Desde aquí se baja a la Cripta infestada.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Cripta infestada",
+     "text": "Destruye el Corazón de la plaga y vence a la Repugnancia de plaga. Recoge el Cráneo con costra de gemas y consúmelo: +40 de espíritu. Es la misión opcional «Los infectados». El Cráneo con costra de gemas da +40 de espíritu para siempre. Después, Elwynian te da una gema de habilidad sin tallar.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "+40 de espíritu"
+    },
+    {
+     "zone": "Los jardines de Cecilia",
+     "text": "Solo de paso: busca la entrada a Las haciendas derruidas.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Las haciendas derruidas",
+     "text": "Llega a la puerta con Cedrus y Elwynian. La misión «Acorralados» te deja elegir unas botas.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "La hacienda del Alto Templario",
+     "text": "Busca los cuatro bustos que dice Elwynian y ponlos en los pedestales. Luego vence a Siro, la Bestia torturada. Siro hace sangrar, se enfurece cuando le pegas y roba vida al golpear a quien está sangrando.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Casa de placer",
+     "text": "Opcional. Se entra desde Las haciendas derruidas o desde La bóveda subterránea. Vence a Armando, el Artista, y usa el libro de especialización que suelta. El libro da 2 puntos de pasiva de set de arma. La misión «Placer y dolor» da además 5 Monedas del renegado. Armando ataca con humo y fuego.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "2 puntos de pasiva"
+    },
+    {
+     "zone": "La bóveda subterránea",
+     "text": "Busca la salida hacia la Cuna de los nueve. Rafe te habla de la Cripta, de la Casa de placer y de un tesoro en Las cisternas. Lo de Rafe es la misión opcional «El devorador de ratas».",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Cuna de los nueve",
+     "text": "Observa la Ceremonia de elección y habla con Essie, la niña perdida. Después vence a Paulius, Protector de los nueve. Paulius golpea con maza y escudo y levanta barreras. En la zona, la Doctrina del crepúsculo da experiencia al usarla.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El salón de procesión",
+     "text": "Nero, Pontífice de Utopía: se teletransporta, lanza rayos y fuego del cielo e invoca un demonio.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Terrazas nobles",
+     "text": "Busca la Puerta marina. Vence a Magnus, el Martillo del Salvador (pega con hielo), y abre la puerta con la palanca. Desde aquí el juego te quita un 50 %.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "La plaza del salvador",
+     "text": "Lumerius, el Salvador, el jefe final. Tiene dos fases y pega con fuego y rayo.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    }
+   ]
+  },
+  {
+   "act": 6,
+   "slug": "acto-6",
+   "label": "acto 6",
+   "title": "Acto 6: los sueños y la Bestia, hasta los mapas",
+   "draft": false,
+   "checkedPatch": "1.0",
+   "bossNames": [
+    "Bestia",
+    "Sekhema divina",
+    "Prodigio",
+    "Ngakuramakoi",
+    "Oriana"
+   ],
+   "essentials": [
+    "Desde el Terreno corrupto haz los sueños de Asala, Doryani y Tavakai en el orden que quieras. Después viene el de Oriana.",
+    "Oriana y la Bestia sueltan un libro de especialización cada una: 4 puntos de pasiva de set de arma. Úsalos con clic derecho.",
+    "El juego te quita un 50 % de resistencias en todo el acto. En los mapas, un 60 %.",
+    "La Bestia, el jefe final, pega con fuego, hielo y rayo en su segunda fase. Sube las tres antes del Nexo de pesadilla."
+   ],
+   "focusNote": null,
+   "blocks": [
+    {
+     "id": "jefes",
+     "title": "La Bestia y los sueños",
+     "intro": "La Bestia, al final, en el Nexo de pesadilla (nivel 64). Tiene dos fases.",
+     "cards": [
+      "La Bestia · fase 1: Lanza bolas de sangre y llama esbirros. Uno de sus proyectiles te deja sangre corrupta, que hace daño con el tiempo.",
+      "Fase 2: Rayos y estallidos de fuego, hielo y rayo. De las marcas de hueso del suelo salen pinchos: sal de ellas.",
+      "Antes de entrar: En todo el acto el juego te quita un 50 %. Mira las tres en la hoja (tecla C)."
+     ],
+     "lines": [
+      "Entra con las tres resistencias elementales en un 30 % o más, ya con el −50 % del acto.",
+      "De dónde sale esto: de las habilidades de cada jefe en los archivos del juego 1.0. Aún no hay guías de jugadores de estos jefes; las tácticas finas llegarán jugando.",
+      "Asala, la Sekhema divina: todo su daño es de hielo. Cambia de espada a lanza y a arco, levanta muros de hielo que explotan y hace llover flechas.",
+      "Doryani, el Prodigio: láseres de fuego y de rayo, uno que gira y otros desde pilares que activa. Sus cristales electrocutan al explotar.",
+      "Tavakai, el Ngakuramakoi: saltos y golpes al suelo con jade, una fase con pilares y el aliento de su bestia, que quema.",
+      "Oriana, la Fracturada: espadas que giran y vuelan en abanico, y portales por los que se lanza contra ti."
+     ],
+     "finalCards": [
+      "La Bestia · fase 1: Lanza bolas de sangre y llama esbirros. Uno de sus proyectiles te deja sangre corrupta, que hace daño con el tiempo.",
+      "Fase 2: Rayos y estallidos de fuego, hielo y rayo. De las marcas de hueso del suelo salen pinchos: sal de ellas.",
+      "Antes de entrar: En todo el acto el juego te quita un 50 %. Mira las tres en la hoja (tecla C)."
+     ],
+     "finalLines": [
+      "Entra con las tres resistencias elementales en un 30 % o más, ya con el −50 % del acto."
+     ],
+     "finalPrep": [
+      "Entra con las tres resistencias elementales en un 30 % o más, ya con el −50 % del acto.",
+      "El juego te quita un 50 % en todo el acto 6. Apunta a un 30 % en las tres, la misma referencia que en los actos anteriores."
+     ]
+    },
+    {
+     "id": "resistencias",
+     "title": "Resistencias",
+     "intro": "Qué pega con cada cosa, según el juego:",
+     "cards": [
+      "Fuego: Doryani, Tavakai y la Bestia.",
+      "Hielo: Asala y la Bestia.",
+      "Rayo: Doryani y la Bestia."
+     ],
+     "lines": [
+      "El juego te quita un 50 % en todo el acto 6. Apunta a un 30 % en las tres, la misma referencia que en los actos anteriores.",
+      "En los mapas te quita un 60 %: ahí conviene acercarse al tope.",
+      "El tope sigue siendo un 75 %."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "mejoras",
+     "title": "Recompensas para siempre",
+     "intro": "En este acto solo hay dos, y las dos son de la historia.",
+     "cards": [],
+     "lines": [
+      "Dos libros de especialización: 4 puntos de pasiva de set de arma. Uno de Oriana y otro de la Bestia.",
+      "En el acto 5 hay otros dos libros, en misiones opcionales: Thrax (La gran arena) y Armando (Casa de placer)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "trampas",
+     "title": "Trampas del acto",
+     "intro": "Lo que más pilla a los novatos.",
+     "cards": [],
+     "lines": [
+      "Los libros no se usan solos. Recógelos y haz clic derecho en ellos. Si no, los puntos no aparecen en el árbol.",
+      "Después del acto 6 vienen los mapas: al vencer a la Bestia, el Refugio del zigurat es su pueblo. Desde ahí empieza el atlas."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    }
+   ],
+   "route": [
+    {
+     "zone": "Lo único que queda",
+     "text": "El pueblo del acto. Habla con el Encapuchado: te manda al Terreno corrupto.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Terreno corrupto",
+     "text": "El centro del acto: de aquí salen los cuatro sueños. Haz los de Asala, Doryani y Tavakai en el orden que quieras.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El sueño de Asala",
+     "text": "Asala, la Sekhema divina, pega con hielo: espada, lanza y arco. Véncela, abre el capullo y habla con ella.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El sueño de Doryani",
+     "text": "Doryani, el Prodigio, dispara láseres de fuego y de rayo. Véncelo, abre el capullo y habla con él.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El sueño de Tavakai",
+     "text": "Tavakai, el Ngakuramakoi: golpes al suelo con jade y un aliento que quema. Véncelo, abre el capullo y habla con él.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "El sueño de Oriana",
+     "text": "Vuelve al Terreno corrupto y busca cómo entrar. Oriana, la Fracturada, ataca con espadas y portales. Suelta un libro de especialización. El libro da 2 puntos de pasiva de set de arma: úsalo con clic derecho.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "2 puntos de pasiva"
+    },
+    {
+     "zone": "Dominio de la bestia",
+     "text": "Busca a la Bestia y entra en el Nexo de pesadilla.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Nexo de pesadilla",
+     "text": "La Bestia, el jefe final de la campaña. Suelta otro libro de especialización. Después, habla con Doryani y ve al Refugio del zigurat: empiezan los mapas. El libro da 2 puntos de pasiva de set de arma: úsalo con clic derecho.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "2 puntos de pasiva"
+    }
+   ]
   }
  ],
  "en": [
@@ -819,7 +1216,7 @@
    "label": "act 1",
    "title": "Act 1: how not to die before act 2",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Bloated Miller",
     "Beira",
@@ -881,7 +1278,8 @@
       "Act 2: −10%",
       "Act 3: −20%",
       "Act 4: −30%",
-      "Interludes: −40% to −50%",
+      "Act 5: −40%",
+      "Act 6: −50%",
       "Maps: −60%"
      ],
      "lines": [
@@ -1008,7 +1406,7 @@
    "label": "act 2",
    "title": "Act 2: how to cross the desert without dying",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Rathbreaker",
     "Rudja",
@@ -1203,8 +1601,9 @@
    "label": "act 3",
    "title": "Act 3: how to get out of the Vaal jungle alive",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
+    "Doryani",
     "Silverfist",
     "Blackjaw",
     "Ignagduk",
@@ -1422,8 +1821,9 @@
    "label": "act 4",
    "title": "Act 4: the islands without missing anything",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
+    "Tavakai",
     "Omniphobia",
     "Great White One",
     "Prisoner",
@@ -1436,7 +1836,7 @@
     "The game sends you to Kedge Bay and Journey's End first. After that, do the islands in any order and leave Arastas and Ngakanu for last.",
     "In the Halls of the Dead pick the three resistance tattoos (+5% each), not the attribute ones: you can't change it.",
     "There are 4 weapon set passive points: the Mist-shrouded Tome (after beating Omniphobia) and the Tattoo of Hinekora (Trial of the Ancestors).",
-    "Tavakai, the final boss, hits with fire, cold and lightning. In the Interludes the penalty goes up to −40%: raise all three before you leave."
+    "Tavakai, the final boss, hits with fire, cold and lightning. Acts 5 and 6 take away more: raise all three before you leave."
    ],
    "focusNote": null,
    "blocks": [
@@ -1463,7 +1863,7 @@
      ],
      "finalLines": [],
      "finalPrep": [
-      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can."
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before act 5. Maxroll advises getting as close to 75% as you can."
      ]
     },
     {
@@ -1477,8 +1877,8 @@
       "Chaos: Yama the White."
      ],
      "lines": [
-      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before the Interludes. Maxroll advises getting as close to 75% as you can.",
-      "In act 4 the game takes away 30%. In the Interludes, 40%, and 50% in their areas of level 60 or more.",
+      "The three Halls of the Dead tattoos give +5% to each resistance, free. Aim for 30% in all three before act 5. Maxroll advises getting as close to 75% as you can.",
+      "In act 4 the game takes away 30%. In act 5, 40% (50% in its last two areas); in act 6, 50%; in maps, 60%.",
       "The cap is still 75%."
      ],
      "finalCards": [],
@@ -1509,7 +1909,7 @@
       "Tattoos can't be changed. If you pick +5 to an attribute instead of +5% resistance, it stays that way for good.",
       "Where Matiki is changes from league to league. An old guide may send you to a different island.",
       "The Goddess of Justice flask choice can be changed: go back to the statue.",
-      "After act 4 come three Interludes before the maps. Each stretch takes away more resistance."
+      "After act 4 come acts 5 and 6, and then the maps. Both acts have their guide here."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -1621,6 +2021,400 @@
      "optional": false,
      "priority": "historia",
      "reward": null
+    }
+   ]
+  },
+  {
+   "act": 5,
+   "slug": "acto-5",
+   "label": "act 5",
+   "title": "Act 5: Oriath without leaving your life or spirit behind",
+   "draft": false,
+   "checkedPatch": "1.0",
+   "bossNames": [
+    "Odyg",
+    "Ursea",
+    "Vermin",
+    "Colossus",
+    "Thrax",
+    "Phanos",
+    "Caelus",
+    "Siro",
+    "Armando",
+    "Paulius",
+    "Nero",
+    "Magnus"
+   ],
+   "essentials": [
+    "Two optional quests give something for good: the Mysterious Vial (+5% life, in The Cisterns) and the Gemcrust Skull (+40 spirit, in the Blighted Crypt).",
+    "There are 4 weapon set passive points: a book from Thrax (The Grand Arena) and another from Armando (Den of Pleasure). Both are optional.",
+    "The game takes away 40% resistances in this act, and 50% in its last two areas, where the final boss is.",
+    "Lumerius, the final boss, hits with fire and lightning over two phases. Raise those two before the Square of the Saviour."
+   ],
+   "focusNote": "Lumerius hits with lightning and fire, and in his area the game already takes away 50%.",
+   "blocks": [
+    {
+     "id": "jefes",
+     "title": "Lumerius and other bosses",
+     "intro": "Lumerius, the Saviour, at the end, in the Square of the Saviour (level 60). He has two phases.",
+     "cards": [
+      "Lumerius · phase 1: Hits, projectiles and artillery that lands on marks on the ground: get out of them. The artillery is fire.",
+      "Phase 2: Laser beams that always shock and a flamethrower that ignites. Keep moving.",
+      "Before you go in: Here the game already takes away 50%. Check your lightning and fire on your sheet (C key)."
+     ],
+     "lines": [
+      "Go in with at least 30% lightning and fire resistance, already counting that area's −50%.",
+      "Where this comes from: from each boss's skills in the 1.0 game files. There are no player guides for these bosses yet; finer tactics will come from playing.",
+      "Siro, the Tortured Beast: makes you bleed, gets enraged when you hit him and leeches life when he hits someone who is bleeding.",
+      "Nero, Pontifex of Utopia: teleports between runes, calls lightning and fire from the sky and summons a demon that gives him more power.",
+      "Armando, the Showman (optional): fills the room with smoke, makes smoke copies of himself and his smoke explosions ignite.",
+      "Magnus, Gavel of the Saviour: cold ground slams and spins, and he rings his bells."
+     ],
+     "finalCards": [
+      "Lumerius · phase 1: Hits, projectiles and artillery that lands on marks on the ground: get out of them. The artillery is fire.",
+      "Phase 2: Laser beams that always shock and a flamethrower that ignites. Keep moving.",
+      "Before you go in: Here the game already takes away 50%. Check your lightning and fire on your sheet (C key)."
+     ],
+     "finalLines": [
+      "Go in with at least 30% lightning and fire resistance, already counting that area's −50%."
+     ],
+     "finalPrep": [
+      "Go in with at least 30% lightning and fire resistance, already counting that area's −50%.",
+      "The game takes away 40% in act 5 and 50% in the Noble Terraces and the Square of the Saviour. Aim for 30% in all three, the same reference as in the earlier acts."
+     ]
+    },
+    {
+     "id": "resistencias",
+     "title": "Resistances",
+     "intro": "What hits with what, according to the game:",
+     "cards": [
+      "Fire: Odyg, Thrax, Phanos, Caelus, Armando, Nero and Lumerius.",
+      "Cold: Magnus.",
+      "Lightning: Caelus, Nero and Lumerius.",
+      "Bleeding: Ursea and Siro."
+     ],
+     "lines": [
+      "The game takes away 40% in act 5 and 50% in the Noble Terraces and the Square of the Saviour. Aim for 30% in all three, the same reference as in the earlier acts.",
+      "In act 6 the game takes away 50%; in maps, 60%.",
+      "The cap is still 75%."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "mejoras",
+     "title": "Rewards for good",
+     "intro": "They're all in optional quests and easy to miss.",
+     "cards": [],
+     "lines": [
+      "Mysterious Vial: +5% maximum life. Waterwheel in The Cisterns, then back to Elwynian.",
+      "Gemcrust Skull: +40 spirit. Blighted Crypt, going down from The Hallowed Tombs.",
+      "Two Books of Specialisation: 4 weapon set passive points. Thrax (The Grand Arena) and Armando (Den of Pleasure).",
+      "Other rewards that aren't permanent: a pair of boots to pick (Pinned Down), a level 14 uncut skill gem (Blighted Crypt) and 5 Rogue's Markers (Den of Pleasure)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "trampas",
+     "title": "Act traps",
+     "intro": "What catches new players most.",
+     "cards": [],
+     "lines": [
+      "Picking it up isn't enough. You drink the Vial, consume the Skull and use the books (right-click). Otherwise they don't count.",
+      "The penalty goes up mid-act: in the Noble Terraces it goes from 40% to 50%, right before the final boss.",
+      "If you play the league, Varric sends you to areas that aren't part of the story (Enslavement Quarry, Heretical Temple and others).",
+      "After act 5 comes act 6, the last one, and then the maps."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    }
+   ],
+   "route": [
+    {
+     "zone": "Oriath Harbour",
+     "text": "Free the crucified man, Cedrus. Then kill Odyg, the Watch Sergeant, before he warns the others. He hits with fire.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "The Hideaway",
+     "text": "The act's town: Cedrus, Elwynian and the Hooded One are here. Talk to Elwynian: her well quest gives life for good.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Slums of Theopolis",
+     "text": "Find the entrance to The Cisterns. Ursea, Matron of the Slumborn, makes you bleed and calls her young.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "The Cisterns",
+     "text": "Kill the Vermin Lord to move on. Before that, destroy the Roach Nests on the Waterwheel and go back to Elwynian: drink her Mysterious Vial. It's the optional quest Restoring the Supply. The Mysterious Vial gives +5% maximum life for good.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "+5% life"
+    },
+    {
+     "zone": "Plaza of Patrons",
+     "text": "The act's crossroads: The Grand Arena and the Eternal Pantheon start here. The Profane Colossus is in the plaza.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "The Grand Arena",
+     "text": "Optional quest from Cedrus (Dear Veronica). Beat Thrax, Cyclops of Trarthus, pick up Veronica and talk to Elwynian: she gives you a Book of Specialisation. Thrax hits with fire. The book gives 2 weapon set passive points: right-click it to use it.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "2 passive points"
+    },
+    {
+     "zone": "Eternal Pantheon",
+     "text": "Follow Cedrus and the Hooded One. Phanos, Last Disciple of Auria, hits with fire.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "The Hallowed Tombs",
+     "text": "On the way to the Gardens of Cecilia. Caelus, Blighted Knight, hits with fire and lightning. The Blighted Crypt is down from here.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Blighted Crypt",
+     "text": "Destroy the Heart of the Blight and beat the Blighted Revulsion. Pick up the Gemcrust Skull and consume it: +40 spirit. It's the optional quest The Blighted. The Gemcrust Skull gives +40 spirit for good. Afterwards, Elwynian gives you an uncut skill gem.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "+40 spirit"
+    },
+    {
+     "zone": "Gardens of Cecilia",
+     "text": "Just passing through: find the entrance to the Fallen Estates.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Fallen Estates",
+     "text": "Reach the gate with Cedrus and Elwynian. The quest Pinned Down lets you pick a pair of boots.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Estate of the High Templar",
+     "text": "Find the four Busts Elwynian mentions and place them on the Plinths. Then beat Siro, the Tortured Beast. Siro makes you bleed, gets enraged when you hit him and leeches life when he hits someone who is bleeding.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Den of Pleasure",
+     "text": "Optional. You get in from the Fallen Estates or from The Undercroft. Beat Armando, the Showman, and use the Book of Specialisation he drops. The book gives 2 weapon set passive points. The quest Pleasure and Pain also gives 5 Rogue's Markers. Armando attacks with smoke and fire.",
+     "optional": true,
+     "priority": "clave",
+     "reward": "2 passive points"
+    },
+    {
+     "zone": "The Undercroft",
+     "text": "Find the way out towards the Cradle of the Nine. Rafe tells you about the Crypt, the Den of Pleasure and a treasure in The Cisterns. Rafe's story is the optional quest The Rat Eater.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Cradle of the Nine",
+     "text": "Witness the Choosing Ceremony and talk to Essie, the Missing Child. Then beat Paulius, Protector of the Nine. Paulius hits with mace and shield and raises barriers. In this area, the Twilight Doctrine gives experience when you use it.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "The Procession Hall",
+     "text": "Nero, Pontifex of Utopia: he teleports, calls lightning and fire from the sky and summons a demon.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Noble Terraces",
+     "text": "Find the Sea Gate. Beat Magnus, Gavel of the Saviour (he hits with cold), and open the gate with the lever. From here the game takes away 50%.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Square of the Saviour",
+     "text": "Lumerius, the Saviour, the final boss. He has two phases and hits with fire and lightning.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    }
+   ]
+  },
+  {
+   "act": 6,
+   "slug": "acto-6",
+   "label": "act 6",
+   "title": "Act 6: the dreams and the Beast, on to the maps",
+   "draft": false,
+   "checkedPatch": "1.0",
+   "bossNames": [
+    "Beast",
+    "Divine Sekhema",
+    "Prodigium",
+    "Ngakuramakoi",
+    "Oriana"
+   ],
+   "essentials": [
+    "From the Corrupted Expanse, do the dreams of Asala, Doryani and Tavakai in any order. Oriana's comes after them.",
+    "Oriana and the Beast each drop a Book of Specialisation: 4 weapon set passive points. Right-click them to use them.",
+    "The game takes away 50% resistances in the whole act. In maps, 60%.",
+    "The Beast, the final boss, hits with fire, cold and lightning in its second phase. Raise all three before the Nexus of Nightmare."
+   ],
+   "focusNote": null,
+   "blocks": [
+    {
+     "id": "jefes",
+     "title": "The Beast and the dreams",
+     "intro": "The Beast, at the end, in the Nexus of Nightmare (level 64). It has two phases.",
+     "cards": [
+      "The Beast · phase 1: Throws blood balls and calls minions. One of its projectiles leaves you with corrupted blood, which deals damage over time.",
+      "Phase 2: Fire, cold and lightning beams and blasts. Spikes come out of the bone marks on the ground: get out of them.",
+      "Before you go in: In the whole act the game takes away 50%. Check all three on your sheet (C key)."
+     ],
+     "lines": [
+      "Go in with all three elemental resistances at 30% or more, already counting the act's −50%.",
+      "Where this comes from: from each boss's skills in the 1.0 game files. There are no player guides for these bosses yet; finer tactics will come from playing.",
+      "Asala, the Divine Sekhema: all her damage is cold. She switches from sword to spear to bow, raises ice walls that explode and rains arrows.",
+      "Doryani, the Prodigium: fire and lightning lasers, one that spins and others from pillars he activates. His crystals shock when they explode.",
+      "Tavakai, the Ngakuramakoi: jade leaps and ground slams, a pillar phase and his beast's breath, which ignites.",
+      "Oriana, the Fractured: swords that spin and fly out in a fan, and portals she dashes through at you."
+     ],
+     "finalCards": [
+      "The Beast · phase 1: Throws blood balls and calls minions. One of its projectiles leaves you with corrupted blood, which deals damage over time.",
+      "Phase 2: Fire, cold and lightning beams and blasts. Spikes come out of the bone marks on the ground: get out of them.",
+      "Before you go in: In the whole act the game takes away 50%. Check all three on your sheet (C key)."
+     ],
+     "finalLines": [
+      "Go in with all three elemental resistances at 30% or more, already counting the act's −50%."
+     ],
+     "finalPrep": [
+      "Go in with all three elemental resistances at 30% or more, already counting the act's −50%.",
+      "The game takes away 50% in the whole of act 6. Aim for 30% in all three, the same reference as in the earlier acts."
+     ]
+    },
+    {
+     "id": "resistencias",
+     "title": "Resistances",
+     "intro": "What hits with what, according to the game:",
+     "cards": [
+      "Fire: Doryani, Tavakai and the Beast.",
+      "Cold: Asala and the Beast.",
+      "Lightning: Doryani and the Beast."
+     ],
+     "lines": [
+      "The game takes away 50% in the whole of act 6. Aim for 30% in all three, the same reference as in the earlier acts.",
+      "In maps it takes away 60%: there it's worth getting close to the cap.",
+      "The cap is still 75%."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "mejoras",
+     "title": "Rewards for good",
+     "intro": "This act has only two, and both are part of the story.",
+     "cards": [],
+     "lines": [
+      "Two Books of Specialisation: 4 weapon set passive points. One from Oriana and one from the Beast.",
+      "Act 5 has two more books, in optional quests: Thrax (The Grand Arena) and Armando (Den of Pleasure)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "trampas",
+     "title": "Act traps",
+     "intro": "What catches new players most.",
+     "cards": [],
+     "lines": [
+      "Books don't use themselves. Pick them up and right-click them. Otherwise the points don't show up on the tree.",
+      "After act 6 come the maps: once you beat the Beast, the Ziggurat Refuge is their town. The atlas starts from there."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    }
+   ],
+   "route": [
+    {
+     "zone": "All That Remains",
+     "text": "The act's town. Talk to the Hooded One: he sends you to the Corrupted Expanse.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Corrupted Expanse",
+     "text": "The heart of the act: all four dreams start here. Do Asala's, Doryani's and Tavakai's in any order.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Asala's Dream",
+     "text": "Asala, the Divine Sekhema, hits with cold: sword, spear and bow. Beat her, open the Cocoon and talk to her.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Doryani's Dream",
+     "text": "Doryani, the Prodigium, fires fire and lightning lasers. Beat him, open the Cocoon and talk to him.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Tavakai's Dream",
+     "text": "Tavakai, the Ngakuramakoi: jade ground slams and a breath that ignites. Beat him, open the Cocoon and talk to him.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Oriana's Dream",
+     "text": "Go back to the Corrupted Expanse and find a way in. Oriana, the Fractured, attacks with swords and portals. She drops a Book of Specialisation. The book gives 2 weapon set passive points: right-click it to use it.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "2 passive points"
+    },
+    {
+     "zone": "Domain of the Beast",
+     "text": "Find the Beast and enter the Nexus of Nightmare.",
+     "optional": false,
+     "priority": "historia",
+     "reward": null
+    },
+    {
+     "zone": "Nexus of Nightmare",
+     "text": "The Beast, the campaign's final boss. It drops another Book of Specialisation. Then talk to Doryani and go to the Ziggurat Refuge: the maps begin. The book gives 2 weapon set passive points: right-click it to use it.",
+     "optional": false,
+     "priority": "clave",
+     "reward": "2 passive points"
     }
    ]
   }

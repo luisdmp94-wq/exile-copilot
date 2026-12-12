@@ -34,6 +34,14 @@ describe("el formulario de la revisión rápida, fuera de su tarjeta", () => {
     expect(form.act).toBe("2");
   });
 
+  it("con qué pega lo saca del arma del personaje (5-12-2026)", () => {
+    const bow = { id: "arco", name: "Rune Volley", baseType: "Ironwood Shortbow", itemClass: "Weapons", slot: "weapon", rarity: "rare", itemLevel: 67, modifiers: [], sources: [] };
+    const form = quickReviewFormFor(profile({ items: [bow] }), {});
+    expect(form.weaponKind).toBe("attack");
+    expect(toInput(form).weaponKind).toBe("attack");
+    expect(toInput(EMPTY).weaponKind).toBeNull();
+  });
+
   it("un nivel de relleno no cuenta como nivel conocido", () => {
     expect(quickReviewFormFor(profile(), {}).level).toBe("");
   });

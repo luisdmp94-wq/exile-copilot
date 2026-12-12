@@ -55,6 +55,7 @@
  *  40. sin errores de consola relevantes (se excluye solo el 404 preexistente
  *      de /favicon.ico en el servidor de desarrollo, ajeno a este hito)
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -216,10 +217,12 @@ async function seedProfile(request, base) {
   const demo = await (await request.get(`${base}/api/character/demo`)).json();
   const profile = demo.profile;
   const fuente = [{ kind: "user", label: "Sembrado por la prueba", retrievedAt: new Date().toISOString() }];
+  // En una carpeta nueva Git baja este archivo con saltos de Windows; el navegador
+  // los guarda como salto simple y la comparación fallaba sin que la web hiciera nada mal.
   const craftingText = readFileSync(
     join(REPO, "server", "fixtures", "phoenixCoreCrossbowAdvanced.es.txt"),
     "utf8",
-  );
+  ).replace(/\r\n/g, "\n");
   const imported = await request.post(`${base}/api/import/item-text`, {
     data: { text: craftingText, patch: "0.5.4f" },
   });
@@ -309,7 +312,7 @@ async function exerciseImplicitCraftingSaveRetry(browser, base, mode) {
     const craftingText = readFileSync(
       join(REPO, "server", "fixtures", "phoenixCoreCrossbowAdvanced.es.txt"),
       "utf8",
-    );
+    ).replace(/\r\n/g, "\n");
     await editor.getByLabel(/Analizar objeto copiado del juego/).fill(craftingText);
     await click(editor.getByRole("button", { name: "Analizar objeto" }));
     await editor.waitFor({ state: "hidden", timeout: 20000 });
@@ -448,7 +451,7 @@ async function runFlow(mode, port) {
     const externas = [];
     page.on("request", (req) => {
       const url = req.url();
-      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externas.push(`${req.resourceType()} ${url}`);
       }
     });
@@ -538,17 +541,23 @@ async function runFlow(mode, port) {
     await dialogo.waitFor({ timeout: 15000 });
     check(`[${mode}] Enter abre el detalle`, await dialogo.isVisible());
 
-    await dialogo.locator(".item-artwork svg").waitFor({ timeout: 15000 });
+    await dialogo.locator(".item-artwork").first().waitFor({ timeout: 15000 });
 
     const textoDialogo = await dialogo.innerText();
     check(
       `[${mode}] el detalle muestra nombre y base`,
-      textoDialogo.includes("Doom Song") && textoDialogo.includes("Varnished Crossbow"),
+      textoDialogo.includes("Canción de condenación") && textoDialogo.includes("Ballesta barnizada"),
     );
     // El CSS `uppercase` afecta a innerText: se compara sin distinguir mayúsculas.
     check(`[${mode}] el detalle separa los tipos de modificador`, /expl[íi]citos/i.test(textoDialogo));
     check(`[${mode}] el detalle muestra requisitos`, textoDialogo.includes("Nivel 68"));
-    check(`[${mode}] el detalle muestra una ilustración local del objeto`, await dialogo.locator(".item-artwork svg").isVisible());
+    // La silueta local se esconde en cuanto carga el dibujo del juego: vale cualquiera
+    // de los dos (mirar solo la silueta dependía de lo que tardara la imagen).
+    check(
+      `[${mode}] el detalle muestra una ilustración local del objeto`,
+      (await dialogo.locator(".item-artwork svg").first().isVisible()) ||
+        (await dialogo.locator('.item-artwork [data-testid="dibujo-pieza"]').first().isVisible()),
+    );
     check(
       `[${mode}] el detalle lleva al banco sin duplicar el planificador`,
       textoDialogo.includes("Analizar y trabajar esta pieza") &&
@@ -1403,9 +1412,9 @@ async function runFlow(mode, port) {
     if (reemplazoProtegido) await revisarRiesgo.click();
     const estadoRutaLlena = await rutaTrasResultado.getAttribute("data-route-state");
     const essenceNoRevisada =
-      (await rutaTrasResultado.getByRole("button", { name: "Revisar una Essence" }).count()) === 0;
+      (await rutaTrasResultado.getByRole("button", { name: "Revisar una esencia" }).count()) === 0;
     const alloyNoRevisado =
-      (await rutaTrasResultado.getByRole("button", { name: "Revisar un Alloy" }).count()) === 0;
+      (await rutaTrasResultado.getByRole("button", { name: "Revisar una aleación" }).count()) === 0;
     const gateAvanzadoVisible = await craftingWorkspace
       .getByTestId("crafting-advanced-patch-gate")
       .isVisible();
@@ -1444,7 +1453,7 @@ async function runFlow(mode, port) {
     );
     check(
       `[${mode}] sin <img> remotas (${imgs.length} imágenes)`,
-      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE)),
+      imgs.every((s) => isAllowedSmokeImageUrl(s, BASE) || isGameArtUrl(s)),
     );
     const erroresRelevantes = erroresConsola.filter(
       (e) =>

@@ -68,12 +68,14 @@ la siguiente. Nada se sube sin su sí.
   → El 28-11 por la tarde, **publicado en main con el «sí, publícalo» de Luis.**
   Antes de subir se repitieron lint, pruebas, `npm run build` y los dos
   recorridos de humo.
-- [ ] **6. Botón de donación** discreto.
+- [x] **6. Botón de donación** discreto.
   → Hecho el 25-11 salvo un dato: enlace de Ko-fi en el pie («¿Te ha servido?
   Invítame a un café»), junto a «Privacidad» y «Avisar de un problema». Los
   clics se cuentan en `/estadisticas` y el aviso de privacidad lo dice. **Falta
   el enlace de Ko-fi de Luis:** se pone en `shared/donation.ts`; mientras esté
   vacío, el enlace no se ve. Subido así el 25-11.
+  → 9-12: **publicado** con `https://ko-fi.com/exilecopilot` (main 86252d9);
+  propinas por PayPal (cuenta personal), comprobado en exilecopilot.com.
 - [x] **7. Recorrer como novato las tres puertas** (guías, revisión rápida,
   árbol con PoB2) y arreglar cada atasco.
   → Hecho el 25-11: recorrido en local como visitante nuevo; 17 atascos en la
@@ -592,11 +594,24 @@ la siguiente. Nada se sube sin su sí.
 
 ### Del 8 al 10 de diciembre
 
-- [ ] **11. Congelar:** batería completa y ningún cambio de última hora.
+- [x] **11. Congelar:** batería completa y ningún cambio de última hora.
+  → Hecho el 7-12: documento del día 11 repasado (orden junto y huecos, en
+  `docs/DIA-DE-LA-1.0.md`, «Repaso del 7-12»). Web publicada recorrida en
+  móvil y PC con el ejemplo, solo lectura: sin errores. Un arreglo: la web
+  decía «Guía de tu mercenary» con personajes traídos de PoB2 o del ejemplo.
+  Lint, `npm run build` y 2293 pruebas en verde. `verify:release` entero
+  queda para el paso 8 del día 11.
 
 ### Tareas de Luis
 
-- [ ] Encender la copia en R2 (pasos en `docs/DEPLOYMENT.md`).
+- [x] Encender la copia en R2 (pasos en `docs/DEPLOYMENT.md`).
+  → Encendida el 8-12-2026: R2 activado (0 $ al mes), bucket privado
+  `exile-copilot-copias`, borrado a los 30 días del prefijo `exile-copilot/`,
+  token de cuenta «Object Read & Write» solo para ese bucket y las cuatro
+  variables en Render. Primera copia subida al arrancar:
+  `exile-copilot/exile-copilot-2026-12-08T17-31-52Z.db.gz` (249,8 kB), vista
+  en el panel de Cloudflare. **Sin hacer:** bajarla y abrirla
+  (`node dist-server/server/backup/cli.js check` desde la Shell de Render).
 - [ ] Poner la clave nueva de Groq en su `.env` local.
 
 ## Etapa 2 · 11 al 25 de diciembre: lanzar y medir

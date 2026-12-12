@@ -177,7 +177,7 @@ export function compareCraftingResult(
     warnings.push(
       en
         ? "The earlier snapshot doesn't keep the item level."
-        : "El snapshot anterior no conserva el nivel de objeto.",
+        : "La copia anterior no conserva el nivel de objeto.",
     );
   } else if (result.itemLevel === undefined) {
     warnings.push(
@@ -278,14 +278,14 @@ export function compareCraftingResult(
     warnings.push(
       en
         ? "The new modifier doesn't contain the guaranteed effect copied from the tooltip."
-        : "El modificador nuevo no contiene el efecto garantizado que se copió del tooltip.",
+        : "El modificador nuevo no contiene el efecto garantizado que se copió del texto del juego.",
     );
   }
   if (unknownProtectedIds.length > 0) {
     warnings.push(
       en
         ? "The protected modifiers you picked don't fully match the original snapshot."
-        : "La selección de modificadores protegidos no coincide por completo con el snapshot original.",
+        : "La selección de modificadores protegidos no coincide por completo con la copia original.",
     );
   }
   if (lostProtectedModifiers.length > 0) {

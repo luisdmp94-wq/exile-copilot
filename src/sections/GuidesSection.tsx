@@ -14,7 +14,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ItemSchema, type BuildMemoryEntry, type CharacterProfile, type Item } from "@shared/domain.js";
+import { classInSpanish } from "@shared/classNames.js";
+import { exportClassName } from "@shared/passiveTree.js";
+import { Button } from "@/components/ui/button";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
+import { GameIconText } from "@/components/GameIconText";
 import { GemAdvisorCard } from "@/components/GemAdvisorCard";
 import { GuideCharacterCheck } from "@/components/GuideCharacterCheck";
 import { PieceCompareTool, type PieceCompareMode } from "@/components/PieceCompareTool";
@@ -56,7 +60,7 @@ const TEXT = texts(
     guides: "Guías:",
     soon: "pronto",
     viewsLabel: "Partes del área de guías",
-    checkedFor: (patch: string) => `Comprobada para ${patch} · se revisa al salir la 1.0`,
+    checkedFor: (patch: string) => (patch.startsWith("0.") ? `Comprobada para ${patch} · se revisa con la 1.0` : `Comprobada para la ${patch}`),
     readTime: (minutes: number) => `${minutes} min de lectura · sin registrarse`,
     draftTitle: "Borrador sin revisar.",
     draftText: "Falta una última revisión.",
@@ -66,6 +70,12 @@ const TEXT = texts(
       `Datos comprobados el ${date}. Path of Exile 2 es de Grinding Gear Games; esta guía no es oficial.`,
     checkLead: (act: string) =>
       `Pega tu equipo una vez y sirve para las dos comprobaciones del ${act}. Se queda guardado en este navegador.`,
+    actNotCharacter: (who: string) => `Esta es la guía del acto. La de ${who} (habilidades, árbol y gemas) está en Personaje.`,
+    yourCharacter: "tu personaje",
+    yourClass: (className: string) => `tu ${className.toLocaleLowerCase("es")}`,
+    goCharacterGuide: "Ir a ella",
+    buildMoved: "«Monta tu build» ahora está con tu personaje: eliges habilidades y el árbol te guía con ellas.",
+    openBuild: "Abrir Monta tu build",
     toolsTitle: "Gemas y piezas: herramientas para cualquier acto",
     toolsLead: "No dependen del acto. Elige la que necesitas:",
     toolsIndex: "Herramientas de gemas y piezas",
@@ -95,7 +105,7 @@ const TEXT = texts(
     guides: "Guides:",
     soon: "soon",
     viewsLabel: "Parts of the guides area",
-    checkedFor: (patch: string) => `Checked for ${patch} · reviewed again when 1.0 comes out`,
+    checkedFor: (patch: string) => (patch.startsWith("0.") ? `Checked for ${patch} · to be reviewed for 1.0` : `Checked for ${patch}`),
     readTime: (minutes: number) => `${minutes} min read · no sign-up`,
     draftTitle: "Unreviewed draft.",
     draftText: "It still needs a final review.",
@@ -105,6 +115,12 @@ const TEXT = texts(
       `Data checked on ${date}. Path of Exile 2 belongs to Grinding Gear Games; this guide is not official.`,
     checkLead: (act: string) =>
       `Paste your gear once and it works for both ${act} checks. It stays saved in this browser.`,
+    actNotCharacter: (who: string) => `This is the act guide. The one for ${who} (skills, tree and gems) is under Character.`,
+    yourCharacter: "your character",
+    yourClass: (className: string) => `your ${className.toLowerCase()}`,
+    goCharacterGuide: "Go to it",
+    buildMoved: "“Build your own” now lives with your character: you pick skills and the tree guides you with them.",
+    openBuild: "Open Build your own",
     toolsTitle: "Gems and items: tools for any act",
     toolsLead: "They don't depend on the act. Pick the one you need:",
     toolsIndex: "Gem and item tools",
@@ -124,8 +140,14 @@ const BLOCK_ICON: Record<string, typeof Skull> = {
   trampas: AlertTriangle,
 };
 
+/**
+ * Aligerar (7-12-2026): los numeritos [11][12] al final de cada línea eran la
+ * mayoría de los enlaces de la página. Las fuentes siguen al pie, plegadas.
+ */
+const SHOW_SOURCE_NUMBERS = false;
+
 function SourceRefs({ guide, ids }: { guide: ActGuide; ids: string[] }) {
-  if (ids.length === 0) return null;
+  if (!SHOW_SOURCE_NUMBERS || ids.length === 0) return null;
   return (
     <span className="ml-1 whitespace-nowrap text-xs text-muted-foreground">
       {ids.map((id) => {
@@ -278,7 +300,7 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(keyOf(index))}
-                className="mt-1 size-4 shrink-0 accent-primary"
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
               />
               {/* El desplegable va fuera de la etiqueta: dentro, abrirlo marcaría la zona como hecha. */}
               <div className={cn("min-w-0 flex-1 text-sm leading-relaxed", checked && "opacity-55")}>
@@ -288,30 +310,30 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
                 </span>
                 <span
                   className={cn(
-                    "ml-2 rounded-full border px-1.5 py-px text-[11px]",
+                    "ml-2 inline-block whitespace-nowrap rounded-full border px-1.5 py-px text-[11px]",
                     ROUTE_PRIORITY[step.priority].className,
                   )}
                 >
                   {t.priority[step.priority]}
                 </span>
                 {index === nextIndex && doneCount > 0 && (
-                  <span className="ml-1 rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground">
+                  <span className="ml-1 inline-block whitespace-nowrap rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground">
                     {t.nextStep}
                   </span>
                 )}
                 {step.optional && step.priority !== "clave" && (
-                  <span className="ml-1 rounded-full border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+                  <span className="ml-1 inline-block whitespace-nowrap rounded-full border border-border px-1.5 py-px text-[11px] text-muted-foreground">
                     {t.optional}
                   </span>
                 )}
                 <span className="block text-foreground/85">
-                  {step.text}
+                  <GameIconText text={step.text} />
                   <SourceRefs guide={guide} ids={step.sourceIds} />
                 </span>
                 {step.gems && step.gems.length > 0 && (
                   <span className="mt-0.5 block text-xs text-sky-200/90" data-testid="guia-ruta-gemas">
                     <Gem className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
-                    <span className="font-semibold">{t.gems(step.gems.length)}</span> {step.gems.join(" · ")}
+                    <span className="font-semibold">{t.gems(step.gems.length)}</span> <GameIconText text={step.gems.join(" · ")} />
                   </span>
                 )}
                 {step.skip && (
@@ -320,11 +342,13 @@ function Route({ guide, t }: { guide: ActGuide; t: GuidesText }) {
               </label>
               {step.detail && (
                 <details className="group mt-0.5" data-testid="guia-ruta-detalle">
-                  <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-                    <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <summary className="flex min-h-8 w-fit cursor-pointer list-none items-center gap-1 py-1 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                     {t.moreDetail}
                   </summary>
-                  <p className="mt-0.5 text-foreground/85">{step.detail}</p>
+                  <p className="mt-0.5 text-foreground/85">
+                    <GameIconText text={step.detail} />
+                  </p>
                 </details>
               )}
               </div>
@@ -342,7 +366,7 @@ function TipList({ guide, tips }: { guide: ActGuide; tips: GuideTip[] }) {
       {tips.map((tip, index) => (
         <li key={index} className="text-sm leading-relaxed text-foreground/90">
           {tip.lead && <strong className="font-semibold text-foreground">{tip.lead} </strong>}
-          {tip.text}
+          <GameIconText text={tip.text} />
           <SourceRefs guide={guide} ids={tip.sourceIds} />
         </li>
       ))}
@@ -358,18 +382,26 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
       aria-labelledby={`guia-${block.id}`}
       data-testid={`guia-bloque-${block.id}`}
     >
-      <h2 id={`guia-${block.id}`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-        {/* Sin número: la ruta de arriba ya va del 1 al 12 y un segundo «1.» despistaba. */}
-        {block.title}
-      </h2>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{block.intro}</p>
+      {/* Aligerar (7-12-2026): a la vista quedan «Lo esencial» y la ruta. Cada
+          bloque es su título; se abre al tocarlo. */}
+      <details className="group/block" data-testid={`guia-bloque-plegado-${block.id}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <h2 id={`guia-${block.id}`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          {/* Sin número: la ruta de arriba ya va del 1 al 12 y un segundo «1.» despistaba. */}
+          {block.title}
+        </h2>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/block:rotate-180" aria-hidden="true" />
+      </summary>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{block.intro}</p>
       {block.cards && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {block.cards.map((card) => (
             <div key={card.title} className="rounded-lg bg-secondary/60 p-3">
               <h3 className="text-sm font-semibold text-foreground">{card.title}</h3>
-              <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{card.text}</p>
+              <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
+                <GameIconText text={card.text} />
+              </p>
             </div>
           ))}
         </div>
@@ -377,13 +409,14 @@ function Block({ guide, block, t }: { guide: ActGuide; block: GuideBlock; t: Gui
       <TipList guide={guide} tips={block.tips} />
       {block.more && block.more.length > 0 && (
         <details className="group mt-3 border-t border-border pt-2.5" data-testid={`guia-mas-${block.id}`}>
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 py-1 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             {t.moreDetail}
           </summary>
           <TipList guide={guide} tips={block.more} />
         </details>
       )}
+      </details>
     </section>
   );
 }
@@ -398,6 +431,10 @@ interface GuidesSectionProps {
   onCreateCharacter?: () => void;
   /** Apunta en el personaje que una habilidad ya lleva esa asistencia. */
   onOwnSupport?: (skillName: string, supportName: string) => void;
+  /** Abre «Guía de tu personaje» (con «Monta tu build»), que vive en Personaje. */
+  onOpenCharacterGuide?: () => void;
+  /** Abre «Monta tu build» dentro de la guía del personaje. */
+  onOpenBuildConfigurator?: () => void;
   patch: string;
   onAskMentor?: (question: string) => void;
   /** Abrir una vista concreta desde fuera (la mascota). Cambia con cada `seq`. */
@@ -423,6 +460,8 @@ export function GuidesSection({
   onOwnSupport,
   patch,
   onAskMentor,
+  onOpenCharacterGuide,
+  onOpenBuildConfigurator,
   viewRequest = null,
   compareRequest = null,
   pieceModeRequest = null,
@@ -473,6 +512,28 @@ export function GuidesSection({
         {profile === null && (
           <p className="mb-3 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground" data-testid="guia-presentacion">
             <strong className="font-semibold text-foreground">Exile Copilot</strong> {t.intro}
+          </p>
+        )}
+        {/* 7-12-2026: «pones personaje, guía, pero la guía es la del acto, no la
+            del personaje». Con personaje, aquí se dice dónde está la suya. */}
+        {profile !== null && onOpenCharacterGuide && view === "guia" && (
+          <p
+            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+            data-testid="guia-no-es-la-del-personaje"
+          >
+            <span className="min-w-0 flex-1 basis-56">
+              {t.actNotCharacter(
+                (() => {
+                  // En el idioma de la web: de PoB2 llega «Mercenary»; creado aquí, «Guerrero».
+                  const exportedClass = exportClassName(profile.characterClass);
+                  if (exportedClass === null) return t.yourCharacter;
+                  return t.yourClass(lang === "es" ? classInSpanish(exportedClass) : exportedClass);
+                })(),
+              )}
+            </span>
+            <Button type="button" variant="outline" size="sm" onClick={onOpenCharacterGuide} data-testid="guia-ir-personaje">
+              {t.goCharacterGuide}
+            </Button>
           </p>
         )}
         {/* En un móvil de 390 px los cuatro actos no cabían y «Acto 4» caía solo a otra línea. */}
@@ -590,7 +651,7 @@ export function GuidesSection({
             <li key={index} className="flex gap-2.5 text-sm leading-relaxed text-foreground">
               <span className="font-semibold tabular-nums text-primary">{index + 1}</span>
               <span>
-                {tip.text}
+                <GameIconText text={tip.text} />
                 <SourceRefs guide={guide} ids={tip.sourceIds} />
               </span>
             </li>
@@ -608,20 +669,25 @@ export function GuidesSection({
       ))}
 
       <section aria-labelledby="guia-fuentes" className="px-1 pt-2" data-testid="guia-fuentes">
-        <h2 id="guia-fuentes" className="text-sm font-semibold text-foreground">
-          {t.sources}
-        </h2>
-        <ol className="mt-2 space-y-1 text-xs text-muted-foreground">
-          {guide.sources.map((source, index) => (
+        <details className="group/fuentes">
+        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 py-1.5 text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <h2 id="guia-fuentes" className="text-sm font-semibold">
+            {t.sources} ({guide.sources.length})
+          </h2>
+          <ChevronDown className="size-4 shrink-0 transition-transform group-open/fuentes:rotate-180" aria-hidden="true" />
+        </summary>
+        {/* 9-12-2026: antes eran enlaces de 12 px y 16 px de alto, difíciles de tocar en el móvil. */}
+        <ol className="mt-1 text-sm text-muted-foreground">
+          {guide.sources.map((source) => (
             <li key={source.id} id={`fuente-${source.id}`}>
-              [{index + 1}]{" "}
-              <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
-                {source.label}
-                <ExternalLink className="size-3" aria-hidden="true" />
+              <a href={source.url} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-1.5 py-1.5 leading-snug hover:text-foreground hover:underline">
+                <span className="min-w-0">{source.label}</span>
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               </a>
             </li>
           ))}
         </ol>
+        </details>
         <p className="mt-2 text-xs text-muted-foreground">
           {t.checkedOn(guide.checkedOn)}
         </p>
@@ -677,7 +743,18 @@ export function GuidesSection({
           ))}
         </nav>
         {SHOW_PASSIVE_ROUTE && <PassiveRouteCard profile={profile} />}
-        <BuildConfigurator profile={profile} />
+        {profile !== null && onOpenBuildConfigurator ? (
+          // Con personaje, «Monta tu build» vive en «Guía de tu personaje»: aquí queda el camino.
+          <section className="rounded-xl border border-border bg-card p-4 sm:p-5" data-testid="monta-build">
+            <h2 className="text-lg font-semibold text-foreground">{t.toolNames["monta-build"]}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t.buildMoved}</p>
+            <Button type="button" size="sm" className="mt-3" onClick={onOpenBuildConfigurator} data-testid="guia-abrir-monta-build">
+              {t.openBuild}
+            </Button>
+          </section>
+        ) : (
+          <BuildConfigurator profile={profile} />
+        )}
         <GemAdvisorCard
           profile={profile}
           buildMemory={buildMemory ?? []}

@@ -9,7 +9,7 @@ import { looksLikeGameItemText } from "@/lib/gameItemText";
 
 const TEXT = texts(
   {
-    label: "Pregúntale al mentor",
+    label: "Pregúntale al Mentor",
     // Corto: en el móvil el texto largo se cortaba, y los ejemplos ya van debajo.
     placeholder: "Escribe tu pregunta",
     ask: "Preguntar",
@@ -21,7 +21,7 @@ const TEXT = texts(
     examples: ["¿Por qué muero tanto?", "¿Qué gema de asistencia pongo?", "¿Qué habilidad me cojo?"],
   },
   {
-    label: "Ask the mentor",
+    label: "Ask the Mentor",
     placeholder: "Type your question",
     ask: "Ask",
     examplesLabel: "Example questions",
@@ -74,7 +74,11 @@ export function MentorQuickAsk({
         data-testid="mentor-pregunta-rapida-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!canSend) return;
+          if (!canSend) {
+            // En la portada el botón no se apaga: sin texto, lleva a la caja.
+            document.getElementById("mentor-pregunta-rapida")?.focus();
+            return;
+          }
           onAsk(question.trim());
           setQuestion("");
         }}
@@ -101,13 +105,14 @@ export function MentorQuickAsk({
             onPasteItem(pasted);
           }}
         />
-        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
+        {/* En la portada es el botón principal: apagado parecía roto (9-12-2026). */}
+        <Button type="submit" variant={large ? "default" : "secondary"} disabled={!large && !canSend} className={large ? "h-12 shrink-0 px-5" : "h-10 shrink-0"} data-mascot-clear>
           <Send className="size-4" aria-hidden="true" />
           {t.ask}
         </Button>
       </form>
       {onPasteItem && !examplesOnly && (
-        <p className="text-xs text-muted-foreground" data-testid="mentor-pegar-pieza-pista">
+        <p className={large ? "text-sm text-muted-foreground" : "text-xs text-muted-foreground"} data-testid="mentor-pegar-pieza-pista">
           {t.pasteHint}
         </p>
       )}

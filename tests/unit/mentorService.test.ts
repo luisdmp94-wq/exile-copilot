@@ -1162,9 +1162,20 @@ describe("mentor — «¿por qué muero?» se responde con lo defensivo", () => 
       { priceService: offlinePriceService() },
     );
 
-    expect(answer.answer).toContain("no encuentro una causa clara de tus muertes");
+    // Desde el 5-12-2026, ya en mapas (nivel 70), no se queda en «no encuentro una
+    // causa clara»: dice que de vida va bien y dónde aún puede ganar aguante.
+    expect(answer.answer).toMatch(/^Tienes 6000 de vida a nivel 70: de vida vas bien\. Donde aún puedes ganar aguante, por orden:/);
+    expect(answer.answer).toContain("Caos: 0 % de resistencia y el tope es 75 %.");
+    expect(answer.answer).not.toMatch(/\barma\b/i);
     expect(answer.nextAction).toBeNull();
     expect(answer.usedRecommendationIds).toEqual([]);
+
+    // Antes de mapas sigue diciéndolo como siempre.
+    const early = await answerMentorQuery(
+      { ...balanced, profile: { ...sturdy, level: 40 }, question: "¿Por qué muero?", memory: emptyMemory() },
+      { priceService: offlinePriceService() },
+    );
+    expect(early.answer).toContain("no encuentro una causa clara de tus muertes");
   });
 
   it("una pregunta que no habla de morir sigue igual", async () => {

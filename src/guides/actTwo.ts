@@ -23,9 +23,11 @@ export const ACT_TWO_GUIDE: ActGuide = {
     "Guía en español del acto 2 de Path of Exile 2 para novatos: Rudja y Jamanra, resistencias al fuego y al rayo, y recompensas que no debes saltarte.",
   summary: "Lo justo para llegar vivo al acto 3. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
-  checkedPatch: "0.5.5",
+  // 12-12-2026: contrastada con las notas de la 1.0 (no tocan zonas, jefes ni premios de los actos 1-4)
+  // y con los nombres de zona de los archivos del juego 1.0.0.2.4 (`.tmp/dia-1.0/zonas.mts`).
+  checkedPatch: "1.0",
   bossNames: ["Matajefes", "Rudja", "Kabala", "Azarian", "Balbala", "Tor Gul"],
-  checkedOn: "24-10-2026",
+  checkedOn: "12-12-2026",
   readMinutes: 3,
   check: {
     elemental: 30,

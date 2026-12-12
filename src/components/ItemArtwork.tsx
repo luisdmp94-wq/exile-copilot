@@ -1,5 +1,6 @@
 import type { Item, ItemRarity, ItemSlot } from "@shared/domain.js";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { useIconFinder } from "@/lib/gameIcons";
 import { cn } from "@/lib/utils";
 
 type ArtworkKind =
@@ -80,9 +81,12 @@ function Shape({ kind }: { kind: ArtworkKind }) {
 }
 
 /**
- * Ilustración local y determinista del tipo de objeto.
- * No pretende reproducir el arte de GGG: evita huecos rotos mientras el texto
- * copiado no incluya un id oficial capaz de resolver una imagen exacta.
+ * El dibujo de una pieza.
+ *
+ * Si la web conoce el objeto (un único por su nombre, lo demás por su base),
+ * enseña el dibujo del juego (8-12-2026; de dónde sale: `shared/gameIcons.ts`).
+ * Mientras llega, o si no lo conoce o no carga, queda la silueta local del
+ * tipo de objeto: nunca hay un hueco roto.
  */
 export function ItemArtwork({
   item,
@@ -95,6 +99,18 @@ export function ItemArtwork({
 }) {
   const accent = RARITY_GLOW[item.rarity];
   const label = `${item.name}, ${item.baseType}`;
+  const finder = useIconFinder();
+  const art =
+    finder === null
+      ? null
+      : (finder.item({ name: item.name, baseType: item.baseType, unique: item.rarity === "unique" }) ??
+        // Una moneda o una gema guardada en el banco: por su nombre exacto.
+        (item.rarity === "currency" || item.rarity === "gem" ? (finder.of(item.name) ?? finder.of(item.baseType)) : null));
+  // Se recuerda de qué dirección es cada estado: al cambiar de pieza empieza de cero.
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string | null>(null);
+  const showArt = art !== null && broken !== art;
+  const artReady = showArt && loaded === art;
   return (
     <span
       className={cn("item-artwork relative grid shrink-0 place-items-center overflow-hidden", className)}
@@ -105,7 +121,7 @@ export function ItemArtwork({
     >
       <svg
         viewBox="0 0 64 64"
-        className="size-full p-2"
+        className={cn("size-full p-2", artReady && "invisible")}
         fill="none"
         stroke={accent}
         strokeWidth="2.8"
@@ -115,6 +131,21 @@ export function ItemArtwork({
       >
         <Shape kind={artworkKind(item)} />
       </svg>
+      {showArt && (
+        <img
+          src={art}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          onLoad={() => setLoaded(art)}
+          onError={() => setBroken(art)}
+          className={cn("absolute inset-0 size-full object-contain p-1", !artReady && "opacity-0")}
+          data-testid="dibujo-pieza"
+        />
+      )}
     </span>
   );
 }

@@ -9,6 +9,7 @@
  *
  * Cada modo usa su propia SQLite temporal y bloquea peticiones externas.
  */
+import { isGameArtUrl } from "./browserLaunch.mjs";
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -100,7 +101,7 @@ async function runFlow(mode, port) {
 
     page.on("request", (request) => {
       const url = request.url();
-      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(base) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externalRequests.push(url);
       }
     });
@@ -157,9 +158,9 @@ async function runFlow(mode, port) {
       .fill("Define la identidad de esta variante y no debe sustituirse en silencio.");
     const doomSongValue = await page
       .locator("#build-memory-item option")
-      .filter({ hasText: "Doom Song" })
+      .filter({ hasText: "Canción de condenación" })
       .getAttribute("value");
-    if (!doomSongValue) throw new Error("Doom Song no aparece entre los objetos vinculables");
+    if (!doomSongValue) throw new Error("«Canción de condenación» no aparece entre los objetos vinculables");
     await page.locator("#build-memory-item").selectOption(doomSongValue);
     await memory.getByRole("button", { name: "Guardar en la memoria" }).click();
     await memory.getByText("Doom Song es el arma Core", { exact: true }).waitFor({ timeout: 15_000 });

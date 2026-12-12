@@ -191,6 +191,31 @@ describe("«¿qué habilidad me cojo?»", () => {
     expect(bullets(answer)).toEqual([]);
   });
 
+  it("sin arma ni habilidades, empieza por la de su clase y lo dice", () => {
+    // 7-12-2026: a un guerrero recién creado se le preguntaba el arma.
+    const fresh = character([]);
+    const answer = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", fresh, "es")!;
+    expect(answer).toContain("Tu clase empieza con maza");
+    expect(answer).not.toContain("necesito saber tu arma");
+    // En la 1.0 hay una de maza más de nivel 1 («Forja fundida»): las tres primeras pueden variar.
+    expect(bullets(answer).slice(0, 3)).toEqual(expect.arrayContaining(["Destrozahuesos", "Embate rodante"]));
+    for (const name of bullets(answer)) expect(groupsOf(name), name).toContain("Maza");
+    expect(answer).toContain("Si llevas otra arma, dime cuál.");
+    // Una clase de hechizos no «lleva otra arma».
+    const witch = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Bruja" }), "es")!;
+    expect(witch).toContain("Tu clase empieza con hechizos de ocultismo");
+    expect(witch).toContain("Si prefieres un arma, dime cuál.");
+    // Si nombra un arma, manda la que nombra.
+    expect(answerSkillBrowseQuestion(gems, "que habilidades de arco hay?", fresh, "es")).toContain("Con arco");
+    // Las clases de la 1.0 ya tienen lista (8-12-2026, avance de poe2db); una clase que la web no conoce sigue preguntando.
+    expect(answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Duelista" }), "es")).toContain(
+      "Tu clase empieza con espada",
+    );
+    expect(answerSkillBrowseQuestion(gems, "que habilidad me cojo?", character([], [], { characterClass: "Templario" }), "es")).toContain(
+      "necesito saber tu arma",
+    );
+  });
+
   it("contesta en inglés", () => {
     const answer = answerSkillBrowseQuestion(gems, "which skills should i pick?", warrior, "en")!;
     expect(answer).toContain("You carry a mace");
@@ -277,6 +302,28 @@ describe("«¿cómo monto mi propia build?»", () => {
 
   it("no se queda con otras preguntas", () => {
     expect(answerOwnBuildQuestion(gems, "que mejoro primero?", warrior, "es")).toBeNull();
+    // «mejor» y «build» en la misma frase, pero preguntando otra cosa.
+    expect(answerOwnBuildQuestion(gems, "cual es la mejor asistencia para mi build?", warrior, "es")).toBeNull();
+    expect(answerOwnBuildQuestion(gems, "what is the best support gem for my build?", warrior, "en")).toBeNull();
+  });
+
+  // Pregunta real del 4-12-2026 («what is best co-op build»): se quedaba sin respuesta.
+  it("a «¿cuál es la mejor build?» dice que no las compara y da los pasos", () => {
+    const coop = answerOwnBuildQuestion(gems, "what is best co-op build", null, "en")!;
+    expect(coop).toContain("I don't know which build is best, for playing in a group either");
+    expect(coop).toContain("Step 1");
+    const alone = answerOwnBuildQuestion(gems, "¿Cuál es la mejor build?", warrior, "es")!;
+    expect(alone).toContain("No sé cuál es la mejor build: no comparo builds");
+    expect(alone).toContain("Llevas maza");
+    const friend = answerOwnBuildQuestion(gems, "mejor build para jugar con un amigo", null, "es")!;
+    expect(friend).toContain("tampoco para jugar en grupo");
+    for (const question of ["best duo build", "best build for beginners", "mejor build coop", "que build es la mejor"]) {
+      expect(answerOwnBuildQuestion(gems, question, null, "es"), question).not.toBeNull();
+    }
+    // «Una buena build» pide una hecha: los pasos, sin el «no sé cuál es la mejor».
+    const good = answerOwnBuildQuestion(gems, "una buena build de arco", null, "es")!;
+    expect(good).toContain("No te doy una build hecha");
+    expect(answerOwnBuildQuestion(gems, "what is a good bow build", null, "en")).toContain("I don't hand you a finished build");
   });
 });
 

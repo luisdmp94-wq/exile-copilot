@@ -55,7 +55,7 @@ import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchBrowser, productionServerCommand, toolCommand } from "./browserLaunch.mjs";
+import { isGameArtUrl, launchBrowser, productionServerCommand, toolCommand } from "./browserLaunch.mjs";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
@@ -214,7 +214,7 @@ async function runFlow(mode, port) {
     const externas = [];
     page.on("request", (req) => {
       const url = req.url();
-      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      if (!url.startsWith(BASE) && !url.startsWith("data:") && !url.startsWith("blob:") && !isGameArtUrl(url)) {
         externas.push(`${req.resourceType()} ${url}`);
       }
     });

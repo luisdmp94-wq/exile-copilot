@@ -156,7 +156,7 @@ export function decideCraftingNextStep(input: {
         : "Lo que ha salido es de lo que buscas y la pieza está llena. Seguir obligaría a quitar una línea que ya tiene.",
       nextAction: en
         ? "Try it on your character before considering a verified Essence or Alloy."
-        : "Pruébala en tu personaje antes de pensar en una Essence o un Alloy.",
+        : "Pruébala en tu personaje antes de pensar en una esencia o una aleación.",
       observedOpenSlots,
       resultGoalSignal,
     };
@@ -188,7 +188,7 @@ export function decideCraftingNextStep(input: {
         : "La pieza está llena y nada de lo que tiene es de lo que buscas.",
       nextAction: en
         ? "Don't destroy anything on autopilot: compare another base or a replacing tool whose tooltip you've checked."
-        : "No rompas nada por inercia: compara con otra pieza, o mira una Essence o un Alloy leyendo antes lo que hacen.",
+        : "No rompas nada por inercia: compara con otra pieza, o mira una esencia o una aleación leyendo antes lo que hacen.",
       observedOpenSlots,
       resultGoalSignal,
     };

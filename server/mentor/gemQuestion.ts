@@ -9,6 +9,7 @@
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { maxGemLevelFor } from "../../shared/quickReview.js";
+import { classStarterGems } from "../advice/passiveTreeAdvisor.js";
 import {
   assumedMaxGrade,
   supportCandidates,
@@ -28,7 +29,7 @@ import {
   toSpanishGemName,
   type GemLocale,
 } from "../advice/gemLocale.js";
-import { damageSkillsOf, grantingItemOf, type DamageSkill } from "./damageSkills.js";
+import { damageSkillsOf, grantingItemOf, playStyleOf, type DamageSkill } from "./damageSkills.js";
 
 export interface GemKnowledge {
   data: GemData;
@@ -46,7 +47,9 @@ export function isSupportSocketQuestion(normalizedQuestion: string): boolean {
   const supports = /\b(asistencias?|soportes?|apoyo|gemas?|supports?|gems?)\b/.test(q);
   const more =
     /\b(mas|consigo|conseguir|consiguen|saco|sacar|abro|abrir|anado|anadir|desbloqueo|desbloquear|aumento|aumentar|tercer|cuarto|quinto)\b/.test(q) ||
-    /\b(more|get|add|unlock|extra|another|third|fourth|fifth)\b/.test(q);
+    /\b(more|get|add|unlock|extra|another|third|fourth|fifth)\b/.test(q) ||
+    // «¿Cuántos huecos de asistencia puedo tener?» (9-12-2026): la misma respuesta, que dice 3, 4 y 5.
+    /\b(cuantos|cuantas|maximo|how many|max|maximum)\b/.test(q);
   return sockets && supports && more;
 }
 
@@ -124,20 +127,51 @@ export function skillInQuestion(
   normalizedQuestion: string,
   profile: CharacterProfile | null,
 ): ResolvedSkill | null {
-  const padded = ` ${normalizedQuestion} `;
+  // Como lo dicen los jugadores, traducido del inglés: «marca del
+  // francotirador» es «Señal del tirador» («Sniper's Mark») en el juego
+  // (5-12-2026, la arquera de Luis).
+  const spoken = ` ${normalizedQuestion} `
+    .replace(/ marcas /g, " senales ")
+    .replace(/ marca /g, " senal ")
+    .replace(/ francotirador /g, " tirador ");
+  const padded = [` ${normalizedQuestion} `, spoken, spoken.replace(/ senal de /g, " senal del ")];
   // 1) La pregunta dice el nombre tal cual, en español o en inglés: gana el más largo.
   let named: GemSkill | null = null;
   let namedLength = 0;
   for (const skill of gems.data.skills) {
     for (const name of [skill.name, localizeSkill(skill, "en", gems.locale).name]) {
       const normalized = normalizeQuestion(name);
-      if (normalized.length > namedLength && padded.includes(` ${normalized} `)) {
+      if (normalized.length > namedLength && padded.some((text) => text.includes(` ${normalized} `))) {
         named = skill;
         namedLength = normalized.length;
       }
     }
   }
   if (named) return { skill: named, how: "named", others: [] };
+
+  // 1b) Dice el final del nombre, sin lo de delante: «estallido venenoso» por
+  // «Flecha de estallido venenoso» (12-12-2026, Luis en la web). Vale si ese
+  // final tiene al menos dos palabras que cuentan y solo una habilidad lo tiene.
+  let tailLength = 0;
+  const tailSkills = new Set<GemSkill>();
+  for (const skill of gems.data.skills) {
+    for (const name of [skill.name, localizeSkill(skill, "en", gems.locale).name]) {
+      const words = normalizeQuestion(name).split(" ");
+      for (let start = 1; start < words.length; start += 1) {
+        const tail = words.slice(start);
+        if (tail.filter((word) => word.length >= 4 && !STOP_WORDS.has(word)).length < 2) break;
+        const text = tail.join(" ");
+        if (!padded.some((question) => question.includes(` ${text} `))) continue;
+        if (text.length > tailLength) {
+          tailLength = text.length;
+          tailSkills.clear();
+        }
+        if (text.length === tailLength) tailSkills.add(skill);
+        break;
+      }
+    }
+  }
+  if (tailSkills.size === 1) return { skill: [...tailSkills][0]!, how: "named", others: [] };
 
   // 2) No lo dice bien («disparo de caos»): la del personaje que más palabras comparte.
   const own = (profile?.skills ?? [])
@@ -202,6 +236,42 @@ const ATTRIBUTE: Record<AdviceLang, Record<GemAttribute, string>> = {
 const ALL_ATTRIBUTES: readonly GemAttribute[] = ["Fue", "Des", "Int"];
 const SHOWN = 3;
 
+/** «Envenena», «veneno», «venenoso» en la ficha de la gema (los datos de gemas están en español). */
+const POISON_SKILL = /venen/i;
+
+/**
+ * El estilo de la build para el consejero de asistencias. Un personaje
+ * importado de PoB2 no trae arquetipo escrito: se deduce de sus habilidades
+ * de daño. Solo el veneno, que es lo que se ha visto fallar (5-12-2026, la
+ * arquera de Luis: a «Portador de plaga» le salían asistencias físicas y de
+ * esbirros, y a «Flecha de gas», de fuego). Sin veneno, como antes.
+ */
+export function buildContextOf(gems: GemKnowledge, profile: CharacterProfile | null): { archetype: string } | null {
+  const written = profile?.archetype ? profile.archetype.slice(0, 200) : "";
+  if (/venen|poison/i.test(written)) return { archetype: written };
+  const damage = damageSkillsOf(gems, profile, "es");
+  const poisoning = damage.filter((entry) =>
+    POISON_SKILL.test([entry.skill.name, entry.skill.description, ...entry.skill.effects].join(" | ")),
+  ).length;
+  if (damage.length === 0 || poisoning * 2 <= damage.length) return written ? { archetype: written } : null;
+  const derived = playStyleOf(gems, profile, damage).minions ? "veneno esbirros" : "veneno";
+  return { archetype: written ? `${written} ${derived}` : derived };
+}
+
+/**
+ * Las asistencias que ya lleva ESA habilidad: esas no se vuelven a proponer.
+ * Las de sus otras habilidades sí: desde la 0.3 una misma asistencia puede ir
+ * en varias habilidades (notas oficiales de «The Third Edict»: «We've removed
+ * the restriction of having one of each support gem per character»). Antes se
+ * quitaban todas, y a la arquera de Luis (5-12-2026), que lleva Veneno
+ * mortífero II en tres flechas, nunca le salía en ninguna otra.
+ */
+export function socketedIn(gems: GemKnowledge, profile: CharacterProfile | null, skill: GemSkill): string[] {
+  return (profile?.skills ?? [])
+    .filter((setup) => findSkillAnyLang(gems.data, gems.locale, setup.mainSkill || setup.label)?.slug === skill.slug)
+    .flatMap((setup) => setup.supports.map((support) => toSpanishGemName(gems.data, gems.locale, support.name)));
+}
+
 /** «A», «A y B», «A, B y C». */
 const joinNames = (names: readonly string[], en: boolean): string =>
   names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${names[names.length - 1]}`;
@@ -224,21 +294,31 @@ export function answerSupportGemQuestion(
   if (!ungated && !isSupportGemQuestion(normalized) && !asksGemsForNamedSkill(gems, normalized)) return null;
   const en = lang === "en";
   const where = en
-    ? "To fine-tune it with your uncut gem's tier and your free slots: Guides → “Which support gem do I use?”."
-    : "Para afinarlo con el grado de tu gema sin tallar y tus huecos: Guías → «¿Qué gema de asistencia pongo?».";
+    ? "To fine-tune it with your uncut gem's tier and your free slots: Acts → “Which support gem do I use?”."
+    : "Para afinarlo con el grado de tu gema sin tallar y tus huecos: Actos → «¿Qué gema de asistencia pongo?».";
 
   const resolved = skillInQuestion(gems, normalized, profile);
   if (!resolved) {
+    // Aún no ha dicho ninguna habilidad (un personaje recién creado): se le
+    // nombran las primeras de su clase. «Con el nombre que tiene en el juego»
+    // no le decía nada a quien todavía no conoce ninguno (7-12-2026).
+    const starters =
+      (profile?.skills.length ?? 0) === 0
+        ? classStarterGems(gems.data, profile?.characterClass ?? null).map((skill) => localizeSkill(skill, lang, gems.locale).name).sort((a, b) => a.localeCompare(b, lang))
+        : [];
+    if (starters.length > 0) {
+      const example = starters[0];
+      return en
+        ? `You haven't told me your skill yet. Your class's first ones are ${joinNames(starters, true)}. Ask me with the one you use, for example: “Which support gem for ${example}?”. ${where}`
+        : `Aún no me has dicho tu habilidad. Las primeras de tu clase son ${joinNames(starters, false)}. Pregúntame con la que uses, por ejemplo: «¿Qué gema de asistencia pongo a ${example}?». ${where}`;
+    }
     return en
       ? `Tell me which skill it's for, by its in-game name, and I'll tell you which supports fit. ${where}`
       : `Dime para qué habilidad es, con el nombre que tiene en el juego, y te digo qué asistencias le van. ${where}`;
   }
 
   const shownSkill = localizeSkill(resolved.skill, lang, gems.locale).name;
-  // Lo que ya lleva puesto no se vuelve a proponer: cada asistencia solo cabe una vez.
-  const socketed = (profile?.skills ?? [])
-    .flatMap((setup) => setup.supports.map((support) => support.name))
-    .map((name) => toSpanishGemName(gems.data, gems.locale, name));
+  const socketed = socketedIn(gems, profile, resolved.skill);
   // De cada candidata se guarda si sube el daño de la habilidad: la respuesta
   // avisa de la que no lo sube cuando sale junto a otras que sí.
   const gainOf = new Map<string, DamageGain>();
@@ -248,7 +328,7 @@ export function answerSupportGemQuestion(
       maxGrade,
       attributes: ALL_ATTRIBUTES,
       socketed,
-      build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
+      build: buildContextOf(gems, profile),
     }).map((candidate) => {
       gainOf.set(candidate.support.slug, candidate.gain);
       return candidate.support;
@@ -376,7 +456,12 @@ export function answerSupportGemQuestion(
     const grade = support.grade ? ` ${en ? "tier" : "grado"} ${ROMAN[support.grade] ?? support.grade},` : "";
     // Lo que cuesta ponerla, si lo dice: no se enseña solo la parte buena.
     const cost = shown.effects.find(
-      (text) => text !== effect && /\d menos de |\bganan un costo\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b/.test(normalizeQuestion(text)),
+      // «Ganan el 100% del costo de maná como escudo de energía extra» es como lo dice la 1.0 (Enloquecer).
+      (text) =>
+        text !== effect &&
+        /\d menos de |\bganan un costo\b|\bganan el \d+%? del costo de mana como\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b|\bgain \d+%? of mana cost as\b/.test(
+          normalizeQuestion(text),
+        ),
     );
     const tradeOff = cost ? (en ? ` In exchange: ${cost}.` : ` A cambio: ${cost}.`) : "";
     // Las de arriba suben el daño y esta no: se dice, para que no parezca lo mismo.
@@ -430,6 +515,7 @@ export function answerSupportGemQuestion(
       : en
         ? `I'm showing up to tier ${upTo}: at level ${level} it's the highest that drops. ${sayLowerGrade}\n\n`
         : `Te enseño hasta grado ${upTo}: a nivel ${level} es el más alto que cae. ${sayLowerGrade}\n\n`;
+
 
   const rules = en ? "This comes from the game's data and fixed rules, no AI." : "Sale de los datos del juego y de reglas fijas, sin IA.";
   return `${lead}${intro}\n${picked.map(line).join("\n")}\n\n${grantedNote}${othersNote}${gradeNote}${rules} ${where}`;

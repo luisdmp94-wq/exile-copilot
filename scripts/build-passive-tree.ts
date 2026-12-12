@@ -170,6 +170,8 @@ export function joinSpanishPieces(enPieces: string[], esPieces: string[]): strin
 
 interface SpanishNode {
   name: string | null;
+  /** El nombre inglés que le da el juego: si el export lo llama de otra forma, el español no vale. */
+  nameEn: string;
   /** Línea en inglés (ver `lineKey`) → la misma línea en español. */
   lines: Map<string, string>;
 }
@@ -179,7 +181,12 @@ interface SpanishNode {
  * export de GGG). Los efectos se escriben en los dos idiomas con las frases
  * del juego: la línea en inglés es la llave para encontrar la española.
  */
-async function spanishPassives(): Promise<{ byId: Map<string, SpanishNode>; patch: string; source: string }> {
+async function spanishPassives(): Promise<{
+  byId: Map<string, SpanishNode>;
+  byEnglishName: Map<string, string>;
+  patch: string;
+  source: string;
+}> {
   const patch = await resolvePatch();
   // Cada archivo de frases hereda de otros con `include`: se piden hasta tenerlos todos.
   const needed = new Set([PASSIVE_DESCRIPTIONS]);
@@ -209,6 +216,8 @@ async function spanishPassives(): Promise<{ byId: Map<string, SpanishNode>; patc
       .filter(Boolean);
 
   const byId = new Map<string, SpanishNode>();
+  /** Nombre inglés → cuántas pasivas del juego llevan cada nombre español. */
+  const namesByEnglish = new Map<string, Map<string, number>>();
   english.forEach((row: GameRow, index) => {
     const values = new Map<string, StatValue>();
     ((row.Stats as number[] | undefined) ?? []).forEach((stat, position) => {
@@ -230,9 +239,42 @@ async function spanishPassives(): Promise<{ byId: Map<string, SpanishNode>; patc
       }
     }
     const name = plainGameText(String(spanish[index]?.Name ?? ""));
-    byId.set(String(row.Id), { name: name || null, lines });
+    const nameEn = plainGameText(String(row.Name ?? ""));
+    byId.set(String(row.Id), { name: name || null, nameEn, lines });
+    // Un nombre sin traducir (el juego repite el inglés) no enseña nada a otro nodo.
+    if (name && nameEn && name !== nameEn) {
+      const options = namesByEnglish.get(nameKey(nameEn)) ?? new Map<string, number>();
+      options.set(name, (options.get(name) ?? 0) + 1);
+      namesByEnglish.set(nameKey(nameEn), options);
+    }
   });
-  return { byId, patch, source: game.source };
+  // Solo vale el nombre inglés que el juego traduce siempre igual: sin dudas, sin elegir.
+  const byEnglishName = new Map<string, string>();
+  for (const [key, options] of namesByEnglish) if (options.size === 1) byEnglishName.set(key, [...options.keys()][0]!);
+  return { byId, byEnglishName, patch, source: game.source };
+}
+
+/** Para comparar el nombre de un nodo del export con el del juego: sin marcas, mayúsculas ni espacios de más. */
+const nameKey = (name: string): string => plainGameText(name).toLowerCase();
+
+/**
+ * El nombre en español de un nodo del export, o null si el juego leído no lo
+ * tiene. El `id` no basta: de una versión a otra GGG reutiliza ids con otro
+ * nombre («accuracy6» era «Accuracy» en la 0.5 y es «Frenzy Charge Duration»
+ * en la 1.0), y el español viejo sería de otro nodo. Si el juego no llama así
+ * a ese id, vale el español de otra pasiva con el mismo nombre inglés, cuando
+ * el juego lo traduce siempre igual. Nunca se inventa.
+ */
+function spanishName(
+  exportName: string | undefined,
+  fromGame: SpanishNode | undefined,
+  byEnglishName: Map<string, string>,
+): { name: string | null; how: "id" | "name" | "none" } {
+  if (!exportName) return { name: null, how: "none" };
+  const key = nameKey(exportName);
+  if (fromGame?.name && nameKey(fromGame.nameEn) === key) return { name: fromGame.name, how: "id" };
+  const other = byEnglishName.get(key);
+  return other ? { name: other, how: "name" } : { name: null, how: "none" };
 }
 
 /**
@@ -349,8 +391,10 @@ async function main(): Promise<void> {
   const raw = `https://raw.githubusercontent.com/${REPOSITORY}/${commit.sha}`;
   const tree = JSON.parse(input ? readFileSync(input, "utf8") : await fetchText(`${raw}/data.json`)) as TreeExport;
 
-  const { byId: spanish, patch, source: spanishSource } = await spanishPassives();
+  const { byId: spanish, byEnglishName, patch, source: spanishSource } = await spanishPassives();
   console.log(`[build-passive-tree] español del juego ${patch}: ${spanish.size} pasivas`);
+  /** Nombres que no salen del `id` del nodo: por otra pasiva con el mismo nombre inglés, o ninguno. */
+  const names = { byName: 0, renamed: [] as string[] };
   /** Nodos cuyo español no casa con el juego: nombre o alguna línea. */
   const unmatched: string[] = [];
 
@@ -372,7 +416,10 @@ async function main(): Promise<void> {
     const statsEs = spanishStats(node.stats ?? [], fromGame);
     if (statsEs) pairs.push({ en: statsEn, es: statsEs });
     else if (statsEn.length > 0) unmatched.push(node.name ?? key);
-    const es = { name: fromGame?.name ?? null, stats: statsEs ?? [] };
+    const named = spanishName(node.name, fromGame, byEnglishName);
+    if (named.how === "name") names.byName += 1;
+    if (named.how !== "id" && fromGame?.nameEn && node.name) names.renamed.push(`${fromGame.nameEn} → ${plainGameText(node.name)}`);
+    const es = { name: named.name, stats: statsEs ?? [] };
     const entry: TreeFileNode = {
       id: node.id ?? key,
       kind,
@@ -429,7 +476,9 @@ async function main(): Promise<void> {
       if (statsEs === null && statsEn.length > 0) unmatched.push(`${owner}: ${source.name ?? base.nameEn}`);
       (overrides[owner] ??= {})[nodeKey] = {
         nameEn: source.name ?? base.nameEn,
-        nameEs: fromGame?.name ?? (source.name === base.nameEn ? base.nameEs : null),
+        nameEs:
+          spanishName(source.name ?? base.nameEn, fromGame, byEnglishName).name ??
+          (source.name === base.nameEn ? base.nameEs : null),
         statsEn,
         statsEs,
         ...(source.icon ? { icon: source.icon } : {}),
@@ -495,6 +544,12 @@ async function main(): Promise<void> {
     const off = rect(sheets.disabled, `${prefix[entry.kind]}Inactive:${entry.icon}`);
     if (on && off) icons[key] = { on, off };
     else missingIcons += 1;
+  }
+  // La versión de una clase con un icono que la hoja de GGG no trae se queda con el icono del nodo.
+  for (const byNode of Object.values(overrides)) {
+    for (const [nodeKey, override] of Object.entries(byNode)) {
+      if (override.icon && !(`${prefix[nodes[nodeKey].kind]}:${override.icon}` in icons)) delete override.icon;
+    }
   }
   const frames: Record<string, [number, number, number, number]> = {};
   for (const name of Object.keys(sheets.frame.frames)) {
@@ -564,6 +619,13 @@ async function main(): Promise<void> {
   if (withoutSpanish.length > 0) {
     console.log(`  p. ej.: ${withoutSpanish.slice(0, 12).map((node) => node.nameEn).join(", ")}`);
   }
+  const unnamed = all.filter((node) => node.nameEn && node.nameEs === null);
+  console.log(`[build-passive-tree] nodos sin nombre en español (todos los tipos): ${unnamed.length} de ${all.filter((node) => node.nameEn).length}`);
+  console.log(
+    `[build-passive-tree] nodos que el juego ${patch} llama de otra forma con el mismo id: ${names.renamed.length}` +
+      ` (no heredan el español viejo); nombres sacados de otra pasiva con el mismo nombre inglés: ${names.byName}`,
+  );
+  if (names.renamed.length > 0) console.log(`  p. ej.: ${names.renamed.slice(0, 8).join(", ")}`);
   const withoutStats = all.filter((node) => node.statsEn.length > 0 && node.statsEs === null);
   console.log(`[build-passive-tree] nodos con efectos y sin español: ${withoutStats.length} de ${all.filter((node) => node.statsEn.length > 0).length}`);
   console.log(`[build-passive-tree] nodos que no casan con el juego ${patch}: ${unmatched.length}; de sus ${lines} líneas, ${translated} salen por parecido con otros nodos`);

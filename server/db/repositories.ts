@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { withTransaction, type Database } from "./database.js";
 
 /**
@@ -205,6 +205,8 @@ export function deleteVisitorData(
     const characters = Number(
       db.prepare("DELETE FROM characters WHERE owner_id = ?").run(ownerId).changes,
     );
+    // Las claves del overlay de ese visitante dejan de valer.
+    db.prepare("DELETE FROM overlay_sync WHERE owner_id = ?").run(ownerId);
     return {
       characters,
       journalEntries,
@@ -215,6 +217,38 @@ export function deleteVisitorData(
       decisionSessionEvents,
     };
   });
+}
+
+export interface OverlaySyncRow {
+  token: string;
+  owner_id: string;
+  name: string;
+  class_name: string;
+}
+
+/**
+ * La clave del overlay para un personaje de un visitante: la misma cada vez que
+ * se pide para el mismo nombre y clase, así el overlay que ya la tiene sigue valiendo.
+ */
+export function overlaySyncToken(db: Database, ownerId: string, name: string, className: string): string {
+  const existing = db
+    .prepare("SELECT token FROM overlay_sync WHERE owner_id = ? AND name = ? AND class_name = ?")
+    .get(ownerId, name, className) as { token: string } | undefined;
+  if (existing) return existing.token;
+  const token = randomBytes(16).toString("hex");
+  db.prepare("INSERT INTO overlay_sync (token, owner_id, name, class_name, created_at) VALUES (?, ?, ?, ?, ?)").run(
+    token,
+    ownerId,
+    name,
+    className,
+    new Date().toISOString(),
+  );
+  return token;
+}
+
+export function getOverlaySync(db: Database, token: string): OverlaySyncRow | null {
+  const row = db.prepare("SELECT token, owner_id, name, class_name FROM overlay_sync WHERE token = ?").get(token);
+  return (row as OverlaySyncRow | undefined) ?? null;
 }
 
 export interface MentorThreadRow {

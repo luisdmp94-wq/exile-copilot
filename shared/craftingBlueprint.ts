@@ -180,7 +180,7 @@ function replacementCandidates(route: CraftingRoute, lang: Lang): ExpertCrafting
   const t = (es: string, en: string): string => (lang === "en" ? en : es);
   return route.toolSuggestions.map((tool) => ({
     id: tool,
-    label: tool === "essence" ? "Essence" : "Alloy",
+    label: tool === "essence" ? t("Esencia", "Essence") : t("Aleación", "Alloy"),
     availability: "needs-tooltip" as const,
     effect: t(
       "Puede poner una línea garantizada, pero quitando otra de la pieza.",
@@ -287,7 +287,7 @@ export function buildExpertCraftingBlueprint(input: {
                 kind: "recover",
                 label: t("La pieza está llena", "The item is full"),
                 detail: t(
-                  "Para cambiarla hay que reemplazar una línea con una Essence o un Alloy. Mira antes cuál podrías perder.",
+                  "Para cambiarla hay que reemplazar una línea con una esencia o una aleación. Mira antes cuál podrías perder.",
                   "To change it you have to replace a line with an Essence or an Alloy. Check first which one you could lose.",
                 ),
               }

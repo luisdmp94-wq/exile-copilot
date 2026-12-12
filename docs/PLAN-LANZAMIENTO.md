@@ -1851,3 +1851,354 @@ Tres encargos de Luis el mismo día, hechos juntos porque comparten piezas.
 - **Publicado:** web en main c84f995; overlay en `ventanita-guia` 782e391,
   release `overlay-0.1.13`. La descarga desde la web da la huella de
   `latest.yml`.
+
+### 4-12 · Overlay 0.1.14: nada escondido abajo y el personaje al día con el código de PoB2
+
+- **Qué pasó:** Luis pegó su personaje y jugó. Dos quejas: «como no está
+  actualizado en la página no está actualizado en el overlay y no se
+  actualiza» y «no puedo bajar hacia abajo y ver qué hay debajo». Y una
+  pregunta justa: «¿por qué haces todo a medias?». El corte era un fallo: la
+  ventana tenía un tope de 600 píxeles y nunca se probó la guarida con el
+  personaje pegado y los ajustes abiertos a la vez.
+- **Qué puede hacer ahora el jugador:**
+  - Ver siempre el final: la ventana crece hasta el alto de la pantalla; con
+    los ajustes o las recompensas abiertas, las listas largas se apartan; si
+    aun así no cabe, se baja con la rueda.
+  - Poner su personaje al día en dos pasos: copiar el código en Path of
+    Building 2 y pulsar «Pegar mi personaje» en el overlay. No hace falta
+    importarlo antes en la web.
+  - Saber cuándo va atrasado: «El Mentor te aconsejaba (a nivel 75…)» y, en
+    los ajustes, «Ya eres nivel 78 y este es de cuando eras 75».
+- **Lo que no hace, y por qué:** no se pone al día solo. El juego no escribe
+  el equipo en su registro y solo se lo da a programas registrados (Path of
+  Building lo está; el registro de programas nuevos está cerrado).
+- **Cambia una promesa:** el overlay ya manda algo fuera, una sola cosa y
+  solo al pulsar: el código de PoB2, a `POST /api/overlay/from-pob`. La web
+  lo lee con las mismas reglas (sin IA) y no lo guarda. La tarjeta de la web
+  y el README lo dicen.
+- **Comprobado:** pruebas del overlay y de la ruta nueva; `npm run build`.
+  Aislado, con el caso de Luis (guarida, personaje pegado, ajustes
+  abiertos, pantalla de 937 de alto): se ve entero. Pantalla de 380: sale la
+  barra para bajar. Código de PoB2 de la arquera pegado: personaje traído.
+- **Sin probar:** la rueda del ratón de verdad (las pruebas no mueven la
+  rueda) y todo ello dentro del juego.
+- **Apartado, sin publicar:** el aspecto nuevo tipo guía de Polestar, en la
+  rama `overlay-aspecto-guia`, hasta que Luis diga si le vale.
+
+### 4-12 · Overlay 0.1.15: aspecto de ventana de guía
+
+- **Qué pasó:** Luis comparó el overlay con la ventana de guía de Polestar
+  (un addon de WoW): «no es igual». Se rehízo el aspecto con esa estructura y,
+  a su «sí, publícalo», salió como versión nueva.
+- **Qué ve ahora el jugador:**
+  - Flechas ‹ › en la cabecera para ir al paso anterior o al siguiente con el
+    ratón (Re Pág y Av Pág siguen igual).
+  - Cada cosa del paso en su fila (jefe, recompensa, opcional), con icono y
+    la casilla a la derecha; la que toca lleva una raya dorada.
+  - Barra de avance con el tanto por ciento del acto y, debajo, la zona que
+    viene después.
+  - Colores nuevos (azul noche, oro, verde, azul claro).
+- **Lo que no se copió, porque el juego no da el dato:** la flecha con la
+  distancia, los contadores y los objetivos que se marcan solos al matar.
+- **Comprobado:** pruebas del overlay. Aislado y con el fondo «Claro» sobre
+  nieve y sobre arena: campaña, mapa, guarida con el personaje pegado, ajustes
+  abiertos (pantalla de 937 de alto), ayuda al morir, tamaños Pequeña y
+  Grande, minimizado y compacto. Sobre nieve las casillas rellenas parecían
+  marcadas: ahora van huecas con borde claro. Las flechas, con clics de
+  prueba: dos adelante y uno atrás dejan el paso donde toca.
+- **Sin probar:** dentro del juego.
+- **Publicado:** overlay en `ventanita-guia` e6de4dc, release
+  `overlay-0.1.15`. La web ya anuncia la 0.1.15 y la descarga da la huella de
+  `latest.yml`.
+
+### 4-12 · Mentor: «¿cuál es la mejor build?» ya contesta
+
+- **Qué pasó:** en la lista de preguntas sin respuesta apareció «what is best
+  co-op build» (4-12, en inglés). El Mentor contestaba «¿qué build me
+  recomiendas?», pero no «¿cuál es la mejor build?», ni sola ni en grupo.
+- **Qué puede hacer ahora el jugador:** preguntar por «la mejor build» (en
+  español o inglés, con «co-op», «dúo», «con un amigo», «para empezar»). El
+  Mentor dice claro que no compara builds ni calcula su daño, que de jugar en
+  grupo no tiene datos, y da los pasos para montar la suya. Sin IA.
+- **Además:** con la IA puesta, la respuesta acababa en «¿Qué estilo de juego
+  prefieres en co-op?». El Mentor no podría hacer nada con lo que le
+  contestaran: los cierres que preguntan por jugar en grupo ya se borran.
+- **Comprobado:** pruebas (2214) y `npm run build`; en producción, la
+  pregunta original contesta con los pasos.
+- **Visto en producción y arreglado después (misma tarde):** con la IA
+  puesta, esta respuesta enseñaba los pasos 1 a 3 y se dejaba el 4 y el aviso
+  de «Monta tu build»; en otra pasada dejó solo la primera línea y cerró con
+  «¿Qué rol te gustaría desempeñar en el grupo?». Ya pasaba con «¿qué build
+  me recomiendas?». Ahora los pasos de «monta tu build» salen tal cual, sin
+  pasar por la IA (como la bienvenida desde el 2-12), y el filtro de cierres
+  caza también «en el grupo».
+
+### 4-12 · Mentor: «¿qué es…?» con las palabras del juego
+
+- **Qué pasó:** Luis se fue a trabajar y dejó encargado seguir con la página.
+  Pasé 80 preguntas típicas de novato (40 en inglés, 40 en español) por el
+  Mentor sin IA: 31 se quedaban en «esto aún no lo sé». De varias, la
+  definición del juego ya estaba en casa (`gameTexts.json`) y solo se usaba
+  dentro de otras respuestas.
+- **Qué puede hacer ahora el jugador:** preguntar «¿qué son las
+  resistencias?», «¿cómo funcionan los viales?», «¿qué es una piedra guía?»,
+  «¿qué es un objeto único?», «¿cómo funciona el bloqueo?», «¿para qué sirve
+  la calidad de una gema?», «¿qué es el veneno?», «¿qué son los puntos de
+  control?» o «¿qué es maná bajo?», en español o inglés. Sale la definición
+  del propio juego, entre comillas, en tres o cuatro líneas, sin IA. Las
+  resistencias añaden el tope del 75 % y que bajan al avanzar.
+- **También:** «can I respec?» a secas ya contesta (antes pedía la palabra
+  «pasivas»), y «una buena build de arco» da los pasos de «monta tu build».
+- **Lo que sigue sin respuesta, porque no hay dato en casa:** cómo subir de
+  nivel rápido, cómo se craftea, nivel máximo, jugar solo o con amigos, cómo
+  conseguir mejor equipo, cómo se desbloquea el atlas, «¿está bien mi
+  build?». No se inventa.
+- **Visto y sin tocar:** «how do I respec my ascendancy» contesta cómo se
+  consigue la ascendencia, no cómo se cambia. «¿Cuántos actos hay?» contesta
+  con los interludios, que la 1.0 quita.
+- **Comprobado:** pruebas (2220) y `npm run build`. Comparado antes y después
+  con 29 preguntas vecinas: ninguna que ya contestaba cambia de respuesta.
+
+### 5-12 · Mentor: lo que faltaba de la batería de novato, con el foro oficial
+
+- **Qué pasó:** Luis dijo «sí, búscalos»: buscar en el foro oficial los datos
+  de las preguntas de novato que seguían en «esto aún no lo sé».
+- **Qué puede hacer ahora el jugador:**
+  - «¿Cómo juego con amigos?», «¿se puede jugar en la misma pantalla?»,
+    «¿hay juego cruzado?»: contesta con frases de Grinding Gear Games entre
+    comillas (misma pantalla con una sola cuenta, juego y progreso cruzado,
+    lista de grupos públicos, mirar al compañero si mueres, revivir tras el
+    jefe).
+  - «¿Puedo jugar solo?»: sí; las guías de la web no piden grupo en ningún
+    paso, y existe la variante «Solo Self-Found».
+  - «¿Cuál es el nivel máximo?»: dice que no tiene frase oficial, y que la
+    tabla de precios del juego llega al nivel 100.
+  - «¿Cómo se craftea?»: qué hace cada orbe básico, con las palabras del
+    juego, y manda a la pestaña «Crafting».
+  - «¿Cómo desbloqueo el atlas?» / «¿cómo llego a los mapas?»: la respuesta
+    de «después de la campaña» que ya existía.
+  - «¿Cómo consigo mejor equipo?»: qué pedir en cada pieza (la respuesta de
+    «¿qué me compro?»).
+  - «¿Está bien mi build?» / «¿qué tal voy?»: la revisión del personaje.
+  - «¿Cómo cambio de ascendencia?»: ya contesta cómo se cambia, no cómo se
+    consigue. «Morimos mucho» cuenta como «me matan».
+- **Fuentes:** hilos del foro oficial 3587981 (preguntas frecuentes del
+  acceso anticipado), 3526594 (consolas), 3740562 (notas 0.2.0), 3932540
+  (notas 0.5.0) y 4000864 (notas 0.5.5), leídos el 5-12-2026 y guardados en
+  `server/mentor/officialSources.ts`. Lo demás, textos y tablas del juego.
+- **Lo que sigue sin respuesta, porque no hay frase oficial:** cómo subir de
+  nivel rápido, cómo se invita a un amigo, cuántos caben en un grupo y si los
+  monstruos cambian al ir en grupo. El Mentor lo dice así; no se inventa.
+- **Visto y sin tocar:** «¿Cuántos actos hay?» sigue contestando con los
+  interludios; se cambia el día de la 1.0 (hay nota de prensa nueva, hilo
+  4013917).
+- **Comprobado:** pruebas (2227) y `npm run build`. Comparado antes y después
+  con 124 preguntas (44 vecinas y las 80 de novato): solo cambian las que
+  antes no contestaban.
+- **Tras mirar producción:** con personaje, la IA dejaba de «¿cómo cambio de
+  ascendencia?» solo la cita y quitaba cuál llevas y a quién preguntar cuál
+  coger. Ahora sale tal cual, sin IA, para todos (pruebas: 2228).
+
+### 5-12 · Overlay 0.1.16: vuelven los colores de antes
+
+- **Qué pasó:** Luis, jugando con la 0.1.15 (paleta azulada): «pon los colores
+  de antes mejor, que se parecen a los del PoE».
+- **Qué ve ahora el jugador:** el overlay con el fondo pardo y el borde, los
+  nombres y las casillas en oro, como hasta la 0.1.14. La forma de la 0.1.15
+  se queda: flechas en la cabecera, cada objetivo en su fila y la barra con el
+  tanto por ciento.
+- **Publicado:** rama `ventanita-guia` (19215f6), release `overlay-0.1.16`; la
+  web anuncia la 0.1.16. A quien la tiene instalada le sale el aviso de
+  versión nueva.
+- **Comprobado:** capturas aisladas de campaña, guarida con personaje, mapa,
+  ajustes, minimizado, casilla marcada y ayuda al morir; el ejecutable
+  montado, también. Sin probar dentro del juego.
+
+### 5-12 · Overlay 0.1.17: la versión nueva aparece en minutos y se ve bajar
+
+- **Qué pasó:** Luis, con la 0.1.16 recién publicada y el overlay abierto:
+  «cuando sale una versión nueva no es al momento… y como que le cuesta salir
+  lo de hay una nueva versión». El overlay solo miraba al abrirse y cada seis
+  horas, y callaba hasta tener bajados los 120 MB.
+- **Qué ve ahora el jugador:** el overlay mira cada diez minutos. Desde que
+  empieza a bajar dice «Bajando la versión X… 40 %» y, al acabar, «Versión X
+  lista · Instalar ahora». En los ajustes, junto al número de versión, hay un
+  botón «Buscar ahora» y la hora a la que miró por última vez.
+- **Publicado:** rama `ventanita-guia` (601039d), release `overlay-0.1.17`; la
+  web anuncia la 0.1.17 y la descarga da la huella de `latest.yml`.
+- **Comprobado:** con el ejecutable montado y un servidor de pruebas en el
+  equipo: una versión que «sale» con el overlay abierto se detecta en la
+  siguiente mirada, se ve el tanto por ciento y acaba en «lista»; «Buscar
+  ahora» pregunta al momento. Sin probar dentro del juego. Quien tenga la
+  0.1.16 la recibe al abrir el overlay (o a las seis horas): la mejora se
+  nota desde la versión siguiente.
+
+### 5-12 · Mentor: «me matan mucho» ya en mapas, con las piezas del personaje
+
+- **Qué pasó:** Luis, con su arquera de veneno a nivel 78: «me siguen matando,
+  no aguanto nada». El Mentor contestaba una línea con jerga: «La heurística
+  de 30 de vida por nivel sugiere que estás por debajo de lo sostenible para
+  tu nivel». Lo que le sirvió hubo que decírselo a mano.
+- **Qué ve ahora el jugador** (ya en mapas, con equipo y las resistencias al
+  tope): la vida que tiene y, por orden, qué pieza admite más vida de la que
+  lleva (con lo más que da el juego en ese hueco, y cuál no lleva
+  resistencias, que es la fácil de cambiar), si tiene mucha evasión y ninguna
+  pieza con desvío, la resistencia al caos y un frasco de vida muy por detrás
+  de su nivel. Plegado: todas sus piezas una a una, los filtros del buscador
+  oficial y lo que no se sabe (qué le mata, cuánto daño recibe, qué quita
+  exactamente el desvío).
+- **Lo que no cambia:** si le faltan resistencias, eso sigue siendo lo primero
+  y lo dice el motor. Antes de mapas, igual que antes. Con una mejora a
+  medias en la memoria, manda la memoria.
+- **De paso:**
+  - La frase de la «heurística» desaparece de toda la web: ahora dice los dos
+    números y que la referencia es de la web, no del juego. Con la vida como
+    primera mejora, «¿qué mejoro primero?» manda a «¿Cómo aguanto más?».
+  - «Me falta daño» a quien pega con ataques ya no habla de hechizos ni del
+    vendedor del pueblo: manda a «¿Qué arma busco?». Y ve los huecos de runa
+    vacíos del arma (qué runa poner no se sabe, y se dice).
+  - Con la vida de sobra y en mapas ya no dice «no encuentro una causa
+    clara»: dice que de vida va bien y dónde aún puede ganar aguante.
+- **Dónde:** `server/mentor/survivalQuestion.ts` (nuevo), `mentorService.ts`,
+  `gameQuestions.ts`, `server/engine/rules.ts`. Sin IA.
+- **Comprobado:** 2243 pruebas y `npm run build`; con el código real de Luis,
+  en español (piezas traducidas, como en la web) y en inglés.
+- **Flojo / pendiente:**
+  - Con la IA encendida, «¿qué mejoro primero?» lo redacta la IA: no se ha
+    medido cómo queda (gasta cupo).
+  - Visto con la misma arquera: las asistencias de «Portador de plaga»,
+    «Flecha de gas» y «marca del francotirador». Arreglado en la entrada
+    siguiente.
+
+### 5-12 · Mentor: asistencias de la arquera de veneno
+
+- **Qué pasó:** Luis dijo «sí, asistencias». A «Portador de plaga» le salían
+  Maestría física, Afloramiento y Claridad; a «Flecha de gas», asistencias de
+  fuego; «¿qué asistencia le pongo a marca del francotirador?» contestaba
+  «no dices la habilidad».
+- **La causa grande:** la web quitaba de la lista toda asistencia que el
+  personaje llevara en CUALQUIER habilidad («cada asistencia solo cabe una
+  vez»). Esa regla la quitó el juego en la 0.3 (notas oficiales de «The
+  Third Edict»: «We've removed the restriction of having one of each support
+  gem per character»). Luis lleva Veneno mortífero II en tres flechas, y por
+  eso nunca salía. Ahora solo se quita lo que ya lleva esa misma habilidad.
+- **Qué ve ahora el jugador:**
+  - Con un personaje importado, la web deduce que la build es de veneno si
+    más de la mitad de sus habilidades de daño envenenan, y lo tiene en
+    cuenta: Portador de plaga → Veneno mortífero II, Veneno intensificado,
+    Maestría de caos. Flecha de gas ya no recibe fuego.
+  - Veneno mortífero II enseña lo que da (+100 % de magnitud del veneno) y
+    «a cambio» lo que quita; antes enseñaba solo lo que quita.
+  - Veneno intensificado ya no dice «no sube el daño»: un veneno más a la vez
+    sí lo sube si la habilidad envenena.
+  - Mixtura (pide sangrado) baja mucho en builds que no hacen sangrar.
+  - «Marca del francotirador» / «marca de francotirador» = «Señal del
+    tirador», el nombre del juego.
+  - «Área magnificada» ya vale para cualquier habilidad con área: el texto
+    en español dice «asiste embates», el inglés del juego «any skill with an
+    area of effect».
+- **Dónde:** `shared/supportGemAdvice.ts`, `server/mentor/gemQuestion.ts`
+  (`buildContextOf`, `socketedIn`), `server/mentor/mentorWriter.ts`. Sin IA.
+- **Comprobado:** 2247 pruebas y `npm run build`; con el código real de Luis
+  (nivel 78) en español.
+- **Pendiente:** el planificador «tengo varias gemas, ¿dónde las pongo?»
+  (apagado) sigue evitando repetir asistencias entre habilidades; si se
+  enciende, revisarlo con la regla nueva. Solo se deduce veneno (no
+  sangrado ni quemadura).
+
+### 5-12 · Mentor: «me falta daño» y «¿qué mejoro primero?» salen tal cual
+
+- **Qué pasó:** en la web, con la IA encendida, «me falta daño en los jefes»
+  salía con el punto «2.» antes del «1.» y sin el título de la lista, y
+  «¿qué mejoro primero?» perdía la frase que manda a «¿Cómo aguanto más?».
+  Luis: «sí, arréglalo».
+- **Qué ve ahora el jugador:** las dos salen como las escriben las reglas,
+  sin pasar por la IA: la lista en orden («Lo que más te frena el daño, por
+  orden: 1. …») y, si la vida es lo primero, la frase que lleva a la lista
+  pieza a pieza.
+- **Solo en estos casos:** «me falta daño» cuando el motor no ve nada de daño
+  y contesta la revisión del personaje; «¿qué mejoro primero?» cuando la
+  primera mejora es la vida, las resistencias están al tope y no hay una
+  mejora a medias. Lo demás sigue igual.
+- **Dónde:** `server/mentor/mentorService.ts`. Prueba con una IA de mentira
+  que redacta todo: con el código de antes falla, con el nuevo pasa.
+- **Comprobado:** 2248 pruebas y `npm run build`.
+
+### 5-12 · «Lo que te frena»: el consejo del arma según con qué pegas
+
+- **Qué pasó:** la tarjeta le decía a una arquera en mapas «mira lo que
+  venden en el pueblo… si usas hechizos, que tenga + al nivel de las gemas de
+  hechizo». Luis dijo «sigue tú».
+- **Qué ve ahora el jugador:** la web mira su arma (arco, ballesta, maza… es
+  de ataques; varita o báculo, de hechizos; cetro, no se sabe).
+  - A quien ataca: «busca un arma de tu nivel; qué líneas pedirle te lo dice
+    el Mentor: «¿Qué arma busco?»». Sin hechizos.
+  - A quien usa hechizos: pide «+ al nivel de las gemas de hechizo», sin «si».
+  - En mapas: al mercado, no al vendedor del pueblo ni a los orbes de
+    transmutación.
+  - Sin saber con qué pega, el texto de siempre.
+- **Dónde:** `shared/quickReview.ts` (`weaponKindOf`) y
+  `src/lib/quickReviewForm.ts`. La tarjeta no se ha tocado (tiene a medias lo
+  de las capturas del árbol).
+- **Comprobado:** 2254 pruebas, `npm run build` y en la web local con el
+  código de Luis, en mapas y sin acto.
+- **Visto de paso, sin mirar:** al cambiar «Dónde estás» la consola de
+  desarrollo avisa «Cannot update a component while rendering a different
+  component (App, QuickReviewCard)». No rompe nada a la vista.
+
+### 5-12 · Mentor: las preguntas de Luis a mí, hechas al Mentor
+
+- **Qué pasó:** Luis dijo «sigue». Le hice al Mentor (sin IA, con el código
+  de su arquera, nivel 78) las diez preguntas que me ha hecho a mí estos días.
+  Bien: «¿cómo subo el daño del veneno?», «¿qué carcaj busco?», «¿qué arco
+  busco?». Mal y arreglado hoy: el caos y el notable. Sin datos para
+  contestarlas (se quedan en «aún no lo sé»): cómo matar a Gressor-Kul, qué
+  únicos sirven para veneno, «me aburro del personaje».
+- **Qué ve ahora el jugador:**
+  - «¿Cómo subo la resistencia al caos?» con las elementales al tope: cuánto
+    le falta, qué piezas suyas ya la dan, que el juego la pone en cualquier
+    pieza de equipo (hasta +27 % en una rara), qué dos piezas cambiar primero
+    (las que no la llevan y menos le dan; nunca una única) y el filtro del
+    buscador oficial. Antes: «aquí no hay nada que arreglar».
+  - «¿Qué notable cojo?»: el daño «contra enemigos con aturdimiento fuerte»
+    cuenta un cuarto (hay que aturdirlos antes). «Desata el fuego» ya no sale
+    el primero para la arquera; salen Disparo limpio y Cometa en el cielo.
+- **Dónde:** `server/mentor/survivalQuestion.ts` (`answerChaosQuestion`),
+  `mentorService.ts`, `shared/passiveTreeAdvice.ts`. Sin IA.
+- **Comprobado:** 2258 pruebas y `npm run build`.
+- **Pendiente:** «¿vale la pena el crítico con veneno?» no se contesta. Se
+  podría con la frase del juego (el veneno sale del daño del golpe, y el
+  crítico sube el golpe), pero «¿compensa?» pide calcular daño, y eso no se
+  hace. «¿Qué hago con los puntos de ascendencia?» a nivel 78 contesta cómo
+  conseguir la ascendencia, como a un novato.
+
+### 5-12 · Overlay 0.1.18 y 0.1.19: el atlas se reconoce, y el personaje llega solo de la web
+
+- **Qué pidió Luis:** «no me gusta cómo está el overlay ahora mismo en
+  endgame», «¿dónde está la guía del atlas? no la he visto», «he actualizado
+  el personaje en la web pero no se actualiza el overlay» y «me sigue diciendo
+  que suba las resis cuando ya las tengo al 75+».
+- **0.1.18 (publicada):** minimizado, en la guarida, «Atlas: Legado de los
+  precursores» en vez de «En tu guarida → …» (sin la palabra atlas no se
+  entendía), y lo pendiente de la campaña detrás, en vez de taparlo.
+- **Resistencias:** la hoja de PoB2 enseña cada resistencia ya topada (75). Si
+  el código lleva una penalización más suave que la de mapas, la web restaba
+  60 a ese 75 y salía 15. Ahora suma lo que sobra por encima del tope
+  (`FireResistOverCap`…) antes de restar (`server/mentor/gearAdvice.ts`). Vale
+  para el Mentor y para el código del overlay. Sin el código de Luis de hoy no
+  está confirmado que fuera su caso.
+- **Personaje al día solo:** el código que se copia en la web lleva una clave
+  al azar (`sync`, tabla `overlay_sync`); con ella el overlay pide
+  `GET /api/overlay/sync/<clave>` al abrirse y al entrar en la guarida (como
+  mucho cada 5 minutos) y recibe el último personaje del visitante con ese
+  nombre y clase (cada importación es un personaje nuevo). La clave solo deja
+  leer ese resumen y se borra con «borrar mis datos». La tarjeta de la web y
+  el README del overlay lo dicen.
+- **Comprobado:** pruebas de la ruta (misma clave al copiar dos veces, trae la
+  importación nueva y no la de otra clase, clave inventada 404, borrada tras
+  «borrar mis datos») y captura del overlay contra una web de prueba: pega el
+  76, entra en la guarida y dice «Personaje al día con la web: Arquera,
+  nivel 79»; sin red se queda con el 76 sin avisar.
+- **Le toca a Luis:** copiar otra vez su personaje en la web y pegarlo (el
+  código de antes no lleva clave). Desde ahí, lo que actualice en la web llega
+  solo.

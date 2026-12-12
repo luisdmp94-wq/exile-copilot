@@ -76,7 +76,7 @@ const TEXT = texts(
     craftingBench: "Banco de crafting",
     laboratoryFlow: "Te digo la moneda · la usas en PoE2 · pegas lo que salió.",
     benchFlow: "Prepara aquí · ejecuta en PoE2 · vuelve y compara.",
-    itemCount: (count: number) => `${count} pieza(s)`,
+    itemCount: (count: number) => (count === 1 ? "1 pieza" : `${count} piezas`),
     otherDecisionTitle: "Ya hay otra decisión en curso",
     otherDecisionDetail: "Termina o pausa lo que tienes abierto en tu personaje antes de empezar un craft: solo llevo una cosa a la vez.",
     savedWithoutBlocking: "Guardado sin bloquear el banco",

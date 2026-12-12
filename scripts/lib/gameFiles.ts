@@ -18,6 +18,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { connect } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -46,18 +47,45 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const CACHE = join(ROOT, ".tmp", "juego");
 const VERSION_URL = "https://raw.githubusercontent.com/repoe-fork/poe2/master/version.txt";
 
-/** `--patch 0.5.5.10` en la línea de órdenes, o la última versión que conoce RePoE. */
+// Los arreglos rápidos llevan cinco números (1.0.0.2.4, 12-12-2026).
+const VERSION = /^\d+(\.\d+){2,4}$/;
+
+/**
+ * La versión que reparte ahora el servidor de parches del juego: le contesta
+ * así al propio juego («https://patch-poe2.poecdn.com/1.0.0.2.4/»). RePoE va
+ * por detrás horas o días (el 12-12-2026 seguía en 0.5.5.10), y GGG quita de
+ * la CDN trozos de la versión anterior tras cada arreglo rápido.
+ */
+function patchServerVersion(): Promise<string | null> {
+  return new Promise((resolve) => {
+    const socket = connect(13060, "patch.pathofexile2.com", () => socket.write(Buffer.from([1, 7])));
+    const finish = (version: string | null) => {
+      socket.destroy();
+      resolve(version);
+    };
+    socket.setTimeout(8000, () => finish(null));
+    socket.on("error", () => finish(null));
+    socket.on("data", (data) => {
+      const version = /poecdn\.com\/([\d.]+)\//.exec(data.toString("latin1").replace(/\0/g, ""))?.[1] ?? null;
+      finish(version && VERSION.test(version) ? version : null);
+    });
+  });
+}
+
+/** `--patch 0.5.5.10` en la línea de órdenes, la del servidor de parches o la última que conoce RePoE. */
 export async function resolvePatch(argv: string[] = process.argv): Promise<string> {
   const flag = argv.indexOf("--patch");
   const given = flag >= 0 ? argv[flag + 1] : undefined;
   if (given) {
-    if (!/^\d+(\.\d+){2,3}$/.test(given)) throw new Error(`«${given}» no es un número de versión (ejemplo: 0.5.5.10)`);
+    if (!VERSION.test(given)) throw new Error(`«${given}» no es un número de versión (ejemplo: 0.5.5.10)`);
     return given;
   }
+  const live = await patchServerVersion();
+  if (live) return live;
   const response = await fetch(VERSION_URL);
   if (!response.ok) throw new Error(`No se pudo leer la versión del juego (${response.status} en ${VERSION_URL}). Dala a mano con --patch.`);
   const version = (await response.text()).trim();
-  if (!/^\d+(\.\d+){2,3}$/.test(version)) throw new Error(`Versión rara en ${VERSION_URL}: «${version.slice(0, 40)}». Dala a mano con --patch.`);
+  if (!VERSION.test(version)) throw new Error(`Versión rara en ${VERSION_URL}: «${version.slice(0, 40)}». Dala a mano con --patch.`);
   return version;
 }
 
@@ -73,8 +101,18 @@ export function exportGame(patch: string, tables: TableRequest[], files: string[
   // El paquete solo deja importar sus bibliotecas: de una de ellas se saca dónde está su programa.
   const library = createRequire(import.meta.url).resolve("pathofexile-dat/dat.js");
   const cli = join(dirname(library), "cli", "run.js");
+  // Los archivos sueltos se sacan con un lector propio (11-12-2026): el programa abre antes
+  // tres listas de dibujos y la 1.0 ya no trae una de ellas, así que fallaba siempre.
+  const filesCli = fileURLToPath(new URL("./gameFilesExport.mjs", import.meta.url));
+  const run = (script: string) =>
+    execFileSync(process.execPath, [script], { cwd: CACHE, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
   try {
-    execFileSync(process.execPath, [cli], { cwd: CACHE, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+    if (tables.length) {
+      writeFileSync(join(CACHE, "config.json"), `${JSON.stringify({ ...config, files: [] }, null, 2)}\n`);
+      run(cli);
+      writeFileSync(join(CACHE, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
+    }
+    if (files.length) run(filesCli);
   } catch (error) {
     const detail = error instanceof Error && "stderr" in error ? String((error as { stderr: unknown }).stderr) : String(error);
     const missing = /path: '([^']+)'/.exec(detail)?.[1];

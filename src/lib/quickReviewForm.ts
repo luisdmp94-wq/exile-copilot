@@ -4,7 +4,7 @@
  */
 import type { CharacterProfile } from "@shared/domain.js";
 import { readCharacterLevel } from "@shared/domain.js";
-import { QUICK_REVIEW_SKILL_ID, type QuickReviewAct, type QuickReviewInput } from "@shared/quickReview.js";
+import { QUICK_REVIEW_SKILL_ID, weaponKindOf, type QuickReviewAct, type QuickReviewInput } from "@shared/quickReview.js";
 
 /** Se lanza en `window` cada vez que el jugador cambia un dato de la revisión. */
 export const QUICK_REVIEW_CHANGED_EVENT = "exile-copilot:revision-cambiada";
@@ -22,6 +22,8 @@ export interface Form {
   ascendancy: string;
   curse: string;
   otherSkills: string;
+  /** «attack», «spell» o vacío: sale del arma del personaje, el jugador no lo escribe. */
+  weaponKind: string;
 }
 
 export const EMPTY: Form = {
@@ -37,6 +39,7 @@ export const EMPTY: Form = {
   ascendancy: "",
   curse: "",
   otherSkills: "",
+  weaponKind: "",
 };
 
 export const LICH = /\b(?:liche|lich)\b/i;
@@ -48,6 +51,7 @@ export function fromProfile(profile: CharacterProfile | null): Partial<Form> {
   const weapon = profile.items.find((item) => item.slot === "weapon");
   const skills = profile.skills.map((skill) => skill.mainSkill || skill.label).filter(Boolean);
   const res = profile.resistances;
+  const kind = weaponKindOf(weapon);
   const asText = (value: number | null) => (value === null ? "" : String(value));
   return {
     ...(level.known ? { level: String(level.level) } : {}),
@@ -56,6 +60,7 @@ export function fromProfile(profile: CharacterProfile | null): Partial<Form> {
     fire: asText(res.fire),
     cold: asText(res.cold),
     lightning: asText(res.lightning),
+    ...(kind ? { weaponKind: kind } : {}),
     ...(profile.ascendancy ? { ascendancy: LICH.test(profile.ascendancy) ? "lich" : "other" } : {}),
   };
 }
@@ -111,6 +116,7 @@ export function toInput(form: Form): QuickReviewInput {
       .split(",")
       .map((skill) => skill.trim())
       .filter(Boolean),
+    weaponKind: form.weaponKind === "attack" || form.weaponKind === "spell" ? form.weaponKind : null,
   };
 }
 

@@ -82,7 +82,7 @@ describe("evaluateEssencePlan", () => {
       plan({ guaranteedModifierText: "" }),
     );
     expect(evaluation.status).toBe("needs-data");
-    expect(evaluation.reason).toContain("tooltip");
+    expect(evaluation.reason).toContain("del texto de la esencia");
   });
 
   it("bloquea estados ilegales y pide datos para interacciones especiales", () => {

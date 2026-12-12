@@ -69,6 +69,16 @@ describe("de qué habilidad habla la pregunta", () => {
     expect(found?.skill.name).toBe("Descarga de caos");
   });
 
+  it("si dice el final del nombre y solo una habilidad lo tiene, esa (Luis en la web, 12-12-2026)", () => {
+    const question = normalizeQuestion("Que gemas de asistencia con la 1.0 puedo usar en estallido venenoso");
+    const found = skillInQuestion(gems, question, null);
+    expect(found?.how).toBe("named");
+    expect(found?.skill.name).toBe("Flecha de estallido venenoso");
+    expect(ask("Que gemas de asistencia con la 1.0 puedo usar en estallido venenoso", null as never)).toContain("Veneno intensificado");
+    // Una sola palabra no basta: «estallido» lo llevan varias.
+    expect(skillInQuestion(gems, normalizeQuestion("asistencias para estallido"), null)).toBeNull();
+  });
+
   it("si no dice ninguna, la principal del personaje", () => {
     const found = skillInQuestion(gems, normalizeQuestion("qué gema de asistencia me pongo"), witch());
     expect(found?.how).toBe("main");
@@ -77,7 +87,18 @@ describe("de qué habilidad habla la pregunta", () => {
 
   it("sin personaje ni nombre, no la adivina", () => {
     expect(skillInQuestion(gems, normalizeQuestion("qué gema de asistencia me pongo"), null)).toBeNull();
-    expect(ask("qué gema de asistencia me pongo", witch([]))).toContain("Dime para qué habilidad");
+    expect(ask("qué gema de asistencia me pongo", null as never)).toContain("Dime para qué habilidad");
+  });
+
+  it("a quien aún no tiene habilidades le nombra las primeras de su clase", () => {
+    // 7-12-2026: «con el nombre que tiene en el juego» no le decía nada a quien no conoce ninguno.
+    const answer = ask("qué gema de asistencia me pongo", witch([]))!;
+    expect(answer).toContain("Aún no me has dicho tu habilidad");
+    expect(answer).toContain("Las primeras de tu clase son Contagio, Exhumar y Tirador esqueleto");
+    expect(answer).toContain("«¿Qué gema de asistencia pongo a Contagio?»");
+    // Y esa pregunta de ejemplo se contesta.
+    expect(ask("¿Qué gema de asistencia pongo a Contagio?", witch([]))).toContain("Para Contagio");
+    expect(ask("which support gem do I use", witch([]), "en")).toContain("Your class's first ones are Contagion");
   });
 });
 
@@ -106,29 +127,41 @@ describe("la respuesta a una pregunta de gemas", () => {
     const lich = witch(["Drenar esencia", "Contagio"]);
     lich.level = 65;
     lich.skills[0].supports = ["Aflicción veloz II", "Lanzamiento calculado"].map((name) => ({ name, gemId: null }));
-    lich.skills[1].supports = ["Agonía intensa", "Obscenidad I"].map((name) => ({ name, gemId: null }));
+    lich.skills[1].supports = ["Agonía intensa", "Obscenidad"].map((name) => ({ name, gemId: null }));
     const lines = ask("¿Qué asistencia le pongo a Contagio?", lich)!
       .split("\n")
       .filter((text) => text.startsWith("• "));
-    // (Con el arquetipo «de caos» escrito, la de etiqueta Caos pasa delante.)
-    expect(lines[0]).toContain("Maestría de caos");
-    expect(lines[1]).toContain("Enloquecer");
-    expect(lines.slice(0, 2).join(" ")).not.toContain("no sube el daño");
-    // La tercera ya no da daño: sale, pero dicho.
-    expect(lines[2]).toContain("Congelamiento caótico");
-    expect(lines[2]).toContain("Esta no sube el daño directamente: añade otro efecto.");
+    // Aflicción veloz II va en Drenar esencia y también le vale a Contagio:
+    // desde la 0.3 una asistencia puede ir en varias habilidades (5-12-2026).
+    // Lo que ya lleva Contagio no se repite.
+    // En la 1.0 «Enloquecer» da un 30% más fijo y «Acritud» también sube el daño: el orden cambia.
+    const top = lines.slice(0, 3).join(" ");
+    expect(top).toContain("Aflicción veloz II");
+    expect(top).toContain("Enloquecer");
+    expect(lines.join(" ")).not.toMatch(/Agonía intensa|Obscenidad \(|no sube el daño/);
 
     // Sin nada puesto, las tres primeras suben el daño y ninguna lleva aviso.
     const fresh = witch(["Drenar esencia", "Contagio"]);
     fresh.level = 65;
     const all = ask("¿Qué asistencia le pongo a Drenar esencia?", fresh)!;
-    expect(all.split("\n").filter((text) => text.startsWith("• ")).map((text) => /• ([^(]+) \(/.exec(text)?.[1]?.trim())).toEqual([
+    expect(all.split("\n").filter((text) => text.startsWith("• ")).map((text) => /• ([^(]+) \(/.exec(text)?.[1]?.trim())).toEqual(
+      expect.arrayContaining(["Aflicción veloz II", "Enloquecer"]),
+    );
+    expect(all).not.toContain("no sube el daño");
+    // Cuando Contagio ya lleva las que dan daño, la que no lo sube sale dicha.
+    const full = witch(["Drenar esencia", "Contagio"]);
+    full.level = 65;
+    // En la 1.0 hay más que dan daño a Contagio (Acritud, Drenaje de estados alterados, Obscenidad penetrante).
+    full.skills[1].supports = [
       "Aflicción veloz II",
       "Maestría de caos",
       "Enloquecer",
-    ]);
-    expect(all).not.toContain("no sube el daño");
-    const english = ask("which support do I put on Contagion?", lich, "en")!;
+      "Agonía intensa",
+      "Acritud",
+      "Drenaje de estados alterados",
+      "Obscenidad penetrante",
+    ].map((name) => ({ name, gemId: null }));
+    const english = ask("which support do I put on Contagion?", full, "en")!;
     expect(english).toContain("This one doesn't raise the damage directly: it adds another effect.");
   });
 
@@ -196,8 +229,9 @@ describe("no propone lo que el personaje no puede usar todavía", () => {
   it("de una asistencia que cobra algo enseña lo que da, y lo que cobra va en «A cambio»", () => {
     const answer = ask("¿Qué gema de asistencia le pongo a Contagio?", novice(65, ["Contagio"]))!;
     const line = answer.split("\n").find((text) => text.startsWith("• Enloquecer"));
-    expect(line).toMatch(/Enloquecer \(grado IV, inteligencia\): Las habilidades asistidas infligen un 8% más/);
-    expect(line).toContain("A cambio: Las habilidades asistidas ganan un costo de escudo de energía");
+    // Textos de la 1.0.
+    expect(line).toMatch(/Enloquecer \(grado IV, inteligencia\): Las habilidades asistidas infligen un 30% más/);
+    expect(line).toContain("A cambio: Las habilidades asistidas ganan el 100% del costo de maná como escudo de energía extra");
   });
 
   it("si dice el grado de su gema sin tallar, ese manda y no hay aviso", () => {

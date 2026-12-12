@@ -245,7 +245,7 @@ export function calculateCraftingChance(input: {
     return {
       status: "impossible",
       targetLabel: target.label,
-      reason: "Ningún candidato elegible del snapshot completo satisface el objetivo.",
+      reason: "Ningún candidato elegible de la copia completa satisface el objetivo.",
       targetWeight: 0,
       totalEligibleWeight,
       eligibleCandidateCount: eligible.length,

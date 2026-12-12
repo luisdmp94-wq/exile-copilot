@@ -26,6 +26,7 @@ import {
   isSpellGroup,
   isWeaponGroup,
   skillWeaponFit,
+  starterGroupFor,
   weaponInText,
   type SkillChoice,
   type WeaponGroup,
@@ -39,7 +40,8 @@ import {
 } from "../../shared/supportGemAdvice.js";
 import { localizeSkill, localizeSupport, type GemLocale } from "../advice/gemLocale.js";
 import type { GemData } from "../../shared/supportGemAdvice.js";
-import { firstSentence, needsShield, ownSkills, sourceNote, supportFamilyIn } from "./gameQuestions.js";
+import { isRetiredSupport } from "../../shared/retiredSupports.js";
+import { answerRetiredSupportFamily, firstSentence, needsShield, ownSkills, sourceNote, supportFamilyIn } from "./gameQuestions.js";
 import { isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
@@ -55,8 +57,8 @@ const VAGUE_TAGS = new Set(["AdE", "Duración", "Repetible", "Activación", "Con
 /** Dónde está el configurador en la web. Se dice igual en todas las respuestas. */
 const configuratorLine = (lang: AdviceLang) =>
   lang === "en"
-    ? "To do it with clicks: in Guides, \"Build your own\" (gems and items tab)."
-    : "Para hacerlo con clics: en Guías, «Monta tu build» (pestaña de gemas y piezas).";
+    ? "To do it with clicks: in Acts, \"Build your own\" (gems and items tab)."
+    : "Para hacerlo con clics: en Actos, «Monta tu build» (pestaña de gemas y piezas).";
 
 const noDamageNote = (lang: AdviceLang) =>
   lang === "en"
@@ -137,6 +139,7 @@ export function skillChoices(data: GemData, locale: GemLocale, lang: AdviceLang)
         groups: skill.cutGroups ?? [],
         summary: firstSentence(shown.description),
         needsShield: needsShield(skill),
+        ...(skill.preview ? { preview: true } : {}),
       };
     });
 }
@@ -207,6 +210,12 @@ export function answerSkillBrowseQuestion(
   else if (carried.group) groups = [carried.group];
   else if (carried.caster) groups = ownSchools.length > 0 ? ownSchools : [...SPELL_GROUPS];
   else groups = [];
+  // Ni arma ni habilidades todavía (un personaje recién creado, 7-12-2026): su
+  // clase ya dice con qué empieza. Antes se le preguntaba el arma a un guerrero.
+  // Sin personaje, la clase que nombra la pregunta: «soy duelista, ¿qué habilidad me cojo?» (8-12-2026).
+  const askedClass = ` ${q} `.split(" ").find((word) => starterGroupFor(word) !== null) ?? null;
+  const classGroup = groups.length === 0 ? (starterGroupFor(profile?.characterClass) ?? starterGroupFor(askedClass)) : null;
+  if (classGroup !== null) groups = [classGroup];
 
   if (groups.length === 0) {
     const counts = WEAPON_GROUPS.map(
@@ -285,8 +294,8 @@ export function answerSkillBrowseQuestion(
       : `Estas habilidades de ${groupWords} comparten etiquetas con ${partnerName}. Compartir etiqueta quiere decir que lo que suba ese tipo de daño les vale a las dos; no sé decirte si la combinación es buena:`;
   } else if (isWeapon) {
     const have = en
-      ? carriedIsThis ? `You carry a ${groupWords}` : `With a ${groupWords}`
-      : carriedIsThis ? `Llevas ${groupWords}` : `Con ${groupWords}`;
+      ? classGroup ? `Your class starts with a ${groupWords}` : carriedIsThis ? `You carry a ${groupWords}` : `With a ${groupWords}`
+      : classGroup ? `Tu clase empieza con ${groupWords}` : carriedIsThis ? `Llevas ${groupWords}` : `Con ${groupWords}`;
     const total = en
       ? `the game has ${inGroups.length} ${groupWords} skills`
       : `el juego tiene ${inGroups.length} habilidades de ${groupWords}`;
@@ -306,9 +315,12 @@ export function answerSkillBrowseQuestion(
         : reach === null
           ? en ? "The ones you can engrave first:" : "Los que antes puedes tallar:"
           : en ? "Some of them:" : "Algunos:";
+    const lead = classGroup
+      ? en ? `Your class starts with ${groupWords} spells, which need no particular weapon.` : `Tu clase empieza con hechizos de ${groupWords}, que no piden un arma concreta.`
+      : en ? "Spells need no particular weapon." : "Los hechizos no piden un arma concreta.";
     intro = en
-      ? `Spells need no particular weapon. In ${groupWords} the game has ${inGroups.length} skills. ${fits}`
-      : `Los hechizos no piden un arma concreta. En ${groupWords} el juego tiene ${inGroups.length} habilidades. ${fits}`;
+      ? `${lead} In ${groupWords} the game has ${inGroups.length} skills. ${fits}`
+      : `${lead} En ${groupWords} el juego tiene ${inGroups.length} habilidades. ${fits}`;
   }
 
   // Pregunta por un arma que no es la suya: se avisa, no se calla.
@@ -335,7 +347,13 @@ export function answerSkillBrowseQuestion(
     (en
       ? "\"Gem level\" is the level of the uncut skill gem you need to engrave it."
       : "«Nivel de gema» es el nivel de la gema de habilidad sin tallar que hace falta para tallarla.") + reachNote;
-  return `${intro}\n${picked.map(line).join("\n")}${otherWeapon}${moreLine}\n\n${gradeNote} ${sourceNote(lang)}`;
+  // Lo supuse por su clase: se dice, por si lleva otra cosa.
+  const classNote = !classGroup
+    ? ""
+    : isWeapon
+      ? en ? "\n\nIf you carry another weapon, tell me which." : "\n\nSi llevas otra arma, dime cuál."
+      : en ? "\n\nIf you'd rather use a weapon, tell me which." : "\n\nSi prefieres un arma, dime cuál.";
+  return `${intro}\n${picked.map(line).join("\n")}${otherWeapon}${classNote}${moreLine}\n\n${gradeNote} ${sourceNote(lang)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -506,7 +524,10 @@ export function answerWhyCombineQuestion(gems: GemKnowledge, question: string, l
   if (!found) return null;
   const en = lang === "en";
   const { family, skill } = found;
-  const tier = family.tiers[0]!;
+  const gone = answerRetiredSupportFamily(gems, family, lang);
+  if (gone) return gone;
+  // De la familia, la más baja que se siga consiguiendo.
+  const tier = family.tiers.find((support) => !isRetiredSupport(support.slug)) ?? family.tiers[0]!;
   const support = localizeSupport(tier, lang, gems.locale);
   const supportName = support.name.replace(/\s+[IVX]+$/, "");
   const shownSkill = localizeSkill(skill, lang, gems.locale);
@@ -541,12 +562,49 @@ export function answerWhyCombineQuestion(gems: GemKnowledge, question: string, l
 // «¿Cómo monto mi propia build?»
 // ---------------------------------------------------------------------------
 
+/**
+ * «¿Cuál es la mejor build?», «best co-op build». Entre «mejor» y «build» cabe
+ * una palabra («best starter build») o «co op», que es como queda «co-op».
+ */
+const BEST_BUILD = new RegExp(
+  [
+    "\\b(?:mejor|mejores|best|top|meta|strongest) (?:(?:co op|[a-z]+) )?builds?\\b",
+    "\\bbuilds? (?:es|son|is|are) (?:la |las |the )?(?:mejor|mejores|best|strongest)\\b",
+    "\\bbuilds? (?:mas|most) (?:fuerte|fuertes|rota|rotas|potente|potentes|strong|powerful)\\b",
+  ].join("|"),
+);
+/** Jugar con más gente: de eso la guía no trae datos, y se dice. */
+const GROUP_PLAY = /\b(co op|coop|cooperativo|duo|grupo|party|amigos?|friends?|multijugador|multiplayer)\b/;
+
+export function isBestBuildQuestion(normalizedQuestion: string): boolean {
+  return BEST_BUILD.test(` ${normalizedQuestion} `);
+}
+
 export function isOwnBuildQuestion(normalizedQuestion: string): boolean {
   const q = ` ${normalizedQuestion} `;
   return (
     /\b(montar|monto|montarme|crear|creo|crearme|hacer|hago|hacerme|armar|armo|armarme|make|create|build)\b.*\b(build|builds)\b/.test(q) ||
-    /\b(mi|una|tu) propia build\b|\bbuild propia\b|\bmy own build\b|\b(que|which|what) build\b/.test(q)
+    /\b(mi|una|tu) propia build\b|\bbuild propia\b|\bmy own build\b|\b(que|which|what) build\b/.test(q) ||
+    isBestBuildQuestion(normalizedQuestion) ||
+    // «Una buena build de arco», «a good bow build»: pide una hecha, y se le dan los pasos.
+    /\b(?:buena|buenas|good|great|decent|solid|fun) (?:(?:co op|[a-z]+) )?builds?\b/.test(q)
   );
+}
+
+/** La primera línea: a quien pregunta por «la mejor» se le dice antes que eso no se compara. */
+function ownBuildOpening(normalizedQuestion: string, lang: AdviceLang): string {
+  const best = isBestBuildQuestion(normalizedQuestion);
+  const group = GROUP_PLAY.test(` ${normalizedQuestion} `);
+  if (lang === "en") {
+    if (best) {
+      return `I don't know which build is best${group ? ", for playing in a group either" : ""}: I don't compare builds or work out their damage. What I do is help you build your own, step by step.`;
+    }
+    return "I'll help you build your own, step by step. I don't hand you a finished build.";
+  }
+  if (best) {
+    return `No sé cuál es la mejor build${group ? ", tampoco para jugar en grupo" : ""}: no comparo builds ni calculo su daño. Lo que sí hago es ayudarte a montar la tuya, paso a paso.`;
+  }
+  return "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.";
 }
 
 export function answerOwnBuildQuestion(
@@ -570,7 +628,7 @@ export function answerOwnBuildQuestion(
         ? "You cast spells, which need no particular weapon."
         : "I don't know which weapon you carry.";
     return [
-      "I'll help you build your own, step by step. I don't hand you a finished build.",
+      ownBuildOpening(q, lang),
       `• Step 1, the weapon decides. Every attack skill works with one weapon type only; spells need no particular weapon. ${weapon}`,
       `• Step 2, pick a main skill. Ask me "which ${weaponWords ?? "bow"} skills are there?".`,
       `• Step 3, give it support gems that fit. Ask me "which support gem do I put on ${mainName ?? "my skill"}?" or "why does … go well with …?".`,
@@ -587,7 +645,7 @@ export function answerOwnBuildQuestion(
       ? "Tú lanzas hechizos, que no piden un arma concreta."
       : "No sé qué arma llevas.";
   return [
-    "Te ayudo a montar la tuya, paso a paso. No te doy una build hecha.",
+    ownBuildOpening(q, lang),
     `• Paso 1, el arma manda. Cada ataque solo vale con un tipo de arma; los hechizos no piden un arma concreta. ${weapon}`,
     `• Paso 2, elige una habilidad principal. Pregúntame «¿qué habilidades hay de ${weaponWords ?? "arco"}?».`,
     `• Paso 3, ponle asistencias que le encajen. Pregúntame «¿qué asistencia le pongo a ${mainName ?? "mi habilidad"}?» o «¿por qué combina … con …?».`,
@@ -630,8 +688,8 @@ export function answerWeaponChoiceQuestion(
     ? "Which one is best I can't tell you with data: I don't calculate damage."
     : "Cuál es la mejor no lo sé con datos: no calculo el daño.";
   const compare = en
-    ? "To see whether another weapon beats yours: Guides → “Compare an item”."
-    : "Para saber si otra arma mejora la tuya: Guías → «Compara una pieza».";
+    ? "To see whether another weapon beats yours: Acts → “Compare an item”."
+    : "Para saber si otra arma mejora la tuya: Actos → «Compara una pieza».";
 
   if (carried.group) {
     const weapon = label(carried.group, lang);

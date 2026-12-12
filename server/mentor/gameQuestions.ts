@@ -11,7 +11,10 @@
  */
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
+import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { maxGemLevelFor, reviewCharacter } from "../../shared/quickReview.js";
+import { RETIRED_SUPPORTS_SOURCE, isRetiredSupport, retiredSupportFate } from "../../shared/retiredSupports.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
 import type { AdviceLang, GemAttribute, GemSkill, GemSupport } from "../../shared/supportGemAdvice.js";
 import {
   findSkillAnyLang,
@@ -21,6 +24,8 @@ import {
 } from "../advice/gemLocale.js";
 import { damageSkillsOf, playStyleOf, wastedGearLines, type DamageSkill } from "./damageSkills.js";
 import { isSupportGemQuestion, type GemKnowledge } from "./gemQuestion.js";
+import { shownDate } from "./leagueOneZero.js";
+import { isLootFilterQuestion } from "./lootFilter.js";
 
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const ROMAN_VALUE: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5 };
@@ -118,13 +123,15 @@ export function isSkillChoiceQuestion(normalizedQuestion: string): boolean {
  * solo valen con esa arma en la mano. «Ocultismo», «Elemental» y «Primalismo»
  * son hechizos y no atan a un arma.
  */
-const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón"]);
+const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga y trampa"]);
 const WEAPON_GROUP_EN: Record<string, string> = {
   Maza: "Mace",
   Arco: "Bow",
   Lanza: "Spear",
   Ballesta: "Crossbow",
   Bastón: "Quarterstaff",
+  Espada: "Sword",
+  "Daga y trampa": "Dagger & Trap",
 };
 
 /** Grupo de las gemas que se tallan con una gema de espíritu sin tallar. */
@@ -506,6 +513,51 @@ export function isSupportTierQuestion(gems: GemKnowledge, normalizedQuestion: st
   return supportFamilyIn(gems, normalizedQuestion) !== null && tiersAsked(normalizedQuestion).length > 0;
 }
 
+/** «Veneno I, Veneno II y Veneno III». */
+function listed(names: string[], lang: AdviceLang): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} ${lang === "en" ? "and" : "y"} ${names[names.length - 1]}`;
+}
+
+/**
+ * Toda la familia dejó de darse en la 1.0 (`shared/retiredSupports.ts`): se
+ * dice eso, qué pasa con las que ya se tengan y adónde ir. Lo que hacía ya no
+ * le sirve a quien pregunta si se la pone. Null si alguna se sigue consiguiendo.
+ */
+export function answerRetiredSupportFamily(gems: GemKnowledge, family: SupportFamily, lang: AdviceLang): string | null {
+  if (!family.tiers.every((support) => isRetiredSupport(support.slug))) return null;
+  const en = lang === "en";
+  const names = family.tiers.map((support) => localizeSupport(support, lang, gems.locale).name);
+  const head = en
+    ? `${listed(names, lang)} can no longer be obtained since 1.0.`
+    : `${listed(names, lang)} ya no se ${names.length === 1 ? "consigue" : "consiguen"} desde la 1.0.`;
+  const fate = retiredSupportFate(family.tiers[0]!.slug);
+  const owned = en
+    ? fate === "break-endurance"
+      ? "• The ones you already own now work like Break Endurance, another support."
+      : fate === "deleted"
+        ? "• The ones you already own are removed when you log in."
+        : fate === "elemental-penetration"
+          ? "• The ones you already own turn into a new support, Elemental Penetration."
+          : "• The patch notes say nothing about the ones you already own."
+    : fate === "break-endurance"
+      ? "• Las que ya tengas pasan a hacer lo mismo que «Break Endurance», otra asistencia."
+      : fate === "deleted"
+        ? "• Las que ya tengas se borran al entrar en el juego."
+        : fate === "elemental-penetration"
+          ? "• Las que ya tengas se convierten en una asistencia nueva, «Elemental Penetration»."
+          : "• De las que ya tengas, las notas del parche no dicen nada.";
+  const next = en
+    ? "• Ask me “which support gem do I put on…?” with your skill's name and I'll show the ones you can still get."
+    : "• Pregúntame «¿qué asistencia le pongo a…?» con el nombre de tu habilidad y te enseño las que sí se consiguen.";
+  const notes = RETIRED_SUPPORTS_SOURCE.source.replace(/^https?:[/][/]/, "");
+  const readAt = shownDate(RETIRED_SUPPORTS_SOURCE.fetchedAt, lang);
+  const source = en
+    ? `Source: Grinding Gear Games' 1.0.0 patch notes (${notes}, read on ${readAt}). No AI.`
+    : `Fuente: las notas del parche 1.0.0 de Grinding Gear Games (${notes}, leídas el ${readAt}). Sin IA.`;
+  return foldedMentorAnswer([head, owned, next].join("\n"), source, lang);
+}
+
 export function answerSupportCompareQuestion(
   gems: GemKnowledge,
   question: string,
@@ -513,6 +565,8 @@ export function answerSupportCompareQuestion(
   lang: AdviceLang,
 ): string | null {
   const q = normalizeQuestion(question);
+  // «¿Qué filtro de botín uso?» (9-12-2026) es el filtro del suelo, no la asistencia «Botín».
+  if (isLootFilterQuestion(` ${q} `)) return null;
   const family = supportFamilyIn(gems, q);
   if (!family) return null;
   const en = lang === "en";
@@ -520,6 +574,8 @@ export function answerSupportCompareQuestion(
   const comparing =
     asked.length > 0 || /\b(o|or|vs|mejor|better|diferencia|difference|cual|which|que hace|what does|pongo|uso|use)\b/.test(q);
   if (!comparing) return null;
+  const gone = answerRetiredSupportFamily(gems, family, lang);
+  if (gone) return gone;
 
   // «1 o 2» son la primera y la segunda de la familia, tenga el número que tenga su nombre.
   const position = (support: GemSupport) => {
@@ -536,6 +592,16 @@ export function answerSupportCompareQuestion(
     const grade = support.grade ? (ROMAN[support.grade] ?? String(support.grade)) : "?";
     const does = (good.length > 0 ? good : shown.effects).map(sentence).join(" ");
     const tradeOff = costs.length > 0 ? (en ? ` In exchange: ${costs.map(sentence).join(" ")}` : ` A cambio: ${costs.map(sentence).join(" ")}`) : "";
+    // Una de la familia que la 1.0 dejó de dar: se dice en vez de qué gema pide.
+    if (isRetiredSupport(support.slug)) {
+      return en
+        ? `• ${shown.name} (can no longer be obtained since 1.0): ${does}${tradeOff}`
+        : `• ${shown.name} (ya no se consigue desde la 1.0): ${does}${tradeOff}`;
+    }
+    // Una del avance de la 1.0: aún no se sabe qué grado de gema pide, y no se pone «grado ?».
+    if (support.preview && !support.grade) {
+      return en ? `• ${shown.name} (new in 1.0): ${does}${tradeOff}` : `• ${shown.name} (nueva de la 1.0): ${does}${tradeOff}`;
+    }
     return en
       ? `• ${shown.name} (needs an uncut support gem of tier ${grade}): ${does}${tradeOff}`
       : `• ${shown.name} (pide una gema de asistencia sin tallar de grado ${grade}): ${does}${tradeOff}`;
@@ -544,9 +610,11 @@ export function answerSupportCompareQuestion(
   // El veredicto sale de comparar las líneas de las dos, no de suponer que la
   // de número más alto penaliza más (caso real, 24-11-2026: Disparo múltiple II
   // penaliza MENOS que la I y la frase decía lo contrario).
+  // Y solo entre las que se consiguen: «pon la III» no vale si la III ya no se da.
+  const live = tiers.filter((support) => !isRetiredSupport(support.slug));
   const verdicts: string[] = [];
-  for (let index = 1; index < tiers.length; index += 1) {
-    verdicts.push(compareTiers(tiers[index - 1]!, tiers[index]!, lang, gems));
+  for (let index = 1; index < live.length; index += 1) {
+    verdicts.push(compareTiers(live[index - 1]!, live[index]!, lang, gems));
   }
   const verdict = verdicts.length > 0 ? `\n\n${verdicts.join("\n")}` : "";
 
@@ -598,10 +666,14 @@ export function answerCurseQuestion(
   const usesBlasphemy = blasphemy !== null && socketed.has(normalizeQuestion(blasphemy.name));
   const name = (skill: GemSkill) => localizeSkill(skill, lang, gems.locale).name;
 
+  // Sin personaje (9-12-2026) no se dice «no veo ninguna en tu personaje»: no hay personaje que mirar.
+  const noCharacter = profile === null || isVisitorProfile(profile);
   const have =
-    mine.length > 0
+    mine.length === 0 && noCharacter
+      ? ""
+      : mine.length > 0
       ? en
-        ? `You have: ${mine.map(name).join(", ")}${usesBlasphemy ? ` (and ${name(blasphemy!)})` : ""}.`
+        ? `You have:${mine.map(name).join(", ")}${usesBlasphemy ? ` (and ${name(blasphemy!)})` : ""}.`
         : `Llevas: ${mine.map(name).join(", ")}${usesBlasphemy ? ` (y ${name(blasphemy!)})` : ""}.`
       : en
         ? "I don't see any curse on your character."
@@ -615,7 +687,7 @@ export function answerCurseQuestion(
   };
   const list =
     others.length > 0
-      ? `${en ? "The other curses in the game:" : "Las otras maldiciones que hay en el juego:"}\n${others.map(line).join("\n")}`
+      ? `${mine.length === 0 ? (en ? "The curses in the game:" : "Las maldiciones que hay en el juego:") : en ? "The other curses in the game:" : "Las otras maldiciones que hay en el juego:"}\n${others.map(line).join("\n")}`
       : "";
 
   // Lo que dice la propia Blasfemia de añadir otra: se cita, no se resume.
@@ -896,15 +968,37 @@ export function answerDamageQuestion(
     },
     lang,
   );
+  const style = playStyleOf(gems, profile, damage);
+  // A quien pega con ataques no se le habla de hechizos ni del vendedor del
+  // pueblo (5-12-2026, una arquera de nivel 78): se le manda a la lista de su arma.
+  const attacker = style.known && style.attacks && !style.spells;
+  const weaponAction = en
+    ? "Look for one close to your level. Ask me “What weapon should I look for?”."
+    : "Busca una de tu nivel. Pregúntame «¿Qué arma busco?».";
   const findings = [...review.top, ...review.rest]
     .filter((finding) => DAMAGE_FINDINGS.has(finding.id))
-    .map((finding) => ({ severity: finding.severity, text: `${sentence(finding.title)} ${finding.action}` }));
+    .map((finding) => ({
+      severity: finding.severity,
+      text: `${sentence(finding.title)} ${finding.id === "weapon" && attacker ? weaponAction : finding.action}`,
+    }));
+
+  // Huecos de runa vacíos en el arma (solo se sabe con un código de PoB2: «Rune: None»).
+  const emptyRunes = weapon ? (weapon.rawText ?? "").split(/\r\n?|\n/).filter((line) => /^rune:\s*none$/i.test(line.trim())).length : 0;
+  if (weapon && emptyRunes > 0) {
+    const name = weapon.name || weapon.baseType || "";
+    findings.push({
+      // Detrás de subir una gema, que es gratis, y delante de cambiar piezas.
+      severity: 28,
+      text: en
+        ? `“${name}” has ${emptyRunes} empty rune ${emptyRunes === 1 ? "socket" : "sockets"}: a rune there is damage without swapping the weapon. Which rune suits you best I don't have.`
+        : `«${name}» tiene ${emptyRunes} ${emptyRunes === 1 ? "hueco de runa vacío" : "huecos de runa vacíos"}: una runa ahí es daño sin cambiar de arma. Qué runa te conviene más no lo tengo.`,
+    });
+  }
 
   const gemFinding = level !== null ? gemLevelFinding(own, maxGemLevelFor(level), en) : null;
   if (gemFinding) findings.push(gemFinding);
 
   // Líneas de daño del equipo que no le llegan a su forma de pegar.
-  const style = playStyleOf(gems, profile, damage);
   const wasted = wastedGearLines(profile, style).filter((entry) => entry.reason !== "rarity");
   if (wasted.length > 0) {
     const attack = wasted.some((entry) => entry.reason === "attack");

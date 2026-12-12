@@ -25,7 +25,12 @@ export interface OverlayLinkDeps {
 
 const listEs = (parts: readonly string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`);
 
-export function buildOverlayLink(profile: CharacterProfile, deps: OverlayLinkDeps, today: Date = new Date()): OverlayLink {
+/** Nombre y clase con los que la clave del overlay reconoce al personaje entre los del visitante. */
+export function overlaySyncIdentity(profile: Pick<CharacterProfile, "name" | "characterClass" | "ascendancy">): { name: string; className: string } {
+  return { name: profile.name.trim() || "Tu personaje", className: (profile.ascendancy ?? profile.characterClass ?? "").trim() };
+}
+
+export function buildOverlayLink(profile: CharacterProfile, deps: OverlayLinkDeps, today: Date = new Date(), sync?: string): OverlayLink {
   const levelReading = readCharacterLevel(profile);
   const level = levelReading.known ? levelReading.level : null;
   const status = resistanceStatus(profile);
@@ -86,6 +91,7 @@ export function buildOverlayLink(profile: CharacterProfile, deps: OverlayLinkDep
     lifeTarget,
     todo,
     passives,
+    ...(sync !== undefined ? { sync } : {}),
   });
   if (link === null) throw new Error("El resumen para el overlay no tiene la forma esperada.");
   return link;

@@ -68,7 +68,7 @@ export function useRecommendations(): RecommendationsState {
         setExportResult(null);
         setExportAppliedCount(0);
         setError(null);
-        toast.info("La memoria del mentor cambió; la estamos recargando");
+        toast.info("La memoria del Mentor cambió; la estamos recargando");
         return "journal-stale";
       }
       const message = getErrorMessage(err);

@@ -45,6 +45,9 @@ const ELEMENTS: ReadonlyArray<{ key: Element; es: string; en: string; filter: st
   { key: "lightning", es: "rayo", en: "lightning", filter: "+#% total to Lightning Resistance", rune: "Storm Rune", runeEs: "runa de tormenta" },
 ];
 
+/** Qué runa tapa cada resistencia: la misma tabla, para quien pregunta por las runas a secas. */
+export const RESISTANCE_RUNES = ELEMENTS;
+
 const CAP = GUIDE_RESISTANCES.cap;
 /** Lo que quitan los mapas, de la misma tarjeta «Resistencias» de las guías que usa el overlay («−60 %»). */
 const MAPS_PENALTY = -Number(/\d+/.exec(GUIDE_RESISTANCES.penalties[GUIDE_RESISTANCES.penalties.length - 1]!.value)![0]);
@@ -74,6 +77,17 @@ export function pobPenaltyOf(profile: Pick<CharacterProfile, "pobImport">): numb
   const input = /<Input\b[^>]*\bname="resistancePenalty"[^>]*>/.exec(xml)?.[0];
   const value = input ? /\bnumber="(-?\d+)"/.exec(input)?.[1] : undefined;
   return value !== undefined ? Number(value) : POB_DEFAULT_PENALTY;
+}
+
+const OVER_CAP_STAT: Record<Element, string> = { fire: "FireResistOverCap", cold: "ColdResistOverCap", lightning: "LightningResistOverCap" };
+
+/** Lo que el código de PoB2 dice que sobra por encima del tope, o 0 si no lo dice. */
+function overCapOf(profile: Pick<CharacterProfile, "pobImport">, element: Element): number {
+  const xml = profile.pobImport?.xml;
+  if (!xml) return 0;
+  const value = new RegExp(`\\bstat="${OVER_CAP_STAT[element]}"\\s+value="(-?[\\d.]+)"`).exec(xml)?.[1];
+  const over = value === undefined ? 0 : Math.round(Number(value));
+  return Number.isFinite(over) && over > 0 ? over : 0;
 }
 
 /** ¿La pregunta o el nivel dicen que ya está en mapas? */
@@ -109,7 +123,14 @@ export function resistanceStatus(profile: CharacterProfile | null): ResistanceSt
   const inMaps: Partial<Record<Element, number>> = {};
   const missing: Record<Element, number> = { fire: 0, cold: 0, lightning: 0 };
   for (const element of known) {
-    const value = (sheet[element.key] as number) + shift;
+    const shown = sheet[element.key] as number;
+    // La hoja de PoB2 enseña la resistencia ya topada (75). Si el código lleva una
+    // penalización más suave que la de mapas, lo que sobraba por encima del tope
+    // («FireResistOverCap») cubre la diferencia: 75 con 70 de sobra y sin
+    // penalización sigue siendo 75 en mapas, no 15. (5-12-2026, Luis: «me sigue
+    // diciendo que suba las resis cuando ya las tengo al 75+».)
+    const over = shift < 0 ? overCapOf(profile, element.key) : 0;
+    const value = over > 0 ? Math.min(shown, shown + over + shift) : shown + shift;
     inMaps[element.key] = value;
     missing[element.key] = Math.max(0, CAP - value);
   }
@@ -846,6 +867,12 @@ const WHICH_TO_WEAR =
  */
 const WHAT_TO_BUY =
   /\bque (?:me )?(?:compro|comprar|compraria|deberia comprar(?:me)?|puedo comprar(?:me)?|tengo que comprar(?:me)?)\b|\bwhat (?:should|do|can|could) i buy\b|\bwhat to buy\b/;
+/**
+ * «¿Cómo consigo mejor equipo?», «how do I get better gear?» (5-12-2026): no
+ * dice «comprar» ni «cambiar», pero pregunta lo mismo.
+ */
+const BETTER_GEAR_WANT = /\b(?:consigo|conseguir|consigue|encuentro|encontrar|saco|sacar|necesito|quiero|get|find|need|want)\b/;
+const BETTER_WORD = /\b(?:mejor|mejores|better)\b/;
 const NOT_GEAR =
   /\b(?:gemas?|asistencias?|habilidad(?:es)?|hechizos?|pasivas?|arbol|joyas?|frascos?|runas?|gems?|supports?|skills?|spells?|passives?|tree|jewels?|flasks?|runes?)\b/;
 
@@ -860,7 +887,12 @@ export function isGearSearchQuestion(normalizedQuestion: string): boolean {
   const q = ` ${normalizedQuestion} `;
   if (NOT_GEAR.test(q) || isItemSwapQuestion(normalizedQuestion)) return false;
   const slot = askedSlot(q) !== null;
-  return ((slot || GEAR_WORD.test(q)) && SEARCH_VERB.test(q)) || (slot && WHICH_TO_WEAR.test(q)) || WHAT_TO_BUY.test(q);
+  return (
+    ((slot || GEAR_WORD.test(q)) && SEARCH_VERB.test(q)) ||
+    (slot && WHICH_TO_WEAR.test(q)) ||
+    WHAT_TO_BUY.test(q) ||
+    (GEAR_WORD.test(q) && BETTER_WORD.test(q) && BETTER_GEAR_WANT.test(q))
+  );
 }
 
 /** Los pasos de la búsqueda en el buscador oficial, con los filtros por su nombre. */
@@ -1019,8 +1051,8 @@ export function answerGearSearchQuestion(
           ? `${wearing}I don't have the list of lines for that kind of ${name} yet, and I won't make one up.`
           : `${wearing}De ese tipo de ${name} aún no tengo la lista de líneas, y no me la voy a inventar.`,
         en
-          ? "What I can do: compare two of them. Guides → open your act → “Gems and items” → “Compare an item”."
-          : "Lo que sí puedo: comparar dos. Guías → abre tu acto → «Gemas y piezas» → «Compara una pieza».",
+          ? "What I can do: compare two of them. Acts → open your act → “Gems and items” → “Compare an item”."
+          : "Lo que sí puedo: comparar dos. Actos → abre tu acto → «Gemas y piezas» → «Compara una pieza».",
       ].join("\n\n");
     }
     // De dos anillos, el que ya da tanta resistencia como cabe pedirle se queda (4-12-2026: con uno de 101 %

@@ -17,9 +17,11 @@ export const ACT_ONE_GUIDE: ActGuide = {
     "Guía en español del acto 1 de Path of Exile 2 para novatos: cómo vencer al conde Geonor, qué resistencias llevar y mejoras baratas.",
   summary: "Lo justo para llegar vivo al acto 2. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
-  checkedPatch: "0.5.5",
+  // 12-12-2026: contrastada con las notas de la 1.0 (no tocan zonas, jefes ni premios de los actos 1-4)
+  // y con los nombres de zona de los archivos del juego 1.0.0.2.4 (`.tmp/dia-1.0/zonas.mts`).
+  checkedPatch: "1.0",
   bossNames: ["molinero hinchado", "Beira", "devorador", "rey del óxido", "Lachlann", "rey de las nieblas", "verdugo", "Cirio"],
-  checkedOn: "24-10-2026",
+  checkedOn: "12-12-2026",
   readMinutes: 3,
   check: {
     elemental: 30,
@@ -200,7 +202,8 @@ export const ACT_ONE_GUIDE: ActGuide = {
         { title: "Acto 2", text: "−10 %" },
         { title: "Acto 3", text: "−20 %" },
         { title: "Acto 4", text: "−30 %" },
-        { title: "Actos 5 y 6", text: "sin confirmar" },
+        { title: "Acto 5", text: "−40 %" },
+        { title: "Acto 6", text: "−50 %" },
         { title: "Mapas", text: "−60 %" },
       ],
       tips: [

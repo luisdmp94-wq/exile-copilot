@@ -1,14 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2 } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2 } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { GGG_AFFILIATION_NOTICE, GGG_AFFILIATION_NOTICE_ES } from "@shared/passiveRegistry.js";
 import {
   classStartFor,
   exportClassName,
+  isPreviewTree,
   nodeName,
   nodeStats,
   readAllocated,
+  spanishBehindTree,
   treeForClass,
+  treeVersionFamily,
+  treeVersionLabel,
   type TreeGraph,
 } from "@shared/passiveTree.js";
 import {
@@ -30,6 +34,7 @@ import { loadPassiveGraph } from "@/lib/passiveTreeData";
 import { clearTreeDraft, readTreeDraft, writeTreeDraft } from "@/lib/treeDraftStore";
 import { Button } from "@/components/ui/button";
 import { PobPanel, type PobPick } from "@/components/PobPanel";
+import { TreeSkillAsk } from "@/components/TreeSkillAsk";
 import { cn } from "@/lib/utils";
 import { sendUseBeacon } from "@/lib/visitBeacon";
 import { texts, useLang, useText } from "@/i18n/lang";
@@ -57,11 +62,17 @@ const TEXT = texts(
     retry: "Reintentar",
     summary: (taken: number, version: string) => `Tienes ${taken} ${taken === 1 ? "pasiva" : "pasivas"} en el árbol ${version}.`,
     forSkills: (skills: string) => `Lo que más ayuda a ${skills}, en el orden en que se coge:`,
-    noSkill: "Tengo tu árbol, pero no sé qué habilidad usas para hacer daño. Dímela y te digo qué notables le sirven.",
-    setSkill: "Decir mi habilidad",
+    noSkill: "Tengo tu árbol, pero no sé qué habilidad usas para hacer daño. Elígela aquí y te digo qué notables le sirven.",
     unknownSkill: (name: string) =>
-      `Tengo tu árbol, pero no reconozco «${name}» como habilidad del juego. Escríbela como sale en el juego y te digo qué notables le sirven.`,
-    fixSkill: "Corregir mi habilidad",
+      `Tengo tu árbol, pero no reconozco «${name}» como habilidad del juego. Elígela aquí y te digo qué notables le sirven.`,
+    fromStart: "Aún no tienes pasivas marcadas: te cuento el camino desde el principio. Ganas un punto por nivel; cada paso dice cuántos cuesta llegar.",
+    fromStartNoSkill: "Dime con qué habilidad pegas y te pinto el camino desde el principio.",
+    fromStartUnknownSkill: (name: string) => `No reconozco «${name}» como habilidad del juego. Elígela aquí y te pinto el camino.`,
+    changeSkill: "Cambiar de habilidad",
+    forClass: (skills: string) => `Camino para las primeras habilidades de tu clase (${skills}), en el orden en que se coge:`,
+    tellSkill: "Dime con cuál pegas y lo afino",
+    haveSome: "¿Ya tienes puntos puestos? Márcalos y cuento desde ahí.",
+    markMine: "Marcar las que ya tengo",
     nothing: "No veo ningún notable cerca que ayude a lo que usas. Mira el árbol: lo tienes dibujado abajo.",
     unread: (count: number) =>
       `No he sabido leer ${count === 1 ? "tu pasiva" : `tus ${count} pasivas`}: no ${count === 1 ? "es un nodo" : "son nodos"} de este árbol (pasa con las escritas a mano). Pega tu código de Path of Building 2 en «Editar personaje» y las leo.`,
@@ -84,9 +95,17 @@ const TEXT = texts(
       `Tu código es del árbol ${code} y la web usa el ${tree}: algún nodo puede no casar. Vuelve a exportarlo desde Path of Building 2 actualizado.`,
     unknown: (count: number) => `${count} ${count === 1 ? "nodo de tu código no está" : "nodos de tu código no están"} en este árbol.`,
     rules: "Lo eligen reglas con el árbol oficial y tus habilidades, sin IA. Tú decides.",
-    source: (version: string) => `Árbol oficial de Grinding Gear Games (${version}); nombres en español del propio juego.`,
+    source: (version: string) => `Árbol oficial de Grinding Gear Games, versión ${version}; nombres en español del propio juego.`,
+    pobOtherTree: (pob: string, web: string) =>
+      `PoB2 aún calcula con el árbol ${pob} y este es el ${web}: en los nodos que han cambiado, sus números no cuadran.`,
+    previewBadge: (family: string) => `Árbol ${family} · vista previa`,
+    previewNote: (english: boolean) =>
+      `GGG puede cambiar nodos en el lanzamiento.${english ? " Los nodos nuevos salen en inglés por ahora." : ""}`,
     notice: GGG_AFFILIATION_NOTICE_ES,
     edit: "Editar mi árbol",
+    moreSteps: (count: number) => (count === 1 ? "Ver el paso siguiente" : `Ver los ${count} pasos siguientes`),
+    pobFold: "Tus números con PoB2 y exportar",
+    seeMap: "Ver el mapa del árbol",
     editingTitle: "Editando tu árbol",
     editingHelp: "Toca un nodo para ver lo que da, y coge o quita desde su ficha. Coger un nodo coge el camino hasta él.",
     pointsUsed: (used: number, byLevel: number, level: number) =>
@@ -125,11 +144,17 @@ const TEXT = texts(
     retry: "Try again",
     summary: (taken: number, version: string) => `You have ${taken} ${taken === 1 ? "passive" : "passives"} on the ${version} tree.`,
     forSkills: (skills: string) => `What helps ${skills} most, in the order you take it:`,
-    noSkill: "I have your tree, but I don't know which skill does your damage. Tell me and I'll show which notables help it.",
-    setSkill: "Tell you my skill",
+    noSkill: "I have your tree, but I don't know which skill does your damage. Pick it here and I'll show which notables help it.",
     unknownSkill: (name: string) =>
-      `I have your tree, but I don't recognise “${name}” as a skill in the game. Spell it as the game does and I'll show which notables help it.`,
-    fixSkill: "Fix my skill",
+      `I have your tree, but I don't recognise “${name}” as a skill in the game. Pick it here and I'll show which notables help it.`,
+    fromStart: "You haven't marked any passives yet: I'm counting the path from the very start. You gain one point per level; each step says how many it costs to get there.",
+    fromStartNoSkill: "Tell me which skill you hit with and I'll draw the path from the very start.",
+    fromStartUnknownSkill: (name: string) => `I don't recognise “${name}” as a skill in the game. Pick it here and I'll draw the path.`,
+    changeSkill: "Change skill",
+    forClass: (skills: string) => `The path for your class's first skills (${skills}), in the order you take it:`,
+    tellSkill: "Tell me which one you use and I'll fine-tune it",
+    haveSome: "Already spent some points? Mark them and I'll count from there.",
+    markMine: "Mark the ones I have",
     nothing: "I don't see any nearby notable that helps what you use. Look at the tree below.",
     unread: (count: number) =>
       `I couldn't read ${count === 1 ? "your passive" : `your ${count} passives`}: ${count === 1 ? "it isn't a node" : "they aren't nodes"} on this tree (it happens with ones typed by hand). Paste your Path of Building 2 code in “Edit character” and I'll read them.`,
@@ -152,9 +177,16 @@ const TEXT = texts(
       `Your code is from tree ${code} and the site uses ${tree}: some nodes may not match. Export it again from an updated Path of Building 2.`,
     unknown: (count: number) => `${count} ${count === 1 ? "node from your code isn't" : "nodes from your code aren't"} on this tree.`,
     rules: "Picked by rules with the official tree and your skills, no AI. You decide.",
-    source: (version: string) => `Official tree by Grinding Gear Games (${version}); Spanish names from the game itself.`,
+    source: (version: string) => `Official tree by Grinding Gear Games, version ${version}; Spanish names from the game itself.`,
+    pobOtherTree: (pob: string, web: string) =>
+      `PoB2 still computes with the ${pob} tree and this one is ${web}: for nodes that changed, its numbers are off.`,
+    previewBadge: (family: string) => `${family} tree · preview`,
+    previewNote: () => "GGG may change nodes at launch.",
     notice: GGG_AFFILIATION_NOTICE,
     edit: "Edit my tree",
+    moreSteps: (count: number) => (count === 1 ? "See the next step" : `See the next ${count} steps`),
+    pobFold: "Your numbers with PoB2 and export",
+    seeMap: "See the tree map",
     editingTitle: "Editing your tree",
     editingHelp: "Tap a node to see what it gives, then take or remove it from its card. Taking a node takes the path to it.",
     pointsUsed: (used: number, byLevel: number, level: number) =>
@@ -186,8 +218,8 @@ interface PassiveTreeCardProps {
   profile: CharacterProfile;
   /** Abre el editor en «Rellénalo rápido» → código de PoB2. */
   onPasteCode: () => void;
-  /** Abre la revisión rápida para decir la habilidad principal. */
-  onSetSkill: () => void;
+  /** Guarda esa habilidad como la principal del personaje. Devuelve true si quedó guardada. */
+  onChooseSkill: (name: string) => Promise<boolean>;
   /** Guarda el árbol marcado a mano. */
   onSavePassives: (refs: string[], attributeChoices: Record<string, Attribute>, treeVersion: string | null) => Promise<boolean>;
 }
@@ -196,6 +228,12 @@ function joinNames(names: string[], lang: "es" | "en"): string {
   const list = names.slice(0, 2);
   if (list.length <= 1) return list[0] ?? "";
   return `${list[0]} ${lang === "es" ? "y" : "and"} ${list[1]}`;
+}
+
+/** Todos los nombres: «A, B y C». Para las primeras habilidades de la clase, que son tres o cuatro. */
+function joinAll(names: string[], lang: "es" | "en"): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${names[names.length - 1]}`;
 }
 
 function damageOf(summary: PobSummary): number {
@@ -237,6 +275,42 @@ interface StepPob {
   defence: number;
   /** Puntos de su camino desde el árbol de hoy. */
   points: number;
+}
+
+
+/**
+ * Una línea que se abre (aligerar, 7-12-2026): en la tarjeta del árbol solo
+ * queda a la vista el primer paso; lo demás sigue ahí, a un toque.
+ */
+function Fold({
+  title,
+  testId,
+  children,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+}: {
+  title: ReactNode;
+  testId: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  return (
+    <details
+      className="group/fold rounded-lg border border-border bg-background/40"
+      data-testid={testId}
+      {...(open === undefined ? { open: defaultOpen || undefined } : { open })}
+      onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-medium text-foreground/90 hover:text-foreground [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/fold:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="flex flex-col gap-2 border-t border-border/60 p-3">{children}</div>
+    </details>
+  );
 }
 
 function Step({
@@ -297,7 +371,7 @@ function Step({
       </div>
       {wayCount > 0 && (
         <details className="mt-2 text-xs text-muted-foreground" data-testid="arbol-camino">
-          <summary className="cursor-pointer select-none hover:text-foreground">{t.onTheWay(wayCount)}</summary>
+          <summary className="cursor-pointer select-none py-1.5 hover:text-foreground">{t.onTheWay(wayCount)}</summary>
           <ul className="mt-1 space-y-0.5 pl-4">
             {step.onTheWay.map((group) => (
               <li key={group.text} className="list-disc">
@@ -375,12 +449,20 @@ async function deflate(text: string): Promise<Uint8Array> {
  * marcado a mano aquí), los próximos notables (reglas, sin IA), el árbol
  * oficial dibujado, un editor como el de PoB y los números de PoB2.
  */
-export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassives }: PassiveTreeCardProps) {
+export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePassives }: PassiveTreeCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const request = useMemo(() => treeRequestFromProfile(profile, lang), [profile, lang]);
   const requestKey = JSON.stringify(request);
   const hasTree = request.passives.length > 0;
+  const canMarkByHand = exportClassName(profile.characterClass) !== null;
+  // Sin pasivas pero con clase conocida, el servidor aconseja desde la salida
+  // de la clase (7-12-2026): quien empieza de cero también pregunta «¿por dónde voy?».
+  const fromStart = !hasTree && canMarkByHand;
+  const wantsAdvice = hasTree || fromStart;
+  const [changingSkill, setChangingSkill] = useState(false);
+  // Aligerar (7-12-2026): a la vista queda el primer paso; el mapa se abre al pedirlo.
+  const [mapOpen, setMapOpen] = useState(false);
   const [answer, setAnswer] = useState<{ key: string; data: PassiveTreeAdviceResponse } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -409,7 +491,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
   }, [seen]);
 
   useEffect(() => {
-    if (!hasTree) return;
+    if (!wantsAdvice) return;
     let cancelled = false;
     api
       .passiveTreeAdvice(JSON.parse(requestKey) as typeof request)
@@ -423,7 +505,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
       cancelled = true;
     };
     // `request` se lee a través de su clave: así no se pide dos veces lo mismo.
-  }, [requestKey, hasTree, attempt]);
+  }, [requestKey, wantsAdvice, attempt]);
 
   // El grafo (el mismo árbol que pinta el mapa) hace falta para editar y para
   // nombrar lo que propone PoB2.
@@ -461,14 +543,16 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
 
   const show = (key: string) => {
     setFocus((current) => ({ key, nonce: current.nonce + 1 }));
-    document.getElementById("arbol-pasivas-mapa")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // El mapa va plegado: «Ver en el árbol» lo abre y espera a que esté pintado.
+    setMapOpen(true);
+    window.setTimeout(() => {
+      document.getElementById("arbol-pasivas-mapa")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
   };
 
   // ---------------------------------------------------------------------------
   // Editor
   // ---------------------------------------------------------------------------
-
-  const canMarkByHand = exportClassName(profile.characterClass) !== null;
 
   const beginEditing = () => {
     if (!graph || !start) return;
@@ -684,6 +768,14 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
 
   // Con los números de PoB2, primero lo que más daño da por punto.
   const classGraph = useMemo(() => (graph && classTree ? { ...graph, data: classTree } : graph), [graph, classTree]);
+  // La versión del árbol: la dice el consejo o, sin él (tarjeta vacía, editando), el árbol ya cargado.
+  const shownVersion = data?.tree.version ?? graph?.data.source.commitMessage ?? null;
+  const previewFamily = isPreviewTree(shownVersion) ? (treeVersionFamily(shownVersion) ?? "") : null;
+  const spanishBehind = data?.tree.spanishBehind ?? (graph ? spanishBehindTree(graph.data.source) : false);
+  // GGG publica el árbol antes de que PoB2 saque su versión: mientras, el motor calcula con el árbol anterior.
+  const pobFamily = pobStatus.state === "ready" ? treeVersionFamily(pobStatus.meta.treeVersion) : null;
+  const webFamily = treeVersionFamily(shownVersion);
+  const pobTreeNote = pobFamily !== null && webFamily !== null && pobFamily !== webFamily ? t.pobOtherTree(pobFamily, webFamily) : null;
   const ordered = useMemo(() => {
     const steps = data?.offence ?? [];
     if (!data || !classGraph || !start || stepPob.size === 0) return { steps, reordered: false };
@@ -698,6 +790,8 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
    * nodo desconocido sí se ha leído: ahí vale el recuento normal.)
    */
   const unreadTree = data !== null && data.unknownCount > 0 && data.allocated.length === 0;
+  // Las primeras habilidades de la clase, cuando el camino se ha contado con ellas (quien empieza de cero).
+  const assumed = data?.assumedSkills ?? [];
   const defence = useMemo((): { step: Suggestion | null; pob: StepPob | null } => {
     const rules = data?.defence ?? null;
     const rulesPob = rules ? (stepPob.get(rules.key) ?? null) : null;
@@ -910,6 +1004,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
       makeCode={makeCode}
       exportKey={exportKey}
       version={pobStatus.state === "ready" ? pobStatus.meta.pobVersion : null}
+      treeNote={pobTreeNote}
     />
   );
 
@@ -984,10 +1079,19 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
         <Network className="size-5 shrink-0 text-primary" aria-hidden="true" />
         {t.title}
       </h2>
+      {previewFamily !== null && (
+        // GGG publica el árbol antes que el parche: se dice arriba, en corto, en todos los estados de la tarjeta.
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground" data-testid="arbol-vista-previa">
+          <span className="mr-1.5 inline-block rounded border border-primary/40 px-1.5 py-0.5 font-medium text-primary">
+            {t.previewBadge(previewFamily)}
+          </span>{" "}
+          {t.previewNote(spanishBehind)}
+        </p>
+      )}
 
       {editing ? (
         <div className="mt-2">{editor}</div>
-      ) : !hasTree ? (
+      ) : !wantsAdvice ? (
         <div className="mt-2 flex flex-col items-start gap-2" data-testid="arbol-vacio">
           <p className="text-sm leading-relaxed text-muted-foreground">{t.emptyLead}</p>
           <p className="text-xs text-muted-foreground">{t.emptyHow}</p>
@@ -1032,14 +1136,17 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
         </p>
       ) : (
         <div className="mt-2 flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+          {/* Desde el inicio y sin habilidad, la pregunta de abajo ya lo dice todo. */}
+          <p className="text-sm text-muted-foreground" hidden={fromStart && data.skills.length === 0 && assumed.length === 0}>
             {/* El nodo de inicio de la clase viene en la lista (el mapa lo pinta), pero no es un punto gastado. */}
-            {unreadTree ? (
+            {fromStart ? (
+              <span data-testid="arbol-desde-inicio">{t.fromStart}</span>
+            ) : unreadTree ? (
               // Ninguna pasiva es de este árbol: decir «tienes 0 pasivas» sería culpar al jugador de lo que no se ha leído.
               t.unread(data.unknownCount)
             ) : (
               <>
-                {t.summary(data.allocated.filter((key) => key !== data.start).length, data.tree.version)}{" "}
+                {t.summary(data.allocated.filter((key) => key !== data.start).length, treeVersionLabel(data.tree.version, lang))}{" "}
                 {data.unknownCount > 0 && data.versionMismatch === null ? t.unknown(data.unknownCount) : null}
               </>
             )}
@@ -1050,15 +1157,20 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
             </p>
           )}
 
-          {data.skills.length === 0 ? (
+          {data.skills.length === 0 && assumed.length === 0 ? (
             <div className="flex flex-col items-start gap-2">
               {/* Si el jugador ya dijo una habilidad y no se reconoce, se dice eso: «no sé qué habilidad usas» mentía. */}
-              <p className="text-sm text-muted-foreground" data-testid="arbol-sin-habilidad">
-                {declaredMain.trim() !== "" ? t.unknownSkill(declaredMain.trim()) : t.noSkill}
+              <p className="text-sm text-foreground/90" data-testid="arbol-sin-habilidad">
+                {declaredMain.trim() !== ""
+                  ? fromStart
+                    ? t.fromStartUnknownSkill(declaredMain.trim())
+                    : t.unknownSkill(declaredMain.trim())
+                  : fromStart
+                    ? t.fromStartNoSkill
+                    : t.noSkill}
               </p>
-              <Button type="button" variant="outline" size="sm" onClick={onSetSkill}>
-                {declaredMain.trim() !== "" ? t.fixSkill : t.setSkill}
-              </Button>
+              {/* Se contesta aquí mismo: antes el botón llevaba a un formulario en otra parte de la página. */}
+              <TreeSkillAsk characterClass={profile.characterClass || null} current={null} onChoose={onChooseSkill} />
             </div>
           ) : unreadTree ? null : data.offence.length === 0 && defence.step === null ? (
             <p className="text-sm text-muted-foreground">{t.nothing}</p>
@@ -1066,7 +1178,32 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
             <>
               {data.offence.length > 0 && (
                 <>
-                  <p className="text-sm text-foreground/90">{t.forSkills(joinNames(data.skills, lang))}</p>
+                  <p className="text-sm text-foreground/90" data-testid={assumed.length > 0 ? "arbol-por-clase" : undefined}>
+                    {/* Quien empieza de cero ve antes el camino de su clase; su habilidad la dice después, si quiere. */}
+                    {assumed.length > 0 ? t.forClass(joinAll(assumed, lang)) : t.forSkills(joinNames(data.skills, lang))}{" "}
+                    {!changingSkill && (
+                      <button
+                        type="button"
+                        className="inline-block py-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                        onClick={() => setChangingSkill(true)}
+                        data-testid="arbol-cambiar-habilidad"
+                      >
+                        {assumed.length > 0 ? t.tellSkill : t.changeSkill}
+                      </button>
+                    )}
+                  </p>
+                  {changingSkill && (
+                    <TreeSkillAsk
+                      characterClass={profile.characterClass || null}
+                      current={declaredMain.trim() || null}
+                      onChoose={async (name) => {
+                        const ok = await onChooseSkill(name);
+                        if (ok) setChangingSkill(false);
+                        return ok;
+                      }}
+                      onCancel={() => setChangingSkill(false)}
+                    />
+                  )}
                   {ordered.reordered && (
                     <p className="text-xs text-primary" data-testid="arbol-orden-pob">
                       {t.orderedByPob}
@@ -1074,59 +1211,94 @@ export function PassiveTreeCard({ profile, onPasteCode, onSetSkill, onSavePassiv
                   )}
                   <p className="text-xs text-muted-foreground">{t.search}</p>
                   <ol className="flex flex-col gap-2">
-                    {ordered.steps.map((step, index) => (
+                    {ordered.steps.slice(0, 1).map((step) => (
                       <Step
                         key={step.key}
                         step={step}
-                        label={String(index + 1)}
-                        first={index === 0}
+                        label="1"
+                        first
                         onShow={() => show(step.key)}
                         pob={stepPob.get(step.key) ?? null}
                       />
                     ))}
                   </ol>
+                  {ordered.steps.length > 1 && (
+                    <Fold title={t.moreSteps(ordered.steps.length - 1)} testId="arbol-mas-pasos">
+                      <ol className="flex flex-col gap-2">
+                        {ordered.steps.slice(1).map((step, index) => (
+                          <Step
+                            key={step.key}
+                            step={step}
+                            label={String(index + 2)}
+                            first={false}
+                            onShow={() => show(step.key)}
+                            pob={stepPob.get(step.key) ?? null}
+                          />
+                        ))}
+                      </ol>
+                    </Fold>
+                  )}
                 </>
               )}
               {defence.step && (
-                <div data-testid="arbol-defensa">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                    <ShieldPlus className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                    {t.defenceTitle}
-                  </p>
+                <Fold
+                  testId="arbol-defensa"
+                  title={
+                    <span className="flex items-center gap-1.5">
+                      <ShieldPlus className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                      {t.defenceTitle}
+                    </span>
+                  }
+                >
                   <p className="text-xs text-muted-foreground">{t.defenceLead(defence.step.points)}</p>
                   <ol className="mt-2">
                     <Step step={defence.step} label="D" first onShow={() => show(defence.step!.key)} pob={defence.pob} />
                   </ol>
-                </div>
+                </Fold>
               )}
               <p className="text-xs text-muted-foreground">{t.rules}</p>
             </>
           )}
 
-          {pobPanel}
+          {/* Sin árbol marcado PoB2 no tiene nada que calcular: se enseña al marcarlo. */}
+          {hasTree && (
+            // Quien ya pidió sus números los ve abiertos; los demás, una línea.
+            <Fold title={t.pobFold} testId="arbol-pob-plegado" defaultOpen={pobEnabled}>
+              {pobPanel}
+            </Fold>
+          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {fromStart && <p className="text-xs text-muted-foreground">{t.haveSome}</p>}
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={beginEditing}
               disabled={!graph || !start}
-              data-testid="arbol-editar"
+              data-testid={fromStart ? "arbol-marcar" : "arbol-editar"}
             >
               <Pencil className="size-4" aria-hidden="true" />
-              {t.edit}
+              {fromStart ? t.markMine : t.edit}
             </Button>
+            {fromStart && (
+              <Button type="button" variant="ghost" size="sm" onClick={onPasteCode} data-testid="arbol-pegar-codigo">
+                {t.pasteCode}
+              </Button>
+            )}
           </div>
-          {map(data.allocated, suggestions)}
+          <Fold title={t.seeMap} testId="arbol-mapa-plegado" open={mapOpen} onOpenChange={setMapOpen}>
+            {/* El mapa pesa: solo se monta al abrirlo. */}
+            {mapOpen && map(data.allocated, suggestions)}
+          </Fold>
           <p className="text-[11px] leading-relaxed text-muted-foreground/80">
-            {t.source(data.tree.version)} {t.notice}
+            {t.source(treeVersionLabel(data.tree.version, lang))} {t.notice}
           </p>
         </div>
       )}
       {editing && data && (
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground/80">
-          {t.source(data.tree.version)} {t.notice}
+          {t.source(treeVersionLabel(data.tree.version, lang))} {t.notice}
         </p>
       )}
     </section>

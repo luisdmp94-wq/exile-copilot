@@ -47,22 +47,31 @@ import {
 } from "./gameQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
+import { answerAscendancyChanges } from "./ascendancyOneZero.js";
+import { answerOneZeroChanges } from "./oneZeroChanges.js";
+import { answerGemReshaping } from "./oneZeroPreview.js";
+import { withPreviewNotice } from "./previewNotice.js";
 import {
   answerAscendancyQuestion,
   answerBasicsQuestion,
+  ASCENDANCY_CHANGE_LEAD,
   answerItemCompareQuestion,
   isResistanceAmountQuestion,
 } from "./basicsQuestions.js";
-import { answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
+import { answerExplodingSkillsQuestion } from "./explodingSkills.js";
+import { answerOwnBuildQuestion, answerSkillChoiceTopic, answerWeaponChoiceQuestion } from "./skillChoiceQuestions.js";
 import {
+  answerDyingAsNewcomer,
   answerDyingWithoutCharacter,
+  answerUnknownBossQuestion,
   answerFirstDayQuestion,
   answerNewcomerWithCharacter,
   answerRespecQuestion,
   isRaiseResistanceQuestion,
 } from "./firstDayQuestions.js";
-import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion } from "./gearAdvice.js";
+import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
+import { answerChaosQuestion, answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
 import { answerAboutMentor } from "./aboutMentor.js";
@@ -219,7 +228,7 @@ const SAYS_NEW_PATTERNS: readonly RegExp[] = [
 ];
 /** Pregunta por dónde empezar, diga o no que es nuevo. */
 const ASKS_WHERE_TO_START =
-  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b/;
+  /\bpor donde (?:empiezo|empezar|empezamos)\b|\bcomo (?:empiezo|empezar)\b|\bwhere (?:do|should) i start\b|\bhow do i start\b|\bque hago (?:lo )?primero (?:cuando|al) (?:entro|entrar|empiezo|empezar)\b|\bque hago (?:cuando|al) (?:entro|entrar|empiezo|empezar) (?:al |en el )?juego\b|\bwhat (?:do|should) i do (?:first )?when i (?:start|join|log in)\b/;
 
 /**
  * «Soy nuevo, ¿por dónde empiezo?» de quien aún no tiene personaje: los tres
@@ -237,7 +246,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
     ? [
         "Welcome. To get started in Path of Exile 2, in this order:",
         "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
-        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Guides → act 1.",
+        "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Acts → act 1.",
         "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
         "",
         "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
@@ -245,7 +254,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
     : [
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
         "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
-        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Guías → acto 1.",
+        "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Actos → acto 1.",
         "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
         "",
         "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
@@ -514,12 +523,22 @@ function answerFromRecommendation(
   answerMetadata: AnswerMetadata,
   focus: MentorQuestionFocus = null,
   lang: AnswerLang = "es",
+  /** Hay lista pieza a pieza para este personaje («me matan mucho», en mapas): se dice cómo pedirla. */
+  pieceByPiece = false,
 ): MentorAnswer {
   const title = publicText(recommendation.title, [recommendation]);
   const reason = publicText(recommendation.reason, [recommendation]);
   const action = publicText(recommendation.action, [recommendation]);
+  // «¿Qué mejoro primero?» y lo primero es la vida (5-12-2026): a dónde ir a
+  // verlo pieza a pieza, que esa respuesta ya existe («me matan mucho»).
+  const more =
+    pieceByPiece && recommendation.id === "rec-vida-baja" && focus === null
+      ? lang === "en"
+        ? " To see it item by item, ask me “How do I get tankier?”."
+        : " Para verlo pieza a pieza, pregúntame «¿Cómo aguanto más?»."
+      : "";
   const answer =
-    recommendation.actionKind === "session_gate"
+    (recommendation.actionKind === "session_gate"
       ? `${title}. ${reason} ${action}`
       : lang === "en"
         ? focus === "survival"
@@ -538,7 +557,7 @@ function answerFromRecommendation(
               // era jerga del motor en mitad de la respuesta. El riesgo sigue en la
               // tarjeta de la recomendación.
               `Tu principal problema ahora es «${title}». ${reason}`
-            : `Lo siguiente que haría: ${title}. ${reason}`;
+            : `Lo siguiente que haría: ${title}. ${reason}`) + more;
 
   return MentorAnswerSchema.parse({
     intent,
@@ -607,10 +626,10 @@ function damageNothingFoundAnswer(lang: AnswerLang, profile: CharacterProfile | 
     return en
       ? `I checked your weapon, ${supportsOf}, your attributes and its gem level (${gemLevel}, as high as your level allows): I see nothing to fix there.\n\n` +
           `Where to go next to hit harder: the passive tree (ask me “Where do I put my passive points?”) and a better weapon ` +
-          `(when one drops, Guides → “Compare an item” tells you if it beats yours).`
+          `(when one drops, Acts → “Compare an item” tells you if it beats yours).`
       : `He revisado tu arma, ${supportsOf}, tus atributos y el nivel de su gema (${gemLevel}, lo que te deja tu nivel): ahí no veo nada que arreglar.\n\n` +
           `Por dónde seguir para pegar más: el árbol de pasivas (pregúntame «¿Dónde pongo los puntos de pasiva?») y un arma mejor ` +
-          `(cuando te caiga una, Guías → «Compara una pieza» te dice si gana a la tuya).`;
+          `(cuando te caiga una, Actos → «Compara una pieza» te dice si gana a la tuya).`;
   }
   const gemLine =
     skill && max !== null
@@ -834,7 +853,7 @@ function craftingContextAnswer(
             ? "Todavía no has elegido una moneda compatible."
             : isMentorPlannerTool(state.tool)
               ? `Has abierto ${MENTOR_PLANNER_TOOL_NAMES[state.tool].es}: ese panel dice si se puede usar en la pieza y qué pasaría.`
-              : `Has abierto ${state.tool === "essence" ? "Essences" : "Alloys"}, pero su preflight todavía se completa dentro de ese panel.`
+              : `Has abierto ${state.tool === "essence" ? "Esencias" : "Aleaciones"}, pero su comprobación todavía se completa dentro de ese panel.`
           : `La moneda preparada es ${
               OBSERVED_CRAFTING_ACTIONS.find((candidate) => candidate.id === state.action)?.label ??
               "la moneda mostrada"
@@ -851,7 +870,7 @@ function craftingContextAnswer(
             ? "Contrato y preflight completos: puedes preparar la sesión, sin asumir que el resultado esté garantizado."
             : state.preflightConfirmed
               ? "Has confirmado el riesgo, pero el contrato aún no reúne todo lo necesario para preparar la sesión."
-              : "El gasto sigue bloqueado hasta completar el contrato y confirmar el preflight.";
+              : "El gasto sigue bloqueado hasta completar el contrato y confirmar la comprobación previa.";
         return (
           `Contrato avanzado para ${goal}. ${buildContext} ${protection} ${stop} ${action} ${status} ` +
           "El Mentor no añadirá una receta, un peso ni una probabilidad que el banco no haya demostrado."
@@ -1388,7 +1407,10 @@ export async function answerMentorQuery(
   options: MentorQueryOptions,
   deps: MentorQueryDependencies = {},
 ): Promise<MentorAnswer> {
-  const answer = await answerQuery(options, deps);
+  const built = await answerQuery(options, deps);
+  // Si nombra una gema del avance de la 1.0 (aún solo en inglés, de poe2db), se dice al final.
+  const marked = withPreviewNotice(built.answer, deps.gems ?? null, langOf(options));
+  const answer = marked === built.answer ? built : { ...built, answer: marked };
   // Un botón de la web no es una pregunta escrita: no nombra nada.
   if (options.intentHint !== undefined) return answer;
   // «…en los rituales»: de eso no hay datos y se dice antes del consejo, con
@@ -1902,6 +1924,20 @@ async function buildAnswer(
     if (compareAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, compareAnswer);
   }
 
+  // «¿Puedo deshacer una gema de asistencia?» (8-12-2026): habla de asistencias,
+  // pero no pide cuál poner. Va antes que el consejero de gemas.
+  if (options.intentHint === undefined) {
+    const reshaping = answerGemReshaping(` ${normalizedQuestion} `, { lang });
+    if (reshaping !== null) return verbatimAnswer(options, normalizedQuestion, reshaping);
+    // Lo que cambia con la 1.0 (escudos, frascos, crítico, sangrado, compañeros, nombres nuevos, macOS):
+    // «crítico en el árbol» y «habilidades que cambian de nombre» se las quedaban el árbol y el consejero.
+    // «¿Qué cambia en mi ascendencia?», «¿qué nodos cambian en el titán?»: se las quedaban el árbol o el resumen.
+    const ascendancy = answerAscendancyChanges(` ${normalizedQuestion} `, { lang, profile: options.profile, gems: deps.gems ?? null });
+    if (ascendancy !== null) return verbatimAnswer(options, normalizedQuestion, ascendancy);
+    const changes = answerOneZeroChanges(` ${normalizedQuestion} `, { lang, patch: options.patch, gems: deps.gems ?? null });
+    if (changes !== null) return verbatimAnswer(options, normalizedQuestion, changes);
+  }
+
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del
   // consejero de gemas: no depende del equipo, de la IA ni de la prioridad del
   // personaje. Un botón de la web (intentHint) nunca es una pregunta de gemas.
@@ -1944,6 +1980,8 @@ async function buildAnswer(
   // I o II?», maldiciones, esbirros, atributos): reglas y datos de gemas, sin IA.
   if (deps.gems && options.intentHint === undefined) {
     const gameAnswer =
+      // Antes que elegir habilidad: «¿qué habilidades de caos explotan?» no necesita saber el arma.
+      answerExplodingSkillsQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSkillChoiceQuestion(deps.gems, options.question, options.profile, lang) ??
       answerSupportCompareQuestion(deps.gems, options.question, options.profile, lang) ??
       answerCurseQuestion(deps.gems, options.question, options.profile, lang) ??
@@ -1967,6 +2005,12 @@ async function buildAnswer(
       isResistanceAmountQuestion(normalizedQuestion) ||
       isMyResistanceQuestion(normalizedQuestion))
   ) {
+    // Pregunta por el caos con las tres elementales ya al tope: el caos, pieza a
+    // pieza. Si aún falta alguna elemental, esas primero (5-12-2026).
+    if (/\bcaos\b|\bchaos\b/.test(normalizedQuestion) && resistanceStatus(options.profile)?.totalMissing === 0) {
+      const chaos = answerChaosQuestion(normalizedQuestion, options.profile, lang);
+      if (chaos !== null) return verbatimAnswer(options, normalizedQuestion, chaos);
+    }
     const mine = answerMyResistances(deps.gems ?? null, normalizedQuestion, options.profile, lang);
     if (mine !== null) return verbatimAnswer(options, normalizedQuestion, mine);
   }
@@ -1997,9 +2041,12 @@ async function buildAnswer(
     if (basicsAnswer !== null) {
       // La ascendencia, al visitante, tal cual (2-12-2026): son tres frases y la
       // IA enseñaba una, no siempre la que contestaba («¿a qué nivel…?»).
+      // Cómo se cambia, a todos (5-12-2026): con personaje la IA dejaba la cita y
+      // quitaba cuál llevas y a quién preguntar cuál coger.
       const ascendancy =
-        isVisitorProfile(options.profile) &&
-        answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer;
+        basicsAnswer.startsWith(ASCENDANCY_CHANGE_LEAD[lang === "en" ? "en" : "es"]) ||
+        (isVisitorProfile(options.profile) &&
+          answerAscendancyQuestion(deps.gems ?? null, options.question, options.profile, lang) === basicsAnswer);
       return (ascendancy ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, basicsAnswer);
     }
   }
@@ -2021,7 +2068,10 @@ async function buildAnswer(
   // y delante del motor: un «¿por qué…?» suelto acababa en las resistencias.
   if (deps.gems && options.intentHint === undefined) {
     const choiceAnswer = answerSkillChoiceTopic(deps.gems, options.question, options.profile, lang);
-    if (choiceAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, choiceAnswer);
+    // Los pasos de «monta tu build», tal cual (4-12-2026): con la IA encendida se
+    // perdían el paso 4 y el aviso de «Monta tu build», y a veces todos los pasos.
+    const ownBuild = choiceAnswer !== null && choiceAnswer === answerOwnBuildQuestion(deps.gems, options.question, options.profile, lang);
+    if (choiceAnswer !== null) return (ownBuild ? verbatimAnswer : gemQuestionAnswer)(options, normalizedQuestion, choiceAnswer);
   }
 
   // «¿Qué anillos busco?», «¿qué cambio de mi equipo?»: qué pedirle a cada
@@ -2030,6 +2080,35 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const gearAnswer = answerGearSearchQuestion(deps.gems ?? null, normalizedQuestion, options.profile, lang);
     if (gearAnswer !== null) return verbatimAnswer(options, normalizedQuestion, gearAnswer);
+  }
+
+  // «Me matan mucho», «no aguanto nada», ya en mapas (5-12-2026): qué pieza
+  // admite más vida, el desvío, el caos y el frasco, con sus números. Antes
+  // salía una línea del motor («la heurística de 30 de vida por nivel…»). Va
+  // detrás de todas las reglas anteriores, y no si nombra a un jefe de una guía.
+  // Solo con las resistencias ya al tope: si faltan, eso es lo primero y lo
+  // dice el motor, con el daño de más que recibe. Y nunca por delante de una
+  // mejora que el jugador tiene a medias (la memoria manda).
+  if (
+    options.intentHint === undefined &&
+    focus === "survival" &&
+    options.memory.primaryEntry === null &&
+    resistanceStatus(options.profile)?.totalMissing === 0
+  ) {
+    const namesBoss = deps.guides ? (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0 : false;
+    const survivalAnswer = namesBoss ? null : answerSurvivalQuestion(normalizedQuestion, options.profile, lang);
+    if (survivalAnswer !== null) return verbatimAnswer(options, normalizedQuestion, survivalAnswer);
+  }
+
+  // «¿Cómo mato a <un jefe que no está en las guías>?»: se dice, sin gastar IA.
+  if (
+    intent === "unsupported" &&
+    options.intentHint === undefined &&
+    options.patchFeatureBlock === undefined &&
+    noDataTopicsIn(options.question, deps.gems ?? null).length === 0
+  ) {
+    const unknownBoss = answerUnknownBossQuestion(normalizedQuestion, firstDay);
+    if (unknownBoss !== null) return verbatimAnswer(options, normalizedQuestion, unknownBoss);
   }
 
   // Ninguna regla la reconoce: si hay IA, dice de qué tema es y contesta la
@@ -2058,13 +2137,17 @@ async function buildAnswer(
     if (focus === "survival") {
       // «El verdugo me mata»: nombra a un jefe de una guía, así que contesta
       // la guía y no el «sin ver tu personaje no sé por qué mueres» (3-12-2026).
-      if (deps.guides && (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0) {
+      // «El jefe del acto 1 me mata siempre» (9-12-2026) tampoco lo nombra, pero dice cuál es.
+      const actBoss =
+        /\b(?:jefe|jefa|boss)\b.*\b(?:acto|act) [1-6]\b|\b(?:acto|act) [1-6]\b.*\b(?:jefe|jefa|boss)\b/.test(normalizedQuestion);
+      if (deps.guides && (actBoss || (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0)) {
         const finalBoss = answerFinalBossQuestion(deps.guides, options.question, lang);
         if (finalBoss !== null) return verbatimAnswer(options, normalizedQuestion, finalBoss);
         const namedBoss = answerGuideQuestion(deps.guides, options.question, lang);
         if (namedBoss !== null) return gemQuestionAnswer(options, normalizedQuestion, namedBoss);
       }
-      const dyingAnswer = answerDyingWithoutCharacter(firstDay);
+      // Personaje recién creado: no hay resistencias que pedirle todavía.
+      const dyingAnswer = answerDyingWithoutCharacter(firstDay) ?? answerDyingAsNewcomer(firstDay);
       if (dyingAnswer !== null) return verbatimAnswer(options, normalizedQuestion, dyingAnswer);
     }
     if (intent === "conversation") return conversationFallback(options, normalizedQuestion);
@@ -2138,8 +2221,10 @@ async function buildAnswer(
     options.intentHint === undefined &&
     !result.recommendations.some((candidate) => DAMAGE_RECOMMENDATION_IDS.has(candidate.id))
   ) {
+    // Tal cual: al redactarla, la IA ponía el punto «2.» antes del «1.» y se
+    // comía el título de la lista (5-12-2026, la arquera de Luis en la web).
     const reviewed = deps.gems ? answerDamageQuestion(deps.gems, options.profile, lang) : null;
-    if (reviewed !== null) return gemQuestionAnswer(options, normalizedQuestion, reviewed);
+    if (reviewed !== null) return verbatimAnswer(options, normalizedQuestion, reviewed);
     return focusNothingFoundAnswer(
       normalizedQuestion,
       result,
@@ -2203,6 +2288,14 @@ async function buildAnswer(
    * supervivencia solo vale una recomendación defensiva, y con foco daño una
    * de daño; si no la hay, se dice.
    */
+  // La vida como primera mejora, con la respuesta pieza a pieza a mano: «¿qué
+  // mejoro primero?» sale por reglas y tal cual. Redactada por la IA perdía
+  // la frase que manda a «¿Cómo aguanto más?» (5-12-2026).
+  const lifeByPieces = (recommendation: Recommendation): boolean =>
+    recommendation.id === "rec-vida-baja" &&
+    options.memory.primaryEntry === null &&
+    resistanceStatus(options.profile)?.totalMissing === 0 &&
+    answerSurvivalQuestion(normalizedQuestion, options.profile, lang) !== null;
   const answerByRules = (recommendation: Recommendation, answerMetadata: AnswerMetadata): MentorAnswer => {
     if (focus === "survival" || focus === "damage") {
       const allowed = focus === "survival" ? SURVIVAL_RECOMMENDATION_IDS : DAMAGE_RECOMMENDATION_IDS;
@@ -2222,9 +2315,15 @@ async function buildAnswer(
       answerMetadata,
       null,
       lang,
+      lifeByPieces(recommendation),
     );
   };
 
+  if (top !== undefined && focus === null && intent === "next_improvement" && lifeByPieces(top)) {
+    const byRules = answerByRules(top, metadata());
+    verbatimAnswers.add(byRules);
+    return byRules;
+  }
   if (selector === null && top !== undefined) {
     return answerByRules(top, metadata());
   }

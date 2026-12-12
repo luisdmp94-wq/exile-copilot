@@ -38,6 +38,34 @@
   {
     "ascendancies": [
       {
+        "internalId": "Duelist1",
+        "name": "Master at Arms"
+      },
+      {
+        "internalId": "Duelist2",
+        "name": "Knight"
+      }
+    ],
+    "integerId": 3,
+    "name": "Duelist"
+  },
+  {
+    "ascendancies": [
+      {
+        "internalId": "Shadow1",
+        "name": "Assassin"
+      },
+      {
+        "internalId": "Shadow2",
+        "name": "Infiltrator"
+      }
+    ],
+    "integerId": 4,
+    "name": "Shadow"
+  },
+  {
+    "ascendancies": [
+      {
         "internalId": "Warrior1",
         "name": "Titan"
       },

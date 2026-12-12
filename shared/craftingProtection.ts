@@ -52,7 +52,7 @@ export function evaluateCraftingProtection(input: {
       risk: "unknown",
       reason: en
         ? "Your protected lines no longer match the saved item. Pick them again before spending."
-        : "La selección protegida ya no coincide con el snapshot del objeto. Vuelve a elegirla antes de gastar.",
+        : "La selección protegida ya no coincide con la copia del objeto. Vuelve a elegirla antes de gastar.",
       protectedModifiers,
       unprotectedExplicitCount,
       unknownModifierIds,
@@ -95,7 +95,7 @@ export function evaluateCraftingProtection(input: {
       risk: "none",
       reason: en
         ? "The tooltip lets you choose what is removed, and at least one unprotected modifier can be picked."
-        : "El tooltip permite elegir la retirada y existe al menos un modificador no protegido que puede seleccionarse.",
+        : "El texto del juego permite elegir la retirada y existe al menos un modificador no protegido que puede seleccionarse.",
       protectedModifiers,
       unprotectedExplicitCount,
       unknownModifierIds: [],

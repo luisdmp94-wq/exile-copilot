@@ -77,6 +77,7 @@ export type CoachPhase = "choose" | "recommend" | "hold" | "await-result" | "res
 const TEXT = texts(
   {
     copyHint: "En PoE2, pasa el ratón por el objeto y pulsa Ctrl+Alt+C; luego pégalo aquí.",
+    copyHintPhone: "Eso se hace en el ordenador donde juegas. Si estás en el móvil, abre esta página allí.",
     // Recomendación
     practiceTitle: "Esta es una pieza de práctica.",
     exampleTitle: "Esta pieza pertenece al personaje de ejemplo.",
@@ -219,7 +220,7 @@ const TEXT = texts(
     rollMiddle: "Media+",
     rollHigh: "Alta",
     maxSteps: "Máximo de pasos",
-    tooltipRange: "Rango visible del tooltip; no es una probabilidad.",
+    tooltipRange: "Rango visible del texto del juego; no es una probabilidad.",
     protectedLabel: "Protegido:",
     unresolvedProtections: (lines: string) =>
       `No encuentro en la pieza: ${lines}. No lo trataré como protegido hasta que coincida con una línea real.`,
@@ -246,7 +247,7 @@ const TEXT = texts(
     tier: (tier: number) => `Grado ${tier}`,
     rollMiddlePercent: (percent: number) => `Media · ${percent}%`,
     rollLow: "Baja",
-    weaponTitleAttr: "Calculado únicamente desde las cifras visibles del tooltip",
+    weaponTitleAttr: "Calculado únicamente desde las cifras visibles del texto del juego",
     weaponPerformance: "Rendimiento del arma",
     physical: "Físico",
     elemental: "Elemental",
@@ -274,6 +275,7 @@ const TEXT = texts(
   },
   {
     copyHint: "In PoE2, hover over the item and press Ctrl+Alt+C, then paste it here.",
+    copyHintPhone: "That is done on the computer you play on. If you are on your phone, open this page there.",
     // Recommendation
     practiceTitle: "This is a practice item.",
     exampleTitle: "This item belongs to the example character.",
@@ -1248,6 +1250,10 @@ export function CraftingCoach({
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
           {t.copyHint}
         </p>
+        {/* En el móvil no hay Ctrl+Alt+C: se dice dónde se hace (recorrido del 7-12-2026). */}
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:hidden" data-testid="coach-aviso-movil">
+          {t.copyHintPhone}
+        </p>
         <Button className="mt-4" type="button" onClick={onPasteItem} data-testid="coach-pegar-objeto">
           <ClipboardPaste className="size-4" aria-hidden="true" />
           {t.pasteGameItem}
@@ -1766,8 +1772,8 @@ export function CraftingCoach({
             />
           )}
           {items.length > 1 && (
-            <details className="rounded-md border border-border/70 px-2.5 py-2 text-xs">
-              <summary className="cursor-pointer font-medium">{t.workWithAnother}</summary>
+            <details className="rounded-md border border-border/70 px-2.5 py-1 text-xs">
+              <summary className="cursor-pointer py-1.5 font-medium">{t.workWithAnother}</summary>
               <ul className="mt-2 flex flex-col gap-1.5" data-testid="coach-piezas-importadas">
                 {items.map((item) => (
                   <li key={item.id}>

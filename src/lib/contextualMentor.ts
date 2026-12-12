@@ -49,7 +49,13 @@ export interface ContextualMentorCue {
 export type ContextualMentorEvent =
   | { type: "welcome" }
   | { type: "ready"; profileName: string }
-  | { type: "profileIncomplete"; profileName: string; missing: string[] }
+  | {
+      type: "profileIncomplete";
+      profileName: string;
+      missing: string[];
+      /** Empieza de cero (nivel bajo, sin equipo): no se le riñe por el equipo, se le señala el árbol. */
+      newcomer?: boolean;
+    }
   | { type: "workspace"; workspace: "expediente" | "plan" | "crafting" | "guias" }
   | { type: "item"; item: Item }
   | { type: "craftingItem"; item: Item }
@@ -169,6 +175,18 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         },
       };
     case "profileIncomplete":
+      // Quien empieza de cero acaba de caer en su árbol: un aviso amarillo de «me faltan
+      // datos» le tapaba el camino y le mandaba a otro formulario (7-12-2026).
+      if (event.newcomer && event.missing.length === 1 && GEAR_LABELS.has(event.missing[0] ?? "")) {
+        return {
+          id: `newcomer:${event.profileName}`,
+          source: "guide",
+          eyebrow: "Empiezas de cero",
+          title: `Ya tengo a ${event.profileName}`,
+          message: "Aquí tienes por dónde ir en tu árbol de pasivas. El equipo, cuando quieras.",
+          ask: null,
+        };
+      }
       return {
         id: `profile-incomplete:${event.profileName}:${event.missing.join("|")}`,
         source: "warning",
@@ -201,7 +219,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         ? {
             id: "workspace:guias",
             source: "guide",
-            eyebrow: "Guías",
+            eyebrow: "Actos",
             title: "Estás en las guías por acto",
             message:
               "Léelas sin prisa. Al final de cada guía puedes comprobar si tu personaje está listo para el siguiente acto.",
@@ -418,10 +436,10 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         ? state.tool === "currency"
           ? "sin moneda elegida"
           : state.tool === "essence"
-            ? "Essence todavía sin preflight completo"
+            ? "esencia todavía sin comprobar del todo"
             : isMentorPlannerTool(state.tool)
               ? `mirando ${MENTOR_PLANNER_TOOL_NAMES[state.tool].es}`
-              : "Alloy todavía sin preflight completo"
+              : "aleación todavía sin comprobar del todo"
         : OBSERVED_CRAFTING_ACTIONS.find((action) => action.id === state.action)?.label ??
           "moneda observada";
       const buildCopy = state.buildIntent === null
@@ -476,7 +494,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
       const status = state.stopAlreadyReached
         ? "La condición ya se cumple: no debes gastar para perseguir el mismo resultado."
         : state.ready
-          ? "El contrato y el preflight están completos; revisa una última vez antes de abrir la sesión."
+          ? "El contrato y la comprobación previa están completos; revisa una última vez antes de abrir la sesión."
           : "El contrato aún no autoriza el gasto: completa lo que falta antes de preparar la sesión.";
       return {
         id: `crafting-advanced:${event.itemName}:${state.goalCategory}:${state.projectPhase}:${state.baseDecision}:${state.targetEvidence ?? "unknown"}:${state.localObservationCount ?? 0}:${state.modPoolCoverage ?? "unknown"}:${state.attemptCount}:${state.latestBranch ?? "none"}:${state.buildIntent?.source ?? "none"}:${state.buildIntent?.alignment ?? "unknown"}:${state.buildIntent?.suggestedCategories.join(",") ?? "none"}:${state.protectedModifierCount}:${state.stopCriteria.length}:${state.tool}:${state.action ?? "none"}:${state.variant ?? "none"}:${state.preflightConfirmed}`,
@@ -642,7 +660,7 @@ export function contextualMentorCue(event: ContextualMentorEvent): ContextualMen
         eyebrow: "Memoria actualizada",
         title: `Has guardado «${event.title}»`,
         message:
-          "El mentor la tratará como tu única acción activa y evitará proponerte tareas paralelas hasta que registres el resultado.",
+          "El Mentor la tratará como tu única acción activa y evitará proponerte tareas paralelas hasta que registres el resultado.",
         ask: {
           question: `¿Por qué ${event.title} debe seguir siendo mi prioridad mientras observo el resultado?`,
           intent: "explain_priority",

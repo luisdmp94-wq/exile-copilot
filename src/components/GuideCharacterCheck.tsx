@@ -75,7 +75,7 @@ const TEXT = texts(
     pobNote:
       "Path of Building calcula las resistencias con la penalización del acto que tenga configurado; si ves cifras muy negativas, revisa esa opción en PoB.",
     askMentorQuestion: (act: string, text: string) => `Vengo de la guía del ${act}. La comprobación dice: ${text} ¿Qué hago primero?`,
-    askMentor: "Pregúntale al mentor por esto",
+    askMentor: "Pregúntale al Mentor por esto",
   },
   {
     res: { fire: "fire", cold: "cold", lightning: "lightning", chaos: "chaos" },
@@ -115,7 +115,7 @@ const TEXT = texts(
     pobNote:
       "Path of Building calculates resistances with whatever act penalty it's set to; if you see very negative numbers, check that option in PoB.",
     askMentorQuestion: (act: string, text: string) => `I'm coming from the ${act} guide. The check says: ${text} What should I do first?`,
-    askMentor: "Ask the mentor about this",
+    askMentor: "Ask the Mentor about this",
   },
 );
 

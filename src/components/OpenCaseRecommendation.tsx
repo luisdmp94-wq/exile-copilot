@@ -42,7 +42,7 @@ const TEXT = texts(
     editFile: "Editar personaje",
     seeItem: "Ver el objeto evaluado",
     gateNote:
-      "El mentor frena este paso hasta resolver el conflicto o la evidencia. Continúa en «Comprobar una decisión», más abajo.",
+      "El Mentor frena este paso hasta resolver el conflicto o la evidencia. Continúa en «Comprobar una decisión», más abajo.",
     dataActionNote: "Acción de datos: no modifica el juego ni se incluye en el archivo .build.",
     appliedLabel: "Ya la apliqué",
     data: "Datos",
@@ -71,7 +71,7 @@ const TEXT = texts(
     editFile: "Edit character",
     seeItem: "See the item checked",
     gateNote:
-      "The mentor holds this step until the conflict or the evidence is sorted out. Carry on in “Check a decision”, further down.",
+      "The Mentor holds this step until the conflict or the evidence is sorted out. Carry on in “Check a decision”, further down.",
     dataActionNote: "Data action: it doesn't change the game and isn't included in the .build file.",
     appliedLabel: "I've done it",
     data: "Data",

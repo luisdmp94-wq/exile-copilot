@@ -143,7 +143,7 @@ export function evaluateCraftingGoalSignal(
   if (observedTags.length === 0) {
     return {
       status: "unknown",
-      title: en ? "The tooltip has no tags to compare" : "El tooltip no aporta etiquetas comparables",
+      title: en ? "The tooltip has no tags to compare" : "El texto del juego no aporta etiquetas comparables",
       summary: en
         ? "The change can't be linked directly to the goal. That doesn't mean the modifier is useless."
         : "No se puede relacionar directamente el cambio con el objetivo. Esto no significa que el modificador sea inútil.",

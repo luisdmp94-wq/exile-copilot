@@ -23,7 +23,7 @@ const TEXT = texts(
       discarded: "Descartado",
     } as Record<BuildMemoryKind, string>,
     kindHelp: {
-      core: "El mentor debe detenerse antes de recomendar algo que lo rompa.",
+      core: "El Mentor debe detenerse antes de recomendar algo que lo rompa.",
       flexible: "Forma parte del plan actual, pero puede cambiarse.",
       experimental: "Lo estás probando; todavía no es una conclusión.",
       discarded: "No funcionó o no encaja. Conserva el motivo para no repetirlo.",
@@ -57,7 +57,7 @@ const TEXT = texts(
       discarded: "Discarded",
     } as Record<BuildMemoryKind, string>,
     kindHelp: {
-      core: "Your mentor must stop before recommending anything that breaks it.",
+      core: "Your Mentor must stop before recommending anything that breaks it.",
       flexible: "Part of the current plan, but it can change.",
       experimental: "You're testing it; it's not a conclusion yet.",
       discarded: "Didn't work or doesn't fit. Keep the reason so you don't repeat it.",

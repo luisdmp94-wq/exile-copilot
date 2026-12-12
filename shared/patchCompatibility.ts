@@ -79,7 +79,7 @@ const REQUIRED_FEATURES: ReadonlyArray<{ id: PatchFeatureId; label: string; labe
   { id: "basic-crafting", label: "Crafting básico guiado", labelEn: "Guided basic crafting" },
   {
     id: "advanced-crafting",
-    label: "Essences, Alloys y rutas avanzadas",
+    label: "Esencias, aleaciones y rutas avanzadas",
     labelEn: "Essences, Alloys and advanced routes",
   },
   { id: "passive-tree", label: "Árbol de pasivas", labelEn: "Passive tree" },

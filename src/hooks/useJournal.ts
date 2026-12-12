@@ -22,7 +22,7 @@ import { pageLang, texts } from "@/i18n/lang";
 /** Avisos del diario, en el idioma que muestra la página. */
 const TEXT = texts(
   {
-    memoryChanged: "La memoria del mentor cambió; la estamos recargando",
+    memoryChanged: "La memoria del Mentor cambió; la estamos recargando",
     nextActionSaved: "Próxima acción guardada",
     entrySaved: "Entrada guardada en el diario",
     saveError: "No se pudo guardar en el diario",
@@ -34,7 +34,7 @@ const TEXT = texts(
     decisionError: "No se pudo actualizar la decisión",
   },
   {
-    memoryChanged: "The mentor's memory changed; reloading it",
+    memoryChanged: "The Mentor's memory changed; reloading it",
     nextActionSaved: "Next action saved",
     entrySaved: "Entry saved in the journal",
     saveError: "Couldn't save to the journal",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
-import { Camera, ClipboardCheck, Loader2, MessageCircleMore, PencilLine } from "lucide-react";
+import { Camera, ChevronDown, ClipboardCheck, Loader2, MessageCircleMore, PencilLine } from "lucide-react";
 import type { ScreenshotReadResponse } from "@shared/screenshotRead.js";
 import { api, getErrorMessage } from "@/lib/api";
 import type { CharacterProfile } from "@shared/domain.js";
@@ -73,7 +73,7 @@ const TEXT = texts(
     missing: (list: string) => `No he podido revisar: ${list}.`,
     ask: "Preguntar al Mentor sobre esto",
     askQuestion: (lines: string) => `Mi revisión rápida dice: ${lines}. ¿Por dónde empiezo y cómo lo hago?`,
-    rules: "Reglas fijas con datos del juego (niveles de gema de poe2db). Sin IA.",
+    rules: "Sale de tus datos y de los datos del juego.",
     pasteTitle: "Rellénalo con una captura",
     pasteHint: "En el juego abre la hoja del personaje (tecla C) o la ventana de habilidades, pulsa Win+Shift+S, recorta y pega aquí con Ctrl+V.",
     pastePick: "o elige una imagen",
@@ -140,7 +140,7 @@ const TEXT = texts(
     missing: (list: string) => `I couldn't check: ${list}.`,
     ask: "Ask the Mentor about this",
     askQuestion: (lines: string) => `My quick review says: ${lines}. Where do I start and how?`,
-    rules: "Fixed rules with game data (gem levels from poe2db). No AI.",
+    rules: "Based on your details and game data.",
     pasteTitle: "Fill it in with a screenshot",
     pasteHint: "In game, open the character sheet (C key) or the skills window, press Win+Shift+S, crop it and paste here with Ctrl+V.",
     pastePick: "or choose an image",
@@ -595,9 +595,12 @@ export function QuickReviewCard({ profile, onAskMentor, quietWhenEmpty = false }
                       <p className="text-sm font-semibold text-foreground">{finding.title}</p>
                       <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{finding.action}</p>
                       {finding.how && finding.how.length > 0 && (
-                        <details className="mt-1.5 text-sm" data-testid={`revision-como-${finding.id}`}>
-                          <summary className="cursor-pointer text-xs font-semibold text-primary">{t.how}</summary>
-                          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted-foreground">
+                        <details className="group/como mt-0.5 text-sm" data-testid={`revision-como-${finding.id}`}>
+                          <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1 py-1 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                            {t.how}
+                            <ChevronDown className="size-4 transition-transform group-open/como:rotate-180" aria-hidden="true" />
+                          </summary>
+                          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
                             {finding.how.map((step) => (
                               <li key={step}>{step}</li>
                             ))}
@@ -609,11 +612,11 @@ export function QuickReviewCard({ profile, onAskMentor, quietWhenEmpty = false }
                 ))}
               </ol>
               {result.rest.length > 0 && !showRest && (
-                <p className="mt-3 text-xs text-muted-foreground">
+                <p className="mt-3 text-sm text-muted-foreground">
                   {t.more(result.rest.length)}{" "}
                   <button
                     type="button"
-                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                    className="-my-1.5 inline-block py-2 font-semibold text-primary underline-offset-2 hover:underline"
                     onClick={() => setShowRest(true)}
                     data-testid="revision-ver-mas"
                   >
@@ -635,11 +638,11 @@ export function QuickReviewCard({ profile, onAskMentor, quietWhenEmpty = false }
           )}
           {/* Cuando ya se piden los datos clave no se repite la lista entera de lo que falta. */}
           {result.missing.length > 0 && !(result.top.length === 0 && gapsToAsk.length > 0) && (
-            <p className="mt-3 text-xs text-muted-foreground" data-testid="revision-falta">
+            <p className="mt-3 text-sm text-muted-foreground" data-testid="revision-falta">
               {t.missing(result.missing.join(", "))}{" "}
               <button
                 type="button"
-                className="font-semibold text-primary underline-offset-2 hover:underline"
+                className="-my-1.5 inline-block py-2 font-semibold text-primary underline-offset-2 hover:underline"
                 onClick={() => goToGap(result.missingKeys[0])}
                 data-testid="revision-falta-rellenar"
               >
@@ -660,7 +663,7 @@ export function QuickReviewCard({ profile, onAskMentor, quietWhenEmpty = false }
               {t.ask}
             </Button>
           )}
-          <p className="mt-3 text-[11px] text-muted-foreground/80">{t.rules}</p>
+          <p className="mt-3 text-xs text-muted-foreground">{t.rules}</p>
       </div>
 
       {expanded && (

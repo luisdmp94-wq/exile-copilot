@@ -2,7 +2,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { itemToSpanish, type ItemTranslations } from "../shared/itemTranslation.js";
+import { itemToSpanish, withSpanishRareNames, type ItemTranslations } from "../shared/itemTranslation.js";
 import { pobContentDigests } from "../shared/pobBuild.js";
 import { ZodError } from "zod";
 import {
@@ -73,6 +73,8 @@ import {
   setJournalPrimaryEntryId,
   saveMentorThread,
   deleteVisitorData,
+  getOverlaySync,
+  overlaySyncToken,
 } from "./db/repositories.js";
 import {
   addSessionConstraint,
@@ -165,8 +167,8 @@ import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
 import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
-import { buildOverlayLink } from "./overlay/overlayLink.js";
-import { encodeOverlayLink } from "../shared/overlayLink.js";
+import { buildOverlayLink, overlaySyncIdentity } from "./overlay/overlayLink.js";
+import { encodeOverlayLink, isOverlaySyncToken } from "../shared/overlayLink.js";
 import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
   AreaBeaconSchema,
@@ -179,6 +181,7 @@ import {
   type UsageEvent,
 } from "../shared/visitStats.js";
 import { loadReleaseEvidenceCatalog } from "./releaseEvidenceCatalog.js";
+import { loadGameIcons } from "./gameIcons.js";
 import { FeaturedBuildCatalogSchema } from "../shared/featuredBuilds.js";
 import {
   logMentorAiDailyCap,
@@ -435,9 +438,12 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     const order = repairStoredSkillOrder(mentorGems, items.profile);
     // La segunda arma que «Conservar ambas» dejaba escondida pasa al juego 2.
     const tidy = tidyWeaponSets(order.profile.items);
-    const sets = tidy !== order.profile.items;
+    // Los objetos raros de un código de PoB2 importado antes del 8-12-2026
+    // se quedaron con el nombre en inglés junto a la base en español.
+    const named = withSpanishRareNames(tidy, itemTables().translations);
+    const sets = named !== order.profile.items;
     return {
-      profile: sets ? { ...order.profile, items: tidy } : order.profile,
+      profile: sets ? { ...order.profile, items: named } : order.profile,
       changed: items.repairedItemIds.length > 0 || order.changed || sets,
     };
   };
@@ -825,11 +831,12 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // con fallback degradado a fixture si no hay red. Parches desde datos versionados.
   app.get("/meta", async (_req, res, next) => {
     try {
-      const { leagues } = await ninjaClient.getLeagues();
+      const { leagues, degraded } = await ninjaClient.getLeagues();
       const leagueIds = leagues.map((l) => l.id);
       if (!leagueIds.includes("Standard")) leagueIds.push("Standard");
       res.json({
         leagues: leagueIds,
+        leaguesLive: !degraded,
         patches,
         compatibility: patchCompatibility,
         goals: ["damage", "survival", "mapping", "bossing", "balanced"],
@@ -920,7 +927,8 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   app.post("/passive-tree/advice", guidanceLimiter, (req, res, next) => {
     try {
       const body = PassiveTreeAdviceRequestSchema.parse(req.body);
-      res.json(advisePassiveTree(treeKnowledge, body));
+      // Quien empieza de cero ve el camino de su clase sin decir antes su habilidad.
+      res.json(advisePassiveTree(treeKnowledge, body, { classStarters: true }));
     } catch (err) {
       next(err);
     }
@@ -934,6 +942,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       skills: gemData.skills.map((skill) => ({ name: localizeSkill(skill, lang, gemLocale).name, tags: skill.tags })),
       fetchedAt: gemData.fetchedAt,
     });
+  });
+
+  // GET /game-icons — la ruta del icono de cada moneda, runa, esencia… en el
+  // servidor de imágenes de GGG. La web no guarda ni sirve ninguna imagen.
+  app.get("/game-icons", (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.json(loadGameIcons());
   });
 
   // GET /gems/skill-choices — todo lo que se puede tallar, con el arma de cada
@@ -1130,10 +1145,18 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   });
 
   // GET /character/demo — snapshot interno de demostración precargado
-  app.get("/character/demo", (_req, res, next) => {
+  app.get("/character/demo", (req, res, next) => {
     try {
       const raw = readFileSync(fileURLToPath(fixtureUrl("demoSnapshot.json")), "utf8");
-      const fixture = CharacterProfileSchema.parse(JSON.parse(raw));
+      const stored = CharacterProfileSchema.parse(JSON.parse(raw));
+      // El ejemplo está guardado en inglés. Con la web en español (`?lang=es`)
+      // sus piezas salen como las de un código de PoB2 importado: la base, el
+      // único y los modificadores con el texto del juego en español (8-12-2026).
+      const tables = req.query.lang === "es" ? itemTables() : null;
+      const fixture =
+        tables === null
+          ? stored
+          : { ...stored, items: stored.items.map((item) => itemToSpanish(item, tables.translations, tables.gems)) };
       // La demo no puede reutilizar un id global: si un visitante la guarda,
       // el siguiente recibiría el id de un personaje que pertenece a otra
       // sesión y el Mentor respondería «No existe ese personaje». Cada carga
@@ -1175,7 +1198,47 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const row = characterForVisitor(req.params.id, res)!;
       const profile = repairStoredProfile(CharacterProfileSchema.parse(JSON.parse(row.payload))).profile;
-      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge });
+      // La clave con la que el overlay pedirá después este personaje al día (5-12-2026).
+      const identity = overlaySyncIdentity(profile);
+      const sync = overlaySyncToken(db, anonymousSessionId(res.locals as Record<string, unknown>), identity.name, identity.className);
+      const link = buildOverlayLink(profile, { gems: mentorGems, tree: treeKnowledge }, new Date(row.updated_at), sync);
+      res.json(
+        OverlayLinkResponseSchema.parse({
+          code: encodeOverlayLink(link),
+          name: link.name,
+          level: link.level,
+          todo: link.todo.length,
+          passives: link.passives.length,
+        }),
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // GET /overlay/sync/:token — el overlay pide el personaje al día. La clave sale
+  // en el código que copia el dueño (ruta de arriba) y apunta a «el último
+  // personaje de ese visitante con este nombre y clase»: cada importación crea un
+  // personaje nuevo. Devuelve el mismo resumen, sin IA, y nada más.
+  // (5-12-2026, Luis: «he actualizado el personaje en la web pero no se actualiza el overlay».)
+  app.get("/overlay/sync/:token", guidanceLimiter, (req, res, next) => {
+    try {
+      const token = req.params.token;
+      const target = isOverlaySyncToken(token) ? getOverlaySync(db, token) : null;
+      if (target === null) throw new ApiHttpError(404, "clave-overlay-desconocida", "Esa clave del overlay no existe.");
+      let found: { profile: CharacterProfile; updatedAt: string } | null = null;
+      for (const row of listCharactersForOwner(db, target.owner_id, { offset: 0, limit: 200 })) {
+        const parsed = CharacterProfileSchema.safeParse(JSON.parse(row.payload));
+        if (!parsed.success) continue;
+        const identity = overlaySyncIdentity(parsed.data);
+        if (identity.name === target.name && identity.className === target.class_name) {
+          found = { profile: repairStoredProfile(parsed.data).profile, updatedAt: row.updated_at };
+          break;
+        }
+      }
+      if (found === null) throw new ApiHttpError(404, "personaje-overlay-borrado", "Ese personaje ya no está en la web.");
+      const link = buildOverlayLink(found.profile, { gems: mentorGems, tree: treeKnowledge }, new Date(found.updatedAt), target.token);
+      res.setHeader("Cache-Control", "no-store");
       res.json(
         OverlayLinkResponseSchema.parse({
           code: encodeOverlayLink(link),

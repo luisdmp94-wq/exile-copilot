@@ -32,6 +32,8 @@ import { loadItemModPool, poolMod, wornLineOf, type ItemModPool } from "./itemMo
 const OUT_OF_MANA: readonly RegExp[] = [
   /\b(?:sin|poco|poca|falta|faltan|faltando|corto de|corta de|justo de|justa de|escaso de|mal de) mana\b/,
   /\bse me (?:acaba|gasta|agota|va|termina|vacia) (?:todo )?el mana\b/,
+  // «¿Qué es el maná y por qué se me acaba?» (9-12-2026): el maná va delante.
+  /\bmana\b.*\bse (?:me )?(?:acaba|gasta|agota|termina|vacia)\b/,
   /\bno (?:tengo|me llega|me da|me alcanza|me dura|recupero|regenero) (?:el |suficiente |nada de |casi )*mana\b/,
   /\bmana no me (?:llega|da|alcanza|dura)\b/,
   /\bcomo (?:recupero|regenero|consigo|gano|tengo|saco|subo|sostengo|recuperar|regenerar|conseguir|ganar|tener|subir|sostener) (?:mas |el |mi |mucho )*mana\b/,

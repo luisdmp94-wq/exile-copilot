@@ -28,6 +28,8 @@ import type { GggBuildPlannerV1 } from "../../shared/gggBuildPlanner.js";
  * cobertura. Al fijar una revisión nueva se añade aquí de forma consciente.
  */
 const REGISTRY_FILES = [
+  // Vista previa de la 1.0 que GGG subió el 11-12-2026 (73854d1d): trae Duelista, Sombra y sus ascendencias.
+  { file: "passiveRegistry.73854d1d.json", evidenceId: "passive-registry.73854d1d" },
   { file: "passiveRegistry.bd87e651.json", evidenceId: "passive-registry.bd87e651" },
   { file: "passiveRegistry.1e9eb2d8.json", evidenceId: "passiveRegistry.1e9eb2d8" },
 ] as const;

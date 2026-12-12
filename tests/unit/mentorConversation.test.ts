@@ -14,6 +14,7 @@ import {
   answerLinesMarked,
   asksForAnother,
   asksForMore,
+  asksAboutGroupPlay,
   asksIfAlreadyDone,
   asksWhatIsKnown,
   buildFichas,
@@ -128,7 +129,7 @@ describe("las guías por acto como datos del Mentor", () => {
     const bosses = act.blocks.find((block) => block.id === "jefes")!;
     expect(answer).toContain(bosses.intro);
     for (const card of bosses.cards) expect(answer).toContain(card);
-    expect(answer).toContain("Guías → acto 3");
+    expect(answer).toContain("Actos → acto 3");
   });
 
   it("reconoce el acto por el nombre de un jefe y no por palabras corrientes", () => {
@@ -195,8 +196,11 @@ describe("las guías por acto como datos del Mentor", () => {
           expect(guideInQuestion(guides, question, lang)?.guide.act, question).toBe(guide.act);
           const answer = answerGuideQuestion(guides, question, lang);
           expect(answer, question).toContain(name.split(" ").at(-1)!);
-          // Ninguno es el jefe final: no sale la pelea del final.
-          expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
+          // Ninguno es el jefe final, salvo los que comparten nombre con otro acto (12-12-2026:
+          // Doryani y Tavakai también salen en el acto 6, y «Bestia» en el 5): esos llevan a su pelea.
+          const shared = ["Doryani", "Tavakai", "Bestia", "Beast"].includes(name);
+          if (shared) expect(answerFinalBossQuestion(guides, question, lang), question).not.toBeNull();
+          else expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
         }
       }
     }
@@ -750,6 +754,22 @@ describe("los cierres y las repreguntas (tarea 15)", () => {
     }
     for (const closing of ["¿En qué fase te mata?", "¿Qué otras gemas de asistencia tienes libres?", "¿Qué es lo que más te cuesta de la pelea?"]) {
       expect(asksIfAlreadyDone(closing), closing).toBe(false);
+    }
+  });
+
+  it("un cierre que pregunta por jugar en grupo no sale: de eso no hay datos (4-12-2026)", () => {
+    for (const closing of [
+      "¿Qué estilo de juego prefieres en co‑op?",
+      "¿Qué estilo de juego prefieres en co-op?",
+      "¿Juegas con amigos o en solitario?",
+      "¿Qué rol te gustaría desempeñar en el grupo?",
+      "What role do you want in a party?",
+      "Which class does your friend play?",
+    ]) {
+      expect(asksAboutGroupPlay(closing), closing).toBe(true);
+    }
+    for (const closing of ["¿En qué fase te mata?", "¿Qué equipo tienes guardado sin usar?", "¿Qué es lo que más te cuesta de la pelea?"]) {
+      expect(asksAboutGroupPlay(closing), closing).toBe(false);
     }
   });
 

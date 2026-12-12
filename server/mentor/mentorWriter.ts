@@ -39,7 +39,7 @@ import {
 } from "../../shared/supportGemAdvice.js";
 import { findSkillAnyLang, localizeSkill, localizeSupport, toSpanishGemName } from "../advice/gemLocale.js";
 import { damageSkillsOf } from "./damageSkills.js";
-import { asksGemsForNamedSkill, isSupportGemQuestion, skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
+import { asksGemsForNamedSkill, buildContextOf, isSupportGemQuestion, skillInQuestion, socketedIn, type GemKnowledge } from "./gemQuestion.js";
 import { foldText, guideProperWords, type GuideKnowledge } from "./guideKnowledge.js";
 
 // ---------------------------------------------------------------------------
@@ -217,7 +217,6 @@ export function topicLines(
   const en = lang === "en";
   const level = profile && profile.level > 0 ? profile.level : null;
   const maxGrade = assumedMaxGrade(level);
-  const socketed = own.flatMap((entry) => entry.supports);
   // La gema entera, con lo que da y lo que quita: así nadie tiene que adivinar el motivo.
   const supportLine = (support: GemSupport): string => {
     const shown = localizeSupport(support, lang, gems.locale);
@@ -230,12 +229,14 @@ export function topicLines(
   for (const skill of targets) {
     const shown = localizeSkill(skill, lang, gems.locale);
     const carried = own.find((entry) => entry.skill.slug === skill.slug)?.supports ?? [];
+    // Solo las que ya lleva esta: desde la 0.3 una asistencia puede ir en varias habilidades.
+    const socketed = socketedIn(gems, profile, skill);
     const candidates = supportCandidates(gems.data, {
       skill,
       maxGrade,
       attributes: ALL_ATTRIBUTES,
       socketed,
-      build: profile?.archetype ? { archetype: profile.archetype.slice(0, 200) } : null,
+      build: buildContextOf(gems, profile),
     }).map((candidate) => candidate.support);
 
     const about = en ? `the skill ${shown.name}` : `la habilidad ${shown.name}`;
@@ -680,6 +681,20 @@ export function capitalizeClosing(closing: string): string {
   return closing.replace(/^([¿¡«"\s]*)(\p{Ll})/u, (_match, lead: string, first: string) => lead + first.toUpperCase());
 }
 
+/**
+ * «¿Qué estilo de juego prefieres en co-op?»: de jugar en grupo el Mentor no
+ * tiene ningún dato, así que con la respuesta del jugador no podría hacer
+ * nada (4-12-2026, tras «what is best co-op build»). El guion de «co-op»
+ * llega a veces como guion duro: por eso el comodín.
+ */
+const GROUP_PLAY_RE =
+  /\bco.?op\b|\bcooperativ[oa]s?\b|\bduo\b|\bgrupos?\b|\bgroups?\b|\bparty\b|\bteam\b|\ben equipo\b|\bamig[oa]s?\b|\bfriends?\b|\bcompaner[oa]s?\b|\bteammates?\b|\bmultijugador\b|\bmultiplayer\b/;
+
+/** ¿El cierre pregunta por jugar con más gente, de lo que no hay datos? */
+export function asksAboutGroupPlay(closing: string): boolean {
+  return GROUP_PLAY_RE.test(foldText(closing));
+}
+
 /** ¿El cierre pregunta si ya ha hecho lo que se le acaba de proponer? */
 export function asksIfAlreadyDone(closing: string): boolean {
   return ALREADY_DONE_RE.test(foldText(closing));
@@ -889,6 +904,7 @@ export function composeWrittenAnswer(
     !isOffer(asked) &&
     !asksWhatIsKnown(asked) &&
     !asksIfAlreadyDone(asked) &&
+    !asksAboutGroupPlay(asked) &&
     !repeatsClosing(asked, mentorTurns) &&
     !strayClosing(asked, turnTopic);
   const closing = worthAsking ? capitalizeClosing(checkWrittenMessage(asked, allowed, vocabulary)) : "";

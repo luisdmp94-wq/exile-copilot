@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, Sprout } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -37,6 +37,8 @@ import type {
   Recommendation,
 } from "@shared/domain.js";
 import { isEquippedItem, readCharacterLevel, withoutSecondWeaponSet } from "@shared/domain.js";
+import { leagueHasEnded } from "@shared/leagueStatus.js";
+import { NEWCOMER_MAX_LEVEL, isNewcomerProfile } from "@shared/newcomer.js";
 import { reviewCharacter } from "@shared/quickReview.js";
 import {
   MIN_BROAD_ANALYSIS_EQUIPMENT,
@@ -65,7 +67,7 @@ import {
 } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader } from "@/components/AppHeader";
-import { ContextualMentor } from "@/components/ContextualMentor";
+import { ContextualMentor, MentorHero } from "@/components/ContextualMentor";
 import { DataPrivacyDialog } from "@/components/DataPrivacyDialog";
 import { ReportProblemDialog, ReportProblemLink } from "@/components/ReportProblemDialog";
 import { DonationLink } from "@/components/DonationLink";
@@ -76,7 +78,10 @@ import { OpenCaseEvidence } from "@/components/OpenCaseEvidence";
 import { OpenCaseRecommendation } from "@/components/OpenCaseRecommendation";
 import { ExpedienteSection } from "@/sections/ExpedienteSection";
 import { PassiveTreeCard } from "@/components/PassiveTreeCard";
+import { BuildConfigurator } from "@/components/BuildConfigurator";
+import { CharacterGuideCard } from "@/components/CharacterGuideCard";
 import { ResumeBanner } from "@/components/ResumeBanner";
+import { characterActOf } from "@/lib/resumePoint";
 import { CharacterStrip } from "@/components/CharacterStrip";
 import { MentorQuickAsk } from "@/components/MentorQuickAsk";
 import { RecommendationsSection } from "@/sections/RecommendationsSection";
@@ -243,6 +248,7 @@ function OverlayDoorCard({
   onOpen,
   testId,
   className,
+  plain = false,
 }: {
   title: string;
   testing: string;
@@ -252,11 +258,14 @@ function OverlayDoorCard({
   /** El botón lleva este id; la tarjeta, el mismo con «-tarjeta». */
   testId: string;
   className?: string;
+  /** En la portada va como fila, sin caja (9-12-2026: menos cajas iguales). */
+  plain?: boolean;
 }) {
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+        plain ? "fila-portada" : "rounded-xl border border-border bg-card px-4 py-3",
         className,
       )}
       aria-label={title}
@@ -359,15 +368,15 @@ const APP_TEXT = texts(
     retry: "Reintentar conexión",
     areas: "Áreas de Exile Copilot",
     dossierShort: "Personaje",
-    dossier: "Personaje y mentor",
+    dossier: "Personaje y Mentor",
     dossierHint: "Tu personaje y qué mejorar primero",
     planShort: "Plan",
     plan: "Plan y mercado",
     planHint: "Objetivo, presupuesto y precios",
     crafting: "Crafting",
     craftingHint: "Mejorar un objeto paso a paso",
-    guidesTitle: "Guías por acto",
-    guides: "Guías",
+    guidesTitle: "Actos: la guía de cada acto",
+    guides: "Actos",
     guidesHint: "Cómo pasar cada acto sin morir",
     pricesNote: "Los precios proceden de poe.ninja y las referencias de builds de la comunidad no están verificadas.",
     patchBlocked: (patch: string) =>
@@ -377,7 +386,7 @@ const APP_TEXT = texts(
     targetAdded: "Build añadida como objetivo",
     targetAddedDetail: "Tu personaje actual no se ha modificado.",
     regenerate: "Los datos han cambiado — vuelve a generar las recomendaciones",
-    mentorReset: "Los datos han cambiado — la conversación con el mentor se ha reiniciado",
+    mentorReset: "El Mentor empieza una conversación nueva con los datos de tu personaje.",
     completeToSave: "Completa tu personaje antes de guardar esta acción",
     completeToCheck: "Completa tu personaje antes de comprobar esta mejora",
     missing: (what: string) => `Faltan ${what}.`,
@@ -391,17 +400,22 @@ const APP_TEXT = texts(
     noCountOff: "Este navegador vuelve a contar en las estadísticas.",
     craftingRunning: "Crafting en curso",
     craftingChecking: (action: string, item: string) =>
-      `Estás comprobando ${action} en ${item}. El preflight y el resultado viven en el banco de Crafting para no duplicar la sesión.`,
+      `Estás comprobando ${action} en ${item}. La comprobación previa y el resultado están en el banco de Crafting para no duplicar la sesión.`,
     craftingContinue: "Continuar en Crafting",
     planLoading: "Preparando el plan y el mercado…",
     guidesLoading: "Abriendo las guías…",
     planTitle: "Decide el rumbo antes de gastar",
-    moreQuestions: "Otras dudas de cada partida",
+    planTooEarly: (level: number) =>
+      `A nivel ${level} esto aún no te hace falta: son builds para el final del juego. Ahora lo tuyo es el árbol y la guía de tu acto.`,
+    planGoCharacter: "Ir a mi personaje",
     doorTitle: "Pregúntale al Mentor de PoE2",
     doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
     doorPlaceholder: "Escribe tu duda",
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
     doorCharacter: "Enseñarle mi personaje",
+    doorZero: "Empiezo de cero",
+    // «Primero enseña a usarla» (el hermano de Luis, 7-12-2026): qué va a pasar, en tres pasos cortos.
+    doorZeroSteps: ["Dime tu clase y tu nivel.", "Te pinto tu camino en el árbol de pasivas.", "Pregúntale al Mentor lo que no entiendas."],
     doorGuide: "Guía de tu acto",
     doorOverlay: "Overlay de Exile Copilot",
     doorOverlayTesting: "En pruebas",
@@ -409,8 +423,6 @@ const APP_TEXT = texts(
     doorOverlayGo: "Ver y descargar",
     doorMore: "Más herramientas",
     askBuild: "Monta tu build",
-    askGem: "¿Qué gema de asistencia pongo?",
-    askPiece: "Compara una pieza",
     savedStep: "Siguiente paso guardado",
     openFollowUp: "Abrir seguimiento",
     unknownPatch: "Desconocido",
@@ -421,7 +433,7 @@ const APP_TEXT = texts(
     sheetNewTitle: "Crear personaje",
     sheetImportTitle: "Añadir tu personaje",
     sheetEditTitle: "Editar personaje",
-    sheetMemoryText: "Guarda este personaje para que el mentor pueda recordar próximos pasos y sesiones.",
+    sheetMemoryText: "Guarda este personaje para que el Mentor pueda recordar próximos pasos y sesiones.",
     sheetItemText: "Pega la pieza copiada en PoE2. Al analizarla pasas a Crafting con ella.",
     sheetNewText: "Completa únicamente lo que sabes. Los datos desconocidos pueden quedarse vacíos.",
     sheetImportText: "Trae tu personaje actual desde Path of Building 2. Los archivos .build de objetivo se importan en Plan y mercado.",
@@ -446,8 +458,8 @@ const APP_TEXT = texts(
     planHint: "Goal, budget and prices",
     crafting: "Crafting",
     craftingHint: "Improve an item step by step",
-    guidesTitle: "Act guides",
-    guides: "Guides",
+    guidesTitle: "Acts: the guide for each act",
+    guides: "Acts",
     guidesHint: "How to get through each act alive",
     pricesNote: "Prices come from poe.ninja, and community build references are not verified.",
     patchBlocked: (patch: string) =>
@@ -457,7 +469,7 @@ const APP_TEXT = texts(
     targetAdded: "Build added as your target",
     targetAddedDetail: "Your current character hasn't changed.",
     regenerate: "Your data changed — generate the recommendations again",
-    mentorReset: "Your data changed — the mentor conversation was restarted",
+    mentorReset: "The Mentor starts a new conversation with your character's details.",
     completeToSave: "Complete your character before saving this action",
     completeToCheck: "Complete your character before checking this upgrade",
     missing: (what: string) => `Missing: ${what}.`,
@@ -476,12 +488,16 @@ const APP_TEXT = texts(
     planLoading: "Getting the plan and market ready…",
     guidesLoading: "Opening the guides…",
     planTitle: "Pick your direction before spending",
-    moreQuestions: "Other questions every run has",
+    planTooEarly: (level: number) =>
+      `At level ${level} you don't need this yet: these are endgame builds. For now, follow your tree and your act guide.`,
+    planGoCharacter: "Go to my character",
     doorTitle: "Ask the PoE2 Mentor",
     doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
     doorPlaceholder: "Type your question",
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
     doorCharacter: "Show it my character",
+    doorZero: "I'm starting from scratch",
+    doorZeroSteps: ["Tell me your class and level.", "I'll draw your path on the passive tree.", "Ask the Mentor whatever you don't get."],
     doorGuide: "Your act's guide",
     doorOverlay: "Exile Copilot overlay",
     doorOverlayTesting: "In testing",
@@ -489,8 +505,6 @@ const APP_TEXT = texts(
     doorOverlayGo: "See and download",
     doorMore: "More tools",
     askBuild: "Build your own",
-    askGem: "Which support gem should I use?",
-    askPiece: "Compare an item",
     savedStep: "Saved next step",
     openFollowUp: "Open follow-up",
     unknownPatch: "Unknown",
@@ -501,7 +515,7 @@ const APP_TEXT = texts(
     sheetNewTitle: "Create a character",
     sheetImportTitle: "Add your character",
     sheetEditTitle: "Edit your character",
-    sheetMemoryText: "Save this character so the mentor can remember your next steps and sessions.",
+    sheetMemoryText: "Save this character so the Mentor can remember your next steps and sessions.",
     sheetItemText: "Paste the item you copied in PoE2. Once it's read you go to Crafting with it.",
     sheetNewText: "Fill in only what you know. Anything you don't know can stay empty.",
     sheetImportText: "Bring your current character over from Path of Building 2. Target .build files are imported in Plan & market.",
@@ -569,7 +583,7 @@ export default function App() {
   // Elemento que abrió el detalle: puede ser un hueco del paperdoll o el botón
   // «Ver el objeto evaluado» del caso. Al cerrar se le devuelve el foco.
   const dialogTriggerRef = useRef<HTMLElement | null>(null);
-  // Guía abierta en «Guías». Cada una tiene su dirección (/guias/acto-2) para
+  // Guía abierta en «Actos». Cada una tiene su dirección (/guias/acto-2) para
   // poder enlazarla y abrirla directamente.
   const [guideSlug, setGuideSlug] = useState(
     () =>
@@ -611,6 +625,8 @@ export default function App() {
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   /** true = el alta corta completa el personaje cargado en vez de crear otro. */
   const [quickCompleting, setQuickCompleting] = useState(false);
+  // «Monta tu build», dentro de «Guía de tu personaje»: plegado hasta que se pide.
+  const [buildOpen, setBuildOpen] = useState(false);
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
   /** «Añadir equipo» se abrió desde un hueco del juego de armas 2. */
   const [gearSecondSet, setGearSecondSet] = useState(false);
@@ -720,6 +736,11 @@ export default function App() {
   const mentor = useMentor();
   // Lo que el jugador ya contestó en la revisión rápida (se relee al cambiar).
   const quickReviewForm = useQuickReviewForm(character.profile);
+  // «Sigues por aquí» lleva al acto del personaje: el que dijo en la revisión rápida o el de su nivel.
+  const characterAct = useMemo(() => {
+    const review = quickReviewInput({ ...quickReviewForm });
+    return characterActOf(review.act, review.level);
+  }, [quickReviewForm]);
   // El personaje que ven el motor y el Mentor: el guardado más esas respuestas
   // (nivel, habilidad principal, resistencias). Ver `profileWithQuickReview`.
   const engineProfile = useMemo(
@@ -740,6 +761,8 @@ export default function App() {
   );
   // Solo cuenta como equipo lo que lleva puesto, no la pieza que está mirando.
   const wornItemCount = character.profile?.items.filter(isEquippedItem).length ?? 0;
+  // Recién creado: sin equipo y de nivel bajo. Su entrada es «Guía de tu personaje».
+  const newcomerProfile = isNewcomerProfile(character.profile ?? null);
   const characterJournal =
     character.profile && journal.journal?.characterId === character.profile.id
       ? journal.journal
@@ -873,6 +896,26 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [character.profile?.id]);
 
+  // Liga que ya terminó (el personaje guardado aún la nombra): los precios
+  // pasan a la primera liga en curso. La ficha no se toca: el editor lo avisa
+  // y el jugador elige la suya.
+  useEffect(() => {
+    return deferEffect(() => {
+      if (meta && leagueHasEnded(league, meta)) setLeague(meta.leagues[0]);
+    });
+  }, [league, meta]);
+
+  // Si el jugador cambia la liga en la ficha, los precios la siguen.
+  const profileLeague = character.profile?.league;
+  useEffect(() => {
+    return deferEffect(() => {
+      if (profileLeague && meta?.leagues.includes(profileLeague)) setLeague(profileLeague);
+    });
+    // Solo al cambiar la liga de la ficha: la lista de ligas no debe deshacer
+    // lo que el jugador elija después en el mercado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileLeague]);
+
   // El parche del personaje manda: si el jugador lo corrige en el expediente,
   // las peticiones dejan de usar el anterior (el servidor rechaza mezclarlos).
   const profilePatch = character.profile?.patch;
@@ -982,6 +1025,9 @@ export default function App() {
         ),
       )
     : null;
+  // Hasta saber si la liga guardada sigue en curso no se recupera el hilo: se
+  // recuperaría con la liga vieja y se tiraría un instante después.
+  const leagueSettled = !metaLoading && !leagueHasEnded(league, meta);
   useEffect(() => {
     // Durante la restauración inicial el perfil todavía puede ser null durante
     // un render. Esperamos a disponer de la clave canónica antes de comparar;
@@ -991,6 +1037,7 @@ export default function App() {
       currentMentorInputsKey !== null &&
       !character.restoring &&
       !characterJournalLoading &&
+      leagueSettled &&
       league.length > 0 &&
       patch.length > 0 &&
       mentorThreadKey !== currentMentorInputsKey
@@ -1005,6 +1052,7 @@ export default function App() {
       currentMentorInputsKey !== null &&
       !character.restoring &&
       !characterJournalLoading &&
+      leagueSettled &&
       league.length > 0 &&
       patch.length > 0
     ) {
@@ -1016,6 +1064,7 @@ export default function App() {
     character.restoring,
     characterJournalLoading,
     league,
+    leagueSettled,
     patch,
     character.persisted,
     character.profile,
@@ -1327,11 +1376,33 @@ export default function App() {
     scrollToWhenPainted('[data-testid="asistencia"]');
   };
 
-  /** Abre «Monta tu build», la primera herramienta de «Gemas y piezas». */
+  /** Lleva al árbol del personaje, en Personaje. */
+  const seeTree = () => {
+    navigateWorkspace("expediente");
+    scrollToWhenPainted("#arbol-pasivas");
+  };
+
+  /**
+   * Abre «Monta tu build». Con personaje vive en «Guía de tu personaje»
+   * (7-12-2026): es del personaje, no del acto. Sin personaje sigue siendo la
+   * primera herramienta de «Gemas y piezas».
+   */
   const openBuildConfigurator = () => {
+    if (character.profile) {
+      setBuildOpen(true);
+      navigateWorkspace("expediente");
+      scrollToWhenPainted('[data-testid="guia-personaje"]');
+      return;
+    }
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="monta-build"]');
+  };
+
+  /** Lleva a «Guía de tu guerrero», arriba de Personaje, sin abrir nada dentro. */
+  const openCharacterGuide = () => {
+    navigateWorkspace("expediente");
+    scrollToWhenPainted('[data-testid="guia-personaje"]');
   };
 
   /** Abre «¿Cuál de estas dos es mejor?», que vive junto al consejero de gemas. */
@@ -1873,6 +1944,7 @@ export default function App() {
             type: "profileIncomplete",
             profileName: contextualProfileName,
             missing: mentorReadiness.issues.map((issue) => (pageLang() === "en" ? issue.labelEn : issue.label).toLowerCase()),
+            newcomer: newcomerProfile,
           });
         }
       } else if (!character.restoring) {
@@ -1950,8 +2022,12 @@ export default function App() {
 
   // La bienvenida sustituye a los paneles vacíos, pero no debe aparecer mientras
   // se restaura un personaje guardado (si no, parpadearía antes de cargarlo).
+  // Si este navegador no recuerda ningún personaje, sale ya: esperar a que el
+  // servidor lo confirme pintaba «Restaurando tu último personaje…» una
+  // décima de segundo en cada visita nueva y en cada recarga (Luis, 10-12-2026).
+  const [rememberedAtLoad] = useState(hasRememberedCharacter);
   const showWelcome =
-    !hasProfile && !character.restoring && character.restorationError === null;
+    !hasProfile && (!character.restoring || !rememberedAtLoad) && character.restorationError === null;
 
   const evidenceSlot =
     selection.kind === "recommendation" || selection.kind === "journal" ? (
@@ -2145,6 +2221,7 @@ export default function App() {
                   onOpenChange={setMentorBriefingOpen}
                   title={t.doorTitle}
                   lead={t.doorLead}
+                  heroArt={<MentorHero />}
                   askSlot={
                     <MentorQuickAsk
                       examplesOnly={mentorBriefingOpen}
@@ -2172,7 +2249,33 @@ export default function App() {
                     pendingQuestion={mentorQuickQuestion}
                   />
                 </MentorBriefing>
-                <ResumeBanner onContinue={continueGuide} />
+                {/* 7-12-2026, el hermano de Luis en el móvil: no sabía por dónde
+                    entrar. «Enseñarle mi personaje» era un enlace pequeño bajo la
+                    primera pantalla. Quien empieza de cero tiene aquí su botón. */}
+                <button
+                  type="button"
+                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3 text-left transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  data-testid="portada-empiezo-de-cero"
+                  onClick={() => {
+                    setQuickCompleting(false);
+                    setQuickCreateOpen(true);
+                  }}
+                >
+                  <Sprout className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="titulo-juego block text-xl text-foreground">{t.doorZero}</span>
+                    <span className="mt-1 flex flex-col gap-0.5" data-testid="portada-como-se-usa">
+                      {t.doorZeroSteps.map((step, index) => (
+                        <span key={step} className="flex gap-2 text-sm text-muted-foreground">
+                          <span className="w-3 shrink-0 font-semibold text-primary">{index + 1}</span>
+                          <span>{step}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                </button>
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
                 {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
                     enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
                     a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
@@ -2183,11 +2286,12 @@ export default function App() {
                   go={t.doorOverlayGo}
                   onOpen={openVentanita}
                   testId="portada-ventanita"
+                  plain
                 />
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm" data-testid="portada-enlaces">
+                <div className="fila-portada flex flex-wrap items-center gap-x-5 gap-y-2 !pt-2 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="py-2 font-semibold text-primary underline-offset-4 hover:underline"
                     data-testid="portada-crear-personaje"
                     onClick={() => {
                       setQuickCompleting(false);
@@ -2198,7 +2302,7 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     data-testid="portada-guia"
                     onClick={() => {
                       setGuideSlug(DEFAULT_GUIDE_SLUG);
@@ -2209,7 +2313,7 @@ export default function App() {
                   </button>
                 </div>
                 <details
-                  className="group rounded-xl border border-border/70 bg-card/40"
+                  className="group border-t border-border/70"
                   data-testid="portada-mas"
                   open={moreToolsOpen}
                   onToggle={(event) => {
@@ -2223,11 +2327,11 @@ export default function App() {
                     }
                   }}
                 >
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-1 text-sm font-semibold text-muted-foreground marker:content-none hover:text-foreground">
                     {t.doorMore}
                     <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
-                  <div className="flex flex-col gap-4 border-t border-border/60 px-3 pb-4">
+                  <div className="flex flex-col gap-4 pb-4">
                 <WelcomePanel
                   compact
                   loadingDemo={character.busy === "demo"}
@@ -2296,7 +2400,7 @@ export default function App() {
                     preguntar), después el equipo junto a lo que frena al
                     personaje, y al final lo avanzado. En móvil el equipo va
                     antes que la conversación: sigue en la primera pantalla. */}
-                <ResumeBanner onContinue={continueGuide} className="order-0 lg:col-span-2" />
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} className="order-0 lg:col-span-2" />
                 {/* El Mentor al centro (28-11-2026): la caja para preguntar es
                     lo primero de la página, y la conversación se abre ahí
                     mismo. Va antes que «tu siguiente paso» también en móvil. */}
@@ -2328,6 +2432,7 @@ export default function App() {
                 </div>
                 <div className="order-1 lg:col-span-2">
                   <OpenCase
+                    newcomer={newcomerProfile}
                     selection={selection}
                     profileReadiness={profileReadiness}
                     sessionSlot={
@@ -2388,6 +2493,7 @@ export default function App() {
                       <RecommendationsSection
                         sectionId="seccion-recomendaciones"
                         onAddGear={() => openEditor(false, "gear")}
+                        quietReview={newcomerProfile}
                         profile={engineProfile}
                         targetDraft={targetDraft}
                         budget={budget}
@@ -2420,6 +2526,36 @@ export default function App() {
                     }
                   />
                 </div>
+
+                {character.profile && (
+                  <CharacterGuideCard
+                    // Sin equipo (quien empieza, o quien entra desde el móvil) va arriba: es su
+                    // entrada. Con equipo va justo debajo del caso (aligerar, 7-12-2026: es el
+                    // índice de la página; antes quedaba al final, tras siete pantallas).
+                    className={cn(wornItemCount === 0 ? "order-0" : "order-1", "lg:col-span-2")}
+                    profile={character.profile}
+                    buildOpen={buildOpen}
+                    onBuildOpenChange={setBuildOpen}
+                    buildSlot={
+                      <BuildConfigurator
+                        profile={character.profile}
+                        onUseSkills={character.putSkillsFirst}
+                        onSeeTree={seeTree}
+                      />
+                    }
+                    onSeeTree={seeTree}
+                    // Un solo botón para mirar una pieza: con equipo guardado se compara
+                    // con la que lleva; sin él, con otra que pegue. Antes vivía en
+                    // «Otras dudas de cada partida», que repetía el paso 3.
+                    onComparePiece={wornItemCount > 0 ? openFoundItem : openItemCompare}
+                    onSeeGems={() => {
+                      // Sin equipo, las gemas para su habilidad ya salen en esta misma página.
+                      const here = document.getElementById("gemas-habilidad");
+                      if (here) window.scrollTo({ top: here.getBoundingClientRect().top + window.scrollY - 132, behavior: "smooth" });
+                      else openGemAdvisor();
+                    }}
+                  />
+                )}
 
                 {/* Expediente: equipo, memoria de la build y acceso al editor. */}
                 {/* Sin equipo, en móvil va antes lo que ya puede decirle la web
@@ -2473,40 +2609,18 @@ export default function App() {
                   {character.profile && wornItemCount < MIN_BROAD_ANALYSIS_EQUIPMENT && (
                     <SkillGemTeaser profile={character.profile} onOpenAdvisor={openGemAdvisor} />
                   )}
-                  {/* Las dos herramientas de decisión vivían solo en Guías → Acto 1
-                      → «Gemas y piezas»: desde Personaje no se encontraban. */}
-                  {character.profile && (
-                    <section className="superficie-panel p-4 sm:p-5" data-testid="personaje-mas-dudas">
-                      <h3 className="text-sm font-semibold text-foreground">{t.moreQuestions}</h3>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" size="sm" onClick={openBuildConfigurator} data-testid="abrir-monta-build">
-                          {t.askBuild}
-                        </Button>
-                        <Button type="button" variant="outline" size="sm" onClick={openGemAdvisor}>
-                          {t.askGem}
-                        </Button>
-                        {/* Un solo botón para mirar una pieza: con equipo guardado se
-                            compara con la que lleva; sin él, con otra que pegue. */}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={wornItemCount > 0 ? openFoundItem : openItemCompare}
-                          data-testid="abrir-me-sirve"
-                        >
-                          {t.askPiece}
-                        </Button>
-                      </div>
-                    </section>
-                  )}
                   {engineProfile && (
-                    <PassiveTreeCard
-                      key={`arbol-${engineProfile.id}`}
-                      profile={engineProfile}
-                      onPasteCode={() => openEditor(false, "pob")}
-                      onSetSkill={() => openQuickReview()}
-                      onSavePassives={character.savePassives}
-                    />
+                    // Sin equipo, el árbol es lo que más puede decirle la web a
+                    // quien empieza: va antes que el formulario de «lo que te frena».
+                    <div className={cn(wornItemCount === 0 && "order-first")}>
+                      <PassiveTreeCard
+                        key={`arbol-${engineProfile.id}`}
+                        profile={engineProfile}
+                        onPasteCode={() => openEditor(false, "pob")}
+                        onChooseSkill={(name) => character.putSkillsFirst([name])}
+                        onSavePassives={character.savePassives}
+                      />
+                    </div>
                   )}
                   {/* Luis, 2-12-2026: con personaje guardado no se vuelve a la
                       portada, y la tarjeta del overlay solo estaba allí. En
@@ -2605,14 +2719,13 @@ export default function App() {
                 {/* Encabezado del área, no una caja aparte: antes era un panel
                     de 85 px de alto que solo contenía su propio título. */}
                 <header
-                  className="mb-6 flex items-center gap-3 border-b border-border/70 pb-4"
+                  className="flex items-center gap-3 border-b border-border/70 pb-4"
                   aria-labelledby="operaciones-titulo"
                 >
                   <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/40 bg-primary/10 text-primary">
                     <Compass className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="rotulo-seccion text-primary/70">Plan</p>
                     <h2
                       id="operaciones-titulo"
                       className="dossier-title text-2xl font-semibold text-foreground"
@@ -2621,9 +2734,21 @@ export default function App() {
                     </h2>
                   </div>
                 </header>
+                {/* 7-12-2026: quien empieza (nivel 3) abría Plan y veía builds de nivel 68 sin saber si eran para él. */}
+                {character.profile !== null && character.profile.level !== null && character.profile.level <= NEWCOMER_MAX_LEVEL && (
+                  <p
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+                    data-testid="plan-aun-no"
+                  >
+                    <span className="min-w-0 flex-1 basis-56">{t.planTooEarly(character.profile.level)}</span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => navigateWorkspace("expediente")}>
+                      {t.planGoCharacter}
+                    </Button>
+                  </p>
+                )}
                 {savedNextAction && (
                   <section
-                    className="mb-6 flex flex-col gap-3 rounded-md border border-primary/35 bg-primary/[0.04] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-md border border-primary/35 bg-primary/[0.04] px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                     aria-labelledby="plan-siguiente-paso-titulo"
                     data-testid="plan-siguiente-paso"
                   >
@@ -2649,7 +2774,8 @@ export default function App() {
                     </Button>
                   </section>
                 )}
-                <div className="mb-7">
+                {/* Sin margen propio: la pestaña ya separa cada bloque (gap-6); con los dos, el hueco salía doble. */}
+                <div>
                   <FeaturedBuildsSection
                     result={featuredBuilds.result}
                     loading={featuredBuilds.loading}
@@ -2698,6 +2824,7 @@ export default function App() {
                     importText={editorDrafts.pastedBuild}
                     onImportTextChange={editorDrafts.setPastedBuild}
                     onImportPlan={(content) => character.importBuild(content, activePatchId || "Desconocido", "target")}
+                    featuredCount={featuredBuilds.result?.builds.length}
                   />
                 </div>
               </Suspense>
@@ -2721,7 +2848,7 @@ export default function App() {
                 {/* El mismo encabezado que Plan: sin él cada pestaña parecía
                     una herramienta distinta. */}
                 <header
-                  className="mb-6 flex items-center gap-3 border-b border-border/70 pb-4"
+                  className="flex items-center gap-3 border-b border-border/70 pb-4"
                   aria-labelledby="crafting-area-titulo"
                   data-testid="crafting-cabecera"
                 >
@@ -2729,7 +2856,6 @@ export default function App() {
                     <Hammer className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="rotulo-seccion text-primary/70">{t.crafting}</p>
                     <h2
                       id="crafting-area-titulo"
                       className="dossier-title text-2xl font-semibold text-foreground"
@@ -2819,6 +2945,8 @@ export default function App() {
                   setQuickCreateOpen(true);
                 }}
                 onOwnSupport={(skillName, supportName) => void character.rememberSupport(skillName, supportName)}
+                onOpenCharacterGuide={openCharacterGuide}
+                onOpenBuildConfigurator={openBuildConfigurator}
                 patch={character.profile?.patch || activePatchId || "desconocido"}
                 onAskMentor={
                   character.profile
@@ -3102,9 +3230,13 @@ export default function App() {
                   league: league || meta?.leagues[0] || "Desconocida",
                   patch: patch || health?.patch.content || "Desconocido",
                 })) !== null;
-          // Sin equipo todavía no hay recomendaciones de equipo, pero la
-          // revisión rápida ya sabe qué le frena: se abre rellena.
-          if (created && !quickCompleting) openQuickReview(true);
+          // Quien empieza (nivel 12 o menos) quiere saber por dónde ir: cae en
+          // su árbol, que ya aconseja desde el inicio de su clase. A los demás
+          // se les abre la revisión rápida, que ya sabe qué les frena.
+          if (created && !quickCompleting) {
+            if (input.level !== null && input.level <= NEWCOMER_MAX_LEVEL) seeTree();
+            else openQuickReview(true);
+          }
           return created;
         }}
         onOpenFullEditor={() => {

@@ -121,10 +121,13 @@ describe("registro: resolución de pasivas y ascendencias", () => {
   });
 
   it("cada parche resuelve con su propio registro: 0.5.4f y 0.5.5 conviven", () => {
+    // El más reciente es la vista previa de la 1.0 (12-12-2026); el de la 0.5.5 sigue para su parche.
     const latest = getRegistryProvenance();
-    expect(latest.sourceCommit).toBe("bd87e6512c92b868542eddfb1ba4ea8b6dc2da36");
-    expect(latest.sourceCommitMessage).toBe("0.5.5");
-    expect(latest.testedAgainstPatch).toBe("0.5.5");
+    expect(latest.sourceCommit).toBe("73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18");
+    expect(latest.sourceCommitMessage).toBe("1.0.0 preview");
+    expect(latest.testedAgainstPatch).toBe("1.0");
+    expect(registrySupportsPatch("1.0", ["passive-registry.73854d1d"])).toBe(true);
+    expect(registrySupportsPatch("0.5.5", ["passive-registry.73854d1d"])).toBe(false);
     expect(registrySupportsPatch("0.5.5", ["passive-registry.bd87e651"])).toBe(true);
     // Una evidencia de otro parche no abre el registro nuevo, ni al revés.
     expect(registrySupportsPatch("0.5.5", ["passiveRegistry.1e9eb2d8"])).toBe(false);

@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DELETE_VISITOR_DATA_CONFIRMATION } from "../../shared/api.js";
 import { CharacterProfileSchema, ItemSchema, type Item } from "../../shared/domain.js";
 import { decodeOverlayLink, encodeOverlayLink, sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
@@ -235,5 +236,47 @@ describe("GET /character/:id/overlay-link", () => {
     });
     expect(junk.status).toBeGreaterThanOrEqual(400);
     expect(junk.status).toBeLessThan(500);
+  });
+
+  it("GET /overlay/sync/:clave trae el último personaje con ese nombre y clase, aunque la importación sea nueva", async () => {
+    // 5-12-2026, Luis: «he actualizado el personaje en la web pero no se actualiza el overlay».
+    const owner = { "x-exile-copilot-test-session": "overlay-sync" };
+    const save = (profile: object) =>
+      fetch(`${base}/character`, { method: "POST", headers: { "Content-Type": "application/json", ...owner }, body: JSON.stringify({ profile }) });
+    const first = { ...demo, id: "sync-viejo", name: "Arquera", level: 76 };
+    expect((await save(first)).status).toBe(200);
+    const copied = (await (await fetch(`${base}/character/sync-viejo/overlay-link`, { headers: owner })).json()) as { code: string };
+    const sync = decodeOverlayLink(copied.code)!.sync!;
+    expect(sync).toMatch(/^[a-f0-9]{32}$/);
+    // La misma clave cada vez que se copia.
+    const again = (await (await fetch(`${base}/character/sync-viejo/overlay-link`, { headers: owner })).json()) as { code: string };
+    expect(decodeOverlayLink(again.code)!.sync).toBe(sync);
+
+    // Otra importación del mismo personaje: id nuevo, nivel nuevo. Y uno distinto (otra clase) más reciente aún.
+    expect((await save({ ...demo, id: "sync-nuevo", name: "Arquera", level: 79 })).status).toBe(200);
+    expect((await save({ ...demo, id: "sync-otro", name: "Arquera", ascendancy: "Otra clase", level: 90 })).status).toBe(200);
+    // Sin cookie: el overlay no tiene la del navegador.
+    const fresh = await fetch(`${base}/overlay/sync/${sync}`, { headers: { "x-exile-copilot-test-session": "overlay-programa" } });
+    expect(fresh.status).toBe(200);
+    const link = decodeOverlayLink(((await fresh.json()) as { code: string }).code)!;
+    expect(link.level).toBe(79);
+    expect(link.sync).toBe(sync);
+
+    // Clave inventada o con mala forma: nada.
+    expect((await fetch(`${base}/overlay/sync/${"0".repeat(32)}`)).status).toBe(404);
+    expect((await fetch(`${base}/overlay/sync/hola`)).status).toBe(404);
+    // Al borrar sus datos, la clave deja de valer.
+    const wipe = await fetch(`${base}/visitor/data`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", ...owner },
+      body: JSON.stringify({ confirmation: DELETE_VISITOR_DATA_CONFIRMATION }),
+    });
+    expect(wipe.status).toBe(200);
+    expect((await fetch(`${base}/overlay/sync/${sync}`)).status).toBe(404);
+  });
+
+  it("el código hecho desde un código de PoB2 no lleva clave: no hay personaje en la web que seguir", () => {
+    expect(buildOverlayLink(demo, { gems, tree }, TODAY).sync).toBeUndefined();
+    expect(sanitizeOverlayLink({ ...LINK, sync: "no-es-una-clave" })!.sync).toBeUndefined();
   });
 });

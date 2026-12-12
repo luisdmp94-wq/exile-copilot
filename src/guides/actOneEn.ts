@@ -194,7 +194,8 @@ export const ACT_ONE_GUIDE_EN: ActGuide = {
         { title: "Act 2", text: "−10%" },
         { title: "Act 3", text: "−20%" },
         { title: "Act 4", text: "−30%" },
-        { title: "Acts 5 and 6", text: "not confirmed" },
+        { title: "Act 5", text: "−40%" },
+        { title: "Act 6", text: "−50%" },
         { title: "Maps", text: "−60%" },
       ],
       tips: [

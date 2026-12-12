@@ -79,13 +79,13 @@ const TEXT = texts(
       cancelled: "Cancelada",
     } as Record<JournalEntryStatus, string>,
     manualSourceLabel: "Seguimiento indicado por el jugador",
-    noCharacterTitle: "El mentor necesita conocer a tu personaje",
+    noCharacterTitle: "El Mentor necesita conocer a tu personaje",
     noCharacterBody:
       "Carga o importa un personaje. Después podrá recordar decisiones, experimentos, crafts y el siguiente paso pendiente.",
-    loadErrorTitle: "No se pudo cargar la memoria del mentor",
+    loadErrorTitle: "No se pudo cargar la memoria del Mentor",
     noActiveTitle: "No hay un siguiente paso activo",
     noActiveBody:
-      "Guarda una recomendación como próxima acción o crea un seguimiento en «Historial de decisiones». El mentor mantendrá una sola acción principal cada vez.",
+      "Guarda una recomendación como próxima acción o crea un seguimiento en «Historial de decisiones». El Mentor mantendrá una sola acción principal cada vez.",
     createManual: "Crear seguimiento manual",
     kindField: "Tipo",
     titleField: "Título",
@@ -136,13 +136,13 @@ const TEXT = texts(
       cancelled: "Cancelled",
     } as Record<JournalEntryStatus, string>,
     manualSourceLabel: "Follow-up set by the player",
-    noCharacterTitle: "Your mentor needs to know your character",
+    noCharacterTitle: "Your Mentor needs to know your character",
     noCharacterBody:
       "Load or import a character. Then it can remember decisions, experiments, crafts and your pending next step.",
-    loadErrorTitle: "Couldn't load your mentor's memory",
+    loadErrorTitle: "Couldn't load your Mentor's memory",
     noActiveTitle: "No active next step",
     noActiveBody:
-      "Save a recommendation as your next action, or create a follow-up in “Decision history”. Your mentor keeps only one main action at a time.",
+      "Save a recommendation as your next action, or create a follow-up in “Decision history”. Your Mentor keeps only one main action at a time.",
     createManual: "Create a follow-up by hand",
     kindField: "Type",
     titleField: "Title",

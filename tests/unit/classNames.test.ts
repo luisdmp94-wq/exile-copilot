@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASCENDANCY_SPANISH, ascendancyInSpanish, classInSpanish } from "../../shared/classNames.js";
+import { ASCENDANCY_SPANISH, ascendancyIn, ascendancyInEnglish, ascendancyInSpanish, classIn, classInEnglish, classInSpanish } from "../../shared/classNames.js";
 import { ASCENDANCY_FROM_SPANISH } from "../../shared/pobBuild.js";
 
 const plain = (text: string) =>
@@ -22,6 +22,21 @@ describe("clases y ascendencias en español", () => {
     expect(classInSpanish("Templar")).toBe("Templar");
     expect(ascendancyInSpanish("Liche")).toBe("Liche");
     expect(ascendancyInSpanish("")).toBe("");
+  });
+
+  it("y al revés: con la web en inglés, un personaje creado en español sale en inglés (8-12-2026)", () => {
+    expect(classInEnglish("Hechicera")).toBe("Sorceress");
+    expect(classInEnglish("hechicera")).toBe("Sorceress");
+    expect(classInEnglish("Sorceress")).toBe("Sorceress");
+    expect(classInEnglish("Desconocida")).toBe("Desconocida");
+    expect(ascendancyInEnglish("Legionario gemita")).toBe("Gemling Legionnaire");
+    expect(ascendancyInEnglish("Titan")).toBe("Titan");
+    expect(classIn("en", "Mercenario")).toBe("Mercenary");
+    expect(classIn("es", "Mercenary")).toBe("Mercenario");
+    expect(ascendancyIn("en", "Liche")).toBe("Lich");
+    expect(ascendancyIn("es", "Lich")).toBe("Liche");
+    // Ida y vuelta: ninguna se pierde por el camino.
+    for (const [english, spanish] of Object.entries(ASCENDANCY_SPANISH)) expect(ascendancyInEnglish(spanish), spanish).toBe(english);
   });
 
   it("dice lo mismo que la tabla con la que la web lee las ascendencias en español", () => {

@@ -296,7 +296,7 @@ describe("mentor contextual", () => {
     expect(cue.message).toContain("2 líneas protegidas");
     expect(cue.message).toContain("1 condición de parada");
     expect(cue.message).toContain("Orbe exaltado");
-    expect(cue.message).toContain("preflight están completos");
+    expect(cue.message).toContain("la comprobación previa están completos");
     expect(cue.message).toContain("Fase: cierre del craft");
     expect(cue.message).toContain("2 intentos registrados");
     expect(cue.message).toContain("resultado aprovechable");

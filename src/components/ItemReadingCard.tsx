@@ -107,7 +107,7 @@ export function ItemReadingCard({
 
       {reading.lines.length > 0 && (
         <details className="mt-2" data-testid="lectura-pieza-lineas">
-          <summary className="cursor-pointer text-xs font-medium text-primary">{t.lines(reading.lines.length)}</summary>
+          <summary className="cursor-pointer py-1.5 text-xs font-medium text-primary">{t.lines(reading.lines.length)}</summary>
           <ul className="mt-2 flex flex-col gap-2">
             {reading.lines.map((line) => (
               <li key={line.id} className="min-w-0" data-family={line.family}>
