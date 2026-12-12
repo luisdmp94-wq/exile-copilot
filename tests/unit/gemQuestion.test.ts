@@ -69,6 +69,16 @@ describe("de qué habilidad habla la pregunta", () => {
     expect(found?.skill.name).toBe("Descarga de caos");
   });
 
+  it("si dice el final del nombre y solo una habilidad lo tiene, esa (Luis en la web, 12-12-2026)", () => {
+    const question = normalizeQuestion("Que gemas de asistencia con la 1.0 puedo usar en estallido venenoso");
+    const found = skillInQuestion(gems, question, null);
+    expect(found?.how).toBe("named");
+    expect(found?.skill.name).toBe("Flecha de estallido venenoso");
+    expect(ask("Que gemas de asistencia con la 1.0 puedo usar en estallido venenoso", null as never)).toContain("Veneno intensificado");
+    // Una sola palabra no basta: «estallido» lo llevan varias.
+    expect(skillInQuestion(gems, normalizeQuestion("asistencias para estallido"), null)).toBeNull();
+  });
+
   it("si no dice ninguna, la principal del personaje", () => {
     const found = skillInQuestion(gems, normalizeQuestion("qué gema de asistencia me pongo"), witch());
     expect(found?.how).toBe("main");

@@ -149,6 +149,30 @@ export function skillInQuestion(
   }
   if (named) return { skill: named, how: "named", others: [] };
 
+  // 1b) Dice el final del nombre, sin lo de delante: «estallido venenoso» por
+  // «Flecha de estallido venenoso» (12-12-2026, Luis en la web). Vale si ese
+  // final tiene al menos dos palabras que cuentan y solo una habilidad lo tiene.
+  let tailLength = 0;
+  const tailSkills = new Set<GemSkill>();
+  for (const skill of gems.data.skills) {
+    for (const name of [skill.name, localizeSkill(skill, "en", gems.locale).name]) {
+      const words = normalizeQuestion(name).split(" ");
+      for (let start = 1; start < words.length; start += 1) {
+        const tail = words.slice(start);
+        if (tail.filter((word) => word.length >= 4 && !STOP_WORDS.has(word)).length < 2) break;
+        const text = tail.join(" ");
+        if (!padded.some((question) => question.includes(` ${text} `))) continue;
+        if (text.length > tailLength) {
+          tailLength = text.length;
+          tailSkills.clear();
+        }
+        if (text.length === tailLength) tailSkills.add(skill);
+        break;
+      }
+    }
+  }
+  if (tailSkills.size === 1) return { skill: [...tailSkills][0]!, how: "named", others: [] };
+
   // 2) No lo dice bien («disparo de caos»): la del personaje que más palabras comparte.
   const own = (profile?.skills ?? [])
     .map((setup) => findSkillAnyLang(gems.data, gems.locale, setup.mainSkill || setup.label))
