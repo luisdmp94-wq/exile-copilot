@@ -34,8 +34,9 @@ describe("gemas en inglés", () => {
     // Desde el 2-12-2026 va antes la que sube el daño siempre («un 35% más de
     // daño») que la que lo sube con condición («Agonía intensa»: solo contra
     // enemigos con la vida llena).
-    expect(spanish.recommended?.name).toBe("Lanzamiento calculado");
-    expect(english.recommended?.name).toBe("Considered Casting");
+    // En la 1.0 «Acritud» también da más daño («un 20% más de daño degenerativo»), sin pega: va primera.
+    expect(spanish.recommended?.name).toBe("Acritud");
+    expect(english.recommended?.name).toBe("Acrimony");
     expect(english.skill.name).toBe("Essence Drain");
     expect(english.recommended?.reason).toMatch(/Essence Drain/);
     expect(english.recommended?.reason).not.toMatch(/Drenar|encaja/);

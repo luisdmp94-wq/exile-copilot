@@ -1,7 +1,7 @@
 {
-  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10",
-  "patch": "0.5.5.10",
-  "fetchedAt": "2026-12-04",
+  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4",
+  "patch": "1.0.0.2.4",
+  "fetchedAt": "2026-12-12",
   "currencies": {
     "Scroll_of_Wisdom": {
       "source": "Metadata/Items/Currency/CurrencyIdentification",
@@ -322,11 +322,11 @@
     "ItemRarity": {
       "es": {
         "title": "Rareza de objetos",
-        "text": "Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones). Las clases de objetos que no tienen estas rarezas, como los objetos monetarios, tienen una rareza individual para cada objeto. Los objetos mágicos pueden tener 2 modificadores: un prefijo y un sufijo. Los objetos raros pueden tener hasta 6 modificadores: 3 prefijos y 3 sufijos. Los enemigos más poderosos y peligrosos tienen mayor probabilidad de dar objetos más raros."
+        "text": "Los objetos pueden ser normales (grises), mágicos (azules), raros (amarillos) o únicos (marrones). Las clases de objetos que no tienen estas rarezas, como los objetos monetarios, tienen una rareza individual para cada objeto. Los objetos mágicos pueden tener hasta 2 modificadores: 1 prefijo y 1 sufijo. Los objetos raros pueden tener hasta 6 modificadores: 3 prefijos y 3 sufijos. Los enemigos más poderosos y peligrosos tienen mayor probabilidad de dar objetos más raros."
       },
       "en": {
         "title": "Item Rarity",
-        "text": "Items can be Normal (grey), Magic (blue), Rare (yellow) or Unique (brown). Item Classes which do not have these rarities, such as Currency, have individual rarity for each item. Magic items can have 2 Modifiers; a Prefix and a Suffix. Rare items can have up to 6 Modifiers; 3 Prefixes and 3 Suffixes. More powerful and dangerous enemies are more likely to drop rarer Items."
+        "text": "Items can be Normal (grey), Magic (blue), Rare (yellow) or Unique (brown). Item Classes which do not have these rarities, such as Currency, have individual rarity for each item. Magic items can have up to 2 Modifiers — 1 Prefix and 1 Suffix. Rare items can have up to 6 Modifiers — 3 Prefixes and 3 Suffixes. More powerful and dangerous enemies are more likely to drop rarer Items."
       }
     },
     "Quality": {
@@ -352,11 +352,11 @@
     "Charm": {
       "es": {
         "title": "Viales",
-        "text": "Los viales son objetos protectores que puedes equipar para que activen automáticamente un efecto defensivo cuando se cumpla una determinada condición. De forma similar a los frascos, los viales requieren cargas para poder activarse, que se obtienen matando monstruos. Los monstruos otorgan cargas equivalentes a la mitad de su poder de monstruo. También puedes rellenar totalmente los viales interactuando con los puntos de control y los pozos. La cantidad máxima de espacios para viales está limitada a 3."
+        "text": "Los viales son objetos protectores que se usan automáticamente para otorgar un efecto defensivo cuando se cumple una determinada condición. De forma similar a los frascos, los viales requieren cargas para usarse, que se obtienen matando monstruos. Los monstruos otorgan cargas equivalentes a la mitad de su poder de monstruo. También puedes rellenar totalmente los viales interactuando con los puntos de control y los pozos. La cantidad máxima de espacios para viales está limitada a 3."
       },
       "en": {
         "title": "Charms",
-        "text": "Charms are protective trinkets you can equip that automatically trigger a defensive effect when a specific condition is met. Similar to Flasks, Charms require charges to trigger. Charm charges can be regained by killing monsters, granting charges equal to half of the monster's Power. Checkpoints and Wells completely recharge Charms when activated. The maximum number of Charm slots is capped at 3."
+        "text": "Charms are protective trinkets that are used automatically to grant a defensive effect when a specific condition is met. Similar to Flasks, Charms require charges to be used. Charm charges can be regained by killing monsters, granting charges equal to half of the monster's Power. Checkpoints and Wells completely recharge Charms when activated. The maximum number of Charm slots is capped at 3."
       }
     },
     "Block": {
@@ -402,11 +402,11 @@
     "Poison": {
       "es": {
         "title": "Veneno",
-        "text": "El veneno es un estado alterado que inflige daño de caos degenerativo y dura 2 segundos por defecto. El daño del veneno atraviesa el escudo de energía. El daño físico y de caos de los impactos contribuye a la magnitud del veneno. El daño no contribuye a la probabilidad de envenenar, así que no se puede aplicar veneno sin una fuente explícita de probabilidad de envenenar. La magnitud base del veneno es daño de caos por segundo equivalente al 20% del daño físico y de caos previo a la mitigación infligido por el impacto que lo ha aplicado. A esta magnitud no le afecta ningún modificador que afecte al daño que infliges. Los modificadores y efectos nocivos que afecten a la capacidad del enemigo para mitigar el daño (como la electrocución) pueden afectar al daño que el enemigo recibe del veneno, pero cualquier modificador de este tipo que se aplique específicamente al daño de los impactos (como la penetración) no afectará al daño del veneno."
+        "text": "El veneno es un estado alterado que inflige daño de caos degenerativo y dura 4 segundos por defecto. El daño del veneno atraviesa el escudo de energía. El daño físico y de caos de los impactos contribuye a la magnitud del veneno. El daño no contribuye a la probabilidad de envenenar, así que no se puede aplicar veneno sin una fuente explícita de probabilidad de envenenar. La magnitud base del veneno es daño de caos por segundo equivalente al 20% del daño físico y de caos previo a la mitigación infligido por el impacto que lo ha aplicado. A esta magnitud no le afecta ningún modificador que afecte al daño que infliges. Los modificadores y efectos nocivos que afecten a la capacidad del enemigo para mitigar el daño (como la electrocución) pueden afectar al daño que el enemigo recibe del veneno, pero cualquier modificador de este tipo que se aplique específicamente al daño de los impactos (como la penetración) no afectará al daño del veneno."
       },
       "en": {
         "title": "Poison",
-        "text": "Poison is an Ailment that deals Chaos damage over time, and lasts 2 seconds by default. Damage from Poison bypasses Energy Shield. Physical and Chaos damage from Hits Contribute to Poison Magnitude. Damage does not Contribute to Poison chance, so it cannot be inflicted without an explicit source of Poison chance. The base Magnitude of Poison is Chaos damage per second equal to 20% of the Pre-mitigation Physical and Chaos damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal. Modifiers and Debuffs that affect the enemy's ability to mitigate damage (such as Shock) can affect the damage the enemy takes from Poison, but any such modifiers that specifically apply to Hit damage (such as Penetration) do not affect Poison damage."
+        "text": "Poison is an Ailment that deals Chaos damage over time, and lasts 4 seconds by default. Damage from Poison bypasses Energy Shield. Physical and Chaos damage from Hits Contribute to Poison Magnitude. Damage does not Contribute to Poison chance, so it cannot be inflicted without an explicit source of Poison chance. The base Magnitude of Poison is Chaos damage per second equal to 20% of the Pre-mitigation Physical and Chaos damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal. Modifiers and Debuffs that affect the enemy's ability to mitigate damage (such as Shock) can affect the damage the enemy takes from Poison, but any such modifiers that specifically apply to Hit damage (such as Penetration) do not affect Poison damage."
       }
     },
     "LowMana": {
@@ -431,7 +431,7 @@
     }
   },
   "goldRespec": {
-    "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10: tabla GoldRespecPrices y constante AscendancyRespecCost",
+    "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4: tabla GoldRespecPrices y constante AscendancyRespecCost",
     "byLevel": [
       15,
       19,

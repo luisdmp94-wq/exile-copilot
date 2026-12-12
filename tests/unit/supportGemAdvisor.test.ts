@@ -194,16 +194,22 @@ describe("metahabilidades: llevan habilidades engarzadas, no solo asistencias", 
         "Cañón de mortero",
         "Conjuración salvaje",
         "Forma hueca",
+        // Nuevas de la 1.0.
+        "Invocar escudero",
         "Mano de Chayula",
         "Objetivos señalados",
         "Recipiente de espíritu",
         "Rugido feroz",
+        "Trampa del tejedor",
       ].sort((a, b) => a.localeCompare(b, "es")),
     );
     expect(socketedKind(findSkill(data, "Hechizo de fuego al impactar")!)).toBe("spell");
     expect(socketedKind(findSkill(data, "Cólera del Dios del trueno")!)).toBe("spell");
     expect(socketedKind(findSkill(data, "Lanzar al infligir estado alterado elemental")!)).toBe("spell");
-    expect(socketedKind(findSkill(data, "Arquero ilusorio")!)).toBe("ranged-attack");
+    // «Arquero ilusorio» se llama «Ilusión proyectada» desde la 1.0.
+    expect(findSkill(data, "Arquero ilusorio")).toBeNull();
+    expect(socketedKind(findSkill(data, "Ilusión proyectada")!)).toBe("ranged-attack");
+    expect(socketedKind(findSkill(data, "Tiradora ilusorio")!)).toBe("ranged-attack");
     expect(socketedKind(findSkill(data, "Tótem de guerrero ancestral")!)).toBe("mace-skill");
     expect(socketedKind(findSkill(data, "Contagio")!)).toBeNull();
   });
@@ -217,7 +223,8 @@ describe("metahabilidades: llevan habilidades engarzadas, no solo asistencias", 
   });
 
   it("a Blasfemia le recomienda lo que hace más fuerte la maldición, no daño en área", async () => {
-    const answer = await adviseSupportGem(data, BLASPHEMY, null);
+    // En la 1.0 «Maldición mejorada» es de grado V (antes I): por debajo no hay nada que refuerce la maldición.
+    const answer = await adviseSupportGem(data, { ...BLASPHEMY, maxGrade: 5 }, null);
     const offered = [answer.recommended?.name, ...answer.alternatives.map((option) => option.name)];
 
     expect(answer.recommended?.name).toBe("Maldición mejorada");

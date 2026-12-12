@@ -338,7 +338,9 @@ function createsMinions(skill: GemSkill): boolean {
 
 /** Lo que la asistencia quita («no pueden quemar»), en español o en inglés. */
 // También lo que cobra: «ganan un costo de escudo de energía» (Enloquecer) no es lo que da.
-const TAKES_AWAY = /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bcannot\b|\bcan't\b|\bdeal no\b|\bgain an? [\w ]*cost\b/i;
+// En la 1.0: «ganan el 100% del costo de maná como escudo de energía extra» (Enloquecer).
+const TAKES_AWAY =
+  /\bno (?:pueden|puede|infligen)\b|\bganan un cost[eo]\b|\bganan el \d+% del cost[eo] de man[aá] como\b|\bcannot\b|\bcan't\b|\bdeal no\b|\bgain an? [\w ]*cost\b|\bgain \d+% of mana cost as\b/i;
 const LESS_DAMAGE = /\d+% menos de da[ñn]o|\d+% less\b[^|]*\bdamage\b/i;
 
 /**
@@ -382,8 +384,9 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   [/cascadeables/, (_skill, text) => text.includes("cascad")],
   [/estandarte/, (_skill, text) => text.includes("estandarte")],
   // Cargas de poder, frenesí o aguante: «recarga» y «descarga» no cuentan.
+  // «Impide que consuma cargas» («Inhibidor de cargas», 1.0) es lo contrario: se mira más abajo.
   [
-    /consum\w* cargas/,
+    /(?<!impide que )consum\w* cargas/,
     (skill) => saysInOneSentence(skill, /(?:consum|gast)\w*[^.]*cargas? de (?:poder|frenesi|aguante)/),
   ],
   [
@@ -392,7 +395,8 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   ],
   // Potenciar otra habilidad («potencia los siguientes ataques»), no una resistencia.
   [
-    /potenciar otras habilidades/,
+    // «Que pueden potenciar una cantidad específica de otras habilidades» («Incansable», 1.0).
+    /potenciar (?:otras habilidades|una cantidad)/,
     (skill) => saysInOneSentence(skill, /potencia[rn]? (?:los|tus|tu|el) (?:siguientes? )?(?:ataques?|embates?|hechizos?)/),
   ],
   [/rotura de armadura/, (_skill, text) => text.includes("armadura")],
@@ -407,7 +411,8 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   ],
   [/que no apuntan al suelo/, (skill) => !fallsFromAbove(skill) && !saysInOneSentence(skill, /\bal suelo\b/)],
   // Lo que sigue se colaba a casi todas las habilidades porque no había regla.
-  [/tiempo de detonacion|que detonan (?:cuando|despues)/, (_skill, text) => text.includes("tiempo de detonacion")],
+  // «Que detonan tras una demora» es como lo dice la 1.0 («Mecha corta»).
+  [/tiempo de detonacion|que detonan (?:cuando|despues|tras)/, (_skill, text) => text.includes("tiempo de detonacion")],
   [/habilidades de ofrenda/, (skill) => normalizeGemText(skill.name).startsWith("ofrenda")],
   [
     /consumen cadaveres/,
@@ -415,7 +420,8 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   ],
   [/momento perfecto/, (_skill, text) => text.includes("momento perfecto")],
   [/habilidades de nova/, (skill) => skill.tags.includes("Nova")],
-  [/requieren que se cumpla alguna condicion/, (skill) => skill.tags.includes("Condicional")],
+  // «Que tengan una condición de uso» es como lo dice la 1.0 («Gratificación demorada»).
+  [/requieren que se cumpla alguna condicion|condicion de uso/, (skill) => skill.tags.includes("Condicional")],
   [/que activan otras habilidades/, (skill) => skill.tags.includes("Activación")],
   [/de conjuracion/, (skill) => skill.tags.includes("Conjuración")],
   // Los datos no dicen qué habilidades se pueden usar andando: solo si lo dice su texto.
@@ -430,6 +436,16 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   [/ataques de lanza/, (_skill, text) => /\b(?:tu|la|una|de|con) lanza\b|lanzada|lanzazo|jabalina/.test(text)],
   [/ataques de arco/, (_skill, text) => /\barco\b|flecha/.test(text)],
   [/^asiste habilidades de viento/, (skill) => skill.tags.includes("Viento")],
+  // Lo nuevo de la 1.0 (11-12-2026): sin regla, cada una se ofrecía a todas las habilidades.
+  [/postura preparada/, (_skill, text) => text.includes("postura preparada")],
+  [/aplican decaimiento/, (_skill, text) => text.includes("decaimiento")],
+  [/requerir gloria/, (_skill, text) => text.includes("gloria")],
+  [/filos? enterrados?/, (_skill, text) => /filos? enterrad/.test(text)],
+  [/esbirros no muertos/, (skill) => skill.tags.includes("No muerto")],
+  [/sigilo/, (_skill, text) => text.includes("sigilo")],
+  [/hechizos infusionables/, (_skill, text) => text.includes("infusion")],
+  // La oscuridad se gana en sigilo; solo la consume quien habla de ella.
+  [/consumir la oscuridad/, (_skill, text) => /oscuridad|sigilo/.test(text)],
   // Daño degenerativo propio («por segundo»), no el de quemaduras o venenos.
   [/dano (?:de caos )?degenerativo/, (skill) => dealsDamageOverTime(skill)],
 ];
@@ -507,6 +523,8 @@ function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "")
   if (/no pueden generar cargas de frenesi/.test(everything) && saysInOneSentence(skill, /otorg\w*[^.]*cargas? de frenesi/)) {
     return false;
   }
+  // Le impide gastar las cargas de las que vive («Inhibidor de cargas» en Aluvión, 1.0).
+  if (/no pueden consumir cargas/.test(everything) && consumes(skill, "cargas? de (?:poder|frenesi|aguante)")) return false;
   // Daño cuerpo a cuerpo para algo que no pega cuerpo a cuerpo.
   if (/mas de dano (?:fisico )?cuerpo a cuerpo/.test(everything) && !tags.includes("Cuerpo a cuerpo")) return false;
   // Lo único que da es daño degenerativo propio («por segundo»): la habilidad tiene que tenerlo.
@@ -643,7 +661,12 @@ function supportApplies(support: GemSupport, skill: GemSkill, socketedText = "")
   if (support.lineage) return false;
   if (isPersistentMeta(skill)) return appliesToPersistentMeta(support, skill);
   // Los esbirros que reviven solo aceptan con seguridad asistencias de esbirros.
-  if (isPersistentMinion(skill) && !support.tags.includes("Esbirro")) return false;
+  // En la 1.0 alguna ya no lleva la etiqueta pero lo dice al presentarse
+  // («Congregación»: «asiste habilidades que invocan esbirros no muertos»).
+  const forMinions =
+    support.tags.includes("Esbirro") ||
+    /^asiste habilidades que (?:invocan|crean) esbirros/.test(normalizeGemText(support.description));
+  if (isPersistentMinion(skill) && !forMinions) return false;
   // Una asistencia de señales vale para cualquier señal: sus otras etiquetas
   // («Físico», «Hechizo») describen lo que añade, no lo que pide.
   const madeForMarks = support.tags.includes("Señal") && skill.tags.includes("Señal");
@@ -935,7 +958,10 @@ function scoreSupport(
   // nada a quien no lleva cargas ni infusiones encima, que es casi cualquier
   // novato, y la web no sabe si las lleva (caso real, 20-11-2026: «Inhibidor»
   // salía la primera para Descarga de caos). Sigue entre las que valen.
-  if (/por cada (?:tipo diferente de )?(?:cargas?|infusion[a-z]*)[^.|]*que tengas/.test(text)) score -= 4;
+  // En la 1.0 lo dicen así: «un 15% más de daño si tienes una carga» («Inhibidor de cargas»).
+  if (/por cada (?:tipo diferente de )?(?:cargas?|infusion[a-z]*)[^.|]*que tengas|mas de dano[^.|]* si tienes una (?:carga|infusion)/.test(text)) {
+    score -= 4;
+  }
   // Y una que quita daño a cambio de otra cosa, menos todavía. No cuenta si
   // lo que quita es un tipo de daño que la habilidad no hace, ni en una build
   // de veneno si lo que da a cambio es un veneno más fuerte («Veneno mortífero»).
@@ -1152,7 +1178,8 @@ const SOCKETED_KINDS: Array<[RegExp, SocketedKind]> = [
   [/maldicion engarzad/, "curse"],
   // «los hechizos engarzados» y «los hechizos de fuego engarzados».
   [/hechizos (?:de \w+ )?engarzados/, "spell"],
-  [/ataques a distancia engarzados/, "ranged-attack"],
+  // «Los ataques de proyectiles engarzados» es como lo dice la 1.0 («Ilusión proyectada»).
+  [/ataques (?:a distancia|de proyectiles) engarzados/, "ranged-attack"],
   [/habilidades de maza engarzadas/, "mace-skill"],
 ];
 

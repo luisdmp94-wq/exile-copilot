@@ -123,7 +123,7 @@ export function isSkillChoiceQuestion(normalizedQuestion: string): boolean {
  * solo valen con esa arma en la mano. «Ocultismo», «Elemental» y «Primalismo»
  * son hechizos y no atan a un arma.
  */
-const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga", "Trampa"]);
+const WEAPON_GROUPS = new Set(["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga y trampa"]);
 const WEAPON_GROUP_EN: Record<string, string> = {
   Maza: "Mace",
   Arco: "Bow",
@@ -131,8 +131,7 @@ const WEAPON_GROUP_EN: Record<string, string> = {
   Ballesta: "Crossbow",
   Bastón: "Quarterstaff",
   Espada: "Sword",
-  Daga: "Dagger",
-  Trampa: "Trap",
+  "Daga y trampa": "Dagger & Trap",
 };
 
 /** Grupo de las gemas que se tallan con una gema de espíritu sin tallar. */

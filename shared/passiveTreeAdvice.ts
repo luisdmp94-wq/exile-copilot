@@ -232,9 +232,12 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
     }
     // Las que dicen que aturden: sirve para explicar los nodos «contra enemigos aturdidos».
     if (/aturd|\bstun/.test(text)) add("stun", weight, skill.name);
-    if (/envenen|veneno|poison/.test(text)) add("poison", weight, skill.name);
-    if (/sangrad|bleed/.test(text)) add("bleed", weight, skill.name);
-    if (/ignici|ignite/.test(text)) add("ignite", weight, skill.name);
+    // Lo que solo propaga un estado no lo aplica: Contagio, en la 1.0, «cada veneno
+    // que se propaga…», y una bruja de caos no envenena (12-12-2026).
+    const applies = text.replace(/[^.]*\b(?:se propagan?|spreads?)\b[^.]*/g, "");
+    if (/envenen|veneno|poison/.test(applies)) add("poison", weight, skill.name);
+    if (/sangrad|bleed/.test(applies)) add("bleed", weight, skill.name);
+    if (/ignici|ignite/.test(applies)) add("ignite", weight, skill.name);
   }
   return { weights, skillsBy, mostlyDot: dotMain, heralds, ctx };
 }

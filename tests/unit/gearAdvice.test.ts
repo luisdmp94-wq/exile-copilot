@@ -315,11 +315,11 @@ describe("la principal es la que hace el daño, no la primera del código", () =
   it("un heraldo va siempre puesto: no es la habilidad de daño aunque lleve más asistencias", () => {
     const ranger = character({ items: [] }, [
       { name: "Heraldo de trueno", supports: ["Impulso", "Encadenamiento II"] },
-      { name: "Esquirlas galvánicas", supports: ["Impulso"] },
+      { name: "Esquirlas de estallido eléctrico", supports: ["Impulso"] },
     ]);
-    expect(damageSkillsOf(gems, ranger, "es").map((entry) => entry.name)).toEqual(["Esquirlas galvánicas"]);
+    expect(damageSkillsOf(gems, ranger, "es").map((entry) => entry.name)).toEqual(["Esquirlas de estallido eléctrico"]);
     const answer = supportsFor("¿Qué gemas de asistencia pongo?", ranger);
-    expect(answer).toContain("te contesto para la que hace tu daño, Esquirlas galvánicas.");
+    expect(answer).toContain("te contesto para la que hace tu daño, Esquirlas de estallido eléctrico.");
     expect(answer).not.toContain("También haces daño");
   });
 

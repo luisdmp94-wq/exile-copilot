@@ -115,8 +115,8 @@ describe("habilidades de inicio de Duelista y Sombra", () => {
 
   it("cada una tiene su grupo, y ese grupo tiene habilidades", () => {
     expect(starterGroupFor("Duelista")).toBe("Espada");
-    expect(starterGroupFor("Sombra")).toBe("Daga");
-    for (const group of ["Espada", "Daga", "Trampa"]) {
+    expect(starterGroupFor("Sombra")).toBe("Daga y trampa");
+    for (const group of ["Espada", "Daga y trampa"]) {
       expect(inGame, group).toContain(group);
       expect(known.has(group), group).toBe(true);
     }

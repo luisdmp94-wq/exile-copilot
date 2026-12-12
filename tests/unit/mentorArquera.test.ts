@@ -365,16 +365,16 @@ describe("«me matan mucho» ya en mapas", () => {
 
   it("nombra la pieza que más vida puede ganar, con lo que da el juego en ese hueco", () => {
     const answer = dying()!;
-    // La armadura no trae vida y el juego da hasta 214.
-    expect(mainLines(answer).join("\n")).toContain("Vida: «Ghoul Pelt» (armadura) no da nada y el juego da hasta 214.");
+    // La armadura no trae vida y el juego da hasta 250 (214 hasta la 1.0).
+    expect(mainLines(answer).join("\n")).toContain("Vida: «Ghoul Pelt» (armadura) no da nada y el juego da hasta 250.");
     const detail = splitMentorAnswer(answer).detail!;
-    expect(detail).toContain("El cinturón, «Chimeric Clasp»: 124 de vida (el juego da hasta 174); sin resistencias.");
-    expect(detail).toContain("El casco, «Pain Visor»: 112 de vida (el juego da hasta 174); 35 % de fuego, 37 % de hielo y 26 % de rayo.");
+    expect(detail).toContain("El cinturón, «Chimeric Clasp»: 124 de vida (el juego da hasta 179); sin resistencias.");
+    expect(detail).toContain("El casco, «Pain Visor»: 112 de vida (el juego da hasta 179); 35 % de fuego, 37 % de hielo y 26 % de rayo.");
   });
 
   it("una pieza sin resistencias es la más fácil de cambiar, y lo dice", () => {
     const capped = evasive({ resistances: { fire: 75, cold: 75, lightning: 75, chaos: 8 }, items: ARCHER_GEAR.filter((item) => item.slot !== "body" && item.slot !== "amulet") });
-    expect(mainLines(dying(capped)!)[1]).toBe("• Vida: «Chimeric Clasp» (cinturón) da 124 y el juego da hasta 174. No lleva resistencias: es la más fácil de cambiar.");
+    expect(mainLines(dying(capped)!)[1]).toBe("• Vida: «Chimeric Clasp» (cinturón) da 124 y el juego da hasta 179. No lleva resistencias: es la más fácil de cambiar.");
   });
 
   it("los guantes únicos no entran en la cuenta", () => {

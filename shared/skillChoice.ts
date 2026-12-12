@@ -14,7 +14,7 @@ import { exportClassName } from "./passiveTree.js";
 import { GemAttributeSchema, type AdviceLang } from "./supportGemAdvice.js";
 
 // «Espada», «Daga» y «Trampa» son de la 1.0 (Duelista y Sombra).
-export const WEAPON_GROUPS = ["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga", "Trampa"] as const;
+export const WEAPON_GROUPS = ["Maza", "Arco", "Lanza", "Ballesta", "Bastón", "Espada", "Daga y trampa"] as const;
 export type WeaponGroup = (typeof WEAPON_GROUPS)[number];
 export const SPELL_GROUPS = ["Elemental", "Ocultismo", "Primalismo"] as const;
 export type SpellGroup = (typeof SPELL_GROUPS)[number];
@@ -32,8 +32,7 @@ export const GROUP_LABEL: Record<AdviceLang, Record<string, string>> = {
     Ballesta: "ballesta",
     Bastón: "bastón",
     Espada: "espada",
-    Daga: "daga",
-    Trampa: "trampa",
+    "Daga y trampa": "daga y trampa",
     Elemental: "elemental",
     Ocultismo: "ocultismo",
     Primalismo: "primalismo",
@@ -46,8 +45,7 @@ export const GROUP_LABEL: Record<AdviceLang, Record<string, string>> = {
     Ballesta: "crossbow",
     Bastón: "quarterstaff",
     Espada: "sword",
-    Daga: "dagger",
-    Trampa: "trap",
+    "Daga y trampa": "dagger and trap",
     Elemental: "elemental",
     Ocultismo: "occult",
     Primalismo: "primal",
@@ -72,8 +70,7 @@ const WEAPON_WORDS: ReadonlyArray<{ group: WeaponGroup; pattern: RegExp }> = [
   { group: "Bastón", pattern: / (baston|bastones|quarterstaff|quarterstaves) / },
   { group: "Maza", pattern: / (mazas?|mazos?|martillos?|garrotes?|maces?|mauls?|hammers?|clubs?) / },
   { group: "Espada", pattern: / (espadas?|espadones?|mandobles?|swords?|greatswords?) / },
-  { group: "Daga", pattern: / (dagas?|punales?|daggers?) / },
-  { group: "Trampa", pattern: / (trampas?|traps?) / },
+  { group: "Daga y trampa", pattern: / (dagas?|punales?|daggers?|trampas?|traps?) / },
 ];
 /** Armas de quien lanza hechizos: no atan a ninguna habilidad de arma. */
 const CASTER_WORDS = / (baculos?|varitas?|cetros?|staff|staves|wands?|sceptres?|scepters?) /;
@@ -155,9 +152,9 @@ export const CLASS_STARTER_GROUP: Readonly<Record<string, WeaponGroup | SpellGro
   Witch: "Ocultismo",
   Sorceress: "Elemental",
   Druid: "Primalismo",
-  // 1.0: del avance de poe2db hasta que lleguen los archivos del juego (`server/advice/gemPreview.ts`).
+  // 1.0: los grupos del juego («Sword» y «Dagger & Trap»), leídos el 11-12-2026.
   Duelist: "Espada",
-  Shadow: "Daga",
+  Shadow: "Daga y trampa",
 };
 
 /**
@@ -166,7 +163,6 @@ export const CLASS_STARTER_GROUP: Readonly<Record<string, WeaponGroup | SpellGro
  * primeras habilidades siguen saliendo de `CLASS_STARTER_GROUP`.
  */
 export const CLASS_SECOND_GROUP: Readonly<Record<string, WeaponGroup>> = {
-  Shadow: "Trampa",
 };
 
 /**

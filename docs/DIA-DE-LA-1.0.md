@@ -89,6 +89,46 @@ sale de la pantalla.
 
 ## El día del parche
 
+**La noche del 11-12, el juego está abierto.** Luis está trabajando fuera y
+pidió que Path of Exile 2 se abra solo por Steam a las 20:00 (tarea programada
+`abrir-poe2-cola-1-0`) para ir haciendo la cola. Mientras se hacen estos pasos
+el portátil va más cargado: Steam instala la 1.0 y luego el juego se queda
+abierto. No cerrar el juego ni Steam. Si una prueba de humo falla solo por
+tiempo, repetirla antes de darla por rota.
+
+**Hecho la madrugada del 12-12** (la tarea de la noche falló por la cuenta de
+Claude y dejó las gemas a medias; se repasó y se terminó a mano):
+- **Versión del juego: 1.0.0.2.4** (arreglo rápido). RePoE seguía en 0.5.5.10
+  y GGG quita de la CDN trozos de la versión anterior: `resolvePatch`
+  (`scripts/lib/gameFiles.ts`) pregunta ahora primero al servidor de parches
+  del juego (`patch.pathofexile2.com:13060`), que da la versión de verdad.
+- Gemas (3): regeneradas; 32 habilidades nuevas que dan únicos y ascendencias
+  (Invocar magus demonio, Guillotina, Calidez…) añadidas a `gemRoster.ts`. De
+  las seis «que ya no están», cinco solo cambian de nombre (Ilusión
+  proyectada, Gambito de Ruzhan, Kelari's Judgement, Spiralling Conspiracy…);
+  las asistencias que faltan, las notas dicen «Can no longer be obtained».
+  Consejero arreglado: unas 12 asistencias nuevas sin etiqueta se ofrecían a
+  todas las habilidades. Las pruebas cambiadas por el juego llevan su comentario.
+- Nombres nuevos en español en `oneZeroChanges.ts`; sigilo y posturas citan la
+  gema del juego en español; `gemsPreview.json` borrado.
+- Árbol (2): repetido con el español del juego 1.0.0.2.4: 0 nombres sin
+  español; 7 nodos con efectos en inglés porque GGG sigue con la vista previa
+  (`73854d1d`). Repetir cuando suba el definitivo.
+- 3 bis: `data:texts` (el veneno dura 4 s). 4: `data:items-en`,
+  `data:item-mods`, `data:emotions` hechos. Únicos: `data:unicos:avance` ya
+  trae los 35 de la 1.0 (sin líneas a medio escribir de poe2db).
+- 6: registro de pasivas `73854d1d` (`testedAgainstPatch` «1.0»), con Duelista
+  y Sombra. El juego escribe «Master at Arms» sin guiones: así queda en la web.
+  Las cuatro ascendencias nuevas las sigue contestando `oneZeroPreview.ts`
+  (la regla de siempre solo daba los nombres en inglés).
+- **Sin hacer:** `data:pob` (Luis jugando: no se baja nada grande);
+  `data:icons`: poe.ninja ya no da la dirección del icono en el servidor de
+  GGG sino en el suyo (`assets.poe.ninja`), y el script los rechaza todos; los
+  iconos de antes siguen valiendo, pero lo nuevo de la 1.0 no tiene icono ni
+  lista de precios hasta sacar el dibujo de los archivos del juego. Tampoco
+  evidencias ni fichas de parche del paso 6, ni los nodos de ascendencia en
+  español de `ASCENDANCY_CHANGES_1_0`.
+
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
 hacen según lleguen, con una regla: **las gemas (3) van antes que PoB2 (4)**,
 porque `data:pob` lee los nombres de las gemas. Las gemas ya no esperan a

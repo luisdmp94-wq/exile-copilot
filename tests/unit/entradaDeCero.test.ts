@@ -70,7 +70,7 @@ describe("habilidades de inicio de cada clase", () => {
   });
 
   it("presenta cada clase con lo que más llevan las habilidades de su arma", () => {
-    expect(classStyle(es, "Guerrero", "es")).toEqual({ group: "Maza", count: 23, traits: ["ataques", "cuerpo a cuerpo", "embates"] });
+    expect(classStyle(es, "Guerrero", "es")).toEqual({ group: "Maza", count: 24, traits: ["ataques", "cuerpo a cuerpo", "embates"] });
     expect(classStyle(es, "Hechicera", "es")?.traits).toEqual(expect.arrayContaining(["hechizos", "fuego", "hielo", "rayo"]));
     expect(classStyle(en, "Warrior", "en")?.traits).toEqual(["attacks", "melee", "slams"]);
     for (const className of Object.keys(CLASS_STARTER_GROUP)) {

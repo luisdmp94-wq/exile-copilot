@@ -103,6 +103,9 @@ export function parseUniquePreview(html: string): PreviewUnique[] {
       const kind = match[1]!;
       const line = text(match[2]!);
       if (!line) continue;
+      // poe2db trae alguna línea a medio escribir («+239 to [Accuracy», «Damag]»)
+      // o de uso interno («play … effects on strikes»): mejor no enseñarla (12-12-2026).
+      if (/[[\]]|^play .* effects\b|\bhidden\b|^local /.test(line)) continue;
       const granted = /^Grants Skill: (?:Level \d+ )?(.+)$/.exec(line)?.[1];
       if (granted) unique.grants.push(granted);
       else if (kind === "requirements") unique.requires = line.replace(/^Requires:\s*/, "");

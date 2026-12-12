@@ -14,6 +14,7 @@
  *  - textos del propio juego copiados de poe2db, con su fecha.
  * Lo que ninguna de las cuatro trae se dice que no se sabe.
  */
+import { ascendancyInSpanish as sharedAscendancyInSpanish } from "../../shared/classNames.js";
 import type { CharacterProfile } from "../../shared/domain.js";
 import { isItemSwapQuestion, normalizeQuestion } from "../../shared/mentorIntent.js";
 import { exportClassName } from "../../shared/passiveTree.js";
@@ -169,7 +170,8 @@ const ASCENDANCY_SPANISH_DISPLAY: Record<string, string> = {
 
 export function ascendancyInSpanish(english: string): string {
   const key = Object.keys(ASCENDANCY_SPANISH_DISPLAY).find((spanish) => ASCENDANCY_FROM_SPANISH[spanish] === english);
-  return key ? ASCENDANCY_SPANISH_DISPLAY[key]! : english;
+  // Las cuatro de la 1.0 («Knight», «Master at Arms»…) están en la lista común de nombres (12-12-2026).
+  return key ? ASCENDANCY_SPANISH_DISPLAY[key]! : sharedAscendancyInSpanish(english);
 }
 
 // ---------------------------------------------------------------------------

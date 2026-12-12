@@ -432,7 +432,12 @@ export function answerSupportGemQuestion(
     const grade = support.grade ? ` ${en ? "tier" : "grado"} ${ROMAN[support.grade] ?? support.grade},` : "";
     // Lo que cuesta ponerla, si lo dice: no se enseña solo la parte buena.
     const cost = shown.effects.find(
-      (text) => text !== effect && /\d menos de |\bganan un costo\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b/.test(normalizeQuestion(text)),
+      // «Ganan el 100% del costo de maná como escudo de energía extra» es como lo dice la 1.0 (Enloquecer).
+      (text) =>
+        text !== effect &&
+        /\d menos de |\bganan un costo\b|\bganan el \d+%? del costo de mana como\b|\bless\b|\breduced\b|\bgain an? [a-z ]*cost\b|\bgain \d+%? of mana cost as\b/.test(
+          normalizeQuestion(text),
+        ),
     );
     const tradeOff = cost ? (en ? ` In exchange: ${cost}.` : ` A cambio: ${cost}.`) : "";
     // Las de arriba suben el daño y esta no: se dice, para que no parezca lo mismo.

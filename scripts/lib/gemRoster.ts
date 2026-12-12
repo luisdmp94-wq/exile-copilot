@@ -38,6 +38,14 @@ const UNCRAFTABLE_SKILLS: ReadonlySet<string> = new Set([
   "SkillGemStarbornOnslaught", "SkillGemTheStarsAnswer", "SkillGemTriskelionCascade", "SkillGemUniqueAtziriHerald", "SkillGemValakosCharge",
   "SkillGemVerisiumManifestation", "SkillGemVoltaicBarrier", "SkillGemWardboundMinions", "SkillGemWildProtector", "SkillGemWolfShred",
   "SkillGemRend",
+  // Nuevas de la 1.0 (12-12-2026): las dan únicos y ascendencias, según las notas del parche.
+  "SkillGemAnchorDrop", "SkillGemArcticTombPlayer", "SkillGemBastionOfLight", "SkillGemBeetleSwarm", "SkillGemBlessingOfLunaris",
+  "SkillGemBlinkSandPlayer", "SkillGemBlueflameBracersFrostflame", "SkillGemBonespearField", "SkillGemByrnabasTornadoLightning",
+  "SkillGemCandlemakersIncinerate", "SkillGemChayulaCloneBodySwap", "SkillGemDancingMirages", "SkillGemDemonMagus", "SkillGemDominate",
+  "SkillGemEmpoweredMedallion", "SkillGemFlamewalker", "SkillGemGeyser", "SkillGemGuillotineDrop", "SkillGemHeraldOfChayula",
+  "SkillGemIdleHands", "SkillGemLeechBearer", "SkillGemLiguriumSelfSacrificePlayer", "SkillGemOakswornFlame", "SkillGemPowerLeylines",
+  "SkillGemRadiance", "SkillGemSerpentBearer", "SkillGemShadowIllusion", "SkillGemSirensScales", "SkillGemStoneWard",
+  "SkillGemTriggeredThunderousImpact", "SkillGemWarmth", "SkillGemWerewolfPack",
 ]);
 
 /** Asistencias que no se tallan ni son de linaje. */

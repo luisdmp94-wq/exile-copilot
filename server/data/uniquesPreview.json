@@ -2,18 +2,16 @@
  "source": "poe2db, avance de la 1.0 (los objetos únicos que Grinding Gear Games ha enseñado antes del parche)",
  "sourceUrl": "https://poe2db.tw/us/Conquerors_of_Wraeclast_uniques",
  "patch": "1.0",
- "fetchedAt": "2026-12-08",
+ "fetchedAt": "2026-12-12",
  "uniques": [
   {
    "slug": "Abyssus",
    "name": "Abyssus",
    "base": "Goliath Greathelm",
-   "itemClass": "Helmet",
+   "itemClass": "Helmets",
    "requires": "Level 58, 82 Str",
    "grants": [],
-   "properties": [
-    "Armour: 1026"
-   ],
+   "properties": [],
    "implicits": [],
    "mods": [
     "250% increased Armour",
@@ -29,47 +27,38 @@
    "slug": "Agnar",
    "name": "Agnar",
    "base": "Vampiric Longsword",
-   "itemClass": "Two Hand Sword",
+   "itemClass": "Two Hand Swords",
    "requires": "Level 9, 14 Str, 11 Dex",
    "grants": [
     "Fangs of Agnar"
    ],
-   "properties": [
-    "Physical Damage: 15-25",
-    "Critical Hit Chance: 10.01%",
-    "Attacks per Second: 1.25"
-   ],
+   "properties": [],
    "implicits": [
-    "Leeches 8.08% of Physical Damage as Life"
+    "Leeches (8-12)% of Physical Damage as Life"
    ],
    "mods": [
-    "Hits with this Weapon have 3 to 5 Added Cold Damage per Player Level",
-    "+5.01% to Critical Hit Chance",
-    "+10% to Critical Damage Bonus",
+    "Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level",
+    "+(10-13)% to Critical Hit Chance",
+    "+(10-20)% to Critical Damage Bonus",
     "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
-    "62% increased Immobilisation Buildup",
-    "Life Leech recovers based on your Cold damage as well as Physical damage"
+    "(50-100)% increased Immobilisation Buildup"
    ]
   },
   {
    "slug": "Akos_Answer",
    "name": "Ako's Answer",
    "base": "Barrier Quarterstaff",
-   "itemClass": "Quarterstaff",
+   "itemClass": "Quarterstaves",
    "requires": "Level 37, 52 Dex, 22 Int",
    "grants": [],
-   "properties": [
-    "Physical Damage: 92-154",
-    "Critical Hit Chance: 10.00%",
-    "Attacks per Second: 1.30"
-   ],
+   "properties": [],
    "implicits": [
-    "+15% to Block chance"
+    "+(12-18)% to Block chance"
    ],
    "mods": [
-    "149% increased Physical Damage",
-    "+1 to Level of all Melee Skills",
+    "(130-180)% increased Physical Damage",
     "50% increased Stun Buildup",
+    "+(1-3) to Level of all Melee Skills",
     "Strike skills which create Bells are Ancestrally Boosted",
     "Skills which create Bells have +2 to Limit",
     "Bells you create are Immune to Elemental Ailments",
@@ -80,87 +69,301 @@
    "slug": "Ashcaller",
    "name": "Ashcaller",
    "base": "Searing Wand",
-   "itemClass": "Wand",
+   "itemClass": "Wands",
    "requires": "Level 45, 80 Int",
    "grants": [
     "Burning Effigy",
-    "Spirits of Ngamahu"
+    "Spirit of Ngamahu"
    ],
    "properties": [],
    "implicits": [],
    "mods": [
     "Gain 50% of Damage as Extra Fire Damage",
-    "118% increased Fire Damage",
-    "The next 3 Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted",
-    "Ancestral Boost has 20% increased effect on your skills per summoned Spirit of Ngamahu",
+    "(49-59)% more Spell Fire Damage",
+    "The next (2-3) Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted",
+    "Ancestral Boost has (15-25)% increased effect on your skills per summoned Spirit of Ngamahu",
     "+1 to maximum Fire Infusions"
+   ]
+  },
+  {
+   "slug": "Belmunds_Bane",
+   "name": "Belmund's Bane",
+   "base": "Winged Dagger",
+   "itemClass": "Daggers",
+   "requires": "Level 61, 69 Dex, 49 Int",
+   "grants": [
+    "Batwing Brume"
+   ],
+   "properties": [],
+   "implicits": [
+    "Projectile Attacks Chain an additional time"
+   ],
+   "mods": [
+    "(200-300)% increased Physical Damage",
+    "+(5-7)% to Critical Hit Chance",
+    "Hits with this Weapon Impale 5 times",
+    "Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds",
+    "Targets you have Extracted Impale from cannot ever recover life",
+    "Projectiles from Spells Chain +1 times"
    ]
   },
   {
    "slug": "Benevolence",
    "name": "Benevolence",
    "base": "Commander Sword",
-   "itemClass": "One Hand Sword",
+   "itemClass": "One Hand Swords",
    "requires": "Level 54, 44 Str, 62 Dex",
    "grants": [
     "Tear Through Reality"
    ],
-   "properties": [
-    "Physical Damage: 40-54",
-    "Chaos Damage: 144-295",
-    "Critical Hit Chance: 15.74%",
-    "Attacks per Second: 1.45"
-   ],
+   "properties": [],
    "implicits": [
-    "Rallies for 11% of Weapon Damage"
+    "Rallies for (10-12)% of Weapon Damage"
    ],
    "mods": [
-    "+10.74% to Critical Hit Chance",
-    "Adds 144 to 295 Chaos damage",
-    "212% increased Magnitude of Ignite inflicted with this weapon",
-    "Chaos Incarnate"
+    "(200-300)% increased Magnitude of Ignite inflicted with this weapon",
+    "Chaos Incarnate",
+    "Adds 144 to 295 Chaos damage"
+   ]
+  },
+  {
+   "slug": "Bonemeld",
+   "name": "Bonemeld",
+   "base": "Gold Amulet",
+   "itemClass": "Amulets",
+   "requires": "Level 45",
+   "grants": [],
+   "properties": [],
+   "implicits": [
+    "(12-20)% increased Rarity of Items found"
+   ],
+   "mods": [
+    "+(1-2) to Level of all Minion Skills",
+    "+(10-15) to all Attributes",
+    "+1% Chance to Block per Undead Minion",
+    "Minions Revive (30-50)% slower",
+    "+50 to Armour per Undead Minion"
+   ]
+  },
+  {
+   "slug": "Deaths_Hand",
+   "name": "Death's Hand",
+   "base": "Clasped Sceptre",
+   "itemClass": "Sceptres",
+   "requires": "Level 52, 65 Int",
+   "grants": [
+    "Heart of Ice",
+    "Heart of Ice",
+    "Heart of Ice"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "(30-50)% increased Spirit",
+    "Minions have (15-30)% reduced maximum Life",
+    "Gain Unholy Might for 10 seconds when your Minions Revive",
+    "Your Minions Gain Unholy Might for 10 seconds when they Revive",
+    "Minions Revive (15-25)% faster",
+    "All Damage dealt by Minions Contributes to Freeze Buildup"
+   ]
+  },
+  {
+   "slug": "Dreadroar",
+   "name": "Dreadroar",
+   "base": "Bloodstone Amulet",
+   "itemClass": "Amulets",
+   "requires": "Level 42",
+   "grants": [
+    "Maul"
+   ],
+   "properties": [],
+   "implicits": [
+    "+(30-40) to maximum Life"
+   ],
+   "mods": [
+    "Adds (8-13) to (17-22) Physical Damage to Attacks",
+    "(30-40)% increased Armour",
+    "+(60-80) to maximum Life",
+    "(30-40)% increased Stun Buildup",
+    "Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost",
+    "Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage",
+    "Feral"
+   ]
+  },
+  {
+   "slug": "Dreamers_Benediction",
+   "name": "Dreamer's Benediction",
+   "base": "Spiral Wraps",
+   "itemClass": "Gloves",
+   "requires": "Level 55, 48 Dex, 48 Int",
+   "grants": [
+    "Chayula's Grasp"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "+(40-70) to Evasion Rating",
+    "+(60-100) to maximum Energy Shield",
+    "100% increased Attribute Requirements",
+    "(10-15)% increased Cast Speed",
+    "(40-60)% increased Mana Cost Efficiency of Curses",
+    "Curse Skills have (30-50)% increased Skill Effect Duration"
+   ]
+  },
+  {
+   "slug": "Edge_of_Confluence",
+   "name": "Edge of Confluence",
+   "base": "Arced Blade",
+   "itemClass": "Two Hand Swords",
+   "requires": "Level 27, 33 Str, 24 Dex",
+   "grants": [],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "(80-120)% increased Physical Damage",
+    "(10-20)% increased Attack Speed",
+    "Hits from your Sand Disks inflict 1 Wind Blades",
+    "Hits which inflict Wind Blades on Unique targets inflict +1 Wind Blades",
+    "Gain Sand-Ingrained after inflicting a total of 50 Wind Blades"
    ]
   },
   {
    "slug": "Elysium",
    "name": "Elysium",
    "base": "Sickle Sword",
-   "itemClass": "One Hand Sword",
+   "itemClass": "One Hand Swords",
    "requires": "Level 27, 24 Str, 33 Dex",
    "grants": [
     "Siege of Sands"
    ],
-   "properties": [
-    "Physical Damage: 46-77",
-    "Critical Hit Chance: 7.00%",
-    "Attacks per Second: 1.60"
-   ],
+   "properties": [],
    "implicits": [
     "25% increased Melee Strike Range with this weapon"
    ],
    "mods": [
-    "Adds 29 to 41 Physical Damage",
-    "+239 to Accuracy Rating",
-    "14% increased Attack Speed",
-    "23% increased Area of Effect",
     "Gain Sand-Ingrained after using a Skill from Ready Stance",
-    "Hits Break 102 Armour"
+    "14% increased Attack Speed",
+    "23% increased Area of Effect"
+   ]
+  },
+  {
+   "slug": "Ervigs_Cane",
+   "name": "Ervig's Cane",
+   "base": "Druidic Staff",
+   "itemClass": "Staves",
+   "requires": "Level 11, 23 Int, Str 20",
+   "grants": [
+    "Crushing Earth",
+    "Fungal Terrain"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "+20 Strength Requirement",
+    "(49-61)% more Spell Physical Damage",
+    "(70-100)% increased Stun Buildup",
+    "(5-10)% increased Cast Speed",
+    "(10-20)% increased Area of Effect",
+    "Cannot be Light Stunned while Channeling",
+    "Enemies you Heavy Stun are permanently Crushed",
+    "Enemies you Hinder are Dazed"
+   ]
+  },
+  {
+   "slug": "Fellflight",
+   "name": "Fellflight",
+   "base": "Stellar Amulet",
+   "itemClass": "Amulets",
+   "requires": "Level 42",
+   "grants": [
+    "Rend"
+   ],
+   "properties": [],
+   "implicits": [
+    "+(5-7) to all Attributes"
+   ],
+   "mods": [
+    "Adds (5-8) to (11-15) Fire damage to Attacks",
+    "Adds 1 to (17-21) Lightning damage to Attacks",
+    "(30-40)% increased Flammability Magnitude",
+    "(20-30)% increased chance to Shock",
+    "Gain a Power Charge every 3 seconds while Sprinting",
+    "Gain 2 Rage per second while Sprinting",
+    "Feral"
+   ]
+  },
+  {
+   "slug": "Fidelio",
+   "name": "Fidelio",
+   "base": "Shaded Mask",
+   "itemClass": "Helmets",
+   "requires": "Level 54, 42 Dex, 42 Int",
+   "grants": [
+    "Curtain Call"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "Chance to Deflect Hits is Lucky if Stealth has broken Recently",
+    "Surprise enemies in your Presence when you break Stealth",
+    "Trigger Curtain Call when your Marks Activate",
+    "spotlight marked targets and self while not in stealth 1",
+    "116% increased Evasion and Energy Shield",
+    "+17 to Dexterity and Intelligence"
+   ]
+  },
+  {
+   "slug": "Grasp_of_Undeath",
+   "name": "Grasp of Undeath",
+   "base": "Galvanic Wand",
+   "itemClass": "Wands",
+   "requires": "Level 25, 46 Int",
+   "grants": [
+    "Galvanic Field",
+    "Raise Husk"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "+2 to Level of all Spell Skills",
+    "15% increased Cast Speed",
+    "Minions have 50% reduced maximum Life",
+    "Spells you cast remove 100% of your maximum Life from a nearby Minion to deal (40-60)% more Damage",
+    "Trigger Raise Husk if a Minion is killed this way"
+   ]
+  },
+  {
+   "slug": "Greentusk",
+   "name": "Greentusk",
+   "base": "Sanctuary Sword",
+   "itemClass": "One Hand Swords",
+   "requires": "Level 10, 11 Str, 15 Dex",
+   "grants": [],
+   "properties": [],
+   "implicits": [
+    "Parried Debuff lasts for an additional +1 second"
+   ],
+   "mods": [
+    "Adds (8-12) to (14-20) Physical Damage",
+    "(10-15)% increased Attack Speed",
+    "+(10-20) to Dexterity",
+    "Engage applies Parried on Hit while in Off-hand Hits do not remove the Parried Debuff while in your Main Hand All Hits count as Consuming the Parried Debuff while in your Main Hand"
    ]
   },
   {
    "slug": "Hand_of_Weeping_Black",
    "name": "Hand of Weeping Black",
    "base": "Rattling Sceptre",
-   "itemClass": "Sceptre",
+   "itemClass": "Sceptres",
    "requires": "Level 26",
    "grants": [
-    "Skeletal Warrior Minion"
+    "Skeletal Warrior"
    ],
    "properties": [],
    "implicits": [],
    "mods": [
     "Has No Spirit",
-    "Allies in your Presence deal 10 to 14 added Attack Physical Damage",
+    "Allies in your Presence deal (6-10) to (12-17) added Attack Physical Damage",
     "Raise Zombie does not Consume a Corpse or Power Charge",
     "Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie",
     "Raised Zombies are always empowered",
@@ -171,22 +374,34 @@
    "slug": "Hiltless",
    "name": "Hiltless",
    "base": "Arced Blade",
-   "itemClass": "Two Hand Sword",
+   "itemClass": "Two Hand Swords",
    "requires": "Level 27, 33 Str, 24 Dex",
    "grants": [],
-   "properties": [
-    "Physical Damage: 60-109",
-    "Critical Hit Chance: 5.00%",
-    "Attacks per Second: 1.46"
-   ],
+   "properties": [],
    "implicits": [],
    "mods": [
-    "99% increased Physical Damage",
-    "12% increased Attack Speed",
     "You are Blood-Soaked",
-    "Skill that consume Blood-Soaked deal 4 to 8 Added Physical Damage per 10 Blood Loss you have",
-    "Take Physical Damage equal to 8% of your maximum Life when you use an Attack",
-    "Physical damage taken this way causes Blood Loss"
+    "Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you",
+    "Take Physical Damage equal to 8% of your maximum Life when you use an Attack Physical damage taken this way causes Blood Loss",
+    "99% increased Physical Damage",
+    "12% increased Attack Speed"
+   ]
+  },
+  {
+   "slug": "Horns_of_Brynden",
+   "name": "Horns of Brynden",
+   "base": "Rusted Greathelm",
+   "itemClass": "Helmets",
+   "requires": "Level 50",
+   "grants": [],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "+20 to Armour",
+    "(5-15)% increased Rarity of Items found",
+    "+(20-30) to Strength",
+    "Every Rage also grants 1% increased Armour",
+    "Gain 1 Rage on Melee Hit"
    ]
   },
   {
@@ -198,89 +413,139 @@
    "grants": [
     "Mountain's Wake"
    ],
-   "properties": [
-    "Armour: 206"
-   ],
+   "properties": [],
    "implicits": [],
    "mods": [
-    "+302 to maximum Life",
+    "+(200-350) to maximum Life",
     "Cannot be Knocked Back",
     "Cannot be Light Stunned",
     "Your speed is unaffected by Slows",
-    "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 10",
-    "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving"
+    "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+    "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving"
    ]
   },
   {
-   "slug": "Molten_Tenet",
-   "name": "Molten Tenet",
-   "base": "Plate Belt",
-   "itemClass": "Belt",
-   "requires": "Level 24",
-   "grants": [],
-   "properties": [],
-   "implicits": [
-    "Has (1-3) Charm Slots",
-    "+(140-180) to Armour"
+   "slug": "Nightwalker",
+   "name": "Nightwalker",
+   "base": "Frayed Shoes",
+   "itemClass": "Boots",
+   "requires": "Level 5, 7 Dex, 7 Int",
+   "grants": [
+    "Shadowstep"
    ],
+   "properties": [],
+   "implicits": [],
    "mods": [
-    "Gain 10% of Physical Damage as Extra Fire Damage",
-    "+14 to Strength",
-    "+42% to Fire Resistance",
-    "+45% of Armour also applies to Fire Damage",
-    "Enemies in your Presence Gain 10% of their Physical Damage as Extra Fire Damage",
-    "10% of Fire Damage prevented Recouped as Life"
+    "+(1-2) to Shade Limit",
+    "10% increased Movement Speed while in Stealth",
+    "unique shadowstep 1",
+    "10% increased Movement Speed",
+    "+23 to Evasion Rating",
+    "+22 to maximum Energy Shield"
    ]
   },
   {
    "slug": "Oros_Sacrifice",
    "name": "Oro's Sacrifice",
    "base": "Twilight Longsword",
-   "itemClass": "Two Hand Sword",
+   "itemClass": "Two Hand Swords",
    "requires": "Level 54, 62 Str, 44 Dex",
    "grants": [
     "Infernal Step"
    ],
-   "properties": [
-    "Fire Damage: 248-384",
-    "Critical Hit Chance: 5.00%",
-    "Attacks per Second: 1.51"
-   ],
+   "properties": [],
    "implicits": [
     "Bejewelled"
    ],
    "mods": [
     "No Physical Damage",
-    "Adds 248 to 384 Fire Damage",
-    "21% increased Attack Speed",
+    "Adds (234-268) to (332-410) Fire Damage",
     "Hits with this Weapon always Ignite targets that are on Full Life",
     "Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame",
-    "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"
+    "Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame",
+    "unique oros sacrifice frenzy art variation 1",
+    "21% increased Attack Speed"
    ]
   },
   {
    "slug": "Riptide",
    "name": "Riptide",
    "base": "Seaglass Spear",
-   "itemClass": "Spear",
-   "requires": "Level 51, 29 Str, 71 Dex, 50 Int",
+   "itemClass": "Spears",
+   "requires": "Level 65, 29 Str, 71 Dex, 50 Int",
    "grants": [
     "Spear Throw",
     "Tasalio's Charge"
    ],
-   "properties": [
-    "Physical Damage: 29-54",
-    "Cold Damage: 121-237",
-    "Critical Hit Chance: 13.38%",
-    "Attacks per Second: 1.55"
+   "properties": [],
+   "implicits": [
+    "Strikes are Ancestrally Boosted, no more than once every 6 seconds"
    ],
+   "mods": [
+    "Adds (118-138) to (212-242) Cold Damage",
+    "Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets",
+    "+(5-7)% to Critical Hit Chance",
+    "+(20-30) to Dexterity",
+    "(200-300)% increased Freeze Buildup inflicted on Parried targets"
+   ]
+  },
+  {
+   "slug": "Screamcatcher",
+   "name": "Screamcatcher",
+   "base": "Roaring Staff",
+   "itemClass": "Staves",
+   "requires": "Level 49, 87 Int",
+   "grants": [
+    "Unleash",
+    "Eternal Screams"
+   ],
+   "properties": [],
    "implicits": [],
    "mods": [
-    "Adds 121 to 237 Cold Damage",
-    "Gain 25% of Damage as Extra Cold Damage against Frozen targets",
-    "+5.88% to Critical Hit Chance",
-    "+26 to Dexterity",
-    "246% increased Freeze Buildup inflicted on Parried targets"
+    "(83-97)% more Spell Damage",
+    "+30 to Intelligence",
+    "+3 to Level of all Physical Spell Skills",
+    "Debuffs you inflict have (20-30)% increased Slow Magnitude",
+    "Deal no Elemental Damage",
+    "Enemies Pinned by you are Pacified",
+    "50% increased Pin Buildup",
+    "Trigger Eternal Screams when you Pin a target"
+   ]
+  },
+  {
+   "slug": "Seskes_Spoon",
+   "name": "Seske's Spoon",
+   "base": "Crone Knife",
+   "itemClass": "Daggers",
+   "requires": "Level 5, 9 Dex, 8 Int",
+   "grants": [],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "Adds (6-9) to (11-16) Physical Damage",
+    "+8% to Critical Hit Chance",
+    "100% increased Critical Hit chance with Ambushing Skills",
+    "Hits Daze enemies that are on full life",
+    "Recover (22-33) Mana when you Kill an Enemy with a Critical Hit"
+   ]
+  },
+  {
+   "slug": "Shiversting",
+   "name": "Shiversting",
+   "base": "Bastard Sword",
+   "itemClass": "Two Hand Swords",
+   "requires": "Level 5, 9 Str, 8 Dex",
+   "grants": [
+    "Arctic Cyclone"
+   ],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "(60-90)% increased Physical Damage",
+    "Adds (15-20) to (30-40) Cold Damage",
+    "Leeches (8-10)% of Physical Damage as Mana",
+    "50% increased Freeze Buildup",
+    "Cannot be Frozen"
    ]
   },
   {
@@ -294,27 +559,65 @@
    ],
    "properties": [],
    "implicits": [
-    "Has (1-3) Charm Slot",
+    "Has (1-3) Charm Slots",
     "(10-15)% reduced Charm Charges used"
    ],
    "mods": [
+    "-1.5 seconds to Minion Revival timer when you cast Bunkerbuster",
     "+84 to maximum Life",
     "+28 to Strength",
     "Minions have 25% increased maximum Life",
-    "Minions Regenerate 1.2% of maximum Life per second",
-    "-1.5 seconds to Minion Revival timer when you cast Bunkerbuster"
+    "Minions Regenerate 1.2% of maximum Life per second"
+   ]
+  },
+  {
+   "slug": "Stalwart_Ode",
+   "name": "Stalwart Ode",
+   "base": "Laminate Buckler",
+   "itemClass": "Bucklers",
+   "requires": "Level 45, 64 Dex",
+   "grants": [],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "+(80-120) to maximum Energy Shield",
+    "(80-120)% increased Evasion Rating",
+    "+(10-15)% to all Elemental Resistances",
+    "Prevent +(5-10)% of Damage from Deflected Hits while you have a Magic Barrier",
+    "Gain 1 Magic Barrier when you inflict Parried"
+   ]
+  },
+  {
+   "slug": "The_Flame_of_Hope",
+   "name": "The Flame of Hope",
+   "base": "Tribal Bow",
+   "itemClass": "Bows",
+   "requires": "Level 50, 89 Dex",
+   "grants": [
+    "Blazing Vortex"
+   ],
+   "properties": [],
+   "implicits": [
+    "Targets can be affected by +1 of your Poisons at the same time"
+   ],
+   "mods": [
+    "Adds (152-195) to (449-517) Fire Damage",
+    "(13-18)% increased Attack Speed",
+    "Ignites inflicted with this Weapon Spread to otherEnemies that stay within 2 metres for 0.5 seconds",
+    "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+    "Ignites you inflict deal Damage (50-100)% faster",
+    "Avatar of Fire",
+    "visual flaming arrows 1"
    ]
   },
   {
    "slug": "The_Leviathan",
    "name": "The Leviathan",
    "base": "Chieftain Cuirass",
-   "itemClass": "Body Armour",
+   "itemClass": "Body Armours",
    "requires": "Level 50, 80 Str",
    "grants": [],
-   "properties": [
-    "Armour: 1287"
-   ],
+   "properties": [],
    "implicits": [],
    "mods": [
     "230% increased Armour",
@@ -329,12 +632,10 @@
    "slug": "The_Wanderer",
    "name": "The Wanderer",
    "base": "Leather Vest",
-   "itemClass": "Body Armour",
-   "requires": null,
+   "itemClass": "Body Armours",
+   "requires": "Level 1",
    "grants": [],
-   "properties": [
-    "Evasion Rating: 30"
-   ],
+   "properties": [],
    "implicits": [],
    "mods": [
     "+125 to Ailment Threshold",
@@ -349,7 +650,7 @@
    "slug": "The_Watcher_in_the_Dark",
    "name": "The Watcher in the Dark",
    "base": "Rotwood Oar",
-   "itemClass": "Staff",
+   "itemClass": "Staves",
    "requires": "Level 65, 114 Int",
    "grants": [
     "Abyssal Pact",
@@ -358,36 +659,48 @@
    "properties": [],
    "implicits": [],
    "mods": [
-    "+133 to Spirit",
-    "+1 to Level of all Minion Skills",
-    "18% reduced Cast Speed",
-    "Minions deal 112% increased Damage",
-    "Minions explode on death, dealing 11% of their maximum life as Physical Damage to enemies within 2 metres"
+    "+(1-2) to Level of all Minion Skills",
+    "Minions explode on death, dealing (8-12)% of their maximumlife as Physical Damage to enemies within 2 metres",
+    "18% reduced Cast Speed"
+   ]
+  },
+  {
+   "slug": "Torchoak_Step",
+   "name": "Torchoak Step",
+   "base": "Reefsteel Greaves",
+   "itemClass": "Boots",
+   "requires": "Level 45, 60 Str",
+   "grants": [],
+   "properties": [],
+   "implicits": [],
+   "mods": [
+    "(15-20)% increased Movement Speed",
+    "(60-80)% increased Armour",
+    "+(15-25)% to Fire Resistance",
+    "(20-30)% increased Totem Placement speed",
+    "Totems gain Fire Thorns damage equal to (80-100)% of their maximum Life",
+    "Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to (160-200)% of their maximum Life"
    ]
   },
   {
    "slug": "Windripper",
    "name": "Windripper",
-   "base": "Greatbow",
-   "itemClass": "Bow",
-   "requires": "Level 54, 62 Str, 62 Dex",
+   "base": "Double Limb Bow",
+   "itemClass": "Bows",
+   "requires": "Level 54, 96 Dex",
    "grants": [
     "Perfect Squall"
    ],
-   "properties": [
-    "Physical Damage: 74-156",
-    "Critical Hit Chance: 6.50%",
-    "Attacks per Second: 1.29"
+   "properties": [],
+   "implicits": [
+    "Repeatable Attacks have (20-25)% chance to Repeat an additional time"
    ],
-   "implicits": [],
    "mods": [
-    "100% increased Physical Damage",
-    "Gain 30% of Damage as Extra Lightning Damage",
-    "Gain 30% of Damage as Extra Cold Damage",
-    "12% increased Attack Speed",
     "Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monsters",
     "Hits with this weapon Penetrate infinite Cold Resistance of Chilled monsters",
-    "43% increased Magnitude of Non-Damaging Ailments you inflict"
+    "(30-50)% increased Magnitude of Non-Damaging Ailments you inflict",
+    "100% increased Physical Damage",
+    "12% increased Attack Speed"
    ]
   }
  ]

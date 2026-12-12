@@ -197,7 +197,8 @@ describe("«¿qué habilidad me cojo?»", () => {
     const answer = answerSkillBrowseQuestion(gems, "que habilidad me cojo?", fresh, "es")!;
     expect(answer).toContain("Tu clase empieza con maza");
     expect(answer).not.toContain("necesito saber tu arma");
-    expect(bullets(answer).slice(0, 3)).toEqual(["Destrozahuesos", "Embate rodante", "Terremoto"]);
+    // En la 1.0 hay una de maza más de nivel 1 («Forja fundida»): las tres primeras pueden variar.
+    expect(bullets(answer).slice(0, 3)).toEqual(expect.arrayContaining(["Destrozahuesos", "Embate rodante"]));
     for (const name of bullets(answer)) expect(groupsOf(name), name).toContain("Maza");
     expect(answer).toContain("Si llevas otra arma, dime cuál.");
     // Una clase de hechizos no «lleva otra arma».

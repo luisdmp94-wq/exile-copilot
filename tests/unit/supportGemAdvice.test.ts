@@ -38,12 +38,15 @@ describe("datos de gemas", () => {
     // 399 desde el 19-11-2026: antes el script se saltaba las gemas de dos
     // atributos (ballesta, bastón, formas del druida) y solo traía 184.
     expect(data.skills.length).toBeGreaterThan(380);
-    for (const name of ["Esquirlas galvánicas", "Granada explosiva", "Arrebato de tempestad", "Zarpazo", "Golpe de hielo"]) {
+    // «Esquirlas galvánicas» se llama «Esquirlas de estallido eléctrico» desde la 1.0 (notas oficiales).
+    for (const name of ["Esquirlas de estallido eléctrico", "Granada explosiva", "Arrebato de tempestad", "Zarpazo", "Golpe de hielo"]) {
       expect(findSkill(data, name)?.name).toBe(name);
     }
     expect(data.supports.length).toBeGreaterThan(400);
     const usable = data.supports.filter((support) => !support.lineage);
-    expect(usable.every((support) => support.grade !== null && support.category !== null)).toBe(true);
+    expect(usable.every((support) => support.grade !== null)).toBe(true);
+    // En la 1.0 el juego deja dos sin familia («Decay» y «Escalating Totems»): cuentan como familia propia.
+    expect(usable.filter((support) => support.category === null).length).toBeLessThanOrEqual(2);
     expect(usable.filter((support) => support.description === "").length).toBeLessThanOrEqual(2);
   });
 
@@ -58,7 +61,8 @@ describe("supportCandidates — casos de la partida del 11-11-2026", () => {
   it("Descarga de caos (hechizo de caos que impacta) admite Lanzamiento rápido y Obscenidad", () => {
     const found = names("Descarga de caos", { attributes: ["Int"] });
     expect(found).toContain("Lanzamiento rápido I");
-    expect(found).toContain("Obscenidad I");
+    // En la 1.0 «Obscenidad I» se llama «Obscenidad» (y la II, «Obscenidad penetrante»).
+    expect(found).toContain("Obscenidad");
     expect(found).toContain("Toque marchitante");
   });
 
@@ -66,7 +70,7 @@ describe("supportCandidates — casos de la partida del 11-11-2026", () => {
     const found = names("Guerrero esqueleto", { attributes: ["Int"] });
     expect(found).toContain("Último aliento");
     expect(found).toContain("Ejército elemental");
-    expect(found).not.toContain("Obscenidad I");
+    expect(found).not.toContain("Obscenidad");
     expect(found).not.toContain("Lanzamiento rápido I");
   });
 
@@ -97,7 +101,8 @@ describe("supportCandidates — casos de la partida del 11-11-2026", () => {
     expect(grade1).toContain("Lanzamiento rápido I");
     const grade5 = names("Descarga de caos", { maxGrade: 5 });
     expect(grade5).not.toContain("Lanzamiento rápido I");
-    expect(grade5.some((name) => /^Lanzamiento rápido I[IV]+$/.test(name))).toBe(true);
+    // En la 1.0 la de grado 5 de la familia es «Lanzamiento rápido cambiante» (antes «III»).
+    expect(grade5).toContain("Lanzamiento rápido cambiante");
   });
 
   it("nunca ofrece gemas de linaje ni de grado mayor al pedido", () => {
@@ -132,15 +137,20 @@ describe("supportCandidates — asistencias que piden un tipo concreto de habili
     expect(offeredTo("Atracón").sort()).toEqual(
       ["Descomposición", "Devorar", "Festín de carne", "Muertos volátiles", "Levantar zombi", "Ritual profano"].sort(),
     );
-    // Las de antes y, desde que están en los datos, las granadas (tienen tiempo de detonación).
+    // Las de antes. Desde la 1.0 las granadas reciben la de su misma familia
+    // hecha para ellas, «Detonación planificada» (ver «una granada recibe…»).
     expect(offeredTo("Mecha larga II")).toEqual(
-      expect.arrayContaining(["Lanza explosiva", "Flechas de punta helada", "Crecimiento tóxico", "Bomba de escarcha", "Granada explosiva", "Granada de gas"]),
+      expect.arrayContaining(["Lanza explosiva", "Flechas de punta helada", "Crecimiento tóxico", "Bomba de escarcha"]),
     );
+    expect(offeredTo("Mecha corta II")).toEqual(expect.arrayContaining(["Bomba de escarcha", "Granada explosiva", "Granada de gas"]));
+    expect(offeredTo("Mecha corta II")).not.toContain("Contagio");
     expect(offeredTo("Mecha larga II").length).toBeLessThan(15);
     expect(offeredTo("Mecha larga II")).not.toContain("Contagio");
     expect(offeredTo("Perfección").sort()).toEqual(["Disparo certero", "Golpe perfecto", "Tormenta inminente"].sort());
-    expect(offeredTo("Durabilidad").sort()).toEqual(
-      ["Campo de lanzas", "Muro de hielo", "Muro protector", "Pilares sombríos", "Saeta glacial"].sort(),
+    // Desde la 1.0 hay «Durabilidad I» y «II»: a grado 5 se ofrece la II.
+    expect(offeredTo("Durabilidad II").sort()).toEqual(
+      // «Campo de lanzas de hueso» la da un único de la 1.0: también crea lanzas que se rompen.
+      ["Campo de lanzas", "Campo de lanzas de hueso", "Muro de hielo", "Muro protector", "Pilares sombríos", "Saeta glacial"].sort(),
     );
   });
 
@@ -161,7 +171,8 @@ describe("supportCandidates — asistencias que piden un tipo concreto de habili
     // Con las 399 habilidades son 33 las que gastan cargas; lo raro sería medio juego.
     expect(offeredTo("Cargas potenciadas").length).toBeLessThan(45);
     expect(offeredTo("Profusión de cargas II")).toContain("Robo de poder");
-    expect(offeredTo("Profusión de cargas II").length).toBeLessThan(20);
+    // 20 con las habilidades de Duelista y Sombra (1.0); lo raro sería medio juego.
+    expect(offeredTo("Profusión de cargas II").length).toBeLessThan(30);
   });
 
   it("lo que no se sabe por los datos no se propone: usar andando", () => {
@@ -171,7 +182,8 @@ describe("supportCandidates — asistencias que piden un tipo concreto de habili
 
   it("«de escudo» es la que se usa con escudo, no la que crea uno ni la de escudo de energía", () => {
     expect(offeredTo("Vanguardia II").sort()).toEqual(
-      ["Barrera de magma", "Carga con escudo", "Escudo resonante", "Grito fortificador", "Levantar escudo", "Muro protector", "Vuelo de medianoche"].sort(),
+      // «Parada» es de la 1.0: se hace con el escudo.
+      ["Barrera de magma", "Carga con escudo", "Escudo resonante", "Grito fortificador", "Levantar escudo", "Muro protector", "Parada", "Vuelo de medianoche"].sort(),
     );
   });
 
@@ -188,7 +200,7 @@ describe("supportCandidates — asistencias que piden un tipo concreto de habili
       expect(curse).not.toContain(wrong);
     }
     // Lo suyo sigue estando.
-    expect(curse).toEqual(expect.arrayContaining(["Maldición mejorada", "Maldición ritualística", "Lanzamiento rápido III"]));
+    expect(curse).toEqual(expect.arrayContaining(["Maldición mejorada", "Maldición ritualística", "Lanzamiento rápido cambiante"]));
   });
 
   it("el daño degenerativo propio solo se mejora en habilidades que lo tienen", () => {
@@ -207,7 +219,9 @@ describe("supportCandidates — asistencias que piden un tipo concreto de habili
 
   it("ninguna asistencia sin etiquetas propias se ofrece ya a casi todo sin motivo", () => {
     // Las que de verdad valen para cualquiera («cualquier habilidad», «que usas tú mismo», «que hace daño»).
-    const universal = /^asiste (?:cualquier habilidad|habilidades de ataque|habilidades que (?:usas|pueden infligir|infligen dano|impactan|pueden provocar))/;
+    // «Asiste ataques que usas tú mismo y que impactan» («Estoicismo», 1.0) vale para cualquier ataque.
+    const universal =
+      /^asiste (?:cualquier habilidad|habilidades de ataque|ataques que usas|habilidades que (?:usas|pueden infligir|infligen dano|impactan|pueden provocar))/;
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const suspicious = data.supports
       .filter((support) => !support.lineage && support.tags.length === 0 && !universal.test(normalize(support.description)))
@@ -243,11 +257,16 @@ describe("supportCandidates — llevar la etiqueta de esbirro no es crear esbirr
 
   it("una asistencia que solo da daño si llevas cargas o infusiones no es la primera para quien no las usa", () => {
     // Caso real (20-11-2026): «Inhibidor» salía la primera para Descarga de caos.
+    // En la 1.0 se parte en «Inhibidor de cargas» y los de infusiones.
+    const inhibitors = ["Inhibidor de cargas", "Inhibidor de infusiones", "Inhibidor de fuego", "Inhibidor de hielo", "Inhibidor de rayo"];
     for (const skill of ["Descarga de caos", "Cometa", "Descarga de escarcha", "Chispa", "Bola de fuego"]) {
-      expect(names(skill, { maxGrade: 3 }).slice(0, 3), skill).not.toContain("Inhibidor");
+      for (const inhibitor of inhibitors) expect(names(skill, { maxGrade: 5 }).slice(0, 3), skill).not.toContain(inhibitor);
     }
     // No desaparece: sigue entre las que valen.
-    expect(names("Descarga de caos", { maxGrade: 3 })).toContain("Inhibidor");
+    expect(names("Descarga de caos", { maxGrade: 3 })).toContain("Inhibidor de cargas");
+    // Los de infusiones, solo a los hechizos que las usan.
+    expect(names("Chispa", { maxGrade: 5 }).some((name) => /^Inhibidor de (?:fuego|hielo|rayo|infusiones)$/.test(name))).toBe(true);
+    expect(names("Descarga de caos", { maxGrade: 5 }).some((name) => /infusiones|de (?:fuego|hielo|rayo)$/.test(name) && name.startsWith("Inhibidor"))).toBe(false);
   });
 
   it("una asistencia que encoge el área de la habilidad no es la respuesta automática", () => {
@@ -274,12 +293,18 @@ describe("supportCandidates — llevar la etiqueta de esbirro no es crear esbirr
 
   it("las que sí crean esbirros las conservan", () => {
     for (const skill of ["Guerrero esqueleto", "Levantar zombi", "Exhumar", "Espíritus encolerizados", "Vincular espectro"]) {
-      expect(names(skill, { maxGrade: 5 })).toEqual(expect.arrayContaining(["Frenesí voraz II", "Congregación"]));
+      expect(names(skill, { maxGrade: 5 })).toContain("Frenesí voraz II");
     }
+    // Desde la 1.0 «Congregación» dice «esbirros no muertos»: un espectro no lo es.
+    for (const skill of ["Guerrero esqueleto", "Levantar zombi", "Exhumar", "Espíritus encolerizados"]) {
+      expect(names(skill, { maxGrade: 5 })).toContain("Congregación");
+    }
+    expect(names("Vincular espectro", { maxGrade: 5 })).not.toContain("Congregación");
   });
 
   // Con los datos de poe2db ninguna de las dos decía a qué asistía. Los archivos del juego sí lo dicen:
   // «Inscripción ardiente» pide inscripciones rúnicas y «Metralla de hueso», habilidades que impactan.
+  // Desde la 1.0 el juego le pone a «Metralla de hueso» la etiqueta «Hechizo»: solo va a hechizos.
   it("una asistencia que pide algo que la habilidad no hace no se le propone", () => {
     const offeredTo = (support: string) =>
       data.skills
@@ -287,7 +312,7 @@ describe("supportCandidates — llevar la etiqueta de esbirro no es crear esbirr
         .map((skill) => skill.name);
     expect(offeredTo("Inscripción ardiente")).toEqual([]);
     const shrapnel = offeredTo("Metralla de hueso");
-    expect(shrapnel).toEqual(expect.arrayContaining(["Rompearmaduras", "Tormenta de huesos"]));
+    expect(shrapnel).toEqual(expect.arrayContaining(["Explosión de huesos", "Tormenta de huesos"]));
     expect(shrapnel.length).toBeLessThan(60);
     for (const skill of ["Guerrero esqueleto", "Contagio", "Heraldo de ceniza", "Chispa"]) expect(shrapnel).not.toContain(skill);
   });
@@ -310,8 +335,7 @@ describe("supportCandidates — repaso de la arquera", () => {
     // «Proyectiles de nova» y «Disparo de azar»: no valen si los proyectiles caen desde arriba.
     for (const skill of ["Lluvia de flechas", "Pararrayos", "Disparo de tornado"]) {
       const offered = names(skill, { maxGrade: 5 });
-      expect(offered).not.toContain("Proyectiles de nova I");
-      expect(offered).not.toContain("Proyectiles de nova II");
+      expect(offered).not.toContain("Proyectiles de nova");
       expect(offered).not.toContain("Disparo de azar");
     }
     // «Ferocidad»: no asiste habilidades que consuman cargas de frenesí.
@@ -320,7 +344,8 @@ describe("supportCandidates — repaso de la arquera", () => {
     // «Escarcha cortante»: no asiste habilidades que consuman el congelamiento.
     expect(names("Disparo certero", { maxGrade: 5 })).not.toContain("Escarcha cortante II");
     // Las que sí encajan siguen ahí.
-    expect(names("Flecha de rayo", { maxGrade: 5 })).toEqual(expect.arrayContaining(["Proyectiles de nova I", "Ferocidad"]));
+    // En la 1.0 «Proyectiles de nova» es una sola, sin I ni II.
+    expect(names("Flecha de rayo", { maxGrade: 5 })).toEqual(expect.arrayContaining(["Proyectiles de nova", "Ferocidad"]));
     // «Alineación» ya no se consigue desde la 1.0 (notas oficiales, 8-12-2026): no se aconseja a nadie.
     expect(names("Flecha de rayo", { maxGrade: 5 })).not.toContain("Alineación II");
   });
@@ -359,7 +384,8 @@ describe("supportCandidates — repaso de la arquera", () => {
   it("no pone arriba lo que premia pegar de cerca ni lo que apaga lo que la habilidad hace", () => {
     const ice = names("Disparo de hielo", { maxGrade: 5 });
     const top = ice.slice(0, 10);
-    for (const low of ["Combate cercano II", "Forjado con furia II", "Escarcha cortante II", "Armamento elemental III"]) {
+    // «Armamento elemental III» se llama «Confluencia elemental» en la 1.0.
+    for (const low of ["Combate cercano II", "Forjado con furia II", "Escarcha cortante II", "Confluencia elemental"]) {
       expect(ice).toContain(low);
       expect(top).not.toContain(low);
     }
@@ -380,7 +406,8 @@ describe("supportCandidates — repaso de la arquera", () => {
 
   it("«Aluvión» no hace daño: recibe lo de sus cargas y su enfriamiento", () => {
     const barrage = names("Aluvión", { maxGrade: 5 });
-    for (const wrong of ["Reloj de arena", "Forjado con furia II", "Inhibidor", "Impulso", "Enloquecer"]) expect(barrage).not.toContain(wrong);
+    // «Inhibidor de cargas» le impediría gastar las cargas de frenesí de las que vive.
+    for (const wrong of ["Reloj de arena", "Forjado con furia II", "Inhibidor de cargas", "Impulso", "Enloquecer"]) expect(barrage).not.toContain(wrong);
     expect(barrage.slice(0, 5).sort()).toEqual(
       ["Carga perpetua", "Cargas potenciadas", "Intención asesina", "Recuperación de enfriamiento II", "Segundo aliento III"].sort(),
     );
@@ -388,7 +415,10 @@ describe("supportCandidates — repaso de la arquera", () => {
 
   it("un efecto que solo nombra el enfriamiento no tiene enfriamiento", () => {
     expect(names("Momento de necesidad", { maxGrade: 5 })).not.toContain("Segundo aliento III");
-    expect(names("Convalecencia", { maxGrade: 5 })).toContain("Segundo aliento III");
+    // Desde la 1.0 pide habilidades «que usas tú mismo que no sean instantáneas»:
+    // Convalecencia se deja activa y ya no le vale. Un grito sí tiene enfriamiento.
+    expect(names("Convalecencia", { maxGrade: 5 })).not.toContain("Segundo aliento III");
+    expect(names("Grito fortificador", { maxGrade: 5 })).toContain("Segundo aliento III");
   });
 });
 
@@ -424,15 +454,18 @@ describe("datos de gemas — solo gemas que existen en el juego", () => {
 // ni ballestas, ni bastón del monje, ni formas del druida estaban en la web.
 describe("supportCandidates — habilidades de dos atributos (ballesta, bastón, formas)", () => {
   it("una habilidad de ballesta recibe las asistencias de ballesta, y una de arco no", () => {
-    const crossbow = names("Esquirlas galvánicas", { maxGrade: 5 });
-    expect(crossbow).toEqual(expect.arrayContaining(["Conservación de munición III", "Peine recargado II", "Recarga veloz"]));
+    const crossbow = names("Esquirlas de estallido eléctrico", { maxGrade: 5 });
+    // Nombres de la 1.0: la III es «Conservación de munición medida» y la II de «Peine recargado», «Peine rápido».
+    const ammo = ["Conservación de munición medida", "Peine rápido", "Recarga veloz"];
+    expect(crossbow).toEqual(expect.arrayContaining(ammo));
     const bow = names("Flecha de rayo", { maxGrade: 5 });
-    for (const wrong of ["Conservación de munición III", "Peine recargado II", "Recarga veloz"]) expect(bow).not.toContain(wrong);
+    for (const wrong of ammo) expect(bow).not.toContain(wrong);
   });
 
   it("una granada recibe lo de granadas y lo de tiempo de detonación", () => {
     const grenade = names("Granada explosiva", { maxGrade: 5 });
-    expect(grenade).toEqual(expect.arrayContaining(["Granadas adhesivas II", "Mecha larga II"]));
+    // Desde la 1.0, «Detonación planificada» (solo granadas) va en el hueco de «Mecha larga».
+    expect(grenade).toEqual(expect.arrayContaining(["Granadas adhesivas II", "Detonación planificada", "Mecha corta II"]));
     expect(names("Flecha de rayo", { maxGrade: 5 })).not.toContain("Granadas adhesivas II");
   });
 
@@ -471,7 +504,8 @@ describe("supportCandidates — casos de la medición del 24-11-2026", () => {
   });
 
   it("si ya lleva la asistencia que envenena, las que mejoran el veneno vuelven a valer", () => {
-    expect(names("Descarga de caos", { socketed: ["Veneno I"] })).toContain("Veneno intensificado");
+    // «Veneno I» ya no está en los datos de la 1.0; «Esporas venenosas» siempre envenena.
+    expect(names("Descarga de caos", { maxGrade: 5, socketed: ["Esporas venenosas"] })).toContain("Veneno intensificado");
     expect(names("Descarga de caos", { socketed: ["Lanzamiento rápido I"] })).not.toContain("Veneno intensificado");
   });
 
@@ -499,7 +533,9 @@ describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2
   it("en Drenar esencia y Contagio van primero las que suben el daño siempre, no la que solo ayuda a congelar", () => {
     for (const name of ["Drenar esencia", "Contagio"]) {
       const top = names(name, { maxGrade: 5 }).slice(0, 3);
-      expect(top, name).toEqual(["Aflicción veloz II", "Enloquecer", "Maestría de caos"]);
+      // Las tres primeras suben el daño siempre (en la 1.0 entra «Acritud» delante de «Maestría de caos»).
+      for (const first of top) expect(supportDamageGain(support(first), skill(name)), `${name}: ${first}`).toBe("always");
+      expect(top, name).toEqual(expect.arrayContaining(["Aflicción veloz II", "Enloquecer"]));
       // Sigue entre las que valen, por debajo.
       expect(names(name, { maxGrade: 5 }), name).toContain("Congelamiento caótico");
     }
@@ -550,11 +586,12 @@ describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2
     expect(names("Bola de fuego", { maxGrade: 5 }).slice(0, 3)).not.toContain("Destello de maná");
     expect(names("Guerrero esqueleto", { maxGrade: 5 }).slice(0, 2)).toEqual(["Frenesí voraz II", "Maestría de esbirros"]);
     // «Suelo irregular» mejora unas réplicas que Embate rodante no hace él solo…
+    // (desde la 1.0 la de grado 5 de esa familia se llama «Suelo tectónico»).
     expect(names("Embate rodante", { maxGrade: 5 })[0]).toBe("Réplica II");
-    expect(names("Embate rodante", { maxGrade: 5 }).slice(0, 3)).not.toContain("Suelo irregular II");
+    expect(names("Embate rodante", { maxGrade: 5 }).slice(0, 3)).not.toContain("Suelo tectónico");
     // …salvo que ya lleve la asistencia que las da, o que la habilidad las haga (Terremoto).
-    expect(names("Embate rodante", { maxGrade: 5, socketed: ["Réplica II"] }).slice(0, 3)).toContain("Suelo irregular II");
-    expect(names("Terremoto", { maxGrade: 5 }).slice(0, 3)).toContain("Suelo irregular II");
+    expect(names("Embate rodante", { maxGrade: 5, socketed: ["Réplica II"] }).slice(0, 3)).toContain("Suelo tectónico");
+    expect(names("Terremoto", { maxGrade: 5 }).slice(0, 3)).toContain("Suelo tectónico");
   });
 
   it("entre «Maestrías» toca la del tipo que la habilidad nombra antes", () => {

@@ -143,23 +143,35 @@ describe("lo que cambia con la 1.0: cada tema, con su cita", () => {
 
   it("las tres habilidades con nombre nuevo, por el nombre de antes, por el nuevo y todas juntas", () => {
     const shards = parts("¿Qué ha pasado con Esquirlas galvánicas?");
-    expect(shards.main).toContain("«Esquirlas galvánicas» («Galvanic Shards») pasa a llamarse «Shockburst Shards»");
+    // Con las gemas de la 1.0, el nombre nuevo va también en español.
+    expect(shards.main).toContain("«Esquirlas galvánicas» («Galvanic Shards») pasa a llamarse «Esquirlas de estallido eléctrico» («Shockburst Shards»)");
+    expect(shards.main).not.toContain("la ficha de esta web sigue siendo la de antes");
+    expect(shards.main).not.toContain("aún no lo tengo");
     expect(shards.main).toContain("sin tallar de nivel 9 (antes 5)");
     expect(shards.main).toContain("dos se cruzan");
     expect(shards.detail).toContain(`«${NOTES.galvanicShards}»`);
-    expect(direct("¿Dónde está Arquero ilusorio?")).toContain("pasa a llamarse «Projected Mirage»");
-    expect(direct("¿Qué es Projected Mirage?")).toContain("«Arquero ilusorio» («Mirage Archer») pasa a llamarse «Projected Mirage»");
+    expect(direct("¿Dónde está Arquero ilusorio?")).toContain("pasa a llamarse «Ilusión proyectada» («Projected Mirage»)");
+    // Ya es una gema de los datos: «¿Qué es…?» a secas va a su ficha; con «nombre», aquí.
+    expect(direct("¿Projected Mirage es un nombre nuevo?")).toContain("«Arquero ilusorio» («Mirage Archer») pasa a llamarse «Ilusión proyectada» («Projected Mirage»)");
     expect(direct("what happened to shockburst rounds?", "en")).toContain("“Shockburst Rounds” is called “Galvanic Rounds”");
     const all = parts("¿Qué habilidades cambian de nombre?");
-    for (const skill of RENAMED_SKILLS_1_0) expect(all.main).toContain(`«${skill.es}» («${skill.from}») pasa a llamarse «${skill.to}»`);
+    const spanishNow: Record<string, string> = {
+      "Shockburst Shards": "Esquirlas de estallido eléctrico",
+      "Galvanic Rounds": "Saetas galvánicas",
+      "Projected Mirage": "Ilusión proyectada",
+    };
+    for (const skill of RENAMED_SKILLS_1_0) {
+      expect(all.main).toContain(`«${skill.es}» («${skill.from}») pasa a llamarse «${spanishNow[skill.to]}» («${skill.to}»)`);
+    }
     expect(all.detail).toContain(`También cambian de nombre ${RENAMED_SUPPORTS_1_0.length} asistencias`);
-    expect(all.detail).toContain("Emboscada → Find Weakness");
+    expect(all.detail).toContain("Emboscada → Encontrar debilidad (Find Weakness)");
   });
 
   it("una asistencia con nombre nuevo, en español o en inglés", () => {
-    expect(direct("¿Qué ha pasado con Emboscada?")).toContain("la asistencia «Emboscada» («Ambush») pasa a llamarse «Find Weakness»");
-    expect(direct("No encuentro Projectile Deceleration II")).toContain("pasa a llamarse «Heavy Projectiles II»");
-    expect(direct("No encuentro Projectile Deceleration I")).toContain("pasa a llamarse «Heavy Projectiles I»");
+    expect(direct("¿Qué ha pasado con Emboscada?")).toContain("la asistencia «Emboscada» («Ambush») pasa a llamarse «Encontrar debilidad» («Find Weakness»)");
+    expect(direct("¿Qué ha pasado con Emboscada?")).toContain("«¿Qué hace Encontrar debilidad?»");
+    expect(direct("No encuentro Projectile Deceleration II")).toContain("pasa a llamarse «Proyectiles pesados II» («Heavy Projectiles II»)");
+    expect(direct("No encuentro Projectile Deceleration I")).toContain("pasa a llamarse «Proyectiles pesados I» («Heavy Projectiles I»)");
   });
 
   it("macOS, los nombres en inglés y la pantalla de muerte", () => {
@@ -257,11 +269,16 @@ describe("lo que cambia con la 1.0: dentro del Mentor", () => {
 });
 
 describe("lo que cambia con la 1.0: los datos", () => {
-  it("las tres habilidades llevan el nombre que el juego les da hoy en español", () => {
-    for (const skill of RENAMED_SKILLS_1_0) {
-      const slug = gems.locale.slugByName.get(normalizeGemText(skill.from));
-      expect(slug, skill.from).toBeTruthy();
-      expect(gems.data.skills.find((gem) => gem.slug === slug)?.name, skill.from).toBe(skill.es);
+  // Desde el 12-12-2026 las gemas de la web son las de la 1.0: el nombre nuevo tiene que estar, con su español.
+  it("las tres habilidades y las asistencias renombradas están en los datos con el nombre nuevo", () => {
+    for (const { to } of RENAMED_SKILLS_1_0) {
+      const slug = gems.locale.slugByName.get(normalizeGemText(to));
+      expect(slug, to).toBeTruthy();
+      expect(gems.data.skills.find((gem) => gem.slug === slug)?.name, to).toBeTruthy();
+    }
+    for (const [from, to, spanishBefore] of RENAMED_SUPPORTS_1_0) {
+      expect(gems.locale.slugByName.has(normalizeGemText(to)), to).toBe(true);
+      expect(spanishBefore, from).not.toBe("");
     }
   });
 

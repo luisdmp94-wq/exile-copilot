@@ -191,7 +191,8 @@ describe("Emociones líquidas", () => {
     expect(ire?.outcomes[0]).toEqual({
       jewel: "ruby",
       affix: "prefix",
-      text: { es: "Armadura aumentada un (10—20)%", en: "(10—20)% increased Armour" },
+      // La 1.0 lo deja en 12—18 (antes 10—20).
+      text: { es: "Armadura aumentada un (12—18)%", en: "(12—18)% increased Armour" },
     });
     expect(EMOTION_SOURCE.text.basic.en).toContain("Rare Basic Jewel");
   });
@@ -208,7 +209,7 @@ describe("Emociones líquidas", () => {
   it("con la emoción elegida dice qué modificador pone en ESTA joya", () => {
     const result = evaluateEmotionPlan(jewel(), { ...plan, emotionId: "diluted-liquid-ire", protectedModifierIds: ["vida", "mana"] });
     expect(result.selected?.name).toBe("Ira líquida diluida");
-    expect(result.outlook[0]).toBe("Le pondrá este prefijo: «Armadura aumentada un (10—20)%».");
+    expect(result.outlook[0]).toBe("Le pondrá este prefijo: «Armadura aumentada un (12—18)%».");
     expect(result.outlook[1]).toBe("Eliminará al azar 1 de los 3 modificadores explícitos: cada uno tiene 1 de 3 (33 %) de desaparecer.");
     expect(result.lossOdds).toEqual({ wanted: 2, of: 3 });
     const sapphire = evaluateEmotionPlan(jewel({ baseType: "Zafiro" }), { ...plan, emotionId: "diluted-liquid-ire" });

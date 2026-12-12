@@ -48,12 +48,14 @@ export const ASCENDANCY_SPANISH: Record<string, string> = {
   Shaman: "Chamán",
   // Las cuatro de la 1.0, como las llama GGG en su web (pathofexile2.com/es/fullrelease, 7-12-2026).
   Knight: "Caballero",
-  "Master-at-Arms": "Maestro de armas",
+  // Sin guiones, como lo escriben el juego y su árbol (12-12-2026); la web de GGG pone «Master-at-Arms».
+  "Master at Arms": "Maestro de armas",
   Assassin: "Asesino",
   Infiltrator: "Infiltrado",
 };
 
-const ASCENDANCY_BY_LOWER = new Map(Object.entries(ASCENDANCY_SPANISH).map(([english, spanish]) => [english.toLowerCase(), spanish]));
+const ascendancyKey = (name: string) => name.trim().toLowerCase().replace(/-/g, " ");
+const ASCENDANCY_BY_LOWER = new Map(Object.entries(ASCENDANCY_SPANISH).map(([english, spanish]) => [ascendancyKey(english), spanish]));
 
 /** «Witch» → «Bruja». Lo que no se conoce (o ya está en español) se deja igual. */
 export function classInSpanish(name: string): string {
@@ -62,7 +64,7 @@ export function classInSpanish(name: string): string {
 
 /** «Lich» → «Liche». Lo que no se conoce (o ya está en español) se deja igual. */
 export function ascendancyInSpanish(name: string): string {
-  return ASCENDANCY_BY_LOWER.get(name.trim().toLowerCase()) ?? name;
+  return ASCENDANCY_BY_LOWER.get(ascendancyKey(name)) ?? name;
 }
 
 /*

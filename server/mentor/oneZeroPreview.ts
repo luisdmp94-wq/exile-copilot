@@ -21,8 +21,9 @@
  *
  * Reglas:
  *  - Los nombres del juego que aún no existen en español se dejan en inglés.
- *  - Las ascendencias dejan de contestarse aquí en cuanto el árbol las trae
- *    (`ascendanciesOfClass`): entonces manda la regla de siempre.
+ *  - Las cuatro ascendencias nuevas se siguen contestando aquí aunque el árbol
+ *    ya las traiga (12-12-2026): la regla de siempre solo da sus nombres en
+ *    inglés y no sabe «¿qué hace el Caballero?»; aquí va el texto de GGG.
  *  - El sigilo, las trampas, las posturas y los actos van al final de las
  *    reglas del primer día (`answerOneZeroMechanics`): cuando el juego traiga
  *    su propia definición, gana la del juego.
@@ -39,7 +40,8 @@ import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { exportClassName } from "../../shared/passiveTree.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import { loadGemPreview } from "../advice/gemPreview.js";
-import { ascendanciesOfClass } from "../registry/passiveRegistry.js";
+import { loadEnglishGemLocale } from "../advice/gemLocale.js";
+import { loadGemData } from "../advice/supportGemAdvisor.js";
 import { ascendancyChangeDetail, ascendancySourceLine } from "./ascendancyOneZero.js";
 import { GUIDE_REWARDS, isAscendancyQuestion } from "./basicsQuestions.js";
 import { shownDate } from "./leagueOneZero.js";
@@ -51,8 +53,6 @@ export interface OneZeroPreviewContext {
   profile?: CharacterProfile | null;
   /** Solo para las pruebas: qué día es hoy. */
   now?: Date;
-  /** Solo para las pruebas: las ascendencias que el árbol trae de una clase. */
-  ascendanciesOf?: (className: string) => unknown[];
 }
 
 // ---------------------------------------------------------------------------
@@ -229,10 +229,15 @@ const wikiSource = (url: string, lang: AdviceLang) =>
   lang === "en"
     ? `poe2db's community wiki (${bare(url)}, read on ${shownDate(POE2DB_WIKI.fetchedAt, lang)}): players write it, it is not GGG's and it may be wrong`
     : `la wiki de poe2db (${bare(url)}, leída el ${shownDate(POE2DB_WIKI.fetchedAt, lang)}): la escriben jugadores, no es de GGG y puede estar mal`;
+// Leído ya con la 1.0 fuera (12-12-2026): es la lista de poe2db, no un avance.
 const previewSource = (url: string, fetchedAt: string, lang: AdviceLang) =>
-  lang === "en"
-    ? `poe2db's 1.0 preview (${bare(url)}, read on ${shownDate(fetchedAt, lang)}): what Grinding Gear Games has shown before the patch. The numbers may change on launch day`
-    : `el avance de la 1.0 de poe2db (${bare(url)}, leído el ${shownDate(fetchedAt, lang)}): lo que Grinding Gear Games ha enseñado antes del parche. Las cifras pueden cambiar el día del lanzamiento`;
+  fetchedAt >= FULL_RELEASE_FAQ.launchAt
+    ? lang === "en"
+      ? `poe2db's list of 1.0 uniques (${bare(url)}, read on ${shownDate(fetchedAt, lang)}), in English`
+      : `la lista de únicos de la 1.0 de poe2db (${bare(url)}, leída el ${shownDate(fetchedAt, lang)}), en inglés`
+    : lang === "en"
+      ? `poe2db's 1.0 preview (${bare(url)}, read on ${shownDate(fetchedAt, lang)}): what Grinding Gear Games has shown before the patch. The numbers may change on launch day`
+      : `el avance de la 1.0 de poe2db (${bare(url)}, leído el ${shownDate(fetchedAt, lang)}): lo que Grinding Gear Games ha enseñado antes del parche. Las cifras pueden cambiar el día del lanzamiento`;
 const sourceLine = (parts: string[], lang: AdviceLang) =>
   lang === "en" ? `Source: ${parts.join("; ")}. No AI.` : `Fuente: ${parts.join("; ").replace(/\bde el\b/g, "del")}. Sin IA.`;
 
@@ -326,14 +331,6 @@ function answerNewAscendancies(q: string, ctx: OneZeroPreviewContext): string | 
   const byName = named.length > 0 && (asksAscendancy || ASKS_ABOUT.test(q)) && !ABOUT_A_FIGHT.test(q);
   const byClass = asksAscendancy && !ASKS_CHANGE.test(q);
   if (!byName && !byClass) return null;
-  // El árbol ya las trae: contesta la regla de siempre, con sus nodos.
-  let inTree: unknown[] = [];
-  try {
-    inTree = (ctx.ascendanciesOf ?? ascendanciesOfClass)(ofClass);
-  } catch {
-    inTree = [];
-  }
-  if (inTree.length > 0) return null;
 
   const { lang } = ctx;
   const en = lang === "en";
@@ -686,9 +683,17 @@ const ITEM_CLASS_ES: Record<string, string> = {
   Sceptre: "cetro",
   Spear: "lanza",
   Bow: "arco",
+  Dagger: "daga",
+  Amulet: "amuleto",
+  Buckler: "broquel",
 };
-const itemClassShown = (unique: PreviewUnique, lang: AdviceLang) =>
-  lang === "en" ? unique.itemClass.toLowerCase() : (ITEM_CLASS_ES[unique.itemClass] ?? unique.itemClass);
+/** Desde la 1.0 poe2db da la clase en plural («Helmets», «Quarterstaves»): se enseña en singular. */
+const PLURAL_CLASS: Record<string, string> = { Quarterstaves: "Quarterstaff", Staves: "Staff", Gloves: "Gloves", Boots: "Boots" };
+const singularClass = (itemClass: string) => PLURAL_CLASS[itemClass] ?? itemClass.replace(/s$/, "");
+const itemClassShown = (unique: PreviewUnique, lang: AdviceLang) => {
+  const one = singularClass(unique.itemClass);
+  return lang === "en" ? one.toLowerCase() : (ITEM_CLASS_ES[one] ?? ITEM_CLASS_ES[unique.itemClass] ?? one);
+};
 const requiresShown = (requires: string, lang: AdviceLang) =>
   lang === "en"
     ? requires
@@ -725,10 +730,10 @@ function answerNewUniques(q: string, ctx: OneZeroPreviewContext): string | null 
       ],
       [
         one.implicits.length > 0 ? `• ${en ? "From the base" : "De la base"}: ${one.implicits.map(withOfficialBeltCharms).join("; ")}.` : "",
-        one.properties.length > 0 ? `• ${en ? "The one shown had" : "El que se enseñó tenía"}: ${one.properties.join("; ")}.` : "",
+        one.properties.length > 0 ? `• ${en ? "The one listed has" : "El de la lista tiene"}: ${one.properties.join("; ")}.` : "",
         en
-          ? "• These are the numbers of the item that was shown: they can roll differently and may change."
-          : "• Son las cifras del objeto que se enseñó: pueden salir otras y pueden cambiar.",
+          ? "• The numbers in brackets are the range: yours rolls somewhere in it."
+          : "• Las cifras entre paréntesis son el margen: el tuyo sale con una de ellas.",
         sourceLine([source], lang),
       ],
       lang,
@@ -736,7 +741,7 @@ function answerNewUniques(q: string, ctx: OneZeroPreviewContext): string | null 
   }
   if (!NEW_UNIQUES.test(q)) return null;
   const isSword = (unique: PreviewUnique) => /Sword/.test(unique.itemClass);
-  const isArmour = (unique: PreviewUnique) => /Helmet|Body Armour|Boots|Gloves|Belt/.test(unique.itemClass);
+  const isArmour = (unique: PreviewUnique) => /Helmet|Body Armour|Boots|Gloves|Belt|Amulet|Ring|Buckler|Shield|Focus/.test(unique.itemClass);
   const withKind = (uniques: PreviewUnique[]) => uniques.map((unique) => `${unique.name} (${itemClassShown(unique, lang)})`).join(", ");
   const swords = data.uniques.filter(isSword);
   const armour = data.uniques.filter(isArmour);
@@ -745,11 +750,11 @@ function answerNewUniques(q: string, ctx: OneZeroPreviewContext): string | null 
   return answer(
     [
       en
-        ? `1.0 brings over 40 new unique items and reworks more than 70. ${data.uniques.length} have been shown so far:`
-        : `La 1.0 trae más de 40 objetos únicos nuevos y rehace más de 70. Hasta ahora se han enseñado ${data.uniques.length}:`,
+        ? `1.0 brings over 40 new unique items and reworks more than 70. poe2db lists ${data.uniques.length} so far:`
+        : `La 1.0 trae más de 40 objetos únicos nuevos y rehace más de 70. poe2db lista ${data.uniques.length} por ahora:`,
       swords.length > 0 ? `• ${en ? "Swords" : "Espadas"}: ${swords.map((unique) => unique.name).join(", ")}.` : "",
       weapons.length > 0 ? `• ${en ? "Other weapons" : "Otras armas"}: ${withKind(weapons)}.` : "",
-      armour.length > 0 ? `• ${en ? "Armour and belts" : "Armadura y cinturones"}: ${withKind(armour)}.` : "",
+      armour.length > 0 ? `• ${en ? "Armour and jewellery" : "Armadura, escudos y joyas"}: ${withKind(armour)}.` : "",
       en ? `• Ask me about one: “What does ${example.name} do?”.` : `• Pregúntame por uno: «¿Qué hace ${example.name}?».`,
     ],
     [
@@ -886,19 +891,60 @@ const HOW_OR_WHAT =
 const LISTS_SKILLS = /\bhabilidad(?:es)?\b|\bskills?\b|\bgemas?\b|\bgems?\b|\basistencias?\b|\bsupports?\b/;
 const ACTS_5_6 = /\bactos? (?:5|6|cinco|seis)\b|\bacts? (?:5|6|five|six)\b|\bactos? nuevos\b|\bnew acts\b|\boriath\b/;
 
+/**
+ * Una gema de la 1.0 tal como la trae el juego (desde el 12-12-2026): nombre
+ * en español con el inglés entre paréntesis, y su texto en el idioma pedido.
+ * Sin las gemas de la 1.0 en la web, nada: se sigue con el avance de poe2db.
+ */
+interface GameGemShown {
+  name: string;
+  /** Ya entre comillas: «Ocultación» («Shroud») o “Shroud”. */
+  label: string;
+  description: string;
+  grade: number | null;
+}
+let gameGems: { es: ReturnType<typeof loadGemData>; en: ReturnType<typeof loadEnglishGemLocale> } | null = null;
+function gameGemsOneZero() {
+  gameGems ??= { es: loadGemData(), en: loadEnglishGemLocale() };
+  return /^1[.]/.test(gameGems.es.patch ?? "") ? gameGems : null;
+}
+function shownGameSkills(lang: AdviceLang, keep: (english: { name: string; description: string }, spanish: { tags: string[]; grade: number | null }) => boolean): GameGemShown[] {
+  const gems = gameGemsOneZero();
+  if (!gems) return [];
+  return gems.es.skills.flatMap((gem) => {
+    const english = gems.en.entries.get(gem.slug);
+    if (!english || !keep(english, gem)) return [];
+    const name = lang === "en" ? english.name : gem.name;
+    const label = lang === "en" ? `“${english.name}”` : gem.name === english.name ? `«${gem.name}»` : `«${gem.name}» («${english.name}»)`;
+    return [{ name, label, description: lang === "en" ? english.description : gem.description, grade: gem.grade }];
+  });
+}
+/** El nombre entre comillas, con el inglés si la gema es del juego. */
+const gemLabel = (gem: { name: string; label?: string }, lang: AdviceLang) => gem.label ?? (lang === "en" ? `“${gem.name}”` : `«${gem.name}»`);
+const gameGemSource = (lang: AdviceLang) => {
+  const patch = gameGemsOneZero()?.es.patch ?? "";
+  return lang === "en" ? `the gems, from the game files (${patch})` : `las gemas, de los archivos del juego (${patch})`;
+};
+
 function answerStealth(ctx: OneZeroPreviewContext, trapsFirst: boolean): string {
   const { lang } = ctx;
   const en = lang === "en";
   const key = en ? "en" : "es";
   const { stealth, traps } = FULL_RELEASE_TEXTS;
-  const preview = loadGemPreview();
-  const shroud = preview?.skills.find((gem) => gem.name === "Shroud") ?? null;
-  const trapSkills = (preview?.skills ?? []).filter((gem) => gem.cutGroups.includes("Trampa")).map((gem) => gem.name);
+  // Con las gemas de la 1.0, del juego; si no, del avance de poe2db (en inglés).
+  const fromGame = gameGemsOneZero() !== null;
+  const preview = fromGame ? null : loadGemPreview();
+  const shroud = fromGame
+    ? (shownGameSkills(lang, (english) => english.name === "Shroud")[0] ?? null)
+    : (preview?.skills.find((gem) => gem.name === "Shroud") ?? null);
+  const trapSkills = fromGame
+    ? shownGameSkills(lang, (_english, spanish) => spanish.tags.includes("Trampa")).map((gem) => gem.name)
+    : (preview?.skills ?? []).filter((gem) => gem.cutGroups.includes("Trampa")).map((gem) => gem.name);
   const said = en ? "In Grinding Gear Games' words:" : "Con palabras de Grinding Gear Games:";
   const enter = shroud
     ? en
-      ? `• You enter it with dagger skills such as “${shroud.name}”, one of the Shadow's first.`
-      : `• Se entra con habilidades de daga como «${shroud.name}», de las primeras del Sombra.`
+      ? `• You enter it with dagger skills such as ${gemLabel(shroud, lang)}, one of the Shadow's first.`
+      : `• Se entra con habilidades de daga como ${gemLabel(shroud, lang)}, de las primeras del Sombra.`
     : "";
   const main = trapsFirst
     ? [
@@ -919,19 +965,27 @@ function answerStealth(ctx: OneZeroPreviewContext, trapsFirst: boolean): string 
     [
       trapsFirst ? enter : `• ${quoted(traps.combos[key], lang)}`,
       shroud
-        ? en
-          ? `• “${shroud.name}”, as shown: ${quoted(shroud.description, lang)}`
-          : `• «${shroud.name}», como se ha enseñado (en inglés): ${quoted(shroud.description, lang)}`
+        ? fromGame
+          ? en
+            ? `• ${gemLabel(shroud, lang)}, in the game: ${quoted(shroud.description, lang)}`
+            : `• ${gemLabel(shroud, lang)}, en el juego: ${quoted(shroud.description, lang)}`
+          : en
+            ? `• “${shroud.name}”, as shown: ${quoted(shroud.description, lang)}`
+            : `• «${shroud.name}», como se ha enseñado (en inglés): ${quoted(shroud.description, lang)}`
         : "",
       trapSkills.length > 0
-        ? en
-          ? `• Trap skills shown so far: ${trapSkills.join(", ")}.`
-          : `• Habilidades de trampa enseñadas hasta ahora, en inglés: ${trapSkills.join(", ")}.`
+        ? fromGame
+          ? en
+            ? `• Trap skills: ${trapSkills.join(", ")}.`
+            : `• Habilidades de trampa: ${trapSkills.join(", ")}.`
+          : en
+            ? `• Trap skills shown so far: ${trapSkills.join(", ")}.`
+            : `• Habilidades de trampa enseñadas hasta ahora, en inglés: ${trapSkills.join(", ")}.`
         : "",
       sourceLine(
         [
           `${en ? "the quotes, from" : "las citas, de"} ${officialSource(lang)}`,
-          ...(preview ? [previewSource(preview.sourceUrl, preview.fetchedAt, lang)] : []),
+          ...(fromGame ? [gameGemSource(lang)] : preview ? [previewSource(preview.sourceUrl, preview.fetchedAt, lang)] : []),
         ],
         lang,
       ),
@@ -945,10 +999,12 @@ function answerStances(ctx: OneZeroPreviewContext): string {
   const en = lang === "en";
   const key = en ? "en" : "es";
   const { stances } = FULL_RELEASE_TEXTS;
-  const preview = loadGemPreview();
-  const holders = (preview?.skills ?? []).filter(
-    (gem) => /Ready Stance/.test(gem.description) && /hold|held/i.test(gem.description) && gem.grade === 1,
-  );
+  const fromGame = gameGemsOneZero() !== null;
+  const preview = fromGame ? null : loadGemPreview();
+  const holds = (gem: { description: string }) => /Ready Stance/.test(gem.description) && /hold|held/i.test(gem.description);
+  const holders: Array<{ name: string; label?: string; description: string }> = fromGame
+    ? shownGameSkills(lang, (english, spanish) => holds(english) && spanish.grade === 1)
+    : (preview?.skills ?? []).filter((gem) => holds(gem) && gem.grade === 1);
   return answer(
     [
       en
@@ -962,23 +1018,23 @@ function answerStances(ctx: OneZeroPreviewContext): string {
       holders.length > 0
         ? en
           ? `• You enter Ready Stance by holding down a sword skill: ${listed(
-              holders.map((gem) => quoted(gem.name, lang)),
+              holders.map((gem) => gemLabel(gem, lang)),
               lang,
             )}, among the Duelist's first.`
           : `• En la Postura preparada se entra manteniendo pulsada una habilidad de espada: ${listed(
-              holders.map((gem) => quoted(gem.name, lang)),
+              holders.map((gem) => gemLabel(gem, lang)),
               lang,
-            )}, de las primeras del Duelista (aún en inglés).`
+            )}, de las primeras del Duelista${fromGame ? "" : " (aún en inglés)"}.`
         : "",
       ...holders.map((gem) =>
         en
-          ? `• “${gem.name}”, as shown: ${quoted(gem.description, lang)}`
-          : `• «${gem.name}», como se ha enseñado: ${quoted(gem.description, lang)}`,
+          ? `• ${gemLabel(gem, lang)}, ${fromGame ? "in the game" : "as shown"}: ${quoted(gem.description, lang)}`
+          : `• ${gemLabel(gem, lang)}, ${fromGame ? "en el juego" : "como se ha enseñado"}: ${quoted(gem.description, lang)}`,
       ),
       sourceLine(
         [
           `${en ? "the quotes, from" : "las citas, de"} ${officialSource(lang)}`,
-          ...(preview ? [previewSource(preview.sourceUrl, preview.fetchedAt, lang)] : []),
+          ...(fromGame ? [gameGemSource(lang)] : preview ? [previewSource(preview.sourceUrl, preview.fetchedAt, lang)] : []),
         ],
         lang,
       ),

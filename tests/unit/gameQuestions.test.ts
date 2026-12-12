@@ -195,7 +195,8 @@ describe("la misma asistencia en dos grados", () => {
     expect(answer).toContain("50% menos de daño");
     // La II hace más y penaliza más: se dice con sus propias líneas.
     expect(answer).toContain("Encadenamiento II cambia el efecto");
-    expect(answer).toContain("pero penaliza más: «infligen un 50% menos de daño con impactos» en vez de «infligen un 30% menos de daño con impactos»");
+    // La 1.0 dice «de impactos tras encadenarse».
+    expect(answer).toContain("pero penaliza más: «infligen un 50% menos de daño de impactos tras encadenarse» en vez de «infligen un 30% menos de daño de impactos tras encadenarse»");
     expect(answer).toContain("Ahora mismo llevas puesta Encadenamiento II");
   });
 

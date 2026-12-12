@@ -216,7 +216,13 @@ export function converter(name: string): Convert | null {
   if (name === "deciseconds_to_seconds") return (value) => upTo(2)(value / 10);
   if (name === "locations_to_metres") return (value) => upTo(1)(value / 10);
 
-  let match = /^milliseconds_to_seconds(_.+)?$/.exec(name);
+  // Grados por segundo → segundos por vuelta (1.0, Blade Vortex: con 360 el juego dice «una vez por segundo»).
+  let match = /^degrees_per_second_to_degrees(_.+)?$/.exec(name);
+  if (match) {
+    const rounding = precision(match[1], upTo(2));
+    return rounding && ((value) => rounding(360 / value));
+  }
+  match = /^milliseconds_to_seconds(_.+)?$/.exec(name);
   if (match) {
     const rounding = precision(match[1], upTo(4));
     return rounding && ((value) => rounding(value / 1000));

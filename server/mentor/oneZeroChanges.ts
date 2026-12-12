@@ -49,7 +49,11 @@ export interface OneZeroChangesContext {
 
 const NOTES = PATCH_NOTES_1_0.quotes;
 
-/** Las tres habilidades que cambian de nombre. `es`: como se llaman hoy en el juego en español. */
+/**
+ * Las tres habilidades que cambian de nombre. `es`: como se llamaban en
+ * español antes de la 1.0 (lo que el jugador recuerda). El nombre nuevo en
+ * español sale de las gemas de la web (`spanishGemName`) en cuanto son de la 1.0.
+ */
 export const RENAMED_SKILLS_1_0 = [
   {
     from: "Galvanic Shards",
@@ -78,37 +82,39 @@ export const RENAMED_SKILLS_1_0 = [
  * Asistencias que cambian de nombre, del apartado «Support Gem Changes» de las
  * notas («X: Has been renamed to Y»). «Rapid Attacks III» no está: las notas
  * la dan también por retirada y así se queda (`shared/retiredSupports.ts`).
+ * El tercer nombre es el español de antes de la 1.0, leído de las gemas 0.5.5.10
+ * el 12-12-2026: con las gemas de la 1.0 los nombres de antes ya no están en los datos.
  */
-export const RENAMED_SUPPORTS_1_0: ReadonlyArray<readonly [from: string, to: string]> = [
-  ["Accelerated Growth II", "Malignant Growth"],
-  ["Ambush", "Find Weakness"],
-  ["Ammo Conservation III", "Measured Ammo Conservation"],
-  ["Bidding III", "Master's Will"],
-  ["Blind I", "Surprise Attack"],
-  ["Blind II", "Blinding Potency"],
-  ["Brutality III", "Pure Brutality"],
-  ["Crescendo III", "Ancestral Crescendo"],
-  ["Elemental Armament III", "Elemental Conflux"],
-  ["Empowered Sparks I", "Charged Sparks"],
-  ["Empowered Sparks II", "Polar Sparks"],
-  ["Eternal Flame III", "Inferno"],
-  ["Fresh Clip I", "Fresh Clip"],
-  ["Fresh Clip II", "Rapid Clip"],
-  ["Inhibitor", "Charge Inhibitor"],
-  ["Jagged Ground II", "Tectonic Ground"],
-  ["Nova Projectiles II", "Burst Nova"],
-  ["Overcharge", "Overamplification"],
-  ["Pin I", "Pin"],
-  ["Profanity II", "Pervasive Profanity"],
-  ["Projectile Acceleration II", "Phasing"],
-  ["Projectile Deceleration I", "Heavy Projectiles I"],
-  ["Projectile Deceleration II", "Heavy Projectiles II"],
-  ["Refraction III", "Subjugation"],
-  ["Remnant Potency II", "Remnant Resonance"],
-  ["Stun III", "Relentless Stun"],
-  ["Swift Affliction III", "Acute Affliction"],
-  ["Thrill of the Kill", "Thrill of the Kill I"],
-  ["Upheaval II", "Seismic Upheaval"],
+export const RENAMED_SUPPORTS_1_0: ReadonlyArray<readonly [from: string, to: string, spanishBefore: string]> = [
+  ["Accelerated Growth II", "Malignant Growth", "Crecimiento acelerado II"],
+  ["Ambush", "Find Weakness", "Emboscada"],
+  ["Ammo Conservation III", "Measured Ammo Conservation", "Conservación de munición III"],
+  ["Bidding III", "Master's Will", "Comando III"],
+  ["Blind I", "Surprise Attack", "Cegar I"],
+  ["Blind II", "Blinding Potency", "Cegar II"],
+  ["Brutality III", "Pure Brutality", "Brutalidad III"],
+  ["Crescendo III", "Ancestral Crescendo", "Crescendo III"],
+  ["Elemental Armament III", "Elemental Conflux", "Armamento elemental III"],
+  ["Empowered Sparks I", "Charged Sparks", "Chispas potenciadas I"],
+  ["Empowered Sparks II", "Polar Sparks", "Chispas potenciadas II"],
+  ["Eternal Flame III", "Inferno", "Llama eterna III"],
+  ["Fresh Clip I", "Fresh Clip", "Peine recargado I"],
+  ["Fresh Clip II", "Rapid Clip", "Peine recargado II"],
+  ["Inhibitor", "Charge Inhibitor", "Inhibidor"],
+  ["Jagged Ground II", "Tectonic Ground", "Suelo irregular II"],
+  ["Nova Projectiles II", "Burst Nova", "Proyectiles de nova II"],
+  ["Overcharge", "Overamplification", "Sobrecarga"],
+  ["Pin I", "Pin", "Retener I"],
+  ["Profanity II", "Pervasive Profanity", "Obscenidad II"],
+  ["Projectile Acceleration II", "Phasing", "Aceleración de proyectiles II"],
+  ["Projectile Deceleration I", "Heavy Projectiles I", "Desaceleración de proyectiles I"],
+  ["Projectile Deceleration II", "Heavy Projectiles II", "Desaceleración de proyectiles II"],
+  ["Refraction III", "Subjugation", "Refracción III"],
+  ["Remnant Potency II", "Remnant Resonance", "Potencia de remanentes II"],
+  ["Stun III", "Relentless Stun", "Aturdimiento III"],
+  ["Swift Affliction III", "Acute Affliction", "Aflicción veloz III"],
+  ["Thrill of the Kill", "Thrill of the Kill I", "Emoción asesina"],
+  ["Upheaval II", "Seismic Upheaval", "Agitación II"],
 ];
 
 // ---------------------------------------------------------------------------
@@ -493,6 +499,13 @@ function answerRenames(q: string, ctx: OneZeroChangesContext): string | null {
   const en = lang === "en";
   const cue = RENAME_CUE.test(q) || asksChange(q);
   const knownToday = (english: string) => gemsOf(ctx).locale.slugByName.has(normalizeGemText(english));
+  // Con las gemas de la 1.0 la ficha de la web ya es la nueva.
+  const gemsBeforePatch = /^0[.]/.test(gemsOf(ctx).data.patch ?? "0.");
+  /** «Encontrar debilidad» («Find Weakness»), o solo «Find Weakness» si aún no está en español. */
+  const newName = (english: string) => {
+    const es = en ? null : spanishGemName(ctx, english);
+    return es && es !== english ? `«${es}» («${english}»)` : quoted(english, lang);
+  };
 
   // Una de las tres habilidades, por su nombre de antes (en español o en inglés) o por el nuevo.
   const skill = RENAMED_SKILLS_1_0.find(
@@ -502,35 +515,43 @@ function answerRenames(q: string, ctx: OneZeroChangesContext): string | null {
   const support =
     skill || !cue
       ? null
-      : (RENAMED_SUPPORTS_1_0.map(([from, to]) => ({
+      : (RENAMED_SUPPORTS_1_0.map(([from, to, spanishBefore]) => ({
           from,
           to,
-          es: spanishGemName(ctx, from),
+          es: spanishBefore,
         }))
-          .filter((one) => inQuestion(q, one.from) || (one.es !== null && inQuestion(q, one.es)))
+          .filter((one) => inQuestion(q, one.from) || inQuestion(q, one.es))
           // «Proyectiles lentos II» antes que «Proyectiles lentos I»: el nombre más largo gana.
           .sort((a, b) => b.from.length - a.from.length)[0] ?? null);
   if (!skill && !support && !ANY_RENAME.test(q)) return null;
 
   const skillLine = (one: (typeof RENAMED_SKILLS_1_0)[number]) =>
-    en ? `• “${one.from}” becomes “${one.to}”.` : `• «${one.es}» («${one.from}») pasa a llamarse «${one.to}».`;
+    en ? `• “${one.from}” becomes “${one.to}”.` : `• «${one.es}» («${one.from}») pasa a llamarse ${newName(one.to)}.`;
   const crossed = en
     ? "• Careful: two of them swap words. The old “Galvanic Shards” is now “Shockburst Shards”, and the old “Shockburst Rounds” is now “Galvanic Rounds”."
-    : "• Ojo, que dos se cruzan: lo que era «Galvanic Shards» ahora es «Shockburst Shards», y lo que era «Shockburst Rounds» ahora es «Galvanic Rounds».";
-  const noSpanish = en ? "" : "• El nombre nuevo en español aún no lo tengo: llega con los archivos del juego.";
-  const stale = en
-    ? "• It changes what it does too: this site's card for it is still the one from before the patch."
-    : "• También cambia lo que hace: la ficha de esta web sigue siendo la de antes del parche.";
+    : gemsBeforePatch
+      ? "• Ojo, que dos se cruzan: lo que era «Galvanic Shards» ahora es «Shockburst Shards», y lo que era «Shockburst Rounds» ahora es «Galvanic Rounds»."
+      : "• Ojo, que dos se cruzan: las de antes «Esquirlas galvánicas» ahora son «Esquirlas de estallido eléctrico», y las de antes «Saetas de estallido eléctrico» ahora son «Saetas galvánicas».";
+  const noSpanish = en || !gemsBeforePatch ? "" : "• El nombre nuevo en español aún no lo tengo: llega con los archivos del juego.";
+  const stale = !gemsBeforePatch
+    ? ""
+    : en
+      ? "• It changes what it does too: this site's card for it is still the one from before the patch."
+      : "• También cambia lo que hace: la ficha de esta web sigue siendo la de antes del parche.";
 
   if (support) {
-    const shown = en || support.es === null ? quoted(support.from, lang) : `«${support.es}» («${support.from}»)`;
+    const shown = en ? quoted(support.from, lang) : `«${support.es}» («${support.from}»)`;
     return answer(
       [
-        en ? `${since(ctx)}, the support ${shown} is called “${support.to}”.` : `${since(ctx)} la asistencia ${shown} pasa a llamarse «${support.to}».`,
+        en ? `${since(ctx)}, the support ${shown} is called “${support.to}”.` : `${since(ctx)} la asistencia ${shown} pasa a llamarse ${newName(support.to)}.`,
         en ? "• It is the same gem with a new name: you don't lose it." : "• Es la misma gema con otro nombre: no la pierdes.",
-        en
-          ? "• It may also change what it does: this site's card for it is still the one from before the patch."
-          : "• Puede que también cambie lo que hace: la ficha de esta web sigue siendo la de antes del parche.",
+        !gemsBeforePatch
+          ? en
+            ? `• Ask me about it by its new name to see what it does now: “What does ${support.to} do?”.`
+            : `• Para ver lo que hace ahora, pregúntame por su nombre nuevo: «¿Qué hace ${spanishGemName(ctx, support.to) ?? support.to}?».`
+          : en
+            ? "• It may also change what it does: this site's card for it is still the one from before the patch."
+            : "• Puede que también cambie lo que hace: la ficha de esta web sigue siendo la de antes del parche.",
         noSpanish,
       ],
       [
@@ -553,7 +574,7 @@ function answerRenames(q: string, ctx: OneZeroChangesContext): string | null {
       : "";
     return answer(
       [
-        en ? `${since(ctx)}, “${skill.from}” is called “${skill.to}”.` : `${since(ctx)} «${skill.es}» («${skill.from}») pasa a llamarse «${skill.to}».`,
+        en ? `${since(ctx)}, “${skill.from}” is called “${skill.to}”.` : `${since(ctx)} «${skill.es}» («${skill.from}») pasa a llamarse ${newName(skill.to)}.`,
         tier,
         skill.tier ? stale : "",
         skill.from === "Mirage Archer" ? "" : crossed,
@@ -569,10 +590,11 @@ function answerRenames(q: string, ctx: OneZeroChangesContext): string | null {
   }
 
   const example = RENAMED_SUPPORTS_1_0.find(([from]) => from === "Ambush")!;
-  const exampleName = en ? example[0] : (spanishGemName(ctx, example[0]) ?? example[0]);
-  const pairs = RENAMED_SUPPORTS_1_0.map(([from, to]) => {
-    const es = en ? null : spanishGemName(ctx, from);
-    return `${es ?? from} → ${to}`;
+  const exampleName = en ? example[0] : example[2];
+  const pairs = RENAMED_SUPPORTS_1_0.map(([from, to, spanishBefore]) => {
+    if (en) return `${from} → ${to}`;
+    const now = spanishGemName(ctx, to);
+    return `${spanishBefore} → ${now && now !== to ? `${now} (${to})` : to}`;
   }).join("; ");
   return answer(
     [en ? `${since(ctx)}, three skills get a new name:` : `${since(ctx)} tres habilidades cambian de nombre:`, ...RENAMED_SKILLS_1_0.map(skillLine), crossed],

@@ -180,10 +180,12 @@ describe("clase y arma: no elige por el jugador", () => {
   it("«¿Qué clase me recomiendas para la 1.0?» ayuda a elegir y avisa de las clases nuevas, no cuenta las novedades (9-12-2026)", async () => {
     const answer = (await asVisitor("Que clase me recomiendas para la 1.0?")).answer;
     expect(answer).toContain("Cuál es la mejor no lo sé con datos");
-    expect(answer).toContain("La 1.0 trae clases nuevas: Duelista y Sombra.");
+    // Desde el 12-12-2026 el registro de pasivas ya las trae: salen en la lista, con sus ascendencias en español.
+    expect(answer).toContain("• Duelista: Maestro de armas, Caballero.");
+    expect(answer).toContain("• Sombra: Asesino, Infiltrado.");
     expect(answer).not.toContain("Actos 5 y 6");
     const en = (await asVisitor("Which class do you recommend for 1.0?", "en")).answer;
-    expect(en).toContain("1.0 brings new classes: Duelist and Shadow.");
+    expect(en).toContain("• Duelist: Master at Arms, Knight.");
     // Sin nombrar la 1.0, igual que antes; y «¿qué clases nuevas trae la 1.0?» sigue siendo el resumen.
     expect((await asVisitor("¿Qué clase es mejor para empezar?")).answer).not.toContain("clases nuevas");
     expect((await asVisitor("¿Qué clases nuevas trae la 1.0?")).answer).toContain("Dos clases nuevas: Sombra y Duelista");
@@ -403,8 +405,9 @@ describe("pasivas, ascendencia y campaña", () => {
     expect(both).toMatch(/\n1\. .+ \(\d+ puntos?\): .+/);
     expect(both).toContain("Los puntos se cuentan desde cero");
     expect(both).toContain("Sale del árbol oficial de pasivas");
-    const merc = (await asVisitor("juego con un mercenario y esquirlas galvánicas, ¿qué notables cojo primero?")).answer;
-    expect(merc.startsWith("Desde la salida del Mercenario, para Esquirlas galvánicas:")).toBe(true);
+    // «Esquirlas galvánicas» se llama «Esquirlas de estallido eléctrico» desde la 1.0.
+    const merc = (await asVisitor("juego con un mercenario y esquirlas de estallido eléctrico, ¿qué notables cojo primero?")).answer;
+    expect(merc.startsWith("Desde la salida del Mercenario, para Esquirlas de estallido eléctrico:")).toBe(true);
 
     const onlyClass = (await asVisitor("soy monje, ¿qué pasivas cojo?")).answer;
     expect(onlyClass).toContain("Para el Monje me falta la habilidad con la que haces daño.");
