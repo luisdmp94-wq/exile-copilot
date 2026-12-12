@@ -43,10 +43,15 @@ guía de los actos 1 a 4 (las guías de `src/guides`).
   («+10 % de resistencia al hielo») no se pintan: el color es para lo que te
   pega. En la vista compacta las frases van seguidas, en dos líneas.
 - **La recompensa para siempre** del paso («Para siempre: +10 % resistencia al hielo»)
-  con una casilla que **se marca sola** cuando el juego escribe que la has
-  recibido. Tu primera ascendencia también: se nota en que tu clase cambia
-  («Bruja» → «Liche») en la siguiente subida de nivel. Solo los puntos de la
-  Prueba de Caos se marcan a mano (**Fin** o clic).
+  con una casilla. Hasta la 0.5 **se marcaba sola** porque el juego escribía
+  que la habías recibido; desde la 1.0 (11-12-2026) ya no lo escribe, y solo
+  se marcan solas las que dejan otra señal: tu primera ascendencia (tu clase
+  cambia, «Exploradora» → «Rastreadora», en la siguiente subida de nivel), los
+  tres tatuajes de Salones de los muertos (Hinekora cierra cada prueba con su
+  frase) y La prueba de los ancestros (Navali te recibe en la sala de
+  Hinekora). Las demás dicen «pulsa Fin al cogerla»: se marcan a mano (**Fin**
+  o clic). Si el juego vuelve a escribir el mensaje, el overlay lo nota con el
+  primero y todas vuelven a marcarse solas.
 - **El jefe de la zona**, cuando el registro deja saber que ha caído (15 de
   los jefes de los actos 1-4, y cuatro peleas de los interludios): su casilla
   también se marca sola.
@@ -422,8 +427,9 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   Mira siete cosas: el cambio de zona (`Generating level 48 area "G1_2"`,
   igual en cualquier idioma), la subida de nivel («Exiliada (Liche) es ahora
   nivel 51» o «is now level»), el mensaje de una recompensa recibida («ha
-  recibido +10% a la resistencia al hielo» o «You have received…»), unas
-  pocas frases que ciertos personajes del juego dicen solo al caer un jefe,
+  recibido +10% a la resistencia al hielo» o «You have received…»; la 1.0 ya
+  no lo escribe), unas pocas frases que ciertos personajes del juego dicen
+  solo al caer un jefe o al dar una recompensa,
   la vuelta a la pantalla de entrada, quién se une o sale de tu zona y cuándo
   muere tu personaje («Fulano ha muerto.» o «has been slain»). El
   resto (chat, cuenta) se descarta al leerlo.
@@ -597,8 +603,15 @@ solo sale cuando hay una versión publicada.
   personaje: si después vuelves a la pantalla de entrada, las zonas de esa
   sesión no quedan apuntadas (pasa más en los interludios, donde se sube poco).
 - Los jefes que sueltan la recompensa para siempre del paso (Beira, Kabala,
-  Quijada negra…) y los opcionales no tienen casilla: de los primeros avisa
-  la recompensa al recibirla.
+  Quijada negra…) y los opcionales no tienen casilla: de los primeros avisaba
+  la recompensa al recibirla. En la 1.0 no avisa nada: su recompensa se marca
+  a mano. Se buscó otra señal en dos años de registro (12-12-2026) y no la hay:
+  esos jefes solo gritan peleando, y lo mismo gritan cuando pierdes; los PNJ
+  que entregan libros y mejoras no dejan sus diálogos en el registro; y las
+  pasivas asignadas no cuadran con niveles y recompensas.
+- En la 1.0, lo que pisaste sin marcar no se da por perdido («te dejaste…»,
+  «Pendiente»): el registro ya no puede saber si lo cogiste. Solo se avisa de
+  las zonas clave que no pisaste.
 - Con dos libros de 2 puntos en el mismo acto, si usas los dos en el pueblo
   puede marcar primero el otro; al usar el segundo quedan bien los dos.
 - Las islas del acto 4 se hacen en cualquier orden; el resumen las ordena

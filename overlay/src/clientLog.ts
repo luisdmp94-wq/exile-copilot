@@ -1,13 +1,13 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { nameId } from "./characters";
-import { bossSignOf, rewardKindOf, type RewardKind } from "./objectives";
+import { bossSignOf, rewardKindOf, rewardSignOf, type RewardKind } from "./objectives";
 
 /**
  * Lectura de Client.txt, el registro que escribe PoE2. Solo se miran siete
  * cosas: el cambio de zona, la subida de nivel, el mensaje de una recompensa
- * para siempre recibida, las frases que ciertos personajes del juego dicen
- * al caer un jefe, la vuelta a la pantalla de entrada, quién se une o sale
+ * para siempre recibida (hasta la 0.5), las frases que ciertos personajes del
+ * juego dicen al caer un jefe o al dar una recompensa, la vuelta a la pantalla de entrada, quién se une o sale
  * de tu zona (para no confundir a otro jugador contigo) y cuándo mueres. De tus personajes
  * se usa el nombre; de los demás jugadores, solo una huella. El resto (chat,
  * nombre de cuenta…) se descarta aquí mismo, sin guardarlo ni pasarlo a
@@ -42,6 +42,8 @@ export type LogEvent =
   | { kind: "other"; id: string }
   /** Se dijo una frase que solo se oye con el jefe de ese paso ya vencido. */
   | { kind: "boss"; act: number; zone: string }
+  /** Se dijo la frase que acompaña a una entrega de la recompensa de ese paso (`part`: cuál). */
+  | { kind: "rewardSign"; act: number; zone: string; part: string }
   /** Alguien murió: `name` dice quién, para no contar las muertes de otro del grupo. */
   | { kind: "death"; name: string };
 
@@ -66,7 +68,9 @@ export function parseLine(line: string): LogEvent | null {
   if (!speech) return null;
   // Solo cuenta si es una de las frases de la tabla; cualquier otra se olvida aquí.
   const sign = bossSignOf(speech[1]!, speech[2]!);
-  return sign ? { kind: "boss", ...sign } : null;
+  if (sign) return { kind: "boss", ...sign };
+  const given = rewardSignOf(speech[1]!, speech[2]!);
+  return given ? { kind: "rewardSign", ...given } : null;
 }
 
 const LOG_TAIL = join("logs", "Client.txt");

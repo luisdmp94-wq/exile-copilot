@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import { EMPTY_ROSTER, onLog, type Roster } from "../../overlay/src/characters";
+import { parseLine } from "../../overlay/src/clientLog";
+import { INTERLUDES, codesOfStep, routeOf } from "../../overlay/src/progress";
+import { leftInCampaign, missedRewards, rewardMarksItself, rewardProgress, sanitizeRun, viewOf } from "../../overlay/src/run";
+
+/**
+ * Desde la 1.0 (11-12-2026) el juego no escribe «Fulano ha recibido…» al dar una
+ * recompensa para siempre. Comprobado en el Client.txt de Luis: Redention mató a
+ * Beira el 12-12 a las 02:35, ganó la resistencia según su hoja y el registro no
+ * dice nada. Lo que aún se nota son frases de Hinekora y Navali en el acto 4.
+ * Las líneas de aquí son copias de su registro (1.0 y 0.5).
+ */
+
+const line = (time: string, text: string) => `2026/12/12 ${time} 51795953 3ef23181 [INFO Client 38348] ${text}`;
+const area = (level: number, code: string) =>
+  `2026/12/12 02:27:14 51290125 2caa05ff [DEBUG Client 38348] Generating level ${level} area "${code}" with seed 454955774`;
+const level = (name: string, className: string, n: number) => line("02:31:04", `: ${name} (${className}) es ahora nivel ${n}`);
+const say = (who: string, text: string) => line("02:35:40", `${who}: <<set:F>><<set:S>><<set:FS>>${text}`);
+const feed = (lines: string[], from: Roster = EMPTY_ROSTER) =>
+  lines.reduce((roster, text) => {
+    const event = parseLine(text);
+    return event ? onLog(roster, event) : roster;
+  }, from);
+
+const at = (act: number, zone: string) => routeOf(act).findIndex((step) => step.zone === zone);
+const HALLS = at(4, "Salones de los muertos");
+const ANCESTORS = at(4, "La prueba de los ancestros");
+const CLEARFELL = at(1, "Sierraclara");
+
+const TRIAL_ENDS = [
+  "El ciclo de la vida continúa. El viajero solitario sigue avanzando.",
+  "El mar guarda muchos secretos para quienes quieren encontrarlos.",
+  "El guerrero emerge de la caldera, completamente renacido.",
+];
+// Lo que dice Hinekora al EMPEZAR cada prueba: también sale en los intentos perdidos.
+const TRIAL_STARTS = [
+  "La muerte no es el final. Siempre queda otra más.",
+  "El latido del mundo fluye calmo y constante.",
+  "Un volcán encolerizado desgarra el cielo nocturno.",
+];
+
+const inActFour = (code: string) => feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(45, "G4_town"), area(46, code)]);
+
+describe("recompensas en la 1.0, sin el mensaje «ha recibido»", () => {
+  it("son las reglas de la 1.0", () => {
+    expect(INTERLUDES).toBe(false);
+    expect([HALLS, ANCESTORS, CLEARFELL].every((index) => index >= 0)).toBe(true);
+  });
+
+  it("Beira en la 1.0: grita peleando y el registro no dice nada al morir; no se marca y se dice que va a mano", () => {
+    const fought = feed([
+      area(1, "G1_1"),
+      level("Redention", "Exploradora", 2),
+      area(2, "G1_2"),
+      say("Beira, de la manada putrefacta", "¡Hinchazón!"),
+      say("Beira, de la manada putrefacta", "¡Podredumbre!"),
+      say("Beira, de la manada putrefacta", "¡Mis mascotas están hambrientas!"),
+    ]);
+    expect(fought.run.checked).not.toContain(`1:${CLEARFELL}`);
+    expect(fought.run.hears).toBe(false);
+    const view = viewOf(fought.run, "completa");
+    expect(view.zone).toBe("Sierraclara");
+    expect(view.reward).toMatchObject({ checked: false, auto: false });
+  });
+
+  it("lo pisado y sin marcar no se da por perdido: el registro ya no puede saberlo", () => {
+    const later = feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(2, "G1_2"), area(15, "G1_town"), area(30, "G2_1")]);
+    expect(missedRewards(later.run, 1).map((item) => item.zone)).not.toContain("Sierraclara");
+    expect(leftInCampaign(later.run).map((item) => item.zone)).not.toContain("Sierraclara");
+  });
+
+  it("Salones de los muertos: cada prueba que cierra Hinekora es un tatuaje; al tercero, cogida", () => {
+    let roster = inActFour("G4_4_2");
+    expect(viewOf(roster.run, "completa").reward).toMatchObject({ auto: true, checked: false });
+    roster = feed([say("Hinekora", TRIAL_STARTS[0]!), say("Hinekora", TRIAL_ENDS[0]!)], roster);
+    expect(rewardProgress(roster.run, 4, HALLS)).toEqual({ got: 1, of: 3 });
+    expect(viewOf(roster.run, "completa").reward?.partial).toBe("1 de 3");
+    // La misma frase otra vez (vuelve a la sala) no es otro tatuaje.
+    roster = feed([say("Hinekora", TRIAL_ENDS[0]!), say("Hinekora", TRIAL_ENDS[1]!)], roster);
+    expect(rewardProgress(roster.run, 4, HALLS)).toEqual({ got: 2, of: 3 });
+    expect(roster.run.checked).not.toContain(`4:${HALLS}`);
+    roster = feed([say("Hinekora", TRIAL_ENDS[2]!)], roster);
+    expect(roster.run.checked).toContain(`4:${HALLS}`);
+    // Que se oiga una frase no dice que el juego avise de las demás recompensas.
+    expect(roster.run.hears).toBe(false);
+  });
+
+  it("empezar las tres pruebas sin acabarlas no marca nada", () => {
+    const tried = feed(TRIAL_STARTS.map((text) => say("Hinekora", text)), inActFour("G4_4_2"));
+    expect(rewardProgress(tried.run, 4, HALLS)).toEqual({ got: 0, of: 3 });
+    expect(tried.run.signs ?? []).toEqual([]);
+  });
+
+  it("la frase de Hinekora fuera de Salones de los muertos no cuenta", () => {
+    const elsewhere = feed([say("Hinekora", TRIAL_ENDS[0]!)], inActFour("G4_4_1"));
+    expect(rewardProgress(elsewhere.run, 4, HALLS)).toEqual({ got: 0, of: 3 });
+  });
+
+  it("La prueba de los ancestros: Navali en la sala de Hinekora la marca", () => {
+    const done = feed([say("Navali", "Puedes avanzar. Contempla a la Madre.")], inActFour("G4_4_3"));
+    expect(done.run.checked).toContain(`4:${ANCESTORS}`);
+    // En otra zona, no.
+    const elsewhere = feed([say("Navali", "Puedes avanzar. Contempla a la Madre.")], inActFour("G4_4_2"));
+    expect(elsewhere.run.checked).not.toContain(`4:${ANCESTORS}`);
+  });
+
+  it("partida de la 0.5 con mensaje y frase por cada tatuaje: cuenta tres, no seis", () => {
+    const got = (kind: string) => line("21:01:26", `: Redention ha recibido +5% a la resistencia al [Resistances|${kind}].`);
+    const two = feed([say("Hinekora", TRIAL_ENDS[0]!), got("rayo"), say("Hinekora", TRIAL_ENDS[1]!), got("hielo")], inActFour("G4_4_2"));
+    expect(rewardProgress(two.run, 4, HALLS)).toEqual({ got: 2, of: 3 });
+    expect(two.run.checked).not.toContain(`4:${HALLS}`);
+    const three = feed([say("Hinekora", TRIAL_ENDS[2]!), got("fuego")], two);
+    expect(three.run.checked).toContain(`4:${HALLS}`);
+  });
+
+  it("si el juego vuelve a avisar (mensaje «ha recibido»), todas se marcan solas otra vez", () => {
+    const heard = feed([line("16:01:46", ": Redention ha recibido +10% a la resistencia al [Resistances|hielo].")], inActFour("G4_4_2"));
+    expect(heard.run.hears).toBe(true);
+    expect(rewardMarksItself(heard.run, 1, "Sierraclara")).toBe(true);
+    expect(rewardMarksItself({ hears: false }, 1, "Sierraclara")).toBe(false);
+  });
+
+  it("la ascendencia sigue marcándose sola: la clase cambia en la línea de nivel", () => {
+    expect(rewardMarksItself({ hears: false }, 2, "Prueba de las sekhemas")).toBe(true);
+    const ascended = feed([level("Redention", "Rastreadora", 31)], feed([area(30, codesOfStep(2, 0)[0]!), level("Redention", "Exploradora", 30)], inActFour("G4_town")));
+    const index = at(2, "Prueba de las sekhemas");
+    expect(ascended.run.checked).toContain(`2:${index}`);
+  });
+
+  it("lo oído se guarda con la partida", () => {
+    const one = feed([say("Hinekora", TRIAL_ENDS[0]!)], inActFour("G4_4_2"));
+    const saved = sanitizeRun(JSON.parse(JSON.stringify(one.run)));
+    expect(saved.signs).toEqual(one.run.signs);
+    expect(rewardProgress(saved, 4, HALLS)).toEqual({ got: 1, of: 3 });
+  });
+});

@@ -6,6 +6,7 @@ import {
   NEEDS_PICKUPS,
   PICKUPS,
   REWARD_RULES,
+  REWARD_SIGNS,
   SILENT_BOSSES,
   ZONE_NOTES,
   bossOf,
@@ -58,6 +59,12 @@ export interface Run {
   checked: string[];
   /** Entregas recibidas de las recompensas que llegan en varias (tres tatuajes): «acto:paso» → cuántas. */
   partial: Record<string, number>;
+  /**
+   * Entregas notadas por la frase que las acompaña (`REWARD_SIGNS`), desde la 1.0:
+   * «acto:paso:entrega». Van aparte de `partial` para no contar dos veces una entrega
+   * cuando el registro trae las dos señales (las partidas de la 0.5).
+   */
+  signs?: string[];
   /** Pasos cuyo jefe ya cayó: «acto:paso». */
   bosses: string[];
   /** Objetos recogidos que hacen falta más adelante (trozos de mapa), marcados a mano: «acto:paso». */
@@ -237,7 +244,7 @@ function wouldBeKnown(run: Pick<Run, "hears">, act: number, zone: string): boole
  * y, cuando se sabe, las que pisaste sin llevarte la recompensa.
  */
 export function missedRewards(
-  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial">>,
+  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial" | "signs">>,
   act: number,
   /** Solo hasta este paso: lo de más adelante aún no se ha dejado. Sin él, el acto entero. */
   upTo?: number,
@@ -250,7 +257,7 @@ export function missedRewards(
     const stepped = codesOfStep(act, index).some((code) => visited.has(code));
     if (stepped && !wouldBeKnown(run, act, step.zone)) return [];
     // A medias (dos tatuajes de tres) se dice cuántas lleva: no es lo mismo que no tener ninguna.
-    const got = run.partial?.[stepKey(act, index)] ?? 0;
+    const got = deliveries(run, act, index);
     const times = REWARD_RULES[act]?.[step.zone]?.times ?? 1;
     const reward = times > 1 && got > 0 ? `${step.reward}: llevas ${Math.min(got, times)} de ${times}` : step.reward;
     return [{ zone: step.zone, reward }];
@@ -266,7 +273,7 @@ export function missedRewards(
  * interludio), todo.
  */
 export function leftInCampaign(
-  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial">>,
+  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial" | "signs">>,
 ): Array<{ act: number; zone: string; reward: string }> {
   const visited = new Set(run.visited);
   const acts = Array.from({ length: LAST_ACT - FIRST_ACT + 1 }, (_, offset) => FIRST_ACT + offset).filter((act) =>
@@ -380,7 +387,9 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   if (leftAct !== null) {
     // De un tramo que el registro no vio (se cortó, otro equipo) no se afirma nada.
     const known = leftAct < LAST_STORY_ACT || actSeen({ visited }, leftAct);
-    const items = known ? missedRewards({ visited, checked: run.checked, hears: run.hears, partial: run.partial }, leftAct) : [];
+    const items = known
+      ? missedRewards({ visited, checked: run.checked, hears: run.hears, partial: run.partial, signs: run.signs }, leftAct)
+      : [];
     leftBehind = items.length > 0 ? { act: leftAct, items, zonesLeft: LEFT_BEHIND_ZONES } : null;
   }
   // Y se avisa de cuánto baja la resistencia en el acto al que llega: es
@@ -477,15 +486,70 @@ export function onReward(run: Run, kind: RewardKind): Run {
   // Llega en varias entregas (los tres tatuajes): se cuenta cada mensaje y
   // solo el último la da por cogida. Caso real (24-11-2026): con el primer
   // tatuaje la ventanita decía que ya estaban los tres.
-  const got = (run.partial[key] ?? 0) + 1;
-  const partial = { ...run.partial, [key]: got };
+  const partial = { ...run.partial, [key]: (run.partial[key] ?? 0) + 1 };
+  const got = deliveries({ partial, signs: run.signs }, pick.act, pick.index);
   return { ...run, hears: true, partial, checked: got >= times ? [...run.checked, key] : run.checked };
 }
 
+/**
+ * Entregas de la recompensa de un paso: por mensaje o por frase, la cuenta mayor.
+ * Una partida de la 0.5 tiene las dos por cada tatuaje; una de la 1.0, solo frases.
+ */
+function deliveries(run: Partial<Pick<Run, "partial" | "signs">>, act: number, index: number): number {
+  const key = stepKey(act, index);
+  const heard = (run.signs ?? []).filter((sign) => sign.startsWith(`${key}:`)).length;
+  return Math.max(run.partial?.[key] ?? 0, heard);
+}
+
+/**
+ * Se oyó la frase que acompaña a una entrega de la recompensa de un paso (`REWARD_SIGNS`),
+ * estando en su zona. No toca `hears`: que se oiga una frase no dice que el juego avise de las demás.
+ */
+export function onRewardSign(run: Run, act: number, zone: string, part: string): Run {
+  const index = routeOf(act).findIndex((step) => step.zone === zone);
+  if (index < 0 || !run.area || !codesOfStep(act, index).includes(run.area)) return run;
+  const key = stepKey(act, index);
+  const sign = `${key}:${part}`;
+  if (run.checked.includes(key) || (run.signs ?? []).includes(sign)) return run;
+  const signs = [...(run.signs ?? []), sign];
+  const times = REWARD_RULES[act]?.[zone]?.times ?? 1;
+  const done = deliveries({ partial: run.partial, signs }, act, index) >= times;
+  return { ...run, signs, checked: done ? [...run.checked, key] : run.checked };
+}
+
+/** Tras juntar dos partidas del mismo personaje: la que llega en varias entregas y ya las suma todas, cogida. */
+export function settleDeliveries(run: Run): Run {
+  const done = Object.keys(REWARD_RULES).flatMap((actKey) => {
+    const act = Number(actKey);
+    return routeOf(act).flatMap((step, index) => {
+      const times = REWARD_RULES[act]?.[step.zone]?.times ?? 1;
+      const key = stepKey(act, index);
+      return times > 1 && !run.checked.includes(key) && deliveries(run, act, index) >= times ? [key] : [];
+    });
+  });
+  return done.length > 0 ? { ...run, checked: [...run.checked, ...done] } : run;
+}
+
 /** Cuántas entregas lleva y cuántas son, si la recompensa del paso llega en varias. */
-export function rewardProgress(run: Pick<Run, "partial">, act: number, index: number): { got: number; of: number } | null {
+export function rewardProgress(
+  run: Partial<Pick<Run, "partial" | "signs">>,
+  act: number,
+  index: number,
+): { got: number; of: number } | null {
   const times = REWARD_RULES[act]?.[routeOf(act)[index]?.zone ?? ""]?.times ?? 1;
-  return times > 1 ? { got: Math.min(run.partial[stepKey(act, index)] ?? 0, times), of: times } : null;
+  return times > 1 ? { got: Math.min(deliveries(run, act, index), times), of: times } : null;
+}
+
+/**
+ * ¿Se marca sola la recompensa de este paso? Hasta la 0.5, todas las de la tabla (el juego
+ * avisaba al darlas); en la 1.0, solo la ascendencia y las que tienen frase. Si el registro
+ * ya ha dicho alguna recompensa de este personaje, el juego vuelve a avisar: todas.
+ */
+export function rewardMarksItself(run: Pick<Run, "hears">, act: number, zone: string): boolean {
+  const rule = REWARD_RULES[act]?.[zone];
+  if (!rule) return false;
+  if (INTERLUDES || run.hears || REWARD_SIGNS[act]?.[zone]) return true;
+  return rule.kinds?.includes("ascendencia") === true;
 }
 
 /** Se oyó la frase que solo se dice con el jefe de ese paso vencido, y estás en su zona. */
@@ -641,6 +705,7 @@ export function sanitizeRun(value: unknown): Run {
       ),
     ),
     bosses: strings(raw.bosses),
+    ...(strings(raw.signs).length > 0 ? { signs: strings(raw.signs) } : {}),
     pickups: strings(raw.pickups),
     skips: strings(raw.skips),
     area: typeof raw.area === "string" ? raw.area : null,
@@ -692,7 +757,7 @@ export interface RewardRow {
 }
 
 /** «1 de 3», o null si no llega en varias entregas, no tiene ninguna o ya las tiene todas. */
-function partialText(run: Pick<Run, "partial">, act: number, index: number): string | null {
+function partialText(run: Partial<Pick<Run, "partial" | "signs">>, act: number, index: number): string | null {
   const progress = rewardProgress(run, act, index);
   return progress && progress.got > 0 && progress.got < progress.of ? `${progress.got} de ${progress.of}` : null;
 }
@@ -903,7 +968,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     ? {
         text: step.reward,
         checked: run.checked.includes(key),
-        auto: REWARD_RULES[progress.act]?.[step.zone] !== undefined,
+        auto: rewardMarksItself(run, progress.act, step.zone),
         partial: run.checked.includes(key) ? null : partialText(run, progress.act, progress.index),
       }
     : null;

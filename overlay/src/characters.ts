@@ -14,6 +14,8 @@ import {
   onMarkStep,
   onMove,
   onReward,
+  onRewardSign,
+  settleDeliveries,
   onToggleAtlas,
   onToggleBoss,
   onTogglePickup,
@@ -141,6 +143,8 @@ function step(run: Run, event: RunEvent, guessNew: boolean): Run {
       return onReward(run, event.reward);
     case "boss":
       return onBoss(run, event.act, event.zone);
+    case "rewardSign":
+      return onRewardSign(run, event.act, event.zone, event.part);
     case "death":
       return onDeath(run);
     default:
@@ -216,7 +220,7 @@ const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
 /** Lo andado bajo un nombre equivocado vuelve a la partida de verdad. El nivel no: era el del otro. */
 function mergeRuns(mine: Run, strayed: Run): Run {
-  return {
+  return settleDeliveries({
     ...strayed,
     visited: union(mine.visited, strayed.visited),
     checked: union(mine.checked, strayed.checked),
@@ -228,12 +232,13 @@ function mergeRuns(mine: Run, strayed: Run): Run {
       ]),
     ),
     bosses: union(mine.bosses, strayed.bosses),
+    ...(mine.signs || strayed.signs ? { signs: union(mine.signs ?? [], strayed.signs ?? []) } : {}),
     atlas: union(mine.atlas ?? [], strayed.atlas ?? []),
     front: laterFront(mine, strayed),
     charLevel: mine.charLevel,
     className: mine.className,
     hears: mine.hears || strayed.hears,
-  };
+  });
 }
 
 /** De dos partidas del mismo personaje, lo más lejos que llegó cualquiera. */

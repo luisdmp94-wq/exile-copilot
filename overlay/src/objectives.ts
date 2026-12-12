@@ -4,9 +4,10 @@
  * Dos señales, las dos sacadas del Client.txt real de un jugador en español
  * (23-11-2026, 0.5.5) y comprobadas visita a visita:
  *
- * 1. Recompensas para siempre: el juego escribe un mensaje al recibirlas
- *    («Exiliada ha recibido +10% a la resistencia al [Resistances|hielo].»).
- *    Sale igual de claro en inglés («You have received…»).
+ * 1. Recompensas para siempre: hasta la 0.5 el juego escribía un mensaje al
+ *    recibirlas («Exiliada ha recibido +10% a la resistencia al
+ *    [Resistances|hielo].»; en inglés «You have received…»). Desde la 1.0
+ *    (11-12-2026) no escribe nada: lo que aún se nota va en `REWARD_SIGNS`.
  * 2. Jefes: el registro no dice «jefe muerto», pero algunos jefes (o alguien
  *    a su lado) dicen una frase SOLO al caer. Aquí van únicamente las que
  *    salen una vez por victoria y nunca antes. Los jefes que no hablan (o
@@ -99,6 +100,46 @@ export const REWARD_RULES: Record<number, Record<string, RewardRule>> = {
     // Los da El Encapuchado en Marca del rey, que es del acto 4: `onReward` mira
     // los pasos de otros actos que se entregan en la zona donde estás.
     "La cámara Cuachic": { kinds: ["puntos"], where: ["G4_town"] },
+  },
+};
+
+/**
+ * Recompensas que se notan sin el mensaje «ha recibido», que la 1.0 ya no
+ * escribe: frases que el juego dice al terminar la prueba que la da, segundos
+ * antes de darla. Cada frase es una entrega (`part`): oírla dos veces no
+ * cuenta dos.
+ *
+ * Buscado el 12-12-2026 en el Client.txt de Luis (0.5, del 11-2025 al 11-2026):
+ * por cada recompensa, qué frases salían en los minutos de antes y de después,
+ * y cuántas veces salía cada una sin que ese personaje la recibiera.
+ *
+ * - Salones de los muertos: Hinekora cierra cada una de las tres pruebas con su
+ *   frase y el tatuaje llega de 4 a 10 s después. 21 de 21 entregas, ninguna
+ *   frase sin tatuaje. Cada prueba tiene otra frase al empezar («Un volcán
+ *   encolerizado…», «El latido del mundo…», «La muerte no es el final…»): esas
+ *   no valen, se dicen también en los intentos perdidos.
+ * - La prueba de los ancestros: Navali recibe al jugador en la sala de
+ *   Hinekora tras vencer a Yama, y los puntos llegan de 7 a 82 s después. 7 de 7.
+ *
+ * Las demás no dejan nada propio: el jefe que la suelta solo grita peleando
+ * (Beira, Kabala, Quijada negra, Ignagduk: esas frases salen también en los
+ * intentos perdidos), no habla (el cuervo repicador, Tor Gul…), o la entrega un
+ * PNJ y sus diálogos no van al registro (Una, Servi, Kaimana, los libros del
+ * pueblo). El rey de las nieblas dice «Nos volveremos a encontrar...» en 17
+ * visitas: en 3 el espíritu no llegó nunca. Contar pasivas asignadas tampoco
+ * sirve: en el registro salen más de las que dan los niveles y las recompensas.
+ * Esas se marcan a mano (Fin o clic).
+ *
+ * Las frases son las del juego en español; en otro idioma no se marcan.
+ */
+export const REWARD_SIGNS: Record<number, Record<string, Array<[who: string, text: string, part: string]>>> = {
+  4: {
+    "Salones de los muertos": [
+      ["Hinekora", "El guerrero emerge de la caldera, completamente renacido.", "fuego"],
+      ["Hinekora", "El mar guarda muchos secretos para quienes quieren encontrarlos.", "mar"],
+      ["Hinekora", "El ciclo de la vida continúa. El viajero solitario sigue avanzando.", "ciclo"],
+    ],
+    "La prueba de los ancestros": [["Navali", "Puedes avanzar. Contempla a la Madre.", "madre"]],
   },
 };
 
@@ -441,4 +482,16 @@ for (const [act, table] of Object.entries(BOSS_SIGNS)) {
 /** ¿Esta frase es de las que solo se dicen con un jefe ya vencido? Dice de qué paso. */
 export function bossSignOf(who: string, text: string): { act: number; zone: string } | null {
   return SIGN_INDEX.get(`${fold(who.trim())}|${fold(cleanSpeech(text))}`) ?? null;
+}
+
+const REWARD_SIGN_INDEX = new Map<string, { act: number; zone: string; part: string }>();
+for (const [act, table] of Object.entries(REWARD_SIGNS)) {
+  for (const [zone, lines] of Object.entries(table)) {
+    for (const [who, text, part] of lines) REWARD_SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone, part });
+  }
+}
+
+/** ¿Esta frase se dice al dar una recompensa para siempre? Dice de qué paso y qué entrega. */
+export function rewardSignOf(who: string, text: string): { act: number; zone: string; part: string } | null {
+  return REWARD_SIGN_INDEX.get(`${fold(who.trim())}|${fold(cleanSpeech(text))}`) ?? null;
 }
