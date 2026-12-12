@@ -121,13 +121,32 @@ Claude y dejó las gemas a medias; se repasó y se terminó a mano):
   y Sombra. El juego escribe «Master at Arms» sin guiones: así queda en la web.
   Las cuatro ascendencias nuevas las sigue contestando `oneZeroPreview.ts`
   (la regla de siempre solo daba los nombres en inglés).
-- **Sin hacer:** `data:pob` (Luis jugando: no se baja nada grande);
-  `data:icons`: poe.ninja ya no da la dirección del icono en el servidor de
-  GGG sino en el suyo (`assets.poe.ninja`), y el script los rechaza todos; los
-  iconos de antes siguen valiendo, pero lo nuevo de la 1.0 no tiene icono ni
-  lista de precios hasta sacar el dibujo de los archivos del juego. Tampoco
-  evidencias ni fichas de parche del paso 6, ni los nodos de ascendencia en
-  español de `ASCENDANCY_CHANGES_1_0`.
+- Segunda vuelta (12-12, de 02:20 a 03:00):
+  - 3 bis-2: `data:icons` arreglado. poe.ninja da ahora sus propias imágenes
+    (`assets.poe.ninja`); el script guarda las rutas de GGG que ya tenía, saca
+    el dibujo de lo nuevo de los archivos del juego (117 dibujos nuevos) y
+    apunta en `exchange` la lista de precios de cada objeto, que lee Mercado.
+    Hay precio de monedas, runas y esencias de la liga nueva; las listas de
+    únicos de poe.ninja aún están vacías.
+  - 3 bis-3: las notas de GGG cambiaron el 10 y el 11-12 (copia nueva en
+    `.tmp/dia-1.0/notas-1.0-1212.txt`). Ninguna frase que cita la web
+    desapareció; el daño de hechizo de báculos, varitas y focos ya tiene
+    cifras fijas y el Mentor las da. Se quita «Dance with Death» (el árbol
+    nuevo ya no lo tiene). Nodos nuevos de ascendencia con su nombre del juego
+    en español (`.tmp/dia-1.0/nodos-ascendencia.mts`).
+  - 3 bis: la respuesta del final de campaña ya valía; la ficha del oro de
+    poe2db, igual. 3 ter: `questItems.ts` borrado (sin interludios); comercio
+    y devolver pasivas, sin cambios en las notas.
+  - 5: zonas de los actos 1-4 contrastadas con los archivos del juego
+    (`.tmp/dia-1.0/zonas.mts`: todas siguen); las notas no tocan zonas, jefes
+    ni premios de esos actos. Guías marcadas «1.0».
+  - 6: evidencias en `docs/evidence/1.0/` y fichas `1.0` publicadas
+    (`limited`; Essences y Alloys siguen detenidas). `readiness:1.0`: 9 de
+    14; lo que falta es del juego (copias de objetos, observar las monedas,
+    dos recorridos). Diez pruebas usaban la 1.0 como «parche sin revisar»:
+    ahora usan «1.1».
+- **Sin hacer todavía:** `data:pob` (Luis jugando y emitiendo: no se baja nada
+  grande).
 
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
 hacen según lleguen, con una regla: **las gemas (3) van antes que PoB2 (4)**,

@@ -42,7 +42,7 @@ export function renderGuideArticle(guide: ActGuide): string {
   );
   parts.push(`<h1>${escapeHtml(guide.title)}</h1>`);
   parts.push(`<p>${escapeHtml(guide.summary)}</p>`);
-  parts.push(`<p>Comprobada para el parche ${escapeHtml(guide.checkedPatch)}. Se revisa al salir la 1.0.</p>`);
+  parts.push(`<p>Comprobada para el parche ${escapeHtml(guide.checkedPatch)}.${guide.checkedPatch.startsWith("0.") ? " Se revisa con la 1.0." : ""}</p>`);
   parts.push(`<h2>Lo esencial</h2><ol>${guide.essentials.map(tipHtml).join("")}</ol>`);
   if (guide.route?.length) {
     parts.push(

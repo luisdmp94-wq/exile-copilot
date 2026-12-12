@@ -21,15 +21,14 @@
   },
   {
     "id": "1.0",
-    "label": "PoE2 1.0 · anunciado",
-    "labelEn": "PoE2 1.0 · announced",
-    "status": "announced",
+    "label": "PoE2 1.0",
+    "status": "released",
     "releaseDate": "2026-12-11",
     "content": "1.0",
     "hotfix": null,
-    "asOf": "2026-08-25",
-    "source": "Steam — anuncio oficial 'Path of Exile 2 Fully Releases on December 11!' (2026-08-25); el lanzamiento completo sigue pendiente",
-    "sourceEn": "Steam — official announcement 'Path of Exile 2 Fully Releases on December 11!' (2026-08-25); the full release is still to come"
+    "asOf": "2026-12-12",
+    "source": "pathofexile2.com — notas oficiales 'Content Update 1.0.0' (post 683) y sus arreglos '1.0.0 Hotfix' (post 1956) y '1.0.0 Hotfix 2' (post 2301, 2026-12-12); cliente 1.0.0.2.4",
+    "sourceEn": "pathofexile2.com — official notes 'Content Update 1.0.0' (post 683) and the '1.0.0 Hotfix' (post 1956) and '1.0.0 Hotfix 2' (post 2301, 2026-12-12) fixes; client 1.0.0.2.4"
   },
   {
     "id": "0.5.0",

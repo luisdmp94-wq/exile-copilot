@@ -114,8 +114,8 @@ describe("POST /mentor/query — Hito 6E", () => {
 
     await withServer(selector, async (base) => {
       const body = await request(base, "¿Qué mejoro ahora?");
-      body.profile.patch = "1.0";
-      body.patch = "1.0";
+      body.profile.patch = "1.1";
+      body.patch = "1.1";
 
       const response = await post(base, "/mentor/query", body);
       expect(response.status).toBe(422);

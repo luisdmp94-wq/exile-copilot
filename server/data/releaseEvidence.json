@@ -118,6 +118,54 @@
       "note": "Registro generado del export oficial grindinggear/poe2-skilltree-export fijado en el commit bd87e651 (mensaje de GGG: 0.5.5) y probado contra 0.5.5. Estar en el export no confirma por sí solo que cada nodo sea asignable.",
       "subjectPath": "server/data/passives/passiveRegistry.bd87e651.json",
       "subjectSha256": "b6ef888fe2f1198c1d03cea181c129f4961fe0095f4e6a6288502d00d10929f2"
+    },
+    {
+      "evidenceId": "item-import-1.0-notas-2026-12-12",
+      "featureId": "item-import",
+      "patch": "1.0",
+      "asOf": "2026-12-12",
+      "method": "official-source-review",
+      "artifactPath": "docs/evidence/release/1.0/item-import-1.0-notas-2026-12-12.md",
+      "artifactSha256": "8eabe0d68f6f32254d368ad84360f5fe7676d9324aa6141f982e7542938ed29c",
+      "note": "Las notas oficiales de la 1.0 y sus dos arreglos rápidos no cambian el formato de Ctrl+C; las bases nuevas salen de los archivos del juego 1.0.0.2.4. No sustituye una copia directa del cliente 1.0 en español e inglés, que sigue pendiente.",
+      "subjectPath": "docs/evidence/1.0/notas-oficiales-1.0.md",
+      "subjectSha256": "8b785deed28446a8f44e008810286f16862905da170cf6f97381e69b6706ca4a"
+    },
+    {
+      "evidenceId": "basic-crafting-1.0-juego-2026-12-12",
+      "featureId": "basic-crafting",
+      "patch": "1.0",
+      "asOf": "2026-12-12",
+      "method": "official-source-review",
+      "artifactPath": "docs/evidence/release/1.0/basic-crafting-1.0-juego-2026-12-12.md",
+      "artifactSha256": "e7c993234284b91938a6a7f18555c7f7d0a30d531febfe28f34e08e24321e2c2",
+      "note": "El texto de Transmutación, Aumento, Regio, Alquimia, Exaltado, Caos, Divino y Anulación en los archivos del juego 1.0.0.2.4 coincide con las transiciones que enseña la web, y las notas de la 1.0 no las cambian. No es una prueba hecha a mano dentro del cliente.",
+      "subjectPath": "docs/evidence/1.0/monedas-archivos-del-juego-1.0.md",
+      "subjectSha256": "15afa3115dc993ef44c0a4a88f22dbec7f7e354c9f98b16a169ae89ae85bd569"
+    },
+    {
+      "evidenceId": "market-1.0-poe-ninja-2026-12-12",
+      "featureId": "market",
+      "patch": "1.0",
+      "asOf": "2026-12-12",
+      "method": "live-service-contract",
+      "artifactPath": "docs/evidence/release/1.0/market-1.0-poe-ninja-2026-12-12.md",
+      "artifactSha256": "ebc8e7bb4accfbbab0c085f8a51634992bff807f2c2f0467f034b3174805b588",
+      "note": "Captura fechada de las ligas y de una cotización de Conquerors of Wraeclast en poe.ninja, la liga indexada que abren las notas oficiales de la 1.0. Los precios son una foto de las primeras horas de la liga, no un valor garantizado.",
+      "subjectPath": "docs/evidence/1.0/mercado-poe-ninja-2026-12-12.md",
+      "subjectSha256": "86736a4d2e1a3b013009929d464d28f93114406c108bfaecdd5a4f623a801c66"
+    },
+    {
+      "evidenceId": "passive-registry.73854d1d",
+      "featureId": "passive-tree",
+      "patch": "1.0",
+      "asOf": "2026-12-12",
+      "method": "official-export",
+      "artifactPath": "docs/evidence/release/1.0/passive-registry.73854d1d.md",
+      "artifactSha256": "66d6cf4b43a8a6066a0819dfac67f47b07aad3a5176b8856221ac2d3fb283474",
+      "note": "Registro generado del export oficial grindinggear/poe2-skilltree-export fijado en el commit 73854d1d (mensaje de GGG: 1.0.0 preview, 2026-12-11) y probado contra 1.0. Es el único export de la 1.0 a la hora de la revisión. Estar en el export no confirma por sí solo que cada nodo sea asignable.",
+      "subjectPath": "server/data/passives/passiveRegistry.73854d1d.json",
+      "subjectSha256": "24778c56680407167ff80da0123fd86008d0b437762d763d68785feec23f33a3"
     }
   ]
 }

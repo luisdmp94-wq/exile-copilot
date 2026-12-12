@@ -44,9 +44,11 @@ export const ACT_FOUR_GUIDE: ActGuide = {
     "Guía en español del acto 4 de Path of Exile 2 para novatos: los tatuajes de resistencia, los puntos de set de arma, Tavakai y cómo llegar vivo al acto 5.",
   summary: "Lo justo para cruzar las islas sin dejarte nada. Si no tienes tiempo, lee solo el recuadro de abajo.",
   status: "revisada",
-  checkedPatch: "0.5.5",
+  // 12-12-2026: contrastada con las notas de la 1.0 (no tocan zonas, jefes ni premios de los actos 1-4)
+  // y con los nombres de zona de los archivos del juego 1.0.0.2.4 (`.tmp/dia-1.0/zonas.mts`).
+  checkedPatch: "1.0",
   bossNames: ["Omnifobia", "gran blanco", "prisionero", "Yama", "Diamora", "Torvian", "Hartlin"],
-  checkedOn: "21-11-2026",
+  checkedOn: "12-12-2026",
   readMinutes: 4,
   check: {
     elemental: 30,

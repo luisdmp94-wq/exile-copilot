@@ -341,7 +341,7 @@ function answerSpellGemLevels(q: string, ctx: OneZeroChangesContext): string | n
         [
           "• Why: GGG doesn't want gem levels to beat every other source of damage on spellcasters.",
           "• Those modifiers are now prefixes; they used to be suffixes.",
-          "• Spell damage prefixes on staves, wands and foci go from “increased” to “more” damage, with generally lower numbers. GGG says the numbers aren't final yet.",
+          "• Spell damage prefixes on staves, wands and foci go from “increased” to “more” damage, with generally lower numbers. At the top tier: 52-57% more spell damage on wands, 88-99% on staves and 20-21% on foci.",
           "• Cast speed at the highest tier: 28-30% on wands and foci (was 33-35%) and 43-48% on staves (was 50-52%).",
           "• Whether the items you already own change, the notes don't say.",
           "• This is about staves, not quarterstaves.",
@@ -363,7 +363,7 @@ function answerSpellGemLevels(q: string, ctx: OneZeroChangesContext): string | n
             : "",
           "• Por qué: GGG no quiere que los niveles de gema pesen más que cualquier otra fuente de daño en los personajes de hechizos.",
           "• Esos modificadores pasan a ser prefijos; antes eran sufijos.",
-          "• Los prefijos de daño de hechizos de báculos, varitas y focos pasan de daño «aumentado» a «más» daño, con cifras en general más bajas. GGG avisa de que aún no son las definitivas.",
+          "• Los prefijos de daño de hechizos de báculos, varitas y focos pasan de daño «aumentado» a «más» daño, con cifras en general más bajas. En el grado más alto: 52-57% más daño de hechizos en varitas, 88-99% en báculos y 20-21% en focos.",
           "• Velocidad de lanzamiento en el nivel más alto: 28-30 % en varitas y focos (antes 33-35 %) y 43-48 % en báculos (antes 50-52 %).",
           "• Si cambian las piezas que ya tienes, las notas no lo dicen.",
           ...quotes,

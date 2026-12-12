@@ -756,7 +756,7 @@ describe("con la IA encendida", () => {
       "Soy nuevo, ¿por dónde empiezo?",
       "¿Cuándo consigo la ascendencia?",
       "¿Qué ascendencia me cojo?",
-      "¿Para qué sirve la Barya de Rangeen?",
+      // «¿Para qué sirve la Barya de Rangeen?» salió el 12-12-2026: la 1.0 quitó los interludios.
       // 4-12-2026: de los pasos de «monta tu build» la IA quitaba el 4 y el aviso, y a veces todos.
       "what is best co-op build",
       "¿Cuál es la mejor build?",

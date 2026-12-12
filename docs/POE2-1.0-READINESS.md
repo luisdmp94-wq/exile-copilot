@@ -128,7 +128,13 @@ al 4 de septiembre y el parche operativo se haya cambiado deliberadamente,
 `npm run verify:0.5.5` exige además toda la suite de publicación. Este ensayo no
 cambia `targetRelease`: el objetivo público del producto continúa siendo 1.0.
 
-La versión `1.0` tiene una ficha anunciada y una cobertura explícita con las cinco
-áreas en `review-required`. No es un parche compatible: Crafting, Mentor,
-conocimiento de monedas, mercado y resolución de pasivas fallan de forma cerrada
-hasta su revisión posterior al lanzamiento.
+`1.0` salió el 11-12-2026 y se revisó el 12-12-2026 contra las notas oficiales
+(hasta «1.0.0 Hotfix 2») y los archivos del juego 1.0.0.2.4 (fuentes en
+`docs/evidence/1.0/`). Su cobertura es **limitada**, como la de 0.5.5:
+importación de objetos, Crafting básico, pasivas (registro
+`passive-registry.73854d1d`) y mercado (liga «Conquerors of Wraeclast») tienen
+evidencia propia de 1.0; Essences y Alloys siguen en `review-required` porque
+la 1.0 cambia algunas. `npm run readiness:1.0` sigue bloqueado por lo que solo
+puede hacerse en el juego: copias directas de objetos en `es` y `en`, una nueva
+observación de las monedas básicas y los dos recorridos reales. `DEFAULT_PATCH`
+lo cambia Luis en Render.

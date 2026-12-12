@@ -222,7 +222,7 @@ export const PATCH_NOTES_1_0 = {
       "Wand modifiers can now grant up to +4 levels to specific Spell Gem tags (previously +5), and these modifiers are now prefixes instead of suffixes.",
     focusAllSpells: "Focus modifiers can now grant +1 levels to all Spell Gems (previously up to +2), and this modifier is now a prefix instead of a suffix.",
     casterDamagePrefixes:
-      "Prefixes on Staves, Wands and Foci that grant increased Spell damage or increased Damage of a specific type have been changed to grant more damage of the appropriate type instead. The values of these modifiers have not been finalised, though they will generally be lower than the modifiers they replaced, particularly at higher tiers.",
+      "Prefixes on Staves, Wands and Foci that grant increased Spell damage or increased Damage of a specific type have been changed to grant more damage of the appropriate type instead.",
     castSpeedWands:
       "Increased Cast Speed Modifiers on Wands and Foci now have values of 28-30% at Tier 1 (previously 33-35%), with lower Tiers being adjusted accordingly.",
     castSpeedStaves:

@@ -118,19 +118,38 @@ english.forEach((row, index) => {
   if (en && es && !spanishOf.has(en)) spanishOf.set(en, es);
 });
 
-const icons = new Map<string, ItemIcon>();
-const rejected: string[] = [];
+/*
+ * Desde la 1.0 (12-12-2026) poe.ninja da sus propias imágenes
+ * (`https://assets.poe.ninja/…webp`), no la ruta en el servidor de GGG. La web
+ * no enlaza imágenes de poe.ninja: lo que ya tenía icono conserva su ruta de GGG
+ * (sigue sirviendo), y lo nuevo saca su dibujo de los archivos del juego (abajo,
+ * con las gemas y los únicos). La lista de poe.ninja de cada objeto se guarda
+ * aparte (`exchange`): es la que usa Mercado para buscar su precio.
+ */
+const previous = new Map<string, ItemIcon>();
+try {
+  const old = JSON.parse(readFileSync(OUTPUT, "utf8")) as { icons?: ItemIcon[] };
+  for (const icon of old.icons ?? []) if (GAME_IMAGE_PATH.test(icon.image)) previous.set(icon.en, icon);
+} catch {
+  // Sin archivo anterior, solo vale lo que dé poe.ninja.
+}
+// Lo de antes se queda: en una liga recién empezada poe.ninja aún no lista todo.
+const icons = new Map<string, ItemIcon>(previous);
+const exchange = new Map<string, string>([...previous.values()].map((icon) => [icon.en, icon.kind]));
+const seen = new Set<string>();
+const withoutIcon: string[] = [];
 for (const type of TYPES) {
   const items = await overview(league, type);
   for (const item of items) {
-    if (typeof item.name !== "string" || typeof item.image !== "string") continue;
+    if (typeof item.name !== "string") continue;
     const en = withoutLevel(item.name.trim());
-    if (!en || icons.has(en)) continue;
-    if (!GAME_IMAGE_PATH.test(item.image)) {
-      rejected.push(`${en}: ${item.image.slice(0, 80)}`);
-      continue;
-    }
-    icons.set(en, { en, es: spanishOf.get(en) ?? null, image: item.image, kind: type });
+    if (!en || seen.has(en)) continue;
+    seen.add(en);
+    exchange.set(en, type);
+    const image = typeof item.image === "string" ? item.image : "";
+    if (GAME_IMAGE_PATH.test(image)) icons.set(en, { en, es: spanishOf.get(en) ?? null, image, kind: type });
+    else if (previous.has(en)) icons.set(en, { ...previous.get(en)!, es: spanishOf.get(en) ?? previous.get(en)!.es, kind: type });
+    else withoutIcon.push(en);
   }
   console.log(`[icons] ${type}: ${items.length} objetos`);
 }
@@ -194,6 +213,21 @@ for (const row of game.table("English", "UniqueStashLayout")) {
   addArt(en, es || null, artOf(row.ItemVisualIdentityKey), "unique");
 }
 
+// Lo nuevo de poe.ninja sin icono de GGG: su dibujo en los archivos del juego.
+const rowByEnglish = new Map<string, Record<string, unknown>>();
+english.forEach((row, index) => {
+  const en = typeof row.Name === "string" ? row.Name.trim() : "";
+  if (en && !rowByEnglish.has(en)) rowByEnglish.set(en, { ...row, es: spanish[index]?.Name });
+});
+const stillWithout: string[] = [];
+for (const en of withoutIcon) {
+  const row = rowByEnglish.get(en);
+  const path = row ? artOf(row.ItemVisualIdentity) : null;
+  if (path === null) stillWithout.push(en);
+  else addArt(en, typeof row?.es === "string" && row.es.trim() ? row.es.trim() : null, path, "base");
+}
+if (stillWithout.length > 0) console.log(`[icons] sin dibujo: ${stillWithout.join(", ")}`);
+
 const artList = [...art.values()].sort((a, b) => a.en.localeCompare(b.en, "en"));
 const countOf = (kind: GameArtKind): number => artList.filter((entry) => entry.kind === kind).length;
 if (countOf("gem") < 300 || countOf("unique") < 200) {
@@ -210,6 +244,8 @@ const output = {
   fetchedAt: new Date().toISOString().slice(0, 10),
   icons: list,
   art: artList,
+  /** Nombre inglés → lista de intercambio de poe.ninja donde tiene precio (Mercado). */
+  exchange: Object.fromEntries([...exchange.entries()].sort(([a], [b]) => a.localeCompare(b, "en"))),
 };
 writeFileSync(OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
 
@@ -219,4 +255,4 @@ console.log(`[icons] ${withoutSpanish.length} sin nombre en español: ${withoutS
 console.log(`[icons] dibujos del juego: ${countOf("gem")} gemas, ${countOf("unique")} únicos, ${countOf("base")} bases de equipo`);
 const missingGems = [...knownGems].filter((name) => !art.has(name) && !icons.has(name));
 if (missingGems.length > 0) console.log(`[icons] ${missingGems.length} gemas de la web sin dibujo: ${missingGems.slice(0, 12).join(", ")}`);
-if (rejected.length > 0) console.log(`[icons] AVISO: ${rejected.length} con una dirección que no es del generador de GGG:\n  ${rejected.slice(0, 8).join("\n  ")}`);
+console.log(`[icons] ${seen.size} objetos en poe.ninja; ${withoutIcon.length} sin icono de GGG (van con el dibujo del juego si lo tiene)`);

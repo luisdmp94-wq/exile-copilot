@@ -3,7 +3,7 @@
   "targetRelease": {
     "version": "1.0",
     "releaseDate": "2026-12-11",
-    "status": "announced",
+    "status": "released",
     "announcedAt": "2026-08-25",
     "source": "Anuncio oficial de Path of Exile 2 en Steam durante gamescom 2026",
     "sourceUrl": "https://steamcommunity.com/app/2694490/announcements/"
@@ -151,60 +151,70 @@
     },
     {
       "patchId": "1.0",
-      "status": "review-required",
-      "reviewedAt": null,
-      "summary": "1.0 está anunciado para el 11 de diciembre de 2026. Ninguna evidencia del acceso anticipado autoriza sus objetos, crafting, pasivas o economía.",
-      "summaryEn": "1.0 is announced for 11 December 2026. Nothing checked during early access covers its items, crafting, passives or economy.",
+      "status": "limited",
+      "reviewedAt": "2026-12-12",
+      "summary": "Revisado con las notas oficiales de la 1.0 hasta su segundo arreglo rápido y con los archivos del juego 1.0.0.2.4: lo básico sigue igual. Aún faltan copias del juego para confirmarlo y no tenemos las probabilidades de cada modificador.",
+      "summaryEn": "Checked against the official 1.0 notes up to its second hotfix and the 1.0.0.2.4 game files: the basics are unchanged. We still need copies from the game to confirm it, and we don't have the odds for each modifier.",
       "features": [
         {
           "id": "item-import",
           "label": "Importación de objetos",
           "labelEn": "Item import",
-          "status": "review-required",
-          "note": "Detenido hasta reproducir copias directas del cliente 1.0 en español e inglés después del lanzamiento.",
-          "noteEn": "On hold until we reproduce items copied straight from the 1.0 client in Spanish and English after launch.",
-          "evidence": "El anuncio confirma la fecha, pero no demuestra el formato final de los objetos.",
-          "evidenceIds": []
+          "status": "limited",
+          "note": "Las notas oficiales de la 1.0 no cambian el formato de Ctrl+C, y las bases nuevas salen de los archivos del juego. Aún no hemos copiado objetos del cliente 1.0 para confirmarlo.",
+          "noteEn": "The official 1.0 notes don't change the Ctrl+C format, and the new bases come from the game files. We haven't copied items from the 1.0 client yet to confirm it.",
+          "evidence": "Revisión de las notas oficiales de la 1.0 y sus dos arreglos rápidos del 12/12/2026.",
+          "evidenceIds": [
+            "item-import-1.0-notas-2026-12-12"
+          ]
         },
         {
           "id": "basic-crafting",
           "label": "Crafting básico guiado",
           "labelEn": "Guided basic crafting",
-          "status": "review-required",
-          "note": "Detenido hasta contrastar monedas básicas y transiciones con notas y tooltips reales de 1.0.",
-          "noteEn": "On hold until basic currencies and transitions are checked against real 1.0 notes and tooltips.",
-          "evidence": "Las reglas observadas en acceso anticipado no se heredan al lanzamiento completo.",
-          "evidenceIds": []
+          "status": "limited",
+          "note": "Transmutación, Aumento, Regio y Exaltado dicen lo mismo en los archivos del juego 1.0 y las notas no los cambian. Se cubren legalidad estructural y comparación antes/después; el resultado aleatorio no se predice.",
+          "noteEn": "Transmutation, Augmentation, Regal and Exalted read the same in the 1.0 game files and the notes don't change them. Covers which currency an item accepts and the before/after comparison; the random result isn't predicted.",
+          "evidence": "Texto de las monedas en los archivos del juego 1.0.0.2.4 y notas oficiales del 12/12/2026; las observaciones dentro del juego siguen siendo las del 22/08/2026.",
+          "evidenceIds": [
+            "basic-crafting-1.0-juego-2026-12-12",
+            "poe2-observed-currency-actions-2026-08-22",
+            "poe2-mod-pools-unavailable-2026-08-22"
+          ]
         },
         {
           "id": "advanced-crafting",
           "label": "Essences, Alloys y rutas avanzadas",
           "labelEn": "Essences, Alloys and advanced routes",
           "status": "review-required",
-          "note": "Detenido hasta revisar Essences, Alloys y condiciones de parada con evidencia propia de 1.0.",
-          "noteEn": "On hold until Essences, Alloys and stop conditions are reviewed with evidence from 1.0 itself.",
-          "evidence": "No existe todavía evidencia posterior al lanzamiento para estas mecánicas.",
+          "note": "Essences y Alloys siguen detenidos: la 1.0 cambia algunas (Essence of the Breach, Celestial Alloy, orbes de fractura) y nuestras reglas son de 0.5.0 y 0.5.3.",
+          "noteEn": "Essences and Alloys stay on hold: 1.0 changes some of them (Essence of the Breach, Celestial Alloy, Fracturing Orbs) and our rules are from 0.5.0 and 0.5.3.",
+          "evidence": "Las notas de la 1.0 cambian Essences y Alloys concretas; nadie ha comparado nuestras reglas una a una con la 1.0.",
           "evidenceIds": []
         },
         {
           "id": "passive-tree",
           "label": "Árbol de pasivas",
           "labelEn": "Passive tree",
-          "status": "review-required",
-          "note": "Detenido hasta fijar un export oficial y probar la resolución de nodos contra 1.0.",
-          "noteEn": "On hold until an official export is pinned and node matching is tested against 1.0.",
-          "evidence": "El registro activo pertenece a 0.5.4f y no puede resolver 1.0.",
-          "evidenceIds": []
+          "status": "limited",
+          "note": "Los ids y textos se resuelven contra el export oficial de la 1.0 («1.0.0 preview»); la presencia en el export no confirma por sí sola que cada nodo siga activo o asignable.",
+          "noteEn": "Ids and text are matched against the official 1.0 export (“1.0.0 preview”); being in the export doesn't confirm on its own that each node is still active or can be allocated.",
+          "evidence": "Registro passiveRegistry.73854d1d derivado del export oficial de GGG «1.0.0 preview» (11/12/2026) y probado contra 1.0.",
+          "evidenceIds": [
+            "passive-registry.73854d1d"
+          ]
         },
         {
           "id": "market",
           "label": "Mercado",
           "labelEn": "Market",
-          "status": "review-required",
-          "note": "Detenido hasta confirmar la liga de lanzamiento y una fuente de economía que la identifique.",
-          "noteEn": "On hold until the launch league and an economy source that identifies it are confirmed.",
-          "evidence": "El anuncio no contiene una captura de economía ni precios del lanzamiento.",
-          "evidenceIds": []
+          "status": "limited",
+          "note": "Los precios son consultas temporales de poe.ninja para Conquerors of Wraeclast, no valores garantizados. En los primeros días de la liga hay pocos precios y cambian mucho.",
+          "noteEn": "Prices are point-in-time lookups from poe.ninja for Conquerors of Wraeclast, not guaranteed values. In the league's first days there are few prices and they move a lot.",
+          "evidence": "Captura fechada de ligas y cotizaciones de poe.ninja del 12/12/2026.",
+          "evidenceIds": [
+            "market-1.0-poe-ninja-2026-12-12"
+          ]
         }
       ]
     }

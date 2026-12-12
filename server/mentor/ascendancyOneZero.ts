@@ -10,9 +10,10 @@
  *   `.tmp/dia-1.0/ascendencias-notas.mjs` de la copia de las notas).
  * - El resumen en español está escrito a mano aquí, una línea por cambio. El
  *   nombre de cada nodo es el del juego en español (tabla `PassiveSkills`,
- *   versión 0.5.5.10). Los nodos y habilidades NUEVOS van en inglés entre
- *   comillas: los archivos del juego aún no traen la 1.0 (paso «3 bis-3» de
- *   docs/DIA-DE-LA-1.0.md).
+ *   versión 0.5.5.10). Los nodos y habilidades nuevos, con su nombre en español
+ *   de los archivos del juego 1.0.0.2.4 (`PassiveSkills` y las gemas), desde el
+ *   12-12-2026. Siguen en inglés lo que el juego no nombra en esas tablas
+ *   («First Sting», «Keeper of the Flame», «Fist of Stone»…).
  * - Solo salta si la pregunta habla de un cambio y nombra una ascendencia,
  *   una clase o «mi clase». «¿Qué ascendencia elijo?» y «¿cómo cambio de
  *   ascendencia?» no son de aquí.
@@ -131,7 +132,7 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     re: /\bcazador(?:a|es|as)? de brujas\b|\bwitch ?hunters?\b/,
     short: "su barrera elemental aguanta mucho menos.",
     es: [
-      "«Rituales obsesivos»: la barrera de «Sorcery Ward» aguanta daño elemental igual al 30 % de tu armadura y evasión, con un tope de 5.000 (antes 32.000).",
+      "«Rituales obsesivos»: la «Barrera mágica» aguanta daño elemental igual al 30 % de tu armadura y evasión, con un tope de 5.000 (antes 32.000).",
     ],
   },
   {
@@ -167,16 +168,16 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     es: [
       "«Profusión primitiva»: da 20-25 % de velocidad de proyectil (antes 30-68 %) y, nuevo, 5-8 % del daño como frío extra.",
       "«El orden natural»: cinco bestias únicas domables cambian su daño, y hay dos nuevas: «The Vermin Lord» y «Siro, the Tortured Beast».",
-      "«Guía de la Mórrigan» y «Equilibrio de Catha» se cambian el nombre entre sí: pasan a ser «The Catha's Guidance» y «The Mórrigan's Balance».",
+      "«Guía de la Mórrigan» y «Equilibrio de Catha» se cambian el nombre entre sí: pasan a ser «Guía de Catha» y «Equilibrio de Mórrigan».",
     ],
   },
   {
     name: "Ritualist",
     owner: "Huntress",
     re: /\britualistas?\b|\britualists?\b/,
-    short: "«Blood Boil» se rehace.",
+    short: "«Forúnculo sangriento» se rehace.",
     es: [
-      "«Fuerza vital corrupta»: su habilidad «Blood Boil» se rehace. Hace daño físico según la sangre corrupta del enemigo y, cuando este muere, pasa sangre corrupta a los de alrededor.",
+      "«Fuerza vital corrupta»: su habilidad «Forúnculo sangriento» se rehace. Hace daño físico según la sangre corrupta del enemigo y, cuando este muere, pasa sangre corrupta a los de alrededor.",
     ],
   },
   {
@@ -185,9 +186,9 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     re: /\bmag[ao]s? de sangre\b|\bblood mages?\b/,
     short: "dos nodos rehechos, uno nuevo y uno que desaparece.",
     es: [
-      "«Púas sangrientas» se rehace: da «Exsanguinate», zarcillos de sangre en cono que hacen daño físico y ponen sangre corrupta.",
-      "«Mareas sanguinas» se rehace: pide «Drenaje de vitalidad» y da «Blood Reservoir», que guarda sangre de la vida que robas y la suelta como daño a tu alrededor.",
-      "Nodo nuevo, «Dominion of Blood»: da «Dominate», una maldición en área. Los monstruos que mueren pasan a tu control un rato.",
+      "«Púas sangrientas» se rehace: da «Desangrar», zarcillos de sangre en cono que hacen daño físico y ponen sangre corrupta.",
+      "«Mareas sanguinas» se rehace: pide «Drenaje de vitalidad» y da «Depósito de sangre», que guarda sangre de la vida que robas y la suelta como daño a tu alrededor.",
+      "Nodo nuevo, «Dominio de la sangre»: da «Dominar», una maldición en área. Los monstruos que mueren pasan a tu control un rato.",
       "«Estaca sangrienta» desaparece.",
     ],
   },
@@ -199,7 +200,7 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     es: [
       "«Pacto piromántico» se rehace: tus hechizos no canalizados cuestan más maná y hacen daño de fuego extra según tu maná. Además da 5 % del daño como fuego extra.",
       "«Cancerbero leal»: el sabueso ya no cuenta como compañero y gana una orden: carga contra un objetivo y explota con fuego.",
-      "Nodos nuevos: «Loyal Pack» (2 sabuesos más), «Vassal of K'Tash» (invoca un «Demon Magus» que lanza los hechizos que le engarces) e «Infernal Covenant» (eliges uno de tres pactos).",
+      "Nodos nuevos: «Manada leal» (2 sabuesos más), «Vasallo de K'Tash» (invoca un magus demonio, «Invocar magus demonio», que lanza los hechizos que le engarces) y «Cónclave infernal» (eliges uno de tres pactos).",
       "«Mirada de Beidat», «Mano de Beidat» y «Voluntad de Beidat» reservan el 33 % de la vida máxima cada una (antes 25 %).",
       "«Carne alterada»: el 15 % del daño físico lo recibes como fuego (antes, el 20 % como caos).",
       "Desaparecen «Portadora de la llama», «Inmolación sonriente» y «Cuerpo hirviente».",
@@ -226,7 +227,7 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     short: "«Maldición de Kelari» ya no empeora con la duración.",
     es: [
       "«Maldición de Kelari»: los escarabajos ya no salen más despacio si llevas más duración de habilidad. Ahora salen más a menudo con velocidad de recuperación de enfriamiento.",
-      "«Trampa de Ruzhan» y su habilidad pasan a llamarse «Ruzhan's Gambit».",
+      "«Trampa de Ruzhan» y su habilidad pasan a llamarse «Gambito de Ruzhan».",
     ],
   },
   {
@@ -235,10 +236,10 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     re: /\bacolit[oa]s? de chayula\b|\bacolytes? of chayula\b|\bchayula\b/,
     short: "gana un compañero y tres nodos nuevos.",
     es: [
-      "Nodo nuevo, «Order of the Keepers»: te da un compañero, un «Keeper of the Flame», que usa los ataques de bastón que le engarces.",
-      "Nodo nuevo, «Shared Teachings»: da «Dreamer's Path». Ocupas el sitio de tu compañero y el cuerpo que dejas explota.",
+      "Nodo nuevo, «La orden de los protectores»: te da un compañero, un «Keeper of the Flame», que usa los ataques de bastón que le engarces.",
+      "Nodo nuevo, «Enseñanzas compartidas»: da «Camino del Soñador». Ocupas el sitio de tu compañero y el cuerpo que dejas explota.",
       // Añadido por GGG a las notas el 8-12 («Updates for 8th December»).
-      "Nodo nuevo, «Herald of the Dreamer»: da la reserva «Herald of Chayula». Tus golpes de ataque aplican «Decay», y el enemigo que muere con «Decay» estalla en daño de caos. Da también «Dreamer's Wrath», que provoca ese estallido en enemigos vivos.",
+      "Nodo nuevo, «Heraldo del Soñador»: da la reserva «Heraldo de Chayula». Tus golpes de ataque aplican «Decay», y el enemigo que muere con «Decay» estalla en daño de caos. Da también «Dreamer's Wrath», que provoca ese estallido en enemigos vivos.",
       "«Desmoronamiento» pide «Soñar despierto» y pasa a dar a elegir entre 4 opciones. Una es lo que daba antes.",
       "«Regalo de Chayula»: además, el 20 % del daño físico lo recibes como caos.",
       "«Tormento interno» desaparece.",
@@ -252,7 +253,7 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     es: [
       "«Camino del puño de roca»: los guantes «Fist of Stone» bajan. Crítico base, hasta +2 % (antes +3 %); área de los ataques, hasta 22 % (antes 32 %); inicio de la recarga de escudo de energía, hasta 33 % más rápido (antes 55 %).",
       "Los modificadores de esos guantes que iban «por nivel» pasan a ir cada 2 niveles.",
-      "«Técnica de la palma hueca»: mientras usas «Hollow Form» no ganas cargas de poder.",
+      "«Técnica de la palma hueca»: mientras usas «Forma hueca» no ganas cargas de poder.",
     ],
   },
   {
@@ -262,9 +263,9 @@ export const ASCENDANCY_CHANGES_1_0: readonly AscendancyEntry[] = [
     short: "más daño de frío y de rayo extra.",
     es: [
       "«Soy la ventisca...» y «Soy el trueno...»: 15 % del daño como frío y como rayo extra (antes 10 %).",
-      "«...y me enfureceré»: «Unbound Avatar» da 50 % más de daño elemental (antes 40 %), y todo tu daño cuenta para electrocutar, quemar, enfriar y congelar. Ya no da más probabilidad de estados elementales.",
+      "«...y me enfureceré»: «Avatar desatado» da 50 % más de daño elemental (antes 40 %), y todo tu daño cuenta para electrocutar, quemar, enfriar y congelar. Ya no da más probabilidad de estados elementales.",
       "«...y protégeme de todo mal»: 25 % menos de evasión (antes 35 %).",
-      "«...y espárcelos en el viento»: «Elemental Expression» pasa a ser un ataque.",
+      "«...y espárcelos en el viento»: «Expresión elemental» pasa a ser un ataque.",
     ],
   },
   // Las notas no las nombran.

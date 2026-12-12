@@ -30,7 +30,6 @@ import { answerLootFilter } from "./lootFilter.js";
 import { answerOneZeroChanges } from "./oneZeroChanges.js";
 import { answerOneZeroMechanics, answerOneZeroPreview } from "./oneZeroPreview.js";
 import { answerOneZeroSummary } from "./oneZeroSummary.js";
-import { answerQuestItemQuestion } from "./questItems.js";
 import {
   GROUP_PLAY,
   HOODED_ONE_QUEST,
@@ -53,10 +52,10 @@ export interface FirstDayContext {
   now?: Date;
 }
 
-/** Notas de la ficha del oro en poe2db (apartado de su comunidad, en inglés), leídas el 30-11-2026. */
+/** Notas de la ficha del oro en poe2db (apartado de su comunidad, en inglés), leídas el 30-11-2026 y otra vez, iguales, con la 1.0 (12-12-2026). */
 export const POE2DB_GOLD_NOTES = {
   source: "https://poe2db.tw/us/Gold",
-  fetchedAt: "2026-11-30",
+  fetchedAt: "2026-12-12",
   uses: "Gold can be used at vendors for NPC trading or gambling, passive respect, currency trade spot.",
   notTradable: "Gold is not tradable",
 } as const;
@@ -1311,8 +1310,6 @@ function answerKeywordDefinition(q: string, ctx: FirstDayContext): string | null
 export function answerFirstDayQuestion(normalizedQuestion: string, ctx: FirstDayContext): string | null {
   const q = ` ${normalizedQuestion} `;
   return (
-    // Antes que nada: «vial de agua sagrada» no es una pregunta de monedas aunque dé un orbe.
-    answerQuestItemQuestion(normalizedQuestion, ctx.lang, ctx.patch) ??
     answerMoreVsIncreased(q, ctx) ??
     // Antes que las novedades: «¿qué liga nueva trae la 1.0?» pregunta por la liga, no por el anuncio entero.
     answerLeagueOneZero(q, ctx) ??

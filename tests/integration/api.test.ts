@@ -387,7 +387,8 @@ describe("api (integración, app Express con db :memory:)", () => {
       sourceEn: expect.stringContaining("official patch notes forum"),
     });
     // El parche revisado coincide con el que juega la gente.
-    expect(body.livePatch).toEqual({ id: "0.5.5", label: "0.5.5", releaseDate: "2026-09-04" });
+    // El juego ya va por la 1.0 (11-12-2026); los datos de la web siguen en DEFAULT_PATCH hasta que Luis lo cambie.
+    expect(body.livePatch).toEqual({ id: "1.0", label: "1.0", releaseDate: "2026-12-11" });
     expect(body.services).toEqual({
       mentor: { mode: "rules-only", provider: null },
     });
@@ -435,7 +436,7 @@ describe("api (integración, app Express con db :memory:)", () => {
   it("GET /ready falla cerrado si el parche no tiene metadatos ni cobertura", async () => {
     const unknownApp = createApiApp({
       dbPath: ":memory:",
-      config: { poeNinjaOffline: true, defaultPatch: "1.0" },
+      config: { poeNinjaOffline: true, defaultPatch: "1.1" },
     });
     const unknownServer = await new Promise<Server>((resolve) => {
       const candidate = unknownApp.listen(0, () => resolve(candidate));
@@ -450,7 +451,7 @@ describe("api (integración, app Express con db :memory:)", () => {
       expect(body).toMatchObject({
         ok: false,
         status: "not-ready",
-        patchId: "1.0",
+        patchId: "1.1",
       });
       expect(body.checks).toEqual(
         expect.arrayContaining([
@@ -669,15 +670,16 @@ describe("api (integración, app Express con db :memory:)", () => {
     });
     expect(body.patches[2]).toMatchObject({
       id: "1.0",
-      status: "announced",
+      status: "released",
       releaseDate: "2026-12-11",
-      asOf: "2026-08-25",
-      source: expect.stringContaining("lanzamiento completo sigue pendiente"),
+      hotfix: null,
+      asOf: "2026-12-12",
+      source: expect.stringContaining("1.0.0 Hotfix 2"),
     });
     expect(body.compatibility.targetRelease).toMatchObject({
       version: "1.0",
       releaseDate: "2026-12-11",
-      status: "announced",
+      status: "released",
     });
     expect(body.compatibility.patches[0].features).toHaveLength(5);
     expect(
@@ -754,10 +756,12 @@ describe("api (integración, app Express con db :memory:)", () => {
     }
   });
 
-  it("1.0 anunciado no hereda la cobertura anterior y exige revisión", async () => {
+  // Hasta el 11-12-2026 este caso era la 1.0 anunciada; ya publicada y revisada, el
+  // parche sin revisar de ejemplo es uno que aún no existe.
+  it("un parche sin revisar no hereda la cobertura anterior y exige revisión", async () => {
     const unknownApp = createApiApp({
       dbPath: ":memory:",
-      config: { poeNinjaOffline: true, defaultPatch: "1.0" },
+      config: { poeNinjaOffline: true, defaultPatch: "1.1" },
     });
     const unknownServer = await new Promise<Server>((resolve) => {
       const candidate = unknownApp.listen(0, () => resolve(candidate));
@@ -766,13 +770,12 @@ describe("api (integración, app Express con db :memory:)", () => {
       const { port } = unknownServer.address() as AddressInfo;
       const response = await fetch(`http://127.0.0.1:${port}/health`);
       const body = await jsonOf(response);
-      expect(body.patch.id).toBe("1.0");
+      expect(body.patch.id).toBe("1.1");
       expect(body.compatibility).toMatchObject({
-        patchId: "1.0",
+        patchId: "1.1",
         status: "review-required",
         reviewedAt: null,
       });
-      expect(body.dataUpdatedAt).toBe("2026-08-25T00:00:00.000Z");
       expect(body.compatibility.features).toHaveLength(5);
       expect(
         body.compatibility.features.every(
@@ -786,18 +789,54 @@ describe("api (integración, app Express con db :memory:)", () => {
     }
   });
 
+  it("1.0 publicado tiene su propia cobertura limitada; Essences y Alloys siguen detenidos", async () => {
+    const launchApp = createApiApp({
+      dbPath: ":memory:",
+      config: { poeNinjaOffline: true, defaultPatch: "1.0" },
+    });
+    const launchServer = await new Promise<Server>((resolve) => {
+      const candidate = launchApp.listen(0, () => resolve(candidate));
+    });
+    try {
+      const { port } = launchServer.address() as AddressInfo;
+      const body = await jsonOf(await fetch(`http://127.0.0.1:${port}/health`));
+      expect(body.patch).toMatchObject({ id: "1.0", content: "1.0", hotfix: null, asOf: "2026-12-12" });
+      expect(body.compatibility).toMatchObject({ patchId: "1.0", status: "limited", reviewedAt: "2026-12-12" });
+      const status = Object.fromEntries(
+        body.compatibility.features.map((feature: { id: string; status: string }) => [feature.id, feature.status]),
+      );
+      expect(status).toEqual({
+        "item-import": "limited",
+        "basic-crafting": "limited",
+        "advanced-crafting": "review-required",
+        "passive-tree": "limited",
+        market: "limited",
+      });
+      const crafting = await fetch(
+        `http://127.0.0.1:${port}/crafting/knowledge?itemClass=Ballestas&baseType=Ballesta%20barnizada&patch=1.0`,
+      );
+      expect(crafting.status).toBe(200);
+      expect((await jsonOf(crafting)).actions.length).toBeGreaterThan(0);
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        launchServer.close((error) => (error ? reject(error) : resolve())),
+      );
+      closeApiApp(launchApp);
+    }
+  });
+
   it("las recomendaciones responden con el parche en curso; el mentor sigue cerrado", async () => {
     const demo = await jsonOf(await fetch(`${base}/character/demo`));
-    const futureProfile = { ...demo.profile, patch: "1.0" };
+    const futureProfile = { ...demo.profile, patch: "1.1" };
     const common = {
       profile: futureProfile,
       budget: { amount: 50, currency: "chaos" },
       goal: { kind: "survival" },
       league: futureProfile.league,
-      patch: "1.0",
+      patch: "1.1",
     };
 
-    for (const patch of ["0.5.5", "1.0"]) {
+    for (const patch of ["0.5.5", "1.0", "1.1"]) {
       const recommendations = await postJson("/recommendations", {
         ...common,
         profile: { ...demo.profile, patch },
@@ -931,13 +970,25 @@ describe("api (integración, app Express con db :memory:)", () => {
     const english = await send("en");
     expect(english.find((item) => item.name === "Oblivion Paw")!.baseType).toBe("Runeforged Vaal Wraps");
   });
-  it("POST /import/build conserva el plan pero no usa pasivas antiguas en 1.0", async () => {
-    const res = await postJson("/import/build", { content: titanBuildContent, patch: "1.0" });
+  it("POST /import/build conserva el plan pero no usa pasivas antiguas en un parche sin revisar", async () => {
+    const res = await postJson("/import/build", { content: titanBuildContent, patch: "1.1" });
     expect(res.status).toBe(200);
     const body = await jsonOf(res);
     expect(body.plan.build).toEqual(JSON.parse(titanBuildContent));
     expect(body.resolution).toBeUndefined();
-    expect(body.warnings.join(" ")).toContain("no está verificado para el parche 1.0");
+    expect(body.warnings.join(" ")).toContain("no está verificado para el parche 1.1");
+  });
+
+  it("POST /import/build en 1.0 resuelve contra el registro de la 1.0, no el de 0.5.4f", async () => {
+    const res = await postJson("/import/build", { content: titanBuildContent, patch: "1.0" });
+    expect(res.status).toBe(200);
+    const body = await jsonOf(res);
+    expect(body.plan.build).toEqual(JSON.parse(titanBuildContent));
+    expect(body.resolution).toMatchObject({
+      resolvedCount: 34,
+      totalCount: 34,
+      source: { sourceCommit: "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18", testedAgainstPatch: "1.0" },
+    });
   });
 
   it("POST /import/build exige declarar el parche activo", async () => {
@@ -1350,7 +1401,7 @@ describe("api (integración, app Express con db :memory:)", () => {
     expect(body.modPool).not.toHaveProperty("candidates");
   });
 
-  it("GET /crafting/knowledge exige parche y falla cerrado para 1.0", async () => {
+  it("GET /crafting/knowledge exige parche y falla cerrado para un parche sin revisar", async () => {
     const withoutPatch = await fetch(
       `${base}/crafting/knowledge?itemClass=Ballestas&baseType=Ballesta%20barnizada`,
     );
@@ -1358,7 +1409,7 @@ describe("api (integración, app Express con db :memory:)", () => {
     expect(await jsonOf(withoutPatch)).toMatchObject({ error: "parche-requerido" });
 
     const future = await fetch(
-      `${base}/crafting/knowledge?itemClass=Ballestas&baseType=Ballesta%20barnizada&patch=1.0`,
+      `${base}/crafting/knowledge?itemClass=Ballestas&baseType=Ballesta%20barnizada&patch=1.1`,
     );
     expect(future.status).toBe(422);
     expect(await jsonOf(future)).toMatchObject({ error: "parche-sin-revisar" });
@@ -1394,7 +1445,7 @@ describe("api (integración, app Express con db :memory:)", () => {
     expect(missingPatch.status).toBe(400);
     expect(await jsonOf(missingPatch)).toMatchObject({ error: "parche-requerido" });
 
-    const future = await fetch(`${base}/market/prices?names=Divine%20Orb&patch=1.0`);
+    const future = await fetch(`${base}/market/prices?names=Divine%20Orb&patch=1.1`);
     expect(future.status).toBe(422);
     expect(await jsonOf(future)).toMatchObject({ error: "parche-sin-revisar" });
   });

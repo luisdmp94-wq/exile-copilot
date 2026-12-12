@@ -71,9 +71,13 @@ function exchangeListOf(name: string): string | null {
     exchangeListByName = new Map();
     try {
       const raw = readFileSync(fileURLToPath(new URL("../data/itemIcons.json", import.meta.url)), "utf8");
-      const parsed = JSON.parse(raw) as { icons?: Array<{ en?: unknown; kind?: unknown }> };
+      const parsed = JSON.parse(raw) as { icons?: Array<{ en?: unknown; kind?: unknown }>; exchange?: Record<string, unknown> };
       for (const icon of parsed.icons ?? []) {
         if (typeof icon.en === "string" && typeof icon.kind === "string") exchangeListByName.set(icon.en.trim().toLowerCase(), icon.kind);
+      }
+      // Desde la 1.0 (12-12-2026) también lo que aún no tiene icono de GGG.
+      for (const [name, list] of Object.entries(parsed.exchange ?? {})) {
+        if (typeof list === "string") exchangeListByName.set(name.trim().toLowerCase(), list);
       }
     } catch {
       // Sin la lista de iconos solo se consulta «Currency», como antes.
