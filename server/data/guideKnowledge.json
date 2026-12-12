@@ -6,7 +6,7 @@
    "label": "acto 1",
    "title": "Acto 1: cómo no morir antes del acto 2",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "molinero hinchado",
     "Beira",
@@ -195,7 +195,7 @@
    "label": "acto 2",
    "title": "Acto 2: cómo cruzar el desierto sin morir",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Matajefes",
     "Rudja",
@@ -390,7 +390,7 @@
    "label": "acto 3",
    "title": "Acto 3: cómo salir vivo de la jungla vaal",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Puñoplateado",
     "Quijada negra",
@@ -609,7 +609,7 @@
    "label": "acto 4",
    "title": "Acto 4: las islas sin perderte nada",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Omnifobia",
     "gran blanco",
@@ -819,7 +819,7 @@
    "label": "act 1",
    "title": "Act 1: how not to die before act 2",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Bloated Miller",
     "Beira",
@@ -1008,7 +1008,7 @@
    "label": "act 2",
    "title": "Act 2: how to cross the desert without dying",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Rathbreaker",
     "Rudja",
@@ -1203,7 +1203,7 @@
    "label": "act 3",
    "title": "Act 3: how to get out of the Vaal jungle alive",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Silverfist",
     "Blackjaw",
@@ -1422,7 +1422,7 @@
    "label": "act 4",
    "title": "Act 4: the islands without missing anything",
    "draft": false,
-   "checkedPatch": "0.5.5",
+   "checkedPatch": "1.0",
    "bossNames": [
     "Omniphobia",
     "Great White One",
