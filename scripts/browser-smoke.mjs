@@ -1897,9 +1897,10 @@ async function runFlow(mode, port) {
     }
 
     // Simula el primer arranque tras un gran parche. Aunque el servidor siga
-    // sirviendo datos de la versión revisada, un personaje marcado como 1.0 no
-    // puede heredar a escondidas las instrucciones de Crafting anteriores.
-    const futureProfile = { ...savedBody.profile, patch: "1.0" };
+    // sirviendo datos de la versión revisada, un personaje de un parche sin
+    // revisar no puede heredar a escondidas las instrucciones de Crafting
+    // anteriores. Hasta el 11-12-2026 el ejemplo era la 1.0; ya revisada, es 1.1.
+    const futureProfile = { ...savedBody.profile, patch: "1.1" };
     // Usa la sesión del navegador: una petición Node separada sería, de forma
     // correcta, otro visitante y no puede sobrescribir este expediente.
     const futureSave = await context.request.post(`${BASE}/api/character`, {
