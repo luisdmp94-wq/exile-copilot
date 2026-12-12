@@ -35,8 +35,8 @@ import type { PobBundle, PobBundleMeta } from "../src/pob/pobTypes.js";
 import { spanishGemNames } from "../shared/pobBuild.js";
 
 const REPOSITORY = "PathOfBuildingCommunity/PathOfBuilding-PoE2";
-/** Commit fijado: dev del 10-11-2026 (PoB2 0.23.1, árbol 0_5). */
-const PINNED_COMMIT = "601768bd105869618c3d6581b883e5d7aeec91b2";
+/** Commit fijado: la versión publicada v0.25.0 del 11-12-2026 (PoB2 0.25.0, árbol 1_0). */
+const PINNED_COMMIT = "9a094f80853e72e5ca4a71530363dd5ea478dcb0";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT_DIR = join(ROOT, "server/data/pob");

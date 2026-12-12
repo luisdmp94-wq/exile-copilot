@@ -145,8 +145,10 @@ Claude y dejó las gemas a medias; se repasó y se terminó a mano):
     14; lo que falta es del juego (copias de objetos, observar las monedas,
     dos recorridos). Diez pruebas usaban la 1.0 como «parche sin revisar»:
     ahora usan «1.1».
-- **Sin hacer todavía:** `data:pob` (Luis jugando y emitiendo: no se baja nada
-  grande).
+- 4: PoB2 **0.25.0** (versión publicada el 11-12, commit `9a094f80`, árbol
+  `1_0`, diez clases), fijado en `scripts/build-pob-engine.ts`. `data:items-en`
+  dejaba fuera los escudos: la 1.0 los parte en «TowerShield», «Targe» y
+  «CrestShield»; añadidas, entran 143 bases.
 
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
 hacen según lleguen, con una regla: **las gemas (3) van antes que PoB2 (4)**,

@@ -56,10 +56,13 @@ function profile(overrides: Partial<CharacterProfile> = {}): CharacterProfile {
 }
 
 describe("datos de PoB2 que genera npm run data:pob", () => {
-  it("trae las ocho clases con sus ascendencias y los ids de su XML", () => {
+  // PoB2 0.25.0 (la 1.0, 12-12-2026) trae Duelista y Sombra: diez clases, no ocho.
+  it("trae las diez clases con sus ascendencias y los ids de su XML", () => {
     expect(data.classes.map((entry) => entry.name).sort()).toEqual(
-      ["Druid", "Huntress", "Mercenary", "Monk", "Ranger", "Sorceress", "Warrior", "Witch"],
+      ["Druid", "Duelist", "Huntress", "Mercenary", "Monk", "Ranger", "Shadow", "Sorceress", "Warrior", "Witch"],
     );
+    expect(pobAscendancyFor(pobClassFor(data, "Duelista"), "Maestro de armas")?.name).toBe("Master at Arms");
+    expect(pobAscendancyFor(pobClassFor(data, "Sombra"), "Infiltrado")?.name).toBe("Infiltrator");
     expect(pobClassFor(data, "Bruja")?.integerId).toBe(1);
     expect(pobAscendancyFor(pobClassFor(data, "Bruja"), "Liche")).toEqual({ internalId: "Witch3", name: "Lich" });
     expect(pobAscendancyFor(pobClassFor(data, "Guerrero"), "Herrero de Kitava")?.name).toBe("Smith of Kitava");

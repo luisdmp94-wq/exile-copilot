@@ -69,6 +69,8 @@ const EQUIPMENT = new Set([
   "One Hand Mace", "Two Hand Mace", "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe",
   "Warstaff", "Staff", "Spear", "Crossbow", "Bow", "Wand", "Sceptre", "Dagger", "Claw", "Flail", "TrapTool", "Talisman",
   "Ring", "Amulet", "Belt", "Jewel", "LifeFlask", "ManaFlask", "UtilityFlask", "SoulCore", "TowerAugmentation", "Relic",
+  // La 1.0 (12-12-2026) parte los escudos en tres clases.
+  "TowerShield", "Targe", "CrestShield",
 ]);
 /** Clases que se sabe que no son equipo: no hace falta avisar de ellas. */
 const NOT_EQUIPMENT = /HiddenItem|GiftBox|PantheonSoul|ConventionTreasure|BrequelFruit|Currency|Gem|Map|Quest|Fragment|Stackable|Omen|Hideout|Microtransaction|Incubator|Breachstone|Sanctum|Expedition|Pinnacle|Ultimatum|Vault|Inscribed|Tablet|Wombgift|Graft|Idol|Book|Gold|Fishing|Piece|Memory|Sentinel|Heist|Atlas|Divination|Archnemesis|Leaguestone|Labyrinth|Incursion|Delve|Uncut|NPC|Instance|Corpse|Embers|Captured|Necropolis|Skill|Support|Meta|Unarmed/i;
