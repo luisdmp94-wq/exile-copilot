@@ -45,6 +45,7 @@ import {
   answerSupportCompareQuestion,
   isSupportTierQuestion,
 } from "./gameQuestions.js";
+import { answerNotableComparison } from "./notableQuestion.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import { answerAscendancyChanges } from "./ascendancyOneZero.js";
@@ -1936,6 +1937,14 @@ async function buildAnswer(
     if (ascendancy !== null) return verbatimAnswer(options, normalizedQuestion, ascendancy);
     const changes = answerOneZeroChanges(` ${normalizedQuestion} `, { lang, patch: options.patch, gems: deps.gems ?? null });
     if (changes !== null) return verbatimAnswer(options, normalizedQuestion, changes);
+  }
+
+  // «¿Disparo limpio es mejor que heridas viles?» (12-12-2026): dos notables,
+  // para las habilidades con las que pega. Tal cual: cada frase sale de los
+  // textos del árbol y de las gemas.
+  if (deps.gems && deps.tree && options.intentHint === undefined) {
+    const notableAnswer = answerNotableComparison(deps.gems, deps.tree.tree, options.question, options.profile, lang);
+    if (notableAnswer !== null) return verbatimAnswer(options, normalizedQuestion, notableAnswer);
   }
 
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del

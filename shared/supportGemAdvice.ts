@@ -295,7 +295,7 @@ function cannotChain(skill: GemSkill): boolean {
 }
 
 /** «No impacta, pero envenena como si impactara»: ni críticos, ni cegar, ni empujar. */
-function neverHits(skill: GemSkill): boolean {
+export function neverHits(skill: GemSkill): boolean {
   return (
     skill.effects.some((effect) => /^no impacta/.test(normalizeGemText(effect))) &&
     !/explosi|explot|deton/.test(normalizeGemText(skill.description))

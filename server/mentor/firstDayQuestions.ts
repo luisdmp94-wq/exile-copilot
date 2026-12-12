@@ -167,12 +167,47 @@ const NAMES_1_0 = /\b1 0\b|\bversion 1\b|\blanzamiento\b|\bacceso anticipado\b|\
 /** Pregunta por un parche que ya ha salido: de esos no hay notas en los datos. */
 const PAST_PATCH = /\bultimo parche\b|\bnotas del? parche\b|\bpatch notes\b|\blatest patch\b|\bque (?:ha )?cambi(?:a|o|ado)\b/;
 
+/**
+ * Las palabras de una pregunta por la 1.0 en sí: «¿qué trae la 1.0?», «¿cuándo
+ * sale?», «cuéntame las novedades de la 1.0», «¿hay clases nuevas?».
+ */
+const ABOUT_1_0 = new Set(
+  (
+    "que cual cuales como cuando donde cuanto trae traen trajo traera traeran hay habra habia de del la el los las lo le " +
+    "en con para por a al y o u un una unos unas nuevo nueva nuevos nuevas novedad novedades novedoso es son sera seran fue " +
+    "sale salen salio saldra salido salir sacan sacaron cambia cambian cambio cambios cambiado ha han me nos te tu cuentas " +
+    "cuenta cuentame cuentas dime explica explicame explicas resumen resume resumeme sobre info informacion version parche " +
+    "lanzamiento mas tal pasa paso sabes saber se sabe quiero queria puedes podrias juego poe poe2 path exile 2 oficial " +
+    "oficialmente contenido cosas cosa todo hora dia fecha gratis ya esta esto eso va vienen viene mete meten tiene tienen " +
+    "hola oye hey mentor porfa favor gracias entonces acceso anticipado clase clases ascendencia ascendencias habilidades " +
+    "gemas acto actos campana liga ligas arma armas jefe jefes unicos interludios mapas " +
+    "the what s whats new in does do did bring brings brought is are was when about tell me changes change changed " +
+    "release released full launch out it of a an game news patch notes early access class classes ascendancy " +
+    "ascendancies skills act acts campaign league uniques comes come coming"
+  ).split(" "),
+);
+
+/**
+ * ¿Nombra la 1.0 solo de paso? «¿Disparo limpio es mejor que heridas viles en
+ * la 1.0?» pregunta por dos notables, no por la 1.0: el resumen se comía la
+ * pregunta (12-12-2026, Luis jugando con la web publicada). Quitada la 1.0, si
+ * queda algo que no es de preguntar por la 1.0, se contesta lo que pregunta.
+ */
+function namesOneZeroInPassing(q: string): boolean {
+  if (!NAMES_1_0.test(q)) return false;
+  const rest = q.replace(new RegExp(NAMES_1_0.source, "g"), " ");
+  // «¿Qué habilidades nuevas trae la 1.0 para mi exploradora?»: sigue preguntando qué trae.
+  if (NEWS.test(rest)) return false;
+  return rest.split(" ").some((word) => word !== "" && !ABOUT_1_0.has(word));
+}
+
 /** Pide elegir clase («¿qué clase me recomiendas para la 1.0?»), no saber cuáles trae. */
 const CHOOSES_CLASS =
   /\b(?:mejor|mejores|empezar|empiezo|elijo|elegir|escojo|escoger|cojo|coger|pillo|hago|recomiendas?|recomendable|facil|faciles|principiantes?|novatos?|fuerte|fuertes)\b|\b(?:best|start|pick|choose|beginners?|easiest|easy|strongest|recommend)\b/;
 
 function answerPatchNews(q: string, ctx: FirstDayContext): string | null {
   if (!isPatchNewsQuestion(q)) return null;
+  if (namesOneZeroInPassing(q)) return null;
   // «¿Qué clase me recomiendas para la 1.0?» es elegir clase; la respuesta de clases avisa de las nuevas.
   if (isClassChoiceQuestion(q) && CHOOSES_CLASS.test(q)) return null;
   const en = ctx.lang === "en";
