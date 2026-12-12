@@ -12,6 +12,8 @@ export const GUIDE_ROUTES = [
   { slug: "acto-2", actLabel: { es: "acto 2", en: "act 2" } },
   { slug: "acto-3", actLabel: { es: "acto 3", en: "act 3" } },
   { slug: "acto-4", actLabel: { es: "acto 4", en: "act 4" } },
+  { slug: "acto-5", actLabel: { es: "acto 5", en: "act 5" } },
+  { slug: "acto-6", actLabel: { es: "acto 6", en: "act 6" } },
 ] as const;
 
 export const DEFAULT_GUIDE_SLUG: string = GUIDE_ROUTES[0].slug;

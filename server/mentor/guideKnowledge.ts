@@ -150,10 +150,14 @@ function distinctiveWords(guides: readonly GuideKnowledgeAct[]): Map<number, Set
     }
     byAct.set(guide.act, proper);
   }
-  for (const [act, words] of byAct) {
+  // Cuántos actos nombra cada palabra, contado antes de borrar nada: si se borraba
+  // sobre la marcha, el último acto se quedaba la palabra que compartía con otro
+  // (12-12-2026: «doryani», del acto 3 y del 6, se iba al 6).
+  const actsWith = new Map<string, number>();
+  for (const words of byAct.values()) for (const word of words) actsWith.set(word, (actsWith.get(word) ?? 0) + 1);
+  for (const words of byAct.values()) {
     for (const word of [...words]) {
-      const elsewhere = [...byAct].some(([other, set]) => other !== act && set.has(word));
-      if (elsewhere || lowercase.has(word) || NOT_A_NAME.has(word)) words.delete(word);
+      if ((actsWith.get(word) ?? 0) > 1 || lowercase.has(word) || NOT_A_NAME.has(word)) words.delete(word);
     }
   }
   return byAct;
@@ -174,6 +178,8 @@ const ORDINALS: ReadonlyArray<[RegExp, number]> = [
   [/\b(segundo|second) (acto|act)\b/, 2],
   [/\b(tercer|tercero|third) (acto|act)\b/, 3],
   [/\b(cuarto|fourth) (acto|act)\b/, 4],
+  [/\b(quinto|fifth) (acto|act)\b/, 5],
+  [/\b(sexto|sixth) (acto|act)\b/, 6],
 ];
 
 export interface GuideMatch {

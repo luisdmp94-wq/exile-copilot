@@ -30,7 +30,8 @@ export const ACT_THREE_GUIDE: ActGuide = {
   // 12-12-2026: contrastada con las notas de la 1.0 (no tocan zonas, jefes ni premios de los actos 1-4)
   // y con los nombres de zona de los archivos del juego 1.0.0.2.4 (`.tmp/dia-1.0/zonas.mts`).
   checkedPatch: "1.0",
-  bossNames: ["Puñoplateado", "Quijada negra", "Ignagduk", "Mektul", "Ketzuli", "Napuatzi"],
+  // El jefe final también, desde el 12-12-2026: su nombre sale además en el acto 6 y ya no basta solo.
+  bossNames: ["Doryani", "Puñoplateado", "Quijada negra", "Ignagduk", "Mektul", "Ketzuli", "Napuatzi"],
   checkedOn: "12-12-2026",
   readMinutes: 4,
   check: {

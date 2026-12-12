@@ -16,8 +16,9 @@
  *    monedas nuevas y los 17 únicos (`server/data/uniquesPreview.json`,
  *    `npm run data:unicos:avance`).
  *  - De la wiki de poe2db (la escribe la comunidad; NO es de GGG): los nodos
- *    del Caballero, lo poco de las otras tres ascendencias, deshacer gemas y
- *    los nombres de zonas y jefes de los actos 5 y 6. Siempre con el aviso.
+ *    del Caballero, lo poco de las otras tres ascendencias y deshacer gemas.
+ *    Siempre con el aviso. (Los nombres de zonas y jefes de los actos 5 y 6 se
+ *    quitaron el 12-12-2026: ya están, del juego, en las guías de la web.)
  *
  * Reglas:
  *  - Los nombres del juego que aún no existen en español se dejan en inglés.
@@ -89,23 +90,6 @@ export const POE2DB_WIKI = {
     source: "https://poe2db.tw/us/Gem_Reshaping",
     name: "Gem Reshaping",
     quotes: ["Spend Gold Coins to revert a cut Support Gem back to its uncut state.", "Should be available after rescue The Hooded One."],
-  },
-  act5: {
-    source: "https://poe2db.tw/us/Act_5",
-    areas: ["Gardens", "Den of Pleasure", "Pantheon of the Forsaken Gods"],
-    bosses: [
-      "Ursea, The Matron",
-      "Phanos, Last Disciple of Auria",
-      "Lumerius",
-      "Essie and Paulius",
-      "The High Priest",
-      "Orianna, The Countess",
-      "The Preacher",
-    ],
-  },
-  act6: {
-    source: "https://poe2db.tw/us/Act_6",
-    areas: ["The Path of Exile", "The Belly of the Beast", "The Nexus of the Beast", "The Twilight Empire"],
   },
 } as const;
 
@@ -889,7 +873,9 @@ const TRAPS = /\btrampas?\b|\btraps?\b/;
 const HOW_OR_WHAT =
   /\bcomo (?:funcionan?|van?|se usan?|uso|se juegan?)\b|\bque (?:es|son)\b|\bpara que sirven?\b|\bhow do(?:es)?\b|\bwhat (?:is|are)\b|\bexplica\w*|\bexplain\b/;
 const LISTS_SKILLS = /\bhabilidad(?:es)?\b|\bskills?\b|\bgemas?\b|\bgems?\b|\basistencias?\b|\bsupports?\b/;
-const ACTS_5_6 = /\bactos? (?:5|6|cinco|seis)\b|\bacts? (?:5|6|five|six)\b|\bactos? nuevos\b|\bnew acts\b|\boriath\b/;
+// Solo lo de los dos actos juntos (12-12-2026): «¿qué hay en el acto 5?» o «¿cómo mato al jefe del acto 6?»
+// los contesta la guía de ese acto, como con los actos 1 a 4.
+const ACTS_5_6 = /\bactos (?:5|cinco) y (?:6|seis)\b|\bacts (?:5|five) and (?:6|six)\b|\b(?:actos nuevos|nuevos actos|new acts)\b|\boriath\b/;
 
 /**
  * Una gema de la 1.0 tal como la trae el juego (desde el 12-12-2026): nombre
@@ -1047,9 +1033,9 @@ function answerNewActs(q: string, ctx: OneZeroPreviewContext): string {
   const { lang } = ctx;
   const en = lang === "en";
   const out = isOut(ctx);
-  // «¿Cómo mato al jefe del acto 5?», «¿hay guía del acto 6?»: lo primero, que guía de esos actos no hay.
+  // 12-12-2026: los actos 5 y 6 ya tienen guía en la web (src/guides/actFive.ts y actSix.ts). «¿Cómo mato al
+  // jefe del acto 5?» lo contesta la guía (guideKnowledge); aquí llega «¿qué hay en el acto 5?».
   const wantsGuide = ABOUT_A_FIGHT.test(q) || /\bcomo\b|\bhow\b|\bguia\b|\bguide\b|\bpaso a paso\b|\bwalkthrough\b/.test(q);
-  const { act5, act6 } = POE2DB_WIKI;
   const faqAt = shownDate(FULL_RELEASE_FAQ.postedAt, lang);
   const lead = en
     ? `Acts 5 and 6 ${out ? "came" : "come"} with 1.0 and finish the campaign: you return to Oriath.`
@@ -1065,13 +1051,12 @@ function answerNewActs(q: string, ctx: OneZeroPreviewContext): string {
         "• Zonas que nombra GGG: las barriadas, las haciendas, el Distrito del templo y la Gran arena.",
         "• Los interludios desaparecen: del acto 4 pasas al 5.",
       ];
-  const gap = en ? "A step-by-step guide for acts 5 and 6 I don't have yet." : "Guía paso a paso de los actos 5 y 6 aún no tengo.";
+  const guides = en
+    ? "The site has a guide for each one (Acts tab: act 5 and act 6): the route, the rewards for good and the final boss. Act 5 ends with Lumerius, the Saviour; act 6, with the Beast."
+    : "La web tiene guía de los dos (pestaña Actos: acto 5 y acto 6): la ruta, las recompensas para siempre y el jefe final. El acto 5 acaba con Lumerius, el Salvador; el 6, con la Bestia.";
   return answer(
-    wantsGuide ? [`${gap} ${en ? "What is known:" : "Lo que se sabe:"}`, `• ${lead}`, ...facts] : [lead, ...facts, `• ${gap}`],
+    wantsGuide ? [guides, `• ${lead}`, ...facts] : [lead, ...facts, `• ${guides}`],
     [
-      en
-        ? `• Names poe2db's community wiki lists, not confirmed. Act 5 areas: ${act5.areas.join(", ")}. Act 5 bosses: ${act5.bosses.join("; ")}. Act 6 areas: ${act6.areas.join(", ")}.`
-        : `• Nombres que lista la wiki de poe2db, en inglés y sin confirmar. Zonas del acto 5: ${act5.areas.join(", ")}. Jefes del acto 5: ${act5.bosses.join("; ")}. Zonas del acto 6: ${act6.areas.join(", ")}.`,
       en
         ? "• If you had finished the Early Access campaign: you keep the Atlas, and you can run acts 5 and 6 from the start if you wish."
         : "• Si ya habías acabado la campaña del acceso anticipado: conservas el atlas, y puedes hacer los actos 5 y 6 desde el principio si quieres.",
@@ -1081,7 +1066,6 @@ function answerNewActs(q: string, ctx: OneZeroPreviewContext): string {
           en
             ? `its 1.0 FAQ (${faqAt}, ${bare(FULL_RELEASE_FAQ.source)})`
             : `sus preguntas frecuentes de la 1.0 (${faqAt}, ${bare(FULL_RELEASE_FAQ.source)})`,
-          wikiSource(act5.source, lang),
         ],
         lang,
       ),

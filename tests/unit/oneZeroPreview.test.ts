@@ -111,15 +111,19 @@ describe("lo nuevo de la 1.0: sigilo, trampas y posturas", () => {
     expect(ask("how do stances work?", "en")).toContain("Ready Stance");
   });
 
-  it("los actos 5 y 6: lo que dice GGG delante y los nombres de la wiki plegados", () => {
-    const { main, detail } = splitMentorAnswer(ask("¿Qué hay en el acto 5?") ?? "");
+  it("los actos 5 y 6: lo que dice GGG delante y que la web ya tiene su guía", () => {
+    const { main, detail } = splitMentorAnswer(ask("¿Qué hay en los actos 5 y 6?") ?? "");
     expect(main).toContain("24 zonas, 18 jefes nuevos");
     expect(main).toContain("el Distrito del templo y la Gran arena");
     expect(main).not.toContain("Ursea");
-    expect(detail).toContain("sin confirmar");
-    expect(detail).toContain(POE2DB_WIKI.act5.bosses[0]);
-    // Quien pregunta cómo matar a un jefe oye primero que guía no hay.
-    expect(ask("¿Cómo mato al jefe del acto 6?")?.split("\n")[0]).toContain("aún no tengo");
+    expect(main).toContain("La web tiene guía de los dos");
+    expect(main).toContain("Lumerius, el Salvador");
+    // 12-12-2026: los nombres sin confirmar de la wiki de poe2db ya no salen.
+    expect(detail).not.toContain("sin confirmar");
+    expect(detail).not.toContain("wiki de poe2db");
+    // Un acto solo lo contesta su guía, no esta regla.
+    expect(ask("¿Qué hay en el acto 5?")).toBeNull();
+    expect(ask("¿Cómo mato al jefe del acto 6?")).toBeNull();
   });
 });
 

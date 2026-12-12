@@ -443,7 +443,7 @@ describe("pasivas, ascendencia y campaña", () => {
 
   it("tras la campaña: cita la guía del último acto y dice que de los mapas no tiene guía", async () => {
     const answer = (await asVisitor("¿Qué hago cuando acabe la campaña?")).answer;
-    expect(answer).toContain("«Después del acto 4 vienen los actos 5 y 6, y luego los mapas.");
+    expect(answer).toContain("«Después del acto 6 vienen los mapas:");
     expect(answer).not.toContain("interludio");
     expect(answer).toContain("esto aún no lo sé");
     expect(answer).toContain("«Las piedras guía son objetos que se pueden usar para viajar a los mapas del Atlas.»");
@@ -634,7 +634,7 @@ describe("jugar con amigos o solo, nivel máximo y crafteo", () => {
 
   it("«¿puedo jugar solo?»: las guías no piden grupo (y es verdad), y la liga Solo Self-Found", () => {
     const answer = ask("¿Puedo jugar solo?")!;
-    expect(answer).toContain("Sí, se puede jugar solo: las guías de esta web (actos 1 a 4) no piden grupo en ningún paso.");
+    expect(answer).toContain("Sí, se puede jugar solo: las guías de esta web (actos 1 a 6) no piden grupo en ningún paso.");
     expect(answer).toContain("«Solo Self-Found»");
     expect(ask("can I play solo", "en")).toContain(GROUP_PLAY.solo.quote);
     // Lo que la respuesta afirma de las guías: ninguna línea pide ir en grupo.

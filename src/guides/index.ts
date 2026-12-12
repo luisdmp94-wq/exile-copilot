@@ -3,19 +3,23 @@ import { ACT_ONE_GUIDE } from "./actOne";
 import { ACT_TWO_GUIDE } from "./actTwo";
 import { ACT_THREE_GUIDE } from "./actThree";
 import { ACT_FOUR_GUIDE } from "./actFour";
+import { ACT_FIVE_GUIDE } from "./actFive";
+import { ACT_SIX_GUIDE } from "./actSix";
 import { ACT_ONE_GUIDE_EN } from "./actOneEn";
 import { ACT_TWO_GUIDE_EN } from "./actTwoEn";
 import { ACT_THREE_GUIDE_EN } from "./actThreeEn";
 import { ACT_FOUR_GUIDE_EN } from "./actFourEn";
+import { ACT_FIVE_GUIDE_EN } from "./actFiveEn";
+import { ACT_SIX_GUIDE_EN } from "./actSixEn";
 
 import { pageTitleForAct, type GuideLang } from "./routes";
 
 export { DEFAULT_GUIDE_SLUG, guidePath, guideSlugFromPath, type GuideLang } from "./routes";
 
 /** Guías publicadas, en orden de campaña. */
-export const GUIDES: ActGuide[] = [ACT_ONE_GUIDE, ACT_TWO_GUIDE, ACT_THREE_GUIDE, ACT_FOUR_GUIDE];
+export const GUIDES: ActGuide[] = [ACT_ONE_GUIDE, ACT_TWO_GUIDE, ACT_THREE_GUIDE, ACT_FOUR_GUIDE, ACT_FIVE_GUIDE, ACT_SIX_GUIDE];
 /** Las mismas guías en inglés: mismas direcciones (/guias/acto-1), mismos datos. */
-export const GUIDES_EN: ActGuide[] = [ACT_ONE_GUIDE_EN, ACT_TWO_GUIDE_EN, ACT_THREE_GUIDE_EN, ACT_FOUR_GUIDE_EN];
+export const GUIDES_EN: ActGuide[] = [ACT_ONE_GUIDE_EN, ACT_TWO_GUIDE_EN, ACT_THREE_GUIDE_EN, ACT_FOUR_GUIDE_EN, ACT_FIVE_GUIDE_EN, ACT_SIX_GUIDE_EN];
 
 export function guidesFor(lang: GuideLang): ActGuide[] {
   return lang === "en" ? GUIDES_EN : GUIDES;

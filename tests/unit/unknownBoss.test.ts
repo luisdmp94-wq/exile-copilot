@@ -15,7 +15,7 @@ describe("«¿cómo mato a <un jefe que no está en las guías>?»", () => {
     const lines = ask("Como mato a inocencio")!.split("\n");
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe("No encuentro ningún jefe llamado «inocencio» en las guías de la web, y no me lo voy a inventar.");
-    expect(lines[1]).toContain("los de los actos 1 a 4");
+    expect(lines[1]).toContain("los de los actos 1 a 6");
     expect(lines[1]).toContain("«¿Cómo mato al jefe del acto 1?»");
     expect(lines[2]).toMatch(/^Para cualquier jefe, toca antes el punto de control: «.*frascos.*»$/);
   });

@@ -617,10 +617,10 @@ export function answerRespecQuestion(question: string, ctx: FirstDayContext): st
 
 export function isAfterCampaignQuestion(q: string): boolean {
   return (
-    /\b(?:acab[eo]|acabar|acabe|termin[eo]|terminar|termine|paso|pase|pasar|complet[eo]|completar|despues de|al final de|tras|cuando acabe) (?:con )?(?:la |el |los )?(?:campana|historia|juego|actos|ultimo acto|acto 4)\b/.test(q) ||
+    /\b(?:acab[eo]|acabar|acabe|termin[eo]|terminar|termine|paso|pase|pasar|complet[eo]|completar|despues de|al final de|tras|cuando acabe) (?:con )?(?:la |el |los )?(?:campana|historia|juego|actos|ultimo acto|acto 6)\b/.test(q) ||
     /\bendgame\b|\bend game\b|\bfinal del juego\b|\bpost ?game\b|\bque hay despues\b|\bdespues de los actos\b/.test(q) ||
     /\b(?:que|como) (?:son|funcionan|van|se juegan) los mapas\b|\bcuantos actos\b|\bhow many acts\b/.test(q) ||
-    /\b(?:after|finish|finished|beat|completed?) (?:the )?(?:campaign|story|acts|act 4)\b/.test(q) ||
+    /\b(?:after|finish|finished|beat|completed?) (?:the )?(?:campaign|story|acts|act 6)\b/.test(q) ||
     // «¿Cómo desbloqueo el atlas?», «how do I get to maps?» (5-12-2026): es lo que hay tras la campaña.
     /\b(?:desbloque\w+|lleg\w+|entr\w+|accedo|acceder|empiez\w+|empezar) (?:a |al |el |los |en el |a los |en los )?(?:atlas|mapas)\b|\bcuando (?:empiezan|salen|llegan|tocan) los mapas\b/.test(q) ||
     /\b(?:unlock|reach|get to|access|start|open) (?:the )?(?:atlas|maps|mapping)\b|\bwhen do (?:i get (?:to )?|the )?maps\b/.test(q)
@@ -650,8 +650,8 @@ function answerAfterCampaign(q: string, ctx: FirstDayContext): string | null {
     penalties,
     waystone ? `${en ? "Maps are opened with waystones. In the game's own words:" : "Los mapas se abren con piedras guía. Con las palabras del juego:"} ${quote(waystone, ctx.lang)}` : "",
     en
-      ? `How acts 5 and 6 and the maps are played I don't know yet: the site has guides for acts 1 to ${last.act} only, and I won't make it up. In maps, the Exile Copilot overlay (in testing, Windows, Spanish only) tells you each map's boss and your next atlas step.`
-      : `Cómo se juegan los actos 5 y 6 y los mapas, esto aún no lo sé: la web solo tiene guía de los actos 1 a ${last.act}, y no me lo invento. En mapas, el overlay de Exile Copilot (en pruebas, solo Windows) te dice el jefe de cada mapa y tu siguiente paso del atlas.`,
+      ? `How the maps are played step by step I don't know yet: the site's guides cover the campaign, acts 1 to ${last.act}, and I won't make it up. In maps, the Exile Copilot overlay (in testing, Windows, Spanish only) tells you each map's boss and your next atlas step.`
+      : `Cómo se juegan los mapas paso a paso, esto aún no lo sé: las guías de la web cubren la campaña, actos 1 a ${last.act}, y no me lo invento. En mapas, el overlay de Exile Copilot (en pruebas, solo Windows) te dice el jefe de cada mapa y tu siguiente paso del atlas.`,
     en ? "This comes from the site's guides and the game's own text, no AI." : "Sale de las guías de la web y del texto del propio juego, sin IA.",
   ]);
 }

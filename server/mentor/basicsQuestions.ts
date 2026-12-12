@@ -107,8 +107,10 @@ export const GUIDE_RESISTANCES = {
     { es: "acto 2", en: "act 2", value: "−10 %" },
     { es: "acto 3", en: "act 3", value: "−20 %" },
     { es: "acto 4", en: "act 4", value: "−30 %" },
-    // La 1.0 (11-12-2026) quitó los interludios y trajo los actos 5 y 6. Su cifra no está confirmada.
-    { es: "actos 5 y 6", en: "acts 5 and 6", value: "sin confirmar", valueEn: "not confirmed" },
+    // La 1.0 (11-12-2026) quitó los interludios y trajo los actos 5 y 6. Cifras de la tabla
+    // `ResistancePenaltyPerAreaLevel` del juego 1.0.0.2.7 (12-12-2026); las dos últimas zonas del acto 5 ya quitan −50 %.
+    { es: "acto 5", en: "act 5", value: "−40 %" },
+    { es: "acto 6", en: "act 6", value: "−50 %" },
     { es: "mapas", en: "maps", value: "−60 %" },
   ],
   cap: 75,
@@ -117,10 +119,10 @@ export const GUIDE_RESISTANCES = {
 /** «acto 2 −10 %» / «act 2 −10%»: una entrada de `GUIDE_RESISTANCES.penalties` en su idioma. */
 export function penaltyLine(entry: (typeof GUIDE_RESISTANCES.penalties)[number], lang: "es" | "en"): string {
   if (lang === "es") return `${entry.es} ${entry.value}`;
-  return `${entry.en} ${"valueEn" in entry ? entry.valueEn : entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`;
+  return `${entry.en} ${entry.value.replace(" a ", " to ").replace(/ %/g, "%")}`;
 }
 
-/** Lo que las guías dicen del espíritu y de la ascendencia (src/guides/actOne.ts, actTwo.ts, actThree.ts). */
+/** Lo que las guías dicen del espíritu y de la ascendencia (src/guides/actOne.ts, actTwo.ts, actThree.ts, actFive.ts). */
 export const GUIDE_REWARDS = {
   spirit: [
     { es: "El rey de las nieblas da +30 de espíritu para siempre.", en: "The King in the Mists gives +30 spirit for good.", actEs: "acto 1", actEn: "act 1" },
@@ -129,6 +131,12 @@ export const GUIDE_REWARDS = {
       en: "Ignagduk gives +30 spirit for good.",
       actEs: "acto 3, zona opcional",
       actEn: "act 3, optional zone",
+    },
+    {
+      es: "El Cráneo con costra de gemas da +40 de espíritu para siempre.",
+      en: "The Gemcrust Skull gives +40 spirit for good.",
+      actEs: "acto 5, Cripta infestada, opcional",
+      actEn: "act 5, Blighted Crypt, optional",
     },
   ],
   ascendancy: {

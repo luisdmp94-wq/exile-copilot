@@ -196,8 +196,11 @@ describe("las guías por acto como datos del Mentor", () => {
           expect(guideInQuestion(guides, question, lang)?.guide.act, question).toBe(guide.act);
           const answer = answerGuideQuestion(guides, question, lang);
           expect(answer, question).toContain(name.split(" ").at(-1)!);
-          // Ninguno es el jefe final: no sale la pelea del final.
-          expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
+          // Ninguno es el jefe final, salvo los que comparten nombre con otro acto (12-12-2026:
+          // Doryani y Tavakai también salen en el acto 6, y «Bestia» en el 5): esos llevan a su pelea.
+          const shared = ["Doryani", "Tavakai", "Bestia", "Beast"].includes(name);
+          if (shared) expect(answerFinalBossQuestion(guides, question, lang), question).not.toBeNull();
+          else expect(answerFinalBossQuestion(guides, question, lang), question).toBeNull();
         }
       }
     }

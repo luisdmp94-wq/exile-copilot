@@ -176,8 +176,8 @@ describe("cuánta resistencia necesito", () => {
     expect(answer).toContain("Apunta a un 30 %");
     expect(answer).toContain("no una cifra oficial");
     expect(answer).toContain("El tope normal es un 75 %");
-    expect(answer).toContain("acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, actos 5 y 6 sin confirmar, mapas −60 %");
-    expect(answerResistanceQuestion("how much resistance do i need?", warrior, "en")).toContain("act 4 −30%, acts 5 and 6 not confirmed, maps −60%");
+    expect(answer).toContain("acto 2 −10 %, acto 3 −20 %, acto 4 −30 %, acto 5 −40 %, acto 6 −50 %, mapas −60 %");
+    expect(answerResistanceQuestion("how much resistance do i need?", warrior, "en")).toContain("act 4 −30%, act 5 −40%, act 6 −50%, maps −60%");
     expect(answer).toContain("fuego 15 %, hielo 0 %, rayo 0 %");
     expect(answer).toContain("Por debajo del 30 %: fuego, hielo, rayo");
     expect(answerResistanceQuestion("cuanta resistencia necesito?", ranger, "es")).toContain("Por debajo del 30 %: fuego, hielo.");
@@ -191,12 +191,13 @@ describe("cuánta resistencia necesito", () => {
       ["Acto 2", "−10 %"],
       ["Acto 3", "−20 %"],
       ["Acto 4", "−30 %"],
-      ["Actos 5 y 6", "sin confirmar"],
+      ["Acto 5", "−40 %"],
+      ["Acto 6", "−50 %"],
       ["Mapas", "−60 %"],
     ]) {
       expect(guide).toContain(`{ title: "${act}", text: "${penalty}" }`);
     }
-    expect(GUIDE_RESISTANCES.penalties.map((entry) => entry.value)).toEqual(["−10 %", "−20 %", "−30 %", "sin confirmar", "−60 %"]);
+    expect(GUIDE_RESISTANCES.penalties.map((entry) => entry.value)).toEqual(["−10 %", "−20 %", "−30 %", "−40 %", "−50 %", "−60 %"]);
     expect(guide).toContain("Apunta a un 30 % en las tres.");
     expect(guide).toContain(`El tope normal es un ${GUIDE_RESISTANCES.cap} %`);
     expect(read("src/guides/actOneEn.ts")).toContain(`title: "${GUIDE_RESISTANCES.guideEn}"`);
@@ -276,6 +277,8 @@ describe("qué es el espíritu", () => {
     expect(read("src/guides/actOne.ts")).toContain(GUIDE_REWARDS.spirit[0].es);
     expect(read("src/guides/actOneEn.ts")).toContain(GUIDE_REWARDS.spirit[0].en);
     expect(read("src/guides/actThree.ts")).toContain(GUIDE_REWARDS.spirit[1].es);
+    expect(read("src/guides/actFive.ts")).toContain(GUIDE_REWARDS.spirit[2].es);
+    expect(read("src/guides/actFiveEn.ts")).toContain(GUIDE_REWARDS.spirit[2].en);
     expect(read("src/guides/actTwo.ts")).toContain(GUIDE_REWARDS.ascendancy.es);
     expect(read("src/guides/actTwoEn.ts")).toContain(GUIDE_REWARDS.ascendancy.en);
     expect(read("src/guides/actThree.ts")).toContain("Prueba de Caos (puntos de ascendencia 3 y 4)");

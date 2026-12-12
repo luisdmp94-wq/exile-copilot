@@ -121,7 +121,9 @@ export interface ActGuide {
    * que «el verdugo me mata» va de esta guía. Sin la lista no reconocía los
    * que la guía escribe en minúscula, al principio de una frase o con un
    * nombre corto (repaso del 3-12-2026). Cada nombre tiene que salir tal cual
-   * en algún texto de la guía.
+   * en algún texto de la guía. El jefe final va aquí solo si su nombre sale
+   * también en otro acto (Doryani, Tavakai, la Bestia: 12-12-2026); si no, lo
+   * reconoce su nombre suelto.
    */
   bossNames?: string[];
   /** «Lo esencial»: cuatro líneas que bastan si no lees nada más. */

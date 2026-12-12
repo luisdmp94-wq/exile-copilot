@@ -48,7 +48,9 @@ export interface RewardCheckInput {
 }
 
 /** Penalización de resistencias elementales según el acto en el que se está. */
-const ACT_PENALTY: Record<number, number> = { 1: 0, 2: 10, 3: 20, 4: 30 };
+// Actos 5 y 6 (1.0): tabla `ResistancePenaltyPerAreaLevel` del juego; 7 = los mapas. Las dos últimas zonas
+// del acto 5 ya quitan 50: aquí vale la cifra del acto, como en la tarjeta de la guía.
+const ACT_PENALTY: Record<number, number> = { 1: 0, 2: 10, 3: 20, 4: 30, 5: 40, 6: 50, 7: 60 };
 
 export type RewardLang = "es" | "en";
 
@@ -154,8 +156,8 @@ export function checkRewards(
 ): RewardLine[] {
   const w = REWARD_WORDS[lang];
   const steps = claveSteps(guide);
-  const penalty = input.currentAct === null ? 0 : (ACT_PENALTY[input.currentAct] ?? ACT_PENALTY[4]);
-  const nextPenalty = (ACT_PENALTY[guide.act + 1] ?? ACT_PENALTY[4]) - (ACT_PENALTY[guide.act] ?? 0);
+  const penalty = input.currentAct === null ? 0 : (ACT_PENALTY[input.currentAct] ?? ACT_PENALTY[7]);
+  const nextPenalty = (ACT_PENALTY[guide.act + 1] ?? ACT_PENALTY[7]) - (ACT_PENALTY[guide.act] ?? 0);
   const gear = resistancesFromItems([...input.items]);
   const partialGear = input.items.length < input.expectedPieces;
   const lines: RewardLine[] = [];

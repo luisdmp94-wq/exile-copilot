@@ -10,7 +10,7 @@ import { ACT_FOUR_GUIDE } from "./actFour";
 export const ACT_FOUR_GUIDE_EN: ActGuide = {
   ...ACT_FOUR_GUIDE,
   actLabel: "act 4",
-  bossNames: ["Omniphobia", "Great White One", "Prisoner", "Yama", "Diamora", "Torvian", "Hartlin"],
+  bossNames: ["Tavakai", "Omniphobia", "Great White One", "Prisoner", "Yama", "Diamora", "Torvian", "Hartlin"],
   title: "Act 4: the islands without missing anything",
   description:
     "Path of Exile 2 act 4 guide for new players: the resistance tattoos, the weapon set points, Tavakai and how to reach act 5 alive.",
@@ -222,8 +222,8 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
       ],
       more: [
         {
-          text: "In act 4 the game takes away 30%. How much acts 5 and 6 take away is not confirmed yet; in maps, 60%.",
-          sourceIds: ["wiki-resistencias"],
+          text: "In act 4 the game takes away 30%. In act 5, 40% (50% in its last two areas); in act 6, 50%; in maps, 60%.",
+          sourceIds: ["wiki-resistencias", "juego-1.0"],
         },
         {
           text: "The cap is still 75%.",
@@ -279,7 +279,7 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
           sourceIds: ["wiki-prision"],
         },
         {
-          text: "After act 4 come acts 5 and 6, and then the maps. This site has no guide for those two acts yet.",
+          text: "After act 4 come acts 5 and 6, and then the maps. Both acts have their guide here.",
           sourceIds: ["wiki-resistencias", "maxroll-subida"],
         },
       ],
@@ -299,6 +299,9 @@ export const ACT_FOUR_GUIDE_EN: ActGuide = {
     if (source.id === "wiki-ancestros") return { ...source, label: "PoE2 Wiki — Trial of the Ancestors (quest)" };
     if (source.id === "wiki-salones") return { ...source, label: "PoE2 Wiki — Halls of the Dead (tattoos)" };
     if (source.id === "wiki-medicina") return { ...source, label: "PoE2 Wiki — Tribal Medicine (Kaimana)" };
+    if (source.id === "juego-1.0") {
+      return { ...source, label: "Grinding Gear Games' 1.0.0.2.7 game files (resistance penalty by area level), read with the open tool pathofexile-dat" };
+    }
     if (source.id === "ggg-050") return { ...source, label: "Grinding Gear Games — patch 0.5.0 notes (22-05-2026)" };
     return source;
   }),

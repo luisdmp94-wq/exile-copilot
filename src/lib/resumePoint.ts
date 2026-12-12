@@ -81,7 +81,7 @@ function finished(guide: ActGuide, done: Set<string>): boolean {
  * la guía del acto 4 por curiosidad dejaba «Sigues por aquí» en el acto 4).
  * `sure`: lo dijo el jugador en la revisión rápida. Si no, sale de su nivel,
  * con los mismos cortes que la penalización de resistencias, y es orientativo.
- * Los actos 5 y 6 y los mapas (7) no tienen guía todavía.
+ * Los actos 5 y 6 tienen guía desde el 12-12-2026; los mapas (7), no.
  */
 export interface CharacterAct {
   act: number;
