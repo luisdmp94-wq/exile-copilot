@@ -11,18 +11,23 @@
 
 Una ventana pequeña encima de Path of Exile 2, al estilo de las guías de
 leveo de WoW (Polestar): sigue la zona donde estás y te dice el paso de la
-guía de los actos 1 a 4 (las guías de `src/guides`).
+guía de los actos 1 a 6 (las guías de `src/guides`).
 
-> **La 1.0 (11-12-2026) quitó los interludios** y trajo los actos 5 y 6
-> (notas del parche 1.0.0 en poe2db, traducidas de las de Tencent). Desde la
-> 0.1.21 la guía acaba en el acto 4: al acabarlo dice «✓ Acto 4 hecho: aquí
-> termina la guía. De los actos 5 y 6 aún no hay.», y en sus zonas, «Acto 5:
-> aún sin guía». Al llegar por primera vez al acto 5 avisa de lo que te
-> dejaste en el acto 4. De resistencias no avisa: la cifra de los actos 5 y 6
-> no está confirmada. **Por comprobar el 11-12:** que sus zonas se llamen
-> `G5_…` y `G6_…` en el registro (es una suposición). Lo que sigue en este
-> documento sobre los interludios es de la 0.5: el código lo guarda detrás de
-> `setInterludes` (`src/progress.ts`) y las pruebas viejas lo encienden con
+> **La 1.0 (11-12-2026) quitó los interludios** y trajo los actos 5 y 6.
+> La 0.1.21 aún acababa en el acto 4 («Acto 5: aún sin guía»). **Desde la
+> 0.1.22 (12-12-2026)** guía los seis actos: las zonas de los actos 5 y 6
+> (`G5_…`, `G6_…`, y sus pueblos `G5_town` y `G6_town`) salen de la tabla de
+> zonas de los archivos del juego 1.0, no de un Client.txt. Al llegar a cada
+> acto avisa de su resistencia (−40 % y −50 %) y de lo que te dejaste en el
+> anterior. Las recompensas para siempre (vial de vida, Cráneo de espíritu,
+> cuatro libros de 2 puntos) se marcan solas por su mensaje; el libro de la
+> Bestia también si lo lees ya en el Refugio del zigurat. Sus jefes aún no
+> tienen frase de muerte vista en un registro: se marcan a mano (Fin). Al
+> acabar el acto 6 dice «✓ Acto 6 hecho: campaña acabada. Ahora, los mapas.».
+> Lo que sigue en este documento sobre los interludios es de la 0.5: el
+> código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
+> cambia las tablas del acto 5 en adelante (`useInterludeTables` en
+> `src/objectives.ts`), y las pruebas viejas lo encienden con
 > `useGameZeroFive` (`tests/unit/ventanitaCeroCinco.ts`).
 
 - **Arrancar:** doble clic en `ventanita.cmd` (desde el código) o el acceso

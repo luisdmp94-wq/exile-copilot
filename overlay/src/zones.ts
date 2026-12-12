@@ -83,4 +83,36 @@ export const ZONE_CODES: Record<number, Record<string, string[]>> = {
     // Ngakanu atacada (G4_11_1b), tras La excavación; la versión en paz es del paso de la aleta.
     "Ngakanu y El corazón de la tribu": ["G4_11_1b", "G4_11_2"],
   },
+  // Actos 5 y 6 de la 1.0 (11-12-2026): códigos de la tabla de zonas del
+  // juego, no de un Client.txt. Los dos pueblos son paso de la guía.
+  5: {
+    "Puerto de Oriath": ["G5_1"],
+    "El escondite": ["G5_town"],
+    "Las barriadas de Teópolis": ["G5_2"],
+    "Las cisternas": ["G5_3_1"],
+    "Plaza de los patrones": ["G5_5"],
+    "La gran arena": ["G5_6"],
+    "Panteón eterno": ["G5_7"],
+    "Las Tumbas Santificadas": ["G5_8_1"],
+    "Cripta infestada": ["G5_8_2"],
+    "Los jardines de Cecilia": ["G5_9"],
+    "Las haciendas derruidas": ["G5_10"],
+    "La hacienda del Alto Templario": ["G5_11"],
+    "Casa de placer": ["G5_4"],
+    "La bóveda subterránea": ["G5_12"],
+    "Cuna de los nueve": ["G5_13"],
+    "El salón de procesión": ["G5_14"],
+    "Terrazas nobles": ["G5_15"],
+    "La plaza del salvador": ["G5_16"],
+  },
+  6: {
+    "Lo único que queda": ["G6_town"],
+    "Terreno corrupto": ["G6_1"],
+    "El sueño de Asala": ["G6_2"],
+    "El sueño de Doryani": ["G6_3"],
+    "El sueño de Tavakai": ["G6_4"],
+    "El sueño de Oriana": ["G6_5"],
+    "Dominio de la bestia": ["G6_6_1"],
+    "Nexo de pesadilla": ["G6_6_2"],
+  },
 };

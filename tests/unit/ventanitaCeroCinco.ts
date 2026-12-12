@@ -9,6 +9,7 @@ export function useGameZeroFive(): void {
   setInterludes(true);
   const cards = GUIDES[0]?.blocks.find((block) => block.id === "resistencias")?.cards;
   if (cards && !cards.some((card) => card.title === "Interludios")) {
-    cards.splice(cards.findIndex((card) => card.title === "Actos 5 y 6"), 1, { title: "Interludios", text: "−40 % a −50 %" });
+    const at = cards.findIndex((card) => card.title === "Acto 5");
+    cards.splice(at, 2, { title: "Interludios", text: "−40 % a −50 %" });
   }
 }

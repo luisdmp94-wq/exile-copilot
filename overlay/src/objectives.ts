@@ -78,28 +78,6 @@ export const REWARD_RULES: Record<number, Record<string, RewardRule>> = {
     "Salones de los muertos": { kinds: ["hielo", "fuego", "rayo"], anyIn: ["G4_4_2"], times: 3 },
     "La prueba de los ancestros": { kinds: ["puntos"] },
   },
-  // Los interludios (por dentro, actos 5, 6 y 7). Dónde cae cada mensaje está
-  // comprobado en el Client.txt de Luis (25-11-2026), con varios personajes.
-  5: {
-    // El Registro del carcelero se usa en el propio fuerte (P1_5).
-    "Fuerte de los lobos": { kinds: ["puntos"] },
-  },
-  6: {
-    // «Vida máxima aumentada un 5%.», en el cruce (P2_1).
-    "El cruce de Khari": { kinds: ["vida"] },
-    // Los puntos los da Risu en el pueblo.
-    "El cruce de Khari (Akthi y Anundr)": { kinds: ["puntos"], where: ["P2_Town"] },
-    // El texto cambia según el pilar elegido: vale cualquier mensaje recibido en Qimah.
-    Qimah: { anyIn: ["P2_6"] },
-  },
-  7: {
-    "Aldea de Kriar": { kinds: ["espiritu"] },
-    // Los puntos los da Hilda en el pueblo.
-    "Cavernas aulladoras": { kinds: ["puntos"], where: ["P3_Town"] },
-    // Los da El Encapuchado en Marca del rey, que es del acto 4: `onReward` mira
-    // los pasos de otros actos que se entregan en la zona donde estás.
-    "La cámara Cuachic": { kinds: ["puntos"], where: ["G4_town"] },
-  },
 };
 
 /**
@@ -153,14 +131,6 @@ export const ZONE_NOTES: Record<number, Record<string, string[]>> = {
     "Ngakanu y El corazón de la tribu": [
       "Opcional: en Ngakanu hay siempre una fosa de Profundidades abisales. No tiene jefe y el botín cambia.",
     ],
-  },
-  6: {
-    "Santuario de Sel Khari": ["Rituales, opcionales: tras matar a Elzarah, sus altares lo sacan otra vez."],
-    "Las puertas de Galai": ["Rituales, opcionales: en sus altares puede salir Elzarah además de lo de la zona."],
-  },
-  7: {
-    "Lago glacial": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
-    "Cavernas aulladoras": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
   },
 };
 
@@ -295,6 +265,144 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       ],
     },
   },
+};
+
+/**
+ * Jefes que no dicen nada al caer: el registro no deja saber si han muerto.
+ * Tienen casilla igual, pero se marca a mano (clic o tecla Fin). Sin eso, sus
+ * zonas nunca decían «Zona hecha».
+ *
+ * Solo van los jefes de la zona que el paso nombra. No están los opcionales
+ * (el Horror de espinas, la bestia ciega…) ni los que sueltan la recompensa
+ * para siempre del paso (Beira, el cuervo repicador, Kabala, Quijada negra…):
+ * de esos ya avisa la recompensa al recibirla.
+ *
+ * El nombre es el del texto del paso; la clave, su `zone`, como arriba.
+ */
+export const SILENT_BOSSES: Record<number, Record<string, string>> = {
+  1: {
+    Lodazal: "el devorador",
+    "El valle rojo": "el rey del óxido",
+    "Pueblo de Ogham": "el verdugo",
+  },
+  2: {
+    "Alrededores del Vastiri": "Matajefes",
+    "El pasaje de la traidora": "Balbala, la Traidora",
+    "Páramo de los mastodontes y La llanura de huesos": "Ekbab, Montura ancestral",
+    "La gruta del titán": "Zalmarath, el Coloso",
+    "Las torres de Deshar": "Tor Gul, el Profanador",
+  },
+  3: {
+    "Yermo infestado y Humedales de las quimerinas": "Xyclucian, la Quimera",
+    "Santuario de Jiquani": "Zicoatl, Guardián del núcleo",
+    "La cámara fundida": "Mektul, el Maestro de la forja",
+    "Ápice de la inmundicia": "la reina de la inmundicia",
+    "Utzaal (pasado)": "Napuatzi la Víbora",
+  },
+  4: {
+    "Isla del clan y Madrigueras volcánicas": "Krutog, Señor del clan",
+    "Prisión abandonada y Confinamiento solitario": "el prisionero",
+    "Isla de los alcaudones": "el azote de los cielos",
+    Arastas: "Torvian, la Mano del Salvador",
+  },
+};
+
+/**
+ * Las tablas de lo que va después del acto 4. En la 1.0 (11-12-2026) son los
+ * actos 5 y 6. En la 0.5 eran los tres interludios, que por dentro también eran
+ * los actos 5, 6 y 7: sus tablas se guardan aparte y solo las ponen las pruebas
+ * de la 0.5 (`setInterludes(true)` en progress.ts).
+ */
+interface LateTables {
+  rewards: Record<number, Record<string, RewardRule>>;
+  notes: Record<number, Record<string, string[]>>;
+  signs: Record<number, Record<string, BossSign>>;
+  silent: Record<number, Record<string, string>>;
+}
+
+/**
+ * Actos 5 y 6 de la 1.0. Los mensajes de recompensa son los mismos que en los
+ * actos 1 a 4 («Vida máxima aumentada un 5%», «pasiva de set de armas»,
+ * espíritu). De estos jefes no hay aún frase de muerte vista en un registro:
+ * todos se marcan a mano. Solo van los de pasos sin recompensa, y la Bestia,
+ * que es el final de la campaña.
+ */
+const ONE_ZERO_TABLES: LateTables = {
+  rewards: {
+    5: {
+      // El Vial misterioso te lo da Elwynian, en el pueblo.
+      "Las cisternas": { kinds: ["vida"], where: ["G5_town"] },
+      "La gran arena": { kinds: ["puntos"], where: ["G5_town"] },
+      "Cripta infestada": { kinds: ["espiritu"] },
+      "Casa de placer": { kinds: ["puntos"] },
+    },
+    6: {
+      "El sueño de Oriana": { kinds: ["puntos"] },
+      // Tras la Bestia se va al Refugio del zigurat: el libro se lee muchas veces allí.
+      "Nexo de pesadilla": { kinds: ["puntos"], where: ["G_Endgame_Town"] },
+    },
+  },
+  notes: {},
+  signs: {},
+  silent: {
+    5: {
+      "Puerto de Oriath": "Odyg, el Sargento de la guardia",
+      "Las barriadas de Teópolis": "Ursea, la Matrona de las barriadas",
+      "Plaza de los patrones": "el Coloso profano",
+      "Panteón eterno": "Phanos, Último discípulo de Auria",
+      "Las Tumbas Santificadas": "Caelus, el Caballero de la plaga",
+      "La hacienda del Alto Templario": "Siro, la Bestia torturada",
+      "Cuna de los nueve": "Paulius, Protector de los nueve",
+      "El salón de procesión": "Nero, Pontífice de Utopía",
+      "Terrazas nobles": "Magnus, el Martillo del Salvador",
+      "La plaza del salvador": "Lumerius, el Salvador",
+    },
+    6: {
+      "El sueño de Asala": "Asala, la Sekhema divina",
+      "El sueño de Doryani": "Doryani, el Prodigio",
+      "El sueño de Tavakai": "Tavakai, el Ngakuramakoi",
+      "Nexo de pesadilla": "la Bestia",
+    },
+  },
+};
+
+/** Los tres interludios de la 0.5, por dentro actos 5, 6 y 7. */
+const INTERLUDE_TABLES: LateTables = {
+  rewards: {
+  // Los interludios (por dentro, actos 5, 6 y 7). Dónde cae cada mensaje está
+  // comprobado en el Client.txt de Luis (25-11-2026), con varios personajes.
+  5: {
+    // El Registro del carcelero se usa en el propio fuerte (P1_5).
+    "Fuerte de los lobos": { kinds: ["puntos"] },
+  },
+  6: {
+    // «Vida máxima aumentada un 5%.», en el cruce (P2_1).
+    "El cruce de Khari": { kinds: ["vida"] },
+    // Los puntos los da Risu en el pueblo.
+    "El cruce de Khari (Akthi y Anundr)": { kinds: ["puntos"], where: ["P2_Town"] },
+    // El texto cambia según el pilar elegido: vale cualquier mensaje recibido en Qimah.
+    Qimah: { anyIn: ["P2_6"] },
+  },
+  7: {
+    "Aldea de Kriar": { kinds: ["espiritu"] },
+    // Los puntos los da Hilda en el pueblo.
+    "Cavernas aulladoras": { kinds: ["puntos"], where: ["P3_Town"] },
+    // Los da El Encapuchado en Marca del rey, que es del acto 4: `onReward` mira
+    // los pasos de otros actos que se entregan en la zona donde estás.
+    "La cámara Cuachic": { kinds: ["puntos"], where: ["G4_town"] },
+  },
+  },
+  notes: {
+  6: {
+    "Santuario de Sel Khari": ["Rituales, opcionales: tras matar a Elzarah, sus altares lo sacan otra vez."],
+    "Las puertas de Galai": ["Rituales, opcionales: en sus altares puede salir Elzarah además de lo de la zona."],
+  },
+  7: {
+    "Lago glacial": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
+    "Cavernas aulladoras": ["Rituales, opcionales: en sus altares puede salir otra vez Lythara."],
+  },
+  },
+  signs: {
   // Interludio 1. En el registro de Luis (26-11-2026): 15 entradas a Las piedras
   // de Serle con cinco personajes. «La niebla permanece...» sale 8 veces, una por
   // victoria, y nunca en los intentos perdidos (ahí dice «La niebla te
@@ -342,46 +450,8 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       lines: [["Zolin, Sacerdote de sangre", "¡Suficiente, nos rendimos!"]],
     },
   },
-};
-
-/**
- * Jefes que no dicen nada al caer: el registro no deja saber si han muerto.
- * Tienen casilla igual, pero se marca a mano (clic o tecla Fin). Sin eso, sus
- * zonas nunca decían «Zona hecha».
- *
- * Solo van los jefes de la zona que el paso nombra. No están los opcionales
- * (el Horror de espinas, la bestia ciega…) ni los que sueltan la recompensa
- * para siempre del paso (Beira, el cuervo repicador, Kabala, Quijada negra…):
- * de esos ya avisa la recompensa al recibirla.
- *
- * El nombre es el del texto del paso; la clave, su `zone`, como arriba.
- */
-export const SILENT_BOSSES: Record<number, Record<string, string>> = {
-  1: {
-    Lodazal: "el devorador",
-    "El valle rojo": "el rey del óxido",
-    "Pueblo de Ogham": "el verdugo",
   },
-  2: {
-    "Alrededores del Vastiri": "Matajefes",
-    "El pasaje de la traidora": "Balbala, la Traidora",
-    "Páramo de los mastodontes y La llanura de huesos": "Ekbab, Montura ancestral",
-    "La gruta del titán": "Zalmarath, el Coloso",
-    "Las torres de Deshar": "Tor Gul, el Profanador",
-  },
-  3: {
-    "Yermo infestado y Humedales de las quimerinas": "Xyclucian, la Quimera",
-    "Santuario de Jiquani": "Zicoatl, Guardián del núcleo",
-    "La cámara fundida": "Mektul, el Maestro de la forja",
-    "Ápice de la inmundicia": "la reina de la inmundicia",
-    "Utzaal (pasado)": "Napuatzi la Víbora",
-  },
-  4: {
-    "Isla del clan y Madrigueras volcánicas": "Krutog, Señor del clan",
-    "Prisión abandonada y Confinamiento solitario": "el prisionero",
-    "Isla de los alcaudones": "el azote de los cielos",
-    Arastas: "Torvian, la Mano del Salvador",
-  },
+  silent: {
   // Interludios: cinco zonas con jefe de la historia que van a mano. Siora,
   // Elzarah, Azmadi y Zelina y Zolin se marcan solos: están en `BOSS_SIGNS`.
   // Oswin (Fuerte de los lobos) y Lythara (Aldea de Kriar) no están: sueltan
@@ -401,7 +471,22 @@ export const SILENT_BOSSES: Record<number, Record<string, string>> = {
     "Lago glacial": "Rakkar, la Garra helada",
     "Desfiladero erosionado": "Crúor de la tormenta",
   },
+  },
 };
+
+/** Cambia lo que hay del acto 5 en adelante: los actos de la 1.0 o los interludios de la 0.5. */
+export function useInterludeTables(on: boolean): void {
+  const late = on ? INTERLUDE_TABLES : ONE_ZERO_TABLES;
+  const swap = <T>(table: Record<number, T>, from: Record<number, T>) => {
+    for (const key of Object.keys(table)) if (Number(key) > 4) delete table[Number(key)];
+    Object.assign(table, from);
+  };
+  swap(REWARD_RULES, late.rewards);
+  swap(ZONE_NOTES, late.notes);
+  swap(BOSS_SIGNS, late.signs);
+  swap(SILENT_BOSSES, late.silent);
+  indexSigns();
+}
 
 /**
  * El jefe de un paso, si tiene casilla. `auto`: el registro lo marca solo al
@@ -432,11 +517,15 @@ export function cleanSpeech(text: string): string {
 const fold = (text: string) => text.replace(/…/g, "...").toLowerCase();
 
 const SIGN_INDEX = new Map<string, { act: number; zone: string }>();
-for (const [act, table] of Object.entries(BOSS_SIGNS)) {
-  for (const [zone, sign] of Object.entries(table)) {
-    for (const [who, text] of sign.lines) SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone });
+function indexSigns(): void {
+  SIGN_INDEX.clear();
+  for (const [act, table] of Object.entries(BOSS_SIGNS)) {
+    for (const [zone, sign] of Object.entries(table)) {
+      for (const [who, text] of sign.lines) SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone });
+    }
   }
 }
+useInterludeTables(false);
 
 /** ¿Esta frase es de las que solo se dicen con un jefe ya vencido? Dice de qué paso. */
 export function bossSignOf(who: string, text: string): { act: number; zone: string } | null {

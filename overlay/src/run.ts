@@ -33,7 +33,6 @@ import {
   stageName,
   stepsForCode,
   type Progress,
-  unguidedActOf,
   type RouteMode,
 } from "./progress";
 
@@ -92,7 +91,7 @@ export interface Run {
 
 /**
  * Lo que dice la ventanita cuando se acaba la guía. Con los interludios (0.5)
- * se acababa la campaña; en la 1.0 quedan los actos 5 y 6, que aún no tienen guía.
+ * se acababa la campaña con el interludio 3; en la 1.0, con el acto 6. Luego vienen los mapas.
  */
 export function guideEndTexts(): { done: string; short: string; after: string; end: string } {
   return INTERLUDES
@@ -103,9 +102,9 @@ export function guideEndTexts(): { done: string; short: string; after: string; e
         end: "Fin de la guía (actos e interludios)",
       }
     : {
-        done: `✓ Acto ${LAST_STORY_ACT} hecho: aquí termina la guía. De los actos 5 y 6 aún no hay.`,
-        short: `✓ Acto ${LAST_STORY_ACT} hecho`,
-        after: "Luego: actos 5 y 6 (aún sin guía)",
+        done: `✓ Acto ${LAST_STORY_ACT} hecho: campaña acabada. Ahora, los mapas.`,
+        short: "✓ Campaña acabada",
+        after: "Luego: los mapas (campaña acabada)",
         end: `Fin de la guía (actos 1 a ${LAST_STORY_ACT})`,
       };
 }
@@ -346,10 +345,8 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
         : act < front.act && act !== run.progress.act && (/_town$/i.test(code) || stepsForCode(act, code).length === 0)
           ? frontProgress
           : enterZoneKnowing(run.progress, code, isDone);
-  // Los actos 5 y 6 de la 1.0 no tienen guía, pero son campaña: se apuntan para saber si ya llegó.
-  const unguided = act === null ? unguidedActOf(code) : null;
   const visited =
-    (act !== null || unguided !== null) && !run.visited.includes(normalizeCode(code))
+    act !== null && !run.visited.includes(normalizeCode(code))
       ? [...run.visited, normalizeCode(code)]
       : run.visited;
 
@@ -361,11 +358,8 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
   // que quedó en el tramo de justo antes.
   const firstOfItsAct = act !== null && !run.visited.some((seen) => actOfCode(seen) === act);
   // Solo al llegar más lejos que nunca: volver a un acto por el que ya pasó no es llegar a él.
-  // Llegar por primera vez al acto 5 (1.0) es dejar el acto 4: se mira lo que quedó atrás.
-  const firstUnguided = unguided !== null && !run.visited.some((seen) => unguidedActOf(seen) !== null);
-  const leftAct = firstUnguided
-    ? LAST_STORY_ACT
-    : act === null || act <= front.act
+  const leftAct =
+    act === null || act <= front.act
       ? null
       : act <= LAST_STORY_ACT
         ? front.act
@@ -392,9 +386,6 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     : null;
   if (leftAct !== null && act !== null) {
     resistDrop = resistancePenalty(act) ? { into: act, zonesLeft: RESIST_DROP_ZONES } : null;
-  } else if (firstUnguided) {
-    // El aviso del acto 4 ya no viene a cuento, y del 5 no hay cifra confirmada que dar.
-    resistDrop = null;
   }
   // Lo mismo la primera vez que llega al final del juego (un mapa o su pueblo): ahí quita más que nunca.
   const inEndgame = act === null && isEndgamePlace(code);
@@ -444,8 +435,10 @@ export function onDeath(run: Run): Run {
  */
 export function onReward(run: Run, kind: RewardKind): Run {
   const area = run.area;
-  const areaAct = area ? actOfCode(area) : null;
-  if (!area || areaAct === null) return run;
+  if (!area) return run;
+  // Fuera de la campaña solo cuenta lo que se entrega allí: el libro de la Bestia
+  // se lee muchas veces ya en el Refugio del zigurat (`where` del paso).
+  const areaAct = actOfCode(area);
   const visited = new Set(run.visited);
   const openIn = (act: number) =>
     routeOf(act).flatMap((step, index) => {
@@ -462,7 +455,8 @@ export function onReward(run: Run, kind: RewardKind): Run {
     .find(
       (item) => item.rule.kinds?.includes(kind) && item.rule.where?.includes(area) && item.codes.some((code) => visited.has(code)),
     );
-  const open = elsewhere ? [] : openIn(areaAct);
+  if (areaAct === null && !elsewhere) return run;
+  const open = elsewhere || areaAct === null ? [] : openIn(areaAct);
   const sameKind = open.filter((item) => item.rule.kinds?.includes(kind));
   const pick =
     elsewhere ??
@@ -814,8 +808,6 @@ export function isRestPlace(code: string | null): boolean {
 }
 
 export function outsideSentence(code: string | null): string {
-  const unguided = unguidedActOf(code);
-  if (unguided !== null) return `Acto ${unguided}: aún sin guía`;
   if (code && /^Hideout/i.test(code)) return "En tu guarida";
   if (code && /^Map/i.test(code)) return "En mapas";
   return "Fuera de la campaña";

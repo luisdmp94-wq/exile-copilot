@@ -1,9 +1,12 @@
+import { ACT_FIVE_GUIDE } from "../../src/guides/actFive";
 import { ACT_FOUR_GUIDE } from "../../src/guides/actFour";
 import { ACT_ONE_GUIDE } from "../../src/guides/actOne";
+import { ACT_SIX_GUIDE } from "../../src/guides/actSix";
 import { ACT_THREE_GUIDE } from "../../src/guides/actThree";
 import { ACT_TWO_GUIDE } from "../../src/guides/actTwo";
 import type { ActGuide, GuideRouteStep } from "../../src/guides/guide";
 import { INTERLUDE_ROUTES, INTERLUDE_ZONE_CODES } from "./interludes";
+import { useInterludeTables } from "./objectives";
 import { ZONE_CODES } from "./zones";
 
 /**
@@ -11,40 +14,32 @@ import { ZONE_CODES } from "./zones";
  * devuelve el nuevo, sin leer archivos.
  */
 
-export const GUIDES: ActGuide[] = [ACT_ONE_GUIDE, ACT_TWO_GUIDE, ACT_THREE_GUIDE, ACT_FOUR_GUIDE];
+/** La campaña de la 1.0 (11-12-2026): seis actos, todos con guía. */
+const ONE_ZERO_GUIDES: ActGuide[] = [ACT_ONE_GUIDE, ACT_TWO_GUIDE, ACT_THREE_GUIDE, ACT_FOUR_GUIDE, ACT_FIVE_GUIDE, ACT_SIX_GUIDE];
+/** La de la 0.5: cuatro actos y, detrás, los tres interludios. */
+const ZERO_FIVE_GUIDES: ActGuide[] = ONE_ZERO_GUIDES.slice(0, 4);
+
+export let GUIDES: ActGuide[] = ONE_ZERO_GUIDES;
 export const FIRST_ACT = 1;
-/** El último acto de la historia (los que tienen guía en la web). */
-export const LAST_STORY_ACT = GUIDES.length;
+/** El último acto de la historia (los que tienen guía en la web): el 6. */
+export let LAST_STORY_ACT = GUIDES.length;
 /**
- * La 1.0 (11-12-2026) quitó los interludios: la campaña son seis actos y esta
- * guía llega al 4. Las pruebas escritas para la 0.5 los vuelven a poner con
- * `setInterludes(true)`.
- *
- * Con ellos, por dentro los tres interludios son tres actos más: 5, 6 y 7. El
- * jugador nunca ve «Acto 5»: ve «Interludio 1» (`stageName`).
+ * La 1.0 quitó los interludios: la campaña son seis actos. Las pruebas
+ * escritas para la 0.5 los vuelven a poner con `setInterludes(true)`: la
+ * historia vuelve a acabar en el acto 4 y, detrás, los tres interludios son
+ * por dentro tres actos más: 5, 6 y 7. El jugador nunca ve «Acto 5»: ve
+ * «Interludio 1» (`stageName`).
  */
 export let INTERLUDES = false;
-/** El último tramo con guía: el acto 4, o el interludio 3 con los interludios puestos. */
+/** El último tramo con guía: el acto 6, o el interludio 3 con los interludios puestos. */
 export let LAST_ACT = LAST_STORY_ACT;
 
 export function setInterludes(on: boolean): void {
   INTERLUDES = on;
+  GUIDES = on ? ZERO_FIVE_GUIDES : ONE_ZERO_GUIDES;
+  LAST_STORY_ACT = GUIDES.length;
   LAST_ACT = LAST_STORY_ACT + (on ? INTERLUDE_ROUTES.length : 0);
-}
-
-/** El último acto del juego desde la 1.0. Del 5 y el 6 el overlay aún no tiene guía. */
-export const GAME_LAST_ACT = 6;
-
-/**
- * El acto de una zona de la campaña que esta guía no cubre («G5_1» → 5), o
- * null. Que sus zonas se llamen «G5_…» es una suposición: los actos 1 a 4 se
- * llaman así, pero el 11-12 hay que mirarlo en un registro de la 1.0.
- */
-export function unguidedActOf(code: string | null): number | null {
-  if (INTERLUDES || code === null) return null;
-  const story = /^G(\d+)_/.exec(normalizeCode(code));
-  const act = story ? Number(story[1]) : null;
-  return act !== null && act > LAST_STORY_ACT && act <= GAME_LAST_ACT ? act : null;
+  useInterludeTables(on);
 }
 
 /** Qué interludio es ese acto (5 → 1); null si es un acto de la historia. */

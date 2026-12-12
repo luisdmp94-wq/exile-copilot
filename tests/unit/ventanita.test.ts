@@ -567,6 +567,8 @@ describe("ventanita: tabla de zonas", () => {
 
   it("los códigos de cada acto son de ese acto", () => {
     for (const [act, table] of Object.entries(ZONE_CODES)) {
+      // Con los interludios de la 0.5 puestos, los actos 5 y 6 de la 1.0 no son campaña.
+      if (Number(act) > LAST_STORY_ACT) continue;
       for (const code of Object.values(table).flat()) expect(actOfCode(code)).toBe(Number(act));
     }
   });
