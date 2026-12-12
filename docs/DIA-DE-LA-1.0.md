@@ -149,6 +149,10 @@ Claude y dejó las gemas a medias; se repasó y se terminó a mano):
   `1_0`, diez clases), fijado en `scripts/build-pob-engine.ts`. `data:items-en`
   dejaba fuera los escudos: la 1.0 los parte en «TowerShield», «Targe» y
   «CrestShield»; añadidas, entran 143 bases.
+- 7: diez builds destacadas de la 1.0: la más jugada de cada una de las diez
+  ascendencias más usadas en Conquerors of Wraeclast (poe.ninja, 12-12 a las
+  02:39, 5.828 personajes), cada una con guía pública marcada 1.0 (Maxroll o
+  Mobalytics). Muestra muy pequeña y del primer día: repetir en una semana.
 
 **Orden y esperas.** Cada fuente publica a su hora. Los pasos 2, 3 y 4 se
 hacen según lleguen, con una regla: **las gemas (3) van antes que PoB2 (4)**,

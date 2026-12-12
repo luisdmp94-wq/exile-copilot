@@ -112,7 +112,7 @@ describe("api (integración, app Express con db :memory:)", () => {
 
     // La temporada en curso sí tiene sus diez builds.
     const season = await fetch(
-      `${base}/featured-builds?league=${encodeURIComponent("Forbidden Rites")}&patch=0.5.5`,
+      `${base}/featured-builds?league=${encodeURIComponent("Conquerors of Wraeclast")}&patch=1.0`,
     );
     expect(season.status).toBe(200);
     const seasonPayload = await jsonOf(season);

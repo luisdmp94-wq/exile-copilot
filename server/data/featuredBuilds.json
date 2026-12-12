@@ -1,254 +1,57 @@
 {
   "game": "poe2",
   "slots": 10,
-  "selectionAsOf": "2026-11-19",
+  "selectionAsOf": "2026-12-12",
   "methodology": [
     "Solo entran builds de Path of Exile 2 con liga, parche, autor y fuente visibles.",
     "Popularidad no significa que una build sea la mejor: la selección separa inicio, mapeo, bosses, supervivencia, presupuesto y SSF.",
     "Una build de otro parche queda pendiente de revisión y no puede presentarse entre las diez actuales.",
     "El Mentor enlaza la fuente original y usa la build únicamente como objetivo; nunca sustituye el personaje actual.",
-    "Las diez de ahora son la build más jugada de cada una de las diez ascendencias más usadas en Forbidden Rites (poe.ninja, 19-11-2026: 124.106 personajes), con una guía pública del mismo parche."
+    "Las diez de ahora son la build más jugada de cada una de las diez ascendencias más usadas en Conquerors of Wraeclast (poe.ninja, 12-12-2026, el día después de abrir la liga: 5.828 personajes), con una guía pública de la 1.0."
   ],
   "methodologyEn": [
     "Only Path of Exile 2 builds with a visible league, patch, author and source get in.",
     "Popular doesn't mean best: the selection separates league start, mapping, bossing, survival, budget and SSF.",
     "A build from another patch waits for review and can't show up among the current ten.",
     "The Mentor links the original source and only uses the build as a target; it never replaces your current character.",
-    "The current ten are the most played build of each of the ten most used ascendancies in Forbidden Rites (poe.ninja, 19 Nov 2026: 124,106 characters), each with a public guide for the same patch."
+    "The current ten are the most played build of each of the ten most used ascendancies in Conquerors of Wraeclast (poe.ninja, 12 Dec 2026, the day after the league opened: 5,828 characters), each with a public guide for 1.0."
   ],
   "entries": [
     {
-      "id": "legionario-gemita-torbellino",
+      "id": "infiltrado-trampas",
       "game": "poe2",
-      "title": "Legionario gemita de Torbellino",
-      "characterClass": "Mercenario",
-      "ascendancy": "Legionario gemita",
+      "title": "Infiltrado de trampas",
+      "characterClass": "Sombra",
+      "ascendancy": "Infiltrado",
       "mainSkills": [
-        "Torbellino",
-        "Aluvión",
-        "Corte giratorio"
+        "Trampa helada",
+        "Trampa conmocionante",
+        "Ocultación"
       ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
       "categories": [
-        "mapping"
+        "starter"
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
       "source": {
-        "label": "Guía de Maxroll",
-        "author": "Goratha",
-        "url": "https://maxroll.gg/poe2/build-guides/gemling-legionnaire-twister-build-guide",
+        "label": "Guía en Mobalytics",
+        "author": "Allie",
+        "url": "https://mobalytics.gg/poe-2/builds/allie-s-trapper-starting-guide",
         "kind": "community-guide"
       },
-      "summary": "Se mueve con Corte giratorio en vez de correr y llena la pantalla de torbellinos con Torbellino y Aluvión. Heraldo de hielo y las explosiones de armadura rematan los grupos.",
-      "whyFeatured": "Es la clase más jugada de la liga: el 32,1 % de los personajes. La guía la destaca por velocidad y por daño.",
+      "summary": "Pones una trampa que congela a los enemigos y después otra que revienta a los congelados. Con Ocultación te vuelves invisible y saltas de grupo en grupo. El acto 1 se juega con dagas (Golpe de víbora); las trampas llegan en el acto 2.",
+      "whyFeatured": "Es la ascendencia más jugada de la liga: el 8,1 % de los personajes. El 41 % de los infiltrados lleva Trampa helada y el 29 %, Trampa conmocionante: las dos de esta guía.",
       "caveats": [
-        "Pide más de un botón, y contra un solo enemigo rinde peor si no hay paredes cerca (lo dice la propia guía).",
-        "La pieza que más la mejora es un único, The Taming; sin él, la guía propone alternativas más baratas.",
-        "El porcentaje es de la clase entera, no solo de esta build."
+        "La guía avisa de que las trampas son nuevas en la 1.0 y nadie las ha probado a fondo: va a cambiar mucho los primeros días.",
+        "Las trampas no se usan hasta el acto 2; antes se juega con dos dagas.",
+        "Puede limpiar mapas más despacio que otras y pide poner las trampas en orden para hacer todo su daño (lo dice la guía)."
       ],
       "desiredMods": [
         "daño físico",
-        "probabilidad de impacto crítico",
         "evasión",
-        "vida máxima",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Twister Gemling Legionnaire",
-        "characterClass": "Mercenary",
-        "ascendancy": "Gemling Legionnaire",
-        "mainSkills": [
-          "Twister",
-          "Barrage",
-          "Whirling Slash"
-        ],
-        "summary": "It moves with Whirling Slash instead of sprinting and fills the screen with twisters using Twister and Barrage. Herald of Ice and armour explosions finish off the packs.",
-        "whyFeatured": "The most played class in the league: 32.1% of characters. The guide praises its speed and damage.",
-        "caveats": [
-          "It needs more than one button, and single-target damage drops with no walls nearby (the guide says so itself).",
-          "Its biggest upgrade is a unique, The Taming; without it, the guide lists cheaper alternatives.",
-          "The share is for the whole class, not just this build."
-        ],
-        "desiredMods": [
-          "Physical Damage",
-          "Critical Hit Chance",
-          "Evasion",
-          "maximum Life",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "artista-marcial-concentracion-hueca",
-      "game": "poe2",
-      "title": "Artista marcial de Concentración hueca",
-      "characterClass": "Monje",
-      "ascendancy": "Artista marcial",
-      "mainSkills": [
-        "Concentración hueca",
-        "Ola de tormenta",
-        "Heraldo de hielo"
-      ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
-      "categories": [
-        "mapping",
-        "bossing"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Goratha",
-        "url": "https://maxroll.gg/poe2/build-guides/hollow-focus-storm-wave-martial-artist-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Concentración hueca hace aparecer campanas a tu alrededor que explotan al golpearlas y encadenan con Heraldo de hielo. Ola de tormenta, solapando sus grietas, hace el daño a los jefes.",
-      "whyFeatured": "Segunda clase más jugada: el 10,7 % de la liga, y el 67 % de esos monjes lleva Concentración hueca. La guía dice que limpia mapas rápido y que aguanta bien con evasión.",
-      "caveats": [
-        "Se juega entrando en los grupos, y necesita congelar a los enemigos para hacer todo su daño.",
-        "Pide robo de vida y de maná en el equipo, mejor en los anillos.",
-        "El porcentaje es de la clase entera, no solo de esta build."
-      ],
-      "desiredMods": [
-        "evasión",
-        "escudo de energía",
-        "vida máxima",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Hollow Focus Storm Wave Martial Artist",
-        "characterClass": "Monk",
-        "ascendancy": "Martial Artist",
-        "mainSkills": [
-          "Hollow Focus",
-          "Storm Wave",
-          "Herald of Ice"
-        ],
-        "summary": "Hollow Focus spawns bells around you that explode when hit and chain into Herald of Ice. Storm Wave, with overlapping fissures, does the boss damage.",
-        "whyFeatured": "Second most played class: 10.7% of the league, and 67% of those monks run Hollow Focus. The guide says it clears maps fast and is sturdy thanks to Evasion.",
-        "caveats": [
-          "You play it diving into packs, and it needs to freeze enemies to deal its full damage.",
-          "It wants life and mana leech on gear, ideally on rings.",
-          "The share is for the whole class, not just this build."
-        ],
-        "desiredMods": [
-          "Evasion",
-          "Energy Shield",
-          "maximum Life",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "oraculo-enredo",
-      "game": "poe2",
-      "title": "Oráculo de Enredo",
-      "characterClass": "Druida",
-      "ascendancy": "Oráculo",
-      "mainSkills": [
-        "Enredo"
-      ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
-      "categories": [
-        "starter",
-        "mapping",
-        "budget"
-      ],
-      "budgetBand": "low",
-      "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Velyna",
-        "url": "https://maxroll.gg/poe2/build-guides/entangle-oracle-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Lanzas Enredo para extender enredaderas y una tormenta las hace crecer y pegar más. Apunta sola y limpia mapas con facilidad. En la campaña va con vida y armadura.",
-      "whyFeatured": "Tercera clase más jugada: el 7,3 % de la liga, y el 58 % de esos druidas lleva Enredo. La guía la da como inicio de liga barato.",
-      "caveats": [
-        "Los jefes más duros piden invertir en equipo, según la guía.",
-        "Llena la pantalla de efectos y cuesta ver qué pasa.",
-        "En el final del juego paga las habilidades con vida: ese cambio hay que hacerlo siguiendo la guía."
-      ],
-      "desiredMods": [
-        "vida máxima",
-        "armadura",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Entangle Oracle",
-        "characterClass": "Druid",
-        "ascendancy": "Oracle",
-        "mainSkills": [
-          "Entangle"
-        ],
-        "summary": "You cast Entangle to spread vines and a storm makes them grow and hit harder. It auto-targets and clears maps easily. Through the campaign it plays with Life and Armour.",
-        "whyFeatured": "Third most played class: 7.3% of the league, and 58% of those druids run Entangle. The guide calls it a cheap league starter.",
-        "caveats": [
-          "The hardest bosses need gear investment, according to the guide.",
-          "It fills the screen with effects, so it's hard to see what's going on.",
-          "In endgame it pays for skills with Life: follow the guide when making that switch."
-        ],
-        "desiredMods": [
-          "maximum Life",
-          "Armour",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "discipula-varashta-esbirros",
-      "game": "poe2",
-      "title": "Discípula de Varashta de esbirros",
-      "characterClass": "Hechicera",
-      "ascendancy": "Discípula de Varashta",
-      "mainSkills": [
-        "Kelari, la Arena contaminada",
-        "Engaño de Kelari"
-      ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
-      "categories": [
-        "starter",
-        "survival"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Helm Breaker",
-        "url": "https://maxroll.gg/poe2/build-guides/disciple-of-varashta-minion-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Un ejército de djinns y esbirros hace el daño mientras tú lanzas maldiciones y ofrendas. Se puede seguir desde el principio de la campaña hasta el final del juego.",
-      "whyFeatured": "El 7,2 % de la liga, y el 86 % de ellas lleva los djinns de Kelari. La guía la describe como muy resistente y con mucho daño.",
-      "caveats": [
-        "Puede pedir muchos botones, según la guía.",
-        "Con tantos esbirros cuesta ver la pantalla.",
-        "Lo primero en el equipo es «+ nivel a todas las habilidades de esbirro», en cetro, casco y amuleto."
-      ],
-      "desiredMods": [
-        "habilidades de esbirro",
-        "espíritu",
         "vida máxima",
         "velocidad de movimiento",
         "resistencia al fuego",
@@ -256,23 +59,24 @@
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Minion Disciple of Varashta",
-        "characterClass": "Sorceress",
-        "ascendancy": "Disciple of Varashta",
+        "title": "Trapper Infiltrator",
+        "characterClass": "Shadow",
+        "ascendancy": "Infiltrator",
         "mainSkills": [
-          "Kelari, the Tainted Sands",
-          "Kelari's Deception"
+          "Freezing Trap",
+          "Concussive Trap",
+          "Shroud"
         ],
-        "summary": "An army of djinns and minions deals the damage while you cast curses and offerings. You can follow it from the start of the campaign into endgame.",
-        "whyFeatured": "7.2% of the league, and 86% of them run Kelari's djinns. The guide describes it as very tanky with very high damage.",
+        "summary": "You throw a trap that freezes enemies and then another that shatters the frozen ones. Shroud makes you invisible so you can dash from pack to pack. Act 1 is played with daggers (Viper Strike); traps come in Act 2.",
+        "whyFeatured": "The most played ascendancy in the league: 8.1% of characters. 41% of Infiltrators run Freezing Trap and 29% run Concussive Trap: both are in this guide.",
         "caveats": [
-          "It can be button-intensive, according to the guide.",
-          "With so many minions the screen gets hard to read.",
-          "First gear priority is “+ to Level of all Minion Skills”, on sceptre, helmet and amulet."
+          "The guide warns that traps are new in 1.0 and nobody has tested them in depth: it will change a lot in the first few days.",
+          "Traps aren't used until Act 2; before that you play with two daggers.",
+          "It may clear maps slower than others and needs traps placed in order to deal its full damage (the guide says so)."
         ],
         "desiredMods": [
-          "Minion Skills",
-          "Spirit",
+          "Physical Damage",
+          "Evasion",
           "maximum Life",
           "Movement Speed",
           "Fire Resistance",
@@ -282,68 +86,71 @@
       }
     },
     {
-      "id": "caminante-espiritual-esbirros",
+      "id": "maestro-de-armas-ciclon",
       "game": "poe2",
-      "title": "Caminante espiritual de esbirros",
-      "characterClass": "Cazadora",
-      "ascendancy": "Caminante espiritual",
+      "title": "Maestro de armas de Ciclón",
+      "characterClass": "Duelista",
+      "ascendancy": "Maestro de armas",
       "mainSkills": [
-        "Protector salvaje",
-        "Lobo azmeriano",
-        "Manada de lobos"
+        "Ciclón",
+        "Corte cargado",
+        "Cortamundos"
       ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
       "categories": [
         "starter",
-        "survival"
+        "mapping",
+        "bossing"
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
       "source": {
-        "label": "Guía de Maxroll",
-        "author": "Helm Breaker",
-        "url": "https://maxroll.gg/poe2/build-guides/minion-army-spirit-walker-build-guide",
+        "label": "Guía en Mobalytics",
+        "author": "Ronarray",
+        "url": "https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter",
         "kind": "community-guide"
       },
-      "summary": "Sube los dos primeros actos con Torbellino o granadas y, tras la primera ascendencia, pasa a esbirros con Protector salvaje. Más adelante domas a un compañero único que hace casi todo el daño.",
-      "whyFeatured": "El 6,8 % de la liga, y el 94 % lleva Protector salvaje. La guía la recomienda si buscas una build tranquila, de pocos botones.",
+      "summary": "Sube de nivel con Hoja ensangrentada y Corte cargado. Hacia el nivel 23 pasa a Ciclón, que gira y arrasa grupos enteros. Contra jefes usa Cortamundos con Golpes resonantes. Va con espada de dos manos.",
+      "whyFeatured": "Segunda ascendencia más jugada: el 7,1 % de la liga. Sus habilidades más usadas son Corte cargado (15 %) y Ciclón (13 %), y esta guía usa las dos. Guía verificada en Mobalytics.",
       "caveats": [
-        "Los actos 1 y 2 se juegan sin esbirros.",
-        "Hay que domar a un compañero concreto, un jefe único; la guía explica cuál y dónde.",
-        "El porcentaje es de la clase entera, no solo de esta build."
+        "La guía está a medias y su autor la cambia cada día.",
+        "Su autor marca como puntos flojos manejar las cargas y las posturas al principio.",
+        "El porcentaje es de la ascendencia entera, no solo de esta build."
       ],
       "desiredMods": [
-        "habilidades de esbirro",
-        "escudo de energía",
-        "evasión",
+        "daño físico",
+        "habilidades cuerpo a cuerpo",
+        "velocidad de ataque",
         "vida máxima",
+        "velocidad de movimiento",
         "resistencia al fuego",
         "resistencia al hielo",
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Minion Army Spirit Walker",
-        "characterClass": "Huntress",
-        "ascendancy": "Spirit Walker",
+        "title": "Cyclone Master at Arms",
+        "characterClass": "Duelist",
+        "ascendancy": "Master at Arms",
         "mainSkills": [
-          "Wild Protector",
-          "Azmerian Wolf",
-          "Wolf Pack"
+          "Cyclone",
+          "Charged Slash",
+          "Worldcutter"
         ],
-        "summary": "It levels the first two acts with Twister or grenades and, after the first Ascendancy, switches to minions with Wild Protector. Later you tame a unique companion that does most of the damage.",
-        "whyFeatured": "6.8% of the league, and 94% run Wild Protector. The guide recommends it if you want a laid-back build with few buttons.",
+        "summary": "It levels with Bloodied Blade and Charged Slash. Around level 23 it switches to Cyclone, which spins through whole packs. Against bosses it uses Worldcutter with Echoing Strikes. It plays with a two-handed sword.",
+        "whyFeatured": "Second most played ascendancy: 7.1% of the league. Its most used skills are Charged Slash (15%) and Cyclone (13%), and this guide uses both. A verified Mobalytics guide.",
         "caveats": [
-          "Acts 1 and 2 are played without minions.",
-          "You must tame one specific companion, a unique boss; the guide explains which and where.",
-          "The share is for the whole class, not just this build."
+          "The guide is a work in progress and its author changes it every day.",
+          "Its author lists managing charges and stances early on as weak points.",
+          "The share is for the whole ascendancy, not just this build."
         ],
         "desiredMods": [
-          "Minion Skills",
-          "Energy Shield",
-          "Evasion",
+          "Physical Damage",
+          "Melee Skills",
+          "Attack Speed",
           "maximum Life",
+          "Movement Speed",
           "Fire Resistance",
           "Cold Resistance",
           "Lightning Resistance"
@@ -358,35 +165,37 @@
       "ascendancy": "Tiradora",
       "mainSkills": [
         "Disparo de hielo",
+        "Disparo certero",
         "Heraldo de hielo"
       ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
       "categories": [
         "starter",
         "mapping"
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
       "source": {
         "label": "Guía de Maxroll",
         "author": "aer0",
         "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
         "kind": "community-guide"
       },
-      "summary": "Congela y revienta grupos enteros con Disparo de hielo y sus explosiones. Un enemigo congelado no ataca: esa es su mejor defensa, junto a la evasión.",
-      "whyFeatured": "El 6,0 % de la liga, y el 86 % de las tiradoras lleva Disparo de hielo. La guía la da como rápida, con buena limpieza y buen daño a un solo objetivo.",
+      "summary": "Congela y revienta grupos enteros con Disparo de hielo y sus explosiones. Contra jefes remata con Disparo certero, un tiro cargado que pega más a los congelados. Un enemigo congelado no ataca: esa es su mejor defensa, junto a la evasión.",
+      "whyFeatured": "Tercera ascendencia más jugada: el 5,4 % de la liga. El 53 % de las tiradoras lleva Disparo certero y el 52 %, Disparo de hielo: los dos de esta guía. La guía la da como rápida y buena contra grupos y jefes.",
       "caveats": [
+        "Disparo certero cuesta de usar bien al principio (lo dice la guía).",
         "Es débil al daño continuo: veneno, sangrado o suelo ardiendo.",
-        "El remate a los jefes es un disparo cargado que cuesta cuadrar al principio.",
-        "El arco manda en su daño: cámbialo cada 5-10 niveles."
+        "La guía aún se está poniendo al día para la 1.0, sobre todo la parte del final del juego."
       ],
       "desiredMods": [
         "daño físico",
         "daño de hielo",
         "evasión",
         "vida máxima",
+        "velocidad de movimiento",
         "resistencia al fuego",
         "resistencia al hielo",
         "resistencia al rayo"
@@ -397,20 +206,22 @@
         "ascendancy": "Deadeye",
         "mainSkills": [
           "Ice Shot",
+          "Snipe",
           "Herald of Ice"
         ],
-        "summary": "It freezes and shatters whole packs with Ice Shot and its explosions. A frozen enemy can't attack: that's its best defence, along with Evasion.",
-        "whyFeatured": "6.0% of the league, and 86% of Deadeyes run Ice Shot. The guide rates it as fast, with great clear and chunky single-target damage.",
+        "summary": "It freezes and shatters whole packs with Ice Shot and its explosions. Against bosses it finishes with Snipe, a charged shot that hits frozen enemies harder. A frozen enemy can't attack: that's its best defence, along with Evasion.",
+        "whyFeatured": "Third most played ascendancy: 5.4% of the league. 53% of Deadeyes run Snipe and 52% run Ice Shot: both are in this guide. The guide rates it as fast and good against packs and bosses.",
         "caveats": [
+          "Snipe is tricky to use well at first (the guide says so).",
           "It's weak to damage over time: poison, bleed or burning ground.",
-          "The boss finisher is a charged shot that's tricky to time at first.",
-          "The bow drives its damage: replace it every 5-10 levels."
+          "The guide is still being updated for 1.0, mostly the endgame part."
         ],
         "desiredMods": [
           "Physical Damage",
           "Cold Damage",
           "Evasion",
           "maximum Life",
+          "Movement Speed",
           "Fire Resistance",
           "Cold Resistance",
           "Lightning Resistance"
@@ -418,243 +229,471 @@
       }
     },
     {
-      "id": "infernalista-chispa-cometa",
+      "id": "acolito-de-chayula-trampas-de-caos",
       "game": "poe2",
-      "title": "Infernalista de Chispa y Cometa",
+      "title": "Acólito de Chayula de trampas de caos",
+      "characterClass": "Monje",
+      "ascendancy": "Acólito de Chayula",
+      "mainSkills": [
+        "Trampa nula",
+        "Trampa conmocionante",
+        "Ocultación"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "mapping"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Jungroan",
+        "url": "https://mobalytics.gg/poe-2/builds/chaos-trapper-chayula-league-starter",
+        "kind": "community-guide"
+      },
+      "summary": "Su ascendencia suma mucho daño de caos, y en la 1.0 ese caos también congela. Trampa nula limpia la pantalla con un solo botón y abre cada combate; contra jefes, Trampa conmocionante revienta a los congelados.",
+      "whyFeatured": "Cuarta ascendencia más jugada: el 5,4 % de la liga. Guía verificada en Mobalytics; destaca que limpia la pantalla con un botón, controla a los enemigos y se recupera sola.",
+      "caveats": [
+        "En la liga, los acólitos usan más Trampa conmocionante (14 %) y Trampa helada (13 %) que Trampa nula (4 %); esta guía limpia con Trampa nula.",
+        "Sube de nivel peor que si empiezas con la Sombra (lo dice la guía).",
+        "El orden de la ascendencia importa mucho al subir: sigue el de la guía."
+      ],
+      "desiredMods": [
+        "habilidades de trampa",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Chaos Trapper Acolyte of Chayula",
+        "characterClass": "Monk",
+        "ascendancy": "Acolyte of Chayula",
+        "mainSkills": [
+          "Null Trap",
+          "Concussive Trap",
+          "Shroud"
+        ],
+        "summary": "Its ascendancy adds a lot of Chaos damage, and in 1.0 that Chaos damage also freezes. Null Trap clears the screen with one button and opens every fight; against bosses, Concussive Trap shatters frozen enemies.",
+        "whyFeatured": "Fourth most played ascendancy: 5.4% of the league. A verified Mobalytics guide; it highlights one-button screen-wide clear, crowd control and passive recovery.",
+        "caveats": [
+          "On the ladder, Acolytes use Concussive Trap (14%) and Freezing Trap (13%) more than Null Trap (4%); this guide clears with Null Trap.",
+          "It levels worse than starting as a Shadow (the guide says so).",
+          "Ascendancy order matters a lot while levelling: follow the guide's."
+        ],
+        "desiredMods": [
+          "Trap Skills",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "infernalista-drenar-esencia-contagio",
+      "game": "poe2",
+      "title": "Infernalista de Drenar esencia y Contagio",
       "characterClass": "Bruja",
       "ascendancy": "Infernalista",
       "mainSkills": [
-        "Chispa",
-        "Cometa"
+        "Drenar esencia",
+        "Contagio",
+        "Ráfaga de brasas"
       ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "mapping"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "DEADRABB1T",
+        "url": "https://mobalytics.gg/poe-2/builds/edc-blackflame-infernalist-league-starter-to-endgame",
+        "kind": "community-guide"
+      },
+      "summary": "Drenar esencia y Contagio pasan daño de caos de un enemigo a otro y limpian grupos. Contra jefes usa Ráfaga de brasas, cuyo fuego se vuelve caos con la ascendencia. En la campaña usa Forma demoníaca para ir rápido.",
+      "whyFeatured": "Quinta ascendencia más jugada: el 5,3 % de la liga, y el 30 % de las infernalistas lleva Drenar esencia. Guía verificada y destacada en Mobalytics, del nivel 1 al final del juego.",
+      "caveats": [
+        "Su autor avisa: si nunca has jugado con Forma demoníaca, usa su versión de Liche o no la cojas.",
+        "Tiene mecánicas nuevas aún sin probar del todo (lo dice la propia guía).",
+        "El acto 1 se juega con otras habilidades hasta conseguir Drenar esencia."
+      ],
+      "desiredMods": [
+        "habilidades de hechizo de caos",
+        "daño de hechizos",
+        "velocidad de lanzamiento"
+      ],
+      "en": {
+        "title": "Essence Drain Contagion Infernalist",
+        "characterClass": "Witch",
+        "ascendancy": "Infernalist",
+        "mainSkills": [
+          "Essence Drain",
+          "Contagion",
+          "Ember Fusillade"
+        ],
+        "summary": "Essence Drain and Contagion spread Chaos damage from one enemy to the next and clear packs. Against bosses it uses Ember Fusillade, whose fire turns into Chaos through the ascendancy. In the campaign it uses Demon Form to go fast.",
+        "whyFeatured": "Fifth most played ascendancy: 5.3% of the league, and 30% of Infernalists run Essence Drain. A verified, featured Mobalytics guide, from level 1 to endgame.",
+        "caveats": [
+          "Its author warns: if you've never played Demon Form, use the author's Lich version or don't take it.",
+          "It has new mechanics that aren't fully tested yet (the guide says so itself).",
+          "Act 1 is played with other skills until you get Essence Drain."
+        ],
+        "desiredMods": [
+          "Chaos Spell Skills",
+          "Spell Damage",
+          "Cast Speed"
+        ]
+      }
+    },
+    {
+      "id": "estratega-saetas-de-tormenta-explosiva",
+      "game": "poe2",
+      "title": "Estratega de Saetas de tormenta explosiva",
+      "characterClass": "Mercenario",
+      "ascendancy": "Estratega",
+      "mainSkills": [
+        "Saetas de tormenta explosiva",
+        "Saetas de escarcha permanente",
+        "Saetas de fragmentación",
+        "Fuego de apoyo"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "bossing"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
+      "source": {
+        "label": "Guía de Maxroll",
+        "author": "Cptn Garbage",
+        "url": "https://maxroll.gg/poe2/build-guides/stormblast-bolts-tactician",
+        "kind": "community-guide"
+      },
+      "summary": "Con ballesta. En la campaña congela con Saetas de escarcha permanente y revienta a los congelados con Saetas de fragmentación, mientras Fuego de apoyo dispara por ti. Después pasa a Saetas de tormenta explosiva. Según la guía, se juega con solo dos botones.",
+      "whyFeatured": "Sexta ascendencia más jugada: el 5,1 % de la liga. El 67 % de los estrategas lleva Saetas de escarcha permanente y el 53 %, Saetas de fragmentación: las dos de la campaña de esta guía. La guía destaca su daño a jefes y su movilidad.",
+      "caveats": [
+        "Su defensa es congelar y frenar a los enemigos (lo dice la guía).",
+        "En la 1.0 el maná se paga por cada saeta, no por recarga; la guía aún lo está probando para el final del juego.",
+        "En la liga solo el 7 % de los estrategas usa Saetas de tormenta explosiva, la habilidad final de esta guía."
+      ],
+      "desiredMods": [
+        "daño físico",
+        "daño añadido a los ataques",
+        "velocidad de movimiento",
+        "vida máxima",
+        "armadura",
+        "evasión",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Stormblast Bolts Tactician",
+        "characterClass": "Mercenary",
+        "ascendancy": "Tactician",
+        "mainSkills": [
+          "Stormblast Bolts",
+          "Permafrost Bolts",
+          "Fragmentation Rounds",
+          "Supporting Fire"
+        ],
+        "summary": "Crossbow build. In the campaign it freezes with Permafrost Bolts and shatters frozen enemies with Fragmentation Rounds, while Supporting Fire shoots for you. Later it switches to Stormblast Bolts. According to the guide, it plays with only two buttons.",
+        "whyFeatured": "Sixth most played ascendancy: 5.1% of the league. 67% of Tacticians run Permafrost Bolts and 53% run Fragmentation Rounds: both are this guide's campaign skills. The guide highlights its boss damage and mobility.",
+        "caveats": [
+          "Its defence is freezing and slowing enemies (the guide says so).",
+          "In 1.0 mana is paid per bolt, not per reload; the guide is still testing this for endgame.",
+          "On the ladder only 7% of Tacticians run Stormblast Bolts, this guide's final skill."
+        ],
+        "desiredMods": [
+          "Physical Damage",
+          "Damage to Attacks",
+          "Movement Speed",
+          "maximum Life",
+          "Armour",
+          "Evasion",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "asesino-dagas-eclipse",
+      "game": "poe2",
+      "title": "Asesino de dagas",
+      "characterClass": "Sombra",
+      "ascendancy": "Asesino",
+      "mainSkills": [
+        "Golpe de víbora",
+        "Filo de la noche",
+        "Cuchillos etéreos",
+        "Asalto sombrío"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "SiahZ",
+        "url": "https://mobalytics.gg/poe-2/builds/siahz-s-perma-eclipse-shadow-league-starter",
+        "kind": "community-guide"
+      },
+      "summary": "Dos dagas y mucha velocidad. Filo de la noche y otras habilidades generan oscuridad para mantener el eclipse casi siempre activo: así cada golpe cuenta como emboscada y pega mucho más. Empieza con Golpe de víbora.",
+      "whyFeatured": "Séptima ascendencia más jugada: el 3,7 % de la liga. Sus habilidades más usadas son Golpe de víbora (24 %) y Filo de la noche (20 %), las dos en esta guía. Guía verificada en Mobalytics, con subida de nivel y final del juego.",
+      "caveats": [
+        "Necesita dos dagas buenas.",
+        "Es frágil al principio y se juega cuerpo a cuerpo (lo dice la guía).",
+        "Al subir de nivel, la guía pide armadura o armadura con escudo de energía: la evasión sola se queda corta al principio."
+      ],
+      "desiredMods": [
+        "daño físico",
+        "daño de rayo",
+        "habilidades cuerpo a cuerpo",
+        "velocidad de movimiento",
+        "vida máxima",
+        "armadura",
+        "escudo de energía",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Dagger Assassin",
+        "characterClass": "Shadow",
+        "ascendancy": "Assassin",
+        "mainSkills": [
+          "Viper Strike",
+          "Blade of Night",
+          "Ethereal Knives",
+          "Shadow Assault"
+        ],
+        "summary": "Two daggers and lots of speed. Blade of Night and other skills build Darkness to keep Eclipse up almost all the time: that way every hit counts as an Ambush and hits much harder. It starts with Viper Strike.",
+        "whyFeatured": "Seventh most played ascendancy: 3.7% of the league. Its most used skills are Viper Strike (24%) and Blade of Night (20%), both in this guide. A verified Mobalytics guide, with levelling and endgame.",
+        "caveats": [
+          "It needs two good daggers.",
+          "It's squishy early on and plays in melee (the guide says so).",
+          "While levelling, the guide asks for Armour or Armour/Energy Shield gear: pure Evasion falls short early on."
+        ],
+        "desiredMods": [
+          "Physical Damage",
+          "Lightning Damage",
+          "Melee Skills",
+          "Movement Speed",
+          "maximum Life",
+          "Armour",
+          "Energy Shield",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "caballero-ciclon",
+      "game": "poe2",
+      "title": "Caballero de Ciclón",
+      "characterClass": "Duelista",
+      "ascendancy": "Caballero",
+      "mainSkills": [
+        "Corte cargado",
+        "Ciclón",
+        "Golpes resonantes"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
       "categories": [
         "starter"
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
       "source": {
         "label": "Guía en Mobalytics",
-        "author": "Ignatius",
-        "url": "https://mobalytics.gg/poe-2/profile/ignatius/builds/comprehensive-coc-spark-comet-recoup-infernalist-by-ignatius",
+        "author": "Big Ducks",
+        "url": "https://mobalytics.gg/poe-2/builds/bigducks-duelist-cyclone",
         "kind": "community-guide"
       },
-      "summary": "Chispa (o Descarga de escarcha) golpea muchas veces y cada crítico dispara un Cometa sin que tú lo lances. La guía cubre desde el nivel 1 hasta el final del juego, con variantes.",
-      "whyFeatured": "El 5,7 % de la liga; el 72 % de las infernalistas lleva Cometa y el 67 %, Chispa. Guía verificada en Mobalytics y actualizada el 11-11-2026.",
+      "summary": "Por ahora se juega con Corte cargado, que su autor describe como un Ciclón de rayo, hasta que Ciclón sea más fácil de usar. Su autor la actualiza en directo con su propio personaje, de la campaña a los mapas.",
+      "whyFeatured": "Octava ascendencia más jugada: el 3,1 % de la liga. El 31 % de los caballeros usa Corte cargado y el 25 %, Ciclón: justo lo que hace esta guía. Guía verificada en Mobalytics y corregida después de salir la 1.0.",
       "caveats": [
-        "Lo avisa su autor: si no quieres estudiar la mecánica a fondo, no la vas a disfrutar.",
-        "En la liga, la variante más jugada dispara el Cometa al aplicar estados elementales, no al crítico como esta guía.",
-        "El porcentaje es de la clase entera, no solo de esta build."
+        "Su autor avisa de que GGG cambió casi todo sin decirlo: Hoja ensangrentada ahora pide una parada o una carga de frenesí, y Golpes resonantes pide frenesí y se debilitó. Por eso Ciclón cuesta más al principio.",
+        "La guía está a medias y se va completando mientras su autor juega.",
+        "El plan del final del juego (bloquear mucho con escudo) depende de cosas que aún no están confirmadas."
       ],
-      "desiredMods": [
-        "vida máxima",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
+      "desiredMods": [],
       "en": {
-        "title": "Spark Comet Infernalist",
-        "characterClass": "Witch",
-        "ascendancy": "Infernalist",
+        "title": "Cyclone Knight",
+        "characterClass": "Duelist",
+        "ascendancy": "Knight",
         "mainSkills": [
-          "Spark",
-          "Comet"
+          "Charged Slash",
+          "Cyclone",
+          "Echoing Strikes"
         ],
-        "summary": "Spark (or Frostbolt) hits many times and every critical hit triggers a Comet without you casting it. The guide covers level 1 to endgame, with variants.",
-        "whyFeatured": "5.7% of the league; 72% of Infernalists run Comet and 67% run Spark. A verified Mobalytics guide, updated on 11 Nov 2026.",
+        "summary": "For now it plays Charged Slash, which its author describes as basically a lightning Cyclone, until Cyclone gets easier to use. Its author updates it live with their own character, from the campaign to maps.",
+        "whyFeatured": "Eighth most played ascendancy: 3.1% of the league. 31% of Knights run Charged Slash and 25% run Cyclone: exactly what this guide does. A verified Mobalytics guide, corrected after 1.0 went live.",
         "caveats": [
-          "The author warns: if you don't want to study the mechanics in depth, you won't enjoy it.",
-          "On the ladder, the most played variant triggers Comet on elemental ailments, not on critical hits like this guide.",
-          "The share is for the whole class, not just this build."
+          "Its author warns that GGG changed almost everything without saying so: Bloodied Blade now needs a parry or a Frenzy Charge, and Echoing Strikes needs Frenzy and was nerfed. That makes Cyclone harder early on.",
+          "The guide is a work in progress, filled in as its author plays.",
+          "The endgame plan (lots of block with a shield) depends on things that aren't confirmed yet."
         ],
-        "desiredMods": [
-          "maximum Life",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
+        "desiredMods": []
       }
     },
     {
-      "id": "tejetormentas-cometa-critico",
+      "id": "artista-marcial-concentracion-hueca",
       "game": "poe2",
-      "title": "Tejetormentas de Cometa al crítico",
-      "characterClass": "Hechicera",
-      "ascendancy": "Tejetormentas",
+      "title": "Artista marcial de Concentración hueca",
+      "characterClass": "Monje",
+      "ascendancy": "Artista marcial",
       "mainSkills": [
-        "Descarga de escarcha",
-        "Cometa"
+        "Concentración hueca",
+        "Ola de tormenta",
+        "Heraldo de hielo"
       ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
-      "categories": [
-        "mapping"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "zen_m",
-        "url": "https://maxroll.gg/poe2/build-guides/frostbolt-cast-on-crit-comet-stormweaver-endgame-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Las Descargas de escarcha se bifurcan y explotan, y cada crítico dispara un Cometa solo. Congela todo lo que toca. Es una guía de final de juego: empieza en el nivel 68.",
-      "whyFeatured": "El 3,4 % de la liga; el 86 % de las tejetormentas lleva Cometa y el 80 % lo dispara con críticos.",
-      "caveats": [
-        "En la liga casi todas disparan con Chispa (88 %); esta guía lo hace con Descarga de escarcha. Es la guía pública del mismo parche más cercana.",
-        "No sirve para subir de nivel: la campaña se hace con otra guía, que enlaza la propia página.",
-        "Depende de un anillo único, Snakepit, para que los proyectiles se bifurquen."
-      ],
-      "desiredMods": [
-        "probabilidad de impacto crítico",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Cast on Critical Comet Stormweaver",
-        "characterClass": "Sorceress",
-        "ascendancy": "Stormweaver",
-        "mainSkills": [
-          "Frostbolt",
-          "Comet"
-        ],
-        "summary": "Frostbolts fork and explode, and every critical hit triggers a Comet by itself. It freezes everything it touches. This is an endgame guide: it starts at level 68.",
-        "whyFeatured": "3.4% of the league; 86% of Stormweavers run Comet and 80% trigger it with critical hits.",
-        "caveats": [
-          "On the ladder almost all of them trigger with Spark (88%); this guide uses Frostbolt. It's the closest public guide for the same patch.",
-          "It isn't for levelling: the campaign uses another guide, linked from the page itself.",
-          "It relies on a unique ring, Snakepit, to make projectiles fork."
-        ],
-        "desiredMods": [
-          "Critical Hit Chance",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "titan-muro-protector",
-      "game": "poe2",
-      "title": "Titan de Muro protector",
-      "characterClass": "Guerrero",
-      "ascendancy": "Titan",
-      "mainSkills": [
-        "Muro protector",
-        "Grito infernal"
-      ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
-      "categories": [
-        "survival",
-        "budget"
-      ],
-      "budgetBand": "low",
-      "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "carn",
-        "url": "https://maxroll.gg/poe2/build-guides/shield-wall-titan-endgame-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Levanta muros de piedra que cruzan la pantalla y los revienta con gritos de guerra. Mucha armadura, escudo y vida: aguanta bien los golpes.",
-      "whyFeatured": "El 2,8 % de la liga; Grito infernal y Muro protector están entre las tres habilidades más usadas por los titanes. La guía destaca su defensa y que rinde con poco presupuesto.",
-      "caveats": [
-        "Guía de final de juego: empieza en el nivel 68; la campaña se sube con otra.",
-        "Las animaciones son lentas al principio.",
-        "Escala menos que otras en el contenido más difícil, según la guía."
-      ],
-      "desiredMods": [
-        "armadura",
-        "vida máxima",
-        "velocidad de ataque",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Shield Wall Titan",
-        "characterClass": "Warrior",
-        "ascendancy": "Titan",
-        "mainSkills": [
-          "Shield Wall",
-          "Infernal Cry"
-        ],
-        "summary": "It raises stone walls across the screen and detonates them with warcries. Lots of Armour, a shield and Life: it takes hits well.",
-        "whyFeatured": "2.8% of the league; Infernal Cry and Shield Wall are among the three most used Titan skills. The guide highlights its defence and that it performs on a low budget.",
-        "caveats": [
-          "An endgame guide: it starts at level 68; the campaign is levelled with another one.",
-          "Animations are slow early on.",
-          "It scales less than others in the very hardest content, according to the guide."
-        ],
-        "desiredMods": [
-          "Armour",
-          "maximum Life",
-          "Attack Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "maga-de-sangre-chispa",
-      "game": "poe2",
-      "title": "Maga de sangre de Chispa",
-      "characterClass": "Bruja",
-      "ascendancy": "Maga de sangre",
-      "mainSkills": [
-        "Chispa"
-      ],
-      "league": "Forbidden Rites",
-      "patch": "0.5.5",
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
       "categories": [
         "mapping",
         "bossing"
       ],
-      "budgetBand": "high",
+      "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-11-19T12:00:00.000Z",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
       "source": {
-        "label": "Guía en Mobalytics",
-        "author": "Fubgun",
-        "url": "https://mobalytics.gg/poe-2/profile/fubgun/builds/fubgun-s-spark-blood-mage",
+        "label": "Guía de Maxroll",
+        "author": "Goratha",
+        "url": "https://maxroll.gg/poe2/build-guides/hollow-focus-storm-wave-martial-artist-build-guide",
         "kind": "community-guide"
       },
-      "summary": "Chispa con críticos que disparan otros hechizos, montada alrededor de un único muy caro, Temporalis. Su autor la llama la build más rápida del parche.",
-      "whyFeatured": "El 2,7 % de la liga; Chispa es de las habilidades más usadas por las magas de sangre (33 %). Guía verificada en Mobalytics, de un creador conocido.",
+      "summary": "Concentración hueca hace aparecer campanas a tu alrededor que explotan al golpearlas y encadenan con Heraldo de hielo. Ola de tormenta, solapando sus grietas, hace el daño a los jefes.",
+      "whyFeatured": "Novena ascendencia más jugada: el 2,4 % de la liga, y el 39 % de los artistas marciales lleva Concentración hueca. La guía dice que limpia mapas rápido y que aguanta mucho con evasión.",
       "caveats": [
-        "Es cara siempre: no funciona sin Temporalis. No es para un primer personaje.",
-        "Solo cubre el final del juego, no la subida de nivel.",
-        "El porcentaje es de la clase entera, no solo de esta build."
+        "En la liga, la habilidad principal más usada por los artistas marciales es Aluvión de aceite (20 %); no hemos encontrado una guía suya de la 1.0.",
+        "El monje es muy frágil al principio de la campaña (lo dice la guía).",
+        "Ola de tormenta pide colocarse bien para que sus grietas se solapen."
       ],
       "desiredMods": [
+        "evasión",
+        "escudo de energía",
+        "habilidades cuerpo a cuerpo",
+        "velocidad de ataque",
+        "daño físico"
+      ],
+      "en": {
+        "title": "Hollow Focus Storm Wave Martial Artist",
+        "characterClass": "Monk",
+        "ascendancy": "Martial Artist",
+        "mainSkills": [
+          "Hollow Focus",
+          "Storm Wave",
+          "Herald of Ice"
+        ],
+        "summary": "Hollow Focus spawns bells around you that explode when hit and chain into Herald of Ice. Storm Wave, with overlapping fissures, does the boss damage.",
+        "whyFeatured": "Ninth most played ascendancy: 2.4% of the league, and 39% of Martial Artists run Hollow Focus. The guide says it clears maps fast and is very tanky thanks to Evasion.",
+        "caveats": [
+          "On the ladder, the most used main skill for Martial Artists is Oil Barrage (20%); we haven't found a 1.0 guide for it.",
+          "Monk is extremely squishy early in the campaign (the guide says so).",
+          "Storm Wave needs good positioning so its fissures overlap."
+        ],
+        "desiredMods": [
+          "Evasion",
+          "Energy Shield",
+          "Melee Skills",
+          "Attack Speed",
+          "Physical Damage"
+        ]
+      }
+    },
+    {
+      "id": "cronomante-hielo",
+      "game": "poe2",
+      "title": "Cronomante de hielo",
+      "characterClass": "Hechicera",
+      "ascendancy": "Cronomante",
+      "mainSkills": [
+        "Nova de hielo",
+        "Muro de hielo",
+        "Bomba de escarcha",
+        "Ruptura"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2026-12-12T01:50:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Ky",
+        "url": "https://mobalytics.gg/poe-2/builds/cold-caster-chronomancer-ky",
+        "kind": "community-guide"
+      },
+      "summary": "Hechizos de hielo que congelan pantallas enteras y también a los jefes. Nova de hielo limpia los grupos; contra jefes, Bomba de escarcha hace explotar los Muros de hielo. El acto 1 se juega con otros hechizos y el hielo llega en el acto 2.",
+      "whyFeatured": "Décima ascendencia más jugada: el 1,8 % de la liga. El 48 % de los cronomantes lleva Nova de hielo y el 33 %, Muro de hielo: los de esta guía, que va del inicio de liga al final del juego.",
+      "caveats": [
+        "Los Muros de hielo se portan raro en algunos jefes (lo dice la guía).",
+        "El acto 1 se juega con otros hechizos (Contagio, Drenar esencia y Ráfaga de brasas).",
+        "El porcentaje es de la ascendencia entera, no solo de esta build."
+      ],
+      "desiredMods": [
+        "habilidades de hechizo",
+        "daño de hechizos",
+        "daño de hielo",
+        "probabilidad de impacto crítico de hechizos",
         "vida máxima",
+        "escudo de energía",
         "resistencia al fuego",
         "resistencia al hielo",
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Spark Blood Mage",
-        "characterClass": "Witch",
-        "ascendancy": "Blood Mage",
+        "title": "Cold Caster Chronomancer",
+        "characterClass": "Sorceress",
+        "ascendancy": "Chronomancer",
         "mainSkills": [
-          "Spark"
+          "Ice Nova",
+          "Frost Wall",
+          "Frost Bomb",
+          "Snap"
         ],
-        "summary": "Spark with critical hits that trigger other spells, built around a very expensive unique, Temporalis. Its author calls it the fastest build of the patch.",
-        "whyFeatured": "2.7% of the league; Spark is among the most used Blood Mage skills (33%). A verified Mobalytics guide by a well-known creator.",
+        "summary": "Cold spells that freeze whole screens and bosses too. Ice Nova clears packs; against bosses, Frost Bomb detonates the Frost Walls. Act 1 is played with other spells and the cold setup arrives in Act 2.",
+        "whyFeatured": "Tenth most played ascendancy: 1.8% of the league. 48% of Chronomancers run Ice Nova and 33% run Frost Wall: this guide's skills, from league start to endgame.",
         "caveats": [
-          "It's always expensive: it doesn't work without Temporalis. Not for a first character.",
-          "It only covers endgame, not levelling.",
-          "The share is for the whole class, not just this build."
+          "Frost Walls behave oddly in a few boss fights (the guide says so).",
+          "Act 1 is played with other spells (Contagion, Essence Drain and Ember Fusillade).",
+          "The share is for the whole ascendancy, not just this build."
         ],
         "desiredMods": [
+          "Spell Skills",
+          "Spell Damage",
+          "Cold Damage",
+          "Critical Hit Chance for Spells",
           "maximum Life",
+          "Energy Shield",
           "Fire Resistance",
           "Cold Resistance",
           "Lightning Resistance"
