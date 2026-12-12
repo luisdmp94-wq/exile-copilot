@@ -14,7 +14,16 @@ import {
   moveStep,
   routeOf,
 } from "../../overlay/src/progress";
-import { MAPS_STAGE, campaignFinished, guideEndTexts, onReward, outsideSentence, resistanceNotice, viewOf } from "../../overlay/src/run";
+import {
+  MAPS_STAGE,
+  campaignFinished,
+  guideEndTexts,
+  onReward,
+  outsideSentence,
+  resistanceNotice,
+  rewardMarksItself,
+  viewOf,
+} from "../../overlay/src/run";
 
 /**
  * La 1.0 (11-12-2026) quita los interludios y trae los actos 5 y 6. Desde la
@@ -93,7 +102,10 @@ describe("overlay en la 1.0: seis actos con guía", () => {
     expect(six.run.resistDrop).toEqual({ into: 6, zonesLeft: 3 });
   });
 
-  it("las recompensas para siempre de los actos 5 y 6 se marcan solas", () => {
+  it("las recompensas de los actos 5 y 6 van a mano en la 1.0, y solas si el juego vuelve a avisar", () => {
+    // La 1.0 no escribe «ha recibido»: la casilla dice que se marca con Fin.
+    expect(rewardMarksItself({ hears: false }, 5, "Cripta infestada")).toBe(false);
+    expect(rewardMarksItself({ hears: true }, 5, "Cripta infestada")).toBe(true);
     const crypt = feed([area(1, "G1_1"), level("Ana", 2), area(54, "G5_1"), area(58, "G5_8_2")]);
     expect(onReward(crypt.run, "espiritu").checked).toContain(`5:${stepOf(5, "Cripta infestada")}`);
     // El vial de Elwynian se bebe en el pueblo, con Las cisternas ya hechas.

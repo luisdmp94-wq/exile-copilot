@@ -14,15 +14,17 @@ leveo de WoW (Polestar): sigue la zona donde estás y te dice el paso de la
 guía de los actos 1 a 6 (las guías de `src/guides`).
 
 > **La 1.0 (11-12-2026) quitó los interludios** y trajo los actos 5 y 6.
-> La 0.1.21 aún acababa en el acto 4 («Acto 5: aún sin guía»). **Desde la
-> 0.1.22 (12-12-2026)** guía los seis actos: las zonas de los actos 5 y 6
+> La 0.1.21 y la 0.1.22 aún acababan en el acto 4 («Acto 5: aún sin guía»).
+> **Desde la 0.1.23 (12-12-2026)** guía los seis actos: las zonas de los actos 5 y 6
 > (`G5_…`, `G6_…`, y sus pueblos `G5_town` y `G6_town`) salen de la tabla de
 > zonas de los archivos del juego 1.0, no de un Client.txt. Al llegar a cada
 > acto avisa de su resistencia (−40 % y −50 %) y de lo que te dejaste en el
-> anterior. Las recompensas para siempre (vial de vida, Cráneo de espíritu,
-> cuatro libros de 2 puntos) se marcan solas por su mensaje; el libro de la
-> Bestia también si lo lees ya en el Refugio del zigurat. Sus jefes aún no
-> tienen frase de muerte vista en un registro: se marcan a mano (Fin). Al
+> anterior. Sus recompensas para siempre (vial de vida, Cráneo de espíritu,
+> cuatro libros de 2 puntos) se marcan a mano (Fin), como casi todas en la
+> 1.0, que ya no escribe «ha recibido». Si el juego vuelve a escribirlo, se
+> marcan solas, y el libro de la Bestia también si lo lees ya en el Refugio
+> del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
+> también se marcan a mano. Al
 > acabar el acto 6 dice «✓ Acto 6 hecho: campaña acabada. Ahora, los mapas.».
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
