@@ -1,6 +1,7 @@
 # Textos del lanzamiento de la 1.0 (para pegar)
 
-Escritos el 25-11-2026, con la web en 0.5.5. Copia de respaldo: Luis los recibe
+Escritos el 25-11-2026, con la web en 0.5.5. Puestos al día el 13-12-2026:
+seis actos y ninguna guía en borrador. Copia de respaldo: Luis los recibe
 enteros en el chat.
 
 **Antes de pegar cualquiera:**
@@ -9,7 +10,7 @@ enteros en el chat.
   (datos de la 1.0 subidos). Todos dicen «actualizada para la 1.0».
 - Mirar si las guías de los actos 3 y 4 siguen en «borrador». Si ya están
   revisadas, quitar esa frase.
-- Si la 1.0 trae actos nuevos o quita los interludios, cambiar «actos 1 al 4».
+- Si la 1.0 trae actos nuevos o quita los interludios, cambiar «actos 1 al 6».
 - Avisar un par de días después del parche, no el mismo día.
 - Reddit: norma 9 (unos diez comentarios en hilos de otros antes de anunciar)
   y norma 11 (decir cómo se hizo y en qué se diferencia). Etiqueta «Tool».
@@ -36,7 +37,7 @@ https://exilecopilot.com/?lang=en&ref=steam
 
 What it does:
 
-- Short act guides (acts 1-4): the route, the permanent rewards you shouldn't skip, and how the act boss works. There's a 4-line summary on top. Acts 3 and 4 are still marked as drafts.
+- Short act guides (acts 1-6): the route, the permanent rewards you shouldn't skip, and how the act boss works. There's a 4-line summary on top.
 - "Did I skip anything?": paste your gear with Ctrl+C and it works out which permanent rewards you're missing.
 - Quick character review: a few things you can see in game, and it tells you the 3 things holding you back the most, in order.
 - Your passive tree: paste a Path of Building 2 code and it shows the best notables near you.
@@ -64,7 +65,7 @@ https://exilecopilot.com/?ref=steam
 
 Qué hace:
 
-- Guías cortas de los actos 1 al 4: la ruta, las recompensas para siempre que no debes saltarte y cómo va el jefe del acto. Arriba hay un resumen de 4 líneas. Las de los actos 3 y 4 siguen en borrador.
+- Guías cortas de los actos 1 al 6: la ruta, las recompensas para siempre que no debes saltarte y cómo va el jefe del acto. Arriba hay un resumen de 4 líneas.
 - «¿Me he saltado algo?»: pegas tu equipo con Ctrl+C y te dice qué recompensas te faltan.
 - Revisión rápida: unas pocas cosas que ves en el juego, y te dice las 3 que más te frenan, en orden.
 - Tu árbol de pasivas: pegas un código de Path of Building 2 y ves los mejores notables cerca de ti.
@@ -83,7 +84,7 @@ Soy un jugador, no un estudio, y la web no está afiliada a GGG. Si ves algo mal
 Hey! With 1.0 out, here's my free site for new and returning PoE2 players who get stuck in the campaign:
 https://exilecopilot.com/?lang=en&ref=discord
 
-- Short act guides (acts 1-4): route + permanent rewards you shouldn't skip
+- Short act guides (acts 1-6): route + permanent rewards you shouldn't skip
 - "Did I skip anything?": paste your gear with Ctrl+C and it tells you
 - Quick character review: the 3 things holding you back the most, in order
 - Paste a PoB2 code and see the best notables near you
@@ -97,7 +98,7 @@ Free, no sign-up, no ads, not affiliated with GGG. Updated for 1.0. Feedback wel
 ¡Buenas! Con la 1.0 ya fuera, os dejo mi web gratis para quien empieza o vuelve a PoE2 y se atasca en la campaña:
 https://exilecopilot.com/?ref=discord
 
-- Guías cortas de los actos 1 al 4: la ruta y las recompensas que no hay que saltarse
+- Guías cortas de los actos 1 al 6: la ruta y las recompensas que no hay que saltarse
 - «¿Me he saltado algo?»: pegas tu equipo con Ctrl+C y te lo dice
 - Revisión rápida: las 3 cosas que más te frenan, en orden
 - Pegas un código de PoB2 y ves los mejores notables cerca de ti
@@ -124,7 +125,7 @@ https://exilecopilot.com/?lang=en&ref=reddit
 
 What it does:
 
-- Short act guides (acts 1-4): the route, the permanent rewards you shouldn't skip, and how the act boss works. There's a 4-line summary on top. Acts 3 and 4 are still marked as drafts.
+- Short act guides (acts 1-6): the route, the permanent rewards you shouldn't skip, and how the act boss works. There's a 4-line summary on top.
 
 - "Did I skip anything?": paste your gear with Ctrl+C, add a few numbers from your character sheet, and it works out which permanent rewards you're missing.
 
@@ -181,7 +182,7 @@ Mi web gratis para novatos de PoE2, en español: guías por acto, «¿me he salt
 
 ```text
 Mi web gratis para novatos de PoE2. En español, sin cuentas y sin anuncios.
-· Guías cortas de los actos 1 al 4: lo que no te puedes saltar.
+· Guías cortas de los actos 1 al 6: lo que no te puedes saltar.
 · «¿Me he saltado algo?»: pegas tu equipo y te lo dice.
 · Revisión rápida: las 3 cosas que más te frenan.
 · Pega tu código de PoB2 y mira por dónde seguir en el árbol.
