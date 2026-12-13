@@ -325,7 +325,8 @@ describe("ventanita: los interludios en marcha", () => {
     // Pero no si la guía ya iba por algún sitio: de vuelta de la Prueba de Caos (acto 3), en el pueblo
     // sigue donde iba en el interludio, no en su primer paso por serlo ni en la Prueba.
     const trial = play([...ACT_FOUR, "P1_Town", "P1_1", "P1_2", "G3_10"]);
-    expect(zoneOf(trial)).toBe("Prueba de Caos");
+    // La cabecera dice la zona de verdad (13-12-2026): el paso «Prueba de Caos» junta el templo y la prueba.
+    expect(zoneOf(trial)).toBe("La Prueba de Caos");
     expect(play(["P1_Town"], trial).progress).toEqual({ act: 5, index: 1, outside: false });
   });
 
@@ -729,7 +730,7 @@ describe("ventanita: trozos de mapa del acto 4", () => {
   it("Ngakanu atacada avisa de su fosa abisal fija; la versión en paz y las demás zonas, no", () => {
     // Lo vio Luis jugando (25-11-2026): la fosa está siempre y la ventanita no lo decía.
     const attacked = viewOf(play([["G4_town", 53], ["G4_10", 52], ["G4_11_1b", 53]]), "completa");
-    expect(attacked.zone).toBe("Ngakanu y El corazón de la tribu");
+    expect(attacked.zone).toBe("Ngakanu");
     expect(attacked.notes).toHaveLength(1);
     expect(attacked.notes[0]).toContain("Profundidades abisales");
     expect(viewOf(play([["G4_town", 53], ["G4_3_1", 51], ["G4_3_2", 51], ["G4_town", 53], ["G4_11_1a", 53]]), "completa").notes).toEqual([]);

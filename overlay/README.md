@@ -32,6 +32,13 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > de Varric (`Conquerors_…`) pone su nombre en vez de «Fuera de la campaña».
 > Salen de `src/guides/conquerors.ts`, como las guías de la web. No se marcan:
 > el registro no dice cuándo se hacen.
+> **Desde la 0.1.26 (13-12-2026)** la cabecera dice la zona en la que estás de
+> verdad (`src/areaNames.ts`, de la tabla de zonas del juego), no el nombre del
+> paso. En los pasos que juntan varias zonas («Mansión de Ogham» = Las murallas
+> de la mansión + la mansión) cada zona tiene su texto (`src/zoneParts.ts`): en
+> la de paso, «Cruza las murallas hasta la Mansión de Ogham: allí…», y el jefe y
+> la recompensa dicen en qué zona están. Morir en la zona de paso ya no explica
+> la pelea del jefe de la siguiente.
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
 > cambia las tablas del acto 5 en adelante (`useInterludeTables` en

@@ -151,16 +151,25 @@ describe("ventanita: qué dice tras morir varias veces", () => {
 });
 
 describe("ventanita: la ayuda al morir, en lo que se pinta", () => {
-  const inMansion = (): Run => onArea(NEW_RUN, codeOf(1, "Mansión de Ogham"), 16, false);
+  // La mansión misma (G1_15), no sus murallas (G1_14): el conde espera en la mansión.
+  const inMansion = (): Run => onArea(NEW_RUN, "G1_15", 16, false);
 
   it("sale en el paso de la zona donde ha muerto, a la segunda", () => {
     let run = onDeath(inMansion());
     expect(viewOf(run, "completa").deathHelp).toBeNull();
-    run = onDeath(onArea(run, codeOf(1, "Mansión de Ogham"), 16, false));
+    run = onDeath(onArea(run, "G1_15", 16, false));
     const view = viewOf(run, "completa");
     expect(view.zone).toBe("Mansión de Ogham");
     expect(view.deathHelp?.title).toContain("Has muerto 2 veces aquí");
     expect(view.deathHelp?.lines[0]).toMatch(/^Fase 1:/);
+  });
+
+  it("en las murallas de la mansión no explica la pelea del conde: está en la zona siguiente", () => {
+    const walls = onDeath(onDeath(onArea(NEW_RUN, "G1_14", 15, false)));
+    const view = viewOf(walls, "completa");
+    expect(view.zone).toBe("Las murallas de la mansión");
+    // Antes salían las fases del conde. En el acto 1, sin jefe aquí, no hay nada útil que decir.
+    expect(view.deathHelp).toBeNull();
   });
 
   it("con el jefe ya muerto no habla de la pelea, y al irse a otra zona deja de salir", () => {
@@ -172,7 +181,7 @@ describe("ventanita: la ayuda al morir, en lo que se pinta", () => {
   });
 
   it("«Aceptar» la cierra: no se repite en esa zona aunque muera más, y en otra zona vuelve a avisar", () => {
-    const mansion = codeOf(1, "Mansión de Ogham");
+    const mansion = "G1_15";
     const died = onDeath(onDeath(inMansion()));
     const accepted = onAcceptDeathHelp(died);
     expect(viewOf(accepted, "completa").deathHelp).toBeNull();

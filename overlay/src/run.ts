@@ -1,6 +1,7 @@
 import type { GuideRoutePriority } from "../../src/guides/guide";
 import { missionAt, recruitNote } from "../../src/guides/conquerors";
 import { deathHelpOf, mapDeathHelp, mapsResistancePenalty, type DeathHelp } from "./deaths";
+import { stepPart } from "./zoneParts";
 import {
   BASE_CLASSES,
   BOSS_SIGNS,
@@ -791,12 +792,12 @@ export interface StepView {
   /** Fuera de la ruta rápida (estás en una zona que esa ruta no hace). */
   offRoute: boolean;
   /** `auto`: el registro la marca sola al recibirla; si no, se marca a mano. `partial`: «1 de 3». */
-  reward: { text: string; checked: boolean; auto: boolean; partial: string | null } | null;
+  reward: { text: string; checked: boolean; auto: boolean; partial: string | null; where?: string } | null;
   /**
    * El jefe de la zona. `auto`: el registro deja saber cuándo cae; si no, se marca a mano.
    * `label`: «Jefe», u «Objetivo» cuando lo que se acaba no es un jefe.
    */
-  boss: { name: string; dead: boolean; auto: boolean; label: string } | null;
+  boss: { name: string; dead: boolean; auto: boolean; label: string; where?: string } | null;
   /** Lo que se recoge aquí y hace falta más adelante (un trozo de mapa); se marca a mano. `count`: «2 de 4». */
   pickup: { text: string; got: boolean; count: string } | null;
   /** Este paso pide objetos de otros pasos y aún faltan: la frase que lo dice. Si no, null. */
@@ -983,16 +984,22 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
   const { number, total } = positionIn(progress, mode);
   const key = stepKey(progress.act, progress.index);
   const earlierActs = Array.from({ length: progress.act - FIRST_ACT }, (_, offset) => FIRST_ACT + offset);
+  // Un paso puede juntar zonas («Mansión de Ogham» = las murallas y la mansión): en cuál está,
+  // qué decir allí, y dónde esperan el jefe y la recompensa si es en otra.
+  const part = progress.outside ? null : stepPart(progress.act, step.zone, codesOfStep(progress.act, progress.index), run.area);
   const reward = step.reward
     ? {
         text: step.reward,
         checked: run.checked.includes(key),
         auto: rewardMarksItself(run, progress.act, step.zone),
         partial: run.checked.includes(key) ? null : partialText(run, progress.act, progress.index),
+        ...(part?.rewardWhere ? { where: part.rewardWhere } : {}),
       }
     : null;
   const known = bossOf(progress.act, step.zone);
-  const boss = known ? { ...known, dead: run.bosses.includes(key) } : null;
+  const boss = known
+    ? { ...known, dead: run.bosses.includes(key), ...(part?.bossWhere ? { where: part.bossWhere } : {}) }
+    : null;
   const toPick = PICKUPS[progress.act]?.[step.zone];
   const picked = toPick ? pickupCount(run, progress.act, toPick.group) : null;
   const pickup = toPick && picked
@@ -1032,8 +1039,9 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
       ? deathHelpOf({
           deaths: diedHere,
           act: progress.act,
-          step,
-          boss,
+          // En una zona de paso (las murallas) el jefe está en la siguiente: no se explica su pelea.
+          step: part?.text ? { ...step, text: part.text } : step,
+          boss: part?.bossWhere ? null : boss,
           finalStep: progress.act <= LAST_STORY_ACT && progress.index === lastBossStep,
           done: ready === true,
           areaLevel: run.areaLevel,
@@ -1049,8 +1057,8 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     act: progress.act,
     number,
     total,
-    zone: step.zone,
-    text: step.text,
+    zone: part?.zone ?? step.zone,
+    text: part?.text ?? step.text,
     priority: step.priority,
     optional: step.optional === true,
     offRoute: mode === "rapida" && skippedInFastRoute(step),

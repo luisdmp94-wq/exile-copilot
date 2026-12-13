@@ -578,13 +578,17 @@ function draw(state: OverlayState): void {
   if (view.reward) {
     goal("recompensa", "casilla", view.reward.checked);
     byId("premio").textContent = view.reward.text;
+    const status = view.reward.partial
+      ? `llevas ${view.reward.partial}`
+      : view.reward.auto
+        ? "se marca sola"
+        : "pulsa Fin al cogerla";
+    // En una zona de paso: se coge en la siguiente, y se dice («en la Mansión de Ogham · pulsa Fin al cogerla»).
     byId("premio-nota").textContent = view.reward.checked
       ? "cogida"
-      : view.reward.partial
-        ? `llevas ${view.reward.partial}`
-        : view.reward.auto
-          ? "se marca sola"
-          : "pulsa Fin al cogerla";
+      : view.reward.where
+        ? `${view.reward.where} · ${status}`
+        : status;
   }
   byId("jefe").hidden = !view.boss;
   if (view.boss) {
@@ -592,13 +596,15 @@ function draw(state: OverlayState): void {
     const isBoss = view.boss.label === "Jefe";
     byId("jefe-etq").textContent = `${view.boss.label}:`;
     byId("jefe-nombre").textContent = view.boss.name;
+    const howMarked = view.boss.auto ? "se marca solo" : "pulsa Fin al matarlo";
+    // En una zona de paso: el jefe está en la siguiente, y se dice («en la Mansión de Ogham · se marca solo»).
     byId("jefe-nota").textContent = view.boss.dead
       ? isBoss
         ? "muerto"
         : "hecho"
-      : view.boss.auto
-        ? "se marca solo"
-        : "pulsa Fin al matarlo";
+      : view.boss.where
+        ? `${view.boss.where} · ${howMarked}`
+        : howMarked;
   }
   byId("objeto").hidden = !view.pickup;
   if (view.pickup) {

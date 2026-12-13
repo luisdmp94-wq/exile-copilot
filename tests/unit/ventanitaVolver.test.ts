@@ -183,7 +183,7 @@ describe("ventanita: lo pendiente, mientras sigues en la campaña", () => {
     expect(pending).toContainEqual({ act: 1, zone: "Mansión de Ogham", reward: "+20 de vida" });
     // De vuelta en la mansión, su paso ya lo dice: no se repite como pendiente.
     const manor = play(["G1_town", "G1_13_2", "G1_14"], inActThree);
-    expect(viewOf(manor, "completa").zone).toBe("Mansión de Ogham");
+    expect(viewOf(manor, "completa").zone).toBe("Las murallas de la mansión");
     expect(viewOf(manor, "completa").pending.map((item) => item.zone)).not.toContain("Mansión de Ogham");
     // Cogida, deja de estar pendiente.
     const got = play(["G3_town"], onReward(play(["G1_15"], manor), "vida"));
