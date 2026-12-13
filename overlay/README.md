@@ -26,6 +26,12 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > también si lo lees ya en el Refugio del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
 > también se marcan a mano. Al
 > acabar el acto 6 dice «✓ Acto 6 hecho: campaña acabada. Ahora, los mapas.».
+> **Desde la 0.1.25 (13-12-2026)**, lo nuevo de la liga de la 1.0: en cada zona
+> donde Varric gana tropas lo dice («Tropas para Varric: Tumba restaurada
+> (Caballero errante): si encuentras la Espada del caballero…»), y en una misión
+> de Varric (`Conquerors_…`) pone su nombre en vez de «Fuera de la campaña».
+> Salen de `src/guides/conquerors.ts`, como las guías de la web. No se marcan:
+> el registro no dice cuándo se hacen.
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
 > cambia las tablas del acto 5 en adelante (`useInterludeTables` en

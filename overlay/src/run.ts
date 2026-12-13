@@ -1,4 +1,5 @@
 import type { GuideRoutePriority } from "../../src/guides/guide";
+import { missionAt, recruitNote } from "../../src/guides/conquerors";
 import { deathHelpOf, mapDeathHelp, mapsResistancePenalty, type DeathHelp } from "./deaths";
 import {
   BASE_CLASSES,
@@ -898,6 +899,9 @@ export function isRestPlace(code: string | null): boolean {
 export function outsideSentence(code: string | null): string {
   if (code && /^Hideout/i.test(code)) return "En tu guarida";
   if (code && /^Map/i.test(code)) return "En mapas";
+  // Las misiones de Varric de la liga de la 1.0 tienen su propia zona, fuera de la ruta.
+  const mission = missionAt(code);
+  if (mission) return `Misión de Varric: ${mission.name.es}`;
   return "Fuera de la campaña";
 }
 
@@ -1058,7 +1062,11 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     gems: step.gems ?? [],
     skip: step.skip ?? null,
     skipDone,
-    notes: ZONE_NOTES[progress.act]?.[step.zone] ?? [],
+    // Las tropas para Varric de la zona (liga de la 1.0): no van con las tablas de la 0.5.
+    notes: [
+      ...(ZONE_NOTES[progress.act]?.[step.zone] ?? []),
+      ...(INTERLUDES ? [] : [recruitNote(codesOfStep(progress.act, progress.index))].flatMap((note) => note ?? [])),
+    ],
     next: nextStep
       ? { zone: nextStep.zone, reward: nextStep.reward ?? null, ...(next?.back ? { back: stageName(next.act) } : {}) }
       : null,
