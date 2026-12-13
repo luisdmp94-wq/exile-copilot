@@ -164,10 +164,30 @@ export const AreaBeaconSchema = z
   .strict();
 export type AreaBeacon = z.infer<typeof AreaBeaconSchema>;
 
-/** Lo de un origen en un día: visitantes, áreas abiertas y usos. */
+/**
+ * Las guías de los actos. Desde el 13-12-2026 cada visita cuenta una vez cada
+ * acto cuya guía abre: «Actos» solo decía que alguien entró, no a cuál.
+ */
+export const VISIT_ACTS = ["acto-1", "acto-2", "acto-3", "acto-4", "acto-5", "acto-6"] as const;
+export type VisitAct = (typeof VISIT_ACTS)[number];
+
+export function isVisitAct(slug: string): slug is VisitAct {
+  return (VISIT_ACTS as readonly string[]).includes(slug);
+}
+
+export const ActBeaconSchema = z
+  .object({
+    act: z.enum(VISIT_ACTS),
+    source: z.enum(VISIT_SOURCES),
+  })
+  .strict();
+export type ActBeacon = z.infer<typeof ActBeaconSchema>;
+
+/** Lo de un origen en un día: visitantes, áreas abiertas, actos abiertos y usos. */
 export const SourceDaySchema = z.object({
   visitors: z.number().int(),
   areas: z.record(z.string(), z.number().int()),
+  acts: z.record(z.string(), z.number().int()).default({}),
   uses: z.record(z.string(), z.number().int()),
 });
 export type SourceDay = z.infer<typeof SourceDaySchema>;
@@ -181,6 +201,8 @@ export const StatsDaySchema = z.object({
   pages: z.record(z.string(), z.number().int()),
   uses: z.record(z.string(), z.number().int()),
   areas: z.record(z.string(), z.number().int()).default({}),
+  /** Guías de actos abiertas («acto-1»…). Vacío antes del 13-12-2026. */
+  acts: z.record(z.string(), z.number().int()).default({}),
   /** Lo mismo, separado por origen. Los días anterior a este cambio vienen vacíos. */
   bySource: z.record(z.string(), SourceDaySchema).default({}),
 });

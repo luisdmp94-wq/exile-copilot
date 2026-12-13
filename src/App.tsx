@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { ArrowRight, BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, Sprout } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardCheck, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, Sprout } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -199,7 +199,7 @@ function preloadHeavySections(): void {
 import { buildRecommendationMemory } from "@shared/journalMemory.js";
 import { pageLang, texts, useLang, useText } from "@/i18n/lang";
 import { CRAFTING_DECISION_TEXT } from "@/lib/craftingDecisionText";
-import { noCountChange, sendAreaBeacon } from "@/lib/visitBeacon";
+import { noCountChange, sendActBeacon, sendAreaBeacon } from "@/lib/visitBeacon";
 import { englishMentorCue } from "@/lib/contextualMentorEn";
 import {
   contextualMentorCue,
@@ -240,6 +240,40 @@ const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
  * La puerta al overlay: qué es, que está en pruebas y el botón que lleva a su
  * tarjeta en la guía. Sale en la portada y en la página del personaje.
  */
+/**
+ * Atajo grande de la portada sin personaje (13-12-2026): lo que promete el post
+ * de Reddit, a la vista bajo el Mentor y no plegado en «Más herramientas».
+ */
+function PortadaShortcut({
+  icon: Icon,
+  title,
+  hint,
+  testId,
+  onClick,
+}: {
+  icon: typeof BookOpen;
+  title: string;
+  hint: string;
+  testId: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="flex min-h-12 flex-col items-start gap-1 rounded-xl border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-3 sm:px-4"
+      data-testid={testId}
+      onClick={onClick}
+    >
+      <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold leading-snug text-foreground">{title}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground sm:text-sm">{hint}</span>
+      </span>
+      <ArrowRight className="hidden size-4 shrink-0 text-primary sm:block" aria-hidden="true" />
+    </button>
+  );
+}
+
 function OverlayDoorCard({
   title,
   testing,
@@ -416,7 +450,12 @@ const APP_TEXT = texts(
     doorZero: "Empiezo de cero",
     // «Primero enseña a usarla» (el hermano de Luis, 7-12-2026): qué va a pasar, en tres pasos cortos.
     doorZeroSteps: ["Dime tu clase y tu nivel.", "Te pinto tu camino en el árbol de pasivas.", "Pregúntale al Mentor lo que no entiendas."],
-    doorGuide: "Guía de tu acto",
+    // 13-12-2026: de 37 visitas de Reddit, 20 se fueron sin abrir nada. Lo que
+    // promete el post (guías y revisión) va a la vista, bajo el Mentor.
+    doorGuides: "Guías de los actos",
+    doorGuidesHint: "Ruta, recompensas y jefe, del acto 1 al 6.",
+    doorReview: "Revisa tu personaje",
+    doorReviewHint: "Las 3 cosas que más te frenan, en orden.",
     doorOverlay: "Overlay de Exile Copilot",
     doorOverlayTesting: "En pruebas",
     doorOverlayHook: "La guía de tu acto, encima del juego mientras juegas. Solo Windows.",
@@ -498,7 +537,10 @@ const APP_TEXT = texts(
     doorCharacter: "Show it my character",
     doorZero: "I'm starting from scratch",
     doorZeroSteps: ["Tell me your class and level.", "I'll draw your path on the passive tree.", "Ask the Mentor whatever you don't get."],
-    doorGuide: "Your act's guide",
+    doorGuides: "Act guides",
+    doorGuidesHint: "Route, rewards and boss, acts 1 to 6.",
+    doorReview: "Check your character",
+    doorReviewHint: "The 3 things holding you back most, in order.",
     doorOverlay: "Exile Copilot overlay",
     doorOverlayTesting: "In testing",
     doorOverlayHook: "Your act's guide, on top of the game while you play. Windows only, in Spanish for now.",
@@ -605,6 +647,10 @@ export default function App() {
   useEffect(() => {
     if (import.meta.env.PROD) sendAreaBeacon(tab);
   }, [tab]);
+  // Y qué acto (13-12-2026): «Actos» no decía a cuál entraba la gente.
+  useEffect(() => {
+    if (import.meta.env.PROD && tab === "guias") sendActBeacon(guideSlug);
+  }, [tab, guideSlug]);
   // Las áreas pesadas se descargan al visitarlas por primera vez y después
   // permanecen montadas para no perder formularios, selección ni sesiones.
   const [mountedWorkspaces, setMountedWorkspaces] = useState<Set<WorkspaceTab>>(
@@ -1367,6 +1413,39 @@ export default function App() {
     setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
     navigateWorkspace("guias");
     scrollToWhenPainted('[data-testid="ventanita"]');
+  };
+
+  // Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un enlace
+  // gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva a su
+  // tarjeta en la guía, donde los avisos van antes de la descarga. Mientras el
+  // overlay solo esté en español, en inglés baja al final de la portada.
+  const visitorOverlayCard = (
+    <OverlayDoorCard
+      title={t.doorOverlay}
+      testing={t.doorOverlayTesting}
+      hook={t.doorOverlayHook}
+      go={t.doorOverlayGo}
+      onOpen={openVentanita}
+      testId="portada-ventanita"
+      plain
+    />
+  );
+
+  /** Botón de la portada: la guía del acto 1, por la ruta. */
+  const openFirstActGuide = () => {
+    setGuideSlug(DEFAULT_GUIDE_SLUG);
+    setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+  };
+
+  /**
+   * Botón de la portada: la revisión rápida sin personaje vive plegada en «Más
+   * herramientas». Se despliega y se abre su formulario.
+   */
+  const openVisitorReview = () => {
+    setMoreToolsOpen(true);
+    window.dispatchEvent(new Event(OPEN_REVIEW_EVENT));
+    scrollToWhenPainted("#revision-rapida");
   };
 
   /** Abre el consejero completo de gemas, en Guías. */
@@ -2249,6 +2328,22 @@ export default function App() {
                     pendingQuestion={mentorQuickQuestion}
                   />
                 </MentorBriefing>
+                <div className="grid grid-cols-2 gap-3" data-testid="portada-atajos">
+                  <PortadaShortcut
+                    icon={BookOpen}
+                    title={t.doorGuides}
+                    hint={t.doorGuidesHint}
+                    testId="portada-guias"
+                    onClick={openFirstActGuide}
+                  />
+                  <PortadaShortcut
+                    icon={ClipboardCheck}
+                    title={t.doorReview}
+                    hint={t.doorReviewHint}
+                    testId="portada-revision"
+                    onClick={openVisitorReview}
+                  />
+                </div>
                 {/* 7-12-2026, el hermano de Luis en el móvil: no sabía por dónde
                     entrar. «Enseñarle mi personaje» era un enlace pequeño bajo la
                     primera pantalla. Quien empieza de cero tiene aquí su botón. */}
@@ -2276,18 +2371,7 @@ export default function App() {
                   <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 </button>
                 <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
-                {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
-                    enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
-                    a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
-                <OverlayDoorCard
-                  title={t.doorOverlay}
-                  testing={t.doorOverlayTesting}
-                  hook={t.doorOverlayHook}
-                  go={t.doorOverlayGo}
-                  onOpen={openVentanita}
-                  testId="portada-ventanita"
-                  plain
-                />
+                {lang === "es" && visitorOverlayCard}
                 <div className="fila-portada flex flex-wrap items-center gap-x-5 gap-y-2 !pt-2 text-sm" data-testid="portada-enlaces">
                   <button
                     type="button"
@@ -2299,17 +2383,6 @@ export default function App() {
                     }}
                   >
                     {t.doorCharacter}
-                  </button>
-                  <button
-                    type="button"
-                    className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    data-testid="portada-guia"
-                    onClick={() => {
-                      setGuideSlug(DEFAULT_GUIDE_SLUG);
-                      navigateWorkspace("guias");
-                    }}
-                  >
-                    {t.doorGuide}
                   </button>
                 </div>
                 <details
@@ -2371,6 +2444,8 @@ export default function App() {
                 <QuickReviewCard profile={null} />
                   </div>
                 </details>
+                {/* En inglés el overlay aún no sirve (solo está en español): al final. */}
+                {lang !== "es" && visitorOverlayCard}
               </div>
             ) : !hasProfile ? (
               // Restaurando el personaje guardado: ni bienvenida ni caso vacíos.

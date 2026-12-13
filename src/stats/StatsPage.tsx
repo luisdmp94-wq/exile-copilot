@@ -45,11 +45,26 @@ const AREA_LABELS: Record<string, string> = {
   guias: "Actos",
 };
 
-/** Por cada origen de los últimos 7 días: visitantes, qué áreas abren y qué usan. */
+const ACT_LABELS: Record<string, string> = {
+  "acto-1": "Acto 1",
+  "acto-2": "Acto 2",
+  "acto-3": "Acto 3",
+  "acto-4": "Acto 4",
+  "acto-5": "Acto 5",
+  "acto-6": "Acto 6",
+};
+
+/** Los actos en su orden (1 al 6), no por cuántos los abren: así se ve dónde se cae la gente. */
+function inActOrder(rows: Array<[string, number]>): Array<[string, number]> {
+  return [...rows].sort(([a], [b]) => a.localeCompare(b, "es", { numeric: true }));
+}
+
+/** Por cada origen de los últimos 7 días: visitantes, qué áreas y actos abren y qué usan. */
 function bySourceWeek(days: StatsDay[]): Array<{
   source: string;
   visitors: number;
   areas: Array<[string, number]>;
+  acts: Array<[string, number]>;
   uses: Array<[string, number]>;
 }> {
   const sources = new Set(days.flatMap((day) => Object.keys(day.bySource)));
@@ -58,9 +73,10 @@ function bySourceWeek(days: StatsDay[]): Array<{
       source,
       visitors: sum(days, (day) => day.bySource[source]?.visitors ?? 0),
       areas: sumRecord(days, (day) => day.bySource[source]?.areas ?? {}),
+      acts: inActOrder(sumRecord(days, (day) => day.bySource[source]?.acts ?? {})),
       uses: sumRecord(days, (day) => day.bySource[source]?.uses ?? {}),
     }))
-    .filter((row) => row.visitors > 0 || row.areas.length > 0 || row.uses.length > 0)
+    .filter((row) => row.visitors > 0 || row.areas.length > 0 || row.acts.length > 0 || row.uses.length > 0)
     .sort((a, b) => b.visitors - a.visitors);
 }
 
@@ -239,9 +255,18 @@ export function StatsPage() {
             <Breakdown title="Qué usan (7 días)" rows={sumRecord(week, (day) => day.uses)} labels={USE_LABELS} />
           </div>
 
+          <div className="mt-3 grid gap-3 sm:grid-cols-3" data-testid="estadisticas-actos">
+            <Breakdown
+              title="Qué acto abren (7 días)"
+              rows={inActOrder(sumRecord(week, (day) => day.acts))}
+              labels={ACT_LABELS}
+            />
+          </div>
+
           <p className="mt-2 text-xs text-muted-foreground">
             Desde el 23-11-2026 también se cuentan las recomendaciones del Mentor y PoB2 en el navegador (códigos
-            leídos en guías y revisión, cálculos y exportados). Antes no se veían.
+            leídos en guías y revisión, cálculos y exportados). Antes no se veían. Los actos se cuentan desde el
+            13-12-2026: cada visita cuenta una vez cada guía de acto que abre.
           </p>
 
           <section className="mt-3 rounded-xl border border-border bg-card p-4" data-testid="estadisticas-avisos">
@@ -313,6 +338,11 @@ export function StatsPage() {
                     <p className="text-muted-foreground">
                       Abren: <SourceRows rows={row.areas} labels={AREA_LABELS} />
                     </p>
+                    {row.acts.length > 0 && (
+                      <p className="text-muted-foreground">
+                        Actos: <SourceRows rows={row.acts} labels={ACT_LABELS} />
+                      </p>
+                    )}
                     <p className="text-muted-foreground">
                       Usan: <SourceRows rows={row.uses} labels={USE_LABELS} />
                     </p>

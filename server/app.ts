@@ -160,7 +160,7 @@ import {
   type PatchFeatureId,
 } from "../shared/patchCompatibility.js";
 import { auditRuntimeReadiness } from "./runtimeReadiness.js";
-import { readStats, recordArea, recordUse, recordVisit } from "./analytics.js";
+import { readStats, recordAct, recordArea, recordUse, recordVisit } from "./analytics.js";
 import { listFeedback, recordFeedback } from "./feedback.js";
 import { listUnanswered, recordUnanswered, unansweredReason } from "./mentorUnanswered.js";
 import { FeedbackReportSchema } from "../shared/feedback.js";
@@ -171,6 +171,7 @@ import { buildOverlayLink, overlaySyncIdentity } from "./overlay/overlayLink.js"
 import { encodeOverlayLink, isOverlaySyncToken } from "../shared/overlayLink.js";
 import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
+  ActBeaconSchema,
   AreaBeaconSchema,
   UseBeaconSchema,
   VISIT_OWNER_HEADER,
@@ -733,6 +734,17 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     try {
       const beacon = AreaBeaconSchema.parse(req.body);
       if (!looksLikeBot(req.get("user-agent"))) recordArea(db, beacon);
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /visit/act — esta visita abrió la guía de un acto, sin datos de la persona.
+  app.post("/visit/act", (req, res, next) => {
+    try {
+      const beacon = ActBeaconSchema.parse(req.body);
+      if (!looksLikeBot(req.get("user-agent"))) recordAct(db, beacon);
       res.status(204).end();
     } catch (err) {
       next(err);

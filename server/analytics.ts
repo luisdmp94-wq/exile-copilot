@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AreaBeacon, SourceDay, StatsDay, UsageEvent, VisitBeacon, VisitSource } from "../shared/visitStats.js";
+import type { ActBeacon, AreaBeacon, SourceDay, StatsDay, UsageEvent, VisitBeacon, VisitSource } from "../shared/visitStats.js";
 
 /**
  * Contador anónimo: una fila por día, tipo y etiqueta, con su número. No se
@@ -14,9 +14,11 @@ type Kind =
   | "pagina"
   | "uso"
   | "area"
+  | "acto"
   // Por origen: la etiqueta es «origen|cosa» («twitch|pieza-leida»).
   | "uso-origen"
-  | "area-origen";
+  | "area-origen"
+  | "acto-origen";
 
 export function applyAnalyticsSchema(db: DatabaseSync): void {
   db.exec(`
@@ -66,8 +68,14 @@ export function recordArea(db: DatabaseSync, beacon: AreaBeacon, now = new Date(
   bump(db, day, "area-origen", `${beacon.source}|${beacon.area}`);
 }
 
+export function recordAct(db: DatabaseSync, beacon: ActBeacon, now = new Date()): void {
+  const day = dayOf(now);
+  bump(db, day, "acto", beacon.act);
+  bump(db, day, "acto-origen", `${beacon.source}|${beacon.act}`);
+}
+
 function sourceDay(result: StatsDay, source: string): SourceDay {
-  result.bySource[source] ??= { visitors: 0, areas: {}, uses: {} };
+  result.bySource[source] ??= { visitors: 0, areas: {}, acts: {}, uses: {} };
   return result.bySource[source];
 }
 
@@ -90,6 +98,7 @@ export function readStats(db: DatabaseSync, days: number, now = new Date()): Sta
       pages: {},
       uses: {},
       areas: {},
+      acts: {},
       bySource: {},
     };
     for (const row of rows) {
@@ -104,11 +113,13 @@ export function readStats(db: DatabaseSync, days: number, now = new Date()): Sta
       else if (row.kind === "pagina") result.pages[row.label] = row.count;
       else if (row.kind === "uso") result.uses[row.label] = row.count;
       else if (row.kind === "area") result.areas[row.label] = row.count;
-      else if (row.kind === "uso-origen" || row.kind === "area-origen") {
+      else if (row.kind === "acto") result.acts[row.label] = row.count;
+      else if (row.kind === "uso-origen" || row.kind === "area-origen" || row.kind === "acto-origen") {
         const [source, thing] = row.label.split("|");
         if (!source || !thing) continue;
         const bucket = sourceDay(result, source);
-        (row.kind === "uso-origen" ? bucket.uses : bucket.areas)[thing] = row.count;
+        const target = row.kind === "uso-origen" ? bucket.uses : row.kind === "area-origen" ? bucket.areas : bucket.acts;
+        target[thing] = row.count;
       }
     }
     return result;
