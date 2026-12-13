@@ -638,7 +638,12 @@ describe("jugar con amigos o solo, nivel máximo y crafteo", () => {
     expect(answer).toContain("«Solo Self-Found»");
     expect(ask("can I play solo", "en")).toContain(GROUP_PLAY.solo.quote);
     // Lo que la respuesta afirma de las guías: ninguna línea pide ir en grupo.
-    const everyLine = [...guides!.es, ...guides!.en].flatMap((guide) => [...guide.blocks.flatMap((block) => block.lines), ...guide.route.map((step) => step.text)]);
+    // El bloque «Misiones de Varric» copia nombres del juego («Compañeros desertores», «Amigos de Kaimana»):
+    // son encuentros, no piden grupo. Su intro sí se mira.
+    const everyLine = [...guides!.es, ...guides!.en].flatMap((guide) => [
+      ...guide.blocks.flatMap((block) => (block.id === "varric" ? [block.intro] : block.lines)),
+      ...guide.route.map((step) => step.text),
+    ]);
     expect(everyLine.length).toBeGreaterThan(50);
     for (const line of everyLine) expect(line, line).not.toMatch(/\b(?:grupo|party|co-?op|cooperativo|amigos?|friends?|compañeros?|teammates?)\b/i);
   });

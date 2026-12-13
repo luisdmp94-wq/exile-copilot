@@ -10,6 +10,7 @@ import {
   ListChecks,
   Map as MapIcon,
   Shield,
+  Swords,
   Skull,
   Sparkles,
 } from "lucide-react";
@@ -138,6 +139,7 @@ const BLOCK_ICON: Record<string, typeof Skull> = {
   resistencias: Shield,
   mejoras: Coins,
   trampas: AlertTriangle,
+  varric: Swords,
 };
 
 /**
