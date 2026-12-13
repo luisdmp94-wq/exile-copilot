@@ -149,9 +149,9 @@ How I made it (rule 11):
 
 - I'm one player, not a studio. I design it and test it while playing. The code was written with a lot of help from AI coding assistants.
 
-- The advice comes from fixed rules and game data (poe2db, the official passive tree export, PoB2). In the mentor chat, an AI model (Groq) only words the answer: it can't recommend something the rules didn't produce. When it doesn't know, it says so.
+- The advice comes from fixed rules and game data (the game's own files, the official passive tree export, PoB2). In the mentor chat, an AI model (Groq) only words the answer: it can't recommend something the rules didn't produce. When it doesn't know, it says so.
 
-- The act guides were checked by hand against the wiki, poe2db and Maxroll. The sources are linked in each guide.
+- The act guides were checked by hand against the game files, the wiki and poe2db. The sources are linked in each guide.
 
 Things to know:
 
