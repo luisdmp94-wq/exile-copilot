@@ -12,6 +12,7 @@ import {
   SILENT_BOSSES,
   ZONE_NOTES,
   bossOf,
+  bossesOpenedBy,
   type RewardKind,
   type RewardRule,
 } from "./objectives";
@@ -317,6 +318,9 @@ export function leftInCampaign(
  * hablan no cuentan aquí: una casilla a mano que se olvida no debe mover la guía.
  * Tampoco la recompensa que el registro no puede ver (la 1.0 ya no avisa de la
  * mayoría): sin marcarla nadie, el paso no se queda esperando una tecla (13-12-2026).
+ * El jefe que se sabe muerto al entrar en la zona que abre (`opens`) cuenta solo ya
+ * marcado: entre matarlo y llegar allí (el rey del óxido: valle, bosque, enredo) no
+ * se sabe nada, y «Luego» no debe mandar otra vez a su zona.
  */
 export function stepReady(
   run: Pick<Run, "checked" | "bosses"> & Partial<Pick<Run, "hears">>,
@@ -327,9 +331,11 @@ export function stepReady(
   if (!step) return null;
   const key = stepKey(act, index);
   const rewardSeen = run.checked.includes(key) || rewardMarksItself({ hears: run.hears === true }, act, step.zone);
+  const sign = BOSS_SIGNS[act]?.[step.zone];
+  const bossDead = run.bosses.includes(key);
   const goals = [
     ...(step.reward && rewardSeen ? [run.checked.includes(key)] : []),
-    ...(BOSS_SIGNS[act]?.[step.zone] ? [run.bosses.includes(key)] : []),
+    ...(sign && (!sign.opens || bossDead) ? [bossDead] : []),
   ];
   return goals.length > 0 ? goals.every(Boolean) : null;
 }
@@ -356,11 +362,13 @@ function provenPickups(had: string[], act: number | null, code: string): string[
  * posterior se toma por un personaje nuevo. Con el personaje ya nombrado no
  * hace falta adivinar: puede volver allí sin perder su partida.
  */
-export function onArea(run: Run, code: string, level: number, guessNew = true): Run {
-  if (guessNew && isNewCharacter(run.progress, code)) {
+export function onArea(original: Run, code: string, level: number, guessNew = true): Run {
+  if (guessNew && isNewCharacter(original.progress, code)) {
     // El nivel se sabrá con su primera subida; hasta entonces, en blanco.
     return onArea(NEW_RUN, code, level);
   }
+  // Antes que nada: si esta zona solo se abre con un jefe muerto, ese jefe ya está hecho.
+  const run = onOpened(original, code);
   const act = actOfCode(code);
   const front = frontOf(run);
   const finished = campaignFinished(run);
@@ -575,6 +583,24 @@ export function rewardMarksItself(run: Pick<Run, "hears">, act: number, zone: st
   if (!rule) return false;
   if (INTERLUDES || run.hears || REWARD_SIGNS[act]?.[zone] || onlyPoints(rule)) return true;
   return rule.kinds?.includes("ascendencia") === true;
+}
+
+/**
+ * Entró en una zona que el juego solo abre con un jefe ya muerto (`opens`): el
+ * rey del óxido no dice nada al caer, pero sin él no se llega al enredo sombrío.
+ * Solo si el personaje pisó antes la zona de ese jefe: llegar por el portal de
+ * otro del grupo no dice nada de su propio jefe.
+ */
+function onOpened(run: Run, code: string): Run {
+  let bosses = run.bosses;
+  for (const { act, zone } of bossesOpenedBy(normalizeCode(code))) {
+    const index = routeOf(act).findIndex((step) => step.zone === zone);
+    if (index < 0) continue;
+    const key = stepKey(act, index);
+    if (bosses.includes(key) || !codesOfStep(act, index).some((seen) => run.visited.includes(seen))) continue;
+    bosses = [...bosses, key];
+  }
+  return bosses === run.bosses ? run : { ...run, bosses };
 }
 
 /** Se oyó la frase que solo se dice con el jefe de ese paso vencido, y estás en su zona. */
@@ -804,10 +830,11 @@ export interface StepView {
    */
   reward: { text: string; checked: boolean; auto: boolean; partial: string | null; where?: string } | null;
   /**
-   * El jefe de la zona. `auto`: el registro deja saber cuándo cae; si no, se marca a mano.
-   * `label`: «Jefe», u «Objetivo» cuando lo que se acaba no es un jefe.
+   * El jefe de la zona. `auto`: el registro deja saber cuándo cae; si no, el juego no avisa y
+   * solo cuenta si el jugador lo marca, sin que se le pida. `opens`: se sabe al entrar en esa
+   * zona (la que su muerte abre). `label`: «Jefe», u «Objetivo» cuando lo que se acaba no es un jefe.
    */
-  boss: { name: string; dead: boolean; auto: boolean; label: string; where?: string } | null;
+  boss: { name: string; dead: boolean; auto: boolean; label: string; opens?: string; where?: string } | null;
   /** Lo que se recoge aquí y hace falta más adelante (un trozo de mapa); se marca a mano. `count`: «2 de 4». */
   pickup: { text: string; got: boolean; count: string } | null;
   /** Este paso pide objetos de otros pasos y aún faltan: la frase que lo dice. Si no, null. */
@@ -1022,10 +1049,11 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
       ? `Esta isla solo se abre con los ${needed.of} trozos de mapa: llevas ${needed.got} marcado${needed.got === 1 ? "" : "s"}.`
       : null;
   // Lo que se marca a mano no frena la guía (volver a una zona sigue eligiendo
-  // bien el paso), pero «puedes seguir» no se dice con el trozo sin coger ni
-  // con el jefe que no habla sin marcar.
+  // bien el paso), pero «puedes seguir» no se dice con el trozo sin coger. El
+  // jefe del que el juego no avisa solo cuenta si el jugador lo marcó: sin
+  // marcar, ni se pide ni se da por muerto (13-12-2026, como las recompensas).
   const checkable = stepReady(run, progress.act, progress.index);
-  const byHand = [...(pickup ? [pickup.got] : []), ...(boss && !boss.auto ? [boss.dead] : [])];
+  const byHand = [...(pickup ? [pickup.got] : []), ...(boss && !boss.auto && boss.dead ? [true] : [])];
   const checked = byHand.length > 0 ? (checkable ?? true) && byHand.every(Boolean) : checkable;
   // El opcional marcado es lo único que hay que hacer en un paso sin nada más que comprobar:
   // entonces la zona está hecha. Sin marcar no cuenta: es opcional.

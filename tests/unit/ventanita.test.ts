@@ -771,8 +771,8 @@ describe("ventanita: trozos de mapa del acto 4", () => {
   it("con el trozo sin coger no dice «puedes seguir»", () => {
     const shrike = play([["G4_7", 52]]);
     expect(viewOf(shrike, "completa").ready).toBe(false);
-    // En esta isla hay además un jefe que no habla: hacen falta las dos casillas.
-    expect(viewOf(onTogglePickup(shrike), "completa").ready).toBe(false);
+    // En esta isla hay además un jefe del que el juego no avisa: no se pide (13-12-2026).
+    expect(viewOf(onTogglePickup(shrike), "completa").ready).toBe(true);
     expect(viewOf(onToggleBoss(shrike), "completa").ready).toBe(false);
     expect(viewOf(onToggleBoss(onTogglePickup(shrike)), "completa").ready).toBe(true);
   });
@@ -1124,7 +1124,9 @@ describe("ventanita: objetivos que se marcan solos", () => {
       }
       for (const [zone, sign] of Object.entries(BOSS_SIGNS[guide.act] ?? {})) {
         expect(steps.has(zone), zone).toBe(true);
-        expect(sign.lines.length).toBeGreaterThan(0);
+        // Sin frase, solo si la zona que su muerte abre es de su acto (13-12-2026).
+        expect(sign.lines.length + (sign.opens?.length ?? 0), zone).toBeGreaterThan(0);
+        for (const code of sign.opens ?? []) expect(actOfCode(code), code).toBe(guide.act);
         for (const [who, text] of sign.lines) {
           expect(cleanSpeech(text)).toBe(text);
           expect(bossSignOf(who, text)).toEqual({ act: guide.act, zone });
@@ -1315,24 +1317,25 @@ describe("ventanita: objetivos que se marcan solos", () => {
     expect(onToggleBoss(forest)).toBe(forest);
   });
 
-  it("los jefes que no hablan tienen casilla a mano, y con ella la zona dice «hecha»", () => {
-    const redVale = play(["G1_1", "G1_2", "G1_4", "G1_5"]);
-    expect(viewOf(redVale, "completa")).toMatchObject({
+  it("el jefe del que el juego no avisa no se pide; marcado a mano, la zona dice «hecha»", () => {
+    const burrow = play(["G1_1", "G1_2", "G1_3"]);
+    // Sin marcar no se da por muerto ni se espera: el paso no tiene nada que comprobar.
+    expect(viewOf(burrow, "completa")).toMatchObject({
       reward: null,
-      boss: { name: "el rey del óxido", dead: false, auto: false },
-      ready: false,
+      boss: { name: "el devorador", dead: false, auto: false },
+      ready: null,
     });
-    const dead = onToggleBoss(redVale);
+    const dead = onToggleBoss(burrow);
     expect(viewOf(dead, "completa")).toMatchObject({ boss: { dead: true }, ready: true });
-    expect(viewOf(onToggleBoss(dead), "completa").ready).toBe(false);
+    expect(viewOf(onToggleBoss(dead), "completa").ready).toBeNull();
     // Se guarda con la partida.
-    expect(sanitizeRun(JSON.parse(JSON.stringify(dead))).bosses).toEqual(["1:4"]);
+    expect(sanitizeRun(JSON.parse(JSON.stringify(dead))).bosses).toEqual(["1:2"]);
   });
 
-  it("la tecla Fin marca al jefe que no habla; donde no lo hay, la recompensa", () => {
-    const redVale = play(["G1_1", "G1_2", "G1_4", "G1_5"]);
-    expect(onMarkStep(redVale).bosses).toEqual(["1:4"]);
-    expect(onMarkStep(onMarkStep(redVale)).bosses).toEqual([]);
+  it("la tecla Fin marca al jefe que no avisa; donde no lo hay, la recompensa", () => {
+    const burrow = play(["G1_1", "G1_2", "G1_3"]);
+    expect(onMarkStep(burrow).bosses).toEqual(["1:2"]);
+    expect(onMarkStep(onMarkStep(burrow)).bosses).toEqual([]);
     // Las torres de Deshar: la resistencia se marca sola en el santuario; Fin es para Tor Gul.
     const spires = play(["G2_1", "G2_9_2"]);
     expect(viewOf(spires, "completa")).toMatchObject({ boss: { name: "Tor Gul, el Profanador", auto: false }, ready: false });
@@ -1346,12 +1349,12 @@ describe("ventanita: objetivos que se marcan solos", () => {
   });
 
   it("un jefe a mano sin marcar no mueve la guía: «Luego» no vuelve a su zona", () => {
-    // Pasó por El valle rojo sin marcar al rey del óxido y sigue adelante.
-    const onward = play(["G1_1", "G1_2", "G1_4", "G1_5", "G1_6"]);
-    expect(stepReady(onward, 1, 4)).toBeNull();
+    // Pasó por Lodazal sin marcar al devorador y sigue adelante.
+    const onward = play(["G1_1", "G1_2", "G1_3", "G1_4"]);
+    expect(stepReady(onward, 1, 2)).toBeNull();
     // De vuelta en Sierraclara, lo siguiente no es otra vez el valle.
     const back = play(["G1_2"], onward);
-    expect(viewOf(back, "completa").next?.zone).not.toBe("El valle rojo");
+    expect(viewOf(back, "completa").next?.zone).not.toBe("Lodazal");
   });
 
   it("cada jefe que no habla está en un paso de la guía que lo nombra, y no repite a uno que habla", () => {
@@ -1367,8 +1370,10 @@ describe("ventanita: objetivos que se marcan solos", () => {
         count += 1;
       }
     }
-    // 17 de los actos 1-4 y 5 de los interludios (Siora, Elzarah, Azmadi y Zelina y Zolin se marcan solos).
-    expect(count).toBe(22);
+    // 12 de los actos 1-4 y 5 de los interludios (Siora, Elzarah, Azmadi y Zelina y Zolin se marcan
+    // solos; el rey del óxido, el verdugo, Balbala, la reina de la inmundicia y Napuatzi, al entrar
+    // en la zona que su muerte abre).
+    expect(count).toBe(17);
   });
 
   it("un personaje nuevo empieza sin nada marcado", () => {

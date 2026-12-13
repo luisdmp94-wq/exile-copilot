@@ -24,7 +24,7 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > y el Cráneo de espíritu no se marcan (el juego no avisa), como casi todas en la 1.0. Si el juego
 > vuelve a escribir las demás, se marcan solas, y el libro de la Bestia
 > también si lo lees ya en el Refugio del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
-> también se marcan a mano. Al
+> dicen «el juego no avisa de su muerte» (desde la 0.1.28). Al
 > acabar el acto 6 dice «✓ Acto 6 hecho: campaña acabada. Ahora, los mapas.».
 > **Desde la 0.1.25 (13-12-2026)**, lo nuevo de la liga de la 1.0: en cada zona
 > donde Varric gana tropas lo dice («Tropas para Varric: Tumba restaurada
@@ -50,6 +50,22 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > pantalla; «Achivement stored» es una vez por cuenta). Única señal nueva
 > honrada: la «Voz del emperador» en la Prisión abandonada (6 de 6), pero su
 > mejora de frascos se puede cambiar y la guía no la cuenta como recompensa.
+> **Desde la 0.1.28 (13-12-2026)** los jefes que no hablan tampoco piden tecla.
+> Cinco cierran el paso de la historia y se marcan solos al entrar en la zona
+> que su muerte abre (`opens` en `BOSS_SIGNS`, solo si el personaje pisó antes
+> la zona del jefe): el rey del óxido → El enredo sombrío, el verdugo → Las
+> murallas de la mansión, Balbala → Las puertas de Halani (G2_3, no G2_3a, que
+> es la puerta de antes), la reina de la inmundicia → Templo de Kopec y
+> Napuatzi → Aggorat. Medido en su Client.txt: 51, 45, 51, 15 y 15 entradas, y
+> el jefe solo «seguía vivo» (volvía a hablar) cuando el personaje volvió en
+> grupo a ayudar a otro. En la 1.0, el rey y el verdugo, 2 de 2 cada uno. Entre
+> matarlo y llegar allí no se sabe nada: el paso no cuenta ese jefe para
+> «Luego». Los otros doce de los actos 1-4 y los de los actos 5 y 6 dicen «el
+> juego no avisa de su muerte»: no frenan la guía y su zona no lleva ✓ ni «Zona
+> hecha» salvo que el jugador los marque (Fin o clic). Ninguno dice una frase
+> solo al caer; la voz del personaje de la 1.0 («CharacterAudioEvents») sale al
+> azar; Alva en Jiquani habla antes de la pelea, no después. `LOG_FORMAT` 13:
+> la primera vez se repasa el registro entero y marca a los ya muertos.
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
 > cambia las tablas del acto 5 en adelante (`useInterludeTables` en
@@ -90,10 +106,13 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 - **El jefe de la zona**, cuando el registro deja saber que ha caído (15 de
   los jefes de los actos 1-4, y cuatro peleas de los interludios): su casilla
   también se marca sola.
-- **Los jefes que no hablan** (otros 17: el rey del óxido, el verdugo, Tor Gul,
-  la reina de la inmundicia, el prisionero…) tienen casilla a mano: **Fin** o
-  clic al matarlos, y la zona ya dice «Zona hecha». Fin funciona también con
-  la ventanita minimizada.
+- **Cinco jefes que no hablan** (el rey del óxido, el verdugo, Balbala, la
+  reina de la inmundicia y Napuatzi) se marcan solos al entrar en la zona que
+  su muerte abre: «se marca al entrar en El enredo sombrío».
+- **Los demás jefes que no hablan** (12 de los actos 1-4: el devorador, Tor
+  Gul, el prisionero…) dicen «el juego no avisa de su muerte». No se piden:
+  quien quiera puede marcarlos con **Fin** o clic, y entonces la zona dice
+  «Zona hecha». Fin funciona también con la ventanita minimizada.
 - **Los tres interludios**, tras el acto 4, siguen igual que un acto: arriba
   dice «Interludio 1 · paso 3 de 6» y, minimizada, «Holten · 4/6». Re Pág y
   Av Pág pasan de largo del acto 4 al interludio 1 y hasta el final del 3.

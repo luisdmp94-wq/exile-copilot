@@ -411,8 +411,10 @@ function draw(state: OverlayState): void {
   const missing = (outside || finished) && !state.problem && !replayText ? (view.restMissing ?? []) : [];
   // Lo que quedó sin coger atrás, mientras sigue en la campaña: un recordatorio fijo que se puede apagar.
   const pending = settings.pendingLine && !outside && !state.problem && !replayText && !state.showSummary ? view.pending : [];
-  // Queda una recompensa de la que el juego no avisa: la zona no lleva ✓, no se sabe si está.
-  const rewardOpen = view.reward !== null && !view.reward.checked && !view.reward.auto;
+  // Queda una recompensa o un jefe de los que el juego no avisa: la zona no lleva ✓, no se sabe si está.
+  const rewardOpen =
+    (view.reward !== null && !view.reward.checked && !view.reward.auto) ||
+    (view.boss !== null && !view.boss.dead && !view.boss.auto);
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
     pos.className = "";
@@ -598,7 +600,12 @@ function draw(state: OverlayState): void {
     const isBoss = view.boss.label === "Jefe";
     byId("jefe-etq").textContent = `${view.boss.label}:`;
     byId("jefe-nombre").textContent = view.boss.name;
-    const howMarked = view.boss.auto ? "se marca solo" : "pulsa Fin al matarlo";
+    // El que no avisa no se pide: quien quiera lo marca (Fin o la casilla), como las recompensas.
+    const howMarked = view.boss.auto
+      ? view.boss.opens
+        ? `se marca al entrar en ${view.boss.opens}`
+        : "se marca solo"
+      : "el juego no avisa de su muerte";
     // En una zona de paso: el jefe está en la siguiente, y se dice («en la Mansión de Ogham · se marca solo»).
     byId("jefe-nota").textContent = view.boss.dead
       ? isBoss
@@ -625,13 +632,17 @@ function draw(state: OverlayState): void {
   }
   // Una recompensa de la que el juego no avisa no se da por cogida ni se pide marcarla: se recuerda.
   const unknownReward = view.reward && !view.reward.checked && !view.reward.auto ? view.reward.text : null;
+  // Lo mismo con un jefe del que el juego no avisa, si lo demás del paso está hecho.
+  const unknownBoss = view.boss && !view.boss.dead && !view.boss.auto ? view.boss.name : null;
   setText(
     "hecho",
     view.ready !== true
       ? null
       : view.campaignDone
         ? guideEndTexts().done
-        : unknownReward
+        : unknownBoss
+          ? `✓ ${view.reward ? "Recompensa cogida" : "Hecho"}. Si ya has matado a ${unknownBoss}, puedes seguir.`
+          : unknownReward
           ? `✓ ${view.boss ? (view.boss.label === "Jefe" ? "Jefe muerto" : "Objetivo hecho") : "Hecho"}. Si ya tienes ${unknownReward}, puedes seguir.`
           : view.boss
             ? "✓ Zona hecha: puedes seguir."

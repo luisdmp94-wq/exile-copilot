@@ -15,11 +15,16 @@
  *    a su lado) dicen una frase SOLO al caer. Aquí van únicamente las que
  *    salen una vez por victoria y nunca antes. Los jefes que no hablan (o
  *    que solo gritan durante el combate) no están: no se puede saber. Esos
- *    van en `SILENT_BOSSES` y se marcan a mano.
+ *    van en `SILENT_BOSSES`: no se piden ni frenan la guía (13-12-2026), y
+ *    quien quiera puede marcarlos a mano.
  *    Las frases son las del juego en español; en otro idioma no se marcan.
+ * 3. Jefes que no dicen nada pero cierran el paso: la zona siguiente solo se
+ *    abre con ellos muertos (`opens`). Entrar en ella los marca.
  *
  * La clave es el texto `zone` del paso en la guía, como en `zones.ts`.
  */
+
+import { AREA_NAMES } from "./areaNames";
 
 export type RewardKind = "puntos" | "hielo" | "fuego" | "rayo" | "espiritu" | "vida" | "mana" | "otra" | "ascendencia";
 
@@ -205,6 +210,11 @@ export interface BossSign {
   label?: string;
   /** Quién lo dice y qué dice, tal cual sale en el registro (sin marcas). */
   lines: Array<[who: string, text: string]>;
+  /**
+   * Zonas que el juego solo abre con este jefe ya muerto: entrar en una lo marca,
+   * aunque al caer no diga nada. Solo cuenta si el personaje pisó antes la zona del jefe.
+   */
+  opens?: string[];
 }
 
 export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
@@ -213,6 +223,13 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       boss: "el molinero hinchado",
       lines: [["Mortimer", "¡Bien hecho! Por favor, pasa."]],
     },
+    // Los cinco jefes con `opens` no dicen nada al caer, pero la zona siguiente de la
+    // historia solo se abre con ellos muertos. Medido en el Client.txt de Luis
+    // (13-12-2026, dos años de partidas y la 1.0): entradas en esa zona tras pisar la del
+    // jefe, y en cuántas el jefe seguía vivo (volvía a hablar después a ese personaje).
+    // Valle rojo → El enredo sombrío: 51 entradas de 30 personajes, 0 con el rey vivo
+    // (1.0: 2 de 2).
+    "El valle rojo": { boss: "el rey del óxido", lines: [], opens: ["G1_6"] },
     "Cementerio de los eternos": {
       boss: "Lachlann del lamento eterno",
       lines: [["Lachlann del lamento eterno", "Juntos… al fin…"]],
@@ -221,6 +238,10 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       boss: "el rey de las nieblas",
       lines: [["El rey de las nieblas", "Nos volveremos a encontrar..."]],
     },
+    // Pueblo de Ogham → Las murallas de la mansión: 45 entradas de 24 personajes. En 4 el
+    // verdugo volvió a hablar, siempre porque el personaje volvió en grupo a ayudar a otro
+    // que aún no lo había matado (KidLaw el 31-8-2025, luffyaldur el 2-6-2026). 1.0: 2 de 2.
+    "Pueblo de Ogham": { boss: "el verdugo", lines: [], opens: ["G1_14"] },
     "Mansión de Ogham": {
       boss: "el conde Geonor",
       lines: [
@@ -238,6 +259,10 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Risu, Desertora faridun", "¡Que el viento te bendiga!"],
       ],
     },
+    // El pasaje de la traidora → Las puertas de Halani (G2_3; G2_3a es la misma puerta
+    // antes de Balbala, se pisa sin matarla): 51 entradas de 22 personajes, 1 con Balbala
+    // viva, en grupo.
+    "El pasaje de la traidora": { boss: "Balbala, la Traidora", lines: [], opens: ["G2_3"] },
     "Las puertas de Halani": {
       boss: "Jamanra, el Rey ascendido",
       lines: [["Jamanra, el Rey ascendido", "Acabaremos con esto, pero no hoy."]],
@@ -267,6 +292,10 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Doryani", "Mmm… El legado de los vaal debe ser protegido... Conozco un modo de contener a la Bestia."],
       ],
     },
+    // Ápice de la inmundicia → Templo de Kopec: 15 entradas de 8 personajes, 0 con la reina viva.
+    "Ápice de la inmundicia": { boss: "la reina de la inmundicia", lines: [], opens: ["G3_12"] },
+    // Utzaal → Aggorat: 15 entradas de 9 personajes, 0 con Napuatzi vivo.
+    "Utzaal (pasado)": { boss: "Napuatzi la Víbora", lines: [], opens: ["G3_16"] },
   },
   4: {
     "Bahía de las anclas y El final del viaje": {
@@ -312,26 +341,33 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
 };
 
 /**
- * Jefes que no dicen nada al caer: el registro no deja saber si han muerto.
- * Tienen casilla igual, pero se marca a mano (clic o tecla Fin). Sin eso, sus
- * zonas nunca decían «Zona hecha».
+ * Jefes de los que el registro no deja saber si han muerto: no dicen nada al
+ * caer y la zona siguiente se abre igual (o no se ha podido medir). Desde el
+ * 13-12-2026 no se piden ni frenan la guía, como las recompensas de las que la
+ * 1.0 no avisa: dicen «el juego no avisa de su muerte», y quien quiera puede
+ * marcarlos (clic o tecla Fin). Sin marcar, su zona no dice «Zona hecha».
+ *
+ * Buscado en el Client.txt de Luis (13-12-2026, dos años y la 1.0): ninguno dice
+ * una frase solo al morir (sus gritos salen también peleando); la voz del
+ * personaje («CharacterAudioEvents», solo 1.0) sale al azar y nunca con estos.
+ * Con zona siguiente que NO depende de ellos (se entra sin pisar la suya): el
+ * devorador, Ekbab, Mektul. Mudos, sin forma de contar si seguían vivos:
+ * Matajefes, Zalmarath, Tor Gul, Xyclucian, Zicoatl (Alva habla ANTES de la
+ * pelea), el azote de los cielos y Torvian. Krutog y el prisionero hablan, pero
+ * sus islas no abren nada. Los de los actos 5 y 6 aún no salen en un registro.
  *
  * Solo van los jefes de la zona que el paso nombra. No están los opcionales
  * (el Horror de espinas, la bestia ciega…) ni los que sueltan la recompensa
- * para siempre del paso (Beira, el cuervo repicador, Kabala, Quijada negra…):
- * de esos ya avisa la recompensa al recibirla.
+ * para siempre del paso (Beira, el cuervo repicador, Kabala, Quijada negra…).
  *
  * El nombre es el del texto del paso; la clave, su `zone`, como arriba.
  */
 export const SILENT_BOSSES: Record<number, Record<string, string>> = {
   1: {
     Lodazal: "el devorador",
-    "El valle rojo": "el rey del óxido",
-    "Pueblo de Ogham": "el verdugo",
   },
   2: {
     "Alrededores del Vastiri": "Matajefes",
-    "El pasaje de la traidora": "Balbala, la Traidora",
     "Páramo de los mastodontes y La llanura de huesos": "Ekbab, Montura ancestral",
     "La gruta del titán": "Zalmarath, el Coloso",
     "Las torres de Deshar": "Tor Gul, el Profanador",
@@ -340,8 +376,6 @@ export const SILENT_BOSSES: Record<number, Record<string, string>> = {
     "Yermo infestado y Humedales de las quimerinas": "Xyclucian, la Quimera",
     "Santuario de Jiquani": "Zicoatl, Guardián del núcleo",
     "La cámara fundida": "Mektul, el Maestro de la forja",
-    "Ápice de la inmundicia": "la reina de la inmundicia",
-    "Utzaal (pasado)": "Napuatzi la Víbora",
   },
   4: {
     "Isla del clan y Madrigueras volcánicas": "Krutog, Señor del clan",
@@ -534,13 +568,27 @@ export function useInterludeTables(on: boolean): void {
 
 /**
  * El jefe de un paso, si tiene casilla. `auto`: el registro lo marca solo al
- * oír su frase; si no, se marca a mano.
+ * oír su frase o, si lleva `opens`, al entrar en la zona que su muerte abre
+ * (su nombre); si no, el juego no avisa y solo cuenta si se marca a mano.
  */
-export function bossOf(act: number, zone: string): { name: string; auto: boolean; label: string } | null {
+export function bossOf(
+  act: number,
+  zone: string,
+): { name: string; auto: boolean; label: string; opens?: string } | null {
   const sign = BOSS_SIGNS[act]?.[zone];
-  if (sign) return { name: sign.boss, auto: true, label: sign.label ?? "Jefe" };
+  if (sign) {
+    const opens = sign.opens?.[0];
+    return { name: sign.boss, auto: true, label: sign.label ?? "Jefe", ...(opens ? { opens: AREA_NAMES[opens] ?? opens } : {}) };
+  }
   const silent = SILENT_BOSSES[act]?.[zone];
   return silent ? { name: silent, auto: false, label: "Jefe" } : null;
+}
+
+const OPENS_INDEX = new Map<string, Array<{ act: number; zone: string }>>();
+
+/** Los jefes que tienen que estar muertos para que el juego abra esta zona. */
+export function bossesOpenedBy(code: string): Array<{ act: number; zone: string }> {
+  return OPENS_INDEX.get(code) ?? [];
 }
 
 /**
@@ -563,9 +611,11 @@ const fold = (text: string) => text.replace(/…/g, "...").toLowerCase();
 const SIGN_INDEX = new Map<string, { act: number; zone: string }>();
 function indexSigns(): void {
   SIGN_INDEX.clear();
+  OPENS_INDEX.clear();
   for (const [act, table] of Object.entries(BOSS_SIGNS)) {
     for (const [zone, sign] of Object.entries(table)) {
       for (const [who, text] of sign.lines) SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone });
+      for (const code of sign.opens ?? []) OPENS_INDEX.set(code, [...bossesOpenedBy(code), { act: Number(act), zone }]);
     }
   }
 }

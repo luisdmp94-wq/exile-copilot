@@ -60,9 +60,10 @@ const KEYS =
  * personaje ya pisó los mapas, para avisar de sus resistencias solo la primera vez; 11: se apunta
  * hasta dónde llegó cada personaje, para que volver atrás no mueva la guía de
  * sitio, y al entrar al juego la primera zona dice con quién se juega; 12: un premio de
- * puntos de pasiva ya no hace creer que el juego avisa de todas las recompensas, como en la 1.0).
+ * puntos de pasiva ya no hace creer que el juego avisa de todas las recompensas, como en la 1.0;
+ * 13: entrar en la zona que solo se abre con un jefe muerto marca a ese jefe).
  */
-const LOG_FORMAT = 12;
+const LOG_FORMAT = 13;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */
