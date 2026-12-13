@@ -238,6 +238,7 @@ function mergeRuns(mine: Run, strayed: Run): Run {
     charLevel: mine.charLevel,
     className: mine.className,
     hears: mine.hears || strayed.hears,
+    ...(mine.hearsPoints || strayed.hearsPoints ? { hearsPoints: true } : {}),
   });
 }
 

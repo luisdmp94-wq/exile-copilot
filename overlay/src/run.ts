@@ -11,6 +11,7 @@ import {
   ZONE_NOTES,
   bossOf,
   type RewardKind,
+  type RewardRule,
 } from "./objectives";
 import {
   FIRST_ACT,
@@ -76,8 +77,18 @@ export interface Run {
   charLevel: number | null;
   /** La clase que dice la última subida de nivel («Bruja», «Liche»). */
   className: string | null;
-  /** El registro ha dicho alguna recompensa de este personaje: si una no consta, es que no la tiene. */
+  /**
+   * El registro ha dicho alguna recompensa de este personaje que no son puntos de pasiva
+   * (resistencia, vida, espíritu…): el juego avisa de todas, y si una no consta, es que no la tiene.
+   * Así era hasta la 0.5.
+   */
   hears: boolean;
+  /**
+   * El registro ha dicho algún premio de puntos de pasiva de este personaje. La 1.0 sigue
+   * escribiendo esos («Has recibido 2 puntos de habilidad pasiva de set de armas»), pero no
+   * los demás: esto solo dice que no consta un premio de puntos, nada del resto.
+   */
+  hearsPoints?: boolean;
   leftBehind: LeftBehind | null;
   /** Acaba de pasar de acto (o al interludio 1): cuánto le baja la resistencia. Se va solo tras unas zonas. */
   resistDrop?: ResistDrop | null;
@@ -227,15 +238,23 @@ const RESIST_DROP_ZONES = 3;
 
 const stepKey = (act: number, index: number) => `${act}:${index}`;
 
+/** La recompensa del paso son solo puntos de pasiva: el juego avisa de esos también en la 1.0. */
+function onlyPoints(rule: RewardRule): boolean {
+  const kinds = rule.kinds ?? [];
+  return rule.anyIn === undefined && kinds.length > 0 && kinds.every((kind) => kind === "puntos");
+}
+
 /**
  * ¿Se sabría si este personaje tiene la recompensa del paso? Sí cuando el
  * juego la anuncia con un mensaje y el registro ya ha dicho alguna de las
  * suyas. La ascendencia no cuenta: solo se nota si se le ve cambiar de clase.
+ * Con solo premios de puntos oídos (la 1.0), solo se saben los de puntos.
  */
-function wouldBeKnown(run: Pick<Run, "hears">, act: number, zone: string): boolean {
+function wouldBeKnown(run: Pick<Run, "hears" | "hearsPoints">, act: number, zone: string): boolean {
   const rule = REWARD_RULES[act]?.[zone];
-  if (!rule || !run.hears) return false;
-  return rule.anyIn !== undefined || (rule.kinds ?? []).some((kind) => kind !== "ascendencia");
+  if (!rule) return false;
+  if (run.hears) return rule.anyIn !== undefined || (rule.kinds ?? []).some((kind) => kind !== "ascendencia");
+  return run.hearsPoints === true && onlyPoints(rule);
 }
 
 /**
@@ -243,7 +262,7 @@ function wouldBeKnown(run: Pick<Run, "hears">, act: number, zone: string): boole
  * y, cuando se sabe, las que pisaste sin llevarte la recompensa.
  */
 export function missedRewards(
-  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial" | "signs">>,
+  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "hearsPoints" | "partial" | "signs">>,
   act: number,
   /** Solo hasta este paso: lo de más adelante aún no se ha dejado. Sin él, el acto entero. */
   upTo?: number,
@@ -272,7 +291,7 @@ export function missedRewards(
  * interludio), todo.
  */
 export function leftInCampaign(
-  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "partial" | "signs">>,
+  run: Pick<Run, "visited" | "checked" | "hears"> & Partial<Pick<Run, "hearsPoints" | "partial" | "signs">>,
 ): Array<{ act: number; zone: string; reward: string }> {
   const visited = new Set(run.visited);
   const acts = Array.from({ length: LAST_ACT - FIRST_ACT + 1 }, (_, offset) => FIRST_ACT + offset).filter((act) =>
@@ -382,7 +401,7 @@ export function onArea(run: Run, code: string, level: number, guessNew = true): 
     // De un tramo que el registro no vio (se cortó, otro equipo) no se afirma nada.
     const known = leftAct < LAST_STORY_ACT || actSeen({ visited }, leftAct);
     const items = known
-      ? missedRewards({ visited, checked: run.checked, hears: run.hears, partial: run.partial, signs: run.signs }, leftAct)
+      ? missedRewards({ visited, checked: run.checked, hears: run.hears, hearsPoints: run.hearsPoints, partial: run.partial, signs: run.signs }, leftAct)
       : [];
     leftBehind = items.length > 0 ? { act: leftAct, items, zonesLeft: LEFT_BEHIND_ZONES } : null;
   }
@@ -473,16 +492,18 @@ export function onReward(run: Run, kind: RewardKind): Run {
     sameKind.find((item) => item.codes.some((code) => visited.has(code))) ??
     sameKind[0] ??
     (kind === "puntos" ? undefined : open.find((item) => item.rule.anyIn?.includes(area)));
-  if (!pick) return run.hears ? run : { ...run, hears: true };
+  // Un premio de puntos solo dice que el juego avisa de los puntos: la 1.0 calla los demás.
+  const heard: Partial<Run> = kind === "puntos" ? { hearsPoints: true } : { hears: true };
+  if (!pick) return (kind === "puntos" ? run.hearsPoints : run.hears) ? run : { ...run, ...heard };
   const key = stepKey(pick.act, pick.index);
   const times = pick.rule.times ?? 1;
-  if (times === 1) return { ...run, hears: true, checked: [...run.checked, key] };
+  if (times === 1) return { ...run, ...heard, checked: [...run.checked, key] };
   // Llega en varias entregas (los tres tatuajes): se cuenta cada mensaje y
   // solo el último la da por cogida. Caso real (24-11-2026): con el primer
   // tatuaje la ventanita decía que ya estaban los tres.
   const partial = { ...run.partial, [key]: (run.partial[key] ?? 0) + 1 };
   const got = deliveries({ partial, signs: run.signs }, pick.act, pick.index);
-  return { ...run, hears: true, partial, checked: got >= times ? [...run.checked, key] : run.checked };
+  return { ...run, ...heard, partial, checked: got >= times ? [...run.checked, key] : run.checked };
 }
 
 /**
@@ -536,13 +557,14 @@ export function rewardProgress(
 
 /**
  * ¿Se marca sola la recompensa de este paso? Hasta la 0.5, todas las de la tabla (el juego
- * avisaba al darlas); en la 1.0, solo la ascendencia y las que tienen frase. Si el registro
- * ya ha dicho alguna recompensa de este personaje, el juego vuelve a avisar: todas.
+ * avisaba al darlas); en la 1.0, los puntos de pasiva (aún los avisa), la ascendencia y las
+ * que tienen frase. Si el registro ya ha dicho de este personaje una recompensa que no son
+ * puntos, el juego vuelve a avisar de todo: todas.
  */
 export function rewardMarksItself(run: Pick<Run, "hears">, act: number, zone: string): boolean {
   const rule = REWARD_RULES[act]?.[zone];
   if (!rule) return false;
-  if (INTERLUDES || run.hears || REWARD_SIGNS[act]?.[zone]) return true;
+  if (INTERLUDES || run.hears || REWARD_SIGNS[act]?.[zone] || onlyPoints(rule)) return true;
   return rule.kinds?.includes("ascendencia") === true;
 }
 
@@ -707,6 +729,7 @@ export function sanitizeRun(value: unknown): Run {
     charLevel: level(raw.charLevel),
     className: typeof raw.className === "string" ? raw.className : null,
     hears: raw.hears === true,
+    ...(raw.hearsPoints === true ? { hearsPoints: true } : {}),
     ...(raw.mapsSeen === true ? { mapsSeen: true } : {}),
     ...(strings(raw.atlas).length > 0 ? { atlas: strings(raw.atlas).slice(0, 60) } : {}),
     ...(validFront(raw.front) ? { front: { act: raw.front.act, index: raw.front.index } } : {}),

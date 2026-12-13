@@ -7,7 +7,10 @@
  * 1. Recompensas para siempre: hasta la 0.5 el juego escribía un mensaje al
  *    recibirlas («Exiliada ha recibido +10% a la resistencia al
  *    [Resistances|hielo].»; en inglés «You have received…»). Desde la 1.0
- *    (11-12-2026) no escribe nada: lo que aún se nota va en `REWARD_SIGNS`.
+ *    (11-12-2026) solo lo escribe con los puntos de pasiva («Has recibido 2
+ *    puntos de habilidad pasiva de set de armas», visto el 12-12 tras el cuervo
+ *    repicador y el laúd de Una); de lo demás, nada: lo que aún se nota va en
+ *    `REWARD_SIGNS`.
  * 2. Jefes: el registro no dice «jefe muerto», pero algunos jefes (o alguien
  *    a su lado) dicen una frase SOLO al caer. Aquí van únicamente las que
  *    salen una vez por victoria y nunca antes. Los jefes que no hablan (o
@@ -83,7 +86,7 @@ export const REWARD_RULES: Record<number, Record<string, RewardRule>> = {
 
 /**
  * Recompensas que se notan sin el mensaje «ha recibido», que la 1.0 ya no
- * escribe: frases que el juego dice al terminar la prueba que la da, segundos
+ * escribe (salvo con los puntos de pasiva): frases que el juego dice al terminar la prueba que la da, segundos
  * antes de darla. Cada frase es una entrega (`part`): oírla dos veces no
  * cuenta dos.
  *
@@ -101,9 +104,9 @@ export const REWARD_RULES: Record<number, Record<string, RewardRule>> = {
  *
  * Las demás no dejan nada propio: el jefe que la suelta solo grita peleando
  * (Beira, Kabala, Quijada negra, Ignagduk: esas frases salen también en los
- * intentos perdidos), no habla (el cuervo repicador, Tor Gul…), o la entrega un
- * PNJ y sus diálogos no van al registro (Una, Servi, Kaimana, los libros del
- * pueblo). El rey de las nieblas dice «Nos volveremos a encontrar...» en 17
+ * intentos perdidos), no habla (Tor Gul…), o la entrega un PNJ y sus diálogos
+ * no van al registro (Servi, Kaimana). Las de puntos de pasiva (el cuervo
+ * repicador, Una, los libros del pueblo) no hacen falta aquí: su mensaje sigue. El rey de las nieblas dice «Nos volveremos a encontrar...» en 17
  * visitas: en 3 el espíritu no llegó nunca. Contar pasivas asignadas tampoco
  * sirve: en el registro salen más de las que dan los niveles y las recompensas.
  * Esas se marcan a mano (Fin o clic).

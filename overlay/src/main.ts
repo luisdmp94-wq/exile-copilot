@@ -59,9 +59,10 @@ const KEYS =
  * subido de nivel, y una muerte tuya dice quién juega; 10: se apunta si el
  * personaje ya pisó los mapas, para avisar de sus resistencias solo la primera vez; 11: se apunta
  * hasta dónde llegó cada personaje, para que volver atrás no mueva la guía de
- * sitio, y al entrar al juego la primera zona dice con quién se juega).
+ * sitio, y al entrar al juego la primera zona dice con quién se juega; 12: un premio de
+ * puntos de pasiva ya no hace creer que el juego avisa de todas las recompensas, como en la 1.0).
  */
-const LOG_FORMAT = 11;
+const LOG_FORMAT = 12;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */

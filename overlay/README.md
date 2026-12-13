@@ -19,11 +19,11 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > (`G5_…`, `G6_…`, y sus pueblos `G5_town` y `G6_town`) salen de la tabla de
 > zonas de los archivos del juego 1.0, no de un Client.txt. Al llegar a cada
 > acto avisa de su resistencia (−40 % y −50 %) y de lo que te dejaste en el
-> anterior. Sus recompensas para siempre (vial de vida, Cráneo de espíritu,
-> cuatro libros de 2 puntos) se marcan a mano (Fin), como casi todas en la
-> 1.0, que ya no escribe «ha recibido». Si el juego vuelve a escribirlo, se
-> marcan solas, y el libro de la Bestia también si lo lees ya en el Refugio
-> del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
+> anterior. De sus recompensas para siempre, los cuatro libros de 2 puntos se
+> marcan solos (la 1.0 aún escribe «Has recibido 2 puntos…»); el vial de vida
+> y el Cráneo de espíritu, a mano (Fin), como casi todas en la 1.0. Si el juego
+> vuelve a escribir las demás, se marcan solas, y el libro de la Bestia
+> también si lo lees ya en el Refugio del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
 > también se marcan a mano. Al
 > acabar el acto 6 dice «✓ Acto 6 hecho: campaña acabada. Ahora, los mapas.».
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
@@ -51,14 +51,18 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
   pega. En la vista compacta las frases van seguidas, en dos líneas.
 - **La recompensa para siempre** del paso («Para siempre: +10 % resistencia al hielo»)
   con una casilla. Hasta la 0.5 **se marcaba sola** porque el juego escribía
-  que la habías recibido; desde la 1.0 (11-12-2026) ya no lo escribe, y solo
-  se marcan solas las que dejan otra señal: tu primera ascendencia (tu clase
+  que la habías recibido; desde la 1.0 (11-12-2026) solo lo escribe con los
+  puntos de pasiva («Has recibido 2 puntos de habilidad pasiva de set de
+  armas»: el cuervo repicador, Una, los libros), que siguen marcándose solos.
+  De las demás, solo se marcan solas las que dejan otra señal: tu primera ascendencia (tu clase
   cambia, «Exploradora» → «Rastreadora», en la siguiente subida de nivel), los
   tres tatuajes de Salones de los muertos (Hinekora cierra cada prueba con su
   frase) y La prueba de los ancestros (Navali te recibe en la sala de
   Hinekora). Las demás dicen «pulsa Fin al cogerla»: se marcan a mano (**Fin**
-  o clic). Si el juego vuelve a escribir el mensaje, el overlay lo nota con el
-  primero y todas vuelven a marcarse solas.
+  o clic). Si el juego vuelve a escribir el mensaje de una que no sean puntos,
+  el overlay lo nota con el primero y todas vuelven a marcarse solas. Un
+  mensaje de puntos no basta (la 0.1.22 y la 0.1.23 sí lo tomaban por eso, y
+  entonces decían «se marca sola» y «te dejaste…» de resistencias cogidas).
 - **El jefe de la zona**, cuando el registro deja saber que ha caído (15 de
   los jefes de los actos 1-4, y cuatro peleas de los interludios): su casilla
   también se marca sola.
@@ -435,7 +439,7 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   igual en cualquier idioma), la subida de nivel («Exiliada (Liche) es ahora
   nivel 51» o «is now level»), el mensaje de una recompensa recibida («ha
   recibido +10% a la resistencia al hielo» o «You have received…»; la 1.0 ya
-  no lo escribe), unas pocas frases que ciertos personajes del juego dicen
+  solo lo escribe con los puntos de pasiva), unas pocas frases que ciertos personajes del juego dicen
   solo al caer un jefe o al dar una recompensa,
   la vuelta a la pantalla de entrada, quién se une o sale de tu zona y cuándo
   muere tu personaje («Fulano ha muerto.» o «has been slain»). El
@@ -618,7 +622,8 @@ solo sale cuando hay una versión publicada.
   pasivas asignadas no cuadran con niveles y recompensas.
 - En la 1.0, lo que pisaste sin marcar no se da por perdido («te dejaste…»,
   «Pendiente»): el registro ya no puede saber si lo cogiste. Solo se avisa de
-  las zonas clave que no pisaste.
+  las zonas clave que no pisaste, y de los premios de puntos que pisaste sin
+  cogerlos, si el registro ya ha dicho alguno de puntos de ese personaje.
 - Con dos libros de 2 puntos en el mismo acto, si usas los dos en el pueblo
   puede marcar primero el otro; al usar el segundo quedan bien los dos.
 - Las islas del acto 4 se hacen en cualquier orden; el resumen las ordena

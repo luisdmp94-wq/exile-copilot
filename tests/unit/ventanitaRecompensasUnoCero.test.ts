@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_ROSTER, onLog, type Roster } from "../../overlay/src/characters";
 import { parseLine } from "../../overlay/src/clientLog";
 import { INTERLUDES, codesOfStep, routeOf } from "../../overlay/src/progress";
-import { leftInCampaign, missedRewards, rewardMarksItself, rewardProgress, sanitizeRun, viewOf } from "../../overlay/src/run";
+import { leftInCampaign, missedRewards, rewardMarksItself, rewardProgress, rewardRows, sanitizeRun, viewOf } from "../../overlay/src/run";
 
 /**
  * Desde la 1.0 (11-12-2026) el juego no escribe «Fulano ha recibido…» al dar una
  * recompensa para siempre. Comprobado en el Client.txt de Luis: Redention mató a
  * Beira el 12-12 a las 02:35, ganó la resistencia según su hoja y el registro no
- * dice nada. Lo que aún se nota son frases de Hinekora y Navali en el acto 4.
- * Las líneas de aquí son copias de su registro (1.0 y 0.5).
+ * dice nada. Lo que aún se nota son frases de Hinekora y Navali en el acto 4,
+ * y los premios de puntos de pasiva, que sí siguen escribiéndose («Has recibido
+ * 2 puntos…», el 12-12 a las 13:50 tras el cuervo repicador y a las 14:40 al
+ * darle el laúd a Una). Las líneas de aquí son copias de su registro (1.0 y 0.5).
  */
 
 const line = (time: string, text: string) => `2026/12/12 ${time} 51795953 3ef23181 [INFO Client 38348] ${text}`;
@@ -27,6 +29,14 @@ const at = (act: number, zone: string) => routeOf(act).findIndex((step) => step.
 const HALLS = at(4, "Salones de los muertos");
 const ANCESTORS = at(4, "La prueba de los ancestros");
 const CLEARFELL = at(1, "Sierraclara");
+const HUNTING = at(1, "Terrenos de caza");
+const FARMLANDS = at(1, "Tierras de cultivo de Ogham");
+
+// Las dos líneas que escribe la 1.0 con cada premio de puntos, tal cual.
+const POINTS = [
+  line("13:50:04", ": Has recibido 2 puntos de habilidades pasivas."),
+  line("13:50:04", ": Has recibido 2 puntos de habilidad pasiva de set de armas."),
+];
 
 const TRIAL_ENDS = [
   "El ciclo de la vida continúa. El viajero solitario sigue avanzando.",
@@ -133,5 +143,76 @@ describe("recompensas en la 1.0, sin el mensaje «ha recibido»", () => {
     const saved = sanitizeRun(JSON.parse(JSON.stringify(one.run)));
     expect(saved.signs).toEqual(one.run.signs);
     expect(rewardProgress(saved, 4, HALLS)).toEqual({ got: 1, of: 3 });
+  });
+});
+
+describe("premios de puntos en la 1.0: el juego aún los escribe", () => {
+  // Redention pisa Sierraclara (Beira: sin mensaje) y mata al cuervo repicador.
+  const crowbell = () =>
+    feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(2, "G1_2"), area(15, "G1_town"), area(10, "G1_11"), ...POINTS]);
+
+  it("se marcan solos y lo dicen desde el principio", () => {
+    expect(rewardMarksItself({ hears: false }, 1, "Terrenos de caza")).toBe(true);
+    expect(rewardMarksItself({ hears: false }, 1, "Tierras de cultivo de Ogham")).toBe(true);
+    expect(rewardMarksItself({ hears: false }, 5, "La gran arena")).toBe(true);
+    const before = feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(10, "G1_11")]);
+    expect(viewOf(before.run, "completa").reward).toMatchObject({ checked: false, auto: true });
+  });
+
+  it("el cuervo repicador: las dos líneas marcan su premio una vez", () => {
+    const run = crowbell().run;
+    expect(run.checked).toContain(`1:${HUNTING}`);
+    expect(run.checked.filter((key) => key.startsWith("1:"))).toEqual([`1:${HUNTING}`]);
+  });
+
+  it("un premio de puntos no hace creer que el juego avisa de los demás", () => {
+    const run = crowbell().run;
+    expect(run.hears).toBe(false);
+    expect(run.hearsPoints).toBe(true);
+    // Sierraclara sigue diciendo «pulsa Fin», no «se marca sola».
+    expect(rewardMarksItself(run, 1, "Sierraclara")).toBe(false);
+    // Y la resistencia de Beira no se da por dejada: puede que la cogiera.
+    expect(missedRewards(run, 1).map((item) => item.zone)).not.toContain("Sierraclara");
+    expect(leftInCampaign(run).map((item) => item.zone)).not.toContain("Sierraclara");
+    expect(rewardRows(run, 1).find((row) => row.zone === "Sierraclara")?.state).toBe("pisada");
+  });
+
+  it("al volver a Sierraclara tras el cuervo, su recompensa sigue a mano", () => {
+    const back = feed([area(2, "G1_2")], crowbell());
+    expect(viewOf(back.run, "completa").reward).toMatchObject({ checked: false, auto: false });
+  });
+
+  it("con un premio de puntos oído, otro de puntos pisado y sin coger sí se echa en falta", () => {
+    // Pisa Terrenos de caza sin matar al cuervo; luego Una le da los puntos del laúd en el pueblo.
+    const run = feed([
+      area(1, "G1_1"),
+      level("Redention", "Exploradora", 2),
+      area(10, "G1_11"),
+      area(12, "G1_13_1"),
+      area(15, "G1_town"),
+      ...POINTS,
+    ]).run;
+    expect(run.checked).toContain(`1:${FARMLANDS}`);
+    expect(run.checked).not.toContain(`1:${HUNTING}`);
+    expect(missedRewards(run, 1).map((item) => item.zone)).toContain("Terrenos de caza");
+    expect(rewardRows(run, 1).find((row) => row.zone === "Terrenos de caza")?.state).toBe("falta");
+  });
+
+  it("sin ningún premio oído, lo pisado de puntos no se da por perdido", () => {
+    const run = feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(10, "G1_11"), area(15, "G1_town")]).run;
+    expect(missedRewards(run, 1).map((item) => item.zone)).not.toContain("Terrenos de caza");
+  });
+
+  it("lo oído de puntos se guarda con la partida", () => {
+    const saved = sanitizeRun(JSON.parse(JSON.stringify(crowbell().run)));
+    expect(saved.hearsPoints).toBe(true);
+    expect(saved.hears).toBe(false);
+    expect(sanitizeRun({}).hearsPoints).toBeUndefined();
+  });
+
+  it("partida de la 0.5: un mensaje de resistencia sigue diciendo que el juego avisa de todo", () => {
+    const old = feed([line("16:01:46", ": Redention ha recibido +10% a la resistencia al [Resistances|hielo].")], crowbell());
+    expect(old.run.hears).toBe(true);
+    expect(rewardMarksItself(old.run, 1, "Mansión de Ogham")).toBe(true);
   });
 });
