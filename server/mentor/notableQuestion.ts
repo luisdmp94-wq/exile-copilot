@@ -11,6 +11,8 @@
  * estallido al impactar le da otro estallido por cada enemigo que atraviesa
  * (Luis lo comprobó jugando; sale de la descripción de la gema).
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { CharacterProfile } from "../../shared/domain.js";
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
@@ -21,7 +23,22 @@ import { damageSkillsOf } from "./damageSkills.js";
 import { skillInQuestion, type GemKnowledge } from "./gemQuestion.js";
 
 /** Lo que una línea del notable pide a la habilidad para llegarle. */
-type Need = "hit" | "projectile" | "pierce" | "attack" | "spell" | "area" | "minion" | "chaos" | "poison" | "crit" | "duration";
+type Need =
+  | "hit"
+  | "projectile"
+  | "pierce"
+  | "attack"
+  | "spell"
+  | "area"
+  | "minion"
+  | "chaos"
+  | "poison"
+  | "crit"
+  | "duration"
+  | "necrotic"
+  | "impale"
+  | "ignite"
+  | "bleed";
 
 /** «Mejor», «o», «entre», «cuál»: pide comparar. */
 const COMPARES = /\b(?:mejor|mejores|peor|o|vs|versus|entre|compar\w*|cual|cuales|or|better|worse|which|than)\b/;
@@ -79,6 +96,9 @@ function notablesIn(tree: PassiveTreeData, gems: GemKnowledge, q: string): Hit[]
 
 /** Qué pide cada línea a la habilidad; null si no lo sé leer. [] si vale para todo daño. */
 function needsOf(line: string): Need[] | null {
+  // Lo que hacen los esbirros o los compañeros («Los compañeros tienen un 10% de probabilidad de
+  // envenenar al impactar»): el impacto es suyo, solo pide que la habilidad sea de esbirros (13-12-2026).
+  if (/\bminions?\b|\bcompanions?\b/i.test(line)) return ["minion"];
   const needs: Need[] = [];
   if (/\bpierce/i.test(line)) needs.push("pierce");
   else if (/\bprojectiles?\b/i.test(line)) needs.push("projectile");
@@ -87,9 +107,13 @@ function needsOf(line: string): Need[] | null {
   if (/\battacks?\b/i.test(line)) needs.push("attack");
   if (/\bspells?\b/i.test(line)) needs.push("spell");
   if (/\barea\b/i.test(line)) needs.push("area");
-  if (/\bminions?\b/i.test(line)) needs.push("minion");
   if (/\bchaos damage\b/i.test(line)) needs.push("chaos");
-  if (/\bpoison/i.test(line) && !/\bpoisoned\b/i.test(line)) needs.push("poison");
+  // El veneno necrótico es otro: lo aplican solo algunas habilidades (13-12-2026, notables nuevos de la 1.0).
+  if (/\bnecrotic poison/i.test(line)) needs.push("necrotic");
+  else if (/\bpoison/i.test(line) && !/\bpoisoned\b/i.test(line)) needs.push("poison");
+  if (/\bimpale/i.test(line)) needs.push("impale");
+  if (/\bignite/i.test(line)) needs.push("ignite");
+  if (/\bbleed/i.test(line)) needs.push("bleed");
   if (/\bskill effect duration\b/i.test(line)) needs.push("duration");
   if (needs.length > 0) return needs;
   return /^\d+% increased damage$/i.test(line.trim()) ? [] : null;
@@ -124,6 +148,14 @@ function meets(need: Need, skill: GemSkill): boolean {
       return poisons(skill);
     case "duration":
       return skill.tags.includes("Duración");
+    case "necrotic":
+      return /necrotic/.test(textOf(skill));
+    case "impale":
+      return /empal/.test(textOf(skill));
+    case "ignite":
+      return /quemadura|quema |quemar|ignicion|ignit/.test(textOf(skill));
+    case "bleed":
+      return /sangr/.test(textOf(skill));
   }
 }
 
@@ -202,6 +234,10 @@ const WHY_NOT: Record<Need, { es: string; en: string }> = {
   chaos: { es: "no hace daño de caos", en: "doesn't deal chaos damage" },
   poison: { es: "no envenena", en: "doesn't poison" },
   duration: { es: "no tiene duración", en: "has no duration" },
+  necrotic: { es: "no aplica veneno necrótico", en: "doesn't apply necrotic poison" },
+  impale: { es: "no empala", en: "doesn't impale" },
+  ignite: { es: "no quema", en: "doesn't ignite" },
+  bleed: { es: "no hace sangrar", en: "doesn't cause bleeding" },
 };
 
 /** «No impacta, pero envenena a los objetivos como si los impactara», tal cual lo dice la gema. */
@@ -355,4 +391,222 @@ export function answerNotableComparison(
     source,
   ].join("\n");
   return foldedMentorAnswer(main, detail, lang);
+}
+
+/**
+ * «¿De las nuevas pasivas de la 1.0 qué estaría interesante probar con veneno?»
+ * (13-12-2026, Luis con su exploradora de veneno): los notables de una
+ * mecánica, cuáles son nuevos en la 1.0 y cuáles le llegan a su habilidad.
+ * Antes se la quedaba «por dónde sigo en el árbol» y contestaba con «Si mueres
+ * mucho: Velocidad de huida…». Los nuevos de veneno (Veneno instilado, Filo
+ * infundido, Heridas infectadas, Necrosectomía) piden veneno necrótico o
+ * empalamiento: a una flecha que solo envenena le llega, como mucho, la duración.
+ */
+interface Mechanic {
+  asks: RegExp;
+  /** Una línea del árbol que habla de la mecánica, en inglés. */
+  line: RegExp;
+  /** Líneas que hablan de la mecánica sobre ti (inmune, quitártela): no son para pegar con ella. */
+  onYou: RegExp;
+  /** El enemigo ya la lleva («against Poisoned Enemies»): le llega si la habilidad la aplica. */
+  afflicted: RegExp;
+  applies: (skill: GemSkill) => boolean;
+  name: { es: string; en: string };
+}
+const MECHANICS: readonly Mechanic[] = [
+  {
+    asks: /\b(?:venenos?|envenen\w*|toxic\w*|poisons?|poisoning)\b/,
+    line: /poison/i,
+    onYou: /immune to poison|removes? (?:all )?poison|poison (?:duration )?on you/i,
+    afflicted: /\bpoisoned\b/i,
+    applies: poisons,
+    name: { es: "veneno", en: "poison" },
+  },
+  {
+    asks: /\b(?:sangrados?|sangrar|bleed\w*)\b/,
+    line: /bleed/i,
+    onYou: /immune to bleed|removes? bleed|bleeding on you/i,
+    afflicted: /\bbleeding\b/i,
+    applies: (skill) => meets("bleed", skill),
+    name: { es: "sangrado", en: "bleeding" },
+  },
+  {
+    asks: /\b(?:quemaduras?|ignicion|ignites?|quemar)\b/,
+    line: /ignite/i,
+    onYou: /immune to ignite|removes? ignite|ignited? on you/i,
+    afflicted: /\bignited\b/i,
+    applies: (skill) => meets("ignite", skill),
+    name: { es: "quemadura", en: "ignite" },
+  },
+];
+/** «nuevas», «1.0»: pregunta por lo nuevo. */
+const ASKS_NEW = /\b(?:nuev[oa]s?|new|1 0|uno cero)\b/;
+
+let newNotables: Set<string> | null = null;
+function newInOneZero(): Set<string> {
+  if (newNotables) return newNotables;
+  const file = JSON.parse(readFileSync(fileURLToPath(new URL("../data/passives/newNotables.json", import.meta.url)), "utf8")) as { added: string[] };
+  newNotables = new Set(file.added);
+  return newNotables;
+}
+
+/** Cómo le llega un notable a una habilidad: entero, en parte (y qué le falta) o nada. */
+interface Reach {
+  verdict: Verdict;
+  missing: Need | null;
+}
+interface MechanicFit {
+  node: TreeNodeData;
+  name: string;
+  isNew: boolean;
+  shown: string[];
+  /** Una por habilidad, en el orden de `skills`. */
+  reach: Reach[];
+  /** «+1 de tus venenos a la vez»: se dice junto al nombre, es lo que más cambia una build de veneno. */
+  stacks: boolean;
+}
+type Group = "full" | "part" | "none" | "unknown";
+const groupOf = (reach: Reach): Group =>
+  reach.verdict === "all" || (reach.verdict === "some" && reach.missing === null)
+    ? "full"
+    : reach.verdict === "some"
+      ? "part"
+      : reach.verdict === "none"
+        ? "none"
+        : "unknown";
+
+export function answerMechanicNotables(
+  gems: GemKnowledge,
+  tree: PassiveTreeData,
+  question: string,
+  profile: CharacterProfile | null,
+  lang: AdviceLang,
+): string | null {
+  const q = normalizeQuestion(question);
+  if (!TREE_WORD.test(q)) return null;
+  const mechanic = MECHANICS.find((entry) => entry.asks.test(` ${q} `));
+  if (!mechanic) return null;
+  const classTree = treeForClass(tree, profile?.characterClass);
+  // Si nombra notables, es otra pregunta (compararlos, o uno solo).
+  if (notablesIn(classTree, gems, q).length > 0) return null;
+  const en = lang === "en";
+  // La habilidad que nombra; si no, las dos con las que pega, como al comparar notables.
+  const asked = skillInQuestion(gems, q, profile);
+  const skills = asked?.how === "named" ? [asked.skill] : damageSkillsOf(gems, profile, lang).slice(0, 2).map((entry) => entry.skill);
+  const skillNames = skills.map((skill) => localizeSkill(skill, lang, gems.locale).name);
+  const fresh = newInOneZero();
+
+  const seen = new Set<string>();
+  const fits: MechanicFit[] = [];
+  for (const node of Object.values(classTree.nodes)) {
+    if (node.kind !== "notable" || seen.has(node.nameEn)) continue;
+    const about = node.statsEn.filter((line) => mechanic.line.test(line));
+    if (about.length === 0 || about.every((line) => mechanic.onYou.test(line))) continue;
+    seen.add(node.nameEn);
+    const shown = node.statsEn.map((_, index) => shownLine(classTree, node, index, lang));
+    const reach = skills.map((skill) => {
+      const lines = node.statsEn.map((line, index) => {
+        const fit = fitLine(line, shown[index]!, skill);
+        // «Al matar a un enemigo envenenado»: si la habilidad envenena, el enemigo ya lo está.
+        return fit.reaches === null && mechanic.afflicted.test(line) && mechanic.applies(skill) ? { ...fit, reaches: true } : fit;
+      });
+      return { verdict: verdictOf(lines), missing: lines.find((line) => line.reaches === false)?.missing ?? null };
+    });
+    fits.push({
+      node,
+      name: nodeName(node, lang),
+      isNew: fresh.has(node.nameEn),
+      shown,
+      reach,
+      stacks: node.statsEn.some((line) => /\+1 of your poisons/i.test(line)),
+    });
+  }
+  if (fits.length === 0) return null;
+  fits.sort((a, b) => a.name.localeCompare(b.name, lang));
+
+  const mech = mechanic.name[en ? "en" : "es"];
+  const label = (fit: MechanicFit) =>
+    `${fit.name}${fit.stacks ? (en ? " (+1 poison at a time)" : " (+1 veneno a la vez)") : ""}${fit.isNew ? (en ? " (new)" : " (nuevo)") : ""}`;
+  const list = (items: MechanicFit[]) => {
+    const names = items.map(label);
+    return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${names.at(-1)}`;
+  };
+  const why = (need: Need | null) => (need ? WHY_NOT[need][en ? "en" : "es"] : "");
+  const joinAnd = (items: string[]) =>
+    items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${en ? "and" : "y"} ${items.at(-1)}`;
+
+  const lead: string[] = [];
+  const newOnes = fits.filter((fit) => fit.isNew);
+  if (newOnes.length === 0) {
+    if (ASKS_NEW.test(` ${q} `)) lead.push(en ? `The 1.0 tree has no new ${mech} notables.` : `El árbol de la 1.0 no trae notables nuevos de ${mech}.`);
+  } else {
+    lead.push(
+      en
+        ? `New ${mech} notables in 1.0 (${newOnes.length}): ${joinAnd(newOnes.map((fit) => fit.name))}.`
+        : `Notables nuevos de ${mech} en la 1.0 (${newOnes.length}): ${joinAnd(newOnes.map((fit) => fit.name))}.`,
+    );
+  }
+  if (skills.length === 0) {
+    lead.push(
+      en
+        ? `Tell me which skill you hit with and I'll tell you which ones reach it. The ${mech} notables: ${list(fits)}.`
+        : `Dime con qué habilidad pegas y te digo cuáles le llegan. Los notables de ${mech}: ${list(fits)}.`,
+    );
+  }
+  // Lo esencial: qué le sirve entero a cada habilidad y, si los nuevos no, qué les falta. Lo demás, plegado.
+  skills.forEach((_, at) => {
+    const name = skillNames[at]!;
+    const full = fits.filter((fit) => groupOf(fit.reach[at]!) === "full");
+    const short = newOnes.filter((fit) => groupOf(fit.reach[at]!) === "part" || groupOf(fit.reach[at]!) === "none");
+    const lacks = [...new Set(short.map((fit) => why(fit.reach[at]!.missing)))];
+    const works =
+      full.length > 0
+        ? en
+          ? `What fully works for ${name}: ${list(full)}.`
+          : `Para ${name} sirven enteros: ${list(full)}.`
+        : en
+          ? `None of them fully reaches ${name}.`
+          : `A ${name} no le llega entero ninguno.`;
+    const newOnesWhy =
+      short.length === 0 || lacks.length === 0
+        ? ""
+        : short.length === newOnes.length
+          ? en
+            ? ` The new ones, only in part or not at all: it ${joinAnd(lacks)}.`
+            : ` Los nuevos, solo en parte o nada: ${joinAnd(lacks)}.`
+          : en
+            ? ` ${joinAnd(short.map((fit) => fit.name))}, only in part or not at all: it ${joinAnd(lacks)}.`
+            : ` ${joinAnd(short.map((fit) => fit.name))}, solo en parte o nada: ${joinAnd(lacks)}.`;
+    lead.push(`${works}${newOnesWhy}`);
+  });
+  if (newOnes.length > 0 && skills.length > 0) lead.push(en ? "Each one, under “More detail”." : "Cada uno, en «Más detalle».");
+
+  const reachText = (fit: MechanicFit) =>
+    fit.reach
+      .map((reach, at) => {
+        const name = skillNames[at]!;
+        switch (groupOf(reach)) {
+          case "full":
+            return en ? `${name}: reaches it` : `${name}: le llega`;
+          case "part":
+            return en ? `${name}: only in part, it ${why(reach.missing)}` : `${name}: solo en parte, ${why(reach.missing)}`;
+          case "none":
+            return en ? `${name}: doesn't reach it, it ${why(reach.missing)}` : `${name}: no le llega, ${why(reach.missing)}`;
+          default:
+            return en ? `${name}: I can't tell from the game texts` : `${name}: no sé leerlo en los textos del juego`;
+        }
+      })
+      .join(". ");
+  const detail = [
+    en ? `The ${mech} notables of the tree, one by one:` : `Los notables de ${mech} del árbol, uno a uno:`,
+    ...fits.map((fit) => {
+      const reach = reachText(fit);
+      return `• ${fit.name}${fit.isNew ? (en ? " (new in 1.0)" : " (nuevo en la 1.0)") : ""}: ${fit.shown.join("; ")}.${reach ? ` → ${reach}.` : ""}`;
+    }),
+    en ? "In the game's tree, type the name in the search box to find each one." : "En el árbol del juego, escribe el nombre en «Busca aquí» para encontrar cada uno.",
+    en
+      ? "Where this comes from: the 1.0 passive tree compared with the 0.5 one, and the gem texts of the game. I don't calculate damage. No AI."
+      : "De dónde sale: el árbol de pasivas de la 1.0 comparado con el de la 0.5, y los textos de las gemas del juego. No calculo el daño. Sin IA.",
+  ];
+  return foldedMentorAnswer(lead.join("\n"), detail.join("\n"), lang);
 }

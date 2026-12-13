@@ -45,7 +45,8 @@ import {
   answerSupportCompareQuestion,
   isSupportTierQuestion,
 } from "./gameQuestions.js";
-import { answerNotableComparison } from "./notableQuestion.js";
+import { answerNotableComparison, answerMechanicNotables } from "./notableQuestion.js";
+import { answerGemInfoQuestion } from "./gemInfoQuestion.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import { answerAscendancyChanges } from "./ascendancyOneZero.js";
@@ -1945,6 +1946,10 @@ async function buildAnswer(
   if (deps.gems && deps.tree && options.intentHint === undefined) {
     const notableAnswer = answerNotableComparison(deps.gems, deps.tree.tree, options.question, options.profile, lang);
     if (notableAnswer !== null) return verbatimAnswer(options, normalizedQuestion, notableAnswer);
+    // «¿De las nuevas pasivas de la 1.0 qué pruebo con veneno?» (13-12-2026): los notables de esa
+    // mecánica, cuáles son nuevos y cuáles le llegan a su habilidad. Se la quedaba «por dónde sigo».
+    const mechanicAnswer = answerMechanicNotables(deps.gems, deps.tree.tree, options.question, options.profile, lang);
+    if (mechanicAnswer !== null) return verbatimAnswer(options, normalizedQuestion, mechanicAnswer);
   }
 
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del
@@ -2107,6 +2112,13 @@ async function buildAnswer(
     const namesBoss = deps.guides ? (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0 : false;
     const survivalAnswer = namesBoss ? null : answerSurvivalQuestion(normalizedQuestion, options.profile, lang);
     if (survivalAnswer !== null) return verbatimAnswer(options, normalizedQuestion, survivalAnswer);
+  }
+
+  // «¿Qué me puedes decir sobre las trampas de metralla?» (13-12-2026): qué es una gema, con su
+  // descripción del juego; si el nombre no existe, la más parecida. Solo si nada más la ha reconocido.
+  if (deps.gems && intent === "unsupported" && options.intentHint === undefined) {
+    const gemInfo = answerGemInfoQuestion(deps.gems, options.question, lang);
+    if (gemInfo !== null) return verbatimAnswer(options, normalizedQuestion, gemInfo);
   }
 
   // «¿Cómo mato a <un jefe que no está en las guías>?»: se dice, sin gastar IA.

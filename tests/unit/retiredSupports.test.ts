@@ -45,7 +45,8 @@ describe("asistencias que la 1.0 deja de dar", () => {
     }
     expect(offered.size).toBeGreaterThan(100);
     expect([...offered].filter(isRetiredSupport)).toEqual([]);
-  });
+    // Mira las 500 habilidades: sola tarda 10-14 s, y con la batería entera en paralelo pasó de 30 (13-12-2026).
+  }, 120_000);
 
   it.runIf(inData("Bleed_I"))("«¿me pongo Sangrado I?»: ya no se consigue, y nada de «pon la II»", () => {
     const answer = answerSupportCompareQuestion(gems, "me pongo sangrado I?", null, "es") ?? "";

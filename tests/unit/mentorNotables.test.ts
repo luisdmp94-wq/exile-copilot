@@ -155,3 +155,87 @@ describe("la «1.0» de paso no se come la pregunta (12-12-2026)", () => {
     }
   });
 });
+
+/**
+ * Tres respuestas que vio Luis jugando con su exploradora de veneno (13-12-2026):
+ *  1. «¿Qué me puedes decir sobre las trampas de metralla?» → «Esto aún no lo
+ *     sé». No hay ninguna gema así: la más parecida es Trampa de racimo, que
+ *     «empala con metralla».
+ *  2. «¿De las nuevas pasivas de la 1.0 qué estaría interesante probar con
+ *     veneno?» → «Si mueres mucho: Velocidad de huida…». Los nuevos de veneno
+ *     piden veneno necrótico o empalamiento; a su flecha le sirven las toxinas.
+ *  3. La comparación de dos notables (arriba) sigue bien.
+ */
+describe("qué es una gema, y si no existe la más parecida (13-12-2026)", () => {
+  it("«trampas de metralla» no existe: propone Trampa de racimo, con su descripción", async () => {
+    const answer = (await ask("¿Qué me puedes decir sobre las trampas de metralla?")).answer;
+    expect(answer).not.toContain("aún no lo sé");
+    expect(answer.startsWith("No hay ninguna gema que se llame «Trampas de metralla». ¿Quieres decir Trampa de racimo?")).toBe(true);
+    expect(answer).toContain("empalan a los enemigos con metralla");
+  });
+
+  it("una gema que existe se describe con su texto del juego", async () => {
+    const answer = (await ask("¿Qué hace la trampa de racimo?")).answer;
+    expect(answer.startsWith("Trampa de racimo es una gema de habilidad. Lanza una trampa")).toBe(true);
+    expect(answer).toContain("Sin IA.");
+    // Como la dicen los jugadores: «marca del francotirador» es Señal del tirador.
+    expect((await ask("¿Qué me puedes decir de la marca del francotirador?")).answer.startsWith("Señal del tirador es una gema de habilidad.")).toBe(true);
+    expect((await ask("What does Cluster Trap do?", archer, "en")).answer.startsWith("Cluster Trap is a skill gem.")).toBe(true);
+  });
+
+  it("sin nada parecido en la descripción, lista las de nombre parecido", async () => {
+    const answer = (await ask("¿Qué es la flecha de plasma?")).answer;
+    expect(answer.startsWith("No hay ninguna gema que se llame «Flecha de plasma». Con un nombre parecido: Flecha de rayo")).toBe(true);
+  });
+
+  it("no se queda preguntas que no son de gemas", async () => {
+    for (const question of ["¿Qué es el espíritu?", "¿Qué es la ascendencia?", "¿Para qué sirve el oro?", "¿Cómo funciona el veneno?"]) {
+      expect((await ask(question)).answer, question).not.toMatch(/es una gema de|No hay ninguna gema/);
+    }
+  });
+});
+
+describe("notables de una mecánica, nuevos en la 1.0 y si le llegan (13-12-2026)", () => {
+  const LUIS_NEW = "¿De las nuevas pasivas de la 1.0 qué estaría interesante probar con veneno?";
+
+  it("la pregunta de Luis: los cuatro nuevos, y las toxinas que le sirven a su flecha", async () => {
+    const answer = (await ask(LUIS_NEW)).answer;
+    expect(answer).not.toContain("Velocidad de huida");
+    expect(answer).not.toContain("Si mueres mucho");
+    const { main, detail } = splitMentorAnswer(answer);
+    expect(main.startsWith("Notables nuevos de veneno en la 1.0 (4): Filo infundido, Heridas infectadas, Necrosectomía y Veneno instilado.")).toBe(true);
+    const arrow = main.split("\n").find((line) => line.startsWith("Para Flecha de estallido venenoso sirven enteros:"))!;
+    for (const name of ["Toxinas acumulativas (+1 veneno a la vez)", "Toxinas generadoras (+1 veneno a la vez)", "Toxinas drenadoras", "Toxinas crecientes"]) {
+      expect(arrow).toContain(name);
+    }
+    expect(arrow).toContain("Los nuevos, solo en parte o nada: no aplica veneno necrótico, no empala y no impacta.");
+    // Los nuevos no se le cuentan como enteros a ninguna de sus dos habilidades.
+    expect(main).not.toMatch(/sirven enteros:[^\n]*(?:Filo infundido|Heridas infectadas|Necrosectomía|Veneno instilado)/);
+    // Toxinas incapacitantes: la magnitud le llega, lisiar al impactar no (la flecha no impacta).
+    expect(detail).toContain("Toxinas incapacitantes: 25% de probabilidad de que los ataques lisien al impactar a los enemigos envenenados; Magnitud del veneno que aplicas aumentada un 25%.");
+    expect(detail).toMatch(/Toxinas incapacitantes:[^\n]*Flecha de estallido venenoso: solo en parte, no impacta\./);
+    expect(detail).toMatch(/Necrosectomía \(nuevo en la 1\.0\):[^\n]*Flecha de estallido venenoso: no le llega, no aplica veneno necrótico\./);
+    // Lo que es sobre ti (inmune al veneno) no se lista para pegar con veneno.
+    expect(detail).not.toContain("Tolerancia tóxica");
+    expect(detail).toContain("Sin IA.");
+  });
+
+  it("si nombra la habilidad, solo esa; en inglés también", async () => {
+    const answer = (await ask("¿Qué notables de veneno le van a mi flecha de estallido venenoso?")).answer;
+    expect(answer).toContain("Para Flecha de estallido venenoso sirven enteros:");
+    expect(splitMentorAnswer(answer).main).not.toContain("Crecimiento tóxico");
+    const english = (await ask("Which new 1.0 poison passives should I try?", archer, "en")).answer;
+    expect(english.startsWith("New poison notables in 1.0 (4): Festering Wounds, Infused Edge, Instilled Venom and Necrosectomy.")).toBe(true);
+    expect(english).toContain("The new ones, only in part or not at all: it doesn't impale, doesn't apply necrotic poison and doesn't hit.");
+  });
+
+  it("los compañeros envenenan con su impacto: a una habilidad que no es de esbirros no le llega por eso", async () => {
+    const { detail } = splitMentorAnswer((await ask(LUIS_NEW)).answer);
+    expect(detail).toMatch(/Vínculo de la víbora:[^\n]*Flecha de estallido venenoso: solo en parte, no es de esbirros\./);
+  });
+
+  it("la comparación de dos notables sigue igual", async () => {
+    const answer = (await ask("¿Disparo limpio o Heridas viles para mi flecha de estallido venenoso?")).answer;
+    expect(answer.startsWith("Para Flecha de estallido venenoso, mejor Disparo limpio. Heridas viles no le llega")).toBe(true);
+  });
+});

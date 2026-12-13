@@ -28,6 +28,7 @@
     "data:status": "tsx scripts/patch-day-status.ts",
     "data:guides": "tsx scripts/build-guide-knowledge.ts",
     "data:conquerors": "tsx scripts/refresh-conquerors-data.ts",
+    "data:new-notables": "tsx scripts/build-new-notables.ts",
     "data:texts": "tsx scripts/refresh-game-texts.ts",
     "data:texts:poe2db": "tsx scripts/refresh-game-texts.poe2db.ts",
     "verify:patch": "tsc --noEmit && vitest run && node scripts/browser-smoke.mjs --dev",
