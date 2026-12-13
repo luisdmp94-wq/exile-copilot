@@ -21,7 +21,7 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > acto avisa de su resistencia (−40 % y −50 %) y de lo que te dejaste en el
 > anterior. De sus recompensas para siempre, los cuatro libros de 2 puntos se
 > marcan solos (la 1.0 aún escribe «Has recibido 2 puntos…»); el vial de vida
-> y el Cráneo de espíritu, a mano (Fin), como casi todas en la 1.0. Si el juego
+> y el Cráneo de espíritu no se marcan (el juego no avisa), como casi todas en la 1.0. Si el juego
 > vuelve a escribir las demás, se marcan solas, y el libro de la Bestia
 > también si lo lees ya en el Refugio del zigurat. Sus jefes aún no tienen frase de muerte vista en un registro:
 > también se marcan a mano. Al
@@ -39,6 +39,17 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > la de paso, «Cruza las murallas hasta la Mansión de Ogham: allí…», y el jefe y
 > la recompensa dicen en qué zona están. Morir en la zona de paso ya no explica
 > la pelea del jefe de la siguiente.
+> **Desde la 0.1.27 (13-12-2026)** las recompensas de las que la 1.0 no avisa ya
+> no piden tecla: dicen «el juego no avisa de esta», no se dan por cogidas ni
+> por dejadas y no frenan la guía (`stepReady` solo cuenta la recompensa si el
+> registro puede verla o si el jugador la marcó). Con el jefe muerto, «✓ Jefe
+> muerto. Si ya tienes +20 de vida, puedes seguir.». Buscado antes en su
+> Client.txt (1.0 desde el 11-12 y dos años de 0.5) y en los archivos del juego
+> (`Documents/My Games`, `AppData/Local/Path of Exile 2`): ninguna línea ni
+> archivo cambia al coger Beira o Cirio («El coleccionista» solo sale en
+> pantalla; «Achivement stored» es una vez por cuenta). Única señal nueva
+> honrada: la «Voz del emperador» en la Prisión abandonada (6 de 6), pero su
+> mejora de frascos se puede cambiar y la guía no la cuenta como recompensa.
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
 > cambia las tablas del acto 5 en adelante (`useInterludeTables` en
@@ -71,8 +82,8 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
   cambia, «Exploradora» → «Rastreadora», en la siguiente subida de nivel), los
   tres tatuajes de Salones de los muertos (Hinekora cierra cada prueba con su
   frase) y La prueba de los ancestros (Navali te recibe en la sala de
-  Hinekora). Las demás dicen «pulsa Fin al cogerla»: se marcan a mano (**Fin**
-  o clic). Si el juego vuelve a escribir el mensaje de una que no sean puntos,
+  Hinekora). Las demás dicen «el juego no avisa de esta»: no se pide nada; quien
+  quiera llevar la cuenta puede marcarlas (**Fin** o clic). Si el juego vuelve a escribir el mensaje de una que no sean puntos,
   el overlay lo nota con el primero y todas vuelven a marcarse solas. Un
   mensaje de puntos no basta (la 0.1.22 y la 0.1.23 sí lo tomaban por eso, y
   entonces decían «se marca sola» y «te dejaste…» de resistencias cogidas).

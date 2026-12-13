@@ -411,13 +411,15 @@ function draw(state: OverlayState): void {
   const missing = (outside || finished) && !state.problem && !replayText ? (view.restMissing ?? []) : [];
   // Lo que quedó sin coger atrás, mientras sigue en la campaña: un recordatorio fijo que se puede apagar.
   const pending = settings.pendingLine && !outside && !state.problem && !replayText && !state.showSummary ? view.pending : [];
+  // Queda una recompensa de la que el juego no avisa: la zona no lleva ✓, no se sabe si está.
+  const rewardOpen = view.reward !== null && !view.reward.checked && !view.reward.auto;
   if (replayText && settings.minimized) {
     pos.textContent = replayText;
     pos.className = "";
   } else if (goingTo) {
     const here = document.createElement("span");
     here.className = "ya";
-    here.textContent = `✓ ${view.zone}`;
+    here.textContent = rewardOpen ? view.zone : `✓ ${view.zone}`;
     const there = document.createElement("span");
     there.className = "va";
     there.textContent = `→ ${goingTo.zone}`;
@@ -425,7 +427,7 @@ function draw(state: OverlayState): void {
     pos.className = "listo con-luego";
     // Si la siguiente es tan larga que de la zona hecha solo quedarían dos letras («✓ L…»),
     // se deja el ✓ solo: se lee mejor y la siguiente gana sitio.
-    if (here.scrollWidth > here.clientWidth && here.clientWidth < TOO_SHORT_PX) {
+    if (!rewardOpen && here.scrollWidth > here.clientWidth && here.clientWidth < TOO_SHORT_PX) {
       here.textContent = "✓";
       here.classList.add("solo");
     }
@@ -433,7 +435,7 @@ function draw(state: OverlayState): void {
     // «Zona · 8/13»: si el nombre no cabe se recorta el nombre, no la cuenta.
     const here = document.createElement("span");
     here.className = "ya";
-    here.textContent = `${view.ready ? "✓ " : ""}${view.zone}`;
+    here.textContent = `${view.ready && !rewardOpen ? "✓ " : ""}${view.zone}`;
     const count = document.createElement("span");
     count.className = "cuenta";
     count.textContent = `· ${view.number}/${view.total}`;
@@ -582,8 +584,8 @@ function draw(state: OverlayState): void {
       ? `llevas ${view.reward.partial}`
       : view.reward.auto
         ? "se marca sola"
-        : "pulsa Fin al cogerla";
-    // En una zona de paso: se coge en la siguiente, y se dice («en la Mansión de Ogham · pulsa Fin al cogerla»).
+        : "el juego no avisa de esta";
+    // En una zona de paso: se coge en la siguiente, y se dice («en la Mansión de Ogham · el juego no avisa de esta»).
     byId("premio-nota").textContent = view.reward.checked
       ? "cogida"
       : view.reward.where
@@ -621,15 +623,19 @@ function draw(state: OverlayState): void {
     byId("opcional-nombre").textContent = view.skip ?? "";
     byId("opcional-nota").textContent = view.skipDone ? "hecho" : "pulsa Fin o la casilla si lo haces";
   }
+  // Una recompensa de la que el juego no avisa no se da por cogida ni se pide marcarla: se recuerda.
+  const unknownReward = view.reward && !view.reward.checked && !view.reward.auto ? view.reward.text : null;
   setText(
     "hecho",
     view.ready !== true
       ? null
       : view.campaignDone
         ? guideEndTexts().done
-        : view.boss
-          ? "✓ Zona hecha: puedes seguir."
-          : "✓ Ya tienes lo de esta zona: puedes seguir.",
+        : unknownReward
+          ? `✓ ${view.boss ? (view.boss.label === "Jefe" ? "Jefe muerto" : "Objetivo hecho") : "Hecho"}. Si ya tienes ${unknownReward}, puedes seguir.`
+          : view.boss
+            ? "✓ Zona hecha: puedes seguir."
+            : "✓ Ya tienes lo de esta zona: puedes seguir.",
   );
 
   // Con la línea «Jefe:» a la vista, la frase que solo repite su nombre sobra.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_ROSTER, onLog, type Roster } from "../../overlay/src/characters";
 import { parseLine } from "../../overlay/src/clientLog";
 import { INTERLUDES, codesOfStep, routeOf } from "../../overlay/src/progress";
-import { leftInCampaign, missedRewards, rewardMarksItself, rewardProgress, rewardRows, sanitizeRun, viewOf } from "../../overlay/src/run";
+import { leftInCampaign, missedRewards, rewardMarksItself, rewardProgress, rewardRows, sanitizeRun, stepReady, viewOf } from "../../overlay/src/run";
 
 /**
  * Desde la 1.0 (11-12-2026) el juego no escribe «Fulano ha recibido…» al dar una
@@ -31,6 +31,7 @@ const ANCESTORS = at(4, "La prueba de los ancestros");
 const CLEARFELL = at(1, "Sierraclara");
 const HUNTING = at(1, "Terrenos de caza");
 const FARMLANDS = at(1, "Tierras de cultivo de Ogham");
+const MANSION = at(1, "Mansión de Ogham");
 
 // Las dos líneas que escribe la 1.0 con cada premio de puntos, tal cual.
 const POINTS = [
@@ -169,7 +170,7 @@ describe("premios de puntos en la 1.0: el juego aún los escribe", () => {
     const run = crowbell().run;
     expect(run.hears).toBe(false);
     expect(run.hearsPoints).toBe(true);
-    // Sierraclara sigue diciendo «pulsa Fin», no «se marca sola».
+    // Sierraclara sigue sin marcarse sola: el juego no avisa de ella.
     expect(rewardMarksItself(run, 1, "Sierraclara")).toBe(false);
     // Y la resistencia de Beira no se da por dejada: puede que la cogiera.
     expect(missedRewards(run, 1).map((item) => item.zone)).not.toContain("Sierraclara");
@@ -214,5 +215,53 @@ describe("premios de puntos en la 1.0: el juego aún los escribe", () => {
     const old = feed([line("16:01:46", ": Redention ha recibido +10% a la resistencia al [Resistances|hielo].")], crowbell());
     expect(old.run.hears).toBe(true);
     expect(rewardMarksItself(old.run, 1, "Mansión de Ogham")).toBe(true);
+  });
+});
+
+/**
+ * Luis (13-12-2026): «yo no quiero que el jugador tenga que pulsar nada». En la
+ * 1.0 Cirio dio +20 de vida en la Mansión de Ogham a las 02:37 y el registro no
+ * escribió nada; Geonor murió a las 02:50 y su frase sí sale. Lo que el registro
+ * no puede ver no se marca, pero tampoco se pide marcar ni frena la guía.
+ */
+describe("recompensas de las que la 1.0 no avisa: ni se marcan ni se piden", () => {
+  const mansion = () =>
+    feed([
+      area(1, "G1_1"),
+      level("Vaalsecz", "Exploradora", 2),
+      area(14, "G1_14"),
+      area(15, "G1_15"),
+      say("Conde Geonor", "Podrán descansar cuando mueran. ¡Sigan cavando!"),
+      say("Geonor, el Lobo pútrido", "Sí… encuéntrala. Mátala… Pero primero, por favor ponle fin a la locura."),
+    ]);
+
+  it("Mansión de Ogham: Geonor muerto se marca; la vida de Cirio no se da por cogida", () => {
+    const run = mansion().run;
+    expect(run.bosses).toContain(`1:${MANSION}`);
+    expect(run.checked).not.toContain(`1:${MANSION}`);
+    const view = viewOf(run, "completa");
+    expect(view.reward).toMatchObject({ text: expect.stringContaining("vida"), checked: false, auto: false });
+    // El paso no espera una tecla: con el jefe muerto, se puede seguir.
+    expect(stepReady(run, 1, MANSION)).toBe(true);
+    expect(view.ready).toBe(true);
+  });
+
+  it("una zona pisada cuya única recompensa no avisa no frena «luego»", () => {
+    // Sierraclara pisada sin marcar Beira, y vuelta al pueblo: lo siguiente no es Sierraclara.
+    const run = feed([area(1, "G1_1"), level("Redention", "Exploradora", 2), area(2, "G1_2"), area(15, "G1_town")]).run;
+    expect(stepReady(run, 1, CLEARFELL)).toBeNull();
+    expect(viewOf(run, "completa").next?.zone).not.toBe("Sierraclara");
+  });
+
+  it("marcada a mano sigue contando como cogida", () => {
+    const run = { ...mansion().run, checked: [`1:${MANSION}`] };
+    expect(stepReady(run, 1, MANSION)).toBe(true);
+    expect(viewOf(run, "completa").reward?.checked).toBe(true);
+  });
+
+  it("partida de la 0.5 (el juego avisaba): la recompensa sin mensaje sí frena el paso", () => {
+    const heard = feed([line("16:01:46", ": Vaalsecz ha recibido +10% a la resistencia al [Resistances|hielo].")], mansion()).run;
+    expect(heard.hears).toBe(true);
+    expect(stepReady(heard, 1, MANSION)).toBe(false);
   });
 });

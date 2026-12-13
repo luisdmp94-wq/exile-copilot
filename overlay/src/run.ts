@@ -130,7 +130,7 @@ export function guideEndTexts(): { done: string; short: string; after: string; e
 }
 
 /** El último paso con guía está hecho (su jefe y su recompensa): no queda guía. Con los interludios, no queda campaña. */
-export function campaignFinished(run: Pick<Run, "checked" | "bosses">): boolean {
+export function campaignFinished(run: Pick<Run, "checked" | "bosses"> & Partial<Pick<Run, "hears">>): boolean {
   return stepReady(run, LAST_ACT, routeOf(LAST_ACT).length - 1) === true;
 }
 
@@ -315,13 +315,20 @@ export function leftInCampaign(
  * ¿Está hecho todo lo que se puede comprobar de ese paso (recompensa cogida,
  * jefe vencido)? Null si el paso no tiene nada que comprobar. Los jefes que no
  * hablan no cuentan aquí: una casilla a mano que se olvida no debe mover la guía.
+ * Tampoco la recompensa que el registro no puede ver (la 1.0 ya no avisa de la
+ * mayoría): sin marcarla nadie, el paso no se queda esperando una tecla (13-12-2026).
  */
-export function stepReady(run: Pick<Run, "checked" | "bosses">, act: number, index: number): boolean | null {
+export function stepReady(
+  run: Pick<Run, "checked" | "bosses"> & Partial<Pick<Run, "hears">>,
+  act: number,
+  index: number,
+): boolean | null {
   const step = routeOf(act)[index];
   if (!step) return null;
   const key = stepKey(act, index);
+  const rewardSeen = run.checked.includes(key) || rewardMarksItself({ hears: run.hears === true }, act, step.zone);
   const goals = [
-    ...(step.reward ? [run.checked.includes(key)] : []),
+    ...(step.reward && rewardSeen ? [run.checked.includes(key)] : []),
     ...(BOSS_SIGNS[act]?.[step.zone] ? [run.bosses.includes(key)] : []),
   ];
   return goals.length > 0 ? goals.every(Boolean) : null;
@@ -791,7 +798,10 @@ export interface StepView {
   optional: boolean;
   /** Fuera de la ruta rápida (estás en una zona que esa ruta no hace). */
   offRoute: boolean;
-  /** `auto`: el registro la marca sola al recibirla; si no, se marca a mano. `partial`: «1 de 3». */
+  /**
+   * `auto`: el registro la marca sola al recibirla; si no, el juego no avisa de ella (la 1.0) y
+   * solo se sabe si el jugador la marca, sin que se le pida. `partial`: «1 de 3».
+   */
   reward: { text: string; checked: boolean; auto: boolean; partial: string | null; where?: string } | null;
   /**
    * El jefe de la zona. `auto`: el registro deja saber cuándo cae; si no, se marca a mano.
