@@ -158,6 +158,8 @@ function unfinishedText(gem: GameGem): boolean {
 }
 
 const skipped = { placeholder: 0, unfinished: [] as string[], noAttribute: [] as string[], unlisted: [] as string[] };
+/** Habilidades que el juego tiene, con texto terminado, pero que no se tallan ni están en la lista: van a `gemsLeftOut.json`. */
+const leftOut = new Map<string, GameGem>();
 const chosen = new Map<string, GameGem>();
 for (const gem of candidates) {
   const name = String(baseItems.en[gem.row.BaseItemType as number]!.Name);
@@ -169,6 +171,7 @@ for (const gem of candidates) {
   const lineage = Boolean(support?.IsLineage);
   if (!gem.craftable && !lineage && !keepsUncraftable(gem.id)) {
     skipped.unlisted.push(name);
+    if (gem.kind === "skill" && !unfinishedText(gem) && !leftOut.has(gem.slug)) leftOut.set(gem.slug, gem);
     continue;
   }
   if (unfinishedText(gem)) {
@@ -504,3 +507,19 @@ for (const [, lang] of LANGS) {
   );
   console.log(`escrito ${target}`);
 }
+
+// Las habilidades que se quedan fuera, con su nombre y su texto: el Mentor las reconoce cuando un jugador
+// las nombra («¿qué me puedes decir sobre las trampas de metralla?») y dice que no sabe cómo se consiguen.
+const leftOutEntries = [...leftOut.values()]
+  .filter((gem) => !chosen.has(`skill ${gem.slug}`))
+  .map((gem) => ({ slug: gem.slug, es: { name: plainGameText(String(baseItems.es[gem.row.BaseItemType as number]!.Name)), description: description(gem, "es") }, en: { name: plainGameText(String(baseItems.en[gem.row.BaseItemType as number]!.Name)), description: description(gem, "en") } }))
+  // «Playtest Attack» y compañía son de pruebas de GGG.
+  .filter((entry) => entry.es.name && entry.en.name && entry.es.description && entry.en.description && !/^playtest /i.test(entry.en.name))
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+const leftOutTarget = join(outDir, "gemsLeftOut.json");
+writeFileSync(
+  leftOutTarget,
+  `{\n"source": ${JSON.stringify(game.source)},\n"patch": ${JSON.stringify(game.patch)},\n"skills": [\n${leftOutEntries.map((entry) => JSON.stringify(entry)).join(",\n")}\n]\n}\n`,
+  "utf8",
+);
+console.log(`escrito ${leftOutTarget} (${leftOutEntries.length} habilidades del juego que no se tallan y no están en la lista)`);

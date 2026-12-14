@@ -99,6 +99,14 @@ export type MentorUnsupported = z.infer<typeof MentorUnsupportedSchema>;
 export const MentorResponseModeSchema = z.enum(["rules", "ai", "rules_fallback"]);
 export type MentorResponseMode = z.infer<typeof MentorResponseModeSchema>;
 
+/**
+ * Botones que la web pone bajo la respuesta para ir a hacer lo que explica
+ * (14-12-2026, «¿cómo enseño el personaje?»): meterlo a mano, con una captura
+ * o con el código de Path of Building 2. Solo los pone una regla fija.
+ */
+export const MentorAnswerActionSchema = z.enum(["character-manual", "character-screenshot", "character-pob"]);
+export type MentorAnswerAction = z.infer<typeof MentorAnswerActionSchema>;
+
 export const MentorAnswerSchema = z.strictObject({
   intent: MentorIntent,
   /** Pregunta normalizada con la que se clasificó (auditable). */
@@ -131,6 +139,8 @@ export const MentorAnswerSchema = z.strictObject({
   model: z.string().min(1).max(200).nullable().optional(),
   /** Motivo seguro y sin secretos cuando la IA falló y se usaron reglas. */
   fallbackReason: z.string().min(1).max(500).nullable().optional(),
+  /** Botones bajo la respuesta; falta en casi todas. */
+  actions: z.array(MentorAnswerActionSchema).max(3).optional(),
 });
 export type MentorAnswer = z.infer<typeof MentorAnswerSchema>;
 

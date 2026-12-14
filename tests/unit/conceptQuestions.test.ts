@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
+import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
+import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
+import { loadConfig } from "../../server/config.js";
+import { createDatabase } from "../../server/db/database.js";
+import { isTooShortQuestion } from "../../server/mentor/conceptQuestions.js";
+import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
+import { answerMentorQuery } from "../../server/mentor/mentorService.js";
+import { unansweredReason } from "../../server/mentorUnanswered.js";
+import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
+import { RecommendationMemorySchema } from "../../shared/domain.js";
+import { splitMentorAnswer } from "../../shared/mentorAnswerText.js";
+import { visitorProfile } from "../../shared/visitorProfile.js";
+
+/**
+ * Preguntas reales que el Mentor no supo contestar el 13 y el 14-12-2026
+ * (estadísticas, «Preguntas que el Mentor no supo contestar»). Se prueban tal
+ * cual las escribió el jugador, desde la portada (sin personaje).
+ */
+const gems = { data: loadGemData(), locale: loadEnglishGemLocale() };
+const config = { ...loadConfig({}), poeNinjaOffline: true };
+const deps = {
+  priceService: new PriceService(new PoeNinjaClient({ db: createDatabase(":memory:"), config })),
+  selector: null,
+  gems,
+  tree: { tree: loadPassiveTree(), gems: gems.data, locale: gems.locale },
+  guides: loadGuideKnowledge(),
+};
+const memory = RecommendationMemorySchema.parse({ revision: "journal-memory-v1:0000000000000000", primaryEntry: null, recentCompleted: [] });
+
+const ask = (question: string, lang: "es" | "en" = "es") =>
+  answerMentorQuery(
+    {
+      question,
+      profile: visitorProfile("1.0.0", ""),
+      budget: null,
+      goal: { kind: "balanced" },
+      league: "",
+      patch: "1.0.0",
+      memory,
+      lang,
+      gameOnly: true,
+    },
+    deps as never,
+  );
+
+/** Contestada: no es «Esto aún no lo sé» y no se apunta como pregunta sin respuesta. */
+async function answered(question: string, lang: "es" | "en" = "es") {
+  const answer = await ask(question, lang);
+  expect(answer.intent, question).not.toBe("unsupported");
+  expect(unansweredReason(answer, question, false), question).toBeNull();
+  return answer;
+}
+
+describe("¿cómo enseño el personaje? (14-12-2026)", () => {
+  it("las dos frases del jugador: los tres caminos, con sus botones", async () => {
+    for (const question of ["como enseño el personaje", "como lo enseño"]) {
+      const answer = await answered(question);
+      expect(answer.answer.startsWith("Tienes tres formas de enseñarme tu personaje:"), question).toBe(true);
+      expect(answer.answer).toContain("A mano, en un minuto");
+      expect(answer.answer).toContain("Con una captura");
+      expect(answer.answer).toContain("Con tu código de Path of Building 2");
+      expect(answer.actions).toEqual(["character-manual", "character-screenshot", "character-pob"]);
+    }
+  });
+
+  it("otras formas de decirlo, también en inglés", async () => {
+    for (const question of ["¿Dónde meto mi build?", "¿cómo te paso mi personaje?", "como cargo mi pj"]) {
+      expect((await answered(question)).actions, question).toHaveLength(3);
+    }
+    const english = await answered("How do I import my character?", "en");
+    expect(english.answer.startsWith("Three ways to show me your character:")).toBe(true);
+    expect(english.actions).toHaveLength(3);
+  });
+
+  it("no se queda preguntas de otra cosa", async () => {
+    for (const question of ["¿Cómo enseño a mis esbirros a atacar?", "¿Qué personaje me hago?", "¿Cómo subo de nivel rápido?"]) {
+      expect((await ask(question)).actions, question).toBeUndefined();
+    }
+  });
+});
+
+describe("item level y los grados de las gemas (14-12-2026)", () => {
+  it("«item level» (web en inglés): qué es, con un ejemplo de la tabla del juego", async () => {
+    const answer = await answered("item level", "en");
+    const { main, detail } = splitMentorAnswer(answer.answer);
+    expect(main.startsWith("Item level decides which modifiers can roll on an item")).toBe(true);
+    expect(detail).toMatch(/on a helmet, maximum Life has \d+ tiers\. The best one, .+, needs item level \d+/);
+  });
+
+  it("en español, el término solo o preguntando qué es", async () => {
+    for (const question of ["nivel de objeto", "¿Qué es el nivel de objeto?", "que significa ilvl"]) {
+      expect((await answered(question)).answer.startsWith("El nivel de objeto decide qué modificadores pueden salir"), question).toBe(true);
+    }
+    // Lo de su pieza no es esto.
+    expect((await ask("mi arma es de nivel de objeto 9, ¿la cambio?")).answer).not.toContain("El nivel de objeto decide");
+  });
+
+  it("«que significan los tiers de las gemas» (web en inglés): grados I–V y nivel de las gemas de habilidad", async () => {
+    const answer = await answered("que significan los tiers de las gemas", "en");
+    const { main, detail } = splitMentorAnswer(answer.answer);
+    expect(main).toContain("Support gems: uncut ones go from level 1 to 5 (tiers I to V)");
+    expect(main).toContain("Chain I needs tier I, Chain II tier II and Chain III tier V.");
+    expect(main).toContain("Skill gems: level 1 to 20.");
+    expect(detail).toContain("“Level X Uncut Gem required to Engrave”");
+    const spanish = await answered("que significan los tiers de las gemas");
+    expect(spanish.answer).toContain("Gemas de asistencia: las sin tallar van del nivel 1 al 5 (grados I a V)");
+    expect(spanish.answer).toContain("Encadenamiento I pide grado I, Encadenamiento II grado II y Encadenamiento III grado V.");
+    expect(spanish.answer).toContain("Gemas de habilidad: nivel 1 a 20.");
+  });
+});
+
+describe("el modo que da más experiencia y una letra suelta (13-12-2026)", () => {
+  it("«What game mode gives the fastest XP?»: lo que dice la ayuda del juego, sin inventar zonas", async () => {
+    const answer = await answered("What game mode gives the fastest XP?", "en");
+    expect(answer.answer.startsWith("No game mode gives more experience.")).toBe(true);
+    expect(answer.answer).toContain("There is no tangible benefit to playing Hardcore or SSF -- only the prestige.");
+    expect(answer.answer).toContain("I have no data on that and I won't make it up.");
+    expect((await answered("¿qué modo da más experiencia?")).answer.startsWith("Ningún modo da más experiencia.")).toBe(true);
+  });
+
+  it("«E»: dice qué se puede preguntar y no cuenta como pregunta sin respuesta", async () => {
+    for (const [question, lang] of [["E", "es"], ["E", "en"], ["?", "es"], ["e.", "es"]] as const) {
+      const answer = await answered(question, lang);
+      expect(answer.answer, question).toMatch(/^(?:Escríbeme tu duda|Write your question)/);
+    }
+    expect(isTooShortQuestion("ok")).toBe(false);
+    expect(isTooShortQuestion("hola")).toBe(false);
+    expect(isTooShortQuestion("a1")).toBe(false);
+  });
+});

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { BookmarkPlus, ClipboardCheck, Loader2, PackageSearch, PencilLine, Send } from "lucide-react";
+import { BookmarkPlus, Camera, ClipboardCheck, FileCode2, Loader2, PackageSearch, PencilLine, Send } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { assessMentorReadiness } from "@shared/characterReadiness.js";
-import type { MentorAnswer } from "@shared/mentorQuery.js";
+import type { MentorAnswer, MentorAnswerAction } from "@shared/mentorQuery.js";
 import { MENTOR_SUGGESTIONS } from "@shared/mentorQuery.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +109,12 @@ const TEXT = texts(
     journalRepeated: (count: number) => `Diario: ${count} ya intentada(s)`,
     relatedItems: "Objetos implicados:",
     viewItem: "Ver objeto",
+    // Botones de «¿cómo te enseño mi personaje?» (14-12-2026).
+    answerActions: {
+      "character-manual": "A mano",
+      "character-screenshot": "Con una captura",
+      "character-pob": "Con código de PoB2",
+    } as Record<MentorAnswerAction, string>,
     evidenceSummary: "Ver evidencia y limitaciones",
     sources: "Fuentes",
     unverified: "Falta por verificar",
@@ -184,6 +190,11 @@ const TEXT = texts(
     journalRepeated: (count: number) => `Journal: ${count} already tried`,
     relatedItems: "Items involved:",
     viewItem: "View item",
+    answerActions: {
+      "character-manual": "By hand",
+      "character-screenshot": "With a screenshot",
+      "character-pob": "With a PoB2 code",
+    } as Record<MentorAnswerAction, string>,
     evidenceSummary: "See evidence and limits",
     sources: "Sources",
     unverified: "Still to check",
@@ -214,6 +225,8 @@ interface MentorChatSectionProps {
   onEditProfile: () => void;
   /** Abre la «Revisión rápida». Con esto, sin equipo el Mentor contesta con ella. */
   onOpenQuickReview?: () => void;
+  /** Los botones de una respuesta que explica cómo meter el personaje (a mano, captura o código). */
+  onAnswerAction?: (action: MentorAnswerAction) => void;
   /**
    * Pregunta escrita en «Tu siguiente paso». Cada `seq` nuevo se envía con
    * las mismas reglas que el formulario propio; si aún no se puede preguntar,
@@ -238,6 +251,7 @@ export function MentorChatSection({
   onFocusItem,
   onEditProfile,
   onOpenQuickReview,
+  onAnswerAction,
   pendingQuestion = null,
   visitor = false,
 }: MentorChatSectionProps) {
@@ -535,7 +549,7 @@ export function MentorChatSection({
               aria-live="polite"
             >
               {visibleTurns.map((turn) => (
-                <MentorTurnView key={turn.id} turn={turn} onFocusItem={onFocusItem} />
+                <MentorTurnView key={turn.id} turn={turn} onFocusItem={onFocusItem} onAnswerAction={onAnswerAction} />
               ))}
               {loading && (
                 <p
@@ -664,12 +678,20 @@ function LastActionActions({
   );
 }
 
+const ANSWER_ACTION_ICONS: Record<MentorAnswerAction, typeof Camera> = {
+  "character-manual": PencilLine,
+  "character-screenshot": Camera,
+  "character-pob": FileCode2,
+};
+
 function MentorTurnView({
   turn,
   onFocusItem,
+  onAnswerAction,
 }: {
   turn: MentorTurn;
   onFocusItem: (itemId: string, trigger: HTMLElement) => void;
+  onAnswerAction?: (action: MentorAnswerAction) => void;
 }) {
   const t = useText(TEXT);
   const esJugador = turn.role === "player";
@@ -691,6 +713,26 @@ function MentorTurnView({
         <p className="whitespace-pre-wrap break-words text-foreground">{turn.text}</p>
       ) : (
         <MentorAnswerText text={turn.text} />
+      )}
+      {!esJugador && onAnswerAction && (turn.answer?.actions?.length ?? 0) > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" data-testid="mentor-respuesta-botones">
+          {turn.answer!.actions!.map((action) => {
+            const Icon = ANSWER_ACTION_ICONS[action];
+            return (
+              <Button
+                key={action}
+                type="button"
+                size="sm"
+                variant={action === "character-manual" ? "default" : "outline"}
+                data-testid={`mentor-accion-${action}`}
+                onClick={() => onAnswerAction(action)}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {t.answerActions[action]}
+              </Button>
+            );
+          })}
+        </div>
       )}
       {turn.answer !== null && <MentorAnswerDetail answer={turn.answer} onFocusItem={onFocusItem} />}
     </div>

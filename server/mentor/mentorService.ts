@@ -17,6 +17,7 @@ import {
   MentorAnswerSchema,
   MENTOR_SUGGESTIONS,
   type MentorAnswer,
+  type MentorAnswerAction,
   type MentorConversationTurn,
   type MentorGearAsk,
   type MentorIntent,
@@ -47,6 +48,14 @@ import {
 } from "./gameQuestions.js";
 import { answerNotableComparison, answerMechanicNotables } from "./notableQuestion.js";
 import { answerGemInfoQuestion } from "./gemInfoQuestion.js";
+import {
+  answerGemTierQuestion,
+  answerItemLevelQuestion,
+  answerModeXpQuestion,
+  answerShowCharacterQuestion,
+  answerTooShortQuestion,
+  SHOW_CHARACTER_ACTIONS,
+} from "./conceptQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import { answerAscendancyChanges } from "./ascendancyOneZero.js";
@@ -377,8 +386,14 @@ function unsupportedAnswer(
  * por la redacción.
  */
 const verbatimAnswers = new WeakSet<object>();
-function verbatimAnswer(options: MentorQueryOptions, normalizedQuestion: string, answer: string): MentorAnswer {
-  const built = gemQuestionAnswer(options, normalizedQuestion, answer);
+function verbatimAnswer(
+  options: MentorQueryOptions,
+  normalizedQuestion: string,
+  answer: string,
+  actions?: readonly MentorAnswerAction[],
+): MentorAnswer {
+  const plain = gemQuestionAnswer(options, normalizedQuestion, answer);
+  const built = actions && actions.length > 0 ? { ...plain, actions: [...actions] } : plain;
   verbatimAnswers.add(built);
   return built;
 }
@@ -1909,6 +1924,18 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const about = answerAboutMentor(normalizedQuestion, lang);
     if (about !== null) return verbatimAnswer(options, normalizedQuestion, about);
+    // Preguntas reales sin respuesta del 13 y 14-12-2026 (`conceptQuestions.ts`): una letra suelta,
+    // cómo enseñar el personaje (con botones), el nivel de objeto, los grados de las gemas y
+    // qué modo da más experiencia. Respuestas fijas con datos del juego.
+    const tooShort = answerTooShortQuestion(options.question, lang);
+    if (tooShort !== null) return verbatimAnswer(options, normalizedQuestion, tooShort);
+    const showCharacter = answerShowCharacterQuestion(normalizedQuestion, lang);
+    if (showCharacter !== null) return verbatimAnswer(options, normalizedQuestion, showCharacter, SHOW_CHARACTER_ACTIONS);
+    const concept =
+      answerItemLevelQuestion(normalizedQuestion, lang) ??
+      answerGemTierQuestion(deps.gems ?? null, normalizedQuestion, lang) ??
+      answerModeXpQuestion(normalizedQuestion, lang);
+    if (concept !== null) return verbatimAnswer(options, normalizedQuestion, concept);
   }
 
   // La identidad del producto es fija y no depende del personaje ni de un
@@ -1963,6 +1990,13 @@ async function buildAnswer(
     }
     const gemAnswer = answerSupportGemQuestion(deps.gems, options.question, options.profile, lang);
     if (gemAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gemAnswer);
+  }
+
+  // «¿Qué es la trampa de metralla?» (14-12-2026): si nombra justo una gema, su ficha del juego
+  // gana a las reglas generales («¿qué son las trampas?» del Sombra se la quedaba).
+  if (deps.gems && options.intentHint === undefined) {
+    const namedGem = answerGemInfoQuestion(deps.gems, options.question, lang, { exactOnly: true });
+    if (namedGem !== null) return verbatimAnswer(options, normalizedQuestion, namedGem);
   }
 
   // «Me he equivocado con las pasivas, ¿puedo cambiarlas?» no pregunta por

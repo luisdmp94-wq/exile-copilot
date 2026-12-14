@@ -159,19 +159,39 @@ describe("la «1.0» de paso no se come la pregunta (12-12-2026)", () => {
 /**
  * Tres respuestas que vio Luis jugando con su exploradora de veneno (13-12-2026):
  *  1. «¿Qué me puedes decir sobre las trampas de metralla?» → «Esto aún no lo
- *     sé». No hay ninguna gema así: la más parecida es Trampa de racimo, que
- *     «empala con metralla».
+ *     sé». (14-12-2026: el juego sí tiene «Trampa de metralla», pero no se
+ *     talla y la web no la ofrecía. Se cuenta con su texto del juego, se dice
+ *     que no se sabe de dónde sale y se propone Trampa de racimo, que «empala
+ *     con metralla».)
  *  2. «¿De las nuevas pasivas de la 1.0 qué estaría interesante probar con
  *     veneno?» → «Si mueres mucho: Velocidad de huida…». Los nuevos de veneno
  *     piden veneno necrótico o empalamiento; a su flecha le sirven las toxinas.
  *  3. La comparación de dos notables (arriba) sigue bien.
  */
 describe("qué es una gema, y si no existe la más parecida (13-12-2026)", () => {
-  it("«trampas de metralla» no existe: propone Trampa de racimo, con su descripción", async () => {
-    const answer = (await ask("¿Qué me puedes decir sobre las trampas de metralla?")).answer;
-    expect(answer).not.toContain("aún no lo sé");
-    expect(answer.startsWith("No hay ninguna gema que se llame «Trampas de metralla». ¿Quieres decir Trampa de racimo?")).toBe(true);
-    expect(answer).toContain("empalan a los enemigos con metralla");
+  it("«trampas de metralla»: la del juego que no se talla, con su texto, y la parecida que sí", async () => {
+    for (const question of [
+      "que me puedes decir sobre las trampas de metralla?",
+      "¿Qué me puedes decir sobre las trampas de metralla?",
+      "¿Qué es la Trampa de Metralla?",
+      "trampas de metralla",
+    ]) {
+      const answer = (await ask(question)).answer;
+      expect(answer, question).not.toContain("aún no lo sé");
+      expect(answer.startsWith("Trampa de metralla es una habilidad que está en los archivos del juego: «Lanza una trampa que dispara esquirlas de metal"), question).toBe(true);
+      expect(answer, question).toContain("No se talla con una gema sin tallar");
+      expect(answer, question).toContain("Una parecida que sí se talla: Trampa de racimo.");
+    }
+    expect((await ask("tell me about shrapnel traps", archer, "en")).answer.startsWith("Shrapnel Trap is a skill in the game files")).toBe(true);
+  });
+
+  it("cualquier gema en plural, con artículo y sin tildes", async () => {
+    expect((await ask("que hacen las trampas heladas")).answer.startsWith("Trampa helada es una gema de habilidad.")).toBe(true);
+    expect((await ask("háblame de las trampas de dardos")).answer.startsWith("Trampa de dardos es una gema de habilidad.")).toBe(true);
+    expect((await ask("que hacen las explosiones fundidas")).answer.startsWith("Explosión fundida es una gema de habilidad.")).toBe(true);
+    expect((await ask("what do lightning arrows do", archer, "en")).answer.startsWith("Lightning Arrow is a skill gem.")).toBe(true);
+    // «¿Qué son las trampas?» sigue siendo la segunda arma del Sombra.
+    expect((await ask("¿Qué son las trampas?")).answer.startsWith("Las trampas son la segunda arma del Sombra.")).toBe(true);
   });
 
   it("una gema que existe se describe con su texto del juego", async () => {

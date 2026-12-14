@@ -46,7 +46,7 @@ import {
   assessMentorReadiness,
 } from "@shared/characterReadiness.js";
 import { hasCraftingCharacterContext } from "@shared/craftingCharacterContext.js";
-import type { MentorAnswer } from "@shared/mentorQuery.js";
+import type { MentorAnswer, MentorAnswerAction } from "@shared/mentorQuery.js";
 import type { BuildTargetPlan } from "@shared/gggBuildPlanner.js";
 import type { FeaturedBuild } from "@shared/featuredBuilds.js";
 import {
@@ -1448,6 +1448,29 @@ export default function App() {
     scrollToWhenPainted("#revision-rapida");
   };
 
+  /**
+   * Los botones de «¿cómo te enseño mi personaje?» (14-12-2026): a mano (el
+   * alta corta), con una captura (la revisión rápida, que la lee) o con el
+   * código de Path of Building 2 (el editor, en importar).
+   */
+  const runMentorAnswerAction = (action: MentorAnswerAction) => {
+    if (action === "character-pob") {
+      openEditor(true);
+      return;
+    }
+    if (action === "character-screenshot") {
+      if (character.profile) openQuickReview();
+      else openVisitorReview();
+      return;
+    }
+    if (character.profile) {
+      completeProfile();
+      return;
+    }
+    setQuickCompleting(false);
+    setQuickCreateOpen(true);
+  };
+
   /** Abre el consejero completo de gemas, en Guías. */
   const openGemAdvisor = () => {
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
@@ -2325,6 +2348,7 @@ export default function App() {
                       setQuickCompleting(false);
                       setQuickCreateOpen(true);
                     }}
+                    onAnswerAction={runMentorAnswerAction}
                     pendingQuestion={mentorQuickQuestion}
                   />
                 </MentorBriefing>
@@ -2501,6 +2525,7 @@ export default function App() {
                       onFocusItem={focusItem}
                       onEditProfile={completeProfile}
                       onOpenQuickReview={() => openQuickReview()}
+                      onAnswerAction={runMentorAnswerAction}
                       pendingQuestion={mentorQuickQuestion}
                     />
                   </MentorBriefing>
