@@ -263,3 +263,21 @@ describe("metahabilidades: llevan habilidades engarzadas, no solo asistencias", 
     expect(plan.sockets).toEqual([{ skill: "Blasfemia", kind: "curse" }]);
   });
 });
+
+// Caso real (14-12-2026): la Exploradora de veneno de Luis con Flecha de gas.
+describe("adviseSupportGem — habilidad que vive de su veneno", () => {
+  const GAS: SupportAdviceRequest = { skill: "Flecha de gas", maxGrade: 1, attributes: ["Int", "Fue", "Des"] };
+
+  it("recomienda una de veneno y lo explica con el veneno, no con etiquetas", async () => {
+    const answer = SupportAdviceResponseSchema.parse(await adviseSupportGem(data, GAS, null));
+    expect(["Veneno intensificado", "Aflicción veloz I"]).toContain(answer.recommended?.name);
+    expect(answer.recommended?.reason).toContain("hace su daño con veneno");
+    const shown = [answer.recommended?.name, ...answer.alternatives.map((option) => option.name)];
+    for (const wrong of ["Adaptación al fuego", "Potenciación infernal", "Armamento elemental I"]) expect(shown).not.toContain(wrong);
+  });
+
+  it("en inglés, igual", async () => {
+    const answer = await adviseSupportGem(data, { ...GAS, skill: "Gas Arrow", lang: "en" }, null, loadEnglishGemLocale());
+    expect(answer.recommended?.reason).toContain("does its damage with poison");
+  });
+});

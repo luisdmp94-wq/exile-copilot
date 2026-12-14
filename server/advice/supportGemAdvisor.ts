@@ -9,6 +9,7 @@ import {
   socketableCurses,
   socketedCost,
   socketedKind,
+  strengthensOwnPoison,
   supportCandidates,
   supportMainBenefit,
   type BuildContext,
@@ -91,10 +92,23 @@ function option(support: GemSupport): SupportAdviceOption {
  * Motivo de las reglas. `skill` y `support` ya vienen en el idioma de la
  * respuesta; `gain` se calcula antes, con el texto en español.
  */
-function rulesReason(skill: GemSkill, support: GemSupport, lang: AdviceLang = "es", gain: DamageGain = "none"): string {
+function rulesReason(
+  skill: GemSkill,
+  support: GemSupport,
+  lang: AdviceLang = "es",
+  gain: DamageGain = "none",
+  /** La habilidad aplica veneno y esta asistencia lo hace más fuerte (se mira en español, antes de traducir). */
+  poison = false,
+): string {
   const shared = support.tags.filter((tag) => skill.tags.includes(tag));
   let why: string;
-  if (gain === "always") {
+  if (poison) {
+    // Caso real (14-12-2026): para Flecha de gas decía «por lo que comparten (caos)».
+    why =
+      lang === "en"
+        ? `${skill.name} does its damage with poison, and this makes that poison stronger.`
+        : `${skill.name} hace su daño con veneno, y esta hace ese veneno más fuerte.`;
+  } else if (gain === "always") {
     // Es la regla que la ha puesto ahí: se dice tal cual, sin llamarla «la mejor».
     why =
       lang === "en"
@@ -221,7 +235,7 @@ export async function adviseSupportGem(
 
   // La elección es de las reglas: la primera de la lista. La IA solo la explica.
   const chosen = show(shortlist[0].support);
-  let reason = rulesReason(shownSkill, chosen, lang, shortlist[0].gain);
+  let reason = rulesReason(shownSkill, chosen, lang, shortlist[0].gain, strengthensOwnPoison(shortlist[0].support, skill));
   let mode: SupportAdviceResponse["mode"] = "rules";
   let fallbackReason: string | null = null;
 
@@ -372,7 +386,12 @@ export async function adviseSupportPlan(
     rankPairsByRules(boostImportantSkills(pairs, note, buildTheme(request.build))),
     request.gems,
     request.capacity,
-  ).map((pair) => ({ ...pair, skill: localizeSkill(pair.skill, lang, locale), support: localizeSupport(pair.support, lang, locale) }));
+  ).map((pair) => ({
+    ...pair,
+    poison: strengthensOwnPoison(pair.support, pair.skill),
+    skill: localizeSkill(pair.skill, lang, locale),
+    support: localizeSupport(pair.support, lang, locale),
+  }));
 
   const aiReasons = new Map<string, string>();
   let fallbackReason: string | null = null;
@@ -399,7 +418,7 @@ export async function adviseSupportPlan(
     assignments: chosen.map((pair) => ({
       skill: pair.skill.name,
       support: option(pair.support),
-      reason: aiReasons.get(pairKey(pair.skill.name, pair.support.name)) ?? rulesReason(pair.skill, pair.support, lang, pair.gain),
+      reason: aiReasons.get(pairKey(pair.skill.name, pair.support.name)) ?? rulesReason(pair.skill, pair.support, lang, pair.gain, pair.poison),
     })),
     leftover: request.gems - chosen.length,
     unknownSkills,

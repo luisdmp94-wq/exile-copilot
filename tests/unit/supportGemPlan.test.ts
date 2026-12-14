@@ -123,8 +123,9 @@ describe("adviseSupportPlan", () => {
     const WARLOCK = { characterClass: "Bruja", archetype: "brujo de caos con esbirros" };
 
     it("un personaje de caos ya no recibe Brutalidad: la gema va a una habilidad de caos", async () => {
-      const without = await adviseSupportPlan(data, LUIS, null);
-      expect(without.assignments.some((item) => item.support.name === "Brutalidad I")).toBe(true);
+      // Sin build, Brutalidad podía ir a Exhumar. Desde el 14-12-2026 ese
+      // hueco lo gana «Duración prolongada» en Drenar esencia (su daño dura
+      // más), así que aquí solo se mira que con la build no aparezca.
 
       const withBuild = await adviseSupportPlan(data, { ...LUIS, build: WARLOCK }, null);
       expect(withBuild.assignments).toHaveLength(3);
