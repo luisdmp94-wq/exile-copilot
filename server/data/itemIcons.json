@@ -1,11 +1,11 @@
 {
-  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4 para el nombre en español",
+  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4 para el nombre en español",
   "sourceUrl": "https://poe.ninja/poe2/api/economy/exchange/current/overview",
   "imageHost": "https://web.poecdn.com",
-  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
+  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
   "artHost": "https://image.ggpk.exposed",
-  "patch": "1.0.0.2.4",
-  "fetchedAt": "2026-12-12",
+  "patch": "1.0.0.4",
+  "fetchedAt": "2026-12-14",
   "icons": [
     {
       "en": "Adaptive Catalyst",
@@ -59,7 +59,7 @@
       "en": "An Audience with the King",
       "es": "Una audiencia con el rey",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUml0dWFsL1Zvb2Rvb0tpbmdFZmZpZ3kiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/0b02c113cc/VoodooKingEffigy.png",
-      "kind": "Ritual"
+      "kind": "Fragments"
     },
     {
       "en": "Ancient Collarbone",
@@ -1073,7 +1073,7 @@
       "en": "Head of the King",
       "es": "La cabeza del rey",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9LaW5nb2Z0aGVNaXN0SGVhZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/254e341ba3/KingoftheMistHead.png",
-      "kind": "Ritual"
+      "kind": "Fragments"
     },
     {
       "en": "Hedgewitch Assandra's Rune of Wisdom",
@@ -1491,7 +1491,7 @@
     },
     {
       "en": "Medved's Felling",
-      "es": "Sentimiento de Medved",
+      "es": "Caída de Medved",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9OZXcvTmV3U3VwcG9ydC9MaW5lYWdlL01lZHZlZHNGZWxsaW5nIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e4c502b452/MedvedsFelling.png",
       "kind": "LineageSupportGems"
     },
@@ -1499,7 +1499,7 @@
       "en": "Medved's Saga",
       "es": "Saga de Medved",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3BlY2lhbEV4cGVkaXRpb25QYWdlMyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9eb5b576fc/SpecialExpeditionPage3.png",
-      "kind": "Expedition"
+      "kind": "Ritual"
     },
     {
       "en": "Medved's Tending",
@@ -1565,7 +1565,7 @@
       "en": "Olroth's Saga",
       "es": "Saga de Olroth",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3BlY2lhbEV4cGVkaXRpb25QYWdlMSIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e4b423d772/SpecialExpeditionPage1.png",
-      "kind": "Expedition"
+      "kind": "Ritual"
     },
     {
       "en": "Omen of Abyssal Echoes",
@@ -2583,13 +2583,13 @@
     },
     {
       "en": "The Greatwolf's Rune of Claws",
-      "es": "Runa de garras del Gran lobo",
+      "es": "Runa de garras del Gran Lobo",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvTmV3UnVuZTIwIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ae83a7c954/NewRune20.png",
       "kind": "Runes"
     },
     {
       "en": "The Greatwolf's Rune of Willpower",
-      "es": "Runa de voluntad del Gran lobo",
+      "es": "Runa de voluntad del Gran Lobo",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvTmV3UnVuZTIxIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6228f14146/NewRune21.png",
       "kind": "Runes"
     },
@@ -2675,7 +2675,7 @@
       "en": "Uhtred's Saga",
       "es": "Saga de Uhtred",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3BlY2lhbEV4cGVkaXRpb25QYWdlNCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/0470c24911/SpecialExpeditionPage4.png",
-      "kind": "Expedition"
+      "kind": "Ritual"
     },
     {
       "en": "Ulaman's Gaze",
@@ -2807,7 +2807,7 @@
       "en": "Vorana's Saga",
       "es": "Saga de Vorana",
       "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3BlY2lhbEV4cGVkaXRpb25QYWdlMiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/057899d625/SpecialExpeditionPage2.png",
-      "kind": "Expedition"
+      "kind": "Ritual"
     },
     {
       "en": "Vorana's Siege",
@@ -3073,7 +3073,7 @@
       "en": "Adept Rune",
       "es": "Runa de habilidad",
       "path": "Art/2DItems/Currency/Runes/DexRune.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Adherent Bow",
@@ -3182,6 +3182,12 @@
       "es": "Contra la oscuridad",
       "path": "Art/2DItems/Jewels/SanctumJewel.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Aged Tower Shield",
+      "es": "Escudo torre envejecido",
+      "path": "Art/2DItems/Offhand/Shields/Tower02.dds",
+      "kind": "base"
     },
     {
       "en": "Agnar",
@@ -3322,6 +3328,12 @@
       "kind": "gem"
     },
     {
+      "en": "Ancestor Tower Shield",
+      "es": "Escudo torre de ancestro",
+      "path": "Art/2DItems/Offhand/Shields/Tower10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Ancestral Advantage",
       "es": "Ventaja ancestral",
       "path": "Art/2DItems/Gems/New/NewSupport/ConsumeParryEmpowerSupportGem.dds",
@@ -3406,6 +3418,24 @@
       "kind": "base"
     },
     {
+      "en": "Ancient Diluted Liquid Greed",
+      "es": "Codicia líquida diluida antigua",
+      "path": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledGreed.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Ancient Diluted Liquid Guilt",
+      "es": "Culpa líquida diluida antigua",
+      "path": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledGuilt.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Ancient Diluted Liquid Ire",
+      "es": "Ira líquida diluida antigua",
+      "path": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledIre.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Ancient Gauntlets",
       "es": "Guanteletes antiguos",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex06.dds",
@@ -3416,6 +3446,18 @@
       "es": "Botines antiguos",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsIntStr06.dds",
       "kind": "base"
+    },
+    {
+      "en": "Ancient Liquid Envy",
+      "es": "Envidia líquida antigua",
+      "path": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledEnvy.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Ancient Liquid Paranoia",
+      "es": "Paranoia líquida antigua",
+      "path": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledParanoia.dds",
+      "kind": "exchange"
     },
     {
       "en": "Ancient Mail",
@@ -3433,73 +3475,73 @@
       "en": "Ancient Rune of Animosity",
       "es": "Runa antigua de animosidad",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune11.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Blades",
       "es": "Runa antigua de cuchillas",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune2.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Control",
       "es": "Runa antigua de control",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune6.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Decay",
       "es": "Runa antigua de decaimiento",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune8.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Discovery",
       "es": "Runa antigua de descubrimiento",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune7.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Dueling",
       "es": "Runa antigua de duelo",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune2.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Extraction",
       "es": "Runa antigua de extracción",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Mechanism",
       "es": "Runa antigua de mecanismo",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune3.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Prowess",
       "es": "Runa antigua de bravura",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune5.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Retaliation",
       "es": "Runa antigua de represalia",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune13.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of Shattering",
       "es": "Runa antigua de fragmentación",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune4.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Rune of the Horde",
       "es": "Runa antigua de la horda",
       "path": "Art/2DItems/Currency/Expedition2/EndgameRune10.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ancient Visor",
@@ -3724,6 +3766,12 @@
       "kind": "base"
     },
     {
+      "en": "Artificer's Shard",
+      "es": "Esquirla del artesano",
+      "path": "Art/2DItems/Currency/CurrencyAddEquipmentSocketShard.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Artillery Ballista",
       "es": "Balista de artillería",
       "path": "Art/2DItems/Gems/New/RipwireBallistaSkillGem.dds",
@@ -3868,6 +3916,12 @@
       "kind": "unique"
     },
     {
+      "en": "Aureate Targe",
+      "es": "Targe dorado",
+      "path": "Art/2DItems/Offhand/Shields/Shield10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Aurseize",
       "es": "Agarre de oro",
       "path": "Art/2DItems/Armours/Gloves/Uniques/Aurseize.dds",
@@ -3895,6 +3949,12 @@
       "en": "Avian Robe",
       "es": "Túnica aviar",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Avian Targe",
+      "es": "Targe aviar",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
       "kind": "base"
     },
     {
@@ -4000,10 +4060,22 @@
       "kind": "base"
     },
     {
+      "en": "Baroque Targe",
+      "es": "Targe barroco",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Barrage",
       "es": "Aluvión",
       "path": "Art/2DItems/Gems/New/RangerBarrageSkillGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Barricade Tower Shield",
+      "es": "Escudo torre de barricada",
+      "path": "Art/2DItems/Offhand/Shields/Tower04.dds",
+      "kind": "base"
     },
     {
       "en": "Barrier Invocation",
@@ -4276,6 +4348,12 @@
       "kind": "base"
     },
     {
+      "en": "Blacksteel Crest Shield",
+      "es": "Escudo heráldico de acero negro",
+      "path": "Art/2DItems/Offhand/Shields/Crest07.dds",
+      "kind": "base"
+    },
+    {
       "en": "Blacksteel Gauntlets",
       "es": "Guanteletes de acero negro",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex04.dds",
@@ -4285,6 +4363,12 @@
       "en": "Blacksteel Sabatons",
       "es": "Escarpes de acero negro",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Blacksteel Tower Shield",
+      "es": "Escudo torre de acero negro",
+      "path": "Art/2DItems/Offhand/Shields/Tower13.dds",
       "kind": "base"
     },
     {
@@ -4352,6 +4436,12 @@
       "es": "Criticidad abrasadora",
       "path": "Art/2DItems/Gems/New/NewSupport/BlazingCritsSupportGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Blazon Crest Shield",
+      "es": "Escudo heráldico con blasón",
+      "path": "Art/2DItems/Offhand/Shields/Crest01.dds",
+      "kind": "base"
     },
     {
       "en": "Bleak Crossbow",
@@ -4618,6 +4708,12 @@
       "kind": "base"
     },
     {
+      "en": "Braced Tower Shield",
+      "es": "Escudo torre reforzado",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Braided Cuffs",
       "es": "Brazaletes trenzados",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr01.dds",
@@ -4804,6 +4900,12 @@
       "kind": "base"
     },
     {
+      "en": "Bulwark Tower Shield",
+      "es": "Escudo torre de baluarte",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Burgeon I",
       "es": "Florecimiento I",
       "path": "Art/2DItems/Gems/New/NewSupport/ChannellingDamageSupportGem.dds",
@@ -4969,7 +5071,7 @@
       "en": "Carved Cunning",
       "es": "Astucia grabada",
       "path": "Art/2DItems/Currency/Ritual/RitualAmbushPredators.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Carved Greaves",
@@ -4978,10 +5080,16 @@
       "kind": "base"
     },
     {
+      "en": "Carved Targe",
+      "es": "Targe esculpido",
+      "path": "Art/2DItems/Offhand/Shields/Shield08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Carved Tenacity",
       "es": "Tenacidad grabada",
       "path": "Art/2DItems/Currency/Ritual/RitualTenaciousBeasts.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Carving Hatchet",
@@ -5227,7 +5335,7 @@
       "en": "Charging Rune",
       "es": "Runa de carga",
       "path": "Art/2DItems/Currency/Expedition2/WardRegenerationNormal.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Charmed Shoes",
@@ -5272,6 +5380,12 @@
       "kind": "base"
     },
     {
+      "en": "Chiseled Targe",
+      "es": "Targe cincelado",
+      "path": "Art/2DItems/Offhand/Shields/Shield05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Chober Chaber",
       "es": "Chober Chaber",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Uniques/ChoberChaber.dds",
@@ -5287,7 +5401,7 @@
       "en": "Cholotl's Soul Core of War",
       "es": "Núcleo de alma de guerra de Cholotl",
       "path": "Art/2DItems/Currency/SoulCores/NewSoulCoreProjectile.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Chronal Sceptre",
@@ -5317,13 +5431,13 @@
       "en": "Citaqualotl's Soul Core of Foulness",
       "es": "Núcleo de alma de vileza de Citaqualotl",
       "path": "Art/2DItems/Currency/SoulCores/NewSoulCoreChaos2.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Citaqualotl's Thesis",
       "es": "Tesis de Citaqualotl",
       "path": "Art/2DItems/Currency/PerfectSoulCores/SoulCoreSacrifice.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Clamping Trap",
@@ -5591,7 +5705,7 @@
     },
     {
       "en": "Compound Fracture",
-      "es": "Ruptura",
+      "es": "Fractura compuesta",
       "path": "Art/2DItems/Gems/New/NewSupport/RuptureSupportGem.dds",
       "kind": "gem"
     },
@@ -5962,6 +6076,12 @@
       "kind": "base"
     },
     {
+      "en": "Crescent Targe",
+      "es": "Targe de medialuna",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Crest of Ardura",
       "es": "Cresta de los ardura",
       "path": "Art/2DItems/Offhand/Shields/Uniques/CrestOfArdura.dds",
@@ -6026,6 +6146,12 @@
       "es": "Corona de espinas",
       "path": "Art/2DItems/Armours/Helmets/Uniques/CrownOfThorns.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Crucible Tower Shield",
+      "es": "Escudo torre de crisol",
+      "path": "Art/2DItems/Offhand/Shields/Tower09.dds",
+      "kind": "base"
     },
     {
       "en": "Crude Bow",
@@ -6148,6 +6274,12 @@
       "kind": "base"
     },
     {
+      "en": "Cultist Tower Shield",
+      "es": "Escudo torre de cultista",
+      "path": "Art/2DItems/Offhand/Shields/Tower05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Cumbrous Crossbow",
       "es": "Ballesta complicada",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow11.dds",
@@ -6253,7 +6385,7 @@
       "en": "Darktongue's Reproach",
       "es": "Reproche de la Lengua negra",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/DarkTonguesReproach.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Dastard Armour",
@@ -6359,7 +6491,7 @@
     },
     {
       "en": "Decay",
-      "es": "Asistencia de decaimiento",
+      "es": "Decaimiento",
       "path": "Art/2DItems/Gems/New/NewSupport/DecaySupportSupportGem.dds",
       "kind": "gem"
     },
@@ -6442,6 +6574,12 @@
       "kind": "unique"
     },
     {
+      "en": "Defiant Tower Shield",
+      "es": "Escudo torre desafiante",
+      "path": "Art/2DItems/Offhand/Shields/Tower12.dds",
+      "kind": "base"
+    },
+    {
       "en": "Defy I",
       "es": "Desafío I",
       "path": "Art/2DItems/Gems/New/NewSupport/DefySupportGem.dds",
@@ -6458,6 +6596,18 @@
       "es": "Campana de Deid",
       "path": "Art/2DItems/Armours/Helmets/Uniques/Deidbell.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Deified Crest Shield",
+      "es": "Escudo heráldico endiosado",
+      "path": "Art/2DItems/Offhand/Shields/Crest11.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Dekharan Crest Shield",
+      "es": "Escudo heráldico de dekhara",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
+      "kind": "base"
     },
     {
       "en": "Delayed Gratification",
@@ -6500,6 +6650,12 @@
       "es": "Enloquecer",
       "path": "Art/2DItems/Gems/New/NewSupport/DerangeSupportGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Descry Crest Shield",
+      "es": "Escudo heráldico divisor",
+      "path": "Art/2DItems/Offhand/Shields/Crest03.dds",
+      "kind": "base"
     },
     {
       "en": "Desert Buckler",
@@ -6994,6 +7150,12 @@
       "kind": "gem"
     },
     {
+      "en": "Effigial Tower Shield",
+      "es": "Escudo torre de efigie",
+      "path": "Art/2DItems/Offhand/Shields/Tower05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Effigy of Cruelty",
       "es": "Efigie de crueldad",
       "path": "Art/2DItems/Offhand/Foci/Uniques/EffigyOfCruelty.dds",
@@ -7192,6 +7354,12 @@
       "kind": "gem"
     },
     {
+      "en": "Emblem Crest Shield",
+      "es": "Escudo heráldico con emblema",
+      "path": "Art/2DItems/Offhand/Shields/Crest03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Embossed Boots",
       "es": "Botas labradas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDex03.dds",
@@ -7231,13 +7399,19 @@
       "en": "Emergent Protection",
       "es": "Protección emergente",
       "path": "Art/2DItems/Currency/Expedition2/ExpeditionValorAncientAugment.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Empire's Grasp",
       "es": "Agarre del imperio",
       "path": "Art/2DItems/Armours/Gloves/Uniques/EmpiresGrasp.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Empyreal Crest Shield",
+      "es": "Escudo heráldico empíreo",
+      "path": "Art/2DItems/Offhand/Shields/Crest10.dds",
+      "kind": "base"
     },
     {
       "en": "Encroaching Ground",
@@ -7306,6 +7480,12 @@
       "kind": "base"
     },
     {
+      "en": "Engraved Crest Shield",
+      "es": "Escudo heráldico grabado",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Engraved Crossbow",
       "es": "Ballesta grabada",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.dds",
@@ -7357,7 +7537,7 @@
       "en": "Eonyr's Thunder",
       "es": "Trueno de Eonyr",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/ScaleofEonyr.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Erian's Cobble",
@@ -7423,25 +7603,55 @@
       "en": "Essence of Alacrity",
       "es": "Esencia de vivacidad",
       "path": "Art/2DItems/Currency/Essence/SpeedCasterEssence.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of Battle",
+      "es": "Esencia de batalla",
+      "path": "Art/2DItems/Currency/Essence/AttackEssence.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of Command",
+      "es": "Esencia de orden",
+      "path": "Art/2DItems/Currency/Essence/AllyEssence.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of Grounding",
+      "es": "Esencia de aislamiento",
+      "path": "Art/2DItems/Currency/Essence/LightningResistanceEssence.dds",
+      "kind": "exchange"
     },
     {
       "en": "Essence of Ice",
       "es": "Esencia de hielo",
       "path": "Art/2DItems/Currency/Essence/ColdEssence.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Essence of Opulence",
       "es": "Esencia de opulencia",
       "path": "Art/2DItems/Currency/Essence/RarityResistanceEssence.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of Seeking",
+      "es": "Esencia de búsqueda",
+      "path": "Art/2DItems/Currency/Essence/CriticalEssence.dds",
+      "kind": "exchange"
     },
     {
       "en": "Essence of Sorcery",
       "es": "Esencia de hechicería",
       "path": "Art/2DItems/Currency/Essence/CasterEssence.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of the Mind",
+      "es": "Esencia de la mente",
+      "path": "Art/2DItems/Currency/Essence/ManaEssence.dds",
+      "kind": "exchange"
     },
     {
       "en": "Essentia Sanguis",
@@ -7783,6 +7993,12 @@
       "en": "Feathered Sandals",
       "es": "Sandalias con plumas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Feathered Targe",
+      "es": "Targe con plumas",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
       "kind": "base"
     },
     {
@@ -8200,6 +8416,12 @@
       "kind": "base"
     },
     {
+      "en": "Fortress Tower Shield",
+      "es": "Escudo torre de fortaleza",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Foxshade",
       "es": "Sombra de zorro",
       "path": "Art/2DItems/Armours/BodyArmours/Uniques/Foxform.dds",
@@ -8371,6 +8593,12 @@
       "en": "Fur Plate",
       "es": "Peto de piel",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Fur-lined Targe",
+      "es": "Targe forrado de piel",
+      "path": "Art/2DItems/Offhand/Shields/Shield02.dds",
       "kind": "base"
     },
     {
@@ -8584,6 +8812,12 @@
       "kind": "gem"
     },
     {
+      "en": "Glacial Fortress",
+      "es": "Fortaleza glacial",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Glacial Lance",
       "es": "Lanzada glacial",
       "path": "Art/2DItems/Gems/New/GlacialLanceSkillGem.dds",
@@ -8668,6 +8902,12 @@
       "kind": "base"
     },
     {
+      "en": "Glowering Crest Shield",
+      "es": "Escudo heráldico amenazador",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Glowswarm",
       "es": "Enjambre resplandeciente",
       "path": "Art/2DItems/Rings/Uniques/Glowswarm.dds",
@@ -8728,6 +8968,12 @@
       "kind": "base"
     },
     {
+      "en": "Golden Flame",
+      "es": "Llama dorada",
+      "path": "Art/2DItems/Armours/Shields/DemigodsShield.dds",
+      "kind": "base"
+    },
+    {
       "en": "Golden Greaves",
       "es": "Grebas doradas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr01.dds",
@@ -8764,6 +9010,12 @@
       "kind": "base"
     },
     {
+      "en": "Golden Shield",
+      "es": "Escudo dorado",
+      "path": "Art/2DItems/Offhand/Shields/Tower01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Golden Visage",
       "es": "Máscara dorada",
       "path": "Art/2DItems/Armours/Helmets/DemigodsImmortality.dds",
@@ -8785,6 +9037,12 @@
       "en": "Goldwork Sabatons",
       "es": "Escarpes de orfebrería",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Goldworked Tower Shield",
+      "es": "Escudo torre de orfebrería",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
       "kind": "base"
     },
     {
@@ -8872,6 +9130,12 @@
       "kind": "unique"
     },
     {
+      "en": "Grand Targe",
+      "es": "Targe grandioso",
+      "path": "Art/2DItems/Offhand/Shields/Shield11.dds",
+      "kind": "base"
+    },
+    {
       "en": "Grand Visage",
       "es": "Morrión grandioso",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStr01.dds",
@@ -8920,10 +9184,28 @@
       "kind": "base"
     },
     {
+      "en": "Greater Essence of Battle",
+      "es": "Esencia de batalla superior",
+      "path": "Art/2DItems/Currency/Essence/GreaterAttackEssence.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Greater Essence of Ruin",
+      "es": "Esencia de ruina superior",
+      "path": "Art/2DItems/Currency/Essence/GreaterChaosEssence.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Greater Essence of Thawing",
       "es": "Esencia de deshielo superior",
       "path": "Art/2DItems/Currency/Essence/GreaterColdResistanceEssence.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Greater Essence of the Mind",
+      "es": "Esencia de la mente superior",
+      "path": "Art/2DItems/Currency/Essence/GreaterManaEssence.dds",
+      "kind": "exchange"
     },
     {
       "en": "Greater Life Flask",
@@ -8941,13 +9223,13 @@
       "en": "Greater Rune of Nobility",
       "es": "Runa de nobleza mayor",
       "path": "Art/2DItems/Currency/Runes/LightningRuneSpecial4.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Greater Stone Rune",
       "es": "Runa de piedra mayor",
       "path": "Art/2DItems/Currency/Runes/StunRuneTier2.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Greater Tempered Rune",
@@ -8971,7 +9253,7 @@
       "en": "Greatwolf's Bane",
       "es": "Perdición del Gran Lobo",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SevirasWrath.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Greed's Embrace",
@@ -9091,13 +9373,13 @@
       "en": "Guatelitzi's Ablation",
       "es": "Ablación de Guatelitzi",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/Guatelitzi.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Guatelitzi's Soul Core of Endurance",
       "es": "Núcleo de alma de aguante de Guatelitzi",
       "path": "Art/2DItems/Currency/SoulCores/NewSoulCoreEnduranceCharge.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Guiding Palm",
@@ -9202,6 +9484,12 @@
       "kind": "base"
     },
     {
+      "en": "Hardwood Targe",
+      "es": "Targe de madera dura",
+      "path": "Art/2DItems/Offhand/Shields/Shield01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Hardy Totems I",
       "es": "Tótems resistentes I",
       "path": "Art/2DItems/Gems/New/NewSupport/MoreTotemLifeSupportGem.dds",
@@ -9247,7 +9535,7 @@
       "en": "Hawk Idol",
       "es": "Ídolo del halcón",
       "path": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableHawk.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Hawker's Jacket",
@@ -9391,7 +9679,7 @@
       "en": "Helbrym's Hide",
       "es": "Piel de Helbrym",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/HideofHelbrym.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Helix Spear",
@@ -9428,6 +9716,12 @@
       "es": "Heraldo de trueno",
       "path": "Art/2DItems/Gems/New/HeraldofThunderSkillGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Heraldric Tower Shield",
+      "es": "Escudo torre heráldico",
+      "path": "Art/2DItems/Offhand/Shields/Tower07.dds",
+      "kind": "base"
     },
     {
       "en": "Herbalism I",
@@ -9667,7 +9961,7 @@
       "en": "Hyrri's Draw",
       "es": "Tensión de Hyrri",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/HyrrisDraw.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Hyrri's Ire",
@@ -9763,7 +10057,7 @@
       "en": "Idol of Kraityn",
       "es": "Ídolo de Kraityn",
       "path": "Art/2DItems/Currency/TormentedSpiritSocketables/IdoloKraityn.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Idol of Uldurn",
@@ -9973,7 +10267,7 @@
       "en": "Inspiration Rune",
       "es": "Runa de inspiración",
       "path": "Art/2DItems/Currency/Runes/ManaRecoveryRune.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Intense Agony",
@@ -9986,6 +10280,12 @@
       "es": "Intimidación",
       "path": "Art/2DItems/Gems/New/DuelistInsultingCryGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Intricate Crest Shield",
+      "es": "Escudo heráldico intrincado",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
     },
     {
       "en": "Intricate Gloves",
@@ -10090,6 +10390,12 @@
       "kind": "base"
     },
     {
+      "en": "Ironwood Targe",
+      "es": "Targe de palofierro",
+      "path": "Art/2DItems/Offhand/Shields/Shield01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Irradiated Tablet",
       "es": "Tablilla irradiada",
       "path": "Art/2DItems/Currency/PrecursorTablets/PrecursorTabletGeneric.dds",
@@ -10174,6 +10480,12 @@
       "kind": "base"
     },
     {
+      "en": "Jingling Crest Shield",
+      "es": "Escudo heráldico tintineante",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Jingling Focus",
       "es": "Foco tintineante",
       "path": "Art/2DItems/Offhand/Foci/Basetypes/Focus05.dds",
@@ -10183,25 +10495,25 @@
       "en": "Jiquani's Soul Core of Radiance",
       "es": "Núcleo de alma de resplandor de Jiquani",
       "path": "Art/2DItems/Currency/SoulCores/RareSoulCoreHeralds.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Jiquani's Soul Core of Snares",
       "es": "Núcleo de alma de trampas de Jiquani",
       "path": "Art/2DItems/Currency/SoulCores/RareSoulCoreHazards.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Jiquani's Soul Core of Targeting",
       "es": "Núcleo de alma de objetivos de Jiquani",
       "path": "Art/2DItems/Currency/SoulCores/RareSoulCoreMarks.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Jiquani's Soul Core of Thundering",
       "es": "Núcleo de alma de truenos de Jiquani",
       "path": "Art/2DItems/Currency/SoulCores/RareSoulCoreStorms.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Juggernaut Plate",
@@ -10939,19 +11251,49 @@
       "en": "Lesser Desert Rune",
       "es": "Runa desértica menor",
       "path": "Art/2DItems/Currency/Runes/FireRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Lesser Essence of Alacrity",
+      "es": "Esencia de vivacidad menor",
+      "path": "Art/2DItems/Currency/Essence/SpeedCasterEssenceLesser.dds",
+      "kind": "exchange"
     },
     {
       "en": "Lesser Essence of Electricity",
       "es": "Esencia de electricidad menor",
       "path": "Art/2DItems/Currency/Essence/LightningEssenceLesser.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Lesser Essence of Grounding",
+      "es": "Esencia de aislamiento menor",
+      "path": "Art/2DItems/Currency/Essence/LightningResistanceEssenceLesser.dds",
+      "kind": "exchange"
     },
     {
       "en": "Lesser Essence of Ice",
       "es": "Esencia de hielo menor",
       "path": "Art/2DItems/Currency/Essence/ColdEssenceLesser.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Lesser Essence of Opulence",
+      "es": "Esencia de opulencia menor",
+      "path": "Art/2DItems/Currency/Essence/RarityResistanceEssenceLesser.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Lesser Essence of the Body",
+      "es": "Esencia del cuerpo menor",
+      "path": "Art/2DItems/Currency/Essence/LifeEssenceLesser.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Lesser Essence of the Mind",
+      "es": "Esencia de la mente menor",
+      "path": "Art/2DItems/Currency/Essence/ManaEssenceLesser.dds",
+      "kind": "exchange"
     },
     {
       "en": "Lesser Life Flask",
@@ -10969,31 +11311,31 @@
       "en": "Lesser Mind Rune",
       "es": "Runa de la mente menor",
       "path": "Art/2DItems/Currency/Runes/ManaRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lesser Rebirth Rune",
       "es": "Runa de renacimiento menor",
       "path": "Art/2DItems/Currency/Runes/LifeRecoveryRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lesser Resolve Rune",
       "es": "Runa de resolución menor",
       "path": "Art/2DItems/Currency/Runes/IntRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lesser Robust Rune",
       "es": "Runa robusta menor",
       "path": "Art/2DItems/Currency/Runes/StrengthRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lesser Stone Rune",
       "es": "Runa de piedra menor",
       "path": "Art/2DItems/Currency/Runes/StunRuneTier1.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lesser Tempered Rune",
@@ -11005,7 +11347,7 @@
       "en": "Lesser Ward Rune",
       "es": "Runa de barrera menor",
       "path": "Art/2DItems/Currency/Expedition2/AddedWardLesser.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Lethal Trap",
@@ -11335,7 +11677,7 @@
       "en": "Lundara's Gale",
       "es": "Vendaval de Lundara",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/LundarasGale.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Lupine Sceptre",
@@ -11480,6 +11822,12 @@
       "es": "Crecimiento maligno",
       "path": "Art/2DItems/Gems/New/NewSupport/ExplosiveGrowthSupportGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Mammoth Targe",
+      "es": "Targe de mamut",
+      "path": "Art/2DItems/Offhand/Shields/Shield02.dds",
+      "kind": "base"
     },
     {
       "en": "Mana Bounty",
@@ -11695,7 +12043,7 @@
       "en": "Meginord's Pride",
       "es": "Orgullo de Meginord",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/MeginordsPride.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Melting Maelstrom",
@@ -11710,6 +12058,12 @@
       "kind": "base"
     },
     {
+      "en": "Mercenary Targe",
+      "es": "Targe de mercenario",
+      "path": "Art/2DItems/Offhand/Shields/Shield03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Merit of Service",
       "es": "Mérito al servicio",
       "path": "Art/2DItems/Offhand/Shields/Uniques/MeritOfService.dds",
@@ -11719,6 +12073,12 @@
       "en": "Messer",
       "es": "Messer",
       "path": "Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword09.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Metalworked Tower Shield",
+      "es": "Escudo torre metálico",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
       "kind": "base"
     },
     {
@@ -11914,6 +12274,12 @@
       "kind": "base"
     },
     {
+      "en": "Mosaic Targe",
+      "es": "Targe de mosaico",
+      "path": "Art/2DItems/Offhand/Shields/Shield09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Moulded Mitts",
       "es": "Manoplas moldeadas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr05.dds",
@@ -12025,7 +12391,7 @@
       "en": "Ngamahu's Fire",
       "es": "Fuego de Ngamahu",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/NgamahusFire.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Nightfall",
@@ -12079,6 +12445,12 @@
       "en": "Noble Sabatons",
       "es": "Escarpes nobles",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Noble Tower Shield",
+      "es": "Escudo torre noble",
+      "path": "Art/2DItems/Offhand/Shields/Tower07.dds",
       "kind": "base"
     },
     {
@@ -12184,6 +12556,12 @@
       "kind": "base"
     },
     {
+      "en": "Olroth's Reliquary Key",
+      "es": "Llave del Relicario de Olroth",
+      "path": "Art/2DItems/Maps/TwilightOrderReliquaryKeyExpedition.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Olroth's Resolve",
       "es": "Determinación de Olroth",
       "path": "Art/2DItems/Flasks/Uniques/OlrothsResolve.dds",
@@ -12194,6 +12572,12 @@
       "es": "Olrovasara",
       "path": "Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Uniques/Olrovasara.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Omen Crest Shield",
+      "es": "Escudo heráldico de augurio",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
+      "kind": "base"
     },
     {
       "en": "Omen Sceptre",
@@ -12412,9 +12796,21 @@
       "kind": "base"
     },
     {
+      "en": "Painted Crest Shield",
+      "es": "Escudo heráldico pintado",
+      "path": "Art/2DItems/Offhand/Shields/Crest01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Painted Crossbow",
       "es": "Ballesta pintada",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Painted Tower Shield",
+      "es": "Escudo torre pintado",
+      "path": "Art/2DItems/Offhand/Shields/Tower02.dds",
       "kind": "base"
     },
     {
@@ -12439,7 +12835,7 @@
       "en": "Panther Idol",
       "es": "Ídolo de la pantera",
       "path": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketablePanther.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Paragon Greathelm",
@@ -12514,6 +12910,12 @@
       "kind": "base"
     },
     {
+      "en": "Pelage Targe",
+      "es": "Targe de pelaje",
+      "path": "Art/2DItems/Offhand/Shields/Shield02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Pelt Leggings",
       "es": "Botines de piel",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsIntStr03.dds",
@@ -12565,25 +12967,73 @@
       "en": "Perfect Charging Rune",
       "es": "Runa de carga perfecta",
       "path": "Art/2DItems/Currency/Expedition2/WardRegenerationPerfect.dds",
-      "kind": "base"
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Command",
+      "es": "Esencia de orden perfecta",
+      "path": "Art/2DItems/Currency/Essence/AllyEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Grounding",
+      "es": "Esencia de aislamiento perfecta",
+      "path": "Art/2DItems/Currency/Essence/LightningResistanceEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Ice",
+      "es": "Esencia de hielo perfecta",
+      "path": "Art/2DItems/Currency/Essence/ColdEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Insulation",
+      "es": "Esencia de incombustibilidad perfecta",
+      "path": "Art/2DItems/Currency/Essence/FireResistanceEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Ruin",
+      "es": "Esencia de ruina perfecta",
+      "path": "Art/2DItems/Currency/Essence/ChaosEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Seeking",
+      "es": "Esencia de búsqueda perfecta",
+      "path": "Art/2DItems/Currency/Essence/CriticalEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of Thawing",
+      "es": "Esencia de deshielo perfecta",
+      "path": "Art/2DItems/Currency/Essence/ColdResistanceEssencePerfect.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Perfect Essence of the Body",
+      "es": "Esencia del cuerpo perfecta",
+      "path": "Art/2DItems/Currency/Essence/LifeEssencePerfect.dds",
+      "kind": "exchange"
     },
     {
       "en": "Perfect Inspiration Rune",
       "es": "Runa de inspiración perfecta",
       "path": "Art/2DItems/Currency/Runes/PerfectRuneManaRecovery.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Perfect Resolve Rune",
       "es": "Runa de resolución perfecta",
       "path": "Art/2DItems/Currency/Runes/PerfectRuneIntelligence.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Perfect Robust Rune",
       "es": "Runa robusta perfecta",
       "path": "Art/2DItems/Currency/Runes/PerfectRuneStrength.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Perfect Stone Rune",
@@ -12668,6 +13118,12 @@
       "es": "Salva pestilente",
       "path": "Art/2DItems/Gems/New/ShadowPestilentVolleySkillGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Phalanx Tower Shield",
+      "es": "Escudo torre de falange",
+      "path": "Art/2DItems/Offhand/Shields/Tower11.dds",
+      "kind": "base"
     },
     {
       "en": "Phantom Kris",
@@ -12895,6 +13351,12 @@
       "en": "Polished Bracers",
       "es": "Brazales pulidas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesDex06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Polished Targe",
+      "es": "Targe pulido",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
       "kind": "base"
     },
     {
@@ -13150,6 +13612,12 @@
       "kind": "base"
     },
     {
+      "en": "Quartered Crest Shield",
+      "es": "Escudo heráldico cuartelado",
+      "path": "Art/2DItems/Offhand/Shields/Crest05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Quatl's Molt",
       "es": "Muda de Quatl",
       "path": "Art/2DItems/Armours/BodyArmours/Uniques/QuatlsMolt.dds",
@@ -13312,6 +13780,12 @@
       "kind": "unique"
     },
     {
+      "en": "Rampart Tower Shield",
+      "es": "Escudo torre de muralla",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Rapid Assault",
       "es": "Asalto rápido",
       "path": "Art/2DItems/Gems/New/RapidAssaultSkillGem.dds",
@@ -13364,6 +13838,12 @@
       "es": "Cetro traqueteante",
       "path": "Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre01.dds",
       "kind": "base"
+    },
+    {
+      "en": "Raven's Reflection",
+      "es": "Reflejo del Cuervo",
+      "path": "Art/2DItems/Maps/TangamazuKey.dds",
+      "kind": "exchange"
     },
     {
       "en": "Ravenous Staff",
@@ -13621,7 +14101,7 @@
       "en": "Resolve Rune",
       "es": "Runa de resolución",
       "path": "Art/2DItems/Currency/Runes/IntRune.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Resonating Shield",
@@ -13849,7 +14329,7 @@
       "en": "Robust Rune",
       "es": "Runa robusta",
       "path": "Art/2DItems/Currency/Runes/StrengthRune.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Rogue Armour",
@@ -13906,6 +14386,12 @@
       "kind": "base"
     },
     {
+      "en": "Royal Tower Shield",
+      "es": "Escudo torre real",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Ruby",
       "es": "Rubí",
       "path": "Art/2DItems/Jewels/RubyJewel.dds",
@@ -13939,19 +14425,19 @@
       "en": "Rune of Confrontation",
       "es": "Runa de confrontación",
       "path": "Art/2DItems/Currency/Expedition2/EarlyMythicRune13.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Rune of Liberation",
       "es": "Runa de liberación",
       "path": "Art/2DItems/Currency/Expedition2/EarlyMythicRune3.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Rune of Vital Flame",
       "es": "Runa de llama vital",
       "path": "Art/2DItems/Currency/Expedition2/EarlyMythicRune12.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Runed Focus",
@@ -14005,6 +14491,12 @@
       "en": "Runeforged Altar Robe",
       "es": "Túnica de altar forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt08.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Ancestor Tower Shield",
+      "es": "Escudo torre de ancestro forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower10.dds",
       "kind": "base"
     },
     {
@@ -14104,6 +14596,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Aureate Targe",
+      "es": "Targe dorado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Austere Garb",
       "es": "Traje austero forjado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt08.dds",
@@ -14113,6 +14611,12 @@
       "en": "Runeforged Avian Mask",
       "es": "Máscara aviar forjada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Avian Targe",
+      "es": "Targe aviar forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
       "kind": "base"
     },
     {
@@ -14131,6 +14635,18 @@
       "en": "Runeforged Baroque Gloves",
       "es": "Guantes barrocos forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesInt04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Baroque Targe",
+      "es": "Targe barroco forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Barricade Tower Shield",
+      "es": "Escudo torre de barricada forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower04.dds",
       "kind": "base"
     },
     {
@@ -14158,6 +14674,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Blacksteel Crest Shield",
+      "es": "Escudo heráldico de acero negro forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest07.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Blacksteel Gauntlets",
       "es": "Guanteletes de acero negro forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex04.dds",
@@ -14170,9 +14692,21 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Blacksteel Tower Shield",
+      "es": "Escudo torre de acero negro forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower13.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Bladeguard Buckler",
       "es": "Broquel protector de cuchillas forjado con runas",
       "path": "Art/2DItems/Offhand/Shields/Buckler08.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Blazon Crest Shield",
+      "es": "Escudo heráldico con blasón forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest01.dds",
       "kind": "base"
     },
     {
@@ -14224,6 +14758,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Braced Tower Shield",
+      "es": "Escudo torre reforzado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Brigand Mask",
       "es": "Máscara de bandolero forjada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt02.dds",
@@ -14254,6 +14794,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Bulwark Tower Shield",
+      "es": "Escudo torre de baluarte forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Burnished Gauntlets",
       "es": "Guanteletes bruñidos forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex05.dds",
@@ -14269,6 +14815,12 @@
       "en": "Runeforged Carved Greaves",
       "es": "Grebas esculpidas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Carved Targe",
+      "es": "Targe esculpido forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield08.dds",
       "kind": "base"
     },
     {
@@ -14323,6 +14875,12 @@
       "en": "Runeforged Chieftain Cuirass",
       "es": "Coraza de jefe de guerra forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr10.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Chiseled Targe",
+      "es": "Targe cincelado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield05.dds",
       "kind": "base"
     },
     {
@@ -14440,6 +14998,18 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Crescent Targe",
+      "es": "Targe de medialuna forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Crucible Tower Shield",
+      "es": "Escudo torre de crisol forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Crude Bow",
       "es": "Arco rústico forjado con runas",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow01.dds",
@@ -14542,6 +15112,24 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Defiant Tower Shield",
+      "es": "Escudo torre desafiante forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower12.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Deified Crest Shield",
+      "es": "Escudo heráldico endiosado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest11.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Dekharan Crest Shield",
+      "es": "Escudo heráldico de dekhara forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Desert Buckler",
       "es": "Broquel desértico forjado con runas",
       "path": "Art/2DItems/Offhand/Shields/Buckler09.dds",
@@ -14626,6 +15214,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Effigial Tower Shield",
+      "es": "Escudo torre de efigie forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Elaborate Sandals",
       "es": "Sandalias elaboradas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt08.dds",
@@ -14680,6 +15274,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Emblem Crest Shield",
+      "es": "Escudo heráldico con emblema forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Embossed Boots",
       "es": "Botas labradas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDex03.dds",
@@ -14695,6 +15295,12 @@
       "en": "Runeforged Embroidered Gloves",
       "es": "Guantes bordados forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesInt07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Empyreal Crest Shield",
+      "es": "Escudo heráldico empíreo forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest10.dds",
       "kind": "base"
     },
     {
@@ -14782,6 +15388,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Feathered Targe",
+      "es": "Targe con plumas forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Feathered Tiara",
       "es": "Tiara con plumas forjada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetInt05.dds",
@@ -14866,6 +15478,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Fortress Tower Shield",
+      "es": "Escudo torre de fortaleza forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Frayed Shoes",
       "es": "Zapatos raídos forjados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDexInt01.dds",
@@ -14944,6 +15562,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Glowering Crest Shield",
+      "es": "Escudo heráldico amenazador forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Gold Circlet",
       "es": "Diadema dorada forjada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetInt06.dds",
@@ -14965,6 +15589,12 @@
       "en": "Runeforged Golden Mail",
       "es": "Armadura dorada forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Goldworked Tower Shield",
+      "es": "Escudo torre de orfebrería forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
       "kind": "base"
     },
     {
@@ -15001,6 +15631,12 @@
       "en": "Runeforged Grand Regalia",
       "es": "Vestimenta grandiosa",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Grand Targe",
+      "es": "Targe grandioso forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield11.dds",
       "kind": "base"
     },
     {
@@ -15076,6 +15712,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Hardwood Targe",
+      "es": "Targe de madera dura forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Hatungo Garb",
       "es": "Traje de hatungo forjado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt05.dds",
@@ -15109,6 +15751,12 @@
       "en": "Runeforged Heavy Plate",
       "es": "Peto pesado forjado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Heraldric Tower Shield",
+      "es": "Escudo torre heráldico forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower07.dds",
       "kind": "base"
     },
     {
@@ -15184,6 +15832,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Intricate Crest Shield",
+      "es": "Escudo heráldico intrincado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Intricate Gloves",
       "es": "Guantes intrincados forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesInt05.dds",
@@ -15247,6 +15901,12 @@
       "en": "Runeforged Jingling Buckler",
       "es": "Broquel tintineante forjado con runas",
       "path": "Art/2DItems/Offhand/Shields/Buckler07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Jingling Crest Shield",
+      "es": "Escudo heráldico tintineante forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
       "kind": "base"
     },
     {
@@ -15442,6 +16102,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Mammoth Targe",
+      "es": "Targe de mamut forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Mantled Mail",
       "es": "Cota de malla oculta forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex04.dds",
@@ -15502,6 +16168,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Mosaic Targe",
+      "es": "Targe de mosaico forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Moulded Mitts",
       "es": "Manoplas moldeadas forjadas con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr05.dds",
@@ -15538,6 +16210,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Noble Tower Shield",
+      "es": "Escudo torre noble forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower07.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Oak Greathammer",
       "es": "Gran martillo de roble forjado con runas",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace02.dds",
@@ -15547,6 +16225,12 @@
       "en": "Runeforged Occultist Mantle",
       "es": "Manto de ocultista forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Omen Crest Shield",
+      "es": "Escudo heráldico de augurio forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
       "kind": "base"
     },
     {
@@ -15593,7 +16277,7 @@
     },
     {
       "en": "Runeforged Overclad Armour",
-      "es": "Armadura de verdugo forjada con runas",
+      "es": "Armadura voluminosa forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex13.dds",
       "kind": "base"
     },
@@ -15601,6 +16285,12 @@
       "en": "Runeforged Padded Leggings",
       "es": "Botines acolchados forjados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsIntStr01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Painted Tower Shield",
+      "es": "Escudo torre pintado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower02.dds",
       "kind": "base"
     },
     {
@@ -15634,6 +16324,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Pelage Targe",
+      "es": "Targe de pelaje forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Pelt Leggings",
       "es": "Botines de piel forjados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsIntStr03.dds",
@@ -15643,6 +16339,12 @@
       "en": "Runeforged Pelt Mantle",
       "es": "Manto de piel forjado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Phalanx Tower Shield",
+      "es": "Escudo torre de falange forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower11.dds",
       "kind": "base"
     },
     {
@@ -15700,9 +16402,21 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Polished Targe",
+      "es": "Targe pulido forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Primal Markings",
       "es": "Marcas primitivas forjadas con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt08.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Quartered Crest Shield",
+      "es": "Escudo heráldico cuartelado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest05.dds",
       "kind": "base"
     },
     {
@@ -15730,6 +16444,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Rampart Tower Shield",
+      "es": "Escudo torre de muralla forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Rawhide Boots",
       "es": "Botas de cuero crudo forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDex01.dds",
@@ -15737,7 +16457,7 @@
     },
     {
       "en": "Runeforged Reckoner Jacket",
-      "es": "Chaqueta de tormento forjada con runas",
+      "es": "Chaqueta de calculador forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.dds",
       "kind": "base"
     },
@@ -15823,6 +16543,12 @@
       "en": "Runeforged Rough Greaves",
       "es": "Grebas rústicas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Royal Tower Shield",
+      "es": "Escudo torre real forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
       "kind": "base"
     },
     {
@@ -15928,6 +16654,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Sectarian Crest Shield",
+      "es": "Escudo heráldico de secta forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Sectioned Bracers",
       "es": "Brazales divididos forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesDex04.dds",
@@ -15946,9 +16678,21 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Seer Crest Shield",
+      "es": "Escudo heráldico de vidente forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Sekhema Sandals",
       "es": "Sandalias de sekhema forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Sekheman Crest Shield",
+      "es": "Escudo heráldico de sekhemas forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
       "kind": "base"
     },
     {
@@ -16018,6 +16762,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Sigil Crest Shield",
+      "es": "Escudo heráldico con sello forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Signet Cuffs",
       "es": "Brazaletes sellados forjados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr06.dds",
@@ -16075,6 +16825,12 @@
       "en": "Runeforged Soaring Mask",
       "es": "Máscara alada forjada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Soaring Targe",
+      "es": "Targe alado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
       "kind": "base"
     },
     {
@@ -16150,6 +16906,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Splintered Tower Shield",
+      "es": "Escudo torre astillado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Stacked Sabatons",
       "es": "Escarpes fortificados forjados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex03.dds",
@@ -16198,6 +16960,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Stoic Crest Shield",
+      "es": "Escudo heráldico estoico forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Stone Cuirass",
       "es": "Coraza de piedra forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr08.dds",
@@ -16207,6 +16975,24 @@
       "en": "Runeforged Stone Greaves",
       "es": "Grebas de piedra forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Stone Targe",
+      "es": "Targe de piedra forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Stone Tower Shield",
+      "es": "Escudo torre de piedra forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Stratified Targe",
+      "es": "Targe estratificado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield07.dds",
       "kind": "base"
     },
     {
@@ -16237,6 +17023,12 @@
       "en": "Runeforged Studded Sandals",
       "es": "Sandalias remachadas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Studded Targe",
+      "es": "Targe remachado forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield03.dds",
       "kind": "base"
     },
     {
@@ -16285,6 +17077,12 @@
       "en": "Runeforged Tattered Robe",
       "es": "Túnica raída forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Tawhoan Tower Shield",
+      "es": "Escudo torre tawhoano forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower10.dds",
       "kind": "base"
     },
     {
@@ -16403,7 +17201,7 @@
     },
     {
       "en": "Runeforged Umbral Garb",
-      "es": "Traje devoto forjado con runas",
+      "es": "Traje umbral forjado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt12.dds",
       "kind": "base"
     },
@@ -16417,6 +17215,12 @@
       "en": "Runeforged Utzaal Cuirass",
       "es": "Coraza de Utzaal forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr08.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Vaal Crest Shield",
+      "es": "Escudo heráldico vaal forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
       "kind": "base"
     },
     {
@@ -16441,6 +17245,12 @@
       "en": "Runeforged Vaal Mitts",
       "es": "Manoplas vaal forjadas con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Vaal Tower Shield",
+      "es": "Escudo torre vaal forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
       "kind": "base"
     },
     {
@@ -16597,6 +17407,12 @@
       "en": "Runeforged Wayfarer Jacket",
       "es": "Chaqueta de viajero forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Wayward Crest Shield",
+      "es": "Escudo heráldico caprichoso forjado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest07.dds",
       "kind": "base"
     },
     {
@@ -16780,9 +17596,27 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Barricade Tower Shield",
+      "es": "Escudo torre de barricada perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower04.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Beaded Circlet",
       "es": "Diadema con cuentas perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetInt03.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Blacksteel Tower Shield",
+      "es": "Escudo torre de acero negro perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower13.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Blazon Crest Shield",
+      "es": "Escudo heráldico con blasón perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest01.dds",
       "kind": "base"
     },
     {
@@ -16801,6 +17635,12 @@
       "en": "Runemastered Braced Sabatons",
       "es": "Escarpes reforzados perfeccionados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Braced Tower Shield",
+      "es": "Escudo torre reforzado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower03.dds",
       "kind": "base"
     },
     {
@@ -16888,6 +17728,18 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Crescent Targe",
+      "es": "Targe de medialuna perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Crucible Tower Shield",
+      "es": "Escudo torre de crisol perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Crystal Focus",
       "es": "Foco de cristal perfeccionado con runas",
       "path": "Art/2DItems/Offhand/Foci/Basetypes/Focus06.dds",
@@ -16924,6 +17776,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Effigial Tower Shield",
+      "es": "Escudo torre de efigie perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Elementalist Robe",
       "es": "Túnica de elementalista perfeccionada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt09.dds",
@@ -16933,6 +17791,12 @@
       "en": "Runemastered Elite Greathelm",
       "es": "Gran yelmo de élite perfeccionado con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Emblem Crest Shield",
+      "es": "Escudo heráldico con emblema perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest03.dds",
       "kind": "base"
     },
     {
@@ -17056,6 +17920,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Glacial Fortress",
+      "es": "Fortaleza glacial perfeccionada con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Gold Circlet",
       "es": "Diadema dorada perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetInt06.dds",
@@ -17110,6 +17980,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Hardwood Targe",
+      "es": "Targe de madera dura perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Havoc Raiment",
       "es": "Atuendo caótico perfeccionado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt13.dds",
@@ -17125,6 +18001,12 @@
       "en": "Runemastered Heavy Crown",
       "es": "Corona pesada perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Heraldric Tower Shield",
+      "es": "Escudo torre heráldico perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower07.dds",
       "kind": "base"
     },
     {
@@ -17173,6 +18055,12 @@
       "en": "Runemastered Hunting Shoes",
       "es": "Zapatos de caza perfeccionados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDexInt03.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Intricate Crest Shield",
+      "es": "Escudo heráldico intrincado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
       "kind": "base"
     },
     {
@@ -17227,6 +18115,12 @@
       "en": "Runemastered Jewelled Gloves",
       "es": "Guantes enjoyados perfeccionados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesInt04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Jingling Crest Shield",
+      "es": "Escudo heráldico tintineante perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
       "kind": "base"
     },
     {
@@ -17356,6 +18250,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Omen Crest Shield",
+      "es": "Escudo heráldico de augurio perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Ornate Buckler",
       "es": "Broquel ornamentado perfeccionado con runas",
       "path": "Art/2DItems/Offhand/Shields/Buckler11.dds",
@@ -17365,6 +18265,12 @@
       "en": "Runemastered Ornate Ringmail",
       "es": "Malla ornamentada perfeccionada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Uniques/Loreweave.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Painted Tower Shield",
+      "es": "Escudo torre pintado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower02.dds",
       "kind": "base"
     },
     {
@@ -17425,6 +18331,12 @@
       "en": "Runemastered Raider Plate",
       "es": "Peto de incursor perfeccionado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Rampart Tower Shield",
+      "es": "Escudo torre de muralla perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
       "kind": "base"
     },
     {
@@ -17572,6 +18484,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Sigil Crest Shield",
+      "es": "Escudo heráldico con sello perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Silk Robe",
       "es": "Toga de seda perfeccionada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt05.dds",
@@ -17635,6 +18553,12 @@
       "en": "Runemastered Spiritbone Crown",
       "es": "Corona de hueso espiritual perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Splintered Tower Shield",
+      "es": "Escudo torre astillado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower01.dds",
       "kind": "base"
     },
     {
@@ -17812,6 +18736,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Vaal Tower Shield",
+      "es": "Escudo torre vaal perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Vagabond Armour",
       "es": "Armadura de vagabundo perfeccionada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex03.dds",
@@ -17839,6 +18769,12 @@
       "en": "Runemastered Velvet Cap",
       "es": "Gorro de terciopelo perfeccionado con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDex09.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Venerable Defender",
+      "es": "Defensor venerable perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Shield10.dds",
       "kind": "base"
     },
     {
@@ -18382,6 +19318,12 @@
       "kind": "gem"
     },
     {
+      "en": "Sectarian Crest Shield",
+      "es": "Escudo heráldico de secta",
+      "path": "Art/2DItems/Offhand/Shields/Crest05.dds",
+      "kind": "base"
+    },
+    {
       "en": "Sectioned Bracers",
       "es": "Brazales divididos",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesDex04.dds",
@@ -18412,6 +19354,12 @@
       "kind": "unique"
     },
     {
+      "en": "Seer Crest Shield",
+      "es": "Escudo heráldico de vidente",
+      "path": "Art/2DItems/Offhand/Shields/Crest08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Seething Metal",
       "es": "Metal hirviente",
       "path": "Art/2DItems/Gems/New/SeethingMetalGem.dds",
@@ -18433,6 +19381,12 @@
       "en": "Sekhema Sandals",
       "es": "Sandalias de sekhema",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Sekheman Crest Shield",
+      "es": "Escudo heráldico de sekhemas",
+      "path": "Art/2DItems/Offhand/Shields/Crest04.dds",
       "kind": "base"
     },
     {
@@ -18499,13 +19453,31 @@
       "en": "Sevira's Devotion",
       "es": "Devoción de Sevira",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SevirasDevotion.dds",
-      "kind": "gem"
+      "kind": "exchange"
+    },
+    {
+      "en": "Sevira's First Signet",
+      "es": "Primer sello de Sevira",
+      "path": "Art/2DItems/Currency/ConquerorsofWraeclast/SevirasFirstSignet.dds",
+      "kind": "exchange"
     },
     {
       "en": "Sevira's Malice",
       "es": "Malicia de Sevira",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SevirasMalice.dds",
-      "kind": "gem"
+      "kind": "exchange"
+    },
+    {
+      "en": "Sevira's Second Signet",
+      "es": "Segundo sello de Sevira",
+      "path": "Art/2DItems/Currency/ConquerorsofWraeclast/SevirasSecondSignet.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Sevira's Third Signet",
+      "es": "Tercer sello de Sevira",
+      "path": "Art/2DItems/Currency/ConquerorsofWraeclast/SevirasThirdSignet.dds",
+      "kind": "exchange"
     },
     {
       "en": "Shabby Hood",
@@ -18578,6 +19550,12 @@
       "es": "Luna destrozada",
       "path": "Art/2DItems/Weapons/OneHandWeapons/Wands/Uniques/ShatteredMoon.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Shattered Triskelion",
+      "es": "Trisquel roto",
+      "path": "Art/2DItems/QuestItems/DamagedKalguuranTriskellion.dds",
+      "kind": "exchange"
     },
     {
       "en": "Shattering Palm",
@@ -18778,6 +19756,12 @@
       "kind": "unique"
     },
     {
+      "en": "Sigil Crest Shield",
+      "es": "Escudo heráldico con sello",
+      "path": "Art/2DItems/Offhand/Shields/Crest02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Signet Cuffs",
       "es": "Brazaletes sellados",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr06.dds",
@@ -18787,7 +19771,7 @@
       "en": "Silas' Hunger",
       "es": "Hambre de Silas",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SevirasHunger.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Silk Robe",
@@ -19150,6 +20134,12 @@
       "kind": "base"
     },
     {
+      "en": "Soaring Targe",
+      "es": "Targe alado",
+      "path": "Art/2DItems/Offhand/Shields/Shield06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Solar Amulet",
       "es": "Amuleto solar",
       "path": "Art/2DItems/Amulets/Basetypes/SolarAmulet.dds",
@@ -19198,6 +20188,12 @@
       "kind": "unique"
     },
     {
+      "en": "Solerai's Spite",
+      "es": "Rencor de Soleral",
+      "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SoleraisSpite.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Solid Mask",
       "es": "Máscara sólida",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt06.dds",
@@ -19231,7 +20227,7 @@
       "en": "Soul Core of Xopec",
       "es": "Núcleo de alma de Xopec",
       "path": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreLightning.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Soul Drain",
@@ -19456,6 +20452,12 @@
       "kind": "base"
     },
     {
+      "en": "Splintered Tower Shield",
+      "es": "Escudo torre astillado",
+      "path": "Art/2DItems/Offhand/Shields/Tower01.dds",
+      "kind": "base"
+    },
+    {
       "en": "Splinterheart",
       "es": "Corazón astillado",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/Splinterheart.dds",
@@ -19603,12 +20605,18 @@
       "en": "Stoat Idol",
       "es": "Ídolo del armiño",
       "path": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStoat.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Stocky Mitts",
       "es": "Manoplas gruesas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Stoic Crest Shield",
+      "es": "Escudo heráldico estoico",
+      "path": "Art/2DItems/Offhand/Shields/Crest09.dds",
       "kind": "base"
     },
     {
@@ -19666,6 +20674,18 @@
       "kind": "unique"
     },
     {
+      "en": "Stone Targe",
+      "es": "Targe de piedra",
+      "path": "Art/2DItems/Offhand/Shields/Shield05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Stone Tower Shield",
+      "es": "Escudo torre de piedra",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Storm Dagger",
       "es": "Daga de tormenta",
       "path": "Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger12.dds",
@@ -19711,6 +20731,12 @@
       "en": "Stout Crossbow",
       "es": "Ballesta gruesa",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow03.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Stratified Targe",
+      "es": "Targe estratificado",
+      "path": "Art/2DItems/Offhand/Shields/Shield07.dds",
       "kind": "base"
     },
     {
@@ -19783,6 +20809,12 @@
       "en": "Studded Sandals",
       "es": "Sandalias remachadas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Studded Targe",
+      "es": "Targe remachado",
+      "path": "Art/2DItems/Offhand/Shields/Shield03.dds",
       "kind": "base"
     },
     {
@@ -19981,6 +21013,12 @@
       "en": "Tawhoan Greatclub",
       "es": "Garrote tawhoano",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace10.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Tawhoan Tower Shield",
+      "es": "Escudo torre tawhoano",
+      "path": "Art/2DItems/Offhand/Shields/Tower10.dds",
       "kind": "base"
     },
     {
@@ -20434,6 +21472,12 @@
       "kind": "unique"
     },
     {
+      "en": "The Triskelion Reforged",
+      "es": "El trisquel reforjado",
+      "path": "Art/2DItems/QuestItems/KalguuranTriskellion.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "The Unborn Lich",
       "es": "El liche nonato",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Staves/Uniques/KulemaksBirth.dds",
@@ -20665,7 +21709,7 @@
       "en": "Topotante's Soul Core of Dampening",
       "es": "Núcleo de alma de enfriamiento de Topotante",
       "path": "Art/2DItems/Currency/SoulCores/NewSoulCoreFire.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Torchoak Step",
@@ -20768,6 +21812,12 @@
       "es": "Frasco de maná trascendental",
       "path": "Art/2DItems/Flasks/Basetypes/FlaskMana08.dds",
       "kind": "base"
+    },
+    {
+      "en": "Transmutation Shard",
+      "es": "Esquirla de transmutación",
+      "path": "Art/2DItems/Currency/CurrencyUpgradeToMagicShard.dds",
+      "kind": "exchange"
     },
     {
       "en": "Trapper Hood",
@@ -20941,7 +21991,7 @@
       "en": "Uhtred's Sidereus",
       "es": "Estrella de Uhtred",
       "path": "Art/2DItems/Currency/Expedition2/GameWarpRuneTime.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Ultimate Life Flask",
@@ -21052,6 +22102,12 @@
       "kind": "base"
     },
     {
+      "en": "Vaal Crest Shield",
+      "es": "Escudo heráldico vaal",
+      "path": "Art/2DItems/Offhand/Shields/Crest06.dds",
+      "kind": "base"
+    },
+    {
       "en": "Vaal Cuirass",
       "es": "Coraza vaal",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr08.dds",
@@ -21073,6 +22129,12 @@
       "en": "Vaal Mitts",
       "es": "Manoplas vaal",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Vaal Tower Shield",
+      "es": "Escudo torre vaal",
+      "path": "Art/2DItems/Offhand/Shields/Tower08.dds",
       "kind": "base"
     },
     {
@@ -21175,6 +22237,12 @@
       "en": "Velvet Cap",
       "es": "Gorro de terciopelo",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDex09.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Venerable Defender",
+      "es": "Defensor venerable",
+      "path": "Art/2DItems/Offhand/Shields/Shield10.dds",
       "kind": "base"
     },
     {
@@ -21295,7 +22363,7 @@
       "en": "Viridi's Lead",
       "es": "Guía de Viridi",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/ViridisLead.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Vis Mortis",
@@ -21547,43 +22615,43 @@
       "en": "Warding Rune of Armature",
       "es": "Runa protectora de armazón",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard18.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Bodyguards",
       "es": "Runa protectora de guardaespaldas",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard23.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Courage",
       "es": "Runa protectora de coraje",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard9.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Desperation",
       "es": "Runa protectora de desesperación",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard4.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Glancing",
       "es": "Runa protectora de observación",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard13.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Salvaging",
       "es": "Runa protectora de rescate",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard21.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warding Rune of Stability",
       "es": "Runa protectora de estabilidad",
       "path": "Art/2DItems/Currency/Expedition2/RunicWard10.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Warlock Leggings",
@@ -21667,6 +22735,12 @@
       "en": "Wayfarer Shoes",
       "es": "Zapatos de viajero",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDexInt01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Wayward Crest Shield",
+      "es": "Escudo heráldico caprichoso",
+      "path": "Art/2DItems/Offhand/Shields/Crest07.dds",
       "kind": "base"
     },
     {
@@ -22024,6 +23098,12 @@
       "kind": "unique"
     },
     {
+      "en": "Zarokh's Reliquary Key: Against the Darkness",
+      "es": "Llave del Relicario de Zarokh: Contra la oscuridad",
+      "path": "Art/2DItems/Maps/TwilightOrderReliquaryKeySanctum2.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Zealot Crown",
       "es": "Corona de fanático",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr03.dds",
@@ -22074,6 +23154,7 @@
   ],
   "exchange": {
     "Adaptive Catalyst": "Breach",
+    "Adept Rune": "Runes",
     "Ahn's Citadel": "LineageSupportGems",
     "Ailith's Chimes": "LineageSupportGems",
     "Aldur's Legacy": "Runes",
@@ -22081,22 +23162,39 @@
     "Altered Collarbone": "Abyss",
     "Amanamu's Gaze": "Abyss",
     "Amanamu's Tithe": "LineageSupportGems",
-    "An Audience with the King": "Ritual",
+    "An Audience with the King": "Fragments",
     "Ancient Collarbone": "Abyss",
     "Ancient Concentrated Liquid Fear": "Delirium",
     "Ancient Concentrated Liquid Isolation": "Delirium",
     "Ancient Concentrated Liquid Suffering": "Delirium",
     "Ancient Crisis Fragment": "Fragments",
+    "Ancient Diluted Liquid Greed": "Delirium",
+    "Ancient Diluted Liquid Guilt": "Delirium",
+    "Ancient Diluted Liquid Ire": "Delirium",
     "Ancient Infuser": "Currency",
     "Ancient Jawbone": "Abyss",
     "Ancient Liquid Despair": "Delirium",
     "Ancient Liquid Disgust": "Delirium",
+    "Ancient Liquid Envy": "Delirium",
+    "Ancient Liquid Paranoia": "Delirium",
     "Ancient Potent Liquid Contempt": "Delirium",
     "Ancient Potent Liquid Ferocity": "Delirium",
     "Ancient Potent Liquid Melancholy": "Delirium",
     "Ancient Rib": "Abyss",
+    "Ancient Rune of Animosity": "Runes",
+    "Ancient Rune of Blades": "Runes",
+    "Ancient Rune of Control": "Runes",
+    "Ancient Rune of Decay": "Runes",
     "Ancient Rune of Detonation": "Runes",
+    "Ancient Rune of Discovery": "Runes",
+    "Ancient Rune of Dueling": "Runes",
+    "Ancient Rune of Extraction": "Runes",
+    "Ancient Rune of Mechanism": "Runes",
+    "Ancient Rune of Prowess": "Runes",
+    "Ancient Rune of Retaliation": "Runes",
+    "Ancient Rune of Shattering": "Runes",
     "Ancient Rune of Splinters": "Runes",
+    "Ancient Rune of the Horde": "Runes",
     "Ancient Rune of the Titan": "Runes",
     "Ancient Rune of Witchcraft": "Runes",
     "Arakaali's Lust": "LineageSupportGems",
@@ -22107,6 +23205,7 @@
     "Arjun's Medal": "LineageSupportGems",
     "Armourer's Scrap": "Currency",
     "Artificer's Orb": "Currency",
+    "Artificer's Shard": "Currency",
     "Astrid's Creativity": "Runes",
     "Atalui's Bloodletting": "LineageSupportGems",
     "Atmohua's Soul Core of Retreat": "SoulCores",
@@ -22135,15 +23234,21 @@
     "Cadigan's Epiphany": "Runes",
     "Call of the Shadows": "Fragments",
     "Carapace Catalyst": "Breach",
+    "Carved Cunning": "Idols",
     "Carved Majesty": "Idols",
     "Carved Mischief": "Idols",
+    "Carved Tenacity": "Idols",
     "Cat Idol": "Idols",
     "Catha's Brilliance": "LineageSupportGems",
     "Chance Shard": "Currency",
     "Chaos Orb": "Currency",
+    "Charging Rune": "Runes",
     "Chayula's Catalyst": "Breach",
     "Chilling Flux": "Expedition",
+    "Cholotl's Soul Core of War": "SoulCores",
     "Cirel's Cultivation": "LineageSupportGems",
+    "Citaqualotl's Soul Core of Foulness": "SoulCores",
+    "Citaqualotl's Thesis": "SoulCores",
     "Concentrated Liquid Fear": "Delirium",
     "Concentrated Liquid Isolation": "Delirium",
     "Concentrated Liquid Suffering": "Delirium",
@@ -22157,6 +23262,7 @@
     "Cryptic Key": "Currency",
     "Crystallised Corruption": "Currency",
     "Daresso's Passion": "LineageSupportGems",
+    "Darktongue's Reproach": "LineageSupportGems",
     "Deadly Fate": "Fragments",
     "Desert Rune": "Runes",
     "Dialla's Desire": "LineageSupportGems",
@@ -22169,16 +23275,21 @@
     "Einhar's Beastrite": "LineageSupportGems",
     "Emergent Instinct": "Runes",
     "Emergent Possibility": "Runes",
+    "Emergent Protection": "Runes",
     "Emergent Vigour": "Runes",
+    "Eonyr's Thunder": "LineageSupportGems",
     "Esh's Catalyst": "Breach",
     "Esh's Prowess": "LineageSupportGems",
     "Esh's Radiance": "LineageSupportGems",
     "Essence of Abrasion": "Essences",
     "Essence of Alacrity": "Essences",
+    "Essence of Battle": "Essences",
+    "Essence of Command": "Essences",
     "Essence of Delirium": "Essences",
     "Essence of Electricity": "Essences",
     "Essence of Enhancement": "Essences",
     "Essence of Flames": "Essences",
+    "Essence of Grounding": "Essences",
     "Essence of Haste": "Essences",
     "Essence of Horror": "Essences",
     "Essence of Hysteria": "Essences",
@@ -22187,12 +23298,14 @@
     "Essence of Insulation": "Essences",
     "Essence of Opulence": "Essences",
     "Essence of Ruin": "Essences",
+    "Essence of Seeking": "Essences",
     "Essence of Sorcery": "Essences",
     "Essence of Thawing": "Essences",
     "Essence of the Abyss": "Essences",
     "Essence of the Body": "Essences",
     "Essence of the Breach": "Essences",
     "Essence of the Infinite": "Essences",
+    "Essence of the Mind": "Essences",
     "Estazunti's Soul Core of Convalescence": "SoulCores",
     "Exalted Orb": "Currency",
     "Expedition Logbook": "Expedition",
@@ -22220,6 +23333,7 @@
     "Greater Desert Rune": "Runes",
     "Greater Essence of Abrasion": "Essences",
     "Greater Essence of Alacrity": "Essences",
+    "Greater Essence of Battle": "Essences",
     "Greater Essence of Command": "Essences",
     "Greater Essence of Electricity": "Essences",
     "Greater Essence of Enhancement": "Essences",
@@ -22229,11 +23343,13 @@
     "Greater Essence of Ice": "Essences",
     "Greater Essence of Insulation": "Essences",
     "Greater Essence of Opulence": "Essences",
+    "Greater Essence of Ruin": "Essences",
     "Greater Essence of Seeking": "Essences",
     "Greater Essence of Sorcery": "Essences",
     "Greater Essence of Thawing": "Essences",
     "Greater Essence of the Body": "Essences",
     "Greater Essence of the Infinite": "Essences",
+    "Greater Essence of the Mind": "Essences",
     "Greater Exalted Orb": "Currency",
     "Greater Glacial Rune": "Runes",
     "Greater Inspiration Rune": "Runes",
@@ -22248,23 +23364,32 @@
     "Greater Robust Rune": "Runes",
     "Greater Rune of Alacrity": "Runes",
     "Greater Rune of Leadership": "Runes",
+    "Greater Rune of Nobility": "Runes",
     "Greater Rune of Tithing": "Runes",
+    "Greater Stone Rune": "Runes",
     "Greater Storm Rune": "Runes",
     "Greater Vision Rune": "Runes",
     "Greater Ward Rune": "Runes",
+    "Greatwolf's Bane": "LineageSupportGems",
+    "Guatelitzi's Ablation": "LineageSupportGems",
+    "Guatelitzi's Soul Core of Endurance": "SoulCores",
     "Guatelitzi's Thesis": "SoulCores",
+    "Hawk Idol": "Idols",
     "Hayoxi's Fulmination": "LineageSupportGems",
     "Hayoxi's Soul Core of Heatproofing": "SoulCores",
-    "Head of the King": "Ritual",
+    "Head of the King": "Fragments",
     "Hedgewitch Assandra's Rune of Wisdom": "Runes",
+    "Helbrym's Hide": "LineageSupportGems",
     "Her Declaration": "LineageSupportGems",
     "Hinekora's Lock": "Currency",
+    "Hyrri's Draw": "LineageSupportGems",
     "Idol of Alira": "Idols",
     "Idol of Eeshta": "Idols",
     "Idol of Egrin": "Idols",
     "Idol of Eramir": "Idols",
     "Idol of Greust": "Idols",
     "Idol of Grold": "Idols",
+    "Idol of Kraityn": "Idols",
     "Idol of Maxarius": "Idols",
     "Idol of Oak": "Idols",
     "Idol of Ralakesh": "Idols",
@@ -22275,6 +23400,7 @@
     "Idol of the Sycophant": "Idols",
     "Idol of Thruldana": "Idols",
     "Idol of Yeena": "Idols",
+    "Inspiration Rune": "Runes",
     "Ire of Aldur": "Runes",
     "Iron Rune": "Runes",
     "Ixchel's Torment": "LineageSupportGems",
@@ -22283,10 +23409,14 @@
     "Jiquani's Soul Core of Malediction": "SoulCores",
     "Jiquani's Soul Core of Munitions": "SoulCores",
     "Jiquani's Soul Core of Quaking": "SoulCores",
+    "Jiquani's Soul Core of Radiance": "SoulCores",
     "Jiquani's Soul Core of Rallying": "SoulCores",
     "Jiquani's Soul Core of Rippling": "SoulCores",
     "Jiquani's Soul Core of Severing": "SoulCores",
+    "Jiquani's Soul Core of Snares": "SoulCores",
     "Jiquani's Soul Core of Squalls": "SoulCores",
+    "Jiquani's Soul Core of Targeting": "SoulCores",
+    "Jiquani's Soul Core of Thundering": "SoulCores",
     "Jiquani's Thesis": "SoulCores",
     "Kalisa's Crescendo": "LineageSupportGems",
     "Kamasa's Orb of Sacrifice": "Currency",
@@ -22304,43 +23434,58 @@
     "Lesser Body Rune": "Runes",
     "Lesser Desert Rune": "Runes",
     "Lesser Essence of Abrasion": "Essences",
+    "Lesser Essence of Alacrity": "Essences",
     "Lesser Essence of Battle": "Essences",
     "Lesser Essence of Command": "Essences",
     "Lesser Essence of Electricity": "Essences",
     "Lesser Essence of Enhancement": "Essences",
     "Lesser Essence of Flames": "Essences",
+    "Lesser Essence of Grounding": "Essences",
     "Lesser Essence of Haste": "Essences",
     "Lesser Essence of Ice": "Essences",
     "Lesser Essence of Insulation": "Essences",
+    "Lesser Essence of Opulence": "Essences",
     "Lesser Essence of Ruin": "Essences",
     "Lesser Essence of Seeking": "Essences",
     "Lesser Essence of Sorcery": "Essences",
     "Lesser Essence of Thawing": "Essences",
+    "Lesser Essence of the Body": "Essences",
     "Lesser Essence of the Infinite": "Essences",
+    "Lesser Essence of the Mind": "Essences",
     "Lesser Glacial Rune": "Runes",
     "Lesser Inspiration Rune": "Runes",
     "Lesser Iron Rune": "Runes",
     "Lesser Jeweller's Orb": "Currency",
+    "Lesser Mind Rune": "Runes",
+    "Lesser Rebirth Rune": "Runes",
+    "Lesser Resolve Rune": "Runes",
+    "Lesser Robust Rune": "Runes",
+    "Lesser Stone Rune": "Runes",
     "Lesser Storm Rune": "Runes",
     "Lesser Vision Rune": "Runes",
+    "Lesser Ward Rune": "Runes",
     "Liquid Despair": "Delirium",
     "Liquid Disgust": "Delirium",
     "Liquid Envy": "Delirium",
     "Liquid Paranoia": "Delirium",
+    "Lundara's Gale": "LineageSupportGems",
     "Masterwork Rune": "Runes",
     "Medved's Felling": "LineageSupportGems",
-    "Medved's Saga": "Expedition",
+    "Medved's Saga": "Ritual",
     "Medved's Tending": "Runes",
+    "Meginord's Pride": "LineageSupportGems",
     "Mind Rune": "Runes",
     "Mirror of Kalandra": "Currency",
     "Morgana's Tempest": "LineageSupportGems",
     "Mórrigan's Insight": "LineageSupportGems",
     "Necrotic Catalyst": "Breach",
     "Neural Catalyst": "Breach",
+    "Ngamahu's Fire": "LineageSupportGems",
     "Oisín's Oath": "LineageSupportGems",
     "Olroth's Conviction": "LineageSupportGems",
     "Olroth's Hubris": "LineageSupportGems",
-    "Olroth's Saga": "Expedition",
+    "Olroth's Reliquary Key": "Fragments",
+    "Olroth's Saga": "Ritual",
     "Omen of Abyssal Echoes": "Ritual",
     "Omen of Amelioration": "Ritual",
     "Omen of Bartering": "Ritual",
@@ -22388,26 +23533,37 @@
     "Origin Spark": "Fragments",
     "Owl Idol": "Idols",
     "Ox Idol": "Idols",
+    "Panther Idol": "Idols",
     "Paquate's Pact": "LineageSupportGems",
     "Passion of Aldur": "Runes",
     "Perfect Adept Rune": "Runes",
     "Perfect Body Rune": "Runes",
     "Perfect Chaos Orb": "Currency",
+    "Perfect Charging Rune": "Runes",
     "Perfect Desert Rune": "Runes",
     "Perfect Essence of Abrasion": "Essences",
     "Perfect Essence of Alacrity": "Essences",
     "Perfect Essence of Battle": "Essences",
+    "Perfect Essence of Command": "Essences",
     "Perfect Essence of Electricity": "Essences",
     "Perfect Essence of Enhancement": "Essences",
     "Perfect Essence of Flames": "Essences",
+    "Perfect Essence of Grounding": "Essences",
     "Perfect Essence of Haste": "Essences",
+    "Perfect Essence of Ice": "Essences",
+    "Perfect Essence of Insulation": "Essences",
     "Perfect Essence of Opulence": "Essences",
+    "Perfect Essence of Ruin": "Essences",
+    "Perfect Essence of Seeking": "Essences",
     "Perfect Essence of Sorcery": "Essences",
+    "Perfect Essence of Thawing": "Essences",
+    "Perfect Essence of the Body": "Essences",
     "Perfect Essence of the Infinite": "Essences",
     "Perfect Essence of the Mind": "Essences",
     "Perfect Exalted Orb": "Currency",
     "Perfect Flux": "Expedition",
     "Perfect Glacial Rune": "Runes",
+    "Perfect Inspiration Rune": "Runes",
     "Perfect Iron Rune": "Runes",
     "Perfect Jeweller's Orb": "Currency",
     "Perfect Mind Rune": "Runes",
@@ -22415,6 +23571,8 @@
     "Perfect Orb of Transmutation": "Currency",
     "Perfect Rebirth Rune": "Runes",
     "Perfect Regal Orb": "Currency",
+    "Perfect Resolve Rune": "Runes",
+    "Perfect Robust Rune": "Runes",
     "Perfect Storm Rune": "Runes",
     "Perfect Vision Rune": "Runes",
     "Perfect Ward Rune": "Runes",
@@ -22434,6 +23592,7 @@
     "Rakiata's Flow": "LineageSupportGems",
     "Ratha's Assault": "LineageSupportGems",
     "Raven-Touched Shard": "SoulCores",
+    "Raven's Reflection": "Fragments",
     "Reaver Catalyst": "Breach",
     "Rebirth Rune": "Runes",
     "Refined Adaptive Catalyst": "Breach",
@@ -22450,19 +23609,24 @@
     "Refined Uul-Netol's Catalyst": "Breach",
     "Refined Xoph's Catalyst": "Breach",
     "Regal Orb": "Currency",
+    "Resolve Rune": "Runes",
     "Rigwald's Ferocity": "LineageSupportGems",
     "Ritualistic Reliquary Key": "Fragments",
+    "Robust Rune": "Runes",
     "Romira's Requital": "LineageSupportGems",
     "Rune of Accumulation": "Runes",
     "Rune of Acrobatics": "Runes",
+    "Rune of Confrontation": "Runes",
     "Rune of Consistency": "Runes",
     "Rune of Culmination": "Runes",
     "Rune of Foundations": "Runes",
+    "Rune of Liberation": "Runes",
     "Rune of Reach": "Runes",
     "Rune of Renown": "Runes",
     "Rune of the Blossom": "Runes",
     "Rune of the Hunt": "Runes",
     "Rune of the Prism": "Runes",
+    "Rune of Vital Flame": "Runes",
     "Rune of Vitality": "Runes",
     "Sacred Bloom": "Ritual",
     "Saqawal's Rune of Erosion": "Runes",
@@ -22471,12 +23635,20 @@
     "Scroll of Wisdom": "Currency",
     "Seraph's Heart": "LineageSupportGems",
     "Serle's Triumph": "Runes",
+    "Sevira's Devotion": "LineageSupportGems",
+    "Sevira's First Signet": "Fragments",
+    "Sevira's Malice": "LineageSupportGems",
+    "Sevira's Second Signet": "Fragments",
+    "Sevira's Third Signet": "Fragments",
+    "Shattered Triskelion": "Fragments",
     "Sibilant Catalyst": "Breach",
+    "Silas' Hunger": "LineageSupportGems",
     "Simulacrum": "Fragments",
     "Simulacrum Splinter": "Fragments",
     "Sione's Temper": "LineageSupportGems",
     "Skittering Catalyst": "Breach",
     "Snake Idol": "Idols",
+    "Solerai's Spite": "LineageSupportGems",
     "Soul Core of Atmohua": "SoulCores",
     "Soul Core of Azcapa": "SoulCores",
     "Soul Core of Cholotl": "SoulCores",
@@ -22489,9 +23661,11 @@
     "Soul Core of Ticaba": "SoulCores",
     "Soul Core of Topotante": "SoulCores",
     "Soul Core of Tzamoto": "SoulCores",
+    "Soul Core of Xopec": "SoulCores",
     "Soul Core of Zalatl": "SoulCores",
     "Soul Core of Zantipi": "SoulCores",
     "Stag Idol": "Idols",
+    "Stoat Idol": "Idols",
     "Stone Rune": "Runes",
     "Storm Rune": "Runes",
     "Styrn's Ferocity": "LineageSupportGems",
@@ -22513,7 +23687,10 @@
     "The Greatwolf's Rune of Claws": "Runes",
     "The Greatwolf's Rune of Willpower": "Runes",
     "The Trialmaster's Reliquary Key": "Fragments",
+    "The Triskelion Reforged": "Fragments",
     "Thrud's Might": "Runes",
+    "Topotante's Soul Core of Dampening": "SoulCores",
+    "Transmutation Shard": "Currency",
     "Trickster's Shard": "LineageSupportGems",
     "Tul's Avalanche": "LineageSupportGems",
     "Tul's Catalyst": "Breach",
@@ -22525,7 +23702,8 @@
     "Uhtred's Exodus": "LineageSupportGems",
     "Uhtred's Omen": "LineageSupportGems",
     "Uhtred's Rite": "LineageSupportGems",
-    "Uhtred's Saga": "Expedition",
+    "Uhtred's Saga": "Ritual",
+    "Uhtred's Sidereus": "Runes",
     "Ulaman's Gaze": "Abyss",
     "Uncut Skill Gem": "UncutGems",
     "Uncut Spirit Gem": "UncutGems",
@@ -22544,23 +23722,31 @@
     "Varashta's Blessing": "LineageSupportGems",
     "Victorious Fate": "Fragments",
     "Vilenta's Propulsion": "LineageSupportGems",
+    "Viridi's Lead": "LineageSupportGems",
     "Vision Rune": "Runes",
     "Void Flux": "Expedition",
     "Vorana's Carnage": "Runes",
-    "Vorana's Saga": "Expedition",
+    "Vorana's Saga": "Ritual",
     "Vorana's Siege": "LineageSupportGems",
     "Vruun's Aftermath": "LineageSupportGems",
     "Vruun's Inevitability": "LineageSupportGems",
     "Ward Rune": "Runes",
     "Warding Rune of Annihilation": "Runes",
+    "Warding Rune of Armature": "Runes",
+    "Warding Rune of Bodyguards": "Runes",
+    "Warding Rune of Courage": "Runes",
+    "Warding Rune of Desperation": "Runes",
     "Warding Rune of Disintegration": "Runes",
     "Warding Rune of Equinox": "Runes",
+    "Warding Rune of Glancing": "Runes",
     "Warding Rune of Heart": "Runes",
     "Warding Rune of Hollowing": "Runes",
     "Warding Rune of Nourishment": "Runes",
     "Warding Rune of Obsession": "Runes",
     "Warding Rune of Protection": "Runes",
     "Warding Rune of Reinforcement": "Runes",
+    "Warding Rune of Salvaging": "Runes",
+    "Warding Rune of Stability": "Runes",
     "Warding Rune of Symbiosis": "Runes",
     "Weathered Crisis Fragment": "Fragments",
     "Wolf Idol": "Idols",
@@ -22574,6 +23760,7 @@
     "Yugul's Orb of Sacrifice": "Currency",
     "Zalatl's Soul Core of Insulation": "SoulCores",
     "Zarokh's Refrain": "LineageSupportGems",
+    "Zarokh's Reliquary Key: Against the Darkness": "Fragments",
     "Zarokh's Revolt": "LineageSupportGems",
     "Zerphi's Infamy": "LineageSupportGems"
   }
