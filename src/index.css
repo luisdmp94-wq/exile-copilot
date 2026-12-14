@@ -219,7 +219,7 @@
 
   /**
    * Filas de la portada: sin caja. Una línea fina arriba las separa; el marco
-   * queda para el Mentor y «Empiezo de cero», que son las dos puertas.
+   * queda para el Mentor y «Enséñame tu personaje», que son las dos puertas.
    */
   .fila-portada {
     @apply border-t border-border/70 px-1 pt-4;

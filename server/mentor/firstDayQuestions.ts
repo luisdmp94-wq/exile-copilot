@@ -951,8 +951,8 @@ export function answerDyingWithoutCharacter(ctx: FirstDayContext): string | null
     penalties,
     restores ? `${en ? "And before a boss, touch the checkpoint:" : "Y antes de un jefe, toca el punto de control:"} ${quote(restores, ctx.lang)}` : "",
     en
-      ? "Show me your character (“Show it my character”) and I'll tell you what you in particular are missing. Meanwhile: “How do I raise my resistances?”."
-      : "Enséñame tu personaje («Enseñarle mi personaje») y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?».",
+      ? "Pass it to me in “Show me your character” and I'll tell you what you in particular are missing. Meanwhile: “How do I raise my resistances?”."
+      : "Pásamelo en «Enséñame tu personaje» y te digo qué te falta a ti. Mientras tanto: «¿Cómo subo las resistencias?».",
   ]);
 }
 

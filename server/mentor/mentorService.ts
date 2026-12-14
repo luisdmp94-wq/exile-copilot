@@ -258,7 +258,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "Welcome. To get started in Path of Exile 2, in this order:",
         "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
         "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Acts → act 1.",
-        "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
+        "• Once you have a character, pass it to me in \"Show me your character\" and I'll tell you what to improve first.",
         "",
         "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
       ].join("\n")
@@ -266,7 +266,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
         "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
         "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Actos → acto 1.",
-        "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
+        "• Cuando tengas personaje, pásamelo en «Enséñame tu personaje» y te digo qué mejorar primero.",
         "",
         "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
       ].join("\n");

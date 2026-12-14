@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { ArrowRight, BookOpen, ChevronDown, ClipboardCheck, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, Sprout } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardCheck, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, UserRoundPlus } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -106,7 +106,7 @@ import {
 } from "@/lib/journal";
 import { openCaseLimitations, selectOpenCase } from "@/lib/openCase";
 import { observationMethodForRecommendation } from "@/lib/sessionOutcome";
-import { MentorChatSection } from "@/sections/MentorChatSection";
+import { MentorChatSection, ShowCharacterButtons } from "@/sections/MentorChatSection";
 import { useMentor } from "@/hooks/useMentor";
 import { buildMentorRequest } from "@/lib/mentorRequest";
 import { visitorProfile } from "@shared/visitorProfile.js";
@@ -446,10 +446,9 @@ const APP_TEXT = texts(
     doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
     doorPlaceholder: "Escribe tu duda",
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
-    doorCharacter: "Enseñarle mi personaje",
-    doorZero: "Empiezo de cero",
-    // «Primero enseña a usarla» (el hermano de Luis, 7-12-2026): qué va a pasar, en tres pasos cortos.
-    doorZeroSteps: ["Dime tu clase y tu nivel.", "Te pinto tu camino en el árbol de pasivas.", "Pregúntale al Mentor lo que no entiendas."],
+    doorCharacter: "Enséñame tu personaje",
+    doorCharacterHint:
+      "Para guiarte por el árbol de pasivas y tu equipo. ¿Empiezas de cero? Elige «A mano» (clase y nivel).",
     // 13-12-2026: de 37 visitas de Reddit, 20 se fueron sin abrir nada. Lo que
     // promete el post (guías y revisión) va a la vista, bajo el Mentor.
     doorGuides: "Guías de los actos",
@@ -534,9 +533,9 @@ const APP_TEXT = texts(
     doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
     doorPlaceholder: "Type your question",
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
-    doorCharacter: "Show it my character",
-    doorZero: "I'm starting from scratch",
-    doorZeroSteps: ["Tell me your class and level.", "I'll draw your path on the passive tree.", "Ask the Mentor whatever you don't get."],
+    doorCharacter: "Show me your character",
+    doorCharacterHint:
+      "To guide your passive tree and gear. Starting from scratch? Pick “By hand” (class and level).",
     doorGuides: "Act guides",
     doorGuidesHint: "Route, rewards and boss, acts 1 to 6.",
     doorReview: "Check your character",
@@ -2368,47 +2367,31 @@ export default function App() {
                     onClick={openVisitorReview}
                   />
                 </div>
-                {/* 7-12-2026, el hermano de Luis en el móvil: no sabía por dónde
-                    entrar. «Enseñarle mi personaje» era un enlace pequeño bajo la
-                    primera pantalla. Quien empieza de cero tiene aquí su botón. */}
-                <button
-                  type="button"
-                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3 text-left transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  data-testid="portada-empiezo-de-cero"
-                  onClick={() => {
-                    setQuickCompleting(false);
-                    setQuickCreateOpen(true);
-                  }}
+                {/* 14-12-2026: en el móvil no se veía cómo enseñar el personaje
+                    (arriba era solo un icono y el enlace quedaba bajo el overlay).
+                    La segunda puerta pasa a ser «Enséñame tu personaje» con los
+                    mismos tres botones del Mentor; quien empieza de cero entra
+                    por «A mano». */}
+                <section
+                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3"
+                  aria-label={t.doorCharacter}
+                  data-testid="portada-personaje"
                 >
-                  <Sprout className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="titulo-juego block text-xl text-foreground">{t.doorZero}</span>
-                    <span className="mt-1 flex flex-col gap-0.5" data-testid="portada-como-se-usa">
-                      {t.doorZeroSteps.map((step, index) => (
-                        <span key={step} className="flex gap-2 text-sm text-muted-foreground">
-                          <span className="w-3 shrink-0 font-semibold text-primary">{index + 1}</span>
-                          <span>{step}</span>
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                </button>
+                  <UserRoundPlus className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="titulo-juego text-xl text-foreground">{t.doorCharacter}</h2>
+                    <p className="mt-1 text-sm leading-snug text-muted-foreground" data-testid="portada-como-se-usa">
+                      {t.doorCharacterHint}
+                    </p>
+                    <ShowCharacterButtons
+                      onAction={runMentorAnswerAction}
+                      testId="portada-personaje-botones"
+                      buttonTestIdPrefix="portada-accion"
+                    />
+                  </div>
+                </section>
                 <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
                 {lang === "es" && visitorOverlayCard}
-                <div className="fila-portada flex flex-wrap items-center gap-x-5 gap-y-2 !pt-2 text-sm" data-testid="portada-enlaces">
-                  <button
-                    type="button"
-                    className="py-2 font-semibold text-primary underline-offset-4 hover:underline"
-                    data-testid="portada-crear-personaje"
-                    onClick={() => {
-                      setQuickCompleting(false);
-                      setQuickCreateOpen(true);
-                    }}
-                  >
-                    {t.doorCharacter}
-                  </button>
-                </div>
                 <details
                   className="group border-t border-border/70"
                   data-testid="portada-mas"

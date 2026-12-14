@@ -684,6 +684,53 @@ const ANSWER_ACTION_ICONS: Record<MentorAnswerAction, typeof Camera> = {
   "character-pob": FileCode2,
 };
 
+const ALL_SHOW_CHARACTER_ACTIONS: readonly MentorAnswerAction[] = [
+  "character-manual",
+  "character-screenshot",
+  "character-pob",
+];
+
+/**
+ * Los tres caminos para enseñar el personaje: a mano (alta corta), con una
+ * captura (revisión rápida) o con el código de Path of Building 2. Se usan en
+ * la respuesta del Mentor y en la tarjeta de la portada.
+ */
+export function ShowCharacterButtons({
+  actions = ALL_SHOW_CHARACTER_ACTIONS,
+  onAction,
+  testId = "mentor-respuesta-botones",
+  buttonTestIdPrefix = "mentor-accion",
+  className,
+}: {
+  actions?: readonly MentorAnswerAction[];
+  onAction: (action: MentorAnswerAction) => void;
+  testId?: string;
+  buttonTestIdPrefix?: string;
+  className?: string;
+}) {
+  const t = useText(TEXT);
+  return (
+    <div className={cn("mt-3 flex flex-wrap gap-2", className)} data-testid={testId}>
+      {actions.map((action) => {
+        const Icon = ANSWER_ACTION_ICONS[action];
+        return (
+          <Button
+            key={action}
+            type="button"
+            size="sm"
+            variant={action === "character-manual" ? "default" : "outline"}
+            data-testid={`${buttonTestIdPrefix}-${action}`}
+            onClick={() => onAction(action)}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {t.answerActions[action]}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
 function MentorTurnView({
   turn,
   onFocusItem,
@@ -715,24 +762,7 @@ function MentorTurnView({
         <MentorAnswerText text={turn.text} />
       )}
       {!esJugador && onAnswerAction && (turn.answer?.actions?.length ?? 0) > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2" data-testid="mentor-respuesta-botones">
-          {turn.answer!.actions!.map((action) => {
-            const Icon = ANSWER_ACTION_ICONS[action];
-            return (
-              <Button
-                key={action}
-                type="button"
-                size="sm"
-                variant={action === "character-manual" ? "default" : "outline"}
-                data-testid={`mentor-accion-${action}`}
-                onClick={() => onAnswerAction(action)}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {t.answerActions[action]}
-              </Button>
-            );
-          })}
-        </div>
+        <ShowCharacterButtons actions={turn.answer!.actions!} onAction={onAnswerAction} />
       )}
       {turn.answer !== null && <MentorAnswerDetail answer={turn.answer} onFocusItem={onFocusItem} />}
     </div>

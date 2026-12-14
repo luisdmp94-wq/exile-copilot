@@ -299,7 +299,7 @@ describe("resistencias, defensas y frascos: con las palabras del juego", () => {
   it("«¿Por qué muero tanto?» sin personaje: lo que dice el juego y la oferta de enseñarlo", async () => {
     const answer = (await asVisitor("¿Por qué muero tanto?")).answer;
     expect(answer).toContain("Sin ver tu personaje no sé por qué mueres tú");
-    expect(answer).toContain("«Enseñarle mi personaje»");
+    expect(answer).toContain("«Enséñame tu personaje»");
     // Con personaje sigue contestando el motor, con sus resistencias.
     expect((await withExample("¿Por qué muero tanto?")).intent).toBe("explain_priority");
   });
@@ -366,7 +366,7 @@ describe("pasivas, ascendencia y campaña", () => {
     }
     // «¿Dónde pongo los puntos?» sigue siendo del árbol.
     expect(answerRespecQuestion(normalizeQuestion("¿Dónde pongo los puntos de pasiva?"), { guides, profile: null, lang: "es", patch: "0.5.5" })).toBeNull();
-    expect((await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer).toContain("«Enseñarle mi personaje»");
+    expect((await asVisitor("¿Dónde pongo los puntos de pasiva?")).answer).toContain("«Enséñame tu personaje»");
   });
 
   it("cambiar las pasivas: con personaje dice lo que cuesta a su nivel; sin él, no", async () => {
