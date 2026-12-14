@@ -52,8 +52,10 @@ import {
   answerGemTierQuestion,
   answerItemLevelQuestion,
   answerModeXpQuestion,
+  answerPastedPobCodeQuestion,
   answerShowCharacterQuestion,
   answerTooShortQuestion,
+  PASTED_POB_ACTIONS,
   SHOW_CHARACTER_ACTIONS,
 } from "./conceptQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
@@ -1929,6 +1931,8 @@ async function buildAnswer(
     // qué modo da más experiencia. Respuestas fijas con datos del juego.
     const tooShort = answerTooShortQuestion(options.question, lang);
     if (tooShort !== null) return verbatimAnswer(options, normalizedQuestion, tooShort);
+    const pastedPob = answerPastedPobCodeQuestion(options.question, lang);
+    if (pastedPob !== null) return verbatimAnswer(options, normalizedQuestion, pastedPob, PASTED_POB_ACTIONS);
     const showCharacter = answerShowCharacterQuestion(normalizedQuestion, lang);
     if (showCharacter !== null) return verbatimAnswer(options, normalizedQuestion, showCharacter, SHOW_CHARACTER_ACTIONS);
     const concept =

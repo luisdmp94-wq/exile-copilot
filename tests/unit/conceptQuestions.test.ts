@@ -65,17 +65,49 @@ describe("¿cómo enseño el personaje? (14-12-2026)", () => {
     }
   });
 
-  it("otras formas de decirlo, también en inglés", async () => {
-    for (const question of ["¿Dónde meto mi build?", "¿cómo te paso mi personaje?", "como cargo mi pj"]) {
+  it("otras formas de decirlo, también en inglés («how do i copy paste my lvl 70»)", async () => {
+    for (const question of [
+      "¿Dónde meto mi build?",
+      "¿cómo te paso mi personaje?",
+      "como cargo mi pj",
+      "¿cómo copio y pego mi nivel 70?",
+      "¿dónde pego mi código de PoB2?",
+    ]) {
       expect((await answered(question)).actions, question).toHaveLength(3);
     }
-    const english = await answered("How do I import my character?", "en");
-    expect(english.answer.startsWith("Three ways to show me your character:")).toBe(true);
-    expect(english.actions).toHaveLength(3);
+    for (const question of [
+      "How do I import my character?",
+      "how do i copy paste my lvl 70",
+      "where do i paste my pob2 code",
+      "how can i import my witch",
+    ]) {
+      const english = await answered(question, "en");
+      expect(english.answer.startsWith("Three ways to show me your character:"), question).toBe(true);
+      expect(english.answer, question).toContain("Ctrl+Alt+C");
+      expect(english.actions, question).toHaveLength(3);
+    }
+  });
+
+  it("un código de PoB2 enviado como pregunta (cortado a 500 letras) no cuenta como fallo y abre el importador", async () => {
+    const truncatedPob =
+      "eNrtPV13m7i2z8e_gpW75r40TZGE-OhNz1nOV5OZpMmx06ZzXrpkEDYTDC7gJO6s-e93SwIMNtg4nXtW5tz2gWKx95a0v7ckyOE_nqah9sCTNIijd3voQN_TeOTGXhCN3-19vD17be_94--9wxuWTa79o3kQiif4772_HcofGktdHnnHIUvTD2zK3-1dsTTjicYyrZ9M0z3NnbCEudB0yR942J9n8VXsAZzPwpTD4yXmyZyHQZrtaaGAfLdnwVimLIiGsXvPs_dJPJ-927P3tIwlY559Ksasf0F72kPAHxXd28Hp6R6M72-HNyFb8GSYwVBSuLzb68M82ZifsClcAYeFc0BAuqMf2EjHJsGYGHtvNiIfzZM0W6Og2wcmdkzTMQhFbRSGM869JdKBQXXDtHWbIt1s7fYm4ae-z90seODHSZAdT1jkLrumByZtQ20EJwhtgj8K_HnisoynJY6-Cf5qHmbBLAx4UsLjNvjzteE47dx23Tmo";
+    const enAnswer = await answered(truncatedPob, "en");
+    expect(enAnswer.answer).toContain("Path of Building 2 character code");
+    expect(enAnswer.actions).toEqual(["character-pob"]);
+    const esAnswer = await answered(truncatedPob, "es");
+    expect(esAnswer.answer).toContain("código de personaje de Path of Building 2");
+    expect(esAnswer.actions).toEqual(["character-pob"]);
   });
 
   it("no se queda preguntas de otra cosa", async () => {
-    for (const question of ["¿Cómo enseño a mis esbirros a atacar?", "¿Qué personaje me hago?", "¿Cómo subo de nivel rápido?"]) {
+    for (const question of [
+      "¿Cómo enseño a mis esbirros a atacar?",
+      "¿Qué personaje me hago?",
+      "¿Cómo subo de nivel rápido?",
+      "¿Cómo subo mi personaje de nivel?",
+      "¿Cómo subo a mi bruja de nivel?",
+      "pego muy poco a los jefes",
+    ]) {
       expect((await ask(question)).actions, question).toBeUndefined();
     }
   });

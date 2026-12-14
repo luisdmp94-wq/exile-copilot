@@ -1534,6 +1534,34 @@ export default function App() {
       });
   };
 
+  /**
+   * Un código de Path of Building 2 pegado en la caja del Mentor (14-12-2026):
+   * carga el personaje directo sin cortarlo a 500 letras; si el código venía
+   * roto o incompleto, deja abierto el importador con lo pegado a la vista.
+   */
+  const importPastedPobCode = (text: string) => {
+    const trimmed = text.trim();
+    editorDrafts.setPastedBuild(trimmed);
+    void character.importBuild(trimmed, activePatchId || "Desconocido", "character").then((outcome) => {
+      if (outcome === "profile-ready") {
+        setEditorOpen(false);
+        setEditorPrompt(null);
+        editorDrafts.setPastedBuild("");
+        navigateWorkspace("expediente");
+        return;
+      }
+      if (outcome === "profile-incomplete") {
+        setEditorPrompt(null);
+        setEditorOpen(true);
+        window.requestAnimationFrame(() => {
+          document.getElementById("char-class")?.focus();
+        });
+        return;
+      }
+      openEditor(true);
+    });
+  };
+
   const startManualJourney = (intent: "new" | "item") => {
     // Pegar un objeto no crea antes un «Nuevo personaje» vacío: al analizarlo
     // nace su expediente provisional, igual que desde Crafting. Antes quedaba
@@ -2331,6 +2359,7 @@ export default function App() {
                       placeholder={t.doorPlaceholder}
                       large
                       onPasteItem={analyzePastedItem}
+                      onPastePobCode={importPastedPobCode}
                     />
                   }
                 >
@@ -2348,6 +2377,8 @@ export default function App() {
                       setQuickCreateOpen(true);
                     }}
                     onAnswerAction={runMentorAnswerAction}
+                    onPasteItem={analyzePastedItem}
+                    onPastePobCode={importPastedPobCode}
                     pendingQuestion={mentorQuickQuestion}
                   />
                 </MentorBriefing>
@@ -2491,7 +2522,11 @@ export default function App() {
                     open={mentorBriefingOpen}
                     onOpenChange={setMentorBriefingOpen}
                     askSlot={
-                      <MentorQuickAsk examplesOnly={mentorBriefingOpen} onAsk={askMentorQuickQuestion} />
+                      <MentorQuickAsk
+                        examplesOnly={mentorBriefingOpen}
+                        onAsk={askMentorQuickQuestion}
+                        onPastePobCode={importPastedPobCode}
+                      />
                     }
                   >
                     <MentorChatSection
@@ -2509,6 +2544,8 @@ export default function App() {
                       onEditProfile={completeProfile}
                       onOpenQuickReview={() => openQuickReview()}
                       onAnswerAction={runMentorAnswerAction}
+                      onPasteItem={analyzePastedItem}
+                      onPastePobCode={importPastedPobCode}
                       pendingQuestion={mentorQuickQuestion}
                     />
                   </MentorBriefing>

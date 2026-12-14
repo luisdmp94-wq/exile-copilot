@@ -17,7 +17,9 @@ import { savableNextAction } from "@/lib/mentorThread";
 import { CONFIDENCE_BADGE_CLASSES, formatDateTime, displaySourceLabel } from "@/lib/format";
 import { useFormatLabels } from "@/lib/formatLabels";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
+import { looksLikePastedPobCode } from "@shared/pobCodeDetect.js";
 import { cn } from "@/lib/utils";
+import { looksLikeGameItemText } from "@/lib/gameItemText";
 import { firstGapsToAsk, joinGapList, reviewCharacter } from "@shared/quickReview.js";
 import { answerNeedsCharacter, mentorReviewAnswer } from "@/lib/mentorReviewAnswer";
 import { useQuickReviewForm } from "@/hooks/useQuickReviewForm";
@@ -227,6 +229,10 @@ interface MentorChatSectionProps {
   onOpenQuickReview?: () => void;
   /** Los botones de una respuesta que explica cómo meter el personaje (a mano, captura o código). */
   onAnswerAction?: (action: MentorAnswerAction) => void;
+  /** Si el jugador pega una pieza del juego en la conversación abierta, se analiza igual que en la portada. */
+  onPasteItem?: (text: string) => void;
+  /** Si pega su código de Path of Building 2 en la conversación abierta, carga el personaje sin cortarlo. */
+  onPastePobCode?: (code: string) => void;
   /**
    * Pregunta escrita en «Tu siguiente paso». Cada `seq` nuevo se envía con
    * las mismas reglas que el formulario propio; si aún no se puede preguntar,
@@ -252,6 +258,8 @@ export function MentorChatSection({
   onEditProfile,
   onOpenQuickReview,
   onAnswerAction,
+  onPasteItem,
+  onPastePobCode,
   pendingQuestion = null,
   visitor = false,
 }: MentorChatSectionProps) {
@@ -598,6 +606,19 @@ export function MentorChatSection({
                   className="min-h-10 resize-none"
                   disabled={loading}
                   onChange={(event) => setQuestion(event.target.value)}
+                  onPaste={(event) => {
+                    const pasted = event.clipboardData.getData("text");
+                    if (onPastePobCode && looksLikePastedPobCode(pasted)) {
+                      event.preventDefault();
+                      setQuestion("");
+                      onPastePobCode(pasted);
+                      return;
+                    }
+                    if (!onPasteItem || !looksLikeGameItemText(pasted)) return;
+                    event.preventDefault();
+                    setQuestion("");
+                    onPasteItem(pasted);
+                  }}
                   onKeyDown={(event) => {
                     // Enter envía; Mayús+Enter permite escribir varias líneas.
                     if (event.key === "Enter" && !event.shiftKey) {

@@ -19,24 +19,55 @@ import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import type { MentorAnswerAction } from "../../shared/mentorQuery.js";
+import { looksLikePastedPobCode } from "../../shared/pobCodeDetect.js";
 import type { GemKnowledge } from "./gemQuestion.js";
 import { loadItemModPool, type ItemModPool } from "./itemModPool.js";
+
+// ---------------------------------------------------------------------------
+// Código de Path of Building 2 enviado como pregunta (cortado a 500 letras)
+// ---------------------------------------------------------------------------
+
+export const PASTED_POB_ACTIONS: readonly MentorAnswerAction[] = ["character-pob"];
+
+/**
+ * Si el código de PoB2 llega al servidor como pregunta (p. ej. desde el chip de
+ * portapapeles de un teclado móvil que no dispara `paste`, cortado a 500
+ * letras), no se apunta como pregunta sin respuesta: se explica qué pasó y se
+ * ofrece el botón del importador completo.
+ */
+export function answerPastedPobCodeQuestion(rawQuestion: string, lang: AdviceLang): string | null {
+  if (!looksLikePastedPobCode(rawQuestion)) return null;
+  return lang === "en"
+    ? "That's a Path of Building 2 character code, and this question box cut it short at 500 characters. Open the PoB2 importer with the button below and paste the full code there so I can load your whole character."
+    : "Eso es un código de personaje de Path of Building 2, y esta caja de preguntas lo ha cortado a 500 letras. Abre el importador de PoB2 con el botón de abajo y pégalo entero allí para cargar tu personaje.";
+}
 
 // ---------------------------------------------------------------------------
 // «¿Cómo te enseño mi personaje?»
 // ---------------------------------------------------------------------------
 
-const SHOW_VERBS = "(?:ensen\\w*|muestr\\w*|mostrar\\w*|meto|meter\\w*|mete|cargo|cargar\\w*|carga|subo|subir\\w*|importo|importar\\w*|paso|pasar\\w*|pongo|poner\\w*|anado|anadir\\w*|agrego|agregar\\w*)";
+const SHOW_VERBS =
+  "(?:ensen\\w*|muestr\\w*|mostrar\\w*|meto|meter\\w*|mete|cargo|cargar\\w*|carga|subo|subir\\w*|importo|importar\\w*|paso|pasar\\w*|pongo|poner\\w*|anado|anadir\\w*|agrego|agregar\\w*|copio(?: y pego)?|copiar(?: y pegar)?|pego|pegar\\w*)";
+const SHOW_PRONOUN_VERBS =
+  "(?:ensen\\w*|muestr\\w*|mostrar\\w*|meto|meter\\w*|mete|cargo|cargar\\w*|carga|subo|subir\\w*|importo|importar\\w*|paso|pasar\\w*|pongo|poner\\w*|anado|anadir\\w*|agrego|agregar\\w*|copio(?: y pego)?|copiar(?: y pegar)?)";
+const SHOW_TARGETS_ES =
+  "(?:personaje|pj|build|char|character|pob2?|codigo(?: de pob2?)?|(?:nivel|lvl|level) ?\\d+|bruja|hechicera|guerrero|monje|mercenario|exploradora|cazadora|druida|duelista|sombra)";
+const SHOW_VERBS_EN =
+  "(?:show|load|import|add|upload|enter|put in|give you|share|copy(?: (?:and )?paste)?|paste)";
+const SHOW_TARGETS_EN =
+  "(?:character|build|char|pob2?(?: code)?|code|(?:lvl|level|lv) ?\\d+|witch|sorceress|warrior|monk|mercenary|ranger|huntress|druid|duelist|shadow)";
 const SHOW_CHARACTER: RegExp[] = [
-  // «¿cómo enseño el personaje?», «¿dónde meto mi build?», «¿cómo te paso mi pj?»
-  new RegExp(`^(?:y )?(?:como|donde|por donde) (?:(?:te|le|se) )?(?:puedo )?${SHOW_VERBS} (?:(?:a )?(?:el|mi|un|tu) )?(?:personaje|pj|build|char|character)\\b`),
-  // «¿cómo lo enseño?»: en la web, «lo» es el personaje («Enseñarle mi personaje»).
-  new RegExp(`^(?:y )?(?:como|donde) (?:(?:te|se) )?(?:lo|la) (?:puedo )?${SHOW_VERBS}$`),
-  /^(?:how|where) (?:do|can|should) i (?:show|load|import|add|upload|enter|put in|give you|share) (?:you )?(?:my|a|the) (?:character|build|char)\b/,
-  /^how (?:do|can) i (?:show|load|import|add|upload|share) (?:it|that)$/,
+  // «¿cómo enseño el personaje?», «¿dónde meto mi build?», «¿cómo copio y pego mi nivel 70?»
+  new RegExp(`^(?:y )?(?:como|donde|por donde) (?:(?:te|le|se) )?(?:puedo )?${SHOW_VERBS} (?:(?:a )?(?:el|mi|un|tu) )?${SHOW_TARGETS_ES}\\b`),
+  // «¿cómo lo enseño?»: en la web, «lo» es el personaje («Enséñame tu personaje»).
+  new RegExp(`^(?:y )?(?:como|donde) (?:(?:te|se) )?(?:lo|la) (?:puedo )?${SHOW_PRONOUN_VERBS}$`),
+  // «how do i copy paste my lvl 70», «where do i paste my pob2 code»
+  new RegExp(`^(?:how|where) (?:do|can|should) i ${SHOW_VERBS_EN} (?:you )?(?:(?:my|a|the) )?${SHOW_TARGETS_EN}\\b`),
+  /^how (?:do|can|should) i (?:show|load|import|add|upload|share|copy(?: (?:and )?paste)?|paste) (?:it|that)$/,
 ];
 
 export function isShowCharacterQuestion(normalizedQuestion: string): boolean {
+  if (/\bsub\w*\b.*\bde nivel\b/.test(normalizedQuestion)) return false;
   return SHOW_CHARACTER.some((pattern) => pattern.test(normalizedQuestion));
 }
 
@@ -49,16 +80,16 @@ export function answerShowCharacterQuestion(normalizedQuestion: string, lang: Ad
     ? [
         "Three ways to show me your character:",
         "• By hand, in a minute: class, level and skills.",
-        "• With a screenshot: in “Review your character”, paste a screenshot of the character sheet (C key) or the skills window.",
-        "• With your Path of Building 2 code: it brings everything (gear, tree and skills).",
-        "Pick one with the buttons below.",
+        "• With a screenshot: in “Check your character”, paste a screenshot of the character sheet (C key) or the skills window.",
+        "• With your Path of Building 2 code: you can paste it right into this box or open the button below (it brings gear, tree and skills).",
+        "The game itself only copies single items (Ctrl+Alt+C), not the whole character. Pick one with the buttons below.",
       ].join("\n")
     : [
         "Tienes tres formas de enseñarme tu personaje:",
         "• A mano, en un minuto: clase, nivel y habilidades.",
         "• Con una captura: en «Revisa tu personaje», pega una captura de la hoja del personaje (tecla C) o de la ventana de habilidades.",
-        "• Con tu código de Path of Building 2: trae todo (equipo, árbol y habilidades).",
-        "Elige uno con los botones de abajo.",
+        "• Con tu código de Path of Building 2: puedes pegarlo directamente en esta caja o abrir el botón de abajo (trae equipo, árbol y habilidades).",
+        "El juego solo copia piezas sueltas (Ctrl+Alt+C), no el personaje entero. Elige uno con los botones de abajo.",
       ].join("\n");
 }
 
