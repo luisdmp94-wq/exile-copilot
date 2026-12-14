@@ -613,60 +613,46 @@ describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2
   });
 });
 
-// Caso real (14-12-2026): la Exploradora de veneno de Luis, sin build guardada,
-// pedía una asistencia para «Flecha de gas» y la web le daba «Adaptación al
-// fuego» y, de alternativas, «Potenciación infernal» (cuerpo a cuerpo) y
-// ninguna de veneno. El daño de la habilidad es su veneno, no el golpe.
-describe("supportCandidates — habilidades que viven de su veneno", () => {
-  const POISON = ["Veneno intensificado", "Veneno mortífero", "Aflicción veloz", "Corrosión", "Duración prolongada"];
-  const isPoisonPick = (name: string) => POISON.some((poison) => name.startsWith(poison));
-
-  it("a Flecha de gas le van primero las de veneno y duración, no las de fuego", () => {
-    const low = names("Flecha de gas");
-    expect(isPoisonPick(low[0]!)).toBe(true);
-    expect(low.slice(0, 4)).toEqual(expect.arrayContaining(["Aflicción veloz I", "Veneno intensificado", "Duración prolongada I"]));
-    expect(low).toContain("Corrosión");
-    expect(low.slice(0, 6)).not.toContain("Adaptación al fuego");
-    expect(low.slice(0, 6)).not.toContain("Armamento elemental I");
-
-    const high = names("Flecha de gas", { maxGrade: 5 });
-    expect(high.slice(0, 4)).toContain("Veneno mortífero II");
-    expect(high.slice(0, 6)).not.toContain("Adaptación al fuego");
-    expect(high.slice(0, 6)).not.toContain("Maestría de fuego");
-  });
-
-  it("Flecha de estallido venenoso y Granada de gas, igual", () => {
-    for (const skill of ["Flecha de estallido venenoso", "Granada de gas"]) {
-      const offered = names(skill);
-      expect(isPoisonPick(offered[0]!)).toBe(true);
-      expect(offered.slice(0, 4).filter(isPoisonPick).length).toBeGreaterThanOrEqual(3);
-      expect(isPoisonPick(names(skill, { maxGrade: 5 })[0]!)).toBe(true);
-    }
-  });
-
-  it("un veneno más fuerte sube siempre el daño de la habilidad que vive de él", () => {
+// Caso real (14-12-2026): la Exploradora de veneno de Luis con «Flecha de gas».
+// Luis: «Adaptación al fuego» primero está bien (la flecha pasa su daño a fuego
+// y la nube explota con fuego). Lo que fallaba eran las alternativas.
+describe("supportCandidates — alternativas de veneno y nada cuerpo a cuerpo en arcos", () => {
+  it("la primera opción no cambia: Flecha de gas sigue con Adaptación al fuego", () => {
+    expect(names("Flecha de gas")[0]).toBe("Adaptación al fuego");
+    expect(names("Flecha de gas", { maxGrade: 5 })[0]).toBe("Adaptación al fuego");
     const skill = findSkill(data, "Flecha de gas")!;
-    const deadly = data.supports.find((support) => support.name === "Veneno mortífero II")!;
-    const affliction = data.supports.find((support) => support.name === "Aflicción veloz I")!;
-    expect(supportDamageGain(deadly, skill)).not.toBe("none");
-    expect(supportDamageGain(affliction, skill)).toBe("always");
-    const fire = data.supports.find((support) => support.name === "Adaptación al fuego")!;
-    expect(supportDamageGain(fire, skill)).not.toBe("always");
+    const withAlternatives = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+    expect(withAlternatives[0]!.support.name).toBe("Adaptación al fuego");
+  });
+
+  it("con las alternativas de veneno entran Corrosión y Aflicción veloz, pero nunca primeras", () => {
+    for (const name of ["Flecha de gas", "Sustancia ácida", "Trampa de dardos"]) {
+      const skill = findSkill(data, name)!;
+      const plain = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL });
+      const extra = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+      expect(extra[0]!.support.name).toBe(plain[0]!.support.name);
+      expect(extra[0]!.onlyAsAlternative).toBeUndefined();
+    }
+    const gas = supportCandidates(data, { skill: findSkill(data, "Flecha de gas")!, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+    expect(gas.map((candidate) => candidate.support.name)).toEqual(expect.arrayContaining(["Corrosión", "Aflicción veloz I"]));
+    // Sin pedirlas (el Mentor, el reparto de varias gemas), no salen.
+    expect(names("Flecha de gas")).not.toContain("Corrosión");
   });
 
   it("«Potenciación infernal» (ataques cuerpo a cuerpo potenciados) no va a los arcos", () => {
     for (const skill of ["Flecha de gas", "Flecha de estallido venenoso", "Flecha fantasmal", "Bola de magma"]) {
+      expect(names(skill)).not.toContain("Potenciación infernal");
       expect(names(skill, { maxGrade: 5 })).not.toContain("Potenciación infernal");
     }
     // Sí a lo que potencia ataques cuerpo a cuerpo.
     expect(names("Grito infernal", { maxGrade: 5 })).toContain("Potenciación infernal");
+    expect(names("Grito ancestral", { maxGrade: 5 })).toContain("Potenciación infernal");
   });
 
-  it("lo que no vive del veneno sigue igual", () => {
+  it("lo que no aplica veneno sigue igual", () => {
     expect(names("Contagio")[0]).toBe("Aflicción veloz I");
     expect(names("Flecha fantasmal")[0]).toBe("Adaptación al fuego");
     expect(names("Disparo incendiario")[0]).toBe("Adaptación al fuego");
-    // Un 40% de probabilidad de sangrado no la convierte en una habilidad de sangrado.
     expect(names("Explosión de huesos")[0]).toBe("Destrucción controlada");
   });
 });

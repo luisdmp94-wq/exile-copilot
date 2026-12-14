@@ -140,6 +140,20 @@ export function buildTheme(build: BuildContext | undefined | null): BuildTheme {
 const NO_THEME: BuildTheme = { elements: [], minions: false, ailments: [], core: [], discarded: [] };
 
 /**
+ * ¿La asistencia mejora el veneno o el sangrado que la habilidad aplica ella
+ * misma? («Veneno intensificado», «Corrosión», «Aflicción veloz» en «Flecha de
+ * gas».) Caso real (14-12-2026): para la Flecha de gas de Luis no salía
+ * ninguna de veneno entre las alternativas.
+ */
+export function improvesOwnAilment(support: GemSupport, skill: GemSkill): boolean {
+  const own = skillAilments(skill);
+  if (own.length === 0) return false;
+  const text = normalizeGemText(`${support.description} ${support.effects.join(" ")}`);
+  if (/magnitud de los estados alterados danin/.test(text)) return true;
+  return AILMENTS.some((ailment) => own.includes(ailment.id) && ailment.tunes.test(text));
+}
+
+/**
  * Hasta qué grado de asistencia enseñar cuando el jugador no dice el de su
  * gema sin tallar: el más alto que ya puede caerle a su nivel.
  *
@@ -187,6 +201,12 @@ export interface SupportQuery {
   build?: BuildContext | null;
   /** Lo que el jugador cuenta que le pasa con la habilidad. */
   note?: string | null;
+  /**
+   * Añade, para enseñarlas como alternativas, las asistencias que mejoran el
+   * veneno o el sangrado de la habilidad aunque sus etiquetas no casen. Nunca
+   * pasan a ser la primera opción. Solo lo pide «Dime cuál».
+   */
+  ailmentAlternatives?: boolean;
 }
 
 /**
@@ -203,6 +223,8 @@ export interface SupportCandidate {
   score: number;
   /** Lo primero que mira el orden: ¿sube el daño que hace la habilidad? */
   gain: DamageGain;
+  /** Entró solo por `ailmentAlternatives`: no puede ser la primera opción. */
+  onlyAsAlternative?: boolean;
 }
 
 /** Etiquetas que describen la asistencia pero no exigen nada a la habilidad. */
@@ -236,87 +258,39 @@ function releasesOnUse(skill: GemSkill): boolean {
   return isPersistentBuff(skill) && dealsDamage(skill) && saysInOneSentence(skill, /\bal usar esta habilidad\b/);
 }
 
-/**
- * ¿La habilidad envenena siempre? («Siempre envenena al impactar», «envenena
- * como si los impactara», «aplica veneno necrótico… como si los impactara».)
- */
+/** ¿La habilidad envenena siempre? («Siempre envenena al impactar», «envenena como si los impactara».) */
 function alwaysPoisons(skill: GemSkill): boolean {
-  return saysInOneSentence(
-    skill,
-    /siempre envenena|envenena a los (?:enemigos|objetivos) como si|aplica veneno[^.]* como si|100% de probabilidad de envenenar|los impactos aplican veneno/,
-  );
+  return saysInOneSentence(skill, /siempre envenena|envenena a los enemigos como si/);
 }
 
-/**
- * Los estados alterados que la habilidad aplica ella misma, por cómo está
- * hecha: veneno («Flecha de gas», «Flecha de estallido venenoso») o sangrado
- * («Tajo»). Su daño sale de ahí, así que se la trata como una build de veneno
- * o de sangrado aunque el jugador no haya dicho nada de su build. Caso real
- * (14-12-2026): a la Flecha de gas de Luis, sin build guardada, se le
- * proponía «Adaptación al fuego» y ningún apoyo de veneno.
- */
 const SKILL_AILMENTS = new WeakMap<GemSkill, Array<"veneno" | "sangrado">>();
 
+/**
+ * Los estados alterados que la habilidad aplica ella misma: veneno («Flecha
+ * de gas», «Flecha de estallido venenoso») o sangrado seguro («Tajo»). Un
+ * «40% de probabilidad de aplicar sangrado» no cuenta. Solo sirve para dejar
+ * pasar y enseñar entre las alternativas las asistencias que mejoran ese
+ * estado alterado; no cambia la primera opción.
+ */
 export function skillAilments(skill: GemSkill): Array<"veneno" | "sangrado"> {
-  // Se pregunta por cada asistencia y cada efecto: se lee una vez por habilidad.
+  // Se pregunta por cada asistencia: se lee una vez por habilidad.
   const known = SKILL_AILMENTS.get(skill);
   if (known) return known;
   const ailments: Array<"veneno" | "sangrado"> = [];
   if (
-    alwaysPoisons(skill) ||
-    saysInOneSentence(skill, /(?<!no puede |probabilidad de )(?:aplica|aplicar|aplican) (?:el )?veneno|estallido de veneno|envenena a los enemigos\b/)
+    saysInOneSentence(
+      skill,
+      /siempre envenena|envenena a los (?:enemigos|objetivos) como si|100% de probabilidad de envenenar|(?<!no puede |probabilidad de )(?:aplica|aplicar|aplican) (?:el )?veneno|estallido de veneno|envenena a los enemigos\b/,
+    )
   ) {
     ailments.push("veneno");
   }
-  // Solo el sangrado seguro: «40% de probabilidad de aplicar sangrado» (Explosión de huesos) no cuenta.
   if (saysInOneSentence(skill, /(?<!no puede |probabilidad de |potencialmente )(?:aplica|aplican) (?:el )?sangrado|dano de sangrado enorme/)) {
     ailments.push("sangrado");
   }
   SKILL_AILMENTS.set(skill, ailments);
   return ailments;
 }
-
-/**
- * La build del jugador más lo que la propia habilidad dice de sí misma. Si la
- * habilidad no añade nada, se devuelve el mismo tema (sin build, `NO_THEME`).
- */
-function themeFor(skill: GemSkill, build: BuildContext | null | undefined): BuildTheme {
-  const theme = build ? buildTheme(build) : NO_THEME;
-  const own = skillAilments(skill).filter((ailment) => !theme.ailments.includes(ailment));
-  if (own.length === 0) return theme;
-  // El veneno sale del daño físico y de caos; el sangrado, del físico. Esos
-  // tipos de daño son los que le sirven; el fuego de «Flecha de gas» no.
-  const elements = new Set(theme.elements);
-  if (own.includes("veneno")) {
-    elements.add("Caos");
-    if (skill.tags.includes("Físico")) elements.add("Físico");
-  }
-  if (own.includes("sangrado")) elements.add("Físico");
-  // Una habilidad que pone esbirros (Tirador esqueleto) sigue siendo de esbirros.
-  return { ...theme, ailments: [...theme.ailments, ...own], elements: [...elements], minions: theme.minions || createsMinions(skill) };
-}
-
-/**
- * ¿La asistencia hace más fuerte el veneno de una habilidad que lo aplica ella
- * misma? Sirve para decir el porqué con palabras de jugador («hace su daño con
- * veneno») en vez de con etiquetas («por lo que comparten: caos»).
- */
-export function strengthensOwnPoison(support: GemSupport, skill: GemSkill): boolean {
-  if (!skillAilments(skill).includes("veneno")) return false;
-  const text = normalizeGemText(`${support.description} ${support.effects.join(" ")}`);
-  return AILMENTS[0]!.tunes.test(text) || /magnitud de los estados alterados danin/.test(text);
-}
-
-/** ¿El daño de la habilidad es sobre todo su veneno? (Flecha de gas, Flecha de estallido venenoso.) */
-function livesOnPoison(skill: GemSkill): boolean {
-  if (!skillAilments(skill).includes("veneno")) return false;
-  const known = LIVES_ON_POISON.get(skill);
-  if (known !== undefined) return known;
-  const lives = alwaysPoisons(skill) || neverHits(skill);
-  LIVES_ON_POISON.set(skill, lives);
-  return lives;
-}
-const LIVES_ON_POISON = new WeakMap<GemSkill, boolean>();
 
 function skillText(skill: GemSkill): string {
   return normalizeGemText(`${skill.name} ${skill.description} ${skill.effects.join(" ")}`);
@@ -473,7 +447,7 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   // Potenciar otra habilidad («potencia los siguientes ataques»), no una resistencia.
   [
     // «Que pueden potenciar una cantidad específica de otras habilidades» («Incansable», 1.0).
-    // «Habilidades diferentes de ellas mismas» («Potenciación infernal», 1.0): se colaba a los arcos.
+    // «Habilidades diferentes de ellas mismas» («Potenciación infernal», 1.0): se colaba a los arcos (14-12-2026).
     /potenciar (?:otras habilidades|una cantidad|habilidades diferentes)/,
     (skill) =>
       saysInOneSentence(
@@ -529,9 +503,7 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   // La oscuridad se gana en sigilo; solo la consume quien habla de ella.
   [/consumir la oscuridad/, (_skill, text) => /oscuridad|sigilo/.test(text)],
   // Daño degenerativo propio («por segundo»), no el de quemaduras o venenos.
-  // «Aflicción veloz» también sube la magnitud de los venenos y sangrados: vale
-  // para la habilidad que los aplica ella misma (Flecha de gas, 14-12-2026).
-  [/dano (?:de caos )?degenerativo/, (skill) => dealsDamageOverTime(skill) || skillAilments(skill).length > 0],
+  [/dano (?:de caos )?degenerativo/, (skill) => dealsDamageOverTime(skill)],
 ];
 
 /** La asistencia exige que la habilidad haga daño o impacte. */
@@ -573,7 +545,7 @@ const CANNOT_SUPPORT: Array<[RegExp, (skill: GemSkill, text: string) => boolean]
 ];
 
 /** Lo que la propia descripción de la asistencia exige a la habilidad. */
-function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = ""): boolean {
+function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "", forOwnAilment = false): boolean {
   const text = normalizeGemText(support.description);
   const first = text.split(".")[0] ?? text;
   const tags = skill.tags;
@@ -659,7 +631,10 @@ function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "")
   let madeForThisType = support.tags.some((tag) => tag === "Maldición" || tag === "Señal");
   for (const [condition, allows] of KEYWORD_RULES) {
     if (!condition.test(first)) continue;
-    if (!allows(skill, skillText(skill))) return false;
+    // «Aflicción veloz» también sube la magnitud de los venenos y sangrados:
+    // como alternativa vale para quien los aplica él mismo (Flecha de gas).
+    const ownAilmentMagnitude = forOwnAilment && /degenerativo/.test(first) && skillAilments(skill).length > 0;
+    if (!allows(skill, skillText(skill)) && !ownAilmentMagnitude) return false;
     madeForThisType = true;
   }
 
@@ -741,7 +716,12 @@ function appliesToPersistentMeta(support: GemSupport, skill: GemSkill): boolean 
   return false;
 }
 
-function supportApplies(support: GemSupport, skill: GemSkill, socketedText = ""): boolean {
+/**
+ * `forOwnAilment`: deja pasar además las asistencias que mejoran el veneno o el
+ * sangrado que la habilidad aplica ella misma aunque sus etiquetas no casen
+ * («Corrosión», «Aflicción veloz»). Solo para las alternativas.
+ */
+function supportApplies(support: GemSupport, skill: GemSkill, socketedText = "", forOwnAilment = false): boolean {
   if (support.lineage) return false;
   if (isPersistentMeta(skill)) return appliesToPersistentMeta(support, skill);
   // Los esbirros que reviven solo aceptan con seguridad asistencias de esbirros.
@@ -756,20 +736,14 @@ function supportApplies(support: GemSupport, skill: GemSkill, socketedText = "")
   const madeForMarks = support.tags.includes("Señal") && skill.tags.includes("Señal");
   // «Corrosión» (físico y caos) mejora el veneno que la habilidad ya aplica: su
   // «Físico» habla de romper armadura, no pide daño físico a la habilidad.
-  const own = skillAilments(skill);
-  const madeForOwnAilment =
-    own.length > 0 &&
-    AILMENTS.some(
-      (ailment) =>
-        own.includes(ailment.id) && ailment.tunes.test(normalizeGemText(`${support.description} ${support.effects.join(" ")}`)),
-    );
+  const madeForOwnAilment = forOwnAilment && improvesOwnAilment(support, skill);
   for (const tag of support.tags) {
     if (SOFT_TAGS.has(tag)) continue;
     if (madeForMarks && tag !== "Señal") continue;
     if (madeForOwnAilment && ELEMENT_TAGS.has(tag)) continue;
     if (!skill.tags.includes(tag)) return false;
   }
-  return textRulesAllow(support, skill, socketedText);
+  return textRulesAllow(support, skill, socketedText, forOwnAilment);
 }
 
 /** ¿El daño de la habilidad es sobre todo «por segundo»? (Contagio, Drenar esencia…) */
@@ -825,10 +799,7 @@ function effectDamageGain(effect: string, skill: GemSkill, theme: BuildTheme): D
   const extra = /gana[ns]? (?:el|un) \d+% del dano como dano/.test(effect);
   const ignoresResistance = /ignoran la resistencia/.test(effect);
   const critical = /% mas de bonificacion de dano critico|bonificacion del dano critico aumentada/.test(effect);
-  const ailment = /% mas de magnitud de(?:l| la| los) (?:veneno|sangrado|quemadura|estados alterados danin)/.test(effect);
-  // A una habilidad que vive de su veneno, un veneno más fuerte le sube el daño
-  // siempre: envenena cada vez («Veneno mortífero» en «Flecha de gas», 14-12-2026).
-  if (ailment && livesOnPoison(skill) && /veneno|estados alterados danin/.test(effect)) return "always";
+  const ailment = /% mas de magnitud de(?:l| la) (?:veneno|sangrado|quemadura)/.test(effect);
   // Una réplica es un golpe más del embate, pero sale por probabilidad o al aturdir.
   if (/\bcre(?:ar|an) una replica\b/.test(effect)) return "sometimes";
   // «Se les pueden aplicar +1 venenos a la vez» («Veneno intensificado»): un
@@ -863,13 +834,7 @@ function effectDamageGain(effect: string, skill: GemSkill, theme: BuildTheme): D
   if (hitOnly) {
     if (!hitsEnemies(skill) && !createsMinions(skill)) return "none";
     if (livesOnDamageOverTime(skill)) partly = true;
-    // Su golpe casi no hace daño: lo que pega es el veneno.
-    if (livesOnPoison(skill)) partly = true;
   }
-  // El daño de fuego, hielo o rayo no hace más fuerte el veneno: solo le llega
-  // a una parte (la explosión de la nube de «Flecha de gas», si la detonas).
-  if (livesOnPoison(skill) && (/mas de dano elemental/.test(effect) || /^(?:fuego|hielo|rayo)$/.test(namedKind ?? ""))) partly = true;
-  if (livesOnPoison(skill) && extra && /como dano (?:de )?(?:fuego|hielo|rayo)/.test(effect)) partly = true;
   if (critical || ailment || partly) return "sometimes";
 
   // Escalar con la inteligencia es fijo para una gema de inteligencia.
@@ -898,7 +863,7 @@ function needsWhatIsMissing(support: GemSupport, skill: GemSkill, theme: BuildTh
 
 /** ¿La asistencia sube el daño que hace la habilidad? Manda su mejor frase. */
 export function supportDamageGain(support: GemSupport, skill: GemSkill, build?: BuildContext | null): DamageGain {
-  const theme = themeFor(skill, build);
+  const theme = build ? buildTheme(build) : NO_THEME;
   // Una señal no pega ella: pega lo que desencadena. Solo le cuenta lo que
   // está hecho para señales (y el nivel, que sube lo que haga cualquier gema).
   const markOnly = skill.tags.includes("Señal") && !support.tags.includes("Señal");
@@ -1094,9 +1059,8 @@ function scoreSupport(
   const poisonBuild = theme.ailments.includes("veneno");
   const tunesPoison = AILMENTS[0]!.tunes.test(text);
   if (poisonBuild) {
-    // Lo que afina el veneno va delante (también lo que sube la magnitud de
-    // todos los estados alterados dañinos, como «Aflicción veloz»)…
-    if (tunesPoison || /magnitud de los estados alterados danin/.test(text)) score += 3;
+    // Lo que afina el veneno va delante…
+    if (tunesPoison) score += 3;
     // …y el daño extra de fuego, hielo o rayo no le llega al veneno: abajo.
     if (
       !/venen/.test(text) &&
@@ -1104,16 +1068,6 @@ function scoreSupport(
     ) {
       score -= 4;
     }
-  }
-  // Una nube, un suelo o un veneno que dura más es más daño para la habilidad
-  // que vive de él («Duración prolongada» en «Flecha de gas», 14-12-2026).
-  if (
-    (livesOnPoison(skill) || livesOnDamageOverTime(skill)) &&
-    skill.tags.includes("Duración") &&
-    /mas de duracion del efecto de la habilidad|duracion del efecto de la habilidad aumentada/.test(text) &&
-    !/menos de duracion/.test(text)
-  ) {
-    score += 6;
   }
   // Dar «un 60% de probabilidad de envenenar» a algo que ya envenena siempre no le da nada nuevo.
   if (alwaysPoisons(skill) && AILMENTS[0]!.grants.test(text) && !/siempre envenena/.test(text)) score -= 4;
@@ -1199,8 +1153,6 @@ function scoreSupport(
   if (theme.elements.length > 0) {
     for (const tag of support.tags) {
       if (!ELEMENT_TAGS.has(tag)) continue;
-      // «Corrosión» es de físico y caos, pero lo que hace es mejorar el veneno.
-      if (poisonBuild && tunesPoison && !theme.elements.includes(tag)) continue;
       // (Si daba daño fijo baja el doble: es justo ese daño el que la build no usa.)
       score += theme.elements.includes(tag) ? 1 : gain === "always" ? -6 : -3;
     }
@@ -1218,8 +1170,9 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
   );
   const socketedFamilies = new Set(socketedSupports.map(supportFamily));
   const socketedText = normalizeGemText(socketedSupports.flatMap((support) => support.effects).join(" | "));
-  const theme = themeFor(query.skill, query.build);
+  const theme = query.build ? buildTheme(query.build) : NO_THEME;
   const best = new Map<string, GemSupport>();
+  const onlyAsAlternative = new Set<GemSupport>();
   for (const support of data.supports) {
     // Las que la 1.0 dejó de dar no se proponen, aunque sigan en los datos del juego.
     if (isRetiredSupport(support.slug)) continue;
@@ -1229,7 +1182,15 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
     if (socketedFamilies.has(family)) continue;
     // Lo que el jugador descartó en su build no se vuelve a proponer.
     if (mentions(theme.discarded, support.name) || mentions(theme.discarded, family)) continue;
-    if (!supportApplies(support, query.skill, socketedText)) continue;
+    let asAlternative = false;
+    if (!supportApplies(support, query.skill, socketedText)) {
+      asAlternative =
+        query.ailmentAlternatives === true &&
+        improvesOwnAilment(support, query.skill) &&
+        supportApplies(support, query.skill, socketedText, true);
+      if (!asAlternative) continue;
+    }
+    if (asAlternative) onlyAsAlternative.add(support);
     // De cada familia, solo la versión más alta que la gema permite tallar.
     // Entre hermanas del mismo grado (las «Maestrías»), la del tipo que la
     // habilidad nombra antes: a Chispa (rayo, hielo) le toca la de rayo.
@@ -1248,10 +1209,11 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
       best.set(family, support);
     }
   }
-  return [...best.values()]
+  const ranked: SupportCandidate[] = [...best.values()]
     .map((support) => {
       const gain = supportDamageGain(support, query.skill, query.build);
-      return { support, gain, score: scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? ""), gain, socketedText) };
+      const score = scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? ""), gain, socketedText);
+      return onlyAsAlternative.has(support) ? { support, gain, score, onlyAsAlternative: true } : { support, gain, score };
     })
     // A igualdad de puntos va antes la que sube el daño (y, entre las que lo
     // suben siempre, la que dice cuánto); el grado solo desempata entre las
@@ -1263,6 +1225,10 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
         (b.support.grade ?? 0) - (a.support.grade ?? 0) ||
         a.support.name.localeCompare(b.support.name, "es"),
     );
+  // La primera opción es la que darían las reglas sin esas alternativas.
+  const first = ranked.findIndex((candidate) => !candidate.onlyAsAlternative);
+  if (first > 0) ranked.unshift(...ranked.splice(first, 1));
+  return ranked;
 }
 
 /** Busca una habilidad por su nombre en español, sin tildes ni mayúsculas. */
