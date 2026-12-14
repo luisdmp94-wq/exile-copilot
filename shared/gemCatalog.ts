@@ -29,6 +29,8 @@ export const RETIRED_GEM_SLUGS: ReadonlySet<string> = new Set([
 export const FORMER_GEM_NAMES: Readonly<Record<string, string>> = {
   "Retener II": "Pin_II",
   "Retener III": "Pin_III",
+  // 1.0.0.3.3 quitó «Asistencia de» del nombre en español.
+  "Asistencia de decaimiento": "Decay",
 };
 
 /** Plantillas sin rellenar («Compañero: {0}»), contenido interno del juego («[DNT-UNUSED] …») y huecos («Coming Soon»). */

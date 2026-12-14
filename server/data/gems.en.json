@@ -1,7 +1,7 @@
 {
-"source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4",
-"patch": "1.0.0.2.4",
-"fetchedAt": "2026-12-12",
+"source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.3.3",
+"patch": "1.0.0.3.3",
+"fetchedAt": "2026-12-14",
 "skills": [
 {"slug":"Boneshatter","name":"Boneshatter","description":"Attack enemies with a melee Strike. The Strike will cause a Heavy Stun on enemies that are Primed for Stun. Heavy Stunning enemies creates a Shockwave, dealing a large amount of damage in an area and granting an Endurance Charge, with higher Rarity monsters granting additional Charges.","effects":["Cannot cause Stun Buildup","While Dual Wielding, both weapons Hit separately with 30% less damage","Normal and Magic monsters grant 1 Endurance Charge Rare monsters grant 2 Endurance Charges Unique monsters grant 3 Endurance Charges","Shockwave radius is 2 metres","50% more damage with Hits for Shockwaves originating from a Unique enemy"]},
 {"slug":"Earthquake","name":"Earthquake","description":"Smash the ground, dealing damage in an area and leaving behind Jagged Ground that slows enemies. The Jagged Ground erupts in a powerful Aftershock after its Detonation Time. Cannot create Jagged Ground if you already have the maximum number of active patches.","effects":["While Dual Wielding, both weapons Hit separately with 30% less damage","Impact radius is 1.8 metres","Jagged Ground radius is 1.8 metres","Limit (2—4) Jagged Ground patches","Creates Jagged Ground with 4 seconds Detonation Time","Detonation Time is 4 seconds"]},

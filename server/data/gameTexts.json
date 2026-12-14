@@ -1,7 +1,7 @@
 {
-  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4",
-  "patch": "1.0.0.2.4",
-  "fetchedAt": "2026-12-12",
+  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.3.3",
+  "patch": "1.0.0.3.3",
+  "fetchedAt": "2026-12-14",
   "currencies": {
     "Scroll_of_Wisdom": {
       "source": "Metadata/Items/Currency/CurrencyIdentification",
@@ -431,7 +431,7 @@
     }
   },
   "goldRespec": {
-    "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4: tabla GoldRespecPrices y constante AscendancyRespecCost",
+    "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.3.3: tabla GoldRespecPrices y constante AscendancyRespecCost",
     "byLevel": [
       15,
       19,
