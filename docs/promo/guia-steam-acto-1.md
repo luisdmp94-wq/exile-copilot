@@ -2,11 +2,9 @@
 
 Texto sacado de la guía del acto 1 de la web (`src/guides/actOne.ts`).
 
-**Versión para la 1.0, escrita el 25-11-2026 con los datos de la 0.5.5.** No
-pegarla hasta comprobar el acto 1 en la 1.0 (paso 5 de `docs/DIA-DE-LA-1.0.md`):
-si cambia un jefe, una recompensa o los interludios, se corrige aquí primero.
-Cambian respecto a lo publicado el 19-11: título, descripción y secciones 2, 3
-y 7. En la sección 7 hay que poner la fecha de la comprobación.
+**Versión para la 1.0, comprobada el 14-12-2026 con los archivos del juego 1.0.0.3.3.**
+Respecto a la guía publicada en Steam el 19-11 (que era de la 0.5.5), cambian:
+título, descripción y las secciones **2, 3, 5** (actos 5 y 6 en vez de interludios) y **7** (fecha, 6 actos, Mentor, revisión y overlay). Las secciones 1, 4 y 6 no cambian.
 
 Imagen cuadrada: `docs/promo/guia-steam-512.jpg`.
 
@@ -208,21 +206,21 @@ Fuentes y una herramienta gratis
 [b]Fuentes[/b]
 
 [list]
+[*] Archivos del juego en español (1.0): nombres de zonas, jefes y habilidades.
 [*] PoE2 Wiki: Act 1, Count Geonor, Resistance, The Crowbell, Book of Specialisation.
 [*] Maxroll: guía de subida de nivel.
-[*] PoE2DB en español: nombres de jefes y zonas.
 [/list]
 
-Comprobada para la 1.0 el FECHA. Si ves algo mal, dímelo en los comentarios y lo corrijo.
+Comprobada para la 1.0 el 14-12-2026. Si ves algo mal, dímelo en los comentarios y lo corrijo.
 
 [b]¿Quieres saber si tu personaje está listo para el acto 2?[/b]
 
-He hecho una web gratis para eso. Sin registro y sin anuncios. No está afiliada a GGG.
+He hecho una web gratis en español para eso. Sin registro y sin anuncios. No está afiliada a GGG.
 
 [list]
-[*] [b]¿Me he saltado algo?[/b] Pegas tu equipo con Ctrl+C y te dice qué resistencias te faltan y qué recompensa te has dejado.
-[*] [b]Revisión rápida:[/b] unas pocas cosas que ves en el juego, y te dice las 3 que más te frenan, en orden.
-[*] [b]Guías de los actos 1 al 4[/b], igual de cortas que esta.
+[*] [b]El Mentor:[/b] le preguntas por tu build, tus gemas, el árbol o un jefe y contesta con datos del juego, sin inventar nada.
+[*] [b]Revisión de tu personaje:[/b] a mano en un minuto, con una captura o pegando tu código de Path of Building 2, te dice las 3 cosas que más te frenan y qué recompensa te has dejado.
+[*] [b]Guías cortas de los actos 1 al 6[/b] (con las misiones y tropas de Varric de la liga) y un [b]overlay opcional para Windows[/b] que te marca la ruta encima del juego mientras juegas.
 [/list]
 
 [url=https://exilecopilot.com/guias/acto-1?ref=steam]exilecopilot.com · guía y comprobación del acto 1[/url]
