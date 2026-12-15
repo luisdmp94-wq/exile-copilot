@@ -93,6 +93,11 @@ import { cn } from "@/lib/utils";
 import { profileWithQuickReview, toInput as quickReviewInput } from "@/lib/quickReviewForm";
 import type { TargetDraft } from "@/sections/TargetSection";
 import { hasRememberedCharacter, useCharacter } from "@/hooks/useCharacter";
+import {
+  clearMetaSnapshot,
+  hasRememberedCharacterInStorage,
+  writeMetaSnapshot,
+} from "@/lib/characterSnapshot";
 import { useEditorDrafts } from "@/hooks/useEditorDrafts";
 import { useMarket } from "@/hooks/useMarket";
 import { useFeaturedBuilds } from "@/hooks/useFeaturedBuilds";
@@ -127,6 +132,11 @@ import {
   guidePath,
   guideSlugFromPath,
 } from "@/guides/routes";
+import {
+  hasPreloadedGuidesSection,
+  PreloadedGuidesSection,
+  preloadGuidesSection,
+} from "@/guides/preloadGuides";
 
 const CraftingSection = lazy(() =>
   import("@/sections/CraftingSection").then((module) => ({
@@ -160,17 +170,18 @@ const FeaturedBuildsSection = lazy(() =>
  * libre (o al momento, si se entra por una guía), así que cuando el jugador
  * llega a ellas ya suelen estar descargadas.
  */
-const loadGuidesSection = () => import("@/sections/GuidesSection");
+const loadGuidesSection = () => preloadGuidesSection();
 const loadDecisionSessionSection = () => import("@/sections/DecisionSessionSection");
-const LazyGuidesSection = lazy(() =>
-  loadGuidesSection().then((module) => ({ default: module.GuidesSection })),
-);
+const LazyGuidesSection = lazy(() => loadGuidesSection());
 const LazyDecisionSessionSection = lazy(() =>
   loadDecisionSessionSection().then((module) => ({ default: module.DecisionSessionSection })),
 );
 
 function GuidesSection(props: ComponentProps<typeof LazyGuidesSection>) {
   const t = useText(APP_TEXT);
+  if (hasPreloadedGuidesSection()) {
+    return <PreloadedGuidesSection {...props} />;
+  }
   return (
     <Suspense
       fallback={
@@ -628,7 +639,9 @@ export default function App() {
   // poder enlazarla y abrirla directamente.
   const [guideSlug, setGuideSlug] = useState(
     () =>
-      (typeof window === "undefined" ? null : guideSlugFromPath(window.location.pathname)) ??
+      (typeof window === "undefined"
+        ? null
+        : guideSlugFromPath(window.location.pathname, window.location.search)) ??
       DEFAULT_GUIDE_SLUG,
   );
   // El área en la que se quedó la última visita. Quien solo leyó una guía y
@@ -774,6 +787,18 @@ export default function App() {
     [],
   );
   const character = useCharacter(characterOptions);
+  // Solo guardamos la copia de sesión de /api/health y /api/meta cuando existe
+  // un personaje recordado: así tras «Borrar todos mis datos» la visita nueva
+  // no recrea ninguna clave `exile-copilot:*` en local ni en sesión.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const remembered = hasRememberedCharacterInStorage(window.localStorage);
+    if ((character.persisted || remembered) && health !== null && meta !== null) {
+      writeMetaSnapshot(window.sessionStorage, { health, meta });
+    } else if (!character.persisted && !remembered) {
+      clearMetaSnapshot(window.sessionStorage);
+    }
+  }, [character.persisted, health, meta]);
   // El borrador conserva su id para poder guardarlo y comenzar una sesión en el
   // mismo gesto. El diario privado, sin embargo, no se consulta automáticamente
   // hasta que el perfil ya ha sido persistido para este visitante.
@@ -2172,6 +2197,7 @@ export default function App() {
         health={health}
         loading={metaLoading}
         profile={character.profile}
+        restoringCharacter={character.restoring && rememberedAtLoad}
         onHome={goHome}
         onBack={goBackWorkspace}
         canGoBack={workspaceHistory.length > 0 || hasProfile}

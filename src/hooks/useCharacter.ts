@@ -25,6 +25,13 @@ import {
   type SecondWeaponSetSlot,
 } from "@/lib/importedItemPlacement";
 import { isCraftingExampleProfile } from "@/lib/craftingSimulation";
+import {
+  AUTO_RESTORE_SUPPRESSED_KEY,
+  CHARACTER_ID_STORAGE_KEY,
+  clearCharacterSnapshot,
+  readCharacterSnapshot,
+  writeCharacterSnapshot,
+} from "@/lib/characterSnapshot";
 import { pageLang, texts } from "@/i18n/lang";
 import { importWarningText } from "@shared/importWarningText.js";
 
@@ -165,7 +172,7 @@ export type PendingItemDecision =
 
 const sameItemText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-const STORAGE_KEY = "exile-copilot:characterId";
+const STORAGE_KEY = CHARACTER_ID_STORAGE_KEY;
 
 /** ¿Este navegador recuerda un personaje? Se sabe al instante, sin esperar al servidor. */
 export function hasRememberedCharacter(): boolean {
@@ -176,7 +183,6 @@ export function hasRememberedCharacter(): boolean {
   }
 }
 const PREVIOUS_STORAGE_KEY = "exile-copilot:previousCharacter";
-const AUTO_RESTORE_SUPPRESSED_KEY = "exile-copilot:characterAutoRestoreSuppressed";
 /** Al volver a la pestaña se relee el personaje, como mucho una vez cada tanto. */
 const REFRESH_ON_RETURN_GAP_MS = 5_000;
 
@@ -323,19 +329,30 @@ function normalizeStandaloneItemProfile(profile: CharacterProfile): CharacterPro
 
 /** Estado del perfil del personaje + acciones de importación, guardado y restauración. */
 export function useCharacter(options?: UseCharacterOptions): CharacterState {
-  const [profile, setProfile] = useState<CharacterProfile | null>(null);
+  const [initialCached] = useState<CharacterProfile | null>(() => {
+    if (typeof window === "undefined") return null;
+    const snap = readCharacterSnapshot(window.localStorage);
+    return snap ? normalizeStandaloneItemProfile(snap) : null;
+  });
+  const [profile, setProfile] = useState<CharacterProfile | null>(initialCached);
   const [warnings, setWarnings] = useState<string[]>([]);
-  const [origin, setOrigin] = useState<CharacterOrigin>("empty");
+  const [origin, setOrigin] = useState<CharacterOrigin>(() =>
+    initialCached === null
+      ? "empty"
+      : isCraftingExampleProfile(initialCached)
+        ? "demo"
+        : "imported",
+  );
   const [busy, setBusy] = useState<CharacterBusy>(null);
-  // Incluso sin id local puede existir un expediente de esta cookie anónima.
-  // La bienvenida espera a que termine esa comprobación para no parpadear ni
-  // invitar a crear otro personaje mientras el anterior se está recuperando.
-  const [restoring, setRestoring] = useState(true);
+  // Si ya tenemos la copia local del personaje guardado, se pinta desde el
+  // primer fotograma y el servidor se comprueba detrás en silencio, sin
+  // desmontar la vista ni enseñar «Restaurando tu último personaje…».
+  const [restoring, setRestoring] = useState(() => initialCached === null);
   const [restorationError, setRestorationError] = useState<string | null>(null);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [persisted, setPersisted] = useState(
-    () => localStorage.getItem(STORAGE_KEY) !== null,
+    () => initialCached !== null || localStorage.getItem(STORAGE_KEY) !== null,
   );
   const [previousCharacter, setPreviousCharacter] = useState<PreviousCharacter | null>(
     readPreviousCharacter,
@@ -357,10 +374,24 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
 
     const applyProfile = (restoredProfile: CharacterProfile, discovered: boolean): void => {
       if (cancelled) return;
+      // Si mientras llegaba la comprobación inicial el jugador ya empezó a
+      // editar o cargó otro personaje en esta pestaña, prevalece lo suyo.
+      const current = latest.current;
+      if (
+        restoreAttempt === 0 &&
+        (current.dirty ||
+          current.busy !== null ||
+          (current.profile !== null && current.profile.id !== restoredProfile.id && !discovered))
+      ) {
+        return;
+      }
       const restored = normalizeStandaloneItemProfile(restoredProfile);
       localStorage.setItem(STORAGE_KEY, restored.id);
       localStorage.removeItem(AUTO_RESTORE_SUPPRESSED_KEY);
-      setProfile(restored);
+      writeCharacterSnapshot(localStorage, restored);
+      setProfile((prev) =>
+        prev !== null && JSON.stringify(prev) === JSON.stringify(restored) ? prev : restored,
+      );
       setOrigin(isCraftingExampleProfile(restored) ? "demo" : "imported");
       setDirty(false);
       setPersisted(true);
@@ -373,6 +404,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
 
     const restore = async (): Promise<void> => {
       const savedId = localStorage.getItem(STORAGE_KEY);
+      let hadNotFound = false;
       if (savedId) {
         try {
           const res = await api.getCharacter(savedId);
@@ -388,20 +420,35 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
             );
             return;
           }
+          hadNotFound = true;
           localStorage.removeItem(STORAGE_KEY);
+          clearCharacterSnapshot(localStorage);
           setPersisted(false);
         }
       }
 
-      if (localStorage.getItem(AUTO_RESTORE_SUPPRESSED_KEY) !== null) return;
+      if (localStorage.getItem(AUTO_RESTORE_SUPPRESSED_KEY) !== null) {
+        if (hadNotFound && !cancelled) {
+          setProfile(null);
+          setOrigin("empty");
+        }
+        return;
+      }
 
       try {
         const res = await api.recentCharacter();
-        if (res.profile) applyProfile(res.profile, true);
+        if (res.profile) {
+          applyProfile(res.profile, true);
+          return;
+        }
       } catch {
         // Este navegador no tenía ningún personaje apuntado: un visitante
         // nuevo ve la portada normal, no un «no pudimos abrir tu expediente»
         // de algo que nunca tuvo. El aviso de conexión ya sale arriba.
+      }
+      if (hadNotFound && !cancelled) {
+        setProfile(null);
+        setOrigin("empty");
       }
     };
 
@@ -507,6 +554,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           // Si entretanto esta pestaña guardó, cambió de personaje o empezó a editar, manda ella.
           if (current.profile !== askedProfile || current.dirty || current.busy !== null) return;
           const fresh = normalizeStandaloneItemProfile(res.profile);
+          writeCharacterSnapshot(localStorage, fresh);
           if (JSON.stringify(fresh) === JSON.stringify(askedProfile)) return;
           setProfile(fresh);
         })
@@ -582,10 +630,17 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   // El id SOLO se guarda tras un POST /api/character exitoso (perfil
   // realmente persistido en el servidor). La demo sigue siendo un borrador;
   // el alta importada ejecuta ese POST como parte de la misma operación.
-  const persistId = useCallback((id: string) => {
+  const persistId = useCallback((id: string, snapshot?: CharacterProfile) => {
     localStorage.setItem(STORAGE_KEY, id);
     localStorage.removeItem(AUTO_RESTORE_SUPPRESSED_KEY);
+    if (snapshot) writeCharacterSnapshot(localStorage, snapshot);
   }, []);
+
+  useEffect(() => {
+    if (!persisted || !profile || dirty) return;
+    if (localStorage.getItem(STORAGE_KEY) !== profile.id) return;
+    writeCharacterSnapshot(localStorage, profile);
+  }, [persisted, profile, dirty]);
 
   /** Conserva el expediente sustituido solo después de guardar el nuevo. */
   const rememberCurrentCharacter = useCallback(() => {
@@ -676,7 +731,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter(draft);
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setWarnings([]);
         setOrigin("manual");
         setDirty(false);
@@ -727,7 +782,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter(merged);
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setDirty(false);
         setPersisted(true);
         void refreshSavedCharacters().catch(() => {
@@ -761,7 +816,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter({ ...profile, skills });
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setDirty(false);
         setPersisted(true);
         return true;
@@ -810,7 +865,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter({ ...profile, skills: [...chosen, ...rest] });
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setDirty(false);
         setPersisted(true);
         return true;
@@ -839,7 +894,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter(next);
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setDirty(false);
         setPersisted(true);
         return true;
@@ -885,7 +940,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           setOrigin("imported");
           setDirty(false);
           setPersisted(true);
-          persistId(saved.id);
+          persistId(saved.id, saved);
           void refreshSavedCharacters().catch(() => {
             // El perfil ya está guardado; el índice se reintentará al recargar.
           });
@@ -1007,7 +1062,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
             setWarnings(res.warnings);
             setDirty(false);
             setPersisted(true);
-            persistId(saved.id);
+            persistId(saved.id, saved);
             void refreshSavedCharacters().catch(() => {
               // El expediente ya contiene la pieza; la lista es una vista auxiliar.
             });
@@ -1037,7 +1092,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
             setWarnings(res.warnings);
             setDirty(false);
             setPersisted(true);
-            persistId(saved.id);
+            persistId(saved.id, saved);
             void refreshSavedCharacters().catch(() => {
               // El borrador con la pieza ya está guardado; la lista es auxiliar.
             });
@@ -1082,7 +1137,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           setOrigin("manual");
           setDirty(false);
           setPersisted(true);
-          persistId(saved.id);
+          persistId(saved.id, saved);
           void refreshSavedCharacters().catch(() => {
             // El objeto ya está guardado; la lista es una vista auxiliar.
           });
@@ -1161,7 +1216,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
           setWarnings(pendingItemImport.warnings);
           setDirty(false);
           setPersisted(true);
-          persistId(savedResponse.profile.id);
+          persistId(savedResponse.profile.id, savedResponse.profile);
           setPendingItemImport(null);
           void refreshSavedCharacters().catch(() => {
             // La sustitución ya está guardada; la lista es una vista auxiliar.
@@ -1231,7 +1286,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter(nextProfile);
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setDirty(false);
         setPersisted(true);
         void refreshSavedCharacters().catch(() => {
@@ -1277,7 +1332,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
     try {
       const res = await api.saveCharacter(nextProfile);
       setProfile(res.profile);
-      persistId(res.profile.id);
+      persistId(res.profile.id, res.profile);
       setDirty(false);
       setPersisted(true);
       toast.success(tx().setsSwapped);
@@ -1302,12 +1357,12 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       // Si mientras se guardaba el jugador siguió cambiando cosas, se queda lo
       // suyo y el siguiente guardado automático lo manda.
       if (quiet && latest.current.profile !== sent) {
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setPersisted(true);
         return res.profile;
       }
       setProfile(res.profile);
-      persistId(res.profile.id);
+      persistId(res.profile.id, res.profile);
       setDirty(false);
       setPersisted(true);
       void refreshSavedCharacters().catch(() => {
@@ -1353,7 +1408,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       try {
         const res = await api.saveCharacter(nextProfile);
         setProfile(res.profile);
-        persistId(res.profile.id);
+        persistId(res.profile.id, res.profile);
         setWarnings([]);
         setDirty(false);
         setPersisted(true);
@@ -1381,6 +1436,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       setPreviousCharacter(previous);
     }
     localStorage.removeItem(STORAGE_KEY);
+    clearCharacterSnapshot(localStorage);
     localStorage.setItem(AUTO_RESTORE_SUPPRESSED_KEY, "1");
     setPendingItemImport(null);
     setProfile(null);
@@ -1404,7 +1460,7 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
       setOrigin(isCraftingExampleProfile(res.profile) ? "demo" : "imported");
       setDirty(false);
       setPersisted(true);
-      persistId(res.profile.id);
+      persistId(res.profile.id, res.profile);
       if (previousCharacter?.id === characterId) {
         localStorage.removeItem(PREVIOUS_STORAGE_KEY);
         setPreviousCharacter(null);

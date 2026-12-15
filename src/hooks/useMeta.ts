@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { HealthResponse, MetaResponse } from "@shared/api.js";
 import { api, getErrorMessage } from "@/lib/api";
+import {
+  hasRememberedCharacterInStorage,
+  readMetaSnapshot,
+  writeMetaSnapshot,
+} from "@/lib/characterSnapshot";
 
 export interface MetaState {
   health: HealthResponse | null;
@@ -12,34 +17,61 @@ export interface MetaState {
 
 /** Carga /api/health y /api/meta al montar la app. */
 export function useMeta(): MetaState {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [meta, setMeta] = useState<MetaResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [initialCached] = useState(() =>
+    typeof window === "undefined" || !hasRememberedCharacterInStorage(window.localStorage)
+      ? null
+      : readMetaSnapshot(window.sessionStorage),
+  );
+  const [health, setHealth] = useState<HealthResponse | null>(initialCached?.health ?? null);
+  const [meta, setMeta] = useState<MetaResponse | null>(initialCached?.meta ?? null);
+  const [loading, setLoading] = useState(() => initialCached === null);
   const [error, setError] = useState<string | null>(null);
+  const hasCachedRef = useRef(initialCached !== null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const runLoad = useCallback(async (silent: boolean) => {
+    if (!silent) setLoading(true);
     setError(null);
     const [healthResult, metaResult] = await Promise.allSettled([
       api.health(),
       api.meta(),
     ]);
-    if (healthResult.status === "fulfilled") setHealth(healthResult.value);
-    if (metaResult.status === "fulfilled") {
-      setMeta(metaResult.value);
+    const nextHealth = healthResult.status === "fulfilled" ? healthResult.value : null;
+    const nextMeta = metaResult.status === "fulfilled" ? metaResult.value : null;
+    if (nextHealth !== null) {
+      setHealth((prev) =>
+        prev !== null && JSON.stringify(prev) === JSON.stringify(nextHealth) ? prev : nextHealth,
+      );
+    }
+    if (nextMeta !== null) {
+      setMeta((prev) =>
+        prev !== null && JSON.stringify(prev) === JSON.stringify(nextMeta) ? prev : nextMeta,
+      );
     } else {
-      setError(getErrorMessage(metaResult.reason));
+      setError(getErrorMessage(metaResult.status === "rejected" ? metaResult.reason : undefined));
     }
     if (healthResult.status === "rejected" && metaResult.status === "rejected") {
       setError(getErrorMessage(healthResult.reason));
     }
+    if (
+      nextHealth !== null &&
+      nextMeta !== null &&
+      typeof window !== "undefined" &&
+      hasRememberedCharacterInStorage(window.localStorage)
+    ) {
+      hasCachedRef.current = true;
+      writeMetaSnapshot(window.sessionStorage, { health: nextHealth, meta: nextMeta });
+    }
     setLoading(false);
   }, []);
 
-  useEffect(() => {
-    // El primer setState ocurre tras el await, no de forma síncrona en el efecto.
-    void Promise.resolve().then(load);
-  }, [load]);
+  const reload = useCallback(() => {
+    void runLoad(false);
+  }, [runLoad]);
 
-  return { health, meta, loading, error, reload: load };
+  useEffect(() => {
+    // Si ya había copia de sesión, se revalida en silencio sin esconder la versión.
+    void Promise.resolve().then(() => runLoad(hasCachedRef.current));
+  }, [runLoad]);
+
+  return { health, meta, loading, error, reload };
 }

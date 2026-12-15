@@ -70,6 +70,8 @@ interface AppHeaderProps {
   health: HealthResponse | null;
   loading: boolean;
   profile: CharacterProfile | null;
+  /** true mientras se recupera un personaje recordado: evita un destello de «Añadir personaje». */
+  restoringCharacter?: boolean;
   onHome: () => void;
   onBack: () => void;
   canGoBack: boolean;
@@ -120,6 +122,7 @@ export function AppHeader({
   health,
   loading,
   profile,
+  restoringCharacter = false,
   onHome,
   onBack,
   canGoBack,
@@ -215,7 +218,7 @@ export function AppHeader({
               lo primero de la página (plan de lanzamiento, paso 2). Hasta el
               30-11-2026 este botón decía «Abrir Mentor» y era la segunda de
               tres puertas al mismo sitio. */}
-          {!profile && (
+          {!profile && !restoringCharacter && (
             <Button
               type="button"
               size="sm"
