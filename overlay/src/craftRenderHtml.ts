@@ -15,6 +15,7 @@ function esc(value: string | number | null | undefined): string {
 const COPY = {
   es: {
     title: "Inspector de crafteo",
+    dragTitle: "Arrastra para mover",
     readBtn: "Leer copia",
     readTitle: "Vuelve a leer el objeto que tengas copiado (Ctrl+C o Ctrl+Alt+C)",
     pinOn: "📌 Fijado",
@@ -66,6 +67,13 @@ const COPY = {
     noBones: "Sin huesos abisales para esta clase.",
     omens: "Augurios:",
     prices: "poe.ninja:",
+    currencyUnit: (currency: string, val: number) => {
+      if (currency === "exalted") return val === 1 ? "exaltado" : "exaltados";
+      if (currency === "divine") return val === 1 ? "divino" : "divinos";
+      if (currency === "chaos") return "caos";
+      if (currency === "gold") return "oro";
+      return currency;
+    },
     blocked: "No aplicable:",
     destructive: "⚠ Crafteo destructivo:",
     guaranteed: "Garantizado (100 %)",
@@ -82,6 +90,7 @@ const COPY = {
   },
   en: {
     title: "Crafting Inspector",
+    dragTitle: "Drag to move",
     readBtn: "Read copy",
     readTitle: "Re-read the item currently on your clipboard (Ctrl+C or Ctrl+Alt+C)",
     pinOn: "📌 Pinned",
@@ -133,6 +142,7 @@ const COPY = {
     noBones: "No Abyssal Bone applies to this class.",
     omens: "Omens:",
     prices: "poe.ninja:",
+    currencyUnit: (currency: string): string => currency,
     blocked: "Cannot apply:",
     destructive: "⚠ Destructive craft:",
     guaranteed: "Guaranteed (100%)",
@@ -251,7 +261,7 @@ export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
   const nextLang = view.lang === "es" ? "en" : "es";
 
   const header = `<div class="cabecera" data-raton>
-    <span id="craft-asa" title="Arrastra para mover">⠿</span>
+    <span id="craft-asa" title="${esc(c.dragTitle)}">⠿</span>
     <span class="titulo">${esc(c.title)}</span>
     ${view.shortcutLabel ? `<span class="tecla-chip">${esc(view.shortcutLabel)}</span>` : ""}
     <button type="button" class="btn-cab" data-accion="releer" title="${esc(c.readTitle)}">${esc(c.readBtn)}</button>
@@ -430,7 +440,7 @@ export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
       ? `<div class="precios-fila" id="craft-precios">
           <span class="suave">${esc(c.prices)}</span>
           ${view.prices
-            .map((p) => `<span class="precio-chip">${esc(p.name)}: <b>${esc(p.value)}</b> ${esc(p.currency)}</span>`)
+            .map((p) => `<span class="precio-chip">${esc(p.name)}: <b>${esc(p.value)}</b> ${esc(c.currencyUnit(p.currency, p.value))}</span>`)
             .join("")}
         </div>`
       : "";

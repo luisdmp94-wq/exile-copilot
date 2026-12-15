@@ -179,4 +179,9 @@ export interface CraftingInspectorCatalog {
   bones: InspectorBoneEntry[];
   /** Augurios (`Omens`) que alteran el resultado del crafteo. */
   omens: InspectorOmenEntry[];
+  /** Nombres bilingües (en minúsculas → texto oficial) de bases, runas, ídolos, núcleos de alma y habilidades otorgadas. */
+  itemNames?: {
+    enToEs: Record<string, string>;
+    esToEn: Record<string, string>;
+  };
 }

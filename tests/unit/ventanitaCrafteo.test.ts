@@ -140,8 +140,23 @@ describe("overlay 0.1.29: inspector flotante de crafteo (ES y EN)", () => {
     expect(chaosHtml).toContain("col-cab-roja");
     expect(chaosHtml).toContain("afijo-riesgo");
     expect(chaosHtml).toContain("Riesgo: 100 %");
-    expect(chaosHtml).toContain("Chaos Orb: <b>2.4</b> exalted");
-    expect(chaosHtml).toContain("Omen of Whittling: <b>185</b> exalted");
+    expect(chaosHtml).toContain("Orbe de caos: <b>2.4</b> exaltados");
+    expect(chaosHtml).toContain("Augurio de tallado: <b>185</b> exaltados");
+
+    // Y al cambiar a inglés traduce también precios y líneas actuales de la pieza.
+    const enSession = applyCraftSessionAction(session, "idioma", "en", catalog, "auto");
+    const enChaosHtml = renderOverlayCraftInnerHtml(buildOverlayCraftView(enSession, catalog, DEFAULT_SETTINGS));
+    expect(enChaosHtml).toContain("Chaos Orb: <b>2.4</b> exalted");
+    expect(enChaosHtml).toContain("Omen of Whittling: <b>185</b> exalted");
+    expect(enChaosHtml).toContain("Adds 4 to 65 Lightning Damage");
+
+    // Un anillo copiado en inglés visto en español traduce sus líneas actuales e implícito al español.
+    let ringEsSession = openCraftSessionWithText(INITIAL_CRAFT_SESSION, RING_EN, false);
+    ringEsSession = applyCraftSessionAction(ringEsSession, "idioma", "es", catalog, "auto");
+    const ringEsHtml = renderOverlayCraftInnerHtml(buildOverlayCraftView(ringEsSession, catalog, DEFAULT_SETTINGS));
+    expect(ringEsHtml).toContain("+28% a la resistencia al fuego");
+    expect(ringEsHtml).toContain("+85 a la vida máxima");
+    expect(ringEsHtml).toContain("+31% a la resistencia al rayo");
 
     // Hueso abisal en arma nv. 75: enseña ◆ Abisal sin inventar porcentajes.
     session = applyCraftSessionAction(

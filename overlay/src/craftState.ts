@@ -284,7 +284,9 @@ export function buildOverlayCraftView(
   const prices = (report?.activeCurrencyMarketNames ?? [])
     .map((marketEnName) => {
       const q = session.quotes[marketEnName];
-      return q ? { name: marketEnName, value: q.value, currency: q.currency } : null;
+      if (!q) return null;
+      const displayName = report?.activeCurrencyDisplayNames[marketEnName] ?? marketEnName;
+      return { name: displayName, value: q.value, currency: q.currency };
     })
     .filter((entry): entry is { name: string; value: number; currency: string } => entry !== null);
 
