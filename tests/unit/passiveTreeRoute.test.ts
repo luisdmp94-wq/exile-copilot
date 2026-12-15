@@ -4,7 +4,7 @@ import { decodePobCode } from "../../server/adapters/pob.js";
 import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
 import { profileFromPob } from "../../server/importers/pobProfile.js";
 import { buildTreeGraph, treeForClass } from "../../shared/passiveTree.js";
-import { routeFromProfileRefs, routeToNode } from "../../shared/passiveTreeRoute.js";
+import { routeFromProfileRefs, routeToNode, searchPassiveTreeNodes } from "../../shared/passiveTreeRoute.js";
 
 const tree = loadPassiveTree();
 const rangerGraph = buildTreeGraph(treeForClass(tree, "Exploradora"));
@@ -178,5 +178,58 @@ describe("ruta más corta a un notable del árbol (BFS multifuente)", () => {
     expect(routeToNode(rangerGraph, allocated, "50459", "479", "es")).toEqual({ status: "locked" });
     expect(routeToNode(rangerGraph, allocated, "50459", "50459", "es")).toEqual({ status: "invalid" });
     expect(routeToNode(rangerGraph, allocated, "50459", "no-existe", "es")).toEqual({ status: "invalid" });
+  });
+});
+
+describe("buscador de notables y efectos en el árbol de pasivas", () => {
+  it("encuentra notables por nombre sin tildes e incluso escribiendo el nombre inglés en la web en español", () => {
+    const allocated = new Set(POISON_RANGER_LVL28_NODES);
+    const lodo = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "lodo toxico", "es");
+    expect(lodo.results[0]).toMatchObject({ key: "261", name: "Lodo tóxico", allocated: false });
+
+    const inEnglishOnEs = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "Leeching Toxins", "es");
+    expect(inEnglishOnEs.results[0]).toMatchObject({ key: "63431", name: "Toxinas drenadoras", points: 12 });
+  });
+
+  it("busca por efecto ignorando tildes, plurales y preposiciones, y ordena primero los más cercanos", () => {
+    const allocated = new Set(POISON_RANGER_LVL28_NODES);
+    const necrotico = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "veneno necrotico", "es");
+    expect(necrotico.total).toBeGreaterThanOrEqual(3);
+    const filoIdx = necrotico.results.findIndex((item) => item.key === "36085");
+    const venenoIdx = necrotico.results.findIndex((item) => item.key === "33755");
+    expect(filoIdx).toBeGreaterThanOrEqual(0);
+    expect(venenoIdx).toBeGreaterThan(filoIdx);
+    expect(necrotico.results[filoIdx].points).toBe(10);
+    expect(necrotico.results[venenoIdx].points).toBe(17);
+    expect(necrotico.results[venenoIdx].previewStat.toLowerCase()).toContain("necrótico");
+
+    const frascos = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "frascos de mana", "es");
+    expect(frascos.total).toBeGreaterThan(5);
+    for (let index = 1; index < frascos.results.length; index += 1) {
+      const prevPts = frascos.results[index - 1].points ?? 999;
+      const curPts = frascos.results[index].points ?? 999;
+      expect(curPts).toBeGreaterThanOrEqual(prevPts);
+    }
+  });
+
+  it("pone el nombre exacto primero aunque ya esté cogido, y en búsquedas por prefijo prioriza los libres más cercanos", () => {
+    const allocated = new Set(POISON_RANGER_LVL28_NODES);
+    const exact = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "Instintos agudizados", "es");
+    expect(exact.results[0]).toMatchObject({ key: "28992", name: "Instintos agudizados", allocated: true, points: 0 });
+
+    const prefix = searchPassiveTreeNodes(rangerGraph, allocated, "50459", "Toxinas", "es", { limit: 12 });
+    expect(prefix.results[0].allocated).toBe(false);
+    expect(prefix.results.some((item) => item.allocated)).toBe(true);
+  });
+
+  it("funciona en estado vacío sin personaje ni clase y descarta consultas de 1 sola letra", () => {
+    const plainGraph = buildTreeGraph(tree);
+    expect(searchPassiveTreeNodes(plainGraph, new Set(), null, "a", "es")).toEqual({
+      total: 0,
+      matchedKeys: [],
+      results: [],
+    });
+    const emptySearch = searchPassiveTreeNodes(plainGraph, new Set(), null, "veneno instilado", "es");
+    expect(emptySearch.results[0]).toMatchObject({ key: "33755", name: "Veneno instilado", points: null });
   });
 });

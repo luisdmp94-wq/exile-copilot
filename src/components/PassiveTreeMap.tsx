@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { Expand, Loader2, LocateFixed, Minus, Plus, Shrink } from "lucide-react";
+import { Expand, Loader2, LocateFixed, Minus, Plus, Search, Shrink, X } from "lucide-react";
 import skillsUrl from "@/assets/arbol/skills.webp";
 import skillsOffUrl from "@/assets/arbol/skills-disabled.webp";
 import frameUrl from "@/assets/arbol/frame.webp";
@@ -8,11 +8,13 @@ import {
   classStartFor,
   nodeName,
   nodeStats,
+  reachFrom,
   treeForClass,
   type PassiveTreeData,
   type SpriteRect,
   type TreeNodeData,
 } from "@shared/passiveTree.js";
+import { searchPassiveTreeNodes } from "@shared/passiveTreeRoute.js";
 import { Button } from "@/components/ui/button";
 import { loadPassiveTree } from "@/lib/passiveTreeData";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,13 @@ const TEXT = texts(
       start: "Inicio de clase",
     } as Record<TreeNodeData["kind"], string>,
     english: "(texto del juego en inglés)",
+    searchPlaceholder: "Buscar notable o efecto (veneno, frasco, evasión…)",
+    searchLabel: "Buscar notable o efecto en el árbol",
+    searchClear: "Limpiar búsqueda",
+    searchEmpty: (query: string) => `Ningún notable coincide con «${query}».`,
+    searchMore: (shown: number, total: number) => `Mostrando los ${shown} más cercanos de ${total} marcados en el mapa.`,
+    searchPoints: (points: number) => `+${points} ${points === 1 ? "pto" : "pts"}`,
+    searchLocked: "Sin camino por puntos",
   },
   {
     loading: "Loading the tree…",
@@ -68,6 +77,13 @@ const TEXT = texts(
       start: "Class start",
     } as Record<TreeNodeData["kind"], string>,
     english: "",
+    searchPlaceholder: "Search notable or effect (poison, flask, evasion…)",
+    searchLabel: "Search notable or effect on the tree",
+    searchClear: "Clear search",
+    searchEmpty: (query: string) => `No notable matches “${query}”.`,
+    searchMore: (shown: number, total: number) => `Showing the ${shown} closest of ${total} highlighted on the map.`,
+    searchPoints: (points: number) => `+${points} ${points === 1 ? "pt" : "pts"}`,
+    searchLocked: "Not taken with points",
   },
 );
 
@@ -230,6 +246,7 @@ function draw(
   stateOf: (key: string) => State,
   suggestions: MapSuggestion[],
   selected: string | null,
+  matched: ReadonlySet<string>,
   lang: "es" | "en",
 ): void {
   const { data } = prepared;
@@ -334,6 +351,20 @@ function draw(
     }
   }
 
+  // Coincidencias del buscador: un aro ámbar como en «Busca aquí» del juego.
+  if (matched.size > 0) {
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2.2;
+    for (const key of matched) {
+      if (key === selected) continue;
+      const node = data.nodes[key];
+      if (!node || !visible(node)) continue;
+      ctx.beginPath();
+      ctx.arc(toX(node.x), toY(node.y), Math.max(9, (FRAME_UNITS[node.kind] * view.scale) / 2 + 4), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
   // Lo elegido con el dedo: un anillo.
   if (selected && data.nodes[selected]) {
     const node = data.nodes[selected];
@@ -409,6 +440,9 @@ export default function PassiveTreeMap({
   const [view, setView] = useState<View | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [tall, setTall] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -446,11 +480,35 @@ export default function PassiveTreeMap({
 
   // Sin nada cogido ni propuesto, el árbol entero es una nube de puntos que no
   // dice nada: si se sabe la clase, se enseña la zona donde empieza.
-  const classStart = useMemo(() => {
-    if (!prepared) return null;
-    const key = classStartFor(buildTreeGraph(prepared.data), characterClass);
-    return key ? (prepared.data.nodes[key] ?? null) : null;
-  }, [prepared, characterClass]);
+  const preparedGraph = useMemo(() => (prepared ? buildTreeGraph(prepared.data) : null), [prepared]);
+  const classStartKey = useMemo(
+    () => (preparedGraph ? classStartFor(preparedGraph, characterClass) : null),
+    [preparedGraph, characterClass],
+  );
+  const classStart = useMemo(
+    () => (classStartKey && prepared ? (prepared.data.nodes[classStartKey] ?? null) : null),
+    [classStartKey, prepared],
+  );
+
+  const searchReach = useMemo(() => {
+    if (!preparedGraph) return null;
+    if (taken.size === 0 && classStartKey === null) return null;
+    const seeds = new Set(taken);
+    if (classStartKey !== null) seeds.add(classStartKey);
+    return reachFrom(preparedGraph, seeds, classStartKey);
+  }, [preparedGraph, taken, classStartKey]);
+
+  const searchMatches = useMemo(
+    () =>
+      preparedGraph
+        ? searchPassiveTreeNodes(preparedGraph, taken, classStartKey, searchQuery, lang, {
+            limit: 8,
+            reach: searchReach,
+          })
+        : { total: 0, matchedKeys: [], results: [] },
+    [preparedGraph, taken, classStartKey, searchQuery, lang, searchReach],
+  );
+  const matchedSet = useMemo(() => new Set(searchMatches.matchedKeys), [searchMatches.matchedKeys]);
 
   // Encuadre: lo cogido y lo propuesto, con aire alrededor.
   const fitView = useCallback((): View | null => {
@@ -540,8 +598,8 @@ export default function PassiveTreeMap({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw(ctx, size.width, size.height, view, prepared, sheets, stateOf, activeSuggestions, selected, lang);
-  }, [prepared, view, size, sheets, stateOf, activeSuggestions, selected, lang]);
+    draw(ctx, size.width, size.height, view, prepared, sheets, stateOf, activeSuggestions, selected, matchedSet, lang);
+  }, [prepared, view, size, sheets, stateOf, activeSuggestions, selected, matchedSet, lang]);
 
   const zoomAt = useCallback(
     (factor: number, screenX?: number, screenY?: number) => {
@@ -597,6 +655,7 @@ export default function PassiveTreeMap({
   };
 
   const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    setSearchOpen(false);
     event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     gesture.current = { moved: 0, pinch: null };
@@ -636,6 +695,18 @@ export default function PassiveTreeMap({
   };
 
   const clearSelection = useCallback(() => setSelected(null), []);
+
+  const pickSearchMatch = useCallback(
+    (key: string) => {
+      if (!prepared) return;
+      const node = prepared.data.nodes[key];
+      if (!node) return;
+      setSelected(key);
+      setSearchOpen(false);
+      setView((current) => ({ x: node.x, y: node.y, scale: Math.max(current?.scale ?? 0.2, 0.22) }));
+    },
+    [prepared],
+  );
 
   useEffect(() => {
     onSelect?.(selected);
@@ -701,8 +772,166 @@ export default function PassiveTreeMap({
     );
   }
 
+  const trimmedSearch = searchQuery.trim();
+  const showDropdown = searchOpen && trimmedSearch.length >= 2 && prepared !== null;
+
   return (
     <div className="flex flex-col gap-2" data-testid="arbol-mapa">
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setSearchOpen(false);
+          }
+        }}
+      >
+        <div className="relative flex items-center">
+          <Search className="pointer-events-none absolute left-2.5 size-4 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="text"
+            inputMode="search"
+            autoComplete="off"
+            spellCheck={false}
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setSearchOpen(true);
+              setActiveIndex(0);
+            }}
+            onFocus={() => {
+              if (trimmedSearch.length >= 2) {
+                setSearchOpen((open) => {
+                  if (!open) setActiveIndex(0);
+                  return true;
+                });
+              }
+            }}
+            onClick={() => {
+              if (trimmedSearch.length >= 2) {
+                setSearchOpen((open) => {
+                  if (!open) setActiveIndex(0);
+                  return true;
+                });
+              }
+            }}
+            onKeyDown={(event) => {
+              const list = searchMatches.results;
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setSearchOpen(true);
+                setActiveIndex((index) => (list.length > 0 ? (index + 1) % list.length : 0));
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setSearchOpen(true);
+                setActiveIndex((index) => (list.length > 0 ? (index - 1 + list.length) % list.length : 0));
+              } else if (event.key === "Enter") {
+                if (list.length > 0) {
+                  event.preventDefault();
+                  pickSearchMatch(list[Math.min(activeIndex, list.length - 1)].key);
+                }
+              } else if (event.key === "Escape") {
+                if (searchOpen) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setSearchOpen(false);
+                } else if (searchQuery) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setSearchQuery("");
+                }
+              }
+            }}
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchLabel}
+            className="h-9 w-full rounded-lg border border-border bg-background/70 pl-8 pr-8 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary sm:text-sm"
+            data-testid="arbol-buscar"
+          />
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSearchOpen(false);
+                setActiveIndex(0);
+              }}
+              aria-label={t.searchClear}
+              title={t.searchClear}
+              className="absolute right-1.5 inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-secondary hover:text-foreground"
+              data-testid="arbol-buscar-limpiar"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {showDropdown && (
+          <div
+            className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-lg"
+            role="listbox"
+            aria-label={t.searchLabel}
+            data-testid="arbol-buscar-lista"
+          >
+            {searchMatches.results.length === 0 ? (
+              <p className="px-3 py-2 text-xs text-muted-foreground" data-testid="arbol-buscar-vacio">
+                {t.searchEmpty(trimmedSearch)}
+              </p>
+            ) : (
+              <>
+                {searchMatches.results.map((match, index) => (
+                  <button
+                    key={match.key}
+                    type="button"
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => pickSearchMatch(match.key)}
+                    className={cn(
+                      "flex w-full flex-col gap-0.5 border-b border-border/50 px-3 py-2 text-left text-sm last:border-b-0 hover:bg-secondary/60",
+                      index === activeIndex && "bg-secondary/60",
+                    )}
+                    data-testid="arbol-buscar-opcion"
+                  >
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="font-medium text-foreground">
+                        {match.name}
+                        {match.kind === "keystone" && (
+                          <span className="ml-1.5 text-xs font-normal text-muted-foreground">· {t.kinds.keystone}</span>
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          "shrink-0 text-xs tabular-nums",
+                          match.allocated
+                            ? "text-amber-200/90"
+                            : match.points !== null
+                              ? "font-medium text-emerald-300"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {match.allocated
+                          ? t.taken
+                          : match.points !== null
+                            ? t.searchPoints(match.points)
+                            : match.locked
+                              ? t.searchLocked
+                              : ""}
+                      </span>
+                    </span>
+                    {match.previewStat && (
+                      <span className="line-clamp-1 text-xs text-muted-foreground">{match.previewStat}</span>
+                    )}
+                  </button>
+                ))}
+                {searchMatches.total > searchMatches.results.length && (
+                  <p className="border-t border-border/50 px-3 py-1.5 text-[11px] text-muted-foreground">
+                    {t.searchMore(searchMatches.results.length, searchMatches.total)}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
       <div
         ref={wrapperRef}
         className={cn(

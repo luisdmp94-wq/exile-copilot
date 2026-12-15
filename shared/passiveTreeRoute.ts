@@ -6,9 +6,11 @@
  */
 import {
   nodeName,
+  nodeStats,
   pathTo,
   reachFrom,
   readAllocated,
+  type Reach,
   type TreeGraph,
   type TreeNodeData,
 } from "./passiveTree.js";
@@ -153,4 +155,184 @@ export function routeFromProfileRefs(
 ): NodeRouteResult {
   const read = readAllocated(graph, refs, characterClass);
   return routeToNode(graph, read.allocated, read.start, targetKey, lang);
+}
+
+export interface TreeSearchMatch {
+  key: string;
+  name: string;
+  kind: "notable" | "keystone";
+  /** Línea de efecto más relevante para enseñar debajo del nombre. */
+  previewStat: string;
+  /** Puntos desde el árbol actual (`0` si ya está cogido, `null` si está bloqueado o no hay personaje/clase). */
+  points: number | null;
+  allocated: boolean;
+  locked: boolean;
+}
+
+export interface TreeSearchResponse {
+  /** Total de notables y piedras angulares que casan en todo el árbol. */
+  total: number;
+  /** Todas las claves coincidentes, para resaltarlas en el lienzo como en el buscador del juego. */
+  matchedKeys: string[];
+  /** Primeros resultados ordenados por cercanía y relevancia para la lista desplegable. */
+  results: TreeSearchMatch[];
+}
+
+const STOP_TOKENS = new Set([
+  "de",
+  "del",
+  "la",
+  "el",
+  "los",
+  "las",
+  "en",
+  "al",
+  "un",
+  "una",
+  "con",
+  "por",
+  "para",
+  "of",
+  "the",
+  "to",
+  "in",
+  "on",
+  "for",
+  "with",
+]);
+
+function foldSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tokenMatches(haystack: string, token: string): boolean {
+  if (haystack.includes(token)) return true;
+  if (token.endsWith("es") && token.length >= 5 && haystack.includes(token.slice(0, -2))) return true;
+  if (token.endsWith("s") && token.length >= 4 && haystack.includes(token.slice(0, -1))) return true;
+  return false;
+}
+
+/**
+ * Busca notables y piedras angulares por nombre o por efecto (en español e inglés,
+ * sin importar tildes ni plurales) y los ordena priorizando los más cercanos al árbol actual.
+ */
+export function searchPassiveTreeNodes(
+  graph: TreeGraph,
+  allocated: ReadonlySet<string>,
+  start: string | null,
+  query: string,
+  lang: "es" | "en",
+  options: { limit?: number; reach?: Reach | null } = {},
+): TreeSearchResponse {
+  const cleaned = foldSearch(query);
+  if (cleaned.length < 2) return { total: 0, matchedKeys: [], results: [] };
+
+  const rawTokens = cleaned.split(" ").filter(Boolean);
+  const contentTokens = rawTokens.filter((token) => !STOP_TOKENS.has(token) && token.length > 1);
+  const tokens = contentTokens.length > 0 ? contentTokens : rawTokens;
+
+  const limit = options.limit ?? 8;
+  let reach = options.reach;
+  if (reach === undefined) {
+    const hasSeeds = allocated.size > 0 || start !== null;
+    if (hasSeeds) {
+      const seeds = new Set(allocated);
+      if (start !== null) seeds.add(start);
+      reach = reachFrom(graph, seeds, start);
+    } else {
+      reach = null;
+    }
+  }
+
+  interface ScoredMatch extends TreeSearchMatch {
+    exactName: boolean;
+    nameMatch: boolean;
+    prefixName: boolean;
+  }
+
+  const matches: ScoredMatch[] = [];
+
+  for (const [key, node] of Object.entries(graph.data.nodes)) {
+    if (graph.ascendancy.has(key)) continue;
+    if (node.kind !== "notable" && node.kind !== "keystone") continue;
+
+    const name = routeNodeLabel(node, lang);
+    const stats = nodeStats(node, lang);
+    const foldedName = foldSearch(name);
+    const foldedEn = foldSearch(node.nameEn);
+    const foldedStats = stats.map(foldSearch);
+    const haystack = `${foldedName} ${foldedEn} ${foldedStats.join(" ")}`;
+
+    if (!tokens.every((token) => tokenMatches(haystack, token))) continue;
+
+    const exactName = foldedName === cleaned || foldedEn === cleaned;
+    const prefixName = foldedName.startsWith(cleaned) || foldedEn.startsWith(cleaned);
+    const nameMatch =
+      exactName ||
+      prefixName ||
+      tokens.every((token) => tokenMatches(foldedName, token)) ||
+      tokens.every((token) => tokenMatches(foldedEn, token));
+
+    const isAllocated = allocated.has(key);
+    const isLocked = Boolean(node.locked);
+    const points = isAllocated ? 0 : isLocked || !reach ? null : (reach.dist.get(key) ?? null);
+
+    let previewStat = stats[0] ?? "";
+    let bestHits = 0;
+    for (let index = 0; index < stats.length; index += 1) {
+      const line = foldedStats[index];
+      let hits = 0;
+      for (const token of tokens) {
+        if (tokenMatches(line, token)) hits += 1;
+      }
+      if (hits > bestHits) {
+        bestHits = hits;
+        previewStat = stats[index];
+      }
+    }
+
+    matches.push({
+      key,
+      name,
+      kind: node.kind,
+      previewStat,
+      points,
+      allocated: isAllocated,
+      locked: isLocked,
+      exactName,
+      nameMatch,
+      prefixName,
+    });
+  }
+
+  matches.sort((a, b) => {
+    if (a.exactName !== b.exactName) return a.exactName ? -1 : 1;
+    if (a.locked !== b.locked) return a.locked ? 1 : -1;
+    if (a.nameMatch !== b.nameMatch) return a.nameMatch ? -1 : 1;
+
+    const aReachable = !a.allocated && a.points !== null;
+    const bReachable = !b.allocated && b.points !== null;
+    if (aReachable !== bReachable) return aReachable ? -1 : 1;
+    if (aReachable && bReachable && a.points !== b.points) return (a.points ?? 999) - (b.points ?? 999);
+
+    if (a.allocated !== b.allocated) return a.allocated ? -1 : 1;
+    if (a.prefixName !== b.prefixName) return a.prefixName ? -1 : 1;
+    return a.name.localeCompare(b.name, lang);
+  });
+
+  return {
+    total: matches.length,
+    matchedKeys: matches.map((entry) => entry.key),
+    results: matches.slice(0, limit).map(({ exactName, nameMatch, prefixName, ...item }) => {
+      void exactName;
+      void nameMatch;
+      void prefixName;
+      return item;
+    }),
+  };
 }
