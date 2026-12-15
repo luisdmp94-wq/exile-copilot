@@ -93,6 +93,10 @@ interface PassiveTreeMapProps {
   keepView?: boolean;
   /** Texto del estado de un nodo cogido o propuesto (el editor dice otra cosa). */
   stateLabels?: Partial<Record<"taken" | "planned" | "free", string>>;
+  /** Ruta al notable que el jugador acaba de pulsar en el mapa (se ilumina sin mover la cámara). */
+  inspectedRoute?: MapSuggestion | null;
+  /** Resumen en una línea de la ruta hasta el nodo pulsado, con opción para limpiarla. */
+  routeNotice?: (key: string, clear: () => void) => ReactNode;
 }
 
 // ---------------------------------------------------------------------------
@@ -391,6 +395,8 @@ export default function PassiveTreeMap({
   nodeActions,
   keepView = false,
   stateLabels,
+  inspectedRoute = null,
+  routeNotice,
 }: PassiveTreeMapProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
@@ -427,7 +433,12 @@ export default function PassiveTreeMap({
   const prepared = useMemo(() => (baseData ? prepare(treeForClass(baseData, characterClass)) : null), [baseData, characterClass]);
 
   const taken = useMemo(() => new Set(allocated), [allocated]);
-  const planned = useMemo(() => new Set(suggestions.flatMap((suggestion) => suggestion.path)), [suggestions]);
+  const advisorPlanned = useMemo(() => new Set(suggestions.flatMap((suggestion) => suggestion.path)), [suggestions]);
+  const activeSuggestions = useMemo(
+    () => (inspectedRoute ? [inspectedRoute] : suggestions),
+    [inspectedRoute, suggestions],
+  );
+  const planned = useMemo(() => new Set(activeSuggestions.flatMap((suggestion) => suggestion.path)), [activeSuggestions]);
   const stateOf = useCallback(
     (key: string): State => (taken.has(key) ? "taken" : planned.has(key) ? "planned" : "free"),
     [taken, planned],
@@ -529,8 +540,8 @@ export default function PassiveTreeMap({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw(ctx, size.width, size.height, view, prepared, sheets, stateOf, suggestions, selected, lang);
-  }, [prepared, view, size, sheets, stateOf, suggestions, selected, lang]);
+    draw(ctx, size.width, size.height, view, prepared, sheets, stateOf, activeSuggestions, selected, lang);
+  }, [prepared, view, size, sheets, stateOf, activeSuggestions, selected, lang]);
 
   const zoomAt = useCallback(
     (factor: number, screenX?: number, screenY?: number) => {
@@ -621,8 +632,10 @@ export default function PassiveTreeMap({
     if (!wasTap) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const hit = hitTest(event.clientX - rect.left, event.clientY - rect.top);
-    setSelected(hit);
+    setSelected((current) => (!keepView && hit !== null && current === hit ? null : hit));
   };
+
+  const clearSelection = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
     onSelect?.(selected);
@@ -668,7 +681,15 @@ export default function PassiveTreeMap({
   };
 
   const selectedNode = selected && prepared ? prepared.data.nodes[selected] : null;
-  const selectedState = selected ? stateOf(selected) : null;
+  const selectedState: State | null = selected
+    ? keepView
+      ? stateOf(selected)
+      : taken.has(selected)
+        ? "taken"
+        : advisorPlanned.has(selected)
+          ? "planned"
+          : "free"
+    : null;
   const selectedStats = selectedNode ? nodeStats(selectedNode, lang) : [];
   const statsInEnglish = selectedNode !== null && lang === "es" && selectedNode.statsEs === null && selectedStats.length > 0;
 
@@ -762,6 +783,7 @@ export default function PassiveTreeMap({
               {stateLabels?.[selectedState] ?? (selectedState === "taken" ? t.taken : selectedState === "planned" ? t.planned : t.free)}
             </span>
           </p>
+          {selected && routeNotice ? routeNotice(selected, clearSelection) : null}
           {selectedStats.length > 0 && (
             <ul className="mt-1 space-y-0.5 text-muted-foreground">
               {selectedStats.map((line) => (

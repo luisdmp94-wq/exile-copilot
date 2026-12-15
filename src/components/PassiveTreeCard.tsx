@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2 } from "lucide-react";
+import { Check, ChevronDown, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2, X } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { GGG_AFFILIATION_NOTICE, GGG_AFFILIATION_NOTICE_ES } from "@shared/passiveRegistry.js";
 import {
@@ -24,6 +24,7 @@ import {
   previewPath,
 } from "@shared/passiveTreeEdit.js";
 import { onTheWayGroups, orderStepsByGain, standalonePaths } from "@shared/passiveTreeOrder.js";
+import { routeToNode } from "@shared/passiveTreeRoute.js";
 import { findPobGem, pobCodeFromDeflated, pobXmlForProfile } from "@shared/pobBuild.js";
 import {
   treeRequestFromProfile,
@@ -131,6 +132,9 @@ const TEXT = texts(
     preview: "Lo que costaría",
     ascendancyKept: (count: number) => `Tus ${count} nodos de ascendencia se quedan como estaban.`,
     draftRestored: "La página se recargó, pero lo que estabas marcando sigue aquí. Aún no está guardado.",
+    routeFromStart: (summary: string) => `Desde el inicio de tu clase · ${summary}`,
+    routeNeedCharacter: "Carga tu personaje o elige tu clase para contar los puntos hasta aquí.",
+    clearRoute: "Quitar ruta",
   },
   {
     title: "Your passive tree",
@@ -210,6 +214,9 @@ const TEXT = texts(
     preview: "What it would cost",
     ascendancyKept: (count: number) => `Your ${count} ascendancy nodes stay as they were.`,
     draftRestored: "The page reloaded, but what you were marking is still here. It isn't saved yet.",
+    routeFromStart: (summary: string) => `From your class start · ${summary}`,
+    routeNeedCharacter: "Load your character or pick your class to count the points to this node.",
+    clearRoute: "Clear route",
   },
 );
 
@@ -299,7 +306,7 @@ function Fold({
 }) {
   return (
     <details
-      className="group/fold rounded-lg border border-border bg-background/40"
+      className="group/fold w-full rounded-lg border border-border bg-background/40"
       data-testid={testId}
       {...(open === undefined ? { open: defaultOpen || undefined } : { open })}
       onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
@@ -540,6 +547,19 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
 
   // Un notable de «Lo mejor cerca» que el jugador ha pedido ver: su camino en el mapa.
   const [pickPreview, setPickPreview] = useState<{ key: string; path: string[] } | null>(null);
+
+  const handleSelect = useCallback((key: string | null) => {
+    setSelected(key);
+    setPickPreview((current) => (current && current.key !== key ? null : current));
+  }, []);
+
+  const handleMapOpenChange = useCallback((open: boolean) => {
+    setMapOpen(open);
+    if (!open) {
+      setSelected(null);
+      setPickPreview(null);
+    }
+  }, []);
 
   const show = (key: string) => {
     setFocus((current) => ({ key, nonce: current.nonce + 1 }));
@@ -839,6 +859,64 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
     return list;
   }, [data, ordered, defence, lang, pickPreview, t.pob]);
 
+  const localRead = useMemo(
+    () => (classGraph ? readAllocated(classGraph, savedRefs, profile.characterClass) : null),
+    [classGraph, savedRefs, profile.characterClass],
+  );
+  const selectedRoute = useMemo(() => {
+    if (draft || !classGraph || !localRead || !selected) return null;
+    const node = classGraph.data.nodes[selected];
+    if (!node || (node.kind !== "notable" && node.kind !== "keystone")) return null;
+    return routeToNode(classGraph, localRead.allocated, localRead.start, selected, lang);
+  }, [draft, classGraph, localRead, selected, lang]);
+  const inspectedRoute: MapSuggestion | null = useMemo(
+    () =>
+      selectedRoute?.status === "ok"
+        ? { key: selectedRoute.target, path: selectedRoute.path, label: `+${selectedRoute.points}` }
+        : null,
+    [selectedRoute],
+  );
+
+  const routeNotice = (key: string, clear: () => void): ReactNode => {
+    if (draft || selected !== key || !selectedRoute) return null;
+    if (selectedRoute.status === "allocated" || selectedRoute.status === "invalid") return null;
+    const isOk = selectedRoute.status === "ok";
+    const text =
+      selectedRoute.status === "ok"
+        ? selectedRoute.fromStart
+          ? t.routeFromStart(selectedRoute.summary)
+          : selectedRoute.summary
+        : selectedRoute.status === "needs-character"
+          ? t.routeNeedCharacter
+          : selectedRoute.status === "locked"
+            ? t.locked
+            : selectedRoute.status === "choice"
+              ? t.choiceFirst
+              : t.cantTake;
+    return (
+      <div
+        className={cn(
+          "mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs",
+          isOk
+            ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-100"
+            : "border-amber-400/35 bg-amber-400/10 text-amber-100",
+        )}
+        data-testid="arbol-nodo-ruta"
+      >
+        <span className="font-medium leading-snug">{text}</span>
+        <button
+          type="button"
+          onClick={clear}
+          className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-foreground/80 hover:bg-background/50 hover:text-foreground"
+          data-testid="arbol-limpiar-ruta"
+        >
+          <X className="size-3.5" aria-hidden="true" />
+          {t.clearRoute}
+        </button>
+      </div>
+    );
+  };
+
 
   const nodeActions = (key: string) => {
     if (!draft || !graph) return null;
@@ -971,8 +1049,10 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
           suggestions={mapSuggestions}
           focusKey={focus.key}
           focusNonce={focus.nonce}
-          onSelect={setSelected}
-          {...(editing ? { nodeActions, keepView: true, stateLabels: { planned: t.preview } } : {})}
+          onSelect={handleSelect}
+          {...(editing
+            ? { nodeActions, keepView: true, stateLabels: { planned: t.preview } }
+            : { inspectedRoute, routeNotice })}
         />
       </Suspense>
     </div>
@@ -1112,6 +1192,9 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
             </Button>
           </div>
           {!canMarkByHand && <p className="text-xs text-muted-foreground">{t.needClass}</p>}
+          <Fold title={t.seeMap} testId="arbol-mapa-plegado" open={mapOpen} onOpenChange={handleMapOpenChange}>
+            {mapOpen && map(start ? [start] : [], [])}
+          </Fold>
         </div>
       ) : failedKey === requestKey ? (
         <div className="mt-2 flex flex-col items-start gap-2">
@@ -1287,7 +1370,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
               </Button>
             )}
           </div>
-          <Fold title={t.seeMap} testId="arbol-mapa-plegado" open={mapOpen} onOpenChange={setMapOpen}>
+          <Fold title={t.seeMap} testId="arbol-mapa-plegado" open={mapOpen} onOpenChange={handleMapOpenChange}>
             {/* El mapa pesa: solo se monta al abrirlo. */}
             {mapOpen && map(data.allocated, suggestions)}
           </Fold>
