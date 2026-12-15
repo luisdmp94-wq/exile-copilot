@@ -66,6 +66,17 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > solo al caer; la voz del personaje de la 1.0 («CharacterAudioEvents») sale al
 > azar; Alva en Jiquani habla antes de la pelea, no después. `LOG_FORMAT` 13:
 > la primera vez se repasa el registro entero y marca a los ya muertos.
+> **Desde la 0.1.29 (15-12-2026)** trae también el **Inspector flotante de
+> crafteo** en español e inglés (`Alt+V` con el cursor sobre un objeto en PoE2,
+> o «Ver pieza copiada» en `⚙ → Crafteo` y en la bandeja): enseña grados
+> (`G1`/`T1` = mejor), huecos libres de prefijos y sufijos, DPS del arma y DPS
+> a +20 % de calidad, todos los modificadores que aún pueden salir en esa base
+> y nivel de objeto con su probabilidad real por peso (`%`), simulador de orbes
+> (Base / Superior / Perfecto), esencias y aleaciones, huesos abisales (`◆` sin
+> pesos inventados), augurios compatibles, precio de `poe.ninja` para las
+> monedas marcadas y alerta roja cuando un crafteo puede borrar o sobrescribir
+> modificadores existentes. Todo sale de los archivos de PoE2 1.0.0.4, sin
+> robar foco al juego.
 > Lo que sigue en este documento sobre los interludios es de la 0.5: el
 > código lo guarda detrás de `setInterludes` (`src/progress.ts`), que también
 > cambia las tablas del acto 5 en adelante (`useInterludeTables` en
@@ -490,14 +501,17 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
 - **Nombres:** guarda el nombre de tus personajes, para tener una partida de
   cada uno. De los demás jugadores no guarda el nombre: solo una huella que
   no se puede leer, para no confundir su nivel o sus recompensas con los tuyos.
-- No lee la memoria del juego, no le inyecta nada y no le manda teclas ni
-  clics. No pide cuenta ni contraseña. Del equipo solo sale lo que eliges:
-  un código de PoB2 que pegues, o la clave del personaje copiado de la web
-  para traerlo al día (ver «Tu personaje de la web»).
-- **El portapapeles** solo se lee cuando pulsas «Pegar mi personaje», una vez
-  por pulsación, y solo se usa si trae un código `EC1.…` de la web; cualquier
-  otra cosa se descarta sin guardarla. Es lo que dejan las normas de GGG
-  («una vez por pulsación manual»).
+- No lee la memoria del juego ni le inyecta nada. Solo cuando pulsas el atajo
+  del inspector de crafteo (p. ej. `Alt+V`) con PoE2 delante pide una vez al
+  juego copiar el texto avanzado del objeto bajo el cursor (`Ctrl+Alt+C`, una
+  lectura por pulsación manual). No pide cuenta ni contraseña. Del equipo solo
+  sale lo que eliges: un código de PoB2 que pegues, la clave del personaje
+  copiado de la web para traerlo al día (ver «Tu personaje de la web») o los
+  nombres de monedas marcadas para consultar su precio público en `exilecopilot.com`.
+- **El portapapeles** solo se lee a petición tuya: al pulsar «Pegar mi
+  personaje» o al abrir/releer el inspector de crafteo (`Alt+V` / «Ver pieza
+  copiada»), una vez por pulsación, como exigen las normas de GGG («una vez por
+  pulsación manual»).
 - **No lee la pantalla.** Las normas de GGG para herramientas
   (pathofexile.com/developer/docs, «API Policies and Third-Party
   Requirements», leídas el 26-11-2026) solo dejan leer la pantalla o el

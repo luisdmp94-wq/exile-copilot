@@ -1,5 +1,8 @@
 import type { RouteMode } from "./progress";
 
+export type CraftShortcutKey = "Alt+V" | "Control+Alt+D" | "Alt+C" | "ninguna";
+export type CraftLangSetting = "auto" | "es" | "en";
+
 /** Cómo quiere ver el jugador la ventanita. Se cambia desde el icono de la bandeja. */
 export interface Settings {
   route: RouteMode;
@@ -31,6 +34,12 @@ export interface Settings {
   atlasGuide: boolean;
   /** En la ficha del jefe, sin personaje pegado: la línea que dice cómo traerlo de la web. */
   linkHint: boolean;
+  /** Inspector flotante de crafteo (Alt+V sobre un objeto para ver grados, huecos y probabilidades por moneda). */
+  craftInspector: boolean;
+  /** Atajo del inspector de crafteo con PoE2 delante. */
+  craftKey: CraftShortcutKey;
+  /** Idioma del inspector de crafteo: según el texto copiado («auto»), español o inglés. */
+  craftLang: CraftLangSetting;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -50,6 +59,9 @@ export const DEFAULT_SETTINGS: Settings = {
   levelLine: true,
   atlasGuide: true,
   linkHint: true,
+  craftInspector: true,
+  craftKey: "Alt+V",
+  craftLang: "auto",
 };
 
 export const SIZE_SCALE: Record<Settings["size"], number> = { pequena: 0.9, normal: 1, grande: 1.15 };
@@ -75,5 +87,8 @@ export function sanitizeSettings(value: unknown): Settings {
     levelLine: raw.levelLine !== false,
     atlasGuide: raw.atlasGuide !== false,
     linkHint: raw.linkHint !== false,
+    craftInspector: raw.craftInspector !== false,
+    craftKey: pick(raw.craftKey, ["Alt+V", "Control+Alt+D", "Alt+C", "ninguna"] as const, DEFAULT_SETTINGS.craftKey),
+    craftLang: pick(raw.craftLang, ["auto", "es", "en"] as const, DEFAULT_SETTINGS.craftLang),
   };
 }

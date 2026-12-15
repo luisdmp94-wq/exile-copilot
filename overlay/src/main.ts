@@ -1,9 +1,18 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
+import type { CraftingInspectorCatalog } from "../../shared/craftingInspectorCatalog";
 import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
+import { createInGameItemCopier } from "./craftCopy";
+import {
+  INITIAL_CRAFT_SESSION,
+  applyCraftSessionAction,
+  buildOverlayCraftView,
+  openCraftSessionWithText,
+  type OverlayCraftSession,
+} from "./craftState";
 import {
   ATLAS_IDS,
   atlasGuide,
@@ -82,6 +91,8 @@ interface Saved {
   settings: Settings;
   x?: number;
   y?: number;
+  craftX?: number;
+  craftY?: number;
   logPath?: string;
   /** Hasta dónde se leyó Client.txt, para repasar solo lo nuevo al volver. */
   logOffset?: number;
@@ -106,6 +117,7 @@ function loadSaved(): Saved {
       links: sanitizeLinks(raw.links),
       settings: sanitizeSettings(raw.settings),
       ...(typeof raw.x === "number" && typeof raw.y === "number" ? { x: raw.x, y: raw.y } : {}),
+      ...(typeof raw.craftX === "number" && typeof raw.craftY === "number" ? { craftX: raw.craftX, craftY: raw.craftY } : {}),
       ...(typeof raw.logPath === "string" ? { logPath: raw.logPath } : {}),
       ...(typeof raw.logOffset === "number" ? { logOffset: raw.logOffset } : {}),
       ...(typeof raw.logFormat === "number" ? { logFormat: raw.logFormat } : {}),
@@ -117,6 +129,16 @@ function loadSaved(): Saved {
 
 let saved: Saved;
 let win: BrowserWindow | null = null;
+let craftWin: BrowserWindow | null = null;
+let craftWinLoading: Promise<void> | null = null;
+let craftSession: OverlayCraftSession = INITIAL_CRAFT_SESSION;
+let craftCatalog: CraftingInspectorCatalog | null = null;
+let craftHeight = 320;
+let craftPlace = { x: 0, y: 0 };
+let craftDragging: { timer: NodeJS.Timeout } | null = null;
+let craftInputFocused = false;
+const CRAFT_WIDTH = 490;
+const itemCopier = createInGameItemCopier();
 let tray: Tray | null = null;
 let tail: ClientLogTail | null = null;
 let currentLog: string | null = null;
@@ -372,9 +394,20 @@ function hand(action: HandAction): void {
 }
 
 function updateSettings(patch: Partial<Settings>): void {
+  const keyChanged =
+    (patch.craftKey !== undefined && patch.craftKey !== saved.settings.craftKey) ||
+    (patch.craftInspector !== undefined && patch.craftInspector !== saved.settings.craftInspector);
   saved = { ...saved, settings: { ...saved.settings, ...patch } };
+  if (!saved.settings.craftInspector && craftSession.open) {
+    craftSession = { ...craftSession, open: false };
+  }
+  if (keyChanged && shortcutsOn) {
+    setShortcuts(false);
+    syncVisibility();
+  }
   persist();
   render();
+  renderCraft();
   buildTrayMenu();
 }
 
@@ -667,6 +700,9 @@ function setShortcuts(on: boolean): void {
     [KEYS.next, () => hand({ do: "move", delta: 1, mode: saved.settings.route })],
     [KEYS.reward, () => hand({ do: "mark" })],
     [KEYS.summary, toggleSummary],
+    ...(saved.settings.craftInspector && saved.settings.craftKey !== "ninguna"
+      ? ([[saved.settings.craftKey, () => void inspectItemNow(true)]] as Array<[string, () => void]>)
+      : []),
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
   const next = taken.length > 0 ? `Otro programa ya usa ${taken.join(", ")}: esa tecla no funcionará aquí.` : null;
@@ -697,6 +733,18 @@ function syncVisibility(): void {
     win.setAlwaysOnTop(true, "screen-saver");
   } else if (!visible && win.isVisible()) {
     win.hide();
+  }
+  if (craftWin && !craftWin.isDestroyed()) {
+    const craftVisible =
+      craftSession.open &&
+      saved.settings.craftInspector &&
+      (CAPTURE ? true : visible || craftDragging !== null || craftInputFocused);
+    if (craftVisible && !craftWin.isVisible()) {
+      craftWin.showInactive();
+      craftWin.setAlwaysOnTop(true, "screen-saver");
+    } else if (!craftVisible && craftWin.isVisible()) {
+      craftWin.hide();
+    }
   }
 }
 
@@ -809,6 +857,27 @@ function buildTrayMenu(): void {
         ],
       },
       {
+        label: "Inspector de crafteo",
+        submenu: [
+          {
+            label: "Activar inspector de crafteo",
+            type: "checkbox",
+            checked: s.craftInspector,
+            click: () => updateSettings({ craftInspector: !s.craftInspector }),
+          },
+          { label: "Inspeccionar pieza copiada ahora", click: () => void inspectItemNow(false) },
+          { type: "separator" },
+          { label: "Tecla: Alt+V", type: "radio", checked: s.craftKey === "Alt+V", click: () => updateSettings({ craftKey: "Alt+V" }) },
+          { label: "Tecla: Ctrl+Alt+D", type: "radio", checked: s.craftKey === "Control+Alt+D", click: () => updateSettings({ craftKey: "Control+Alt+D" }) },
+          { label: "Tecla: Alt+C", type: "radio", checked: s.craftKey === "Alt+C", click: () => updateSettings({ craftKey: "Alt+C" }) },
+          { label: "Sin tecla", type: "radio", checked: s.craftKey === "ninguna", click: () => updateSettings({ craftKey: "ninguna" }) },
+          { type: "separator" },
+          { label: "Idioma automático (según objeto)", type: "radio", checked: s.craftLang === "auto", click: () => updateSettings({ craftLang: "auto" }) },
+          { label: "Español", type: "radio", checked: s.craftLang === "es", click: () => updateSettings({ craftLang: "es" }) },
+          { label: "English", type: "radio", checked: s.craftLang === "en", click: () => updateSettings({ craftLang: "en" }) },
+        ],
+      },
+      {
         label: "Tu personaje de la web",
         submenu: [
           ...(linkedNow() ? [{ label: `Traído: ${linkedNow()!.link.name}`, enabled: false }] : []),
@@ -879,6 +948,175 @@ async function createWindow(): Promise<void> {
   render();
 }
 
+function getCraftCatalog(): CraftingInspectorCatalog | null {
+  if (craftCatalog) return craftCatalog;
+  try {
+    craftCatalog = JSON.parse(
+      readFileSync(join(__dirname, "craftingInspector.json"), "utf8"),
+    ) as CraftingInspectorCatalog;
+    return craftCatalog;
+  } catch {
+    return null;
+  }
+}
+
+function defaultCraftPosition(): { x: number; y: number } {
+  const area = screen.getPrimaryDisplay().workArea;
+  const width = Math.round(CRAFT_WIDTH * scale());
+  const nextToOverlay = place.x - width - 12;
+  return {
+    x: nextToOverlay >= area.x ? nextToOverlay : area.x + Math.round(area.width * 0.03),
+    y: Math.max(area.y + 24, place.y),
+  };
+}
+
+const craftBoxSize = () => ({
+  width: Math.round(CRAFT_WIDTH * scale()),
+  height: Math.min(maxHeight(), Math.max(120, Math.ceil(craftHeight * scale()))),
+});
+
+function shownCraftPlace(): { x: number; y: number } {
+  if (CAPTURE) return craftPlace;
+  const size = craftBoxSize();
+  const center = { x: Math.round(craftPlace.x + size.width / 2), y: Math.round(craftPlace.y + size.height / 2) };
+  return keepInside({ ...craftPlace, ...size }, screen.getDisplayNearestPoint(center).bounds);
+}
+
+function applyCraftBounds(): void {
+  if (!craftWin || craftWin.isDestroyed()) return;
+  craftWin.setBounds({ ...shownCraftPlace(), ...craftBoxSize() });
+}
+
+function endCraftDrag(): void {
+  if (!craftDragging) return;
+  clearInterval(craftDragging.timer);
+  craftDragging = null;
+  craftPlace = shownCraftPlace();
+  saved = { ...saved, craftX: craftPlace.x, craftY: craftPlace.y };
+  persist();
+}
+
+async function ensureCraftWindow(): Promise<void> {
+  if (craftWin && !craftWin.isDestroyed()) return;
+  if (craftWinLoading) return craftWinLoading;
+  craftWinLoading = (async () => {
+    craftPlace = CAPTURE
+      ? { x: -4600, y: -4000 }
+      : saved.craftX !== undefined && saved.craftY !== undefined
+        ? { x: saved.craftX, y: saved.craftY }
+        : defaultCraftPosition();
+    craftWin = new BrowserWindow({
+      ...shownCraftPlace(),
+      ...craftBoxSize(),
+      transparent: true,
+      frame: false,
+      resizable: false,
+      maximizable: false,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: false,
+      hasShadow: false,
+      show: false,
+      webPreferences: {
+        preload: join(__dirname, "craftPreload.cjs"),
+        contextIsolation: true,
+        sandbox: true,
+      },
+    });
+    craftWin.setAlwaysOnTop(true, "screen-saver");
+    craftWin.on("minimize", () => {
+      craftWin?.restore();
+      craftWin?.showInactive();
+    });
+    await craftWin.loadFile(join(__dirname, "craft.html"));
+  })();
+  try {
+    await craftWinLoading;
+  } finally {
+    craftWinLoading = null;
+  }
+}
+
+function renderCraft(): void {
+  if (!craftWin || craftWin.isDestroyed()) return;
+  craftWin.webContents.setZoomFactor(scale());
+  applyCraftBounds();
+  const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings);
+  craftWin.webContents.send("craft-estado", view);
+  syncVisibility();
+  void fetchCraftMarketPrices(view.report?.activeCurrencyMarketNames ?? []);
+}
+
+let craftPricesInFlight = "";
+async function fetchCraftMarketPrices(names: string[]): Promise<void> {
+  const missing = names.filter((n) => n && !(n in craftSession.quotes));
+  if (missing.length === 0) return;
+  const baseUrl = CAPTURE
+    ? process.env.VENTANITA_WEB_PRECIOS
+    : "https://exilecopilot.com/api/market/prices";
+  if (!baseUrl) return;
+  const key = missing.slice().sort().join("|");
+  if (craftPricesInFlight === key) return;
+  craftPricesInFlight = key;
+  try {
+    const url = new URL(baseUrl);
+    if (!url.searchParams.has("league")) url.searchParams.set("league", "Conquerors of Wraeclast");
+    if (!url.searchParams.has("patch")) url.searchParams.set("patch", "1.0");
+    url.searchParams.set("names", missing.join(","));
+    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) return;
+    const body = (await res.json()) as {
+      quotes?: Array<{ itemName?: unknown; value?: unknown; currency?: unknown }>;
+    };
+    const nextQuotes = { ...craftSession.quotes };
+    let changed = false;
+    for (const q of body.quotes ?? []) {
+      if (
+        typeof q.itemName === "string" &&
+        typeof q.value === "number" &&
+        typeof q.currency === "string"
+      ) {
+        nextQuotes[q.itemName] = { value: q.value, currency: q.currency };
+        changed = true;
+      }
+    }
+    if (changed) {
+      craftSession = { ...craftSession, quotes: nextQuotes };
+      if (craftWin && !craftWin.isDestroyed()) {
+        const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings);
+        craftWin.webContents.send("craft-estado", view);
+      }
+    }
+  } catch {
+    // Sin red o en pruebas aisladas no interrumpe nada.
+  } finally {
+    if (craftPricesInFlight === key) craftPricesInFlight = "";
+  }
+}
+
+async function inspectItemNow(fromShortcut: boolean): Promise<void> {
+  if (!saved.settings.craftInspector) return;
+  let text = "";
+  try {
+    const testItemFile = process.env.VENTANITA_INSPECTOR_PIEZA;
+    if (testItemFile) {
+      text = readFileSync(testItemFile, "utf8");
+    } else {
+      if (fromShortcut && !CAPTURE && gameInFront()) {
+        await itemCopier?.copyHoveredItem(140);
+      }
+      text = await clipboard.readText();
+    }
+  } catch {
+    text = "";
+  }
+  craftSession = openCraftSessionWithText(craftSession, text, fromShortcut);
+  if (craftSession.open) {
+    await ensureCraftWindow();
+  }
+  renderCraft();
+}
+
 // El ratón entra o sale del asa, del engranaje o de los ajustes: solo ahí la ventanita coge los clics.
 ipcMain.on("asa", (_event, over: unknown) => {
   if (!win || dragging) return;
@@ -915,6 +1153,60 @@ ipcMain.on("altura", (_event, height: unknown, width: unknown) => {
   contentHeight = height;
   if (typeof width === "number" && Number.isFinite(width)) contentWidth = width;
   applyBounds();
+});
+
+ipcMain.on("craft-altura", (_event, height: unknown) => {
+  if (!craftWin || typeof height !== "number" || !Number.isFinite(height)) return;
+  craftHeight = height;
+  applyCraftBounds();
+});
+
+ipcMain.on("craft-arrastre", (_event, phase: unknown) => {
+  if (!craftWin) return;
+  if (phase === "inicio" && !craftDragging) {
+    let last = screen.getCursorScreenPoint();
+    const shown = shownCraftPlace();
+    const offset = { x: last.x - shown.x, y: last.y - shown.y };
+    const started = Date.now();
+    const timer = setInterval(() => {
+      const point = screen.getCursorScreenPoint();
+      if (point.x !== last.x || point.y !== last.y) {
+        last = point;
+        craftPlace = { x: point.x - offset.x, y: point.y - offset.y };
+        applyCraftBounds();
+      }
+      if (Date.now() - started > 60_000) endCraftDrag();
+    }, 8);
+    craftDragging = { timer };
+  } else if (phase === "fin") {
+    endCraftDrag();
+  }
+});
+
+ipcMain.on("craft-foco-texto", (_event, focused: unknown) => {
+  if (!craftWin || craftWin.isDestroyed()) return;
+  const want = focused === true;
+  if (want === craftInputFocused) return;
+  craftInputFocused = want;
+  craftWin.setFocusable(want);
+  if (want) craftWin.focus();
+});
+
+ipcMain.on("craft-accion", (_event, name: unknown, value: unknown) => {
+  if (typeof name !== "string") return;
+  if (name === "releer") {
+    void inspectItemNow(false);
+    return;
+  }
+  craftSession = applyCraftSessionAction(
+    craftSession,
+    name,
+    typeof value === "string" ? value : undefined,
+    getCraftCatalog(),
+    saved.settings.craftLang,
+  );
+  if (!craftSession.open) craftInputFocused = false;
+  renderCraft();
 });
 
 // Los botones de la propia ventanita (engranaje, ajustes, casilla). Solo estas órdenes, nada más.
@@ -982,6 +1274,14 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return silence({ atlasGuide: false });
     case "apagar-pista":
       return updateSettings({ linkHint: false });
+    case "craft-activo":
+      return updateSettings({ craftInspector: !s.craftInspector });
+    case "craft-tecla":
+      return updateSettings(sanitizeSettings({ ...s, craftKey: value }));
+    case "craft-idioma":
+      return updateSettings(sanitizeSettings({ ...s, craftLang: value }));
+    case "craft-abrir":
+      return void inspectItemNow(false);
     // Las flechas de la cabecera: lo mismo que Re Pág y Av Pág.
     case "paso-atras":
       return hand({ do: "move", delta: -1, mode: saved.settings.route });
@@ -1052,15 +1352,24 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * Solo para pruebas: ratón simulado dentro de la página (no mueve el ratón de
  * verdad), para comprobar los botones y el asa sin tener la ventanita en pantalla.
  */
-async function mouseForTest(selector: string, steps: Array<"mouseDown" | "mouseUp">): Promise<void> {
-  if (!win) return;
-  const point = (await win.webContents.executeJavaScript(
-    `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
-  )) as { x: number; y: number };
+async function mouseForWindow(
+  targetWin: BrowserWindow | null,
+  selector: string,
+  steps: Array<"mouseDown" | "mouseUp">,
+): Promise<void> {
+  if (!targetWin || targetWin.isDestroyed()) return;
+  const point = (await targetWin.webContents.executeJavaScript(
+    `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
+  )) as { x: number; y: number } | null;
+  if (!point) return;
   const at = { x: Math.round(point.x * scale()), y: Math.round(point.y * scale()) };
-  win.webContents.sendInputEvent({ type: "mouseMove", ...at });
-  for (const type of steps) win.webContents.sendInputEvent({ type, ...at, button: "left", clickCount: 1 });
+  targetWin.webContents.sendInputEvent({ type: "mouseMove", ...at });
+  for (const type of steps) targetWin.webContents.sendInputEvent({ type, ...at, button: "left", clickCount: 1 });
   await pause(250);
+}
+
+async function mouseForTest(selector: string, steps: Array<"mouseDown" | "mouseUp">): Promise<void> {
+  await mouseForWindow(win, selector, steps);
 }
 
 /** Solo para pruebas: acciones simuladas antes de una captura. */
@@ -1078,6 +1387,32 @@ async function runTestActions(list: string): Promise<void> {
     if (action === "grande") updateSettings({ size: "grande" });
     if (action === "clara") updateSettings({ opacity: "clara" });
     if (action === "pegar") await pasteCharacter();
+    if (action === "craft") await inspectItemNow(false);
+    if (action.startsWith("craft-idioma:")) {
+      craftSession = applyCraftSessionAction(craftSession, "idioma", action.slice(13), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-orbe:")) {
+      craftSession = applyCraftSessionAction(craftSession, "orbe", action.slice(11), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-variante:")) {
+      craftSession = applyCraftSessionAction(craftSession, "variante", action.slice(15), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-augurio:")) {
+      craftSession = applyCraftSessionAction(craftSession, "augurio", action.slice(14), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-hueso:")) {
+      craftSession = applyCraftSessionAction(craftSession, "hueso", action.slice(12), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-esencia:")) {
+      craftSession = applyCraftSessionAction(craftSession, "esencia", action.slice(14), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-clic:")) await mouseForWindow(craftWin, action.slice(11), ["mouseDown", "mouseUp"]);
     if (action.startsWith("clic:")) await mouseForTest(action.slice(5), ["mouseDown", "mouseUp"]);
     if (action.startsWith("pulsa:")) await mouseForTest(action.slice(6), ["mouseDown"]);
     if (action.startsWith("suelta:")) await mouseForTest(action.slice(7), ["mouseUp"]);
@@ -1199,6 +1534,20 @@ void takeOver().then((mine) => {
           writeFileSync(capture, image.toPNG());
           // Junto a la imagen, dónde está y cuánto mide la ventana de verdad.
           writeFileSync(`${capture}.json`, JSON.stringify({ bounds: win!.getBounds(), place, dragging: dragging !== null, replaying, ...trace, installed: app.isPackaged, version: app.getVersion(), update: updateStatus, foreground: readForeground !== null }));
+          const craftCapture = process.env.VENTANITA_CAPTURA_INSPECTOR;
+          if (craftCapture && craftWin && !craftWin.isDestroyed()) {
+            const craftImg = await craftWin.webContents.capturePage();
+            writeFileSync(craftCapture, craftImg.toPNG());
+            writeFileSync(
+              `${craftCapture}.json`,
+              JSON.stringify({
+                bounds: craftWin.getBounds(),
+                craftPlace,
+                open: craftSession.open,
+                lang: craftSession.langOverride ?? craftSession.detectedLang,
+              }),
+            );
+          }
         } finally {
           app.quit();
         }

@@ -310,7 +310,13 @@ function pendingCount(count: number, character: string | null): string {
 
 /** Los ajustes: se marca lo elegido para que se vea de un vistazo. */
 function drawSettings(settings: Settings): void {
-  const chosen: Record<string, string> = { ruta: settings.route, tamano: settings.size, fondo: settings.opacity };
+  const chosen: Record<string, string> = {
+    ruta: settings.route,
+    tamano: settings.size,
+    fondo: settings.opacity,
+    "craft-tecla": settings.craftKey,
+    "craft-idioma": settings.craftLang,
+  };
   document.querySelectorAll<HTMLElement>("[data-ajuste]").forEach((group) => {
     group.querySelectorAll<HTMLElement>("[data-valor]").forEach((button) => {
       button.classList.toggle("activo", button.dataset.valor === chosen[group.dataset.ajuste ?? ""]);
@@ -330,6 +336,7 @@ function drawSettings(settings: Settings): void {
   toggle("ajuste-av-mentor", "Pendientes del Mentor", settings.mentorTodo);
   toggle("ajuste-av-nivel", "Pasiva al subir de nivel", settings.levelLine);
   toggle("ajuste-av-atlas", "Guía del atlas", settings.atlasGuide);
+  toggle("ajuste-craft-activo", "Inspector", settings.craftInspector);
   toggle("ajuste-versiones", "Buscar versiones nuevas", settings.autoUpdate);
 }
 
