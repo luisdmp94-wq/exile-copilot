@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CharacterProfileSchema } from "../../shared/domain.js";
+import { configurePobXmlForSimulation } from "../../shared/pobAutoConfig.js";
 import { pobXmlForProfile, type PobBuildData, type PobGemInfo } from "../../shared/pobBuild.js";
 import { PobEngine, type GlueFactory } from "../../src/pob/pobEngine.js";
 import type { PobBundle } from "../../src/pob/pobTypes.js";
@@ -116,6 +117,157 @@ describe("Path of Building 2 en WebAssembly", () => {
       expect(entry.points).toBeLessThanOrEqual(5);
       expect(entry.path).toContain(entry.id);
     }
+  });
+
+  it("Exploradora de veneno nv 41: suma impacto + veneno, descarta <2 m con arco y coloca Lodo tóxico #1 por punto", () => {
+    const ranger = CharacterProfileSchema.parse({
+      id: "exploradora-41",
+      name: "Exploradora",
+      characterClass: "Exploradora",
+      ascendancy: "Rastreadora",
+      level: 41,
+      levelSource: "observed",
+      league: "Conquerors of Wraeclast",
+      patch: "1.0",
+      importedAt: "2026-12-15T00:00:00.000Z",
+      resistances: { fire: -18, cold: 13, lightning: 9, chaos: 6 },
+      skills: [
+        {
+          id: "1",
+          label: "",
+          mainSkill: "Flecha de estallido venenoso",
+          level: 8,
+          supports: [{ name: "Veneno intensificado" }, { name: "Ataques rápidos I" }],
+        },
+        {
+          id: "2",
+          label: "",
+          mainSkill: "Flecha de enredaderas",
+          level: 7,
+          supports: [{ name: "Área amplificada I" }],
+        },
+        {
+          id: "3",
+          label: "",
+          mainSkill: "Flecha detonadora",
+          level: 9,
+          supports: [],
+        },
+      ],
+      items: [
+        {
+          id: "arco",
+          name: "Arco recurvo",
+          baseType: "Arco recurvo",
+          slot: "weapon",
+          rarity: "rare",
+          modifiers: [
+            { id: "m1", text: "Añade de 12 a 22 de daño físico", kind: "explicit" },
+            { id: "m2", text: "Velocidad de ataque aumentada un 10%", kind: "explicit" },
+          ],
+        },
+      ],
+      passives: {
+        allocated: [
+          "1583",
+          "4083",
+          "5048",
+          "6951",
+          "11825",
+          "12253",
+          "12498",
+          "14508",
+          "14658",
+          "14882",
+          "18548",
+          "22049",
+          "22795",
+          "23608",
+          "24401",
+          "26565",
+          "26598",
+          "27500",
+          "28050",
+          "28992",
+          "29074",
+          "29517",
+          "30341",
+          "32183",
+          "32701",
+          "33463",
+          "34015",
+          "35234",
+          "35644",
+          "35660",
+          "35901",
+          "40024",
+          "42781",
+          "43677",
+          "43877",
+          "45193",
+          "45304",
+          "48116",
+          "49503",
+          "49996",
+          "50459",
+          "51522",
+          "54984",
+          "55429",
+          "56493",
+          "56651",
+          "57141",
+          "60505",
+          "61119",
+          "61356",
+          "61741",
+          "63431",
+          "63759",
+          "63888",
+          "64325",
+          "65009",
+        ].map((ref) => ({ ref, isOfficialId: true })),
+      },
+    });
+
+    const built = pobXmlForProfile(ranger, data, { mainSkill: "Flecha de estallido venenoso" });
+    const xml = configurePobXmlForSimulation(built.xml, ranger);
+    const analysis = engine.analyse({
+      xml,
+      candidates: [
+        { id: "261", path: ["261"] }, // Lodo tóxico (1 pt)
+        { id: "5802", path: ["13092", "49650", "5802"] }, // La bolsa o la vida (<2 m)
+        { id: "31433", path: ["55521", "31433"] }, // Catálisis (elemental)
+        { id: "59657", path: ["6949", "56029", "59657"] }, // Primera lección del protector (+5 % fuego)
+        { id: "49356", path: ["52407", "36943", "59070", "49356"] }, // Primer principio del hueco (+hielo/+rayo)
+      ],
+      explore: { maxPoints: 6 },
+    });
+
+    // 1. Métrica combinada (impacto + veneno/DoT): ambos mayores que 0 y sumados en dps.
+    expect(analysis.main.hitDps).toBeGreaterThan(0);
+    expect(analysis.main.dotDps).toBeGreaterThan(0);
+    expect(analysis.main.dps).toBeCloseTo(analysis.main.hitDps + analysis.main.dotDps, 2);
+
+    const byId = new Map(analysis.candidates.map((entry) => [entry.id, entry]));
+    const gainPct = (id: string) => ((byId.get(id)!.after.dps - analysis.main.dps) / analysis.main.dps) * 100;
+
+    // 2. A 5 m con arco, «La bolsa o la vida» (<2 m) da 0 % y «Catálisis» (elemental) no entra en el top.
+    expect(gainPct("5802")).toBeCloseTo(0, 3);
+    expect(gainPct("31433")).toBeLessThan(2);
+
+    // 3. Con ralentización activa, «Lodo tóxico» (1 punto) sube claramente el DPS combinado y encabeza el ranking por punto.
+    expect(gainPct("261")).toBeGreaterThan(15);
+    const topExplore = [...analysis.explore]
+      .map((entry) => ({
+        id: entry.id,
+        perPoint: (((entry.after.dps - analysis.main.dps) / analysis.main.dps) * 100) / entry.points,
+      }))
+      .sort((a, b) => b.perPoint - a.perPoint);
+    expect(topExplore[0]?.id).toBe("261");
+
+    // 4. «Primera lección del protector» sube Fuego +5 puntos, mientras que «Primer principio del hueco» no toca Fuego.
+    expect(byId.get("59657")!.after.resists.fire.value - analysis.main.resists.fire.value).toBe(5);
+    expect(byId.get("49356")!.after.resists.fire.value - analysis.main.resists.fire.value).toBe(0);
   });
 
   it("una build rota da un error, no un cuelgue", () => {

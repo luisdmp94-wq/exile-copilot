@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CharacterProfile } from "@shared/domain.js";
+import { configurePobXmlForSimulation } from "@shared/pobAutoConfig.js";
 import { pobXmlForProfile, type PobXmlNotes } from "@shared/pobBuild.js";
 import { pobClient, PobSupersededError, type PobStatus } from "./pobClient";
 import { loadPobData, type LoadedPobData } from "./pobData";
@@ -66,7 +67,7 @@ function run(request: PobRequest, data: LoadedPobData, lane: string): Promise<Po
     attributeChoices: request.attributeChoices,
   });
   const args = {
-    xml: built.xml,
+    xml: configurePobXmlForSimulation(built.xml, request.profile),
     candidates: request.candidates ?? [],
     ...(request.explorePoints ? { explore: { maxPoints: request.explorePoints } } : {}),
   };

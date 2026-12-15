@@ -1,6 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, MapPin, Network, Pencil, ShieldPlus, Undo2, X } from "lucide-react";
-import type { CharacterProfile } from "@shared/domain.js";
+import {
+  RESISTANCE_LABELS,
+  RESISTANCE_LABELS_EN,
+  readCharacterLevel,
+  type CharacterProfile,
+  type ResistanceKind,
+} from "@shared/domain.js";
 import { GGG_AFFILIATION_NOTICE, GGG_AFFILIATION_NOTICE_ES } from "@shared/passiveRegistry.js";
 import {
   classStartFor,
@@ -23,6 +29,10 @@ import {
   pointsSpent,
   previewPath,
 } from "@shared/passiveTreeEdit.js";
+import {
+  worstElementalResistGap,
+  type ElementalResistanceKind,
+} from "@shared/passiveTreeAdvice.js";
 import { onTheWayGroups, orderStepsByGain, standalonePaths } from "@shared/passiveTreeOrder.js";
 import { routeToNode } from "@shared/passiveTreeRoute.js";
 import { findPobGem, pobCodeFromDeflated, pobXmlForProfile } from "@shared/pobBuild.js";
@@ -85,6 +95,8 @@ const TEXT = texts(
     pobDefence: (gain: string) => `${gain} % aguante`,
     orderedByPob: "Ordenados por lo que más daño te da por punto según PoB2.",
     defenceByPob: "Según PoB2, es lo que más aguante te da por punto cerca de tu árbol.",
+    defenceByPobResist: (elem: string, value: number) =>
+      `Según PoB2, sube tu resistencia al ${elem} (${value} %), que es la que tienes más baja.`,
     onTheWay: (count: number) => `Lo que coges por el camino (${count} ${count === 1 ? "nodo" : "nodos"})`,
     search: "En el juego, escribe el nombre en «Busca aquí» del árbol y te lo marca.",
     copy: "Copiar el nombre",
@@ -170,6 +182,8 @@ const TEXT = texts(
     pobDefence: (gain: string) => `${gain}% toughness`,
     orderedByPob: "Ordered by what gives you most damage per point according to PoB2.",
     defenceByPob: "According to PoB2, it's what gives you most toughness per point near your tree.",
+    defenceByPobResist: (elem: string, value: number) =>
+      `According to PoB2, it raises your ${elem} resistance (${value}%), your lowest right now.`,
     onTheWay: (count: number) => `What you take on the way (${count} ${count === 1 ? "node" : "nodes"})`,
     search: "In the game, type the name in the tree's search box and it gets highlighted.",
     copy: "Copy the name",
@@ -277,11 +291,34 @@ function CopyName({ name }: { name: string }) {
   );
 }
 
+type ResistGains = Record<ResistanceKind, number>;
+
 interface StepPob {
   damage: number;
   defence: number;
   /** Puntos de su camino desde el árbol de hoy. */
   points: number;
+  resists: ResistGains;
+}
+
+function resistDeltas(before: PobSummary, after: PobSummary): ResistGains {
+  return {
+    fire: after.resists.fire.value - before.resists.fire.value,
+    cold: after.resists.cold.value - before.resists.cold.value,
+    lightning: after.resists.lightning.value - before.resists.lightning.value,
+    chaos: after.resists.chaos.value - before.resists.chaos.value,
+  };
+}
+
+const RESIST_STAT_PATTERNS: Record<ElementalResistanceKind, RegExp> = {
+  fire: /\b(?:fire|elemental)\s+resistances?\b|resistencias?\s+(?:al\s+fuego|elementales)/i,
+  cold: /\b(?:cold|elemental)\s+resistances?\b|resistencias?\s+(?:al\s+hielo|elementales)/i,
+  lightning: /\b(?:lightning|elemental)\s+resistances?\b|resistencias?\s+(?:al\s+rayo|elementales)/i,
+};
+
+function statsGrantElementalResist(stats: readonly string[], kind: ElementalResistanceKind): boolean {
+  const pattern = RESIST_STAT_PATTERNS[kind];
+  return stats.some((line) => !/^-\d|\bpenetrat|penetra|\benem(?:y|ies)|enemigos?\b/i.test(line) && pattern.test(line));
 }
 
 
@@ -403,9 +440,11 @@ interface Draft {
   history: Array<{ allocated: Set<string>; choices: Record<string, Attribute> }>;
 }
 
-/** Lo que gana cada notable cercano que probó PoB2 (clave del notable → % de daño y de aguante). */
-function exploreGains(analysis: PobAnalysis | null): Map<string, { damage: number; defence: number; points: number; path: string[] }> {
-  const gains = new Map<string, { damage: number; defence: number; points: number; path: string[] }>();
+/** Lo que gana cada notable cercano que probó PoB2 (clave del notable → % de daño, % de aguante y puntos de resistencia). */
+function exploreGains(
+  analysis: PobAnalysis | null,
+): Map<string, { damage: number; defence: number; points: number; path: string[]; resists: ResistGains }> {
+  const gains = new Map<string, { damage: number; defence: number; points: number; path: string[]; resists: ResistGains }>();
   if (!analysis) return gains;
   for (const entry of analysis.explore) {
     gains.set(entry.id, {
@@ -413,6 +452,7 @@ function exploreGains(analysis: PobAnalysis | null): Map<string, { damage: numbe
       defence: percentGain(analysis.main.ehp, entry.after.ehp),
       points: entry.points,
       path: entry.path,
+      resists: resistDeltas(analysis.main, entry.after),
     });
   }
   return gains;
@@ -422,6 +462,7 @@ function exploreGains(analysis: PobAnalysis | null): Map<string, { damage: numbe
 function picksFrom(
   gains: ReturnType<typeof exploreGains>,
   describe: (key: string) => { name: string; stats: string[] },
+  worstResist: ElementalResistanceKind | null = null,
 ): PobPick[] {
   const scored = [...gains.entries()].map(([key, gain]) => ({ key, ...gain }));
   const pick = (entry: (typeof scored)[number], kind: PobPick["kind"]): PobPick => ({
@@ -439,8 +480,19 @@ function picksFrom(
     .map((entry) => pick(entry, "damage"));
   const taken = new Set(damage.map((entry) => entry.key));
   const defence = scored
-    .filter((entry) => entry.defence >= 0.5 && !taken.has(entry.key))
-    .sort((a, b) => b.defence / b.points - a.defence / a.points)
+    .filter((entry) => (entry.defence >= 0.5 || (worstResist !== null && entry.resists[worstResist] > 0)) && !taken.has(entry.key))
+    .sort((a, b) => {
+      if (worstResist !== null) {
+        const aPatch = a.resists[worstResist] > 0 ? 1 : 0;
+        const bPatch = b.resists[worstResist] > 0 ? 1 : 0;
+        if (bPatch !== aPatch) return bPatch - aPatch;
+        if (aPatch && bPatch) {
+          const diff = b.resists[worstResist] / b.points - a.resists[worstResist] / a.points;
+          if (Math.abs(diff) > 1e-6) return diff;
+        }
+      }
+      return b.defence / b.points - a.defence / a.points;
+    })
     .slice(0, 2)
     .map((entry) => pick(entry, "defence"));
   return [...damage, ...defence];
@@ -779,6 +831,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
         damage: percentGain(damageOf(analysis.main), damageOf(candidate.after)),
         defence: percentGain(analysis.main.ehp, candidate.after.ehp),
         points: candidate.points,
+        resists: resistDeltas(analysis.main, candidate.after),
       });
     }
     return result;
@@ -812,11 +865,76 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
   const unreadTree = data !== null && data.unknownCount > 0 && data.allocated.length === 0;
   // Las primeras habilidades de la clase, cuando el camino se ha contado con ellas (quien empieza de cero).
   const assumed = data?.assumedSkills ?? [];
+  const liveResistGap = useMemo(() => {
+    const hasObserved =
+      profile.resistances.fire !== null || profile.resistances.cold !== null || profile.resistances.lightning !== null;
+    const pobResists = current.result?.analysis.main.resists;
+    const resists = hasObserved
+      ? profile.resistances
+      : pobResists
+        ? {
+            fire: pobResists.fire.value,
+            cold: pobResists.cold.value,
+            lightning: pobResists.lightning.value,
+            chaos: pobResists.chaos.value,
+          }
+        : null;
+    return worstElementalResistGap(resists, readCharacterLevel(profile).level);
+  }, [profile, current.result]);
+
   const defence = useMemo((): { step: Suggestion | null; pob: StepPob | null } => {
     const rules = data?.defence ?? null;
     const rulesPob = rules ? (stepPob.get(rules.key) ?? null) : null;
     if (!data || draft || !classGraph) return { step: rules, pob: rulesPob };
     const taken = new Set(ordered.steps.map((step) => step.key));
+
+    // Si hay una resistencia elemental por debajo del mínimo de la fase (sobre todo en negativo),
+    // priorizar tapar ese agujero real antes que el % de aguante promedio de otros elementos.
+    if (liveResistGap !== null) {
+      const worst = liveResistGap.worst;
+      const rulesWorstGain = rules
+        ? rulesPob
+          ? rulesPob.resists[worst]
+          : statsGrantElementalResist(rules.stats, worst)
+            ? 5
+            : 0
+        : 0;
+      const bestPatch = [...gains.entries()]
+        .filter(([key, gain]) => gain.resists[worst] > 0 && !taken.has(key))
+        .sort(
+          (a, b) =>
+            b[1].resists[worst] / b[1].points - a[1].resists[worst] / a[1].points ||
+            b[1].defence / b[1].points - a[1].defence / a[1].points,
+        )[0];
+
+      if (bestPatch) {
+        const [patchKey, patchGain] = bestPatch;
+        const rulesPatchPerPoint = rules ? rulesWorstGain / Math.max(1, rules.points) : 0;
+        if (rules && (rules.key === patchKey || (rulesWorstGain > 0 && patchGain.resists[worst] / patchGain.points <= rulesPatchPerPoint * 1.5))) {
+          return { step: rules, pob: rulesPob };
+        }
+        const node = describeNode(patchKey);
+        const elemLabel = (lang === "es" ? RESISTANCE_LABELS : RESISTANCE_LABELS_EN)[worst];
+        return {
+          step: {
+            key: patchKey,
+            name: node.name,
+            search: node.name,
+            stats: node.stats,
+            points: patchGain.points,
+            path: patchGain.path,
+            onTheWay: onTheWayGroups(classGraph, patchGain.path, lang),
+            reasons: [t.defenceByPobResist(elemLabel, liveResistGap.value)],
+            kind: "defence",
+          },
+          pob: { damage: patchGain.damage, defence: patchGain.defence, points: patchGain.points, resists: patchGain.resists },
+        };
+      }
+      if (rules && rulesWorstGain > 0) {
+        return { step: rules, pob: rulesPob };
+      }
+    }
+
     const best = [...gains.entries()]
       .filter(([key, gain]) => gain.defence >= 3 && !taken.has(key))
       .sort((a, b) => b[1].defence / b[1].points - a[1].defence / a[1].points)[0];
@@ -839,15 +957,19 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
         reasons: [t.defenceByPob],
         kind: "defence",
       },
-      pob: { damage: gain.damage, defence: gain.defence, points: gain.points },
+      pob: { damage: gain.damage, defence: gain.defence, points: gain.points, resists: gain.resists },
     };
-  }, [data, draft, classGraph, ordered, gains, stepPob, describeNode, lang, t.defenceByPob]);
+  }, [data, draft, classGraph, ordered, gains, stepPob, describeNode, lang, t, liveResistGap]);
 
   // «Lo mejor cerca» no repite lo que ya está en la lista de arriba.
   const picks = useMemo(() => {
     const shown = new Set([...ordered.steps.map((step) => step.key), ...(defence.step ? [defence.step.key] : [])]);
-    return picksFrom(new Map([...gains].filter(([key]) => draft !== null || !shown.has(key))), describeNode);
-  }, [gains, describeNode, ordered, defence, draft]);
+    return picksFrom(
+      new Map([...gains].filter(([key]) => draft !== null || !shown.has(key))),
+      describeNode,
+      liveResistGap?.worst ?? null,
+    );
+  }, [gains, describeNode, ordered, defence, draft, liveResistGap]);
 
   const suggestions: MapSuggestion[] = useMemo(() => {
     if (!data) return [];

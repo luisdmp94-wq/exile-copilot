@@ -58,6 +58,262 @@ local function summarise(output)
   return summary
 end
 
+--- Suma el impacto del proyectil portador (`statSet = 1`) cuando la parte de
+--- veneno/DoT (`statSet = 2`, p. ej. «Poison Burst») no calcula impacto propio.
+local function addCarrierHit(summary, carrierOutput)
+  if not summary or not carrierOutput then return end
+  local hit = number(carrierOutput.TotalDPS)
+  if hit > 0 and summary.hitDps == 0 then
+    summary.hitDps = hit
+    summary.dps = summary.dps + hit
+  end
+  if summary.averageHit == 0 then summary.averageHit = number(carrierOutput.AverageHit) end
+  if summary.speed == 0 then summary.speed = number(carrierOutput.Speed) end
+  if summary.critChance == 0 then summary.critChance = number(carrierOutput.CritChance) end
+end
+
+local function activeConfigInput()
+  local ct = build and build.configTab
+  if not ct then return nil end
+  local cs = ct.configSets and ct.activeConfigSetId and ct.configSets[ct.activeConfigSetId]
+  return (cs and cs.input) or ct.input
+end
+
+local RANGED_TYPES = {
+  ["Bow"] = true,
+  ["Crossbow"] = true,
+  ["Wand"] = true,
+}
+
+local MELEE_TYPES = {
+  ["Quarterstaff"] = true,
+  ["One Handed Mace"] = true,
+  ["Two Handed Mace"] = true,
+  ["One Handed Sword"] = true,
+  ["Two Handed Sword"] = true,
+  ["One Handed Axe"] = true,
+  ["Two Handed Axe"] = true,
+  ["Dagger"] = true,
+  ["Claw"] = true,
+  ["Spear"] = true,
+  ["Flail"] = true,
+  ["Talisman"] = true,
+  ["Staff"] = true,
+}
+
+local VINE_SKILLS = {
+  ["VineArrowPlayer"] = true,
+  ["EntanglePlayer"] = true,
+}
+
+local POISON_SKILLS = {
+  ["PoisonBurstArrowPlayer"] = true,
+  ["GasArrowPlayer"] = true,
+  ["ToxicGrenadePlayer"] = true,
+  ["AcidicConcoctionPlayer"] = true,
+  ["ToxicGrowthPlayer"] = true,
+  ["PlagueBearerPlayer"] = true,
+  ["PoisonTrapPlayer"] = true,
+}
+
+--- Ajusta automáticamente distancia realista (5 m con arco/ballesta/varita) y
+--- condiciones que el propio personaje aplica por sus gemas o sus pasivas ya
+--- asignadas (ralentizado, lisiado, envenenado), respetando lo que ya venga en
+--- la configuración del XML.
+local function autoConfigureSimulation()
+  local input = activeConfigInput()
+  if not input then return end
+  local dirty = false
+
+  -- 1. Distancia realista por arma (50 unidades = 5 m; por defecto PoB2 usa 20 = 2 m).
+  local slots = build.itemsTab and build.itemsTab.slots
+  local items = build.itemsTab and build.itemsTab.items
+  if slots and items and input.enemyDistance == nil and not input.conditionAtCloseRange then
+    local hasRanged, hasMelee = false, false
+    for _, slotName in ipairs({ "Weapon 1", "Weapon 2" }) do
+      local slot = slots[slotName]
+      local item = slot and slot.selItemId and slot.selItemId > 0 and items[slot.selItemId]
+      if item and item.type then
+        if RANGED_TYPES[item.type] then hasRanged = true end
+        if MELEE_TYPES[item.type] then hasMelee = true end
+      end
+    end
+    if hasRanged and not hasMelee then
+      input.enemyDistance = 50
+      dirty = true
+    end
+  end
+
+  -- 2. Condiciones activas por gemas equipadas y pasivas asignadas.
+  local hasMaim, hasSlow, hasPoison, hasBleed = false, false, false, false
+  local groups = (build.skillsTab and build.skillsTab.socketGroupList) or {}
+  for gIdx, group in ipairs(groups) do
+    if group.enabled ~= false then
+      for _, gem in ipairs(group.gemList or {}) do
+        if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect then
+          local ge = gem.gemData.grantedEffect
+          local id = ge.id or ""
+          local name = (ge.name or ""):lower()
+          -- Si lleva Flecha de enredaderas o Enredar como apoyo, activar su parte «Vines» (-40 % vel. mov. → Slowed).
+          if gIdx ~= build.mainSocketGroup and VINE_SKILLS[id] then
+            gem.statSet = gem.statSet or {}
+            gem.statSetCalcs = gem.statSetCalcs or {}
+            if gem.statSet[id] == nil and gem.statSetCalcs[id] == nil then
+              gem.statSet[id] = 2
+              gem.statSetCalcs[id] = 2
+              dirty = true
+            end
+            hasSlow = true
+          end
+          if VINE_SKILLS[id] or id == "TemporalChainsPlayer" or id == "HeraldOfPlaguePlayer"
+            or name:find("hinder", 1, true) or name:find("slow", 1, true) or name:find("vine", 1, true) then
+            hasSlow = true
+          end
+          if name:find("maim", 1, true) then
+            hasMaim = true
+          end
+          if POISON_SKILLS[id] or (gIdx == build.mainSocketGroup and name:find("poison", 1, true)) then
+            hasPoison = true
+          end
+          if gIdx == build.mainSocketGroup and name:find("bleed", 1, true) then
+            hasBleed = true
+          end
+        end
+      end
+    end
+  end
+
+  for _, node in pairs((build.spec and build.spec.allocNodes) or {}) do
+    for _, sd in ipairs(node.sd or {}) do
+      local low = sd:lower()
+      if low:find("to maim", 1, true) or low:find("maim on hit", 1, true) or low:find("maim enemies", 1, true) then
+        hasMaim = true
+      end
+      if low:find("to hinder", 1, true) or low:find("hinder on hit", 1, true)
+        or low:find("hinder enemies", 1, true) or low:find("are hindered", 1, true)
+        or low:find("slow enemies", 1, true) then
+        hasSlow = true
+      end
+      if low:find("to poison on hit", 1, true) or low:find("poisons enemies", 1, true) then
+        hasPoison = true
+      end
+      if low:find("to bleed", 1, true) or low:find("bleeding on hit", 1, true) then
+        hasBleed = true
+      end
+    end
+  end
+
+  if hasMaim and input.conditionEnemyMaimed == nil then
+    input.conditionEnemyMaimed = true
+    dirty = true
+  end
+  if (hasSlow or hasMaim) and input.conditionEnemyHindered == nil then
+    input.conditionEnemyHindered = true
+    dirty = true
+  end
+  if hasPoison and input.conditionEnemyPoisoned == nil then
+    input.conditionEnemyPoisoned = true
+    dirty = true
+  end
+  if hasBleed and input.conditionEnemyBleeding == nil then
+    input.conditionEnemyBleeding = true
+    dirty = true
+  end
+
+  if dirty then
+    build.configTab:BuildModList()
+    build.calcsTab:BuildOutput()
+  end
+end
+
+local DOT_STATSET_LABELS = {
+  ["Damage over Time"] = true,
+  ["Poison Burst"] = true,
+  ["Poison Cloud"] = true,
+  ["Vines"] = true,
+  ["Ignite"] = true,
+  ["Ignited Ground"] = true,
+}
+
+local function isDotStatSet(ss)
+  if type(ss) ~= "table" then return false end
+  if ss.label and DOT_STATSET_LABELS[ss.label] then return true end
+  for _, st in ipairs(ss.stats or {}) do
+    if st == "display_skill_poisons_without_hit" or st:find("_damage_to_deal_per_minute", 1, true) then
+      return true
+    end
+  end
+  return false
+end
+
+--- Si la habilidad principal tiene una parte propia de veneno/DoT (como Flecha
+--- de estallido venenoso, Flecha de gas, Drenar esencia o Exanguinar) y el XML
+--- dejó el statSet por defecto (1, el proyectil portador con 0 de DoT), cambia
+--- al statSet de veneno/DoT. Si además esa parte no calcula el impacto portador
+--- (`TotalDPS == 0`), devuelve `{ gem = mainGem, effectId = ge.id }` para sumar
+--- en una segunda pasada ligera (`skipEHP = true`) el impacto del proyectil.
+local function selectDotStatSetIfApplicable()
+  local base = build.calcsTab.mainOutput
+  local baseDot = number(base.TotalDotDPS) > 0 and number(base.TotalDotDPS) or number(base.TotalDot)
+
+  local env = build.calcsTab.mainEnv
+  local mainSkill = env and env.player and env.player.mainSkill
+  local ge = mainSkill and mainSkill.activeEffect and mainSkill.activeEffect.grantedEffect
+  local group = build.skillsTab and build.skillsTab.socketGroupList and build.skillsTab.socketGroupList[build.mainSocketGroup]
+  if not ge or not group or type(ge.statSets) ~= "table" or #ge.statSets <= 1 then
+    return base, nil
+  end
+
+  local mainGem = nil
+  for _, gem in ipairs(group.gemList or {}) do
+    if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect == ge then
+      mainGem = gem
+      break
+    end
+  end
+  if not mainGem then
+    return base, nil
+  end
+
+  local pinned = (mainGem.statSet and mainGem.statSet[ge.id]) or (mainGem.statSetCalcs and mainGem.statSetCalcs[ge.id])
+  if pinned and pinned ~= 1 then
+    return base, nil
+  end
+
+  local dotIdx = nil
+  for idx = 2, #ge.statSets do
+    if isDotStatSet(ge.statSets[idx]) then
+      dotIdx = idx
+      break
+    end
+  end
+  if not dotIdx then
+    return base, nil
+  end
+
+  local carrierHasHit = number(base.TotalDPS) > 0
+
+  mainGem.statSet = mainGem.statSet or {}
+  mainGem.statSetCalcs = mainGem.statSetCalcs or {}
+  mainGem.statSet[ge.id] = dotIdx
+  mainGem.statSetCalcs[ge.id] = dotIdx
+  build.calcsTab:BuildOutput()
+
+  local dotBase = build.calcsTab.mainOutput
+  local dotVal = number(dotBase.TotalDotDPS) > 0 and number(dotBase.TotalDotDPS) or number(dotBase.TotalDot)
+  if dotVal <= baseDot then
+    mainGem.statSet[ge.id] = 1
+    mainGem.statSetCalcs[ge.id] = 1
+    build.calcsTab:BuildOutput()
+    return build.calcsTab.mainOutput, nil
+  end
+
+  if carrierHasHit and number(dotBase.TotalDPS) == 0 then
+    return dotBase, { gem = mainGem, effectId = ge.id }
+  end
+  return dotBase, nil
+end
+
 local function lineCounts()
   local unsupported = {}
   for _, slot in pairs(build.itemsTab.slots or {}) do
@@ -140,7 +396,8 @@ function pobAnalyse(argsText)
     return encode({ error = "PoB2 no calculó esta build" })
   end
 
-  local base = build.calcsTab.mainOutput
+  autoConfigureSimulation()
+  local base, carrierInfo = selectDotStatSetIfApplicable()
   local skillName, skillLevel = mainSkillName()
   local result = {
     main = summarise(base),
@@ -152,6 +409,8 @@ function pobAnalyse(argsText)
   }
 
   local calcFunc = build.calcsTab:GetMiscCalculator()
+  local candidateSets = {}
+  local exploreSets = {}
 
   -- Lo que cambian los caminos que propone la web.
   for _, candidate in ipairs(args.candidates or {}) do
@@ -159,7 +418,9 @@ function pobAnalyse(argsText)
     if count > 0 then
       local okCalc, output = pcall(calcFunc, { addNodes = set })
       if okCalc and output then
-        result.candidates[#result.candidates + 1] = { id = candidate.id, points = count, after = summarise(output) }
+        local idx = #result.candidates + 1
+        result.candidates[idx] = { id = candidate.id, points = count, after = summarise(output) }
+        candidateSets[idx] = set
       end
     end
   end
@@ -182,11 +443,31 @@ function pobAnalyse(argsText)
         local okCalc, output = pcall(calcFunc, { addNodes = set })
         scanned = scanned + 1
         if okCalc and output then
-          result.explore[#result.explore + 1] = { id = tostring(id), points = #node.path, path = ids, after = summarise(output) }
+          local idx = #result.explore + 1
+          result.explore[idx] = { id = tostring(id), points = #node.path, path = ids, after = summarise(output) }
+          exploreSets[idx] = set
         end
       end
     end
     result.scanned = scanned
+  end
+
+  -- Segunda pasada rápida (sin EHP) para sumar el impacto del proyectil portador
+  -- cuando la habilidad separa impacto (statSet 1) y veneno/DoT (statSet 2).
+  if carrierInfo then
+    carrierInfo.gem.statSet[carrierInfo.effectId] = 1
+    carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = 1
+    build.calcsTab:BuildOutput()
+    addCarrierHit(result.main, build.calcsTab.mainOutput)
+    local carrierCalc = build.calcsTab:GetMiscCalculator()
+    for idx, entry in ipairs(result.candidates) do
+      local okC, cOut = pcall(carrierCalc, { addNodes = candidateSets[idx] }, false, nil, true)
+      if okC and cOut then addCarrierHit(entry.after, cOut) end
+    end
+    for idx, entry in ipairs(result.explore) do
+      local okC, cOut = pcall(carrierCalc, { addNodes = exploreSets[idx] }, false, nil, true)
+      if okC and cOut then addCarrierHit(entry.after, cOut) end
+    end
   end
 
   return encode(result)

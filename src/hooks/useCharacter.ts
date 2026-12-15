@@ -14,9 +14,11 @@ import {
 import type { BuildTargetPlan } from "@shared/gggBuildPlanner.js";
 import type { PlanResolution } from "@shared/passiveRegistry.js";
 import { treeVersionAfterEdit } from "@shared/passiveTree.js";
+import { findPobGem } from "@shared/pobBuild.js";
 import type { SavedCharacterSummary } from "@shared/api.js";
 import type { QuickCharacterInput } from "@/components/QuickCharacterDialog";
 import { ApiRequestError, api, getErrorMessage } from "@/lib/api";
+import { loadPobData } from "@/pob/pobData";
 import {
   planImportedItemPlacement,
   replaceImportedItem,
@@ -774,14 +776,29 @@ export function useCharacter(options?: UseCharacterOptions): CharacterState {
   const putSkillsFirst = useCallback(
     async (names: string[]) => {
       if (!profile) return false;
-      const key = (value: string) => value.trim().toLocaleLowerCase("es");
-      const wanted = names.map((name) => name.trim()).filter((name, index, all) => name !== "" && all.findIndex((other) => key(other) === key(name)) === index);
+      const key = (value: string) =>
+        value
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toLocaleLowerCase("es")
+          .trim();
+      const pobData = await loadPobData().catch(() => null);
+      const canonical = (value: string) => {
+        if (pobData) {
+          const found = findPobGem(pobData, value);
+          if (found) return key(found.name);
+        }
+        return key(value);
+      };
+      const wanted = names
+        .map((name) => name.trim())
+        .filter((name, index, all) => name !== "" && all.findIndex((other) => canonical(other) === canonical(name)) === index);
       if (wanted.length === 0) return false;
       const stamp = Date.now();
-      // Las que ya tenía conservan sus asistencias; las demás se quedan detrás.
+      // Las que ya tenía (aunque vinieran en inglés de PoB2 y el jugador las elija en español) conservan sus asistencias.
       const chosen = wanted.map(
         (name, index) =>
-          profile.skills.find((setup) => key(setup.mainSkill) === key(name)) ?? {
+          profile.skills.find((setup) => canonical(setup.mainSkill) === canonical(name)) ?? {
             id: `skill-${stamp}-${index}`,
             label: "",
             mainSkill: name,

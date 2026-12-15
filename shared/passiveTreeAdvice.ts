@@ -11,6 +11,11 @@
  * se enseña al jugador va en su idioma.
  */
 import {
+  RESISTANCE_LABELS,
+  RESISTANCE_LABELS_EN,
+  type ResistanceKind,
+} from "./domain.js";
+import {
   nodeName,
   nodeStats,
   pathTo,
@@ -18,6 +23,7 @@ import {
   type TreeGraph,
   type TreeNodeData,
 } from "./passiveTree.js";
+import { isRangedOnlyWeapons } from "./pobAutoConfig.js";
 
 export type TreeLang = "es" | "en";
 
@@ -74,6 +80,77 @@ export type WeaponKind =
 
 export type DefenceStyle = "life" | "energyShield" | "hybrid";
 
+export type ElementalResistanceKind = Exclude<ResistanceKind, "chaos">;
+
+export interface ElementalResistancesInput {
+  fire: number | null;
+  cold: number | null;
+  lightning: number | null;
+  chaos?: number | null;
+}
+
+export interface ElementalResistGap {
+  /** La resistencia elemental más baja que está por debajo del mínimo de su fase. */
+  worst: ElementalResistanceKind;
+  /** Su valor actual (p. ej. -18). */
+  value: number;
+  /** El mínimo exigible en esta fase del juego (30 % actos, 50 % actos finales, 75 % mapas). */
+  floor: number;
+  /** Cuántos puntos le faltan para llegar al mínimo de la fase. */
+  deficit: number;
+  /** Está por debajo de 0 %: peligro directo de morir de un golpe de ese elemento. */
+  negative: boolean;
+  /** Déficit de cada resistencia elemental que esté por debajo del mínimo. */
+  deficits: Partial<Record<ElementalResistanceKind, number>>;
+}
+
+/** Mínimo razonable de resistencia elemental según la fase del personaje. */
+export function elementalResistFloor(level: number | null | undefined): number {
+  if (typeof level === "number" && Number.isFinite(level)) {
+    if (level >= 65) return 75;
+    if (level >= 50) return 50;
+  }
+  return 30;
+}
+
+const ELEMENTAL_ORDER: readonly ElementalResistanceKind[] = ["fire", "cold", "lightning"];
+
+/**
+ * Detecta si alguna resistencia elemental conocida está por debajo del mínimo de
+ * la fase y devuelve el agujero más urgente (la más baja primero).
+ * `null` en una resistencia significa «no se sabe», nunca `0 %`.
+ */
+export function worstElementalResistGap(
+  resistances: ElementalResistancesInput | null | undefined,
+  level: number | null | undefined,
+): ElementalResistGap | null {
+  if (!resistances) return null;
+  const floor = elementalResistFloor(level);
+  const deficits: Partial<Record<ElementalResistanceKind, number>> = {};
+  let worst: ElementalResistanceKind | null = null;
+  let worstValue = Infinity;
+  for (const kind of ELEMENTAL_ORDER) {
+    const raw = resistances[kind];
+    if (typeof raw !== "number" || !Number.isFinite(raw)) continue;
+    if (raw < floor) {
+      deficits[kind] = floor - raw;
+      if (raw < worstValue) {
+        worst = kind;
+        worstValue = raw;
+      }
+    }
+  }
+  if (worst === null) return null;
+  return {
+    worst,
+    value: Math.round(worstValue),
+    floor,
+    deficit: floor - worstValue,
+    negative: worstValue < 0,
+    deficits,
+  };
+}
+
 /** Una habilidad del personaje, ya con sus etiquetas del juego en español. */
 export interface TreeSkill {
   /** Nombre en el idioma de la respuesta. */
@@ -84,6 +161,8 @@ export interface TreeSkill {
   main: boolean;
   /** Nombre interno de la gema («Herald_of_Plague»): dice qué heraldo lleva. */
   slug?: string;
+  /** Solo aporta condiciones (señal, ralentización), no familias de daño propias. */
+  conditionOnly?: boolean;
 }
 
 export interface TreeAdviceContext {
@@ -95,6 +174,12 @@ export interface TreeAdviceContext {
   usesArmour: boolean;
   usesEvasion: boolean;
   lang: TreeLang;
+  /** Nivel real del personaje, si se conoce, para exigir el mínimo de resistencias de su fase. */
+  level?: number | null;
+  /** Resistencias actuales conocidas del personaje (`null` = desconocida). */
+  resistances?: ElementalResistancesInput | null;
+  /** Pasivas ya asignadas que ralentizan o lisian por sí mismas (p. ej. «Toxinas incapacitantes»). */
+  allocatedSlowSources?: string[];
 }
 
 export interface TreeSuggestion {
@@ -177,6 +262,8 @@ export interface BuildProfile {
   mostlyDot: boolean;
   /** Los heraldos que lleva puestos: «herald of plague» → su nombre para el jugador. */
   heralds: Record<string, string>;
+  /** Agujero urgente de resistencia elemental, si existe. */
+  resistGap: ElementalResistGap | null;
   ctx: TreeAdviceContext;
 }
 
@@ -189,7 +276,7 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
     if (!list.includes(skill)) list.push(skill);
     skillsBy[family] = list;
   };
-  const hasMain = ctx.skills.some((skill) => skill.main && skillRole(skill) === "damage");
+  const hasMain = ctx.skills.some((skill) => skill.main && !skill.conditionOnly && skillRole(skill) === "damage");
   let dotMain = false;
   const heralds: Record<string, string> = {};
   for (const skill of ctx.skills) {
@@ -201,9 +288,10 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
     // consejero no contaba ningún nodo «contra señalados» ni «con el heraldo»).
     // La señal va sobre un solo enemigo, pero es el que importa: el jefe o el raro.
     if (tags.includes("senal") || tags.includes("marca") || tags.includes("mark")) add("mark", 0.85, skill.name);
-    if (/ralentiz|entumec|lisia|enfria|\bslow|\bhinder|\bmaim|\bchill/.test(text)) add("slow", 0.7, skill.name);
+    if (/ralentiz|entumec|lisia|enfria|\bslow|\bhinder|\bmaim|\bchill/.test(text)) add("slow", 0.85, skill.name);
     const herald = /^herald[_ ]of[_ ]([a-z]+)$/i.exec(skill.slug ?? "");
     if (herald) heralds[`herald of ${herald[1].toLowerCase()}`] = skill.name;
+    if (skill.conditionOnly) continue;
     if (/ofrenda|offering/.test(fold(skill.name))) add("offering", 1, skill.name);
     // «Lanzar al…» y demás metahabilidades que activan hechizos.
     if (tags.includes("metahabilidad") && /\bactiva|trigger/.test(text)) add("trigger", 0.8, skill.name);
@@ -239,7 +327,11 @@ export function buildProfile(ctx: TreeAdviceContext): BuildProfile {
     if (/sangrad|bleed/.test(applies)) add("bleed", weight, skill.name);
     if (/ignici|ignite/.test(applies)) add("ignite", weight, skill.name);
   }
-  return { weights, skillsBy, mostlyDot: dotMain, heralds, ctx };
+  for (const source of ctx.allocatedSlowSources ?? []) {
+    add("slow", 0.85, source);
+  }
+  const resistGap = worstElementalResistGap(ctx.resistances, ctx.level);
+  return { weights, skillsBy, mostlyDot: dotMain, heralds, resistGap, ctx };
 }
 
 // ---------------------------------------------------------------------------
@@ -323,6 +415,7 @@ export type ReasonId =
   | "life"
   | "energyShield"
   | "resist"
+  | "urgentResist"
   | "armour"
   | "evasion"
   | "spirit"
@@ -357,6 +450,14 @@ export function lineValue(rawLine: string, build: BuildProfile): LineValue {
     met.push("herald");
   }
   if (NEVER.test(line)) return NONE;
+  // Con arma a distancia (arco, ballesta o varita) no se pelea pegado a <2-3 m:
+  // evita recomendar trampas de corto alcance como «La bolsa o la vida».
+  if (
+    isRangedOnlyWeapons(ctx.weapons) &&
+    /\bwithin [123](?:\.\d+)?\s*m(?:etres?)?\b|\bat close range\b/.test(line)
+  ) {
+    return NONE;
+  }
 
   // Lo que dura menos o pega menos «sobre ti» es defensa, la uses tú o no.
   const onYou = /\bon you\b/.test(line);
@@ -407,7 +508,11 @@ function ailmentValue(line: string, build: BuildProfile): { value: number; reaso
   if (/\bcan be affected by \+\d+ of your\b/.test(line)) base = 1.4;
   else if (/\bmagnitude\b/.test(line)) base = 1.1;
   else if (/\bdeal damage \d+% faster\b/.test(line)) base = 0.8;
-  else if (/\bduration\b/.test(line)) base = 0.6;
+  else if (/\bduration\b/.test(line)) {
+    const pct = /(\d+)%\s+increased\b/.exec(line);
+    const size = pct ? Math.min(1.85, Math.max(0.8, Number(pct[1]) / 20)) : 1;
+    base = 0.6 * size;
+  }
   else if (/\bchance to\b/.test(line)) base = 0.25;
   else return null;
   // Solo el primer veneno de cada enemigo, o solo con críticos: la mitad o menos.
@@ -498,7 +603,27 @@ function lineValueCore(line: string, build: BuildProfile, requirement: number, m
     const defenceStyle = ctx.defence ?? "life";
     const sure = ctx.defence === null ? 0.7 : 1;
     if (/\bresistances?\b/.test(line) && !/\bpenetrat|\benem(y|ies)\b/.test(line)) {
-      return { offence: 0, defence: /\bchaos\b/.test(line) ? 0.6 : 0.9, reasons: ["resist"] };
+      const gap = build.resistGap;
+      const isChaosOnly = /\bchaos\b/.test(line) && !/\bfire\b|\bcold\b|\blightning\b|\belemental\b/.test(line);
+      if (isChaosOnly) return { offence: 0, defence: 0.6, reasons: ["resist"] };
+      if (!gap) return { offence: 0, defence: 0.9, reasons: ["resist"] };
+      const allElem = /\belemental resistances?\b/.test(line);
+      const grantsWorst =
+        allElem ||
+        (gap.worst === "fire" && /\bfire\b/.test(line)) ||
+        (gap.worst === "cold" && /\bcold\b/.test(line)) ||
+        (gap.worst === "lightning" && /\blightning\b/.test(line));
+      if (grantsWorst) {
+        const pct = /\+(\d+)%/.exec(line);
+        const pctScale = pct ? Math.min(1.6, Math.max(0.85, Number(pct[1]) / 8)) : 1;
+        const urgentBase = gap.negative ? 2.6 : 1.9;
+        return { offence: 0, defence: urgentBase * pctScale, reasons: ["urgentResist"] };
+      }
+      const helpsOtherDeficit =
+        (/\bfire\b/.test(line) && (gap.deficits.fire ?? 0) > 0) ||
+        (/\bcold\b/.test(line) && (gap.deficits.cold ?? 0) > 0) ||
+        (/\blightning\b/.test(line) && (gap.deficits.lightning ?? 0) > 0);
+      return { offence: 0, defence: helpsOtherDeficit ? 0.55 : 0.35, reasons: ["resist"] };
     }
     // «…dealing a tenth of their maximum Life as Fire Damage»: la vida es la del enemigo que explota.
     if (
@@ -739,6 +864,10 @@ const REASON_TEXT: Record<ReasonId, Record<TreeLang, (skills: string, info: Reas
   life: { es: () => "Más vida, que es tu defensa.", en: () => "More life, which is your defence." },
   energyShield: { es: () => "Más escudo de energía, que es tu defensa.", en: () => "More energy shield, which is your defence." },
   resist: { es: () => "Te acerca al 75 % de resistencias.", en: () => "It brings you closer to 75% resistances." },
+  urgentResist: {
+    es: () => "Sube la resistencia elemental que tienes más baja.",
+    en: () => "Raises your lowest elemental resistance.",
+  },
   armour: { es: () => "Más armadura, que ya llevas en el equipo.", en: () => "More armour, which your gear already has." },
   evasion: { es: () => "Más evasión, que ya llevas en el equipo.", en: () => "More evasion, which your gear already has." },
   spirit: { es: () => "Más espíritu para tus esbirros y auras.", en: () => "More spirit for your minions and auras." },
@@ -838,7 +967,12 @@ function reasonsFor(node: TreeNodeData, value: NodeValue, build: BuildProfile, l
     const needsNames = REASON_FAMILY[reason] !== undefined;
     if (needsNames && names.length === 0) continue;
     const joined = joinNames(names, lang);
-    const text = REASON_TEXT[reason][lang](joined, { plural: pluralOf(names), kind, repeated: needsNames && joined === previous });
+    const text =
+      reason === "urgentResist" && build.resistGap
+        ? lang === "es"
+          ? `Sube tu resistencia al ${RESISTANCE_LABELS[build.resistGap.worst]} (${build.resistGap.value} %), que es la que tienes más baja.`
+          : `Raises your ${RESISTANCE_LABELS_EN[build.resistGap.worst]} resistance (${build.resistGap.value}%), your lowest resistance right now.`
+        : REASON_TEXT[reason][lang](joined, { plural: pluralOf(names), kind, repeated: needsNames && joined === previous });
     if (!out.includes(text)) out.push(text);
     if (needsNames) previous = joined;
     if (out.length === 2) break;
@@ -898,6 +1032,22 @@ function suggestion(
   };
 }
 
+const ALLOCATED_SLOW_RE =
+  /\bto (?:maim|hinder|chill)\b|\b(?:maim|hinder)s? (?:on hit|enemies)\b|\benemies .* are (?:hindered|maimed|chilled|slowed)\b|\bslows? enemies\b/i;
+
+function allocatedSlowNames(graph: TreeGraph, allocated: ReadonlySet<string>, lang: TreeLang): string[] {
+  const names: string[] = [];
+  for (const key of allocated) {
+    const node = graph.data.nodes[key];
+    if (!node) continue;
+    if (node.statsEn.some((line) => ALLOCATED_SLOW_RE.test(line))) {
+      const name = nodeName(node, lang);
+      if (name && !names.includes(name)) names.push(name);
+    }
+  }
+  return names;
+}
+
 /**
  * Los próximos notables: hasta tres para el daño, en el orden en que se
  * cogen, y uno de defensa contado desde el árbol de hoy.
@@ -908,7 +1058,9 @@ export function adviseTree(
   start: string | null,
   ctx: TreeAdviceContext,
 ): TreeAdvice {
-  const build = buildProfile(ctx);
+  const slowFromTree = allocatedSlowNames(graph, allocated, ctx.lang);
+  const mergedSlow = [...new Set([...(ctx.allocatedSlowSources ?? []), ...slowFromTree])];
+  const build = buildProfile(mergedSlow.length > 0 ? { ...ctx, allocatedSlowSources: mergedSlow } : ctx);
   const cache = new Map<TreeNodeData, NodeValue>();
   const offence: TreeSuggestion[] = [];
   const taken = new Set(allocated);
