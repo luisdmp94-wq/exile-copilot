@@ -359,7 +359,7 @@ export class StatTranslator {
 
       let auto = 0;
       const text = variant.text
-        .replace(/\{(\d*)(?::(\+?)d?)?\}/g, (_match, position: string, plus: string | undefined) => {
+        .replace(/\{(\d*)(?::(\+?)[d%]?)?\}/g, (_match, position: string, plus: string | undefined) => {
           const index = position === "" ? auto++ : Number(position);
           return index < description.stats.length ? format(index, plus === "+") : "";
         })

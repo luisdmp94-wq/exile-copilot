@@ -126,24 +126,25 @@ const TEXT = texts(
     lockBadge: (pct: number) => `Fijar: ${pct} %`,
     seeAllTiers: (count: number) => `Ver los ${count} grados`,
     currencyBarTitle: "Simular moneda, esencia, hueso o augurio",
-    allModsBtn: "Todos los mods libres",
+    allModsBtn: "Todos los afijos libres",
     catOrbs: "Orbes",
     catEssences: "Esencias y aleaciones",
     catBones: "Huesos abisales",
     variantLabel: "Grado del orbe:",
     variants: { base: "Base", greater: "Superior", perfect: "Perfecto" },
-    minLvlBadge: (lvl: number) => (lvl > 1 ? `mods nv. ${lvl}+` : "todos los niveles"),
+    minLvlBadge: (lvl: number) => (lvl > 1 ? `nv. ${lvl}+` : "todos los niveles"),
+    boneMinLvl: (lvl: number) => `nv. ${lvl}+`,
     pickEssence: "Elige una esencia o aleación compatible…",
     noEssences: "Ninguna esencia se aplica a esta clase de objeto.",
     noBones: "Ningún hueso abisal se aplica a esta clase de objeto.",
     omensTitle: "Augurios compatibles",
     priceLabel: "Precio poe.ninja:",
-    currencyLabels: {
-      exalted: "exaltados",
-      chaos: "caos",
-      divine: "divinos",
-      gold: "oro",
-    } as Record<CurrencyKind, string>,
+    currencyUnit: (kind: CurrencyKind, val: number | null): string => {
+      if (kind === "exalted") return val === 1 ? "exaltado" : "exaltados";
+      if (kind === "divine") return val === 1 ? "divino" : "divinos";
+      if (kind === "chaos") return "caos";
+      return "oro";
+    },
     blockedTitle: "No aplicable a esta pieza",
     destructiveTitle: "Crafteo destructivo: puede borrar o alterar líneas actuales",
     rollablePrefixes: (count: number) => `Prefijos que pueden salir (${count})`,
@@ -214,17 +215,13 @@ const TEXT = texts(
     variantLabel: "Orb tier:",
     variants: { base: "Base", greater: "Greater", perfect: "Perfect" },
     minLvlBadge: (lvl: number) => (lvl > 1 ? `ilvl ${lvl}+ mods` : "all mod levels"),
+    boneMinLvl: (lvl: number) => `ilvl ${lvl}+`,
     pickEssence: "Choose a compatible Essence or Alloy…",
     noEssences: "No Essence applies to this item class.",
     noBones: "No Abyssal Bone applies to this item class.",
     omensTitle: "Compatible Omens",
     priceLabel: "poe.ninja price:",
-    currencyLabels: {
-      exalted: "exalted",
-      chaos: "chaos",
-      divine: "divine",
-      gold: "gold",
-    } as Record<CurrencyKind, string>,
+    currencyUnit: (kind: CurrencyKind): string => kind,
     blockedTitle: "Cannot be applied to this item",
     destructiveTitle: "Destructive craft: may remove or overwrite existing modifiers",
     rollablePrefixes: (count: number) => `Prefixes that can roll (${count})`,
@@ -943,7 +940,7 @@ export function CraftingItemInspector({
                     {essencesForItem.map(({ essence, outcome }) => (
                       <option key={essence.id} value={essence.id}>
                         {lang === "en" ? essence.en : essence.es}
-                        {essence.replacesRareMod ? " [Raro / Rare]" : " [Mágico / Magic]"} →{" "}
+                        {essence.replacesRareMod ? ` [${t.rarity.rare}]` : ` [${t.rarity.magic}]`} →{" "}
                         {lang === "en" ? outcome.en : outcome.es}
                       </option>
                     ))}
@@ -976,7 +973,7 @@ export function CraftingItemInspector({
                         )}
                       >
                         {lang === "en" ? bone.en : bone.es}
-                        {bone.minModLevel > 0 ? ` (nv. ${bone.minModLevel}+)` : ""}
+                        {bone.minModLevel > 0 ? ` (${t.boneMinLvl(bone.minModLevel)})` : ""}
                         {bone.maxItemLevel !== null ? ` (≤${bone.maxItemLevel})` : ""}
                       </button>
                     );
@@ -1023,12 +1020,13 @@ export function CraftingItemInspector({
               >
                 <span>{t.priceLabel}</span>
                 {activePriceEntries.map((q) => (
-                  <span
-                    key={q.itemName}
-                    className="rounded border border-border/70 bg-muted/25 px-2 py-0.5 font-medium text-foreground"
-                  >
-                    {q.itemName}: {q.value} {t.currencyLabels[q.currency]}
-                  </span>
+                    <span
+                      key={q.itemName}
+                      className="rounded border border-border/70 bg-muted/25 px-2 py-0.5 font-medium text-foreground"
+                    >
+                      {report.activeCurrencyDisplayNames[q.itemName] ?? q.itemName}: {q.value}{" "}
+                      {t.currencyUnit(q.currency, q.value)}
+                    </span>
                 ))}
               </div>
             )}

@@ -266,7 +266,7 @@ if (useSteam && schemaArg && existsSync(steamDir) && existsSync(schemaArg)) {
   game = steamGame;
   loadTemplateFile = (itPath) => steamGame.readFileAsync(itPath);
 } else {
-  patch = await resolvePatch();
+  patch = patchArg ?? (await resolvePatch());
   game = exportGame(patch, TABLES, [DESCRIPTIONS]);
   loadTemplateFile = async (itPath) => {
     game = exportGame(patch, TABLES, [DESCRIPTIONS, itPath]);
@@ -498,6 +498,45 @@ function getRadiusFrame(radiusType: unknown): { en: string; es: string } | null 
   return pair;
 }
 
+/**
+ * Cinco líneas de 1.0 que en `stat_descriptions.csd` (1.0.0.4) aún no traen
+ * bloque `lang "Spanish"`, traducidas con el vocabulario literal de GGG en
+ * `gems.es.json` («Perforar I») y `tree.json`, más mayúscula inicial.
+ */
+function polishSpanishStatLine(line: string): string {
+  const num = "(\\([^)]+\\)|-?\\d+(?:\\.\\d+)?)";
+  const rules: Array<[RegExp, string]> = [
+    [
+      new RegExp(`^([+-]?${num}%)\\s+Surpassing chance to Pierce a target$`, "i"),
+      "$1 de probabilidad sobrepasante de perforar a un objetivo",
+    ],
+    [
+      new RegExp(`^Invocated Spells deal ${num}% more Damage$`, "i"),
+      "Los hechizos conjurados infligen un $1% más de daño",
+    ],
+    [
+      new RegExp(`^${num}% more Spell Damage with Spells that cost Life$`, "i"),
+      "$1% más de daño de hechizos con hechizos que cuestan vida",
+    ],
+    [
+      new RegExp(`^${num}% more Spell Damage while wielding a Melee Weapon$`, "i"),
+      "$1% más de daño de hechizos mientras empuñas un arma cuerpo a cuerpo",
+    ],
+    [
+      new RegExp(`^${num}% increased bonuses gained from Shapeshifting forms$`, "i"),
+      "Bonificaciones obtenidas de las formas de transformación aumentadas un $1%",
+    ],
+  ];
+  let out = line;
+  for (const [re, rep] of rules) {
+    if (re.test(out)) {
+      out = out.replace(re, rep);
+      break;
+    }
+  }
+  return out.replace(/^\p{Ll}/u, (ch) => ch.toLocaleUpperCase("es"));
+}
+
 function translateModRow(mod: GameRow, lang: GameLang): string | null {
   const values = new Map<string, StatValue>();
   for (let n = 1; n <= 6; n += 1) {
@@ -515,6 +554,7 @@ function translateModRow(mod: GameRow, lang: GameLang): string | null {
       .lines.flatMap((line) => line.text.split(/\\n|\r?\n/))
       .map(plainGameText)
       .filter(Boolean)
+      .map((line) => (lang === "Spanish" ? polishSpanishStatLine(line) : line))
       .map((line) => (frame ? (lang === "Spanish" ? frame.es : frame.en).replace("{0}", line) : line));
     return lines.length > 0 ? lines.join(" / ") : null;
   } catch {
@@ -916,6 +956,50 @@ const omensOut: InspectorOmenEntry[] = OMEN_SPECS.flatMap((spec) => {
   }];
 });
 
+// Nombres bilingües de bases crafteables, engarzables (runas, ídolos, núcleos de alma) y habilidades otorgadas.
+const enToEsNames: Record<string, string> = {};
+const esToEnNames: Record<string, string> = {};
+const SOCKETABLE_CLASS_IDS = new Set(["SoulCore", "Active Skill Gem", "Support Skill Gem"]);
+
+enBases.forEach((row, idx) => {
+  const clsId = String(enClasses[row.ItemClass as number]?.Id ?? "");
+  const idStr = String(row.Id ?? "");
+  const isSocketable =
+    SOCKETABLE_CLASS_IDS.has(clsId) ||
+    idStr.startsWith("Metadata/Items/SoulCores/") ||
+    idStr.startsWith("Metadata/Items/Runes/");
+  if (!CRAFT_CLASS_BY_ID.has(clsId) && !isSocketable) return;
+  const enName = plainGameText(String(row.Name ?? "")).trim();
+  const esName = plainGameText(String(esBases[idx]?.Name ?? "")).trim();
+  if (!enName || !esName || UNFINISHED.test(enName) || UNFINISHED.test(idStr)) return;
+  const enLow = enName.toLowerCase();
+  const esLow = esName.toLowerCase();
+  if (!(enLow in enToEsNames)) enToEsNames[enLow] = esName;
+  if (!(esLow in esToEnNames)) esToEnNames[esLow] = enName;
+});
+
+const gemsEnPath = join(ROOT, "server/data/gems.en.json");
+const gemsEsPath = join(ROOT, "server/data/gems.es.json");
+if (existsSync(gemsEnPath) && existsSync(gemsEsPath)) {
+  const gEn = JSON.parse(readFileSync(gemsEnPath, "utf8")) as {
+    skills: Array<{ slug: string; name: string }>;
+    supports: Array<{ slug: string; name: string }>;
+  };
+  const gEs = JSON.parse(readFileSync(gemsEsPath, "utf8")) as {
+    skills: Array<{ slug: string; name: string }>;
+    supports: Array<{ slug: string; name: string }>;
+  };
+  const esBySlug = new Map([...gEs.skills, ...gEs.supports].map((g) => [g.slug, g.name]));
+  for (const g of [...gEn.skills, ...gEn.supports]) {
+    const esName = esBySlug.get(g.slug);
+    if (!esName || !g.name) continue;
+    const enLow = g.name.trim().toLowerCase();
+    const esLow = esName.trim().toLowerCase();
+    if (!(enLow in enToEsNames)) enToEsNames[enLow] = esName.trim();
+    if (!(esLow in esToEnNames)) esToEnNames[esLow] = g.name.trim();
+  }
+}
+
 const catalog: CraftingInspectorCatalog = {
   source: `${game.source}: tablas Mods, ModFamily, BaseItemTypes, ItemClasses, Tags, CurrencyItems, TieredCurrency, Essences, EssenceMods, AbyssBenchTicketTypes y ${DESCRIPTIONS}`,
   patch,
@@ -929,6 +1013,10 @@ const catalog: CraftingInspectorCatalog = {
   essences: essencesOut,
   bones: bonesOut,
   omens: omensOut,
+  itemNames: {
+    enToEs: enToEsNames,
+    esToEn: esToEnNames,
+  },
 };
 
 writeFileSync(OUT, `${JSON.stringify(catalog)}\n`);

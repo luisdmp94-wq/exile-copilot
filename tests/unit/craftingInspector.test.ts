@@ -407,23 +407,57 @@ describe("craftingInspector (1.0 game data, ES & EN)", () => {
       baseType: "Arco recurvo",
       slot: "weapon",
       rarity: "rare",
-      itemLevel: 22,
+      itemLevel: 80,
       sources: [],
       modifiers: [
         { id: "m1", kind: "explicit", text: "{fractured}Adds 11 to 18 Physical Damage", values: [11, 18], verified: true },
         { id: "m2", kind: "explicit", text: "{desecrated}Grants 3 Life per Enemy Hit", values: [3], verified: true },
-        { id: "m3", kind: "explicit", text: "{enchant}{rune}+14% to Fire Resistance", values: [14], verified: true },
+        { id: "m3", kind: "explicit", text: "{enchant}{rune}Rune: Greater Iron Rune", values: [], verified: true },
+        { id: "m4", kind: "explicit", text: "{enchant}{rune}+14% to Fire Resistance", values: [14], verified: true },
+        { id: "m5", kind: "explicit", text: "{enchant}{rune}Bonded: +20 to maximum Life", values: [20], verified: true },
+        { id: "m6", kind: "explicit", text: "Rune: None", values: [], verified: true },
       ],
     };
 
-    const pobRep = inspectCraftItem(pobBowItem, catalog, { tool: { kind: "none" }, omenIds: [] }, "es");
+    const pobRep = inspectCraftItem(
+      pobBowItem,
+      catalog,
+      { tool: { kind: "currency", id: "chaos", variant: "perfect" }, omenIds: ["omen-of-whittling"] },
+      "es",
+    );
     expect(pobRep.unclassifiedCount).toBe(0);
     expect(pobRep.prefixCount).toBe(1);
     expect(pobRep.prefixes[0]?.fractured).toBe(true);
     expect(pobRep.prefixes[0]?.tier).not.toBeNull();
+    expect(pobRep.prefixes[0]?.text).toBe("Agrega de 11 a 18 de daño físico");
     expect(pobRep.suffixCount).toBe(1);
     expect(pobRep.suffixes[0]?.desecrated).toBe(true);
     expect(pobRep.suffixes[0]?.tier).not.toBeNull();
-    expect(pobRep.implicitsAndRunes).toEqual(["+14% to Fire Resistance"]);
+    expect(pobRep.suffixes[0]?.text).toBe("Otorga 3 de vida por cada enemigo impactado");
+    expect(pobRep.implicitsAndRunes).toEqual([
+      "Runa: Runa de hierro mayor",
+      "+14% a la resistencia al fuego",
+      "Vinculado: +20 a la vida máxima",
+    ]);
+    expect(pobRep.activeCurrencyDisplayNames).toEqual({
+      "Perfect Chaos Orb": "Orbe de caos perfecto",
+      "Omen of Whittling": "Augurio de tallado",
+    });
+
+    // Ningún candidato en español para arco ni carcaj tiene texto sin traducir («Surpassing chance to Pierce»).
+    const quiverRep = inspectPastedItemText(
+      "Clase de objeto: Carcajes\nRareza: Raro\nPincho vil\nCarcaj ancho\n--------\nNivel de objeto: 80",
+      catalog,
+      { tool: { kind: "none" }, omenIds: [] },
+      "es",
+    );
+    const allEsTexts = [
+      ...pobRep.candidatePrefixes,
+      ...pobRep.candidateSuffixes,
+      ...quiverRep.candidatePrefixes,
+      ...quiverRep.candidateSuffixes,
+    ].map((c) => c.bestText);
+    expect(allEsTexts.some((txt) => /probabilidad sobrepasante de perforar a un objetivo/i.test(txt))).toBe(true);
+    expect(allEsTexts.some((txt) => /Surpassing|Pierce|Shapeshifting|Invocated/i.test(txt))).toBe(false);
   });
 });

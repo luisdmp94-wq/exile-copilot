@@ -132,6 +132,7 @@ export interface InspectedItemReport {
   destructiveReason: string | null;
   activeToolLabel: string | null;
   activeCurrencyMarketNames: string[];
+  activeCurrencyDisplayNames: Record<string, string>;
   candidatePrefixes: InspectedCandidateMod[];
   candidateSuffixes: InspectedCandidateMod[];
   /** Resultados garantizados que pueden ser prefijo o sufijo indistintamente (ej. Esencia del abismo). */
@@ -273,6 +274,7 @@ interface CatalogIndexes {
   basesSortedByLength: Array<[string, string, number]>;
   modsByKeyEn: Map<string, InspectorModGroup[]>;
   modsByKeyEs: Map<string, InspectorModGroup[]>;
+  marketDisplayNames: Map<string, { en: string; es: string }>;
 }
 
 const INDEX_CACHE = new WeakMap<CraftingInspectorCatalog, CatalogIndexes>();
@@ -297,7 +299,24 @@ function getCatalogIndexes(catalog: CraftingInspectorCatalog): CatalogIndexes {
     modsByKeyEs.set(group.keyEs, listEs);
   }
 
-  const built: CatalogIndexes = { basesSortedByLength, modsByKeyEn, modsByKeyEs };
+  const marketDisplayNames = new Map<string, { en: string; es: string }>();
+  for (const cur of catalog.currencies) {
+    marketDisplayNames.set(cur.en, { en: cur.en, es: cur.es });
+    for (const v of cur.variants) {
+      marketDisplayNames.set(v.en, { en: v.en, es: v.es });
+    }
+  }
+  for (const ess of catalog.essences) {
+    marketDisplayNames.set(ess.en, { en: ess.en, es: ess.es });
+  }
+  for (const bone of catalog.bones) {
+    marketDisplayNames.set(bone.en, { en: bone.en, es: bone.es });
+  }
+  for (const omen of catalog.omens) {
+    marketDisplayNames.set(omen.en, { en: omen.en, es: omen.es });
+  }
+
+  const built: CatalogIndexes = { basesSortedByLength, modsByKeyEn, modsByKeyEs, marketDisplayNames };
   INDEX_CACHE.set(catalog, built);
   return built;
 }
@@ -611,6 +630,178 @@ function matchModifierToCatalog(
   };
 }
 
+const TEMPLATE_SLOT_RE =
+  /([+-]?)\((-?\d+(?:[.,]\d+)?)\s*[—–-]\s*(-?\d+(?:[.,]\d+)?)\)|([+-]?-?\d+(?:[.,]\d+)?)/g;
+
+function fillLocalizedTemplateWithValues(template: string, values: number[]): string | null {
+  const multiline = template.replace(/\s+\/\s+/g, "\n");
+  const slots = [...multiline.matchAll(TEMPLATE_SLOT_RE)];
+  if (slots.length !== values.length) return null;
+  let idx = 0;
+  return multiline.replace(TEMPLATE_SLOT_RE, (full, rangeSign: string | undefined, _a, _b, single: string | undefined) => {
+    const val = values[idx++];
+    if (val === undefined) return full;
+    const explicitPlus = rangeSign === "+" || (single !== undefined && single.startsWith("+"));
+    return `${explicitPlus && val >= 0 ? "+" : ""}${val}`;
+  });
+}
+
+function localizeMatchedAffixText(
+  rawText: string,
+  matchedTier: InspectorModTier | null,
+  usedSpanish: boolean | undefined,
+  lang: InspectorLang,
+): string {
+  if (!matchedTier || usedSpanish === undefined) return rawText;
+  const rawMatchesTarget = (lang === "es" && usedSpanish) || (lang === "en" && !usedSpanish);
+  if (rawMatchesTarget) return rawText;
+  const targetTpl = lang === "en" ? matchedTier.en : matchedTier.es;
+  if (!matchedTier.numsEs) {
+    const { numbers } = lineKeyAndNumbers(rawText);
+    const filled = fillLocalizedTemplateWithValues(targetTpl, numbers);
+    if (filled) return filled;
+  }
+  return targetTpl.replace(/\s+\/\s+/g, "\n");
+}
+
+const EXTRA_BILINGUAL_IMPLICITS: ReadonlyArray<{ keyEn: string; tplEn: string; keyEs: string; tplEs: string }> = [
+  {
+    keyEn: "#% increased charges",
+    tplEn: "(1—100)% increased Charges",
+    keyEs: "cargas aumentadas un #%",
+    tplEs: "Cargas aumentadas un (1—100)%",
+  },
+  {
+    keyEn: "#% reduced charges per use",
+    tplEn: "(1—100)% reduced Charges per use",
+    keyEs: "cargas reducidas un #% por cada uso",
+    tplEs: "Cargas reducidas un (1—100)% por cada uso",
+  },
+  {
+    keyEn: "#% increased charges per use",
+    tplEn: "(1—100)% increased Charges per use",
+    keyEs: "cargas aumentadas un #% por cada uso",
+    tplEs: "Cargas aumentadas un (1—100)% por cada uso",
+  },
+  {
+    keyEn: "#% increased effect of fully broken armour",
+    tplEn: "(1—100)% increased effect of Fully Broken Armour",
+    keyEs: "efecto de la armadura completamente rota aumentado un #%",
+    tplEs: "Efecto de la armadura completamente rota aumentado un (1—100)%",
+  },
+  {
+    keyEn: "#% increased quantity of gold dropped by slain enemies",
+    tplEn: "(1—100)% increased Quantity of Gold Dropped by Slain Enemies",
+    keyEs: "cantidad de oro arrojado por los enemigos derrotados aumentada un #%",
+    tplEs: "Cantidad de oro arrojado por los enemigos derrotados aumentada un (1—100)%",
+  },
+  {
+    keyEn: "bow attacks fire an additional arrow",
+    tplEn: "Bow Attacks fire an additional Arrow",
+    keyEs: "los ataques con arco disparan una flecha adicional",
+    tplEs: "Los ataques con arco disparan una flecha adicional",
+  },
+  {
+    keyEn: "bow attacks fire # additional arrows",
+    tplEn: "Bow Attacks fire (1—5) additional Arrows",
+    keyEs: "los ataques con arco disparan # flechas adicionales",
+    tplEs: "Los ataques con arco disparan (1—5) flechas adicionales",
+  },
+  {
+    keyEn: "+#% of armour also applies to chaos damage",
+    tplEn: "+(1—100)% of Armour also applies to Chaos Damage",
+    keyEs: "el +#% de la armadura también se aplica al daño de caos",
+    tplEs: "El +(1—100)% de la armadura también se aplica al daño de caos",
+  },
+];
+
+function lookupItemDisplayName(name: string, catalog: CraftingInspectorCatalog, lang: InspectorLang): string | null {
+  const low = name.trim().toLowerCase();
+  if (!low || !catalog.itemNames) return null;
+  return lang === "en" ? (catalog.itemNames.esToEn[low] ?? null) : (catalog.itemNames.enToEs[low] ?? null);
+}
+
+function localizeImplicitOrRuneLine(
+  rawLine: string,
+  catalog: CraftingInspectorCatalog,
+  lang: InspectorLang,
+): string {
+  const trimmed = rawLine.trim();
+  if (!trimmed) return trimmed;
+
+  // «Bonded: ...» / «Vinculado: ...»
+  const bonded = /^(?:Bonded|Vinculad[oa])\s*:\s*(.+)$/i.exec(trimmed);
+  if (bonded) {
+    const inner = localizeImplicitOrRuneLine(bonded[1]!, catalog, lang);
+    return lang === "en" ? `Bonded: ${inner}` : `Vinculado: ${inner}`;
+  }
+
+  // «Rune: Greater Iron Rune» / «Runa: Runa de hierro mayor»
+  const rune = /^(?:Rune|Runa)\s*:\s*(.+)$/i.exec(trimmed);
+  if (rune) {
+    const rawName = rune[1]!.trim();
+    const translated = lookupItemDisplayName(rawName, catalog, lang) ?? rawName;
+    return lang === "en" ? `Rune: ${translated}` : `Runa: ${translated}`;
+  }
+
+  // «Charm Slots: 2» / «Has 2 Charm Slots»
+  const charmCount =
+    /^(?:Charm Slots|Espacios para viales)\s*:\s*(\d+)$/i.exec(trimmed)?.[1] ??
+    /^(?:Has|Tiene)\s+(\d+)\s+(?:Charm Slots?|espacios? para vial(?:es)?)$/i.exec(trimmed)?.[1];
+  if (charmCount !== undefined) {
+    const n = Number(charmCount);
+    return lang === "en"
+      ? `Has ${n} Charm Slot${n === 1 ? "" : "s"}`
+      : `Tiene ${n} espacio${n === 1 ? "" : "s"} para viales`;
+  }
+
+  // «Grants Skill: Level 12 Chaos Bolt» / «Otorga la habilidad: Nivel 12 Descarga de caos»
+  const granted =
+    /^(?:Grants Skill|Otorga la habilidad)\s*:\s*(?:(?:Level|Nivel)\s+(\d+)\s+(.+?)|(.+?)\s+(?:de\s+)?(?:level|nivel)\s+(\d+))$/i.exec(
+      trimmed.replace(/\s*\((?:nivel máx\.|max\.? level)[^)]*\)\s*$/i, ""),
+    );
+  if (granted) {
+    const lvl = granted[1] ?? granted[4]!;
+    const rawSkill = (granted[2] ?? granted[3]!).trim();
+    const skillName = lookupItemDisplayName(rawSkill, catalog, lang) ?? rawSkill;
+    return lang === "en"
+      ? `Grants Skill: Level ${lvl} ${skillName}`
+      : `Otorga la habilidad: Nivel ${lvl} ${skillName}`;
+  }
+
+  const indexes = getCatalogIndexes(catalog);
+  const { key, numbers } = lineKeyAndNumbers(trimmed);
+  if (!key) return trimmed;
+
+  if (lang === "es") {
+    if (indexes.modsByKeyEs.has(key)) return trimmed;
+    const enGroup = indexes.modsByKeyEn.get(key)?.[0];
+    if (enGroup && enGroup.tiers[0] && !enGroup.tiers[0].numsEs) {
+      const filled = fillLocalizedTemplateWithValues(enGroup.tiers[0].es, numbers);
+      if (filled) return filled;
+    }
+    const extra = EXTRA_BILINGUAL_IMPLICITS.find((e) => e.keyEn === key);
+    if (extra) {
+      const filled = fillLocalizedTemplateWithValues(extra.tplEs, numbers);
+      if (filled) return filled;
+    }
+  } else {
+    if (indexes.modsByKeyEn.has(key)) return trimmed;
+    const esGroup = indexes.modsByKeyEs.get(key)?.[0];
+    if (esGroup && esGroup.tiers[0] && !esGroup.tiers[0].numsEs) {
+      const filled = fillLocalizedTemplateWithValues(esGroup.tiers[0].en, numbers);
+      if (filled) return filled;
+    }
+    const extra = EXTRA_BILINGUAL_IMPLICITS.find((e) => e.keyEs === key);
+    if (extra) {
+      const filled = fillLocalizedTemplateWithValues(extra.tplEn, numbers);
+      if (filled) return filled;
+    }
+  }
+
+  return trimmed;
+}
+
 function inspectExplicitModifiers(
   explicit: Modifier[],
   classInfo: InspectorClassInfo | null,
@@ -647,11 +838,11 @@ function inspectExplicitModifiers(
         catalog,
       );
       if (hybridHit && hybridHit.matchedTier) {
-        const { group, matchedTier, totalBaseTiers } = hybridHit;
+        const { group, matchedTier, totalBaseTiers, usedSpanish } = hybridHit;
         out.push({
           id: `affix-${i}`,
           affix: group.affix,
-          text: combinedText,
+          text: localizeMatchedAffixText(combinedText, matchedTier, usedSpanish, lang),
           name: (lang === "en" ? matchedTier.nameEn : matchedTier.nameEs) || null,
           tier: matchedTier.localTier,
           totalTiers: totalBaseTiers,
@@ -715,7 +906,7 @@ function inspectExplicitModifiers(
     out.push({
       id: `affix-${i}`,
       affix,
-      text: cleanModText,
+      text: localizeMatchedAffixText(cleanModText, matchedTier, hit?.usedSpanish, lang),
       name:
         mod.name ??
         (matchedTier ? (lang === "en" ? matchedTier.nameEn : matchedTier.nameEs) || null : null),
@@ -1032,10 +1223,18 @@ export function inspectCraftItem(
     return false;
   };
 
+  const isEmptySocketLine = (text: string): boolean => {
+    const clean = text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim();
+    return /^(?:rune|runa)\s*:\s*(?:none|ninguna)$/i.test(clean);
+  };
+
   const isPobImplicitOrRuneLine = (text: string): boolean => {
     if (/^\{(?:enchant|rune|implicit|corrupted)\}/i.test(text.trim())) return true;
     const clean = text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim();
-    if (/^(?:has \d+ charm slots?|tiene \d+ espacios? para vial(?:es)?)$/i.test(clean)) return true;
+    if (/^(?:rune|runa|bonded|vinculad[oa])\s*:/i.test(clean)) return true;
+    if (/^(?:has \d+ charm slots?|tiene \d+ espacios? para vial(?:es)?|charm slots\s*:\s*\d+|espacios para viales\s*:\s*\d+)$/i.test(clean)) {
+      return true;
+    }
     if (
       classInfo?.id === "Belt" &&
       /^(?:\d+%\s+increased (?:life|mana) recovery from flasks|recuperaci[oó]n de (?:vida|man[aá]) con frascos aumentada un \d+%)$/i.test(
@@ -1048,7 +1247,7 @@ export function inspectCraftItem(
   };
 
   const cleanImplicitLine = (text: string): string =>
-    text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim();
+    localizeImplicitOrRuneLine(text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim(), catalog, lang);
 
   const isUniqueItem = item.rarity === "unique";
 
@@ -1057,17 +1256,20 @@ export function inspectCraftItem(
     : item.modifiers.filter(
         (m) =>
           m.kind === "explicit" &&
+          !isEmptySocketLine(m.text) &&
           !isPobImplicitOrRuneLine(m.text) &&
           !(m.affix === undefined && isBaseCategoryHeader(m.text)),
       );
   const implicitsAndRunes = isUniqueItem
     ? item.modifiers
-        .filter((m) => !(m.affix === undefined && isBaseCategoryHeader(m.text)))
+        .filter((m) => !isEmptySocketLine(m.text) && !(m.affix === undefined && isBaseCategoryHeader(m.text)))
         .map((m) => cleanImplicitLine(m.text))
     : [
-        ...item.modifiers.filter((m) => m.kind !== "explicit").map((m) => cleanImplicitLine(m.text)),
         ...item.modifiers
-          .filter((m) => m.kind === "explicit" && isPobImplicitOrRuneLine(m.text))
+          .filter((m) => m.kind !== "explicit" && !isEmptySocketLine(m.text))
+          .map((m) => cleanImplicitLine(m.text)),
+        ...item.modifiers
+          .filter((m) => m.kind === "explicit" && !isEmptySocketLine(m.text) && isPobImplicitOrRuneLine(m.text))
           .map((m) => cleanImplicitLine(m.text)),
       ];
 
@@ -1109,50 +1311,74 @@ export function inspectCraftItem(
     selection.omenIds.includes(o.id),
   );
 
+  const indexes = getCatalogIndexes(catalog);
+  const localizedBase =
+    lookupItemDisplayName(baseName, catalog, lang) ??
+    lookupItemDisplayName(item.baseType, catalog, lang) ??
+    baseName;
+  const localizedItem: Item =
+    (item.rarity === "normal" || item.rarity === "magic" || item.name.trim() === item.baseType.trim()) &&
+    localizedBase !== item.baseType
+      ? {
+          ...item,
+          baseType: localizedBase,
+          ...(item.name.trim() === item.baseType.trim() ? { name: localizedBase } : {}),
+        }
+      : item;
+
   const baseReport = (
     extra: Partial<InspectedItemReport>,
-  ): InspectedItemReport => ({
-    recognized: classInfo !== null,
-    item,
-    warnings: [],
-    classInfo,
-    resolvedBaseName: baseName,
-    tagGroupIndex,
-    itemLevel,
-    effectiveItemLevel,
-    itemLevelAssumed,
-    weapon,
-    maxPrefixes,
-    maxSuffixes,
-    prefixCount,
-    suffixCount,
-    unclassifiedCount,
-    freePrefixes,
-    freeSuffixes,
-    prefixes,
-    suffixes,
-    unclassified,
-    implicitsAndRunes,
-    craftStatus: "idle",
-    craftStatusReason: null,
-    isDestructive: false,
-    destructiveReason: null,
-    activeToolLabel: null,
-    activeCurrencyMarketNames: [],
-    candidatePrefixes: [],
-    candidateSuffixes: [],
-    guaranteedEither: [],
-    totalEligiblePrefixWeight: 0,
-    totalEligibleSuffixWeight: 0,
-    chancesKnown: true,
-    chancesNote: itemLevelAssumed
-      ? t(
-          "Falta el nivel de objeto (copia con Ctrl+Alt+C para filtrar por su nivel exacto; mostrando hasta nv. 100).",
-          "Missing item level (copy with Ctrl+Alt+C to filter by exact ilvl; showing up to ilvl 100).",
-        )
-      : null,
-    ...extra,
-  });
+  ): InspectedItemReport => {
+    const marketNames = extra.activeCurrencyMarketNames ?? [];
+    const activeCurrencyDisplayNames: Record<string, string> = {};
+    for (const mName of marketNames) {
+      const pair = indexes.marketDisplayNames.get(mName);
+      activeCurrencyDisplayNames[mName] = pair ? (en ? pair.en : pair.es) : mName;
+    }
+    return {
+      recognized: classInfo !== null,
+      item: localizedItem,
+      warnings: [],
+      classInfo,
+      resolvedBaseName: localizedBase,
+      tagGroupIndex,
+      itemLevel,
+      effectiveItemLevel,
+      itemLevelAssumed,
+      weapon,
+      maxPrefixes,
+      maxSuffixes,
+      prefixCount,
+      suffixCount,
+      unclassifiedCount,
+      freePrefixes,
+      freeSuffixes,
+      prefixes,
+      suffixes,
+      unclassified,
+      implicitsAndRunes,
+      craftStatus: "idle",
+      craftStatusReason: null,
+      isDestructive: false,
+      destructiveReason: null,
+      activeToolLabel: null,
+      activeCurrencyMarketNames: marketNames,
+      activeCurrencyDisplayNames,
+      candidatePrefixes: [],
+      candidateSuffixes: [],
+      guaranteedEither: [],
+      totalEligiblePrefixWeight: 0,
+      totalEligibleSuffixWeight: 0,
+      chancesKnown: true,
+      chancesNote: itemLevelAssumed
+        ? t(
+            "Falta el nivel de objeto (copia con Ctrl+Alt+C para filtrar por su nivel exacto; mostrando hasta nv. 100).",
+            "Missing item level (copy with Ctrl+Alt+C to filter by exact ilvl; showing up to ilvl 100).",
+          )
+        : null,
+      ...extra,
+    };
+  };
 
   if (!classInfo || tagGroupIndex === null) {
     return baseReport({
@@ -1784,11 +2010,11 @@ export function inspectCraftItem(
         craftStatus: "blocked",
         craftStatusReason: essence.replacesRareMod
           ? t(
-              "Esta esencia/aleación requiere un objeto raro (elimina un mod al azar y garantiza el suyo).",
+              "Esta esencia/aleación requiere un objeto raro (elimina un modificador al azar y garantiza el suyo).",
               "This Essence/Alloy requires a Rare item (removes a random mod and guarantees its own).",
             )
           : t(
-              "Esta esencia requiere un objeto mágico (lo mejora a raro garantizando este mod).",
+              "Esta esencia requiere un objeto mágico (lo mejora a raro garantizando este modificador).",
               "This Essence requires a Magic item (upgrades it to Rare with this guaranteed mod).",
             ),
         activeToolLabel,
@@ -2064,6 +2290,7 @@ export function inspectPastedItemText(
       destructiveReason: null,
       activeToolLabel: null,
       activeCurrencyMarketNames: [],
+      activeCurrencyDisplayNames: {},
       candidatePrefixes: [],
       candidateSuffixes: [],
       guaranteedEither: [],
