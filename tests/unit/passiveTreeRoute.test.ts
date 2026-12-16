@@ -79,7 +79,10 @@ describe("ruta más corta a un notable del árbol (BFS multifuente)", () => {
     if (toxinasEs.status === "ok") {
       expect(toxinasEs.points).toBe(12);
       expect(toxinasEs.fromStart).toBe(false);
-      expect(toxinasEs.summary).toBe("12 puntos: 8 de Atributo, 3 de Duración del veneno + Toxinas drenadoras");
+      // En 1.0.0.4.3 el juego corrigió en español «Faster Poison» a «Veneno más rápido» (antes decía «Duración del veneno»).
+      expect(toxinasEs.summary).toBe(
+        "12 puntos: 8 de Atributo, 2 de Duración del veneno, 1 de Veneno más rápido + Toxinas drenadoras",
+      );
       expect(toxinasEs.via.reduce((sum, group) => sum + group.count, 0) + 1).toBe(toxinasEs.points);
     }
 

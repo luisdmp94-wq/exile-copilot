@@ -1,11 +1,11 @@
 {
-  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4 para el nombre en español",
+  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4.3 para el nombre en español",
   "sourceUrl": "https://poe.ninja/poe2/api/economy/exchange/current/overview",
   "imageHost": "https://web.poecdn.com",
-  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
+  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4.3: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
   "artHost": "https://image.ggpk.exposed",
-  "patch": "1.0.0.4",
-  "fetchedAt": "2026-12-14",
+  "patch": "1.0.0.4.3",
+  "fetchedAt": "2026-12-16",
   "icons": [
     {
       "en": "Adaptive Catalyst",
@@ -13039,7 +13039,7 @@
       "en": "Perfect Stone Rune",
       "es": "Runa de piedra perfecta",
       "path": "Art/2DItems/Currency/Runes/PerfectRuneStun.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Perfect Strike",
@@ -14006,6 +14006,12 @@
       "es": "Refutación",
       "path": "Art/2DItems/Gems/New/ExpeditionRunicFortressGem.dds",
       "kind": "gem"
+    },
+    {
+      "en": "Regal Shard",
+      "es": "Esquirla regia",
+      "path": "Art/2DItems/Currency/CurrencyUpgradeMagicToRareShard.dds",
+      "kind": "exchange"
     },
     {
       "en": "Regalia Longsword",
@@ -23573,6 +23579,7 @@
     "Perfect Regal Orb": "Currency",
     "Perfect Resolve Rune": "Runes",
     "Perfect Robust Rune": "Runes",
+    "Perfect Stone Rune": "Runes",
     "Perfect Storm Rune": "Runes",
     "Perfect Vision Rune": "Runes",
     "Perfect Ward Rune": "Runes",
@@ -23609,6 +23616,7 @@
     "Refined Uul-Netol's Catalyst": "Breach",
     "Refined Xoph's Catalyst": "Breach",
     "Regal Orb": "Currency",
+    "Regal Shard": "Currency",
     "Resolve Rune": "Runes",
     "Rigwald's Ferocity": "LineageSupportGems",
     "Ritualistic Reliquary Key": "Fragments",

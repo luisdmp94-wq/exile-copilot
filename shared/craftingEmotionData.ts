@@ -3,9 +3,9 @@
 // (tabla LiquidEmotionOutcomes y las frases de stat_descriptions.csd).
 import type { EmotionData } from "./craftingEmotions.js";
 
-export const EMOTION_DATA_READ_AT = "2026-12-14";
+export const EMOTION_DATA_READ_AT = "2026-12-16";
 /** La versión del juego de la que se leyó. */
-export const EMOTION_DATA_PATCH = "1.0.0.3.3";
+export const EMOTION_DATA_PATCH = "1.0.0.4.3";
 
 export const EMOTION_DATA: EmotionData[] = [
   {

@@ -4,7 +4,7 @@
  *
  *   x += 1                       asignación compuesta (+= -= *= /= ..= %= ^=)
  *   continue                     saltar a la siguiente vuelta de un bucle
- *   a?.b  a?.[k]                 acceso que da nil si `a` es nil
+ *   a?.b  a?.[k]  a?.:m()        acceso que da nil si `a` es nil
  *   |a, b| -> expr               función corta
  *   local _ENV = nil             no hace nada en LuaJIT; en Lua 5.2 apaga las globales
  *
@@ -177,7 +177,7 @@ function suffixEnd(tokens: Token[], k: number): number {
     const token = tokens[k];
     if (!token) return k;
     if (token.type === "symbol" && (token.v === "." || token.v === ":" || token.v === "?.")) {
-      k += isSymbol(tokens[k + 1], "[") ? 1 : 2;
+      k += isSymbol(tokens[k + 1], "[") || isSymbol(tokens[k + 1], ":") || isSymbol(tokens[k + 1], "(") ? 1 : 2;
       continue;
     }
     if (token.type === "symbol" && (token.v === "[" || token.v === "(" || token.v === "{")) {
@@ -217,9 +217,18 @@ function leftSideStart(tokens: Token[], i: number): number {
   for (;;) {
     const token = tokens[j];
     if (!token) throw new LuaCompatError("falta el lado izquierdo");
-    if (isSymbol(token, "]") || isSymbol(token, ")")) {
+    if (isSymbol(token, "]")) {
       j = matchBackward(tokens, j) - 1;
       continue;
+    }
+    if (isSymbol(token, ")")) {
+      const open = matchBackward(tokens, j);
+      const before = tokens[open - 1];
+      if (before && (before.type === "name" || isSymbol(before, "]") || isSymbol(before, ")"))) {
+        j = open - 1;
+        continue;
+      }
+      return open;
     }
     if (token.type === "name") {
       const previous = tokens[j - 1];
@@ -242,7 +251,9 @@ function rewriteOptionalChain(src: string): string | null {
   const end = suffixEnd(tokens, q);
   const baseText = src.slice(tokens[base].start, tokens[q - 1].end);
   const first = tokens[q + 1];
-  const rest = (isSymbol(first, "[") ? "" : ".") + src.slice(first.start, tokens[end - 1].end);
+  const rest =
+    (isSymbol(first, "[") || isSymbol(first, ":") || isSymbol(first, "(") ? "" : ".") +
+    src.slice(first.start, tokens[end - 1].end);
   const text = `(function(__v) if __v == nil then return nil end return __v${rest} end)(${baseText})`;
   return src.slice(0, tokens[base].start) + text + src.slice(tokens[end - 1].end);
 }
