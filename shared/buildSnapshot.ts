@@ -35,7 +35,17 @@ import {
   type PassiveTreeData,
 } from "./passiveTree.js";
 import { maxGemLevelFor } from "./quickReview.js";
-import type { GemData, GemSkill } from "./supportGemAdvice.js";
+import {
+  analyzeBuildSynergies,
+  type BuildSynergyReport,
+} from "./buildSynergies.js";
+import {
+  supportCandidates,
+  supportMainBenefit,
+  type GemData,
+  type GemSkill,
+  type GemSupport,
+} from "./supportGemAdvice.js";
 
 export interface LivePobPassiveSnapshot {
   name: string;
@@ -85,6 +95,19 @@ export interface BuildPriority {
   target: "tree" | "gems" | "mentor" | "gear";
 }
 
+export interface SnapshotSupportCandidate {
+  name: string;
+  nameEn: string | null;
+  grade: number;
+  attribute: string | null;
+  benefit: string;
+}
+
+export interface SnapshotEquippedSupport {
+  name: string;
+  nameEn: string | null;
+}
+
 export interface BuildSnapshot {
   skills: BuildSkillClassification;
   redundantLoops: RedundantTreeLoop[];
@@ -95,6 +118,9 @@ export interface BuildSnapshot {
   pobBestPassive: LivePobPassiveSnapshot | null;
   pobBestSupport: LivePobSupportSnapshot | null;
   priorities: BuildPriority[];
+  synergies: BuildSynergyReport;
+  supportCandidates: SnapshotSupportCandidate[];
+  equippedMainSupports: SnapshotEquippedSupport[];
 }
 
 function fold(text: string): string {
@@ -137,6 +163,35 @@ function findGemInCatalog(
   }
   return null;
 }
+
+function findSupportInCatalog(
+  gems: GemData | null,
+  rawName: string,
+  enLocale?: EnGemLocaleLookup | null,
+): GemSupport | null {
+  if (!gems) return null;
+  const wanted = fold(rawName);
+  if (!wanted) return null;
+  for (const support of gems.supports) {
+    if (fold(support.name) === wanted) return support;
+    if (fold(support.slug.replace(/_/g, " ")) === wanted) return support;
+    const enName = lookupEnName(enLocale, support.slug);
+    if (enName && fold(enName) === wanted) return support;
+  }
+  return null;
+}
+
+function maxSupportGradeFor(level: number | null): number {
+  if (level === null || level <= 0) return 3;
+  if (level >= 58) return 5;
+  if (level >= 44) return 4;
+  if (level >= 30) return 3;
+  if (level >= 18) return 2;
+  return 1;
+}
+
+const PRIORITY_SUPPORT_HINT =
+  /\b(veneno intensificado|escalating poison|veneno mortifero|deadly poison|plaga pustulosa|bursting plague|corrosion|ataques rapidos|rapid attacks|afliccion veloz|swift affliction|brutalidad|brutality|peso|heft|lanzamiento rapido|rapid casting)\b/;
 
 function displaySkillName(
   skill: GemSkill | null,
@@ -609,6 +664,71 @@ export function analyzeBuildSnapshot(params: {
     });
   }
 
+  const synergies = analyzeBuildSynergies({ profile, skills, tree, lang });
+
+  const equippedMainSupports: SnapshotEquippedSupport[] = [];
+  const candidateSupports: SnapshotSupportCandidate[] = [];
+  if (skills.mainSkill) {
+    const mainFold = fold(skills.mainSkill.name);
+    const mainGemSkill = findGemInCatalog(gems, skills.mainSkill.name, enLocale);
+    const mainSetup =
+      profile.skills.find((setup) => {
+        const raw = (setup.mainSkill || setup.label || "").trim();
+        if (!raw) return false;
+        if (fold(raw) === mainFold) return true;
+        if (!mainGemSkill) return false;
+        const resolved = findGemInCatalog(gems, raw, enLocale);
+        return resolved?.slug === mainGemSkill.slug;
+      }) ?? null;
+
+    if (mainSetup) {
+      for (const sup of mainSetup.supports) {
+        const resolved = findSupportInCatalog(gems, sup.name, enLocale);
+        const nameEn = resolved ? (lookupEnName(enLocale, resolved.slug) ?? resolved.slug.replace(/_/g, " ")) : null;
+        const shown = resolved ? (en ? (nameEn ?? resolved.name) : resolved.name) : sup.name;
+        equippedMainSupports.push({ name: shown, nameEn });
+      }
+    }
+
+    if (gems && mainGemSkill) {
+      const ranked = supportCandidates(gems, {
+        skill: mainGemSkill,
+        maxGrade: maxSupportGradeFor(charLevel),
+        attributes: ["Fue", "Des", "Int"],
+        socketed: mainSetup ? mainSetup.supports.map((s) => s.name) : [],
+        ailmentAlternatives: true,
+      });
+      const picked: GemSupport[] = [];
+      const seen = new Set<string>();
+      const pushSupport = (support: GemSupport) => {
+        if (seen.has(support.slug) || picked.length >= 12) return;
+        seen.add(support.slug);
+        picked.push(support);
+      };
+      // Incluir primero las candidatas de impacto clave si están en el top 24, luego rellenar por orden.
+      for (const entry of ranked.slice(0, 24)) {
+        const nameEn = lookupEnName(enLocale, entry.support.slug) ?? entry.support.slug.replace(/_/g, " ");
+        if (PRIORITY_SUPPORT_HINT.test(fold(`${entry.support.name} ${nameEn}`))) {
+          pushSupport(entry.support);
+        }
+      }
+      for (const entry of ranked) {
+        pushSupport(entry.support);
+        if (picked.length >= 12) break;
+      }
+      for (const support of picked) {
+        const nameEn = lookupEnName(enLocale, support.slug) ?? support.slug.replace(/_/g, " ");
+        candidateSupports.push({
+          name: en ? nameEn : support.name,
+          nameEn,
+          grade: support.grade ?? 1,
+          attribute: support.attribute ?? null,
+          benefit: supportMainBenefit(support),
+        });
+      }
+    }
+  }
+
   return {
     skills,
     redundantLoops,
@@ -619,6 +739,9 @@ export function analyzeBuildSnapshot(params: {
     pobBestPassive: pobSnapshot?.bestPassive ?? null,
     pobBestSupport: pobSnapshot?.bestSupport ?? null,
     priorities: priorities.slice(0, 3),
+    synergies,
+    supportCandidates: candidateSupports,
+    equippedMainSupports,
   };
 }
 
@@ -650,6 +773,44 @@ const BuildPrioritySchema = z.object({
   detail: z.string(),
   badge: z.string().nullable(),
   target: z.enum(["tree", "gems", "mentor", "gear"]),
+});
+
+const BuildSynergyTipSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  detail: z.string(),
+  kind: z.enum(["mechanic", "combo", "gear", "tree"]),
+  status: z.enum(["missing", "warning"]),
+});
+
+const BuildSynergyReportSchema = z.object({
+  archetype: z.enum([
+    "poison_bow",
+    "poison",
+    "bleed",
+    "chaos_dot",
+    "elemental_attack",
+    "elemental_spell",
+    "minions",
+    "physical_melee",
+    "general",
+  ]),
+  archetypeLabel: z.string(),
+  tips: z.array(BuildSynergyTipSchema),
+});
+
+const SnapshotSupportCandidateSchema = z.object({
+  name: z.string(),
+  nameEn: z.string().nullable(),
+  grade: z.number(),
+  attribute: z.string().nullable(),
+  benefit: z.string(),
+});
+
+const SnapshotEquippedSupportSchema = z.object({
+  name: z.string(),
+  nameEn: z.string().nullable(),
 });
 
 export const BuildSnapshotResponseSchema = z.object({
@@ -706,4 +867,7 @@ export const BuildSnapshotResponseSchema = z.object({
     })
     .nullable(),
   priorities: z.array(BuildPrioritySchema),
+  synergies: BuildSynergyReportSchema,
+  supportCandidates: z.array(SnapshotSupportCandidateSchema),
+  equippedMainSupports: z.array(SnapshotEquippedSupportSchema),
 });

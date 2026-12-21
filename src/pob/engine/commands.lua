@@ -471,66 +471,136 @@ function pobAnalyse(argsText)
     end
   end
 
-  -- Simulación de gemas de asistencia candidatas sobre la habilidad principal.
-  if type(args.supports) == "table" and #args.supports > 0 then
+  -- Auditoría de asistencias equipadas y simulación de candidatas/sustituciones.
+  local wantsSupports = type(args.supports) == "table" and #args.supports > 0
+  local wantsAudit = args.auditEquippedSupports == true
+  if wantsSupports or wantsAudit then
     local group = build.skillsTab and build.skillsTab.socketGroupList and build.skillsTab.socketGroupList[build.mainSocketGroup]
     if group and type(group.gemList) == "table" then
-      local supportByName = {}
-      for _, gem in pairs((build.data and build.data.gems) or {}) do
-        if gem and gem.grantedEffect and gem.grantedEffect.support and gem.name then
-          supportByName[gem.name] = gem
-          supportByName[gem.name:lower()] = gem
+      local function measureMainGroup()
+        pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
+        if carrierInfo and dotStatSetIdx then
+          carrierInfo.gem.statSet[carrierInfo.effectId] = dotStatSetIdx
+          carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = dotStatSetIdx
         end
-      end
-      local existing = {}
-      for _, gem in ipairs(group.gemList) do
-        if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect and gem.gemData.grantedEffect.support and gem.gemData.name then
-          existing[gem.gemData.name:lower()] = true
+        local okS = pcall(function() build.calcsTab:BuildOutput() end)
+        if not okS or not build.calcsTab.mainOutput then
+          return nil
         end
+        local after = summarise(build.calcsTab.mainOutput)
+        if carrierInfo then
+          carrierInfo.gem.statSet[carrierInfo.effectId] = 1
+          carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = 1
+          pcall(function() build.calcsTab:BuildOutput() end)
+          addCarrierHit(after, build.calcsTab.mainOutput)
+        end
+        return after
       end
-      result.supports = {}
-      local limit = math.min(#args.supports, 24)
-      for i = 1, limit do
-        local cand = args.supports[i]
-        local wanted = cand and cand.name or ""
-        local gemData = supportByName[wanted] or supportByName[wanted:lower()]
-        if gemData and not existing[gemData.name:lower()] then
-          local synthetic = {
-            gemData = gemData,
-            gemId = gemData.gameId,
-            variantId = gemData.variantId,
-            nameSpec = gemData.name,
-            level = 1,
-            quality = 0,
-            enabled = true,
-            enableGlobal1 = true,
-            enableGlobal2 = true,
-            fromItem = false,
-          }
-          group.gemList[#group.gemList + 1] = synthetic
-          pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
-          if carrierInfo and dotStatSetIdx then
-            carrierInfo.gem.statSet[carrierInfo.effectId] = dotStatSetIdx
-            carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = dotStatSetIdx
-          end
-          local okS = pcall(function() build.calcsTab:BuildOutput() end)
-          if okS and build.calcsTab.mainOutput then
-            local after = summarise(build.calcsTab.mainOutput)
-            if carrierInfo then
-              carrierInfo.gem.statSet[carrierInfo.effectId] = 1
-              carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = 1
-              pcall(function() build.calcsTab:BuildOutput() end)
-              addCarrierHit(after, build.calcsTab.mainOutput)
+
+      if wantsAudit then
+        result.equippedSupports = {}
+        local audited = 0
+        for _, gem in ipairs(group.gemList) do
+          if audited >= 8 then break end
+          if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect and gem.gemData.grantedEffect.support and gem.gemData.name then
+            gem.enabled = false
+            local afterWithout = measureMainGroup()
+            gem.enabled = true
+            if afterWithout then
+              audited = audited + 1
+              result.equippedSupports[audited] = {
+                name = gem.gemData.name,
+                afterWithout = afterWithout,
+              }
             end
-            result.supports[#result.supports + 1] = {
-              id = tostring(cand.id or wanted),
-              name = wanted,
-              after = after,
-            }
           end
-          table.remove(group.gemList)
-          pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
         end
+        pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
+      end
+
+      if wantsSupports then
+        local supportByName = {}
+        for gemKey, gem in pairs((build.data and build.data.gems) or {}) do
+          if gem and gem.grantedEffect and gem.grantedEffect.support and gem.name then
+            local entry = { gemKey = gemKey, gemData = gem }
+            supportByName[gem.name] = entry
+            supportByName[gem.name:lower()] = entry
+          end
+        end
+        local existingByLower = {}
+        for _, gem in ipairs(group.gemList) do
+          if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect and gem.gemData.grantedEffect.support and gem.gemData.name then
+            existingByLower[gem.gemData.name:lower()] = gem
+          end
+        end
+        result.supports = {}
+        local limit = math.min(#args.supports, 28)
+        for i = 1, limit do
+          local cand = args.supports[i]
+          local wanted = cand and cand.name or ""
+          local replaceName = (cand and type(cand.replace) == "string" and cand.replace ~= "") and cand.replace or nil
+          local found = supportByName[wanted] or supportByName[wanted:lower()]
+          if found then
+            local gemKey = found.gemKey
+            local gemData = found.gemData
+            local wantedKey = gemData.name:lower()
+            local makeSynthetic = function()
+              return {
+                gemData = gemData,
+                gemId = gemKey,
+                skillId = gemData.grantedEffectId,
+                variantId = gemData.variantId,
+                nameSpec = gemData.name,
+                level = 1,
+                quality = 0,
+                count = 1,
+                enabled = true,
+                enableGlobal1 = true,
+                enableGlobal2 = true,
+                fromItem = false,
+              }
+            end
+            if replaceName then
+              local replaceKey = replaceName:lower()
+              local replacedGem = existingByLower[replaceKey]
+              local alreadyHasCandidate = existingByLower[wantedKey] ~= nil and wantedKey ~= replaceKey
+              if replacedGem and not alreadyHasCandidate and wantedKey ~= replaceKey then
+                local synthetic = makeSynthetic()
+                replacedGem.enabled = false
+                group.gemList[#group.gemList + 1] = synthetic
+                local after = measureMainGroup()
+                table.remove(group.gemList)
+                replacedGem.enabled = true
+                if after then
+                  result.supports[#result.supports + 1] = {
+                    id = tostring(cand.id or wanted),
+                    name = wanted,
+                    replace = replaceName,
+                    after = after,
+                  }
+                end
+              end
+            elseif not existingByLower[wantedKey] then
+              local synthetic = makeSynthetic()
+              group.gemList[#group.gemList + 1] = synthetic
+              local after = measureMainGroup()
+              table.remove(group.gemList)
+              if after then
+                result.supports[#result.supports + 1] = {
+                  id = tostring(cand.id or wanted),
+                  name = wanted,
+                  after = after,
+                }
+              end
+            end
+          end
+        end
+        pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
+      end
+
+      if carrierInfo and dotStatSetIdx then
+        carrierInfo.gem.statSet[carrierInfo.effectId] = dotStatSetIdx
+        carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = dotStatSetIdx
       end
     end
   end

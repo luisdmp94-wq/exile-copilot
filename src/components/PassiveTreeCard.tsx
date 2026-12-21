@@ -35,6 +35,8 @@ import {
 } from "@shared/passiveTreeAdvice.js";
 import { onTheWayGroups, orderStepsByGain, standalonePaths } from "@shared/passiveTreeOrder.js";
 import { routeToNode } from "@shared/passiveTreeRoute.js";
+import { detectBuildArchetype } from "@shared/buildSynergies.js";
+import { buildOptionalTreePaths, type OptionalPathId } from "@shared/optionalTreePaths.js";
 import { findPobGem, pobCodeFromDeflated, pobXmlForProfile } from "@shared/pobBuild.js";
 import {
   treeRequestFromProfile,
@@ -147,6 +149,12 @@ const TEXT = texts(
     routeFromStart: (summary: string) => `Desde el inicio de tu clase · ${summary}`,
     routeNeedCharacter: "Carga tu personaje o elige tu clase para contar los puntos hasta aquí.",
     clearRoute: "Quitar ruta",
+    optionalPathsTitle: "Caminos opcionales para tu build",
+    optionalPathsHelp: "Compara 2–3 direcciones completas y toca una para pintarla entera en el mapa.",
+    optionalPathPoints: (pts: number) => `${pts} ${pts === 1 ? "punto" : "puntos"}`,
+    optionalPathActive: "En el mapa",
+    optionalPathShow: "Ver camino",
+    optionalPathRes: (elem: string, delta: string) => `${delta} % res. ${elem}`,
   },
   {
     title: "Your passive tree",
@@ -231,6 +239,12 @@ const TEXT = texts(
     routeFromStart: (summary: string) => `From your class start · ${summary}`,
     routeNeedCharacter: "Load your character or pick your class to count the points to this node.",
     clearRoute: "Clear route",
+    optionalPathsTitle: "Optional paths for your build",
+    optionalPathsHelp: "Compare 2–3 full directions and pick one to highlight the whole route on the map.",
+    optionalPathPoints: (pts: number) => `${pts} ${pts === 1 ? "point" : "points"}`,
+    optionalPathActive: "On map",
+    optionalPathShow: "Show path",
+    optionalPathRes: (elem: string, delta: string) => `${delta}% ${elem} res`,
   },
 );
 
@@ -605,6 +619,7 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
 
   // Un notable de «Lo mejor cerca» que el jugador ha pedido ver: su camino en el mapa.
   const [pickPreview, setPickPreview] = useState<{ key: string; path: string[] } | null>(null);
+  const [activeOptionalPathId, setActiveOptionalPathId] = useState<OptionalPathId | null>(null);
 
   const handleSelect = useCallback((key: string | null) => {
     setSelected(key);
@@ -776,6 +791,35 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
   const defaultSkill = damageSkills.find((name) => plainName(name) === plainName(declaredMain)) ?? damageSkills[0] ?? null;
   const mainSkill = pobSkill && damageSkills.includes(pobSkill) ? pobSkill : defaultSkill;
 
+  const classGraph = useMemo(() => (graph && classTree ? { ...graph, data: classTree } : graph), [graph, classTree]);
+
+  const profileResistGap = useMemo(
+    () => worstElementalResistGap(profile.resistances, readCharacterLevel(profile).level),
+    [profile],
+  );
+
+  const buildArchetype = useMemo(() => {
+    const mainName = data?.skills[0] ?? profile.skills[0]?.mainSkill ?? null;
+    return detectBuildArchetype(
+      profile,
+      mainName ? { mainSkill: { name: mainName, level: null, supports: 0 }, coherentDamage: [], supporting: [] } : null,
+    );
+  }, [profile, data?.skills]);
+
+  const optionalPaths = useMemo(() => {
+    if (!data || !classGraph || !start || data.allocated.length === 0) return [];
+    return buildOptionalTreePaths({
+      graph: classGraph,
+      allocated: new Set(data.allocated),
+      start,
+      profile,
+      archetype: buildArchetype,
+      worstResist: profileResistGap,
+      lang,
+      maxPoints: 12,
+    });
+  }, [data, classGraph, start, profile, buildArchetype, profileResistGap, lang]);
+
   // Lo que gana cada paso se mide con su camino desde el árbol de hoy (el
   // segundo paso de las reglas cuenta desde el primero): así se pueden comparar.
   const ownPaths = useMemo(
@@ -786,11 +830,13 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
     [data, graph, start],
   );
   const candidates = useMemo(
-    () =>
-      data
+    () => [
+      ...(data
         ? [...data.offence, ...(data.defence ? [data.defence] : [])].map((step) => ({ id: step.key, path: ownPaths?.get(step.key) ?? step.path }))
-        : [],
-    [data, ownPaths],
+        : []),
+      ...optionalPaths.map((opt) => ({ id: opt.candidateId, path: opt.path })),
+    ],
+    [data, ownPaths, optionalPaths],
   );
   const pobProfile = useMemo(
     () =>
@@ -844,9 +890,6 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
   }, [current.result, draft]);
 
   const gains = useMemo(() => exploreGains(current.result?.analysis ?? null), [current.result]);
-
-  // Con los números de PoB2, primero lo que más daño da por punto.
-  const classGraph = useMemo(() => (graph && classTree ? { ...graph, data: classTree } : graph), [graph, classTree]);
 
   useEffect(() => {
     if (!onPobSnapshot) return;
@@ -1026,11 +1069,16 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
     if (!data) return [];
     const list = ordered.steps.map((step, index) => ({ key: step.key, path: step.path, label: String(index + 1) }));
     if (defence.step) list.push({ key: defence.step.key, path: defence.step.path, label: lang === "es" ? "Defensa" : "Defence" });
-    if (pickPreview && !list.some((step) => step.key === pickPreview.key)) {
+    const activeOpt = activeOptionalPathId ? optionalPaths.find((opt) => opt.id === activeOptionalPathId) ?? null : null;
+    if (activeOpt && activeOpt.targetKeys.length > 0) {
+      const targetKey = activeOpt.targetKeys[activeOpt.targetKeys.length - 1]!;
+      const letter = activeOpt.id === "core_damage" ? "A" : activeOpt.id === "speed_feel" ? "B" : "C";
+      list.push({ key: targetKey, path: activeOpt.path, label: letter });
+    } else if (pickPreview && !list.some((step) => step.key === pickPreview.key)) {
       list.push({ key: pickPreview.key, path: pickPreview.path, label: t.pob });
     }
     return list;
-  }, [data, ordered, defence, lang, pickPreview, t.pob]);
+  }, [data, ordered, defence, lang, activeOptionalPathId, optionalPaths, pickPreview, t.pob]);
 
   const localRead = useMemo(
     () => (classGraph ? readAllocated(classGraph, savedRefs, profile.characterClass) : null),
@@ -1513,6 +1561,89 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
                 </Fold>
               )}
               <p className="text-xs text-muted-foreground">{t.rules}</p>
+              {optionalPaths.length > 0 && (
+                <div className="mt-1 rounded-lg border border-border/70 bg-secondary/20 p-3" data-testid="arbol-caminos-opcionales">
+                  <p className="text-sm font-semibold text-foreground">{t.optionalPathsTitle}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t.optionalPathsHelp}</p>
+                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {optionalPaths.map((opt) => {
+                      const active = activeOptionalPathId === opt.id;
+                      const measured = stepPob.get(opt.candidateId) ?? null;
+                      const fmt = new Intl.NumberFormat(lang === "es" ? "es-ES" : "en-GB", {
+                        maximumFractionDigits: 1,
+                        signDisplay: "always",
+                      });
+                      const worstResKey = profileResistGap?.worst ?? null;
+                      const resDelta = worstResKey && measured ? measured.resists[worstResKey] : 0;
+                      const badgeLabel = opt.id === "core_damage" ? "A" : opt.id === "speed_feel" ? "B" : "C";
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            if (active) {
+                              setActiveOptionalPathId(null);
+                              return;
+                            }
+                            setPickPreview(null);
+                            setActiveOptionalPathId(opt.id);
+                            setMapOpen(true);
+                            const lastKey = opt.targetKeys[opt.targetKeys.length - 1];
+                            if (lastKey) show(lastKey);
+                          }}
+                          aria-pressed={active}
+                          data-testid={`arbol-camino-${opt.id}`}
+                          className={cn(
+                            "flex min-w-0 flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors",
+                            active
+                              ? "border-primary bg-primary/15 text-foreground"
+                              : "border-border bg-card/80 text-foreground hover:border-primary/50 hover:bg-card",
+                          )}
+                        >
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 text-sm font-semibold">
+                              <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[11px] font-bold text-primary">
+                                {badgeLabel}
+                              </span>
+                              <span>{opt.title}</span>
+                            </span>
+                            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                              {t.optionalPathPoints(opt.points)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{opt.subtitle}</p>
+                          <p className="text-xs font-medium text-foreground/90">{opt.targetNames.join(" + ")}</p>
+                          {measured && (
+                            <div className="mt-0.5 flex flex-wrap gap-1">
+                              {measured.damage !== null && Math.abs(measured.damage) >= 0.5 && (
+                                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-300">
+                                  {t.pobDamage(fmt.format(measured.damage))}
+                                </span>
+                              )}
+                              {measured.defence !== null && Math.abs(measured.defence) >= 0.5 && (
+                                <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-300">
+                                  {t.pobDefence(fmt.format(measured.defence))}
+                                </span>
+                              )}
+                              {worstResKey && resDelta >= 1 && (
+                                <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-200">
+                                  {t.optionalPathRes(
+                                    (lang === "es" ? RESISTANCE_LABELS : RESISTANCE_LABELS_EN)[worstResKey],
+                                    fmt.format(resDelta),
+                                  )}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          <span className="mt-auto pt-1 text-[11px] font-medium text-primary">
+                            {active ? t.optionalPathActive : t.optionalPathShow}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </>
           )}
 

@@ -48,6 +48,8 @@ export interface PobRequest {
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a este número de puntos. */
   explorePoints?: number;
+  /** Auditar el impacto real de cada asistencia equipada en la habilidad principal. */
+  auditEquippedSupports?: boolean;
   /** Simular gemas de asistencia candidatas en el grupo principal. */
   supports?: PobSupportCandidate[];
 }
@@ -72,6 +74,7 @@ function run(request: PobRequest, data: LoadedPobData, lane: string): Promise<Po
     xml: configurePobXmlForSimulation(built.xml, request.profile),
     candidates: request.candidates ?? [],
     ...(request.explorePoints ? { explore: { maxPoints: request.explorePoints } } : {}),
+    ...(request.auditEquippedSupports ? { auditEquippedSupports: true } : {}),
     ...(request.supports && request.supports.length > 0 ? { supports: request.supports } : {}),
   };
   const key = JSON.stringify(args);

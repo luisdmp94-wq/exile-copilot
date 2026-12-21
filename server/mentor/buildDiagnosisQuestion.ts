@@ -114,6 +114,13 @@ function formatDiagnosisAnswer(
         : `Posibles puntos gratis en tu árbol (${snap.redundantLoops.length} bucle${snap.redundantLoops.length === 1 ? "" : "s"} que puedes devolver sin desconectar nada): ${names}.`,
     );
   }
+  if (snap.synergies.tips.length > 0) {
+    const tipLines = snap.synergies.tips.slice(0, 2).map((tip) => `• ${tip.title}: ${tip.summary}`);
+    const header = en
+      ? `Key synergies for your ${snap.synergies.archetypeLabel} build:`
+      : `Claves para tu build de ${snap.synergies.archetypeLabel}:`;
+    details.push(`${header}\n${tipLines.join("\n")}`);
+  }
   if (snap.priorities.length > 0) {
     details.push(snap.priorities.map((p) => `• ${p.title}: ${p.detail}`).join("\n"));
   }

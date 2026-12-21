@@ -58,12 +58,20 @@ export interface PobSupportCandidate {
   id: string;
   /** Nombre exacto en inglés que conoce PoB2 (sin «Support»). */
   name: string;
+  /** Si se indica, sustituye temporalmente esta asistencia equipada (nombre en inglés de PoB2). */
+  replace?: string;
 }
 
 export interface PobSupportResult {
   id: string;
   name: string;
+  replace?: string;
   after: PobSummary;
+}
+
+export interface PobEquippedSupportResult {
+  name: string;
+  afterWithout: PobSummary;
 }
 
 export interface PobAnalyseArgs {
@@ -71,6 +79,8 @@ export interface PobAnalyseArgs {
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a como mucho `maxPoints` puntos. */
   explore?: { maxPoints: number };
+  /** Si es true, mide el impacto real de cada asistencia equipada en la habilidad principal. */
+  auditEquippedSupports?: boolean;
   /** Simular gemas de asistencia candidatas en el grupo principal. */
   supports?: PobSupportCandidate[];
 }
@@ -91,6 +101,7 @@ export interface PobAnalysis {
   unsupported: Array<{ item: string; line: string }>;
   candidates: Array<{ id: string; points: number; after: PobSummary }>;
   explore: Array<{ id: string; points: number; path: string[]; after: PobSummary }>;
+  equippedSupports?: PobEquippedSupportResult[];
   supports?: PobSupportResult[];
   scanned?: number;
 }

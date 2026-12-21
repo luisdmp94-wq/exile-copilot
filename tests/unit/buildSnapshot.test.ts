@@ -62,6 +62,10 @@ describe("foto completa de la build y diagnóstico unificado", () => {
     expect(snap.skills.stray.map((s) => s.name)).not.toContain("Flecha de enredaderas");
     expect(snap.mainGemsBehind.map((g) => g.name)).not.toContain("Contagio");
     expect(snap.priorities.map((p) => p.id)).toEqual(["resist", "support", "weapon"]);
+    expect(snap.synergies.archetype).toBe("poison_bow");
+    expect(snap.synergies.tips.some((tip) => tip.id === "poison-stack-limit")).toBe(true);
+    expect(snap.supportCandidates.length).toBeGreaterThan(0);
+    expect(snap.equippedMainSupports.length).toBeGreaterThanOrEqual(1);
   });
 
   it("detecta bucles redundantes reales en el árbol oficial sin marcar nodos necesarios", () => {

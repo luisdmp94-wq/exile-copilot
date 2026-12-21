@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Gem, LayoutDashboard, MessageSquareText, Network, Sparkles } from "lucide-react";
+import { ArrowRightLeft, ChevronDown, Gem, LayoutDashboard, Lightbulb, MessageSquareText, Network, Sparkles } from "lucide-react";
 import { analyzeBuildSnapshot, type BuildSnapshot, type LivePobSnapshot } from "@shared/buildSnapshot.js";
 import type { CharacterProfile } from "@shared/domain.js";
 import type { PassiveTreeData } from "@shared/passiveTree.js";
+import { buildSwapCandidates, formatDpsGain, summarizeSupportChanges } from "@shared/pobSupportRanking.js";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { loadPassiveGraph } from "@/lib/passiveTreeData";
 import { texts, useLang, useText } from "@/i18n/lang";
+import { pobClient, pobOptedIn, rememberPobOptIn } from "@/pob/pobClient";
+import { usePobAnalysis, usePobData, type PobRequest } from "@/pob/usePob";
 
 const TEXT = texts(
   {
@@ -22,6 +25,18 @@ const TEXT = texts(
     askMentor: "Preguntar al Mentor",
     pobLive: (dps: string) => `PoB2: ${dps} DPS`,
     pobTip: "Abre el árbol o las asistencias para sumar los % reales de PoB2.",
+    swapsTitle: (skill: string) => `Cambios en asistencias (${skill})`,
+    swapsButton: "Medir cambios con PoB2",
+    swapsBusy: "Midiendo tus asistencias con PoB2…",
+    swapsSwap: (oldName: string, newName: string) => `Cambia «${oldName}» por «${newName}»`,
+    swapsWasUtility: "(ahora es utilidad/limpieza)",
+    swapsAdd: (name: string) => `Añade «${name}» (si tienes hueco libre)`,
+    swapsGain: (gain: string) => `${gain} daño`,
+    swapsZeroUtility: (names: string) => `0 % en daño directo: ${names} (utilidad o limpieza).`,
+    swapsZeroCheck: (names: string) => `0 % en daño directo: ${names} (revisa si la necesitas).`,
+    swapsGood: "Tus asistencias actuales ya rinden bien según PoB2.",
+    synergiesTitle: (label: string) => `Claves para tu build de ${label}`,
+    synergiesMore: "Ver detalle",
   },
   {
     title: "Your build snapshot",
@@ -36,6 +51,18 @@ const TEXT = texts(
     askMentor: "Ask the Mentor",
     pobLive: (dps: string) => `PoB2: ${dps} DPS`,
     pobTip: "Open the tree or supports card to include live PoB2 DPS %.",
+    swapsTitle: (skill: string) => `Support swaps (${skill})`,
+    swapsButton: "Measure swaps with PoB2",
+    swapsBusy: "Measuring your supports with PoB2…",
+    swapsSwap: (oldName: string, newName: string) => `Swap “${oldName}” for “${newName}”`,
+    swapsWasUtility: "(currently utility/clear)",
+    swapsAdd: (name: string) => `Add “${name}” (if you have a free socket)`,
+    swapsGain: (gain: string) => `${gain} damage`,
+    swapsZeroUtility: (names: string) => `0% direct DPS: ${names} (utility or clear).`,
+    swapsZeroCheck: (names: string) => `0% direct DPS: ${names} (worth double-checking).`,
+    swapsGood: "Your current supports already perform well in PoB2.",
+    synergiesTitle: (label: string) => `Key tips for your ${label} build`,
+    synergiesMore: "More detail",
   },
 );
 
@@ -48,10 +75,9 @@ interface BuildSnapshotCardProps {
 }
 
 /**
- * Foto única de la build (21-12-2026): une habilidad principal, habilidades que
- * sobran, bucles gratis del árbol y números vivos de PoB2 en 3 prioridades
- * claras, sin muros de texto. Se alimenta del servidor (`/api/advice/build-snapshot`)
- * para usar el mismo catálogo completo de gemas y árbol que el Mentor.
+ * Foto única de la build (21-12-2026): une habilidad principal, cambios
+ * directos de asistencias medidos con PoB2, claves/sinergias reales del
+ * arquetipo, bucles gratis del árbol y habilidades sueltas en un solo sitio.
  */
 export function BuildSnapshotCard({
   profile,
@@ -64,6 +90,7 @@ export function BuildSnapshotCard({
   const { lang } = useLang();
   const [treeData, setTreeData] = useState<PassiveTreeData | null>(null);
   const [serverSnapshot, setServerSnapshot] = useState<{ key: string; data: BuildSnapshot } | null>(null);
+  const [pobAuditEnabled, setPobAuditEnabled] = useState(() => pobOptedIn());
 
   const hasPassives = profile.passives.allocated.length >= 4;
   useEffect(() => {
@@ -126,15 +153,73 @@ export function BuildSnapshotCard({
 
   const snapshot = serverSnapshot?.key === requestKey ? serverSnapshot.data : localSnapshot;
 
+  // Auditoría directa de asistencias equipadas + swaps con PoB2 (sin formularios).
+  const canAuditSupports =
+    Boolean(snapshot.skills.mainSkill) &&
+    (snapshot.supportCandidates.length > 0 || snapshot.equippedMainSupports.length > 0);
+  const { data: pobData } = usePobData(pobAuditEnabled && canAuditSupports);
+
+  const swapCandidates = useMemo(() => {
+    if (!pobData || snapshot.supportCandidates.length === 0) return [];
+    const equippedNames = snapshot.equippedMainSupports.map((s) => s.nameEn ?? s.name);
+    return buildSwapCandidates({
+      candidateOptions: snapshot.supportCandidates,
+      equippedPobNames: equippedNames,
+      pobData,
+    });
+  }, [pobData, snapshot.supportCandidates, snapshot.equippedMainSupports]);
+
+  const swapRequest: PobRequest | null = useMemo(() => {
+    if (!pobAuditEnabled || !snapshot.skills.mainSkill || !pobData) return null;
+    if (swapCandidates.length === 0 && snapshot.equippedMainSupports.length === 0) return null;
+    return {
+      profile,
+      mainSkill: snapshot.skills.mainSkill.name,
+      auditEquippedSupports: true,
+      supports: swapCandidates,
+    };
+  }, [pobAuditEnabled, profile, snapshot.skills.mainSkill, snapshot.equippedMainSupports.length, pobData, swapCandidates]);
+
+  const swapAnalysis = usePobAnalysis(swapRequest, pobAuditEnabled && swapRequest !== null, 0, "snapshot-swaps");
+
+  const supportChanges = useMemo(() => {
+    if (!swapAnalysis.result?.analysis || swapAnalysis.stale) return null;
+    const candidateDisplayById = new Map<string, string>();
+    for (const cand of snapshot.supportCandidates) {
+      candidateDisplayById.set(cand.name, cand.name);
+      if (cand.nameEn) candidateDisplayById.set(cand.nameEn, cand.name);
+    }
+    const equippedDisplayByEnName = new Map<string, string>();
+    for (const eq of snapshot.equippedMainSupports) {
+      if (eq.nameEn) equippedDisplayByEnName.set(eq.nameEn.toLowerCase(), eq.name);
+      equippedDisplayByEnName.set(eq.name.toLowerCase(), eq.name);
+    }
+    return summarizeSupportChanges({
+      pob: swapAnalysis.result.analysis,
+      candidateDisplayById,
+      equippedDisplayByEnName,
+    });
+  }, [swapAnalysis.result, swapAnalysis.stale, snapshot.supportCandidates, snapshot.equippedMainSupports]);
+
   // Si el personaje aún no tiene habilidades ni equipo ni PoB2, no ocupa sitio.
   if (profile.skills.length === 0 && profile.items.length === 0 && !pobSnapshot) return null;
 
+  const effectiveDps = snapshot.pobDps ?? (supportChanges ? Math.round(supportChanges.baseDps) : null);
   const dpsLabel =
-    snapshot.pobDps !== null
+    effectiveDps !== null
       ? lang === "en"
-        ? Math.round(snapshot.pobDps).toLocaleString("en-US")
-        : Math.round(snapshot.pobDps).toLocaleString("es-ES")
+        ? Math.round(effectiveDps).toLocaleString("en-US")
+        : Math.round(effectiveDps).toLocaleString("es-ES")
       : null;
+
+  const startSupportAudit = () => {
+    rememberPobOptIn();
+    setPobAuditEnabled(true);
+    pobClient.start();
+  };
+
+  const zeroUtility = supportChanges?.zeroDpsEquipped.filter((item) => item.isUtilityLike) ?? [];
+  const zeroCheck = supportChanges?.zeroDpsEquipped.filter((item) => !item.isUtilityLike) ?? [];
 
   const actionButton = (target: "tree" | "gems" | "mentor" | "gear") => {
     if (target === "tree") {
@@ -230,6 +315,95 @@ export function BuildSnapshotCard({
         </ol>
       ) : (
         <p className="mt-2.5 text-sm text-muted-foreground">{t.noPriorities}</p>
+      )}
+
+      {/* Cambios directos en gemas de asistencia (medidos por PoB2) */}
+      {canAuditSupports && snapshot.skills.mainSkill && (
+        <div className="mt-3 min-w-0 rounded-lg border border-border/70 bg-secondary/20 p-3" data-testid="snapshot-cambios-asistencias">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex min-w-0 items-center gap-1.5 break-words text-sm font-semibold text-foreground">
+              <ArrowRightLeft className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0">{t.swapsTitle(snapshot.skills.mainSkill.name)}</span>
+            </p>
+            {!pobAuditEnabled && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={startSupportAudit}
+                className="h-auto max-w-full whitespace-normal py-1.5 text-left"
+                data-testid="snapshot-medir-asistencias"
+              >
+                <Sparkles className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                <span>{t.swapsButton}</span>
+              </Button>
+            )}
+          </div>
+          {pobAuditEnabled && !supportChanges && swapAnalysis.busy && (
+            <p className="mt-1.5 text-xs text-muted-foreground">{t.swapsBusy}</p>
+          )}
+          {supportChanges && (
+            <div className="mt-2 space-y-1.5">
+              {supportChanges.bestSwaps.map((swap) => (
+                <p key={`${swap.replaceName}->${swap.withName}`} className="flex flex-wrap items-center gap-1.5 text-xs text-foreground">
+                  <span className="font-medium">{t.swapsSwap(swap.replaceDisplayName, swap.withDisplayName)}</span>
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-300">
+                    {t.swapsGain(formatDpsGain(swap.dpsGainPct, lang))}
+                  </span>
+                  {swap.replaceWasUtility && <span className="text-muted-foreground">{t.swapsWasUtility}</span>}
+                </p>
+              ))}
+              {supportChanges.bestAdd && (
+                <p className="flex flex-wrap items-center gap-1.5 text-xs text-foreground">
+                  <span className="font-medium">{t.swapsAdd(supportChanges.bestAdd.displayName)}</span>
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-300">
+                    {t.swapsGain(formatDpsGain(supportChanges.bestAdd.dpsGainPct, lang))}
+                  </span>
+                </p>
+              )}
+              {supportChanges.bestSwaps.length === 0 && !supportChanges.bestAdd && (
+                <p className="text-xs text-muted-foreground">{t.swapsGood}</p>
+              )}
+              {zeroUtility.length > 0 && (
+                <p className="text-[11px] text-muted-foreground">
+                  {t.swapsZeroUtility(zeroUtility.map((item) => item.displayName).join(", "))}
+                </p>
+              )}
+              {zeroCheck.length > 0 && (
+                <p className="text-[11px] text-amber-200/90">
+                  {t.swapsZeroCheck(zeroCheck.map((item) => item.displayName).join(", "))}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Sinergias y mecánicas clave reales del arquetipo */}
+      {snapshot.synergies.tips.length > 0 && (
+        <div className="mt-3 min-w-0 rounded-lg border border-border/70 bg-secondary/15 p-3" data-testid="snapshot-sinergias">
+          <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground">
+            <Lightbulb className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
+            <span className="min-w-0 break-words">{t.synergiesTitle(snapshot.synergies.archetypeLabel)}</span>
+          </p>
+          <ul className="mt-2 space-y-2">
+            {snapshot.synergies.tips.map((tip) => (
+              <li key={tip.id} className="text-xs">
+                <p className="font-medium text-foreground">{tip.title}</p>
+                <p className="text-muted-foreground">{tip.summary}</p>
+                <details className="group mt-0.5">
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[11px] text-primary hover:underline">
+                    <ChevronDown className="size-3 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    {t.synergiesMore}
+                  </summary>
+                  <p className="mt-1 whitespace-pre-line pl-4 text-[11px] leading-relaxed text-muted-foreground">
+                    {tip.detail}
+                  </p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {(snapshot.redundantLoops.length > 0 || snapshot.skills.stray.length > 0) && (
