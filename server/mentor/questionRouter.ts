@@ -43,6 +43,7 @@ export const ROUTE_TOPICS = [
   "compare_items",
   "why_dying",
   "lacks_damage",
+  "skill_speed",
   "next_improvement",
   // Las preguntas del primer día (plan de lanzamiento, paso 3): sus reglas
   // están en `firstDayQuestions.ts` y `skillChoiceQuestions.ts`.
@@ -127,7 +128,8 @@ TEMAS:
 - shield_or_two_handed: escudo o arma a dos manos. Solo esa duda: otras dudas de arma son "weapon_choice".
 - compare_items: cuál de dos piezas de equipo es mejor, o si cambiarse la que lleva por otra.
 - why_dying: muere mucho o aguanta poco, sin preguntar por algo de arriba.
-- lacks_damage: hace poco daño o los enemigos tardan en morir, sin nombrar una habilidad concreta.
+- lacks_damage: hace poco daño o los enemigos tardan en morir, sin preguntar por velocidad de ataque o lanzamiento ni nombrar una habilidad concreta.
+- skill_speed: quiere atacar, disparar o lanzar habilidades más rápido, o pregunta por velocidad de ataque, velocidad de lanzamiento o velocidad de habilidades (no velocidad de movimiento).
 - next_improvement: qué mejorar primero en su personaje, en general.
 - class_choice: qué clase elegir para empezar, cuál es mejor o más fácil, o qué clases hay.
 - newcomer: acaba de empezar a jugar y pregunta por dónde empezar o qué hacer primero, sin preguntar por algo de arriba.
@@ -166,6 +168,10 @@ const UNDERSTOOD: Record<Exclude<RouteTopic, "none">, { es: string; en: string }
   compare_items: { es: "Entiendo que quieres comparar dos piezas.", en: "I take it you want to compare two items." },
   why_dying: { es: "Entiendo que mueres demasiado.", en: "I take it you're dying too much." },
   lacks_damage: { es: "Entiendo que te falta daño.", en: "I take it you lack damage." },
+  skill_speed: {
+    es: "Entiendo que preguntas cómo atacar o lanzar tus habilidades más rápido.",
+    en: "I take it you're asking how to attack or cast your skills faster.",
+  },
   next_improvement: { es: "Entiendo que preguntas qué mejorar ahora.", en: "I take it you're asking what to improve now." },
   class_choice: { es: "Entiendo que preguntas qué clase elegir.", en: "I take it you're asking which class to pick." },
   newcomer: { es: "Entiendo que acabas de empezar y preguntas por dónde seguir.", en: "I take it you've just started and ask where to begin." },
@@ -346,6 +352,8 @@ export function routedQuestion(
       return to("why_dying", "por que muero");
     case "lacks_damage":
       return to("lacks_damage", "me falta dano");
+    case "skill_speed":
+      return to("skill_speed", "como ataco o lanzo mis habilidades mas rapido");
     case "next_improvement":
       return to("next_improvement", "que mejoro primero");
     // Primer día: la pregunta tal como la reconoce su regla (las de `primerDiaPreguntas.ts`).

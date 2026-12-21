@@ -84,6 +84,7 @@ import {
 } from "./firstDayQuestions.js";
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
+import { answerSpeedQuestion } from "./speedQuestion.js";
 import { answerChaosQuestion, answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
@@ -2073,6 +2074,14 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const manaAnswer = answerManaQuestion(deps.gems ?? null, deps.tree?.tree ?? null, normalizedQuestion, options.profile, lang);
     if (manaAnswer !== null) return verbatimAnswer(options, normalizedQuestion, manaAnswer);
+  }
+
+  // «Me falta velocidad de ataque», «¿para lanzar mis habilidades más rápido?»:
+  // separa ataques (velocidad de ataque / de habilidades) de hechizos (velocidad
+  // de lanzamiento / de habilidades) usando las gemas reales del personaje.
+  if (options.intentHint === undefined) {
+    const speedAnswer = answerSpeedQuestion(deps.gems ?? null, deps.tree?.tree ?? null, normalizedQuestion, options.profile, lang);
+    if (speedAnswer !== null) return verbatimAnswer(options, normalizedQuestion, speedAnswer);
   }
 
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
