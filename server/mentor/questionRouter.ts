@@ -44,6 +44,7 @@ export const ROUTE_TOPICS = [
   "why_dying",
   "lacks_damage",
   "skill_speed",
+  "build_diagnosis",
   "next_improvement",
   // Las preguntas del primer día (plan de lanzamiento, paso 3): sus reglas
   // están en `firstDayQuestions.ts` y `skillChoiceQuestions.ts`.
@@ -130,6 +131,7 @@ TEMAS:
 - why_dying: muere mucho o aguanta poco, sin preguntar por algo de arriba.
 - lacks_damage: hace poco daño o los enemigos tardan en morir, sin preguntar por velocidad de ataque o lanzamiento ni nombrar una habilidad concreta.
 - skill_speed: quiere atacar, disparar o lanzar habilidades más rápido, o pregunta por velocidad de ataque, velocidad de lanzamiento o velocidad de habilidades (no velocidad de movimiento).
+- build_diagnosis: pide revisar o arreglar su build entera, saber qué habilidades o puntos del árbol le sobran o si está mal armado su personaje.
 - next_improvement: qué mejorar primero en su personaje, en general.
 - class_choice: qué clase elegir para empezar, cuál es mejor o más fácil, o qué clases hay.
 - newcomer: acaba de empezar a jugar y pregunta por dónde empezar o qué hacer primero, sin preguntar por algo de arriba.
@@ -171,6 +173,10 @@ const UNDERSTOOD: Record<Exclude<RouteTopic, "none">, { es: string; en: string }
   skill_speed: {
     es: "Entiendo que preguntas cómo atacar o lanzar tus habilidades más rápido.",
     en: "I take it you're asking how to attack or cast your skills faster.",
+  },
+  build_diagnosis: {
+    es: "Entiendo que quieres una revisión completa de tu build.",
+    en: "I take it you want a full review of your build.",
   },
   next_improvement: { es: "Entiendo que preguntas qué mejorar ahora.", en: "I take it you're asking what to improve now." },
   class_choice: { es: "Entiendo que preguntas qué clase elegir.", en: "I take it you're asking which class to pick." },
@@ -354,6 +360,8 @@ export function routedQuestion(
       return to("lacks_damage", "me falta dano");
     case "skill_speed":
       return to("skill_speed", "como ataco o lanzo mis habilidades mas rapido");
+    case "build_diagnosis":
+      return to("build_diagnosis", "revisa mi build");
     case "next_improvement":
       return to("next_improvement", "que mejoro primero");
     // Primer día: la pregunta tal como la reconoce su regla (las de `primerDiaPreguntas.ts`).

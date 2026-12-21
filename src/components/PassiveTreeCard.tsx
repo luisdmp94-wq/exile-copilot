@@ -243,6 +243,12 @@ interface PassiveTreeCardProps {
   onChooseSkill: (name: string) => Promise<boolean>;
   /** Guarda el árbol marcado a mano. */
   onSavePassives: (refs: string[], attributeChoices: Record<string, Attribute>, treeVersion: string | null) => Promise<boolean>;
+  /** Comparte la foto viva de PoB2 (DPS y mejor notable cercano) con el resumen y el Mentor. */
+  onPobSnapshot?: (snapshot: {
+    mainSkill: string | null;
+    dps: number | null;
+    bestPassive: { name: string; points: number; dpsGainPct: number | null; ehpGainPct: number | null } | null;
+  }) => void;
 }
 
 function joinNames(names: string[], lang: "es" | "en"): string {
@@ -508,7 +514,7 @@ async function deflate(text: string): Promise<Uint8Array> {
  * marcado a mano aquí), los próximos notables (reglas, sin IA), el árbol
  * oficial dibujado, un editor como el de PoB y los números de PoB2.
  */
-export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePassives }: PassiveTreeCardProps) {
+export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePassives, onPobSnapshot }: PassiveTreeCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const request = useMemo(() => treeRequestFromProfile(profile, lang), [profile, lang]);
@@ -841,6 +847,51 @@ export function PassiveTreeCard({ profile, onPasteCode, onChooseSkill, onSavePas
 
   // Con los números de PoB2, primero lo que más daño da por punto.
   const classGraph = useMemo(() => (graph && classTree ? { ...graph, data: classTree } : graph), [graph, classTree]);
+
+  useEffect(() => {
+    if (!onPobSnapshot) return;
+    const analysis = current.result?.analysis;
+    if (!analysis || current.stale || draft) return;
+    const dps = damageOf(analysis.main);
+    let bestPassive: { name: string; points: number; dpsGainPct: number | null; ehpGainPct: number | null } | null = null;
+    let bestScore = 0;
+    for (const step of data?.offence ?? []) {
+      const sp = stepPob.get(step.key);
+      if (!sp || sp.damage === null || sp.points <= 0) continue;
+      const perPoint = sp.damage / sp.points;
+      if (perPoint > bestScore) {
+        bestScore = perPoint;
+        bestPassive = {
+          name: step.name,
+          points: sp.points,
+          dpsGainPct: Math.round(sp.damage * 10) / 10,
+          ehpGainPct: sp.defence !== null ? Math.round(sp.defence * 10) / 10 : null,
+        };
+      }
+    }
+    if (!bestPassive && classGraph) {
+      for (const [key, gain] of gains.entries()) {
+        if (gain.damage <= 0 || gain.points <= 0) continue;
+        const perPoint = gain.damage / gain.points;
+        if (perPoint > bestScore) {
+          const node = classGraph.data.nodes[key];
+          if (!node) continue;
+          bestScore = perPoint;
+          bestPassive = {
+            name: nodeName(node, lang),
+            points: gain.points,
+            dpsGainPct: Math.round(gain.damage * 10) / 10,
+            ehpGainPct: Math.round(gain.defence * 10) / 10,
+          };
+        }
+      }
+    }
+    onPobSnapshot({
+      mainSkill: analysis.skill.name ?? current.result?.mainSkill ?? null,
+      dps: dps > 0 ? Math.round(dps) : null,
+      bestPassive,
+    });
+  }, [onPobSnapshot, current.result, current.stale, draft, data?.offence, stepPob, gains, classGraph, lang]);
   // La versión del árbol: la dice el consejo o, sin él (tarjeta vacía, editando), el árbol ya cargado.
   const shownVersion = data?.tree.version ?? graph?.data.source.commitMessage ?? null;
   const previewFamily = isPreviewTree(shownVersion) ? (treeVersionFamily(shownVersion) ?? "") : null;

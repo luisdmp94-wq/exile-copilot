@@ -79,7 +79,9 @@ import { OpenCaseRecommendation } from "@/components/OpenCaseRecommendation";
 import { ExpedienteSection } from "@/sections/ExpedienteSection";
 import { PassiveTreeCard } from "@/components/PassiveTreeCard";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
+import { BuildSnapshotCard } from "@/components/BuildSnapshotCard";
 import { CharacterGuideCard } from "@/components/CharacterGuideCard";
+import type { LivePobSnapshot } from "@shared/buildSnapshot.js";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { characterActOf } from "@/lib/resumePoint";
 import { CharacterStrip } from "@/components/CharacterStrip";
@@ -685,6 +687,50 @@ export default function App() {
   const [quickCompleting, setQuickCompleting] = useState(false);
   // «Monta tu build», dentro de «Guía de tu personaje»: plegado hasta que se pide.
   const [buildOpen, setBuildOpen] = useState(false);
+  const [pobSnapshotByProfile, setPobSnapshotByProfile] = useState<Record<string, LivePobSnapshot>>({});
+  const updatePobTreeSnapshot = (
+    profileId: string,
+    snap: { mainSkill: string | null; dps: number | null; bestPassive: LivePobSnapshot["bestPassive"] },
+  ) => {
+    setPobSnapshotByProfile((prev) => {
+      const existing = prev[profileId];
+      if (
+        existing &&
+        existing.mainSkill === snap.mainSkill &&
+        existing.dps === snap.dps &&
+        JSON.stringify(existing.bestPassive) === JSON.stringify(snap.bestPassive)
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [profileId]: {
+          mainSkill: snap.mainSkill,
+          dps: snap.dps,
+          bestPassive: snap.bestPassive,
+          bestSupport: existing?.bestSupport ?? null,
+        },
+      };
+    });
+  };
+  const updatePobSupportBest = (
+    profileId: string,
+    bestSupport: LivePobSnapshot["bestSupport"],
+  ) => {
+    setPobSnapshotByProfile((prev) => {
+      const existing = prev[profileId];
+      if (existing && JSON.stringify(existing.bestSupport) === JSON.stringify(bestSupport)) return prev;
+      return {
+        ...prev,
+        [profileId]: {
+          mainSkill: existing?.mainSkill ?? null,
+          dps: existing?.dps ?? null,
+          bestPassive: existing?.bestPassive ?? null,
+          bestSupport,
+        },
+      };
+    });
+  };
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
   /** «Añadir equipo» se abrió desde un hueco del juego de armas 2. */
   const [gearSecondSet, setGearSecondSet] = useState(false);
@@ -787,6 +833,7 @@ export default function App() {
     [],
   );
   const character = useCharacter(characterOptions);
+  const currentPobSnapshot = character.profile ? (pobSnapshotByProfile[character.profile.id] ?? null) : null;
   // Solo guardamos la copia de sesión de /api/health y /api/meta cuando existe
   // un personaje recordado: así tras «Borrar todos mis datos» la visita nueva
   // no recrea ninguna clave `exile-copilot:*` en local ni en sesión.
@@ -1077,6 +1124,7 @@ export default function App() {
           sessionActive:
             characterJournal?.session !== null && characterJournal?.session !== undefined,
           lastAction: null,
+          pobSnapshot: currentPobSnapshot,
         }
       : undefined;
   const currentMentorInputsKey = engineProfile
@@ -2002,6 +2050,7 @@ export default function App() {
       },
       sessionActive: characterJournal?.session !== null && characterJournal?.session !== undefined,
       lastAction: characterJournal?.primaryEntry?.nextAction ?? null,
+      pobSnapshot: currentPobSnapshot,
     };
 
     // Sin equipo, el servidor contesta solo lo que es del juego; elegir una
@@ -2703,6 +2752,18 @@ export default function App() {
                   />
                 )}
 
+                {character.profile && (
+                  <div className={cn(wornItemCount === 0 ? "order-1" : "order-1", "lg:col-span-2")}>
+                    <BuildSnapshotCard
+                      profile={character.profile}
+                      pobSnapshot={currentPobSnapshot}
+                      onSeeTree={seeTree}
+                      onSeeGems={openGemAdvisor}
+                      onAskMentor={askMentorQuickQuestion}
+                    />
+                  </div>
+                )}
+
                 {/* Expediente: equipo, memoria de la build y acceso al editor. */}
                 {/* Sin equipo, en móvil va antes lo que ya puede decirle la web
                     que una cuadrícula de ranuras vacías. */}
@@ -2765,6 +2826,7 @@ export default function App() {
                         onPasteCode={() => openEditor(false, "pob")}
                         onChooseSkill={(name) => character.putSkillsFirst([name])}
                         onSavePassives={character.savePassives}
+                        onPobSnapshot={(snap) => updatePobTreeSnapshot(engineProfile.id, snap)}
                       />
                     </div>
                   )}
@@ -3091,6 +3153,9 @@ export default function App() {
                   setQuickCreateOpen(true);
                 }}
                 onOwnSupport={(skillName, supportName) => void character.rememberSupport(skillName, supportName)}
+                onPobSupportBest={(best) => {
+                  if (character.profile) updatePobSupportBest(character.profile.id, best);
+                }}
                 onOpenCharacterGuide={openCharacterGuide}
                 onOpenBuildConfigurator={openBuildConfigurator}
                 patch={character.profile?.patch || activePatchId || "desconocido"}

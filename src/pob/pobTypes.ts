@@ -53,11 +53,26 @@ export interface PobCandidate {
   path: string[];
 }
 
+export interface PobSupportCandidate {
+  /** Identificador estable (nombre en español/inglés mostrado en la tarjeta). */
+  id: string;
+  /** Nombre exacto en inglés que conoce PoB2 (sin «Support»). */
+  name: string;
+}
+
+export interface PobSupportResult {
+  id: string;
+  name: string;
+  after: PobSummary;
+}
+
 export interface PobAnalyseArgs {
   xml: string;
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a como mucho `maxPoints` puntos. */
   explore?: { maxPoints: number };
+  /** Simular gemas de asistencia candidatas en el grupo principal. */
+  supports?: PobSupportCandidate[];
 }
 
 export interface PobGroup {
@@ -76,5 +91,6 @@ export interface PobAnalysis {
   unsupported: Array<{ item: string; line: string }>;
   candidates: Array<{ id: string; points: number; after: PobSummary }>;
   explore: Array<{ id: string; points: number; path: string[]; after: PobSummary }>;
+  supports?: PobSupportResult[];
   scanned?: number;
 }

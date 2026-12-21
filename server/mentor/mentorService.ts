@@ -85,6 +85,7 @@ import {
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
 import { answerSpeedQuestion } from "./speedQuestion.js";
+import { answerBuildDiagnosisQuestion, answerSmartDamageDiagnosis } from "./buildDiagnosisQuestion.js";
 import { answerChaosQuestion, answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
@@ -1069,6 +1070,7 @@ function sanitizeEnvelope(
     },
     sessionActive: envelope.sessionActive,
     lastAction: null, // No authoritative state available
+    pobSnapshot: envelope.pobSnapshot ?? null,
   };
 }
 
@@ -2084,6 +2086,20 @@ async function buildAnswer(
     if (speedAnswer !== null) return verbatimAnswer(options, normalizedQuestion, speedAnswer);
   }
 
+  // «Revisa mi build», «¿qué me sobra?», «¿tengo puntos en bucle?»: usa la
+  // misma foto completa que BuildSnapshotCard y el pobSnapshot vivo si está.
+  if (options.intentHint === undefined) {
+    const diagnosis = answerBuildDiagnosisQuestion(
+      deps.gems ?? null,
+      deps.tree?.tree ?? null,
+      normalizedQuestion,
+      options.profile,
+      options.contextEnvelope?.pobSnapshot ?? null,
+      lang,
+    );
+    if (diagnosis !== null) return verbatimAnswer(options, normalizedQuestion, diagnosis);
+  }
+
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
   // subir resistencias, defensas, frascos, fin de campaña, monedas, oro,
   // comercio y novedades de un parche. Textos del juego y guías de la web.
@@ -2289,6 +2305,16 @@ async function buildAnswer(
     options.intentHint === undefined &&
     !result.recommendations.some((candidate) => DAMAGE_RECOMMENDATION_IDS.has(candidate.id))
   ) {
+    // Si hay PoB2 vivo, habilidades sueltas o bucles gratis en el árbol,
+    // contesta el diagnóstico unificado (sin mandar subir habilidades olvidadas).
+    const smart = answerSmartDamageDiagnosis(
+      deps.gems ?? null,
+      deps.tree?.tree ?? null,
+      options.profile,
+      options.contextEnvelope?.pobSnapshot ?? null,
+      lang,
+    );
+    if (smart !== null) return verbatimAnswer(options, normalizedQuestion, smart);
     // Tal cual: al redactarla, la IA ponía el punto «2.» antes del «1.» y se
     // comía el título de la lista (5-12-2026, la arquera de Luis en la web).
     const reviewed = deps.gems ? answerDamageQuestion(deps.gems, options.profile, lang) : null;

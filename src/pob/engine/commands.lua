@@ -398,6 +398,7 @@ function pobAnalyse(argsText)
 
   autoConfigureSimulation()
   local base, carrierInfo = selectDotStatSetIfApplicable()
+  local dotStatSetIdx = carrierInfo and carrierInfo.gem.statSet and carrierInfo.gem.statSet[carrierInfo.effectId] or nil
   local skillName, skillLevel = mainSkillName()
   local result = {
     main = summarise(base),
@@ -467,6 +468,70 @@ function pobAnalyse(argsText)
     for idx, entry in ipairs(result.explore) do
       local okC, cOut = pcall(carrierCalc, { addNodes = exploreSets[idx] }, false, nil, true)
       if okC and cOut then addCarrierHit(entry.after, cOut) end
+    end
+  end
+
+  -- Simulación de gemas de asistencia candidatas sobre la habilidad principal.
+  if type(args.supports) == "table" and #args.supports > 0 then
+    local group = build.skillsTab and build.skillsTab.socketGroupList and build.skillsTab.socketGroupList[build.mainSocketGroup]
+    if group and type(group.gemList) == "table" then
+      local supportByName = {}
+      for _, gem in pairs((build.data and build.data.gems) or {}) do
+        if gem and gem.grantedEffect and gem.grantedEffect.support and gem.name then
+          supportByName[gem.name] = gem
+          supportByName[gem.name:lower()] = gem
+        end
+      end
+      local existing = {}
+      for _, gem in ipairs(group.gemList) do
+        if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect and gem.gemData.grantedEffect.support and gem.gemData.name then
+          existing[gem.gemData.name:lower()] = true
+        end
+      end
+      result.supports = {}
+      local limit = math.min(#args.supports, 24)
+      for i = 1, limit do
+        local cand = args.supports[i]
+        local wanted = cand and cand.name or ""
+        local gemData = supportByName[wanted] or supportByName[wanted:lower()]
+        if gemData and not existing[gemData.name:lower()] then
+          local synthetic = {
+            gemData = gemData,
+            gemId = gemData.gameId,
+            variantId = gemData.variantId,
+            nameSpec = gemData.name,
+            level = 1,
+            quality = 0,
+            enabled = true,
+            enableGlobal1 = true,
+            enableGlobal2 = true,
+            fromItem = false,
+          }
+          group.gemList[#group.gemList + 1] = synthetic
+          pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
+          if carrierInfo and dotStatSetIdx then
+            carrierInfo.gem.statSet[carrierInfo.effectId] = dotStatSetIdx
+            carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = dotStatSetIdx
+          end
+          local okS = pcall(function() build.calcsTab:BuildOutput() end)
+          if okS and build.calcsTab.mainOutput then
+            local after = summarise(build.calcsTab.mainOutput)
+            if carrierInfo then
+              carrierInfo.gem.statSet[carrierInfo.effectId] = 1
+              carrierInfo.gem.statSetCalcs[carrierInfo.effectId] = 1
+              pcall(function() build.calcsTab:BuildOutput() end)
+              addCarrierHit(after, build.calcsTab.mainOutput)
+            end
+            result.supports[#result.supports + 1] = {
+              id = tostring(cand.id or wanted),
+              name = wanted,
+              after = after,
+            }
+          end
+          table.remove(group.gemList)
+          pcall(function() build.skillsTab:ProcessSocketGroup(group) end)
+        end
+      end
     end
   end
 

@@ -4,7 +4,7 @@ import { configurePobXmlForSimulation } from "@shared/pobAutoConfig.js";
 import { pobXmlForProfile, type PobXmlNotes } from "@shared/pobBuild.js";
 import { pobClient, PobSupersededError, type PobStatus } from "./pobClient";
 import { loadPobData, type LoadedPobData } from "./pobData";
-import type { PobAnalysis, PobCandidate } from "./pobTypes";
+import type { PobAnalysis, PobCandidate, PobSupportCandidate } from "./pobTypes";
 
 export function usePobStatus(): PobStatus {
   return useSyncExternalStore(
@@ -48,6 +48,8 @@ export interface PobRequest {
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a este número de puntos. */
   explorePoints?: number;
+  /** Simular gemas de asistencia candidatas en el grupo principal. */
+  supports?: PobSupportCandidate[];
 }
 
 export interface PobResult {
@@ -70,6 +72,7 @@ function run(request: PobRequest, data: LoadedPobData, lane: string): Promise<Po
     xml: configurePobXmlForSimulation(built.xml, request.profile),
     candidates: request.candidates ?? [],
     ...(request.explorePoints ? { explore: { maxPoints: request.explorePoints } } : {}),
+    ...(request.supports && request.supports.length > 0 ? { supports: request.supports } : {}),
   };
   const key = JSON.stringify(args);
   let promise = cache.get(key);

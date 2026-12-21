@@ -11,6 +11,9 @@ import { api, getErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { quoted, texts, useLang, useText } from "@/i18n/lang";
 import { displayProfileValue } from "@/lib/format";
+import { pobOptedIn, rememberPobOptIn } from "@/pob/pobClient";
+import { usePobAnalysis, usePobData, type PobRequest } from "@/pob/usePob";
+import { formatDpsGain, rankSupportsWithPob, toPobSupportCandidates } from "@shared/pobSupportRanking.js";
 
 const STORAGE_KEY = "exile-copilot:asistencia";
 const MAX_SKILLS = 8;
@@ -129,6 +132,12 @@ const TEXT = texts(
       `${count === 1 ? "Te sobra 1 gema" : `Te sobran ${count} gemas`}: no te quedan huecos donde quepan. Guárdalas; no caducan.`,
     unknown: (names: string) => `No conozco ${names}. Escríbelas como salen en el juego en español.`,
     aiRoleMany: "El reparto es de las reglas; la IA solo explica el porqué.",
+    pobMeasure: "Medir daño real con PoB2",
+    pobCalculating: "Calculando % real con PoB2…",
+    pobGain: (gain: string) => `PoB2: ${gain} daño`,
+    pobPickedByDps: "Elegida por mayor daño real en PoB2.",
+    pobUtilityGroup: (count: number) => `Utilidad / limpieza (${count})`,
+    pobError: "PoB2 no pudo calcular estas asistencias ahora; te muestro las reglas.",
   },
   {
     attributes: { Int: "Intelligence", Des: "Dexterity", Fue: "Strength" },
@@ -228,6 +237,12 @@ const TEXT = texts(
       `${count === 1 ? "1 gem is left over" : `${count} gems are left over`}: there are no slots where they fit. Keep them; they don't expire.`,
     unknown: (names: string) => `I don't know ${names}. Write them as the game shows them.`,
     aiRoleMany: "The rules decide the split; the AI only explains why.",
+    pobMeasure: "Measure real DPS with PoB2",
+    pobCalculating: "Calculating real DPS with PoB2…",
+    pobGain: (gain: string) => `PoB2: ${gain} DPS`,
+    pobPickedByDps: "Top pick by real DPS gain in PoB2.",
+    pobUtilityGroup: (count: number) => `Utility / clear (${count})`,
+    pobError: "PoB2 couldn't simulate these supports right now; showing rule picks.",
   },
 );
 type GemText = (typeof TEXT)["es"];
@@ -366,6 +381,8 @@ interface GemAdvisorCardProps {
   onCreateCharacter?: () => void;
   /** Apunta en el personaje cargado que esa habilidad ya lleva esa asistencia. */
   onOwnSupport?: (skillName: string, supportName: string) => void;
+  /** Comparte la mejor asistencia medida en PoB2 con el resumen y el Mentor. */
+  onPobSupportBest?: (best: { skill: string; name: string; dpsGainPct: number } | null) => void;
 }
 
 /**
@@ -374,7 +391,7 @@ interface GemAdvisorCardProps {
  * datos del juego y, si hay IA, elige y lo explica. Con un personaje cargado
  * usa su build: arquetipo, lo marcado como core o descartado y sus habilidades.
  */
-export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnSupport }: GemAdvisorCardProps) {
+export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnSupport, onPobSupportBest }: GemAdvisorCardProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   const [remembered] = useState(readRemembered);
@@ -560,6 +577,74 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
   };
 
   const pick = answer?.recommended ?? null;
+  const [pobAsked, setPobAsked] = useState(false);
+  const pobEnabled = Boolean(character && (pobAsked || pobOptedIn() || Boolean(character.pobImport?.xml)));
+
+  const allOneOptions = useMemo<SupportAdviceOption[]>(() => {
+    if (!answer) return [];
+    const list: SupportAdviceOption[] = [];
+    if (answer.recommended) list.push(answer.recommended);
+    for (const alt of answer.alternatives) list.push(alt);
+    return list;
+  }, [answer]);
+
+  const { data: pobData } = usePobData(pobEnabled && mode === "one" && allOneOptions.length > 0);
+  const pobSupportCandidates = useMemo(
+    () => (pobData && allOneOptions.length > 0 ? toPobSupportCandidates(allOneOptions, pobData, 16) : []),
+    [pobData, allOneOptions],
+  );
+  const pobRequest = useMemo<PobRequest | null>(() => {
+    if (!character || !answer || mode !== "one" || pobSupportCandidates.length === 0) return null;
+    return {
+      profile: character,
+      mainSkill: answer.skill.name,
+      supports: pobSupportCandidates,
+    };
+  }, [character, answer, mode, pobSupportCandidates]);
+
+  const pobAnalysis = usePobAnalysis(
+    pobRequest,
+    pobEnabled && mode === "one" && pobSupportCandidates.length > 0,
+    0,
+    "gems",
+  );
+
+  const ranked = useMemo(() => {
+    if (!pobAnalysis.result || pobAnalysis.stale || allOneOptions.length === 0) return null;
+    return rankSupportsWithPob(allOneOptions, pobAnalysis.result.analysis);
+  }, [pobAnalysis.result, pobAnalysis.stale, allOneOptions]);
+
+  const topDamage = ranked && ranked.damage.length > 0 ? ranked.damage[0] : null;
+  const displayedPick: (SupportAdviceOption & { reason?: string; dpsGainPct?: number }) | null = topDamage
+    ? {
+        ...topDamage.option,
+        reason:
+          pick && pick.name === topDamage.option.name
+            ? pick.reason
+            : t.pobPickedByDps,
+        dpsGainPct: topDamage.dpsGainPct,
+      }
+    : pick;
+  const displayedDamageAlts = topDamage ? ranked!.damage.slice(1) : [];
+  const displayedUtility = topDamage
+    ? ranked!.utility
+    : answer
+      ? answer.alternatives.map((option) => ({ option, dpsGainPct: null as number | null }))
+      : [];
+  const totalAlts = displayedDamageAlts.length + displayedUtility.length;
+
+  useEffect(() => {
+    if (!onPobSupportBest) return;
+    if (!answer || !topDamage) {
+      onPobSupportBest(null);
+      return;
+    }
+    onPobSupportBest({
+      skill: answer.skill.name,
+      name: topDamage.option.name,
+      dpsGainPct: Math.round(topDamage.dpsGainPct * 10) / 10,
+    });
+  }, [onPobSupportBest, answer, topDamage]);
 
   return (
     <section
@@ -952,47 +1037,107 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
               )}
             </div>
           )}
-          {pick ? (
+          {displayedPick ? (
             <>
-              <p className="text-base font-semibold text-foreground" data-testid="asistencia-elegida">
-                {t.inSkill} {answer.skill.name}
-                {t.put}{" "}
-                <span className="text-primary">
-                  <GameIcon name={pick.name} />
-                  {pick.name}
-                </span>
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground/90">{pick.reason}</p>
-              <OptionDetails option={pick} t={t} />
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-base font-semibold text-foreground" data-testid="asistencia-elegida">
+                  {t.inSkill} {answer.skill.name}
+                  {t.put}{" "}
+                  <span className="text-primary">
+                    <GameIcon name={displayedPick.name} />
+                    {displayedPick.name}
+                  </span>
+                </p>
+                {typeof displayedPick.dpsGainPct === "number" && (
+                  <span
+                    className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-emerald-300"
+                    data-testid="asistencia-pob-ganancia"
+                  >
+                    {t.pobGain(formatDpsGain(displayedPick.dpsGainPct, lang))}
+                  </span>
+                )}
+              </div>
+              {character && !pobEnabled && allOneOptions.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => {
+                    rememberPobOptIn();
+                    setPobAsked(true);
+                  }}
+                  data-testid="asistencia-medir-pob"
+                >
+                  {t.pobMeasure}
+                </Button>
+              )}
+              {pobEnabled && pobAnalysis.busy && pobSupportCandidates.length > 0 && (
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="asistencia-pob-calculando">
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  {t.pobCalculating}
+                </p>
+              )}
+              {pobEnabled && pobAnalysis.error && (
+                <p className="mt-1 text-xs text-amber-200">{t.pobError}</p>
+              )}
+              {displayedPick.reason && (
+                <p className="mt-1 text-sm leading-relaxed text-foreground/90">{displayedPick.reason}</p>
+              )}
+              <OptionDetails option={displayedPick} t={t} />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="mt-2"
                 disabled={busy}
-                onClick={() => void askOne(alreadyOwned(answer.skill.name, pick.name))}
+                onClick={() => void askOne(alreadyOwned(answer.skill.name, displayedPick.name))}
                 data-testid="asistencia-ya-la-tengo"
               >
                 {t.alreadyHave}
               </Button>
-              {answer.alternatives.length > 0 && (
+              {totalAlts > 0 && (
                 <details className="group mt-3">
                   <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                     <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-                    {t.others(answer.alternatives.length)}
+                    {t.others(totalAlts)}
                   </summary>
                   <ul className="mt-2 space-y-1.5 text-sm" data-testid="asistencia-otras">
-                    {answer.alternatives.map((option) => (
-                      <li key={option.name}>
+                    {displayedDamageAlts.map((entry) => (
+                      <li key={entry.option.name}>
                         <span className="font-semibold text-foreground">
-                          <GameIcon name={option.name} />
-                          {option.name}
+                          <GameIcon name={entry.option.name} />
+                          {entry.option.name}
                         </span>{" "}
-                        <span className="text-xs text-muted-foreground">({t.attributeLower[option.attribute]})</span>
-                        <span className="block text-muted-foreground">{option.effects[0] ?? option.description}</span>
+                        <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-300">
+                          {t.pobGain(formatDpsGain(entry.dpsGainPct, lang))}
+                        </span>{" "}
+                        <span className="text-xs text-muted-foreground">({t.attributeLower[entry.option.attribute]})</span>
+                        <span className="block text-muted-foreground">{entry.option.effects[0] ?? entry.option.description}</span>
                       </li>
                     ))}
                   </ul>
+                  {displayedUtility.length > 0 && (
+                    <div className="mt-3" data-testid="asistencia-utilidad">
+                      {topDamage && (
+                        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t.pobUtilityGroup(displayedUtility.length)}
+                        </p>
+                      )}
+                      <ul className="space-y-1.5 text-sm">
+                        {displayedUtility.map((entry) => (
+                          <li key={entry.option.name}>
+                            <span className="font-semibold text-foreground">
+                              <GameIcon name={entry.option.name} />
+                              {entry.option.name}
+                            </span>{" "}
+                            <span className="text-xs text-muted-foreground">({t.attributeLower[entry.option.attribute]})</span>
+                            <span className="block text-muted-foreground">{entry.option.effects[0] ?? entry.option.description}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </details>
               )}
             </>
