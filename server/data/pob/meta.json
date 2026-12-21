@@ -1,10 +1,10 @@
 {
   "repository": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
-  "commit": "bad4982d1ea62cfdaab8c7ddc50628cd16ce2f81",
-  "commitDate": "2026-12-15T20:13:23-06:00",
-  "pobVersion": "0.26.0",
+  "commit": "4ca8cb203a5220c38c9be970bf7124c62391b790",
+  "commitDate": "2026-12-20T17:17:44-06:00",
+  "pobVersion": "0.27.0",
   "treeVersion": "1_0",
-  "generatedAt": "2026-12-16",
-  "files": 1274,
-  "bytes": 38419537
+  "generatedAt": "2026-12-21",
+  "files": 1277,
+  "bytes": 39712721
 }

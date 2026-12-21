@@ -1,7 +1,7 @@
 {
- "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4.3: tabla Mods (dominio de objetos, prefijos y sufijos con peso), etiquetas de BaseItemTypes y de las plantillas .it, y frases de Data/StatDescriptions/stat_descriptions.csd",
- "patch": "1.0.0.4.3",
- "generatedAt": "2026-12-16T12:55:49.126Z",
+ "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.5.3: tabla Mods (dominio de objetos, prefijos y sufijos con peso), etiquetas de BaseItemTypes y de las plantillas .it, y frases de Data/StatDescriptions/stat_descriptions.csd",
+ "patch": "1.0.0.5.3",
+ "generatedAt": "2026-12-21T19:37:01.661Z",
  "classes": {
   "Ring": {
    "tags": [

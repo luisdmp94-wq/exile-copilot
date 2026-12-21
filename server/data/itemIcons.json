@@ -1,11 +1,11 @@
 {
-  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4.3 para el nombre en español",
+  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.5.3 para el nombre en español",
   "sourceUrl": "https://poe.ninja/poe2/api/economy/exchange/current/overview",
   "imageHost": "https://web.poecdn.com",
-  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.4.3: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
+  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.5.3: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
   "artHost": "https://image.ggpk.exposed",
-  "patch": "1.0.0.4.3",
-  "fetchedAt": "2026-12-16",
+  "patch": "1.0.0.5.3",
+  "fetchedAt": "2026-12-21",
   "icons": [
     {
       "en": "Adaptive Catalyst",

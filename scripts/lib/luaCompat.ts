@@ -7,6 +7,7 @@
  *   a?.b  a?.[k]  a?.:m()        acceso que da nil si `a` es nil
  *   |a, b| -> expr               función corta
  *   local _ENV = nil             no hace nada en LuaJIT; en Lua 5.2 apaga las globales
+ *   const x = expr               variable local constante en el LuaJIT de PoB2 → local x = expr
  *
  * La web corre PoB2 en Lua 5.2 (WebAssembly), así que al empaquetarlo se
  * reescribe a Lua estándar. Las líneas se conservan: un error de PoB2 apunta a
@@ -280,7 +281,7 @@ interface Edit {
   text: string;
 }
 
-const NEEDS_WORK = /(\+|-|\*|\/|\.\.|%|\^)=|\bcontinue\b|\?\.|->|local _ENV = nil/;
+const NEEDS_WORK = /(\+|-|\*|\/|\.\.|%|\^)=|\bcontinue\b|\bconst\b|\?\.|->|local _ENV = nil/;
 
 /** Código de PoB2 → Lua 5.2 estándar, y cuántos cambios ha hecho. */
 export function toStandardLua(source: string): { code: string; changes: number } {
@@ -353,9 +354,16 @@ export function toStandardLua(source: string): { code: string; changes: number }
       }
       continue;
     }
-    if (token.type !== "name" || token.v !== "continue") continue;
+    if (token.type !== "name") continue;
     const previous = tokens[i - 1];
     const next = tokens[i + 1];
+    if (token.v === "const") {
+      if (next?.type === "name" && startsStatement(previous, token.start)) {
+        edits.push({ start: token.start, end: token.end, text: "local" });
+      }
+      continue;
+    }
+    if (token.v !== "continue") continue;
     if (previous?.v === "goto" || previous?.v === "::" || next?.v === "::") continue;
     if (!startsStatement(previous, token.start) || !endsStatement(next, token.end)) continue;
     let target: Block | null = null;

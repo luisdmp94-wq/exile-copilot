@@ -61,6 +61,14 @@ describe("el Lua de PoB2 → Lua 5.2", () => {
     expect(rewrite("local _ENV = nil -- blocking globals")).toBe("local _ENV_luajit = nil -- blocking globals");
   });
 
+  it("`const` al principio de sentencia pasa a `local`, sin tocar campos ni textos", () => {
+    expect(rewrite("const base = skillModList:Sum('BASE')")).toBe("local base = skillModList:Sum('BASE')");
+    expect(rewrite("const inc, more = calcLib.mods()")).toBe("local inc, more = calcLib.mods()");
+    expect(rewrite('local s = "const x = 1"\n-- const y = 2\nlocal v = t.const')).toBe(
+      'local s = "const x = 1"\n-- const y = 2\nlocal v = t.const',
+    );
+  });
+
   it("no cambia comentarios ni textos, y conserva las líneas", () => {
     const code = ['-- x += 1 en un comentario', 'local s = "a += b ?. c"', "--[[ continue ]]", "x += 2"].join("\n");
     const out = rewrite(code);
