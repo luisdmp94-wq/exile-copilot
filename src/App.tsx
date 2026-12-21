@@ -2723,6 +2723,18 @@ export default function App() {
                 </div>
 
                 {character.profile && (
+                  <div className="order-1 lg:col-span-2">
+                    <BuildSnapshotCard
+                      profile={character.profile}
+                      pobSnapshot={currentPobSnapshot}
+                      onSeeTree={seeTree}
+                      onSeeGems={openGemAdvisor}
+                      onAskMentor={askMentorQuickQuestion}
+                    />
+                  </div>
+                )}
+
+                {character.profile && (
                   <CharacterGuideCard
                     // Sin equipo (quien empieza, o quien entra desde el móvil) va arriba: es su
                     // entrada. Con equipo va justo debajo del caso (aligerar, 7-12-2026: es el
@@ -2750,18 +2762,6 @@ export default function App() {
                       else openGemAdvisor();
                     }}
                   />
-                )}
-
-                {character.profile && (
-                  <div className={cn(wornItemCount === 0 ? "order-1" : "order-1", "lg:col-span-2")}>
-                    <BuildSnapshotCard
-                      profile={character.profile}
-                      pobSnapshot={currentPobSnapshot}
-                      onSeeTree={seeTree}
-                      onSeeGems={openGemAdvisor}
-                      onAskMentor={askMentorQuickQuestion}
-                    />
-                  </div>
                 )}
 
                 {/* Expediente: equipo, memoria de la build y acceso al editor. */}

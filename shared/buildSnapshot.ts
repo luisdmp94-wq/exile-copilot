@@ -14,13 +14,16 @@
  * Módulo puro: corre igual en el navegador (`BuildSnapshotCard`) y en el
  * servidor (`server/mentor/buildDiagnosisQuestion.ts`). Sin IA ni red.
  */
+import { z } from "zod";
 import {
+  CharacterProfileSchema,
   RESISTANCE_LABELS,
   RESISTANCE_LABELS_EN,
   countsForAdvice,
   readCharacterLevel,
   type CharacterProfile,
 } from "./domain.js";
+import { PobContextSnapshotSchema } from "./mentorContext.js";
 import {
   worstElementalResistGap,
   type ElementalResistGap,
@@ -618,3 +621,89 @@ export function analyzeBuildSnapshot(params: {
     priorities: priorities.slice(0, 3),
   };
 }
+
+export const BuildSnapshotRequestSchema = z.strictObject({
+  profile: CharacterProfileSchema,
+  pobSnapshot: PobContextSnapshotSchema.nullable().optional(),
+  lang: z.enum(["es", "en"]).optional(),
+});
+export type BuildSnapshotRequest = z.infer<typeof BuildSnapshotRequestSchema>;
+
+const ClassifiedSkillSchema = z.object({
+  name: z.string(),
+  level: z.number().nullable(),
+  supports: z.number(),
+  reason: z.string(),
+});
+
+const RedundantTreeLoopSchema = z.object({
+  id: z.string(),
+  nameEs: z.string(),
+  nameEn: z.string(),
+});
+
+const ElementalResistKindSchema = z.enum(["fire", "cold", "lightning"]);
+
+const BuildPrioritySchema = z.object({
+  id: z.enum(["resist", "support", "gems", "weapon", "passive", "cleanup"]),
+  title: z.string(),
+  detail: z.string(),
+  badge: z.string().nullable(),
+  target: z.enum(["tree", "gems", "mentor", "gear"]),
+});
+
+export const BuildSnapshotResponseSchema = z.object({
+  skills: z.object({
+    mainSkill: ClassifiedSkillSchema.nullable(),
+    coherentDamage: z.array(ClassifiedSkillSchema),
+    supporting: z.array(ClassifiedSkillSchema),
+    stray: z.array(ClassifiedSkillSchema),
+  }),
+  redundantLoops: z.array(RedundantTreeLoopSchema),
+  worstResist: z
+    .object({
+      worst: ElementalResistKindSchema,
+      value: z.number(),
+      floor: z.number(),
+      deficit: z.number(),
+      negative: z.boolean(),
+      deficits: z.object({
+        fire: z.number().optional(),
+        cold: z.number().optional(),
+        lightning: z.number().optional(),
+      }),
+    })
+    .nullable(),
+  weaponGap: z
+    .object({
+      level: z.number(),
+      weaponLevel: z.number(),
+      behind: z.number(),
+      name: z.string(),
+    })
+    .nullable(),
+  mainGemsBehind: z.array(
+    z.object({
+      name: z.string(),
+      current: z.number(),
+      max: z.number(),
+    }),
+  ),
+  pobDps: z.number().nullable(),
+  pobBestPassive: z
+    .object({
+      name: z.string(),
+      points: z.number(),
+      dpsGainPct: z.number().nullable(),
+      ehpGainPct: z.number().nullable(),
+    })
+    .nullable(),
+  pobBestSupport: z
+    .object({
+      skill: z.string(),
+      name: z.string(),
+      dpsGainPct: z.number(),
+    })
+    .nullable(),
+  priorities: z.array(BuildPrioritySchema),
+});

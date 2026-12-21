@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Gem, LayoutDashboard, MessageSquareText, Network, Sparkles } from "lucide-react";
-import { analyzeBuildSnapshot, type LivePobSnapshot } from "@shared/buildSnapshot.js";
+import { analyzeBuildSnapshot, type BuildSnapshot, type LivePobSnapshot } from "@shared/buildSnapshot.js";
 import type { CharacterProfile } from "@shared/domain.js";
 import type { PassiveTreeData } from "@shared/passiveTree.js";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import { loadPassiveGraph } from "@/lib/passiveTreeData";
 import { texts, useLang, useText } from "@/i18n/lang";
 
@@ -49,7 +50,8 @@ interface BuildSnapshotCardProps {
 /**
  * Foto única de la build (21-12-2026): une habilidad principal, habilidades que
  * sobran, bucles gratis del árbol y números vivos de PoB2 en 3 prioridades
- * claras, sin muros de texto.
+ * claras, sin muros de texto. Se alimenta del servidor (`/api/advice/build-snapshot`)
+ * para usar el mismo catálogo completo de gemas y árbol que el Mentor.
  */
 export function BuildSnapshotCard({
   profile,
@@ -61,6 +63,7 @@ export function BuildSnapshotCard({
   const t = useText(TEXT);
   const { lang } = useLang();
   const [treeData, setTreeData] = useState<PassiveTreeData | null>(null);
+  const [serverSnapshot, setServerSnapshot] = useState<{ key: string; data: BuildSnapshot } | null>(null);
 
   const hasPassives = profile.passives.allocated.length >= 4;
   useEffect(() => {
@@ -78,7 +81,39 @@ export function BuildSnapshotCard({
     };
   }, [hasPassives, profile.id]);
 
-  const snapshot = useMemo(
+  const requestKey = useMemo(
+    () =>
+      JSON.stringify([
+        profile.id,
+        profile.level,
+        profile.characterClass,
+        profile.resistances,
+        profile.skills,
+        profile.items.map((item) => [item.id, item.slot, item.itemLevel]),
+        profile.passives.allocated.length,
+        pobSnapshot,
+        lang,
+      ]),
+    [profile, pobSnapshot, lang],
+  );
+
+  useEffect(() => {
+    if (profile.skills.length === 0 && profile.items.length === 0 && !pobSnapshot) return;
+    let cancelled = false;
+    api
+      .buildSnapshot({ profile, pobSnapshot, lang })
+      .then((data) => {
+        if (!cancelled) setServerSnapshot({ key: requestKey, data });
+      })
+      .catch(() => {
+        // Si el servidor no responde, queda el cálculo local de respaldo.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const localSnapshot = useMemo(
     () =>
       analyzeBuildSnapshot({
         profile,
@@ -88,6 +123,8 @@ export function BuildSnapshotCard({
       }),
     [profile, treeData, pobSnapshot, lang],
   );
+
+  const snapshot = serverSnapshot?.key === requestKey ? serverSnapshot.data : localSnapshot;
 
   // Si el personaje aún no tiene habilidades ni equipo ni PoB2, no ocupa sitio.
   if (profile.skills.length === 0 && profile.items.length === 0 && !pobSnapshot) return null;
@@ -132,7 +169,7 @@ export function BuildSnapshotCard({
 
   return (
     <section
-      className="superficie-panel p-4 sm:p-5"
+      className="superficie-panel border border-primary/40 p-4 sm:p-5"
       aria-labelledby="build-snapshot-titulo"
       data-testid="build-snapshot-card"
     >
@@ -143,7 +180,10 @@ export function BuildSnapshotCard({
             {t.title}
           </h2>
           {snapshot.skills.mainSkill && (
-            <span className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs font-medium text-foreground">
+            <span
+              className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs font-medium text-foreground"
+              data-testid="snapshot-principal"
+            >
               {t.mainSkill} {snapshot.skills.mainSkill.name}
             </span>
           )}
@@ -226,6 +266,27 @@ export function BuildSnapshotCard({
           )}
         </div>
       )}
+
+      <div className="mt-3 flex flex-wrap gap-2 border-t border-border/50 pt-2.5" data-testid="snapshot-accesos">
+        <Button type="button" size="sm" variant="secondary" onClick={onSeeGems} data-testid="snapshot-acceso-gemas">
+          <Gem className="size-3.5" aria-hidden="true" />
+          {t.openGems}
+        </Button>
+        <Button type="button" size="sm" variant="secondary" onClick={onSeeTree} data-testid="snapshot-acceso-arbol">
+          <Network className="size-3.5" aria-hidden="true" />
+          {t.openTree}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() => onAskMentor(lang === "en" ? "review my build" : "revisa mi build")}
+          data-testid="snapshot-acceso-mentor"
+        >
+          <MessageSquareText className="size-3.5" aria-hidden="true" />
+          {t.askMentor}
+        </Button>
+      </div>
     </section>
   );
 }

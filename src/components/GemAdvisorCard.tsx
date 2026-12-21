@@ -437,6 +437,12 @@ export function GemAdvisorCard({ profile, buildMemory, onCreateCharacter, onOwnS
    */
   const ownedSupports = characterSkills.flatMap((item) => item.supports);
 
+  useEffect(() => {
+    if (skill.trim() === "" && characterSkills.length > 0) {
+      setSkill(characterSkills[0]!.name);
+    }
+  }, [characterSkills, skill]);
+
   const loadCharacterSkills = () => {
     setMySkills(characterSkills.map((item) => item.name));
     setSocketed([...new Set(characterSkills.flatMap((item) => item.supports))].join(", "));

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { itemToSpanish, withSpanishRareNames, type ItemTranslations } from "../shared/itemTranslation.js";
 import { pobContentDigests } from "../shared/pobBuild.js";
+import { BuildSnapshotRequestSchema, analyzeBuildSnapshot } from "../shared/buildSnapshot.js";
 import { ZodError } from "zod";
 import {
   ExportBuildRequestSchema,
@@ -941,6 +942,27 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       const body = PassiveTreeAdviceRequestSchema.parse(req.body);
       // Quien empieza de cero ve el camino de su clase sin decir antes su habilidad.
       res.json(advisePassiveTree(treeKnowledge, body, { classStarters: true }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /advice/build-snapshot — foto completa de la build con catálogo real
+  // de gemas y árbol oficial del servidor (coincide 100 % con el Mentor).
+  app.post("/advice/build-snapshot", guidanceLimiter, (req, res, next) => {
+    try {
+      const body = BuildSnapshotRequestSchema.parse(req.body);
+      const lang = body.lang ?? "es";
+      res.json(
+        analyzeBuildSnapshot({
+          profile: body.profile,
+          gems: gemData,
+          tree: treeKnowledge.tree,
+          pobSnapshot: body.pobSnapshot ?? null,
+          lang,
+          enLocale: gemLocale.entries,
+        }),
+      );
     } catch (err) {
       next(err);
     }
