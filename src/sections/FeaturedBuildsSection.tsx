@@ -50,6 +50,7 @@ const TEXT = texts(
     retry: "Reintentar",
     verified: "Verificada",
     limit: "Límite:",
+    howToPlay: "Cómo se juega, paso a paso",
     useAsTarget: "Usar como objetivo",
     isTarget: "Es tu objetivo",
     yourClass: "Tu clase",
@@ -92,6 +93,7 @@ const TEXT = texts(
     retry: "Try again",
     verified: "Verified",
     limit: "Limit:",
+    howToPlay: "How to play it, step by step",
     useAsTarget: "Use as target",
     isTarget: "It's your target",
     yourClass: "Your class",
@@ -335,6 +337,32 @@ export function FeaturedBuildsSection({
                     </p>
                     <p className="text-sm leading-relaxed text-muted-foreground">{build.whyFeatured}</p>
                     <p className="text-xs text-amber-200/80">{t.limit} {build.caveats[0]}</p>
+                    {build.playGuide && (
+                      <details
+                        className="group/guide rounded-md border border-border/70 bg-background/35"
+                        data-testid="featured-build-guide"
+                      >
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                          {t.howToPlay}
+                          <ChevronDown
+                            className="size-4 shrink-0 text-muted-foreground transition-transform group-open/guide:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <div className="space-y-4 border-t border-border/60 px-3 py-3">
+                          {build.playGuide.map((stage) => (
+                            <div key={stage.title}>
+                              <h4 className="text-sm font-semibold text-primary">{stage.title}</h4>
+                              <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+                                {stage.steps.map((step) => (
+                                  <li key={step}>{step}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"

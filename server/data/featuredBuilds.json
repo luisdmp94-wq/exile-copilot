@@ -595,6 +595,57 @@
         "resistencia al hielo",
         "resistencia al rayo"
       ],
+      "playGuide": [
+        {
+          "title": "La idea",
+          "steps": [
+            "Te escondes, atacas desde el sigilo y pegas mucho más fuerte: eso es emboscar.",
+            "Tus habilidades acumulan oscuridad, y al emboscar la gastas para hacer más daño.",
+            "Al final de la campaña llega Eclipse: mientras dura, todos tus ataques cuentan como hechos desde el sigilo."
+          ]
+        },
+        {
+          "title": "Acto 1",
+          "steps": [
+            "Empieza con Ocultación y después Golpe de víbora. En la playa, el herido suelta una daga: lleva dos cuanto antes.",
+            "Con la gema de nivel 3 del Rey del Óxido coge Filo de la noche. Desde ahí es tu ataque para limpiar.",
+            "Con la primera gema de nivel 5 coge Asalto sombrío: es el ataque para jefes.",
+            "Con la primera gema de espíritu, Hoja dentada."
+          ]
+        },
+        {
+          "title": "Qué botones pulsar",
+          "steps": [
+            "Grupos: Ocultación y luego Filo de la noche. Si matas a alguien, Ocultación vuelve a estar lista.",
+            "Jefes: Filo de la noche, Ocultación, tres veces Cuchillos etéreos y Asalto sombrío hasta que caiga."
+          ]
+        },
+        {
+          "title": "Actos 2 y 3",
+          "steps": [
+            "Haz la primera prueba de ascendencia antes del jefe del acto 2. Lo seguro es First Blood, que te da Acechador sangriento.",
+            "Con la gema de nivel 7 coge Extracción de sombras: úsala con lo que sobreviva a Filo de la noche.",
+            "Cuando llegues a 60 de espíritu, cambia Hoja dentada por Trato sombrío, que regenera oscuridad con los críticos.",
+            "Sube las gemas en este orden: Filo de la noche, Asalto sombrío, Cuchillos etéreos y Ocultación."
+          ]
+        },
+        {
+          "title": "Del acto 4 a los mapas",
+          "steps": [
+            "La primera gema de nivel 13 (pide nivel 52) es para Eclipse. Se carga al ganar oscuridad.",
+            "Con Eclipse listo contra un jefe: Asalto sombrío hasta tener todas las sombras, Eclipse y Filo de la noche sin parar.",
+            "En mapas la guía cambia varias gemas y pasivas: sigue la pestaña de tu etapa en la fuente."
+          ]
+        },
+        {
+          "title": "Equipo",
+          "steps": [
+            "Las dagas mandan. Busca daño físico aumentado, y daño de rayo o físico añadido. Si dejas de matar, mira primero las dagas.",
+            "Botas con velocidad de movimiento. Anillos y guantes con daño añadido a los ataques.",
+            "En la campaña, armadura o armadura con escudo de energía: la evasión sola protege poco al principio."
+          ]
+        }
+      ],
       "en": {
         "title": "Eclipse Dagger Assassin",
         "characterClass": "Shadow",
@@ -624,6 +675,57 @@
           "Fire Resistance",
           "Cold Resistance",
           "Lightning Resistance"
+        ],
+        "playGuide": [
+          {
+            "title": "The idea",
+            "steps": [
+              "You hide, strike from stealth and hit much harder: that's an Ambush.",
+              "Your skills build up Darkness, and ambushing spends it for extra damage.",
+              "Late in the campaign you get Eclipse: while it lasts, every attack counts as made from stealth."
+            ]
+          },
+          {
+            "title": "Act 1",
+            "steps": [
+              "Start with Shroud into Viper Strike. On the beach the wounded man drops a dagger: wield two as soon as you can.",
+              "Use the level 3 gem from The Rust King on Blade of Night. From then on it's your clearing attack.",
+              "Use your first level 5 gem on Shadow Assault: it's your boss attack.",
+              "Use your first spirit gem on Jagged Edge."
+            ]
+          },
+          {
+            "title": "What to press",
+            "steps": [
+              "Packs: Shroud, then Blade of Night. A kill makes Shroud ready again.",
+              "Bosses: Blade of Night, Shroud, Ethereal Knives three times, then Shadow Assault until it drops."
+            ]
+          },
+          {
+            "title": "Acts 2 and 3",
+            "steps": [
+              "Do the first ascendancy trial before the Act 2 boss. The safe pick is First Blood, which grants Bloodstalker.",
+              "Use the level 7 gem on Shadow Extraction: use it on whatever survives Blade of Night.",
+              "Once you have 60 spirit, swap Jagged Edge for Grim Bargain, which regenerates Darkness when you crit.",
+              "Level your gems in this order: Blade of Night, Shadow Assault, Ethereal Knives, Shroud."
+            ]
+          },
+          {
+            "title": "From Act 4 to maps",
+            "steps": [
+              "Your first level 13 gem (needs level 52) goes into Eclipse. It charges up as you gain Darkness.",
+              "With Eclipse ready on a boss: Shadow Assault until you have all your Shades, Eclipse, then Blade of Night non-stop.",
+              "In maps the guide swaps several gems and passives: follow the tab for your stage in the source."
+            ]
+          },
+          {
+            "title": "Gear",
+            "steps": [
+              "Daggers come first. Look for increased physical damage, plus added lightning or physical damage. If you stop killing, check your daggers first.",
+              "Boots with movement speed. Rings and gloves with added damage to attacks.",
+              "During the campaign wear armour or armour with energy shield: evasion alone protects little early on."
+            ]
+          }
         ]
       }
     },

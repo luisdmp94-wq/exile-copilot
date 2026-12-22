@@ -23,6 +23,17 @@ export const FeaturedBuildStatusSchema = z.enum([
 ]);
 export type FeaturedBuildStatus = z.infer<typeof FeaturedBuildStatusSchema>;
 
+/** Cómo se juega, por etapas y con palabras propias: la guía entera está en la fuente. */
+export const FeaturedBuildPlayGuideSchema = z
+  .array(
+    z.object({
+      title: z.string().min(1).max(80),
+      steps: z.array(z.string().min(1).max(300)).min(1).max(5),
+    }),
+  )
+  .min(1)
+  .max(7);
+
 export const FeaturedBuildSchema = z.object({
   id: z.string().min(1),
   game: z.literal("poe2"),
@@ -46,6 +57,7 @@ export const FeaturedBuildSchema = z.object({
   whyFeatured: z.string().min(1).max(500),
   caveats: z.array(z.string().min(1).max(300)).min(1).max(5),
   desiredMods: z.array(z.string().min(1).max(200)).max(12),
+  playGuide: FeaturedBuildPlayGuideSchema.optional(),
   /** Lo mismo en inglés, para la web en inglés. Sin esto se enseña el español. */
   en: z
     .object({
@@ -57,6 +69,7 @@ export const FeaturedBuildSchema = z.object({
       whyFeatured: z.string().min(1).max(500),
       caveats: z.array(z.string().min(1).max(300)).min(1).max(5),
       desiredMods: z.array(z.string().min(1).max(200)).max(12),
+      playGuide: FeaturedBuildPlayGuideSchema.optional(),
     })
     .optional(),
 });
