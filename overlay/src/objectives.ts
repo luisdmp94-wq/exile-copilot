@@ -20,6 +20,11 @@
  *    Las frases son las del juego en español; en otro idioma no se marcan.
  * 3. Jefes que no dicen nada pero cierran el paso: la zona siguiente solo se
  *    abre con ellos muertos (`opens`). Entrar en ella los marca.
+ *    Desde el 23-12-2026 salen de los archivos del juego (1.0.0.5.3): la tabla
+ *    de zonas dice qué tiene que haber pasado para que cada una se abra. Así se
+ *    marcan también con el juego en inglés, que no trae las frases en español.
+ * 4. Las islas del acto 4: el Encapuchado solo aparece allí con el jefe recién
+ *    muerto (`SPEAR_LINES`).
  *
  * La clave es el texto `zone` del paso en la guía, como en `zones.ts`.
  */
@@ -222,6 +227,8 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
     "La orilla del río": {
       boss: "el molinero hinchado",
       lines: [["Mortimer", "¡Bien hecho! Por favor, pasa."]],
+      // El campamento pide «MillerDefeated».
+      opens: ["G1_town"],
     },
     // Los cinco jefes con `opens` no dicen nada al caer, pero la zona siguiente de la
     // historia solo se abre con ellos muertos. Medido en el Client.txt de Luis
@@ -233,6 +240,8 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
     "Cementerio de los eternos": {
       boss: "Lachlann del lamento eterno",
       lines: [["Lachlann del lamento eterno", "Juntos… al fin…"]],
+      // Terrenos de caza pide «BitterGuyDestroyed», que es Lachlann.
+      opens: ["G1_11"],
     },
     Villafrey: {
       boss: "el rey de las nieblas",
@@ -248,9 +257,13 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Geonor, el Lobo pútrido", "Sí… encuéntrala. Mátala… Pero primero, por favor ponle fin a la locura."],
         ["El encapuchado", "Debemos apresurarnos. Regresemos a Sierraclara para prepararnos."],
       ],
+      opens: ["G2_1"],
     },
   },
   2: {
+    // La caravana solo te deja entrar tras Matajefes. Registro de Luis (23-12-2026, dos
+    // años y la 1.0): 19 personajes pasaron de su zona a la caravana.
+    "Alrededores del Vastiri": { boss: "Matajefes", lines: [], opens: ["G2_town"] },
     "Cantera y mina Mawdun": {
       boss: "Rudja, Ingeniera del terror",
       // Risu solo pide que rompas el candado, y da las gracias, con Rudja ya muerta.
@@ -258,6 +271,8 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Risu, Desertora faridun", "¡Rápido, rompe el candado!"],
         ["Risu, Desertora faridun", "¡Que el viento te bendiga!"],
       ],
+      // El pasaje pide lo que Risu cuenta en la caravana, ya con Rudja muerta.
+      opens: ["G2_2"],
     },
     // El pasaje de la traidora → Las puertas de Halani (G2_3; G2_3a es la misma puerta
     // antes de Balbala, se pisa sin matarla): 51 entradas de 22 personajes, 1 con Balbala
@@ -266,10 +281,19 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
     "Las puertas de Halani": {
       boss: "Jamanra, el Rey ascendido",
       lines: [["Jamanra, el Rey ascendido", "Acabaremos con esto, pero no hoy."]],
+      // Las tres zonas de las reliquias piden el encargo del cuerno, que llega tras Jamanra.
+      opens: ["G2_4_1", "G2_5_1", "G2_6"],
     },
+    // Deshar pide el Cuerno de Vastiri, y el cuerno, las tres reliquias: los colmillos
+    // (Ekbab), el rubí (Zalmarath) y la esencia (Azarian).
+    "Páramo de los mastodontes y La llanura de huesos": { boss: "Ekbab, Montura ancestral", lines: [], opens: ["G2_8"] },
+    "La gruta del titán": { boss: "Zalmarath, el Coloso", lines: [], opens: ["G2_8"] },
+    // El Acorazado pide «GiantSkeletonSnakeBossDefeated», que es Tor Gul.
+    "Las torres de Deshar": { boss: "Tor Gul, el Profanador", lines: [], opens: ["G2_12"] },
     "La ciudad perdida y Santuarios enterrados": {
       boss: "Azarian, el Hijo abandonado",
       lines: [["Azarian, el Hijo abandonado", "Ella no… me quería…"]],
+      opens: ["G2_8"],
     },
     "El Acorazado": {
       boss: "Jamanra, la Abominación",
@@ -277,6 +301,7 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Jamanra, la Abominación", "No has logrado nada… Oriana prevalecerá… y los faridun gobernarán el Vastiri."],
         ["Sekhema Asala", "Se ha terminado."],
       ],
+      opens: ["G3_1"],
     },
   },
   3: {
@@ -284,13 +309,17 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       boss: "Ketzuli, Sumo sacerdote del sol",
       // Alva entra en la sala y habla solo con Ketzuli ya vencido.
       lines: [["Alva", "La ingenuidad vaal nunca deja de sorprenderme…"]],
+      opens: ["G3_14"],
     },
+    // Los canales se abren con el núcleo de alma grande, que suelta Zicoatl.
+    "Santuario de Jiquani": { boss: "Zicoatl, Guardián del núcleo", lines: [], opens: ["G3_2_2"] },
     "Las cámaras negras (pasado)": {
       boss: "Doryani, Taumaturgo real",
       lines: [
         ["Doryani", "¿Cómo pudo haber pasado esto? Todo lo que he hecho. Todo lo que he sacrificado…"],
         ["Doryani", "Mmm… El legado de los vaal debe ser protegido... Conozco un modo de contener a la Bestia."],
       ],
+      opens: ["G4_town"],
     },
     // Ápice de la inmundicia → Templo de Kopec: 15 entradas de 8 personajes, 0 con la reina viva.
     "Ápice de la inmundicia": { boss: "la reina de la inmundicia", lines: [], opens: ["G3_12"] },
@@ -322,6 +351,9 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
       label: "Objetivo",
       lines: [["Farrow", "No tengo dudas de que podremos usar esto. Lo llevaré a Marca del rey."]],
     },
+    // Torvian cierra la entrada de La excavación: en el registro de Luis (23-12-2026), 8 de 8
+    // veces la pelea acaba y lo siguiente es entrar en ella, y nunca se vuelve a él después.
+    Arastas: { boss: "Torvian, la Mano del Salvador", lines: [], opens: ["G4_10"] },
     "La excavación": {
       boss: "Benedictus, Primer heraldo de Utopía",
       // Tras vencerlo, Makoru y Tavakai ajustan cuentas con Kanu.
@@ -329,6 +361,7 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["Makoru", "La traición no tiene perdón."],
         ["Tavakai", "Que los ancestros lo juzguen."],
       ],
+      opens: ["G4_11_1b"],
     },
     "Ngakanu y El corazón de la tribu": {
       boss: "Tavakai, el Jefe de guerra",
@@ -336,6 +369,7 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
         ["El encapuchado", "Se ha terminado, Tavakai."],
         ["Tavakai", "Haz lo que debas hacer..."],
       ],
+      opens: ["G5_1"],
     },
   },
 };
@@ -351,10 +385,13 @@ export const BOSS_SIGNS: Record<number, Record<string, BossSign>> = {
  * una frase solo al morir (sus gritos salen también peleando); la voz del
  * personaje («CharacterAudioEvents», solo 1.0) sale al azar y nunca con estos.
  * Con zona siguiente que NO depende de ellos (se entra sin pisar la suya): el
- * devorador, Ekbab, Mektul. Mudos, sin forma de contar si seguían vivos:
- * Matajefes, Zalmarath, Tor Gul, Xyclucian, Zicoatl (Alva habla ANTES de la
- * pelea), el azote de los cielos y Torvian. Krutog y el prisionero hablan, pero
- * sus islas no abren nada. Los de los actos 5 y 6 aún no salen en un registro.
+ * devorador, Mektul. Mudo, sin forma de contar si seguía vivo: Xyclucian (el
+ * taller de Jiquani no lo pide en la tabla de zonas).
+ *
+ * El 23-12-2026 salieron de aquí los que la tabla de zonas del juego deja
+ * saber (Matajefes, Ekbab, Zalmarath, Tor Gul, Zicoatl, Torvian y casi todos los
+ * de los actos 5 y 6). Krutog, el prisionero y el azote siguen aquí, pero los
+ * tres primeros jefes de las islas se marcan solos: mira `SPEAR_LINES`.
  *
  * Solo van los jefes de la zona que el paso nombra. No están los opcionales
  * (el Horror de espinas, la bestia ciega…) ni los que sueltan la recompensa
@@ -366,22 +403,14 @@ export const SILENT_BOSSES: Record<number, Record<string, string>> = {
   1: {
     Lodazal: "el devorador",
   },
-  2: {
-    "Alrededores del Vastiri": "Matajefes",
-    "Páramo de los mastodontes y La llanura de huesos": "Ekbab, Montura ancestral",
-    "La gruta del titán": "Zalmarath, el Coloso",
-    "Las torres de Deshar": "Tor Gul, el Profanador",
-  },
   3: {
     "Yermo infestado y Humedales de las quimerinas": "Xyclucian, la Quimera",
-    "Santuario de Jiquani": "Zicoatl, Guardián del núcleo",
     "La cámara fundida": "Mektul, el Maestro de la forja",
   },
   4: {
     "Isla del clan y Madrigueras volcánicas": "Krutog, Señor del clan",
     "Prisión abandonada y Confinamiento solitario": "el prisionero",
     "Isla de los alcaudones": "el azote de los cielos",
-    Arastas: "Torvian, la Mano del Salvador",
   },
 };
 
@@ -401,9 +430,11 @@ interface LateTables {
 /**
  * Actos 5 y 6 de la 1.0. Los mensajes de recompensa son los mismos que en los
  * actos 1 a 4 («Vida máxima aumentada un 5%», «pasiva de set de armas»,
- * espíritu). De estos jefes no hay aún frase de muerte vista en un registro:
- * todos se marcan a mano. Solo van los de pasos sin recompensa, y la Bestia,
- * que es el final de la campaña.
+ * espíritu). Solo van los jefes de pasos sin recompensa, y la Bestia, que es el
+ * final de la campaña. Casi todos se saben por la zona que abren (tabla de
+ * zonas del juego 1.0.0.5.3, 23-12-2026). A mano quedan cuatro del acto 5: a
+ * Ursea, el Coloso y Caelus no los pide ninguna zona, y Phanos se puede saltar
+ * (Luis habló con Inocencia el 22-12 sin haber peleado con él).
  */
 const ONE_ZERO_TABLES: LateTables = {
   rewards: {
@@ -421,25 +452,34 @@ const ONE_ZERO_TABLES: LateTables = {
     },
   },
   notes: {},
-  signs: {},
+  signs: {
+    5: {
+      "Puerto de Oriath": {
+        boss: "Odyg, el Sargento de la guardia",
+        // Registro de Luis, 21-12-2026: Cedrus lo dice con Odyg ya en el suelo. Vista una vez.
+        lines: [["Cedrus", "Las cosas podrían haber sido distintas, Odyg... pero tú elegiste esto."]],
+        opens: ["G5_town"],
+      },
+      "La hacienda del Alto Templario": { boss: "Siro, la Bestia torturada", lines: [], opens: ["G5_12"] },
+      "Cuna de los nueve": { boss: "Paulius, Protector de los nueve", lines: [], opens: ["G5_14"] },
+      "El salón de procesión": { boss: "Nero, Pontífice de Utopía", lines: [], opens: ["G5_15"] },
+      "Terrazas nobles": { boss: "Magnus, el Martillo del Salvador", lines: [], opens: ["G5_16"] },
+      "La plaza del salvador": { boss: "Lumerius, el Salvador", lines: [], opens: ["G6_town"] },
+    },
+    6: {
+      // El sueño de Oriana pide haber rescatado a los tres, cada uno tras su jefe.
+      "El sueño de Asala": { boss: "Asala, la Sekhema divina", lines: [], opens: ["G6_5"] },
+      "El sueño de Doryani": { boss: "Doryani, el Prodigio", lines: [], opens: ["G6_5"] },
+      "El sueño de Tavakai": { boss: "Tavakai, el Ngakuramakoi", lines: [], opens: ["G6_5"] },
+      "Nexo de pesadilla": { boss: "la Bestia", lines: [], opens: ["G_Endgame_Town"] },
+    },
+  },
   silent: {
     5: {
-      "Puerto de Oriath": "Odyg, el Sargento de la guardia",
       "Las barriadas de Teópolis": "Ursea, la Matrona de las barriadas",
       "Plaza de los patrones": "el Coloso profano",
       "Panteón eterno": "Phanos, Último discípulo de Auria",
       "Las Tumbas Santificadas": "Caelus, el Caballero de la plaga",
-      "La hacienda del Alto Templario": "Siro, la Bestia torturada",
-      "Cuna de los nueve": "Paulius, Protector de los nueve",
-      "El salón de procesión": "Nero, Pontífice de Utopía",
-      "Terrazas nobles": "Magnus, el Martillo del Salvador",
-      "La plaza del salvador": "Lumerius, el Salvador",
-    },
-    6: {
-      "El sueño de Asala": "Asala, la Sekhema divina",
-      "El sueño de Doryani": "Doryani, el Prodigio",
-      "El sueño de Tavakai": "Tavakai, el Ngakuramakoi",
-      "Nexo de pesadilla": "la Bestia",
     },
   },
 };
@@ -566,10 +606,13 @@ export function useInterludeTables(on: boolean): void {
   indexSigns();
 }
 
+/** El pueblo del final no está entre las zonas de la guía, y dos veces se nombra solo. */
+const placeName = (code: string) => (code === "G_Endgame_Town" ? "El refugio del zigurat" : (AREA_NAMES[code] ?? code));
+
 /**
  * El jefe de un paso, si tiene casilla. `auto`: el registro lo marca solo al
- * oír su frase o, si lleva `opens`, al entrar en la zona que su muerte abre
- * (su nombre); si no, el juego no avisa y solo cuenta si se marca a mano.
+ * oír su frase o, si no tiene frase, al entrar en la zona que su muerte abre
+ * (`opens`, su nombre); si no, el juego no avisa y solo cuenta si se marca a mano.
  */
 export function bossOf(
   act: number,
@@ -577,11 +620,46 @@ export function bossOf(
 ): { name: string; auto: boolean; label: string; opens?: string } | null {
   const sign = BOSS_SIGNS[act]?.[zone];
   if (sign) {
-    const opens = sign.opens?.[0];
-    return { name: sign.boss, auto: true, label: sign.label ?? "Jefe", ...(opens ? { opens: AREA_NAMES[opens] ?? opens } : {}) };
+    // Si además tiene frase, lo normal es que se marque con ella: la zona es la red por si no se oyó.
+    const opens = sign.lines.length === 0 ? sign.opens?.[0] : undefined;
+    return { name: sign.boss, auto: true, label: sign.label ?? "Jefe", ...(opens ? { opens: placeName(opens) } : {}) };
   }
   const silent = SILENT_BOSSES[act]?.[zone];
   return silent ? { name: silent, auto: false, label: "Jefe" } : null;
+}
+
+/**
+ * Las cuatro islas del acto 4 con un trozo del arma. Al caer su jefe aparece el
+ * Encapuchado y dice una de estas tres frases, según cuántos trozos lleves: no
+ * dicen qué jefe es, lo dice la zona donde se oyen. La tabla de misiones del
+ * juego («Observa al Encapuchado») pide el jefe recién muerto. En el registro de
+ * Luis (23-12-2026), 15 veces y siempre al acabar la pelea.
+ *
+ * Con los tres trozos ya no aparece más: el cuarto jefe no se sabe (salvo
+ * Diamora, que tiene su frase). Y a veces no se oye, si te vas antes de que
+ * hable: por eso no frena la guía.
+ */
+export const SPEAR_ZONES: { act: number; zones: readonly string[]; pieces: number } = {
+  act: 4,
+  zones: [
+    "Isla del clan y Madrigueras volcánicas",
+    "Prisión abandonada y Confinamiento solitario",
+    "Isla de los alcaudones",
+    "Isla Whakapanu y Cavernas melodiosas",
+  ],
+  pieces: 3,
+};
+
+const SPEAR_LINES: ReadonlyArray<[who: string, text: string]> = [
+  ["El encapuchado", "Ahora tenemos que encontrar las demás. Apresúrate."],
+  ["El encapuchado", "Busca la última pieza."],
+  ["El encapuchado", "Esta es la última pieza. Lo hemos logrado. Vayamos a Marca del rey para planear nuestro siguiente movimiento."],
+];
+
+/** ¿Es lo que dice el Encapuchado junto al jefe recién muerto de una isla? */
+export function isSpearSign(who: string, text: string): boolean {
+  const said = `${fold(who.trim())}|${fold(cleanSpeech(text))}`;
+  return SPEAR_LINES.some(([by, line]) => `${fold(by)}|${fold(line)}` === said);
 }
 
 const OPENS_INDEX = new Map<string, Array<{ act: number; zone: string }>>();
@@ -626,10 +704,33 @@ export function bossSignOf(who: string, text: string): { act: number; zone: stri
   return SIGN_INDEX.get(`${fold(who.trim())}|${fold(cleanSpeech(text))}`) ?? null;
 }
 
+/**
+ * Señales que dan por cogida una recompensa, pero con las que no se puede
+ * contar: por eso no van en `REWARD_SIGNS` (ahí el overlay promete «se marca
+ * sola» y espera por ella). Registro de Luis, del 12 al 22-12-2026:
+ *
+ * - «Achivement stored: FRGemSkull1/2/3» (así, con la errata): un logro de Steam
+ *   que sale al consumir cada Cráneo con costra de gemas (el espíritu), solo la
+ *   primera vez de la cuenta. A quien juega su primer personaje le sirve.
+ * - Lo que dice Elwynian con la cripta limpia. Vista una vez.
+ */
+const REWARD_HINTS: typeof REWARD_SIGNS = {
+  1: { Villafrey: [["Achivement stored", "FRGemSkull1", "logro"]] },
+  3: { "El pantano de los azak": [["Achivement stored", "FRGemSkull2", "logro"]] },
+  5: {
+    "Cripta infestada": [
+      ["Achivement stored", "FRGemSkull3", "logro"],
+      ["Elwynian", "No le contemos nada a Cedrus sobre esta pequeña excursión, ¿sí?", "logro"],
+    ],
+  },
+};
+
 const REWARD_SIGN_INDEX = new Map<string, { act: number; zone: string; part: string }>();
-for (const [act, table] of Object.entries(REWARD_SIGNS)) {
-  for (const [zone, lines] of Object.entries(table)) {
-    for (const [who, text, part] of lines) REWARD_SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone, part });
+for (const signs of [REWARD_SIGNS, REWARD_HINTS]) {
+  for (const [act, table] of Object.entries(signs)) {
+    for (const [zone, lines] of Object.entries(table)) {
+      for (const [who, text, part] of lines) REWARD_SIGN_INDEX.set(`${fold(who)}|${fold(text)}`, { act: Number(act), zone, part });
+    }
   }
 }
 

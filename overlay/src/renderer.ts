@@ -1,6 +1,6 @@
 import { ELEMENT_LABEL, ONE_TRY_SHORT, ONE_TRY_TEXT, ailmentText, sinceLine, type AtlasView, type BossCard, type BossLine, type Since, type TodoRow } from "./endgame";
 import { stageName } from "./progress";
-import { guideEndTexts, unseenSentence, type RewardRow, type StepView } from "./run";
+import { guideEndTexts, resistanceLine, unseenSentence, type ResistStage, type RewardRow, type StepView } from "./run";
 import type { Settings } from "./settings";
 import { stepLines, withoutBossName } from "./stepText";
 
@@ -8,6 +8,7 @@ interface OverlayState {
   view: StepView;
   settings: Settings;
   showSummary: boolean;
+  showResistances: boolean;
   showSettings: boolean;
   /** El personaje al que se le apunta la partida, si el registro ya lo ha nombrado. */
   character: string | null;
@@ -148,6 +149,31 @@ function drawExtras(view: StepView, route: Settings["route"]): void {
   // Un punto, no un circulito: el circulito parecía una casilla y no se podía pulsar.
   const notes = view.notes.map((note) => line("•", note));
   byId("extras").replaceChildren(...needs, ...gems, ...skip, ...notes);
+}
+
+/** La tabla «Resistencias por acto»: lo que quita el juego, lo que tienes que leer en la hoja y lo que da el equipo. */
+function drawResistances(stages: ResistStage[]): void {
+  const cell = (text: string, className = "") => {
+    const box = document.createElement("span");
+    box.className = className;
+    box.textContent = text;
+    return box;
+  };
+  byId("resist-tabla").replaceChildren(
+    cell(""),
+    cell("te quita", "cab"),
+    cell("en tu hoja", "cab"),
+    cell("que dé tu equipo", "cab"),
+    ...stages.flatMap((stage) => {
+      const mark = stage.now ? "ahora" : "";
+      return [
+        cell(stage.label, `tramo ${mark}`),
+        cell(stage.penalty > 0 ? `−${stage.penalty} %` : "nada", mark),
+        cell(`${stage.sheet} %`, mark),
+        cell(`${stage.gear} %`, `equipo ${mark}`),
+      ];
+    }),
+  );
 }
 
 function drawSummary(view: StepView): void {
@@ -330,6 +356,7 @@ function drawSettings(settings: Settings): void {
   toggle("ajuste-solo-juego", "Solo con PoE2 delante", settings.onlyWithGame);
   toggle("ajuste-al-morir", "Ayuda al morir", settings.deathHelp);
   toggle("ajuste-av-resistencias", "Resistencias", settings.resistNotice);
+  toggle("ajuste-av-linea-resistencias", "Resistencias por acto", settings.resistLine);
   toggle("ajuste-av-dejado", "Lo que te dejas", settings.leftNotice);
   toggle("ajuste-av-pendiente", "Pendiente", settings.pendingLine);
   toggle("ajuste-av-ficha", "Ficha del jefe", settings.bossCard);
@@ -393,6 +420,7 @@ function draw(state: OverlayState): void {
     outside ? "fuera" : "",
     state.showSummary ? "con-resumen" : "",
     state.showSettings ? "con-ajustes" : "",
+    state.showResistances && view.resistStages.length > 0 ? "con-resistencias" : "",
     settings.minimized ? "minimizada" : "",
     done ? "hecha" : "",
   ]
@@ -558,6 +586,13 @@ function draw(state: OverlayState): void {
 
   byId("pendiente").hidden = pending.length === 0;
   if (pending.length > 0) byId("pendiente-texto").textContent = pendingText(pending);
+  // Lo que pide tu acto en resistencias, siempre a la vista; un clic enseña todos los actos.
+  const resistNow = settings.resistLine && calm ? resistanceLine(view.resistStages) : null;
+  byId("resist").hidden = !resistNow;
+  byId("resist-acto").textContent = `Resistencias, ${view.campaignDone ? "mapas" : stageName(view.act).toLowerCase()}:`;
+  byId("resist-texto").textContent = resistNow ?? "";
+  byId("resist-flecha").textContent = state.showResistances ? "▴" : "▾";
+  drawResistances(view.resistStages);
   // Cuánto llevas del acto: los pasos de antes y, si este ya está hecho, este también.
   const bar = byId("barra");
   bar.hidden = outside || Boolean(state.problem) || Boolean(replayText) || view.total <= 0;
@@ -609,7 +644,9 @@ function draw(state: OverlayState): void {
     byId("jefe-nombre").textContent = view.boss.name;
     // El que no avisa no se pide: quien quiera lo marca (Fin o la casilla), como las recompensas.
     const howMarked = view.boss.auto
-      ? view.boss.opens
+      ? view.boss.spear
+        ? "se marca cuando te hable el Encapuchado"
+        : view.boss.opens
         ? `se marca al entrar en ${view.boss.opens}`
         : "se marca solo"
       : "el juego no avisa de su muerte";

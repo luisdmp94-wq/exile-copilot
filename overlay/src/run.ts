@@ -10,6 +10,7 @@ import {
   REWARD_RULES,
   REWARD_SIGNS,
   SILENT_BOSSES,
+  SPEAR_ZONES,
   ZONE_NOTES,
   bossOf,
   bossesOpenedBy,
@@ -217,6 +218,46 @@ export function resistanceNotice(drop: ResistDrop | null | undefined): string | 
   return `${where}: la penalización de resistencias es ya de ${penalty}.${aim}`;
 }
 
+/** El tope normal de una resistencia: el que hay que llevar a los mapas. */
+const RESIST_CAP = 75;
+
+/** Una fila de la tabla «Resistencias por acto». Todo en puntos: 30 = 30 %. */
+export interface ResistStage {
+  label: string;
+  /** Lo que el juego quita en ese tramo. */
+  penalty: number;
+  /** Lo que conviene leer en la hoja del personaje (fuego, hielo y rayo, cada una). */
+  sheet: number;
+  /** Lo que tienen que sumar equipo, árbol y recompensas para leer eso. */
+  gear: number;
+  /** Es el tramo donde está. */
+  now: boolean;
+}
+
+/**
+ * Las resistencias que hacen falta en cada acto y en los mapas. Las cifras de lo
+ * que quita cada uno salen de las tarjetas de la guía del acto 1, y el 30 %, de
+ * lo que cada guía pide para su jefe final: aquí solo se suman. El 75 % de los
+ * mapas es el tope del juego. Vacía con las tablas de la 0.5 (los interludios).
+ */
+export function resistanceStages(now: number | null): ResistStage[] {
+  if (INTERLUDES) return [];
+  const row = (into: number, label: string, sheet: number): ResistStage => {
+    const penalty = Number(/\d+/.exec(resistancePenalty(into) ?? "")?.[0] ?? 0);
+    return { label, penalty, sheet, gear: sheet + penalty, now: now === into };
+  };
+  return [
+    ...GUIDES.map((guide) => row(guide.act, `Acto ${guide.act}`, guide.check.elemental)),
+    row(MAPS_STAGE, "Mapas", RESIST_CAP),
+  ];
+}
+
+/** Lo que pide tu tramo, para la línea fija («Resistencias, acto 2: 30 % en fuego, hielo y rayo»). Null fuera de la campaña. */
+export function resistanceLine(stages: ResistStage[]): string | null {
+  const here = stages.find((stage) => stage.now);
+  return here ? `${here.sheet} % en fuego, hielo y rayo` : null;
+}
+
 export const NEW_RUN: Run = {
   progress: START,
   visited: [],
@@ -318,7 +359,7 @@ export function leftInCampaign(
  * hablan no cuentan aquí: una casilla a mano que se olvida no debe mover la guía.
  * Tampoco la recompensa que el registro no puede ver (la 1.0 ya no avisa de la
  * mayoría): sin marcarla nadie, el paso no se queda esperando una tecla (13-12-2026).
- * El jefe que se sabe muerto al entrar en la zona que abre (`opens`) cuenta solo ya
+ * El jefe sin frase que se sabe muerto al entrar en la zona que abre (`opens`) cuenta solo ya
  * marcado: entre matarlo y llegar allí (el rey del óxido: valle, bosque, enredo) no
  * se sabe nada, y «Luego» no debe mandar otra vez a su zona.
  */
@@ -335,7 +376,7 @@ export function stepReady(
   const bossDead = run.bosses.includes(key);
   const goals = [
     ...(step.reward && rewardSeen ? [run.checked.includes(key)] : []),
-    ...(sign && (!sign.opens || bossDead) ? [bossDead] : []),
+    ...(sign && (sign.lines.length > 0 || bossDead) ? [bossDead] : []),
   ];
   return goals.length > 0 ? goals.every(Boolean) : null;
 }
@@ -611,6 +652,23 @@ export function onBoss(run: Run, act: number, zone: string): Run {
   return run.bosses.includes(key) ? run : { ...run, bosses: [...run.bosses, key] };
 }
 
+/** El Encapuchado apareció junto a un jefe recién muerto: es el de la isla donde estás. */
+export function onSpearBoss(run: Run): Run {
+  return SPEAR_ZONES.zones.reduce((next, zone) => onBoss(next, SPEAR_ZONES.act, zone), run);
+}
+
+/**
+ * ¿Aparecerá el Encapuchado al caer el jefe de esta isla? Solo en las tres
+ * primeras: con los tres trozos del arma ya no vuelve.
+ */
+function spearComes(run: Pick<Run, "bosses">, act: number, zone: string): boolean {
+  if (act !== SPEAR_ZONES.act || !SPEAR_ZONES.zones.includes(zone)) return false;
+  const dead = SPEAR_ZONES.zones.filter((other) =>
+    run.bosses.includes(stepKey(act, routeOf(act).findIndex((step) => step.zone === other))),
+  );
+  return dead.length < SPEAR_ZONES.pieces;
+}
+
 /**
  * Marca o desmarca a mano el jefe del paso que se ve: el que no habla (no hay
  * otra forma de saberlo) o el que sí, por si el registro no lo dijo.
@@ -831,10 +889,10 @@ export interface StepView {
   reward: { text: string; checked: boolean; auto: boolean; partial: string | null; where?: string } | null;
   /**
    * El jefe de la zona. `auto`: el registro deja saber cuándo cae; si no, el juego no avisa y
-   * solo cuenta si el jugador lo marca, sin que se le pida. `opens`: se sabe al entrar en esa
+   * solo cuenta si el jugador lo marca, sin que se le pida. `spear`: se marca cuando el Encapuchado habla a su lado. `opens`: se sabe al entrar en esa
    * zona (la que su muerte abre). `label`: «Jefe», u «Objetivo» cuando lo que se acaba no es un jefe.
    */
-  boss: { name: string; dead: boolean; auto: boolean; label: string; opens?: string; where?: string } | null;
+  boss: { name: string; dead: boolean; auto: boolean; label: string; opens?: string; spear?: boolean; where?: string } | null;
   /** Lo que se recoge aquí y hace falta más adelante (un trozo de mapa); se marca a mano. `count`: «2 de 4». */
   pickup: { text: string; got: boolean; count: string } | null;
   /** Este paso pide objetos de otros pasos y aún faltan: la frase que lo dice. Si no, null. */
@@ -874,6 +932,8 @@ export interface StepView {
   leftBehind: LeftBehind | null;
   /** «Acto 3: tus resistencias bajan a −20 %…», recién cambiado de acto; si no, null. */
   resistances: string | null;
+  /** Las resistencias que hacen falta en cada acto, con el tuyo señalado. Vacía fuera de la campaña. */
+  resistStages: ResistStage[];
   /** Ha muerto varias veces en esta zona: cómo pelea el jefe y qué mirar. Si no, null. */
   deathHelp: DeathHelp | null;
   /** Las recompensas para siempre del acto, para el resumen. */
@@ -1035,7 +1095,7 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     : null;
   const known = bossOf(progress.act, step.zone);
   const boss = known
-    ? { ...known, dead: run.bosses.includes(key), ...(part?.bossWhere ? { where: part.bossWhere } : {}) }
+    ? { ...known, ...(!known.auto && spearComes(run, progress.act, step.zone) ? { auto: true, spear: true } : {}), dead: run.bosses.includes(key), ...(part?.bossWhere ? { where: part.bossWhere } : {}) }
     : null;
   const toPick = PICKUPS[progress.act]?.[step.zone];
   const picked = toPick ? pickupCount(run, progress.act, toPick.group) : null;
@@ -1127,6 +1187,8 @@ export function viewOf(run: Run, mode: RouteMode): StepView {
     level: levelState(run.areaLevel, run.charLevel),
     leftBehind: run.leftBehind,
     resistances: resistanceNotice(run.resistDrop),
+    // Con la campaña acabada, lo que toca ya son los mapas.
+    resistStages: progress.outside ? [] : resistanceStages(campaignDone ? MAPS_STAGE : progress.act),
     deathHelp,
     rewards: rewardRows(run, progress.act),
     missedBefore,

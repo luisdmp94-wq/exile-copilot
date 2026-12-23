@@ -1,7 +1,7 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { nameId } from "./characters";
-import { bossSignOf, rewardKindOf, rewardSignOf, type RewardKind } from "./objectives";
+import { bossSignOf, isSpearSign, rewardKindOf, rewardSignOf, type RewardKind } from "./objectives";
 
 /**
  * Lectura de Client.txt, el registro que escribe PoE2. Solo se miran siete
@@ -42,6 +42,8 @@ export type LogEvent =
   | { kind: "other"; id: string }
   /** Se dijo una frase que solo se oye con el jefe de ese paso ya vencido. */
   | { kind: "boss"; act: number; zone: string }
+  /** El Encapuchado apareció junto al jefe recién muerto de una isla del acto 4: cuál, lo dice la zona. */
+  | { kind: "spearBoss" }
   /** Se dijo la frase que acompaña a una entrega de la recompensa de ese paso (`part`: cuál). */
   | { kind: "rewardSign"; act: number; zone: string; part: string }
   /** Alguien murió: `name` dice quién, para no contar las muertes de otro del grupo. */
@@ -69,6 +71,7 @@ export function parseLine(line: string): LogEvent | null {
   // Solo cuenta si es una de las frases de la tabla; cualquier otra se olvida aquí.
   const sign = bossSignOf(speech[1]!, speech[2]!);
   if (sign) return { kind: "boss", ...sign };
+  if (isSpearSign(speech[1]!, speech[2]!)) return { kind: "spearBoss" };
   const given = rewardSignOf(speech[1]!, speech[2]!);
   return given ? { kind: "rewardSign", ...given } : null;
 }

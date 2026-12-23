@@ -329,7 +329,21 @@
       body.minimizada #pos { font-size: 12px; }
 
       /* Paneles y botones, con la misma paleta. */
-      #resumen, #ajustes, #faltan, #mentor, #atlas { border-top-color: var(--raya); }
+      #resumen, #resistencias, #ajustes, #faltan, #mentor, #atlas { border-top-color: var(--raya); }
+
+      /* Las resistencias que pide tu acto: una línea fija, y con un clic la tabla de todos. */
+      #resist { font-size: 12px; margin-top: 3px; cursor: pointer; color: var(--texto); }
+      #resist .etq, #resist-flecha { color: var(--suave); }
+      #resist:hover, #resist:hover .etq, #resist:hover #resist-flecha { color: var(--oro); }
+      #resistencias { display: none; margin-top: 6px; border-top: 1px solid var(--raya); padding-top: 5px; }
+      body.con-resistencias #resistencias { display: block; }
+      #resist-tabla { display: grid; grid-template-columns: 1fr auto auto auto; font-size: 12px; line-height: 1.6; }
+      #resist-tabla > span { padding: 0 6px; text-align: right; }
+      #resist-tabla > .tramo, #resist-tabla > span:first-child { text-align: left; }
+      #resist-tabla > .cab { font-size: 10px; color: var(--suave); }
+      #resist-tabla > .equipo { font-weight: 600; }
+      #resist-tabla > .ahora { color: var(--oro); background: rgba(239, 159, 39, 0.12); }
+      body.compacta #resist, body.minimizada #resist, body.minimizada #resistencias, body.fuera #resist, body.fuera #resistencias { display: none; }
       button { border-radius: 3px; }
     </style>
   </head>
@@ -423,6 +437,14 @@
         <span id="pendiente-linea"><span class="etq">Pendiente:</span> <span id="pendiente-texto"></span></span>
         <span class="cerrar" data-raton data-accion="apagar-pendiente" title="No enseñar más lo pendiente; se vuelve a encender en los ajustes">✕</span>
       </div>
+      <div id="resist" data-raton data-accion="resistencias" title="Ver las de todos los actos" hidden>
+        <span class="etq" id="resist-acto"></span> <span id="resist-texto"></span> <span id="resist-flecha">▾</span>
+      </div>
+      <div id="resistencias">
+        <div class="panel-titulo">Fuego, hielo y rayo: lo mismo en cada una</div>
+        <div id="resist-tabla"></div>
+        <div class="ayuda">«Tu equipo» cuenta también el árbol y las recompensas. El 30 % es lo que aconsejan las guías; el 75 % de los mapas es el tope. Las dos últimas zonas del acto 5 ya quitan 50.</div>
+      </div>
       <div id="barra" hidden><div id="barra-pista"><div id="barra-llena"></div></div><span id="barra-pct"></span></div>
       <div id="resumen">
         <div id="resumen-titulo" class="panel-titulo"></div>
@@ -455,6 +477,7 @@
         <div class="fila">
           <span class="etq">Avisos</span>
           <button id="ajuste-av-resistencias" data-accion="aviso-resistencias">Resistencias</button>
+          <button id="ajuste-av-linea-resistencias" data-accion="linea-resistencias">Resistencias por acto</button>
           <button id="ajuste-av-dejado" data-accion="aviso-dejado">Lo que te dejas</button>
           <button id="ajuste-av-pendiente" data-accion="aviso-pendiente">Pendiente</button>
           <button id="ajuste-al-morir" data-accion="al-morir">Ayuda al morir</button>

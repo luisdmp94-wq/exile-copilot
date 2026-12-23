@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
 import type { CraftingInspectorCatalog } from "../../shared/craftingInspectorCatalog";
 import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
-import { EMPTY_ROSTER, onHand, onLog, type HandAction, type Roster } from "./characters";
+import { EMPTY_ROSTER, keepHandMarks, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
 import { createInGameItemCopier } from "./craftCopy";
 import {
@@ -70,9 +70,11 @@ const KEYS =
  * hasta dónde llegó cada personaje, para que volver atrás no mueva la guía de
  * sitio, y al entrar al juego la primera zona dice con quién se juega; 12: un premio de
  * puntos de pasiva ya no hace creer que el juego avisa de todas las recompensas, como en la 1.0;
- * 13: entrar en la zona que solo se abre con un jefe muerto marca a ese jefe).
+ * 13: entrar en la zona que solo se abre con un jefe muerto marca a ese jefe;
+ * 14: lo mismo con muchos más jefes, según la tabla de zonas del juego, y los de
+ * las islas del acto 4 cuando aparece el Encapuchado).
  */
-const LOG_FORMAT = 13;
+const LOG_FORMAT = 14;
 
 interface Saved {
   /** La partida del personaje con el que juegas. */
@@ -142,8 +144,9 @@ const itemCopier = createInGameItemCopier();
 let tray: Tray | null = null;
 let tail: ClientLogTail | null = null;
 let currentLog: string | null = null;
-/** El panel abierto bajo el paso: las recompensas del acto o los ajustes. Solo uno a la vez. */
-let panel: "resumen" | "ajustes" | null = null;
+/** El panel abierto bajo el paso: las recompensas del acto, las resistencias por acto o los ajustes. Solo uno a la vez. */
+type Panel = "resumen" | "resistencias" | "ajustes";
+let panel: Panel | null = null;
 /** Arrastre por el asa: el proceso principal sigue al ratón hasta soltar. */
 let dragging: { timer: NodeJS.Timeout } | null = null;
 /** Dónde quiere el jugador la ventanita (esquina de arriba a la izquierda). */
@@ -360,6 +363,7 @@ function render(): void {
       ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
       : null,
     showSummary: panel === "resumen",
+    showResistances: panel === "resistencias",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
     problem: problem ?? keyProblem,
@@ -588,8 +592,8 @@ async function startTail(path: string, from: number | null): Promise<void> {
   problem = null;
   currentLog = path;
   // Repasar desde el principio es reconstruir la partida desde cero;
-  // lo que el jugador marcó a mano se conserva.
-  const byHand = { checked: saved.run.checked, bosses: saved.run.bosses, pickups: saved.run.pickups ?? [], skips: saved.run.skips ?? [], atlas: saved.run.atlas ?? [] };
+  // lo que el jugador marcó a mano se conserva, a cada personaje lo suyo.
+  const before = roster();
   let replayed = from === null ? EMPTY_ROSTER : roster();
   const mine = new ClientLogTail(path, (event, isReplay) => {
     if (isReplay) {
@@ -633,20 +637,10 @@ async function startTail(path: string, from: number | null): Promise<void> {
     // Se eligió otro registro o se cerró la ventanita a medias: este repaso ya no cuenta.
     if (!finished || tail !== mine) return;
     trace.replayMs = Math.round(performance.now() - began);
-    let run = replayed.run;
-    if (from === null) {
-      run = {
-        ...run,
-        checked: [...new Set([...run.checked, ...byHand.checked])],
-        bosses: [...new Set([...run.bosses, ...byHand.bosses])],
-        pickups: [...new Set([...(run.pickups ?? []), ...byHand.pickups])],
-        skips: [...new Set([...(run.skips ?? []), ...byHand.skips])],
-        ...(byHand.atlas.length > 0 || (run.atlas ?? []).length > 0 ? { atlas: [...new Set([...(run.atlas ?? []), ...byHand.atlas])] } : {}),
-      };
-    }
+    if (from === null) replayed = keepHandMarks(replayed, before);
     replaying = null;
     // Lo repasado al arrancar no avisa de nada: ya pasó.
-    keepRoster({ ...replayed, run: onDismissNotice(run) });
+    keepRoster({ ...replayed, run: onDismissNotice(replayed.run) });
     persist();
     // Al abrirse, el personaje pegado al día con la web.
     void syncLinked(true);
@@ -775,7 +769,7 @@ function setUserHidden(hidden: boolean): void {
   buildTrayMenu();
 }
 
-function togglePanel(which: "resumen" | "ajustes"): void {
+function togglePanel(which: Panel): void {
   panel = panel === which ? null : which;
   if (panel === "resumen") saved = { ...saved, run: onDismissNotice(saved.run) };
   // Abrir un panel con la ventanita minimizada la despliega: si no, no se vería.
@@ -847,6 +841,7 @@ function buildTrayMenu(): void {
         label: "Avisos",
         submenu: [
           { label: "Resistencias, al llegar a un acto", type: "checkbox", checked: s.resistNotice, click: () => updateSettings({ resistNotice: !s.resistNotice }) },
+          { label: "Resistencias que pide tu acto, siempre a la vista", type: "checkbox", checked: s.resistLine, click: () => updateSettings({ resistLine: !s.resistLine }) },
           { label: "Lo que te dejas, al llegar a un acto", type: "checkbox", checked: s.leftNotice, click: () => updateSettings({ leftNotice: !s.leftNotice }) },
           { label: "Pendiente: lo que quedó sin coger atrás", type: "checkbox", checked: s.pendingLine, click: () => updateSettings({ pendingLine: !s.pendingLine }) },
           { type: "separator" },
@@ -1217,6 +1212,8 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return togglePanel("ajustes");
     case "resumen":
       return togglePanel("resumen");
+    case "resistencias":
+      return togglePanel("resistencias");
     case "recompensa":
       return hand({ do: "reward" });
     case "jefe":
@@ -1246,6 +1243,9 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return updateSettings({ deathHelp: !s.deathHelp });
     case "aviso-resistencias":
       return updateSettings({ resistNotice: !s.resistNotice });
+    case "linea-resistencias":
+      if (panel === "resistencias") panel = null;
+      return updateSettings({ resistLine: !s.resistLine });
     case "aviso-dejado":
       return updateSettings({ leftNotice: !s.leftNotice });
     case "aviso-pendiente":

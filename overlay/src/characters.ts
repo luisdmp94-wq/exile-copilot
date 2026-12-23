@@ -7,6 +7,7 @@ import {
   onAcceptDeathHelp,
   onArea,
   onBoss,
+  onSpearBoss,
   onDeath,
   onDismissLeftBehind,
   onDismissResistNotice,
@@ -90,6 +91,45 @@ export const EMPTY_ROSTER: Roster = { current: null, run: NEW_RUN, runs: {}, oth
 const MAX_OTHERS = 400;
 const MAX_EVENTS = 300;
 
+/** Las marcas de `before` añadidas a `run`; con `reached`, solo las de los actos a los que llegó. */
+function addMarks(run: Run, before: Run, reached: boolean): Run {
+  const last = frontOf(run).act;
+  const fits = (key: string) => {
+    const act = /^(\d+):/.exec(key)?.[1];
+    return !reached || act === undefined || Number(act) <= last;
+  };
+  const both = (now: string[] | undefined, old: string[] | undefined) => [...new Set([...(now ?? []), ...(old ?? []).filter(fits)])];
+  const atlas = both(run.atlas, before.atlas);
+  return {
+    ...run,
+    checked: both(run.checked, before.checked),
+    bosses: both(run.bosses, before.bosses),
+    pickups: both(run.pickups, before.pickups),
+    skips: both(run.skips, before.skips),
+    ...(atlas.length > 0 ? { atlas } : {}),
+  };
+}
+
+/**
+ * Tras repasar el registro entero, lo que el jugador marcó a mano vuelve a su
+ * personaje. En la 1.0 casi todas las recompensas se marcan así, y el registro no
+ * las sabe. Hasta la 0.1.30 solo se guardaban las del personaje en pantalla, y se
+ * apuntaban al que jugara al final del registro aunque fuera otro.
+ *
+ * A los demás personajes, solo lo de los actos a los que llegaron: sus partidas
+ * viejas pueden llevar marcas de los interludios, que ocupaban el 5, el 6 y el 7.
+ */
+export function keepHandMarks(replayed: Roster, before: Pick<Roster, "current" | "run" | "runs">): Roster {
+  const same = before.current === null || replayed.current === null || before.current === replayed.current;
+  const old: Record<string, Run> = { ...before.runs, ...(same || before.current === null ? {} : { [before.current]: before.run }) };
+  const runs = Object.fromEntries(
+    Object.entries(replayed.runs).map(([name, run]) => [name, Object.hasOwn(old, name) ? addMarks(run, old[name]!, true) : run]),
+  );
+  const mine = replayed.current !== null && Object.hasOwn(old, replayed.current) ? old[replayed.current]! : null;
+  const run = same ? addMarks(replayed.run, before.run, false) : mine ? addMarks(replayed.run, mine, true) : replayed.run;
+  return { ...replayed, run, runs };
+}
+
 /** Huella corta de un nombre (FNV-1a): para recordar a otro jugador sin guardar cómo se llama. */
 export function nameId(name: string): string {
   let hash = 0x811c9dc5;
@@ -143,6 +183,8 @@ function step(run: Run, event: RunEvent, guessNew: boolean): Run {
       return onReward(run, event.reward);
     case "boss":
       return onBoss(run, event.act, event.zone);
+    case "spearBoss":
+      return onSpearBoss(run);
     case "rewardSign":
       return onRewardSign(run, event.act, event.zone, event.part);
     case "death":

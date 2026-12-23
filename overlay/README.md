@@ -66,6 +66,32 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > solo al caer; la voz del personaje de la 1.0 («CharacterAudioEvents») sale al
 > azar; Alva en Jiquani habla antes de la pelea, no después. `LOG_FORMAT` 13:
 > la primera vez se repasa el registro entero y marca a los ya muertos.
+> **Desde la 0.1.31 (23-12-2026)** se marcan solos muchos más jefes. La tabla de
+> zonas del juego (`WorldAreas`, 1.0.0.5.3) dice qué tiene que haber pasado para
+> que cada zona se abra, así que pisarla lo prueba: Matajefes → la caravana;
+> Ekbab, Zalmarath y Azarian → Deshar; Tor Gul → El Acorazado; Zicoatl → Los
+> canales de Matlan; Odyg, Siro, Paulius, Nero, Magnus y Lumerius → la zona
+> siguiente; los tres sueños → El sueño de Oriana; la Bestia → El refugio del
+> zigurat. Torvian → La excavación sale del registro (8 de 8). Los jefes que
+> hablan llevan también su zona, por si la frase no se oye (la de Doryani ya no
+> sale en la 1.0) o el juego está en inglés. En las islas del acto 4, el
+> Encapuchado aparece con el jefe recién muerto: su frase marca al de la isla
+> donde estás (`SPEAR_ZONES`), pero solo los tres primeros. Sin señal quedan el
+> devorador, Xyclucian, Mektul, el cuarto jefe de las islas, Ursea, el Coloso
+> profano, Phanos y Caelus. Comparada con la 0.1.30 sobre el registro entero de
+> Luis (8606 zonas): el paso no cambia nunca. `LOG_FORMAT` 14. Las demás
+> recompensas siguen sin aviso; el espíritu se marca la primera vez por el logro
+> de Steam (`FRGemSkull1/2/3`), sin prometerlo.
+> Al repasar el registro entero, lo marcado a mano vuelve a su personaje
+> (`keepHandMarks`): hasta la 0.1.30 solo se guardaba lo del que estaba en
+> pantalla, y se apuntaba al que jugara al final.
+> **No se lee la pantalla** para saber la misión: se probó (Windows lee bien el
+> texto), pero GGG solo deja una lectura por pulsación, y para eso ya está Fin.
+> También trae las **resistencias por acto**: una línea fija («Resistencias,
+> acto 2: 30 % en fuego, hielo y rayo») que, con un clic, enseña la tabla de todos
+> los actos y los mapas: lo que quita el juego, lo que hay que leer en la hoja y
+> lo que tiene que dar el equipo (`resistanceStages` en `src/run.ts`). Se apaga
+> en ⚙ → Avisos → «Resistencias por acto».
 > **Desde la 0.1.29 (15-12-2026)** trae también el **Inspector flotante de
 > crafteo** en español e inglés (`Alt+V` con el cursor sobre un objeto en PoE2,
 > o «Ver pieza copiada» en `⚙ → Crafteo` y en la bandeja): enseña grados
@@ -114,14 +140,12 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
   el overlay lo nota con el primero y todas vuelven a marcarse solas. Un
   mensaje de puntos no basta (la 0.1.22 y la 0.1.23 sí lo tomaban por eso, y
   entonces decían «se marca sola» y «te dejaste…» de resistencias cogidas).
-- **El jefe de la zona**, cuando el registro deja saber que ha caído (15 de
-  los jefes de los actos 1-4, y cuatro peleas de los interludios): su casilla
+- **El jefe de la zona**, cuando el registro deja saber que ha caído (una
+  frase que solo se dice entonces): su casilla
   también se marca sola.
-- **Cinco jefes que no hablan** (el rey del óxido, el verdugo, Balbala, la
-  reina de la inmundicia y Napuatzi) se marcan solos al entrar en la zona que
+- **Casi todos los jefes que no hablan** se marcan solos al entrar en la zona que
   su muerte abre: «se marca al entrar en El enredo sombrío».
-- **Los demás jefes que no hablan** (12 de los actos 1-4: el devorador, Tor
-  Gul, el prisionero…) dicen «el juego no avisa de su muerte». No se piden:
+- **Los demás jefes que no hablan** (el devorador, Xyclucian, Mektul, Ursea…) dicen «el juego no avisa de su muerte». No se piden:
   quien quiera puede marcarlos con **Fin** o clic, y entonces la zona dice
   «Zona hecha». Fin funciona también con la ventanita minimizada.
 - **Los tres interludios**, tras el acto 4, siguen igual que un acto: arriba
@@ -196,6 +220,9 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
   ni en el 3. Las cifras son las de la guía del acto 1. Se va solo tras tres
   zonas, o al abrir las recompensas del acto. La ventanita no sabe cuánta
   resistencia tienes: solo te recuerda que mires.
+- **Resistencias por acto:** una línea fija en la campaña; un clic abre la tabla
+  de los seis actos y los mapas. Las cifras son las de la guía del acto 1 y el
+  30 % que piden las guías; no sabe cuánta resistencia tienes.
 - **Recompensas del acto** (Ctrl+Alt+R): ✓ la tienes · ○ no la tienes
   (estuviste y el juego nunca escribió que la recibieras, o ni pisaste la
   zona) · ? estuviste y no se puede saber · · más adelante. En un interludio,
@@ -650,8 +677,8 @@ solo sale cuando hay una versión publicada.
 - «Pisaste la zona» no es «cogiste la recompensa»: por eso existe la casilla.
 - **Jefes:** el registro no dice «jefe muerto». Solo se marcan los que dicen
   (ellos o alguien a su lado) una frase únicamente al caer, y solo con el
-  juego en español. Los que no hablan (el devorador, el rey del óxido, el
-  verdugo, Tor Gul, la reina de la inmundicia, el prisionero…) se marcan a
+  juego en español. Los que no hablan se marcan al entrar en la zona que
+  abren (o con el Encapuchado en las islas); los pocos que no abren ninguna, a
   mano. Si se te olvida marcar uno, la guía sigue igual: solo esa zona se
   queda sin su «Zona hecha». De los nueve de los interludios, cuatro se
   marcan solos (Siora, Elzarah, Azmadi, y Zelina y Zolin) y los otros cinco

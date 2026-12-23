@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_ROSTER, onLog, type Roster } from "../../overlay/src/characters";
 import { parseLine } from "../../overlay/src/clientLog";
 import { fightTips } from "../../overlay/src/deaths";
-import { REWARD_RULES, SILENT_BOSSES, bossOf } from "../../overlay/src/objectives";
+import { BOSS_SIGNS, REWARD_RULES, SILENT_BOSSES, bossOf } from "../../overlay/src/objectives";
 import {
   GUIDES,
   INTERLUDES,
@@ -124,16 +124,19 @@ describe("overlay en la 1.0: seis actos con guía", () => {
     expect(byHand).toEqual(["Prueba de Caos"]);
   });
 
-  it("los jefes de los actos 5 y 6 se marcan a mano y están en el texto de su paso", () => {
+  it("los jefes de los actos 5 y 6 están en el texto de su paso; casi todos se marcan al entrar en la zona que abren", () => {
+    expect(Object.keys(SILENT_BOSSES[5] ?? {})).toHaveLength(4);
+    expect(SILENT_BOSSES[6]).toBeUndefined();
     for (const act of [5, 6]) {
-      for (const [zone, boss] of Object.entries(SILENT_BOSSES[act] ?? {})) {
+      const bosses = [...Object.entries(SILENT_BOSSES[act] ?? {}), ...Object.entries(BOSS_SIGNS[act] ?? {}).map(([zone, sign]) => [zone, sign.boss] as const)];
+      for (const [zone, boss] of bosses) {
         const step = routeOf(act).find((item) => item.zone === zone);
         expect(step, zone).toBeDefined();
         expect(step!.text.toLowerCase(), zone).toContain(boss.toLowerCase());
       }
     }
-    expect(bossOf(5, "La plaza del salvador")).toEqual({ name: "Lumerius, el Salvador", auto: false, label: "Jefe" });
-    expect(bossOf(6, "Nexo de pesadilla")).toEqual({ name: "la Bestia", auto: false, label: "Jefe" });
+    expect(bossOf(5, "La plaza del salvador")).toEqual({ name: "Lumerius, el Salvador", auto: true, label: "Jefe", opens: "Lo único que queda" });
+    expect(bossOf(6, "Nexo de pesadilla")).toEqual({ name: "la Bestia", auto: true, label: "Jefe", opens: "El refugio del zigurat" });
     // Las fases del jefe final, para quien muere en él.
     expect(fightTips(5, "Lumerius, el Salvador", true).length).toBeGreaterThan(0);
     expect(fightTips(6, "la Bestia", true).length).toBeGreaterThan(0);

@@ -20,6 +20,8 @@ export interface Settings {
   deathHelp: boolean;
   /** Al llegar a un acto: cuánto baja la resistencia. Se apaga desde el propio aviso («no avisar más»). */
   resistNotice: boolean;
+  /** En la campaña: la línea fija con las resistencias que pide tu acto; se despliega con las de todos. */
+  resistLine: boolean;
   /** Al llegar a un acto: lo que te dejaste para siempre en el anterior. */
   leftNotice: boolean;
   /** La línea fija «Pendiente»: lo que quedó sin coger atrás, mientras sigues en la campaña. */
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoUpdate: true,
   deathHelp: true,
   resistNotice: true,
+  resistLine: true,
   leftNotice: true,
   pendingLine: true,
   bossCard: true,
@@ -80,6 +83,7 @@ export function sanitizeSettings(value: unknown): Settings {
     autoUpdate: raw.autoUpdate !== false,
     deathHelp: raw.deathHelp !== false,
     resistNotice: raw.resistNotice !== false,
+    resistLine: raw.resistLine !== false,
     leftNotice: raw.leftNotice !== false,
     pendingLine: raw.pendingLine !== false,
     bossCard: raw.bossCard !== false,

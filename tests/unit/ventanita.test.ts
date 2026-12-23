@@ -1124,9 +1124,12 @@ describe("ventanita: objetivos que se marcan solos", () => {
       }
       for (const [zone, sign] of Object.entries(BOSS_SIGNS[guide.act] ?? {})) {
         expect(steps.has(zone), zone).toBe(true);
-        // Sin frase, solo si la zona que su muerte abre es de su acto (13-12-2026).
+        // Sin frase, solo si se sabe qué zona abre su muerte: de su acto o la primera del siguiente (23-12-2026).
         expect(sign.lines.length + (sign.opens?.length ?? 0), zone).toBeGreaterThan(0);
-        for (const code of sign.opens ?? []) expect(actOfCode(code), code).toBe(guide.act);
+        for (const code of sign.opens ?? []) {
+          expect([guide.act, guide.act + 1], code).toContain(actOfCode(code) ?? LAST_STORY_ACT + 1);
+          expect(codesOfStep(guide.act, routeOf(guide.act).findIndex((step) => step.zone === zone)), code).not.toContain(code);
+        }
         for (const [who, text] of sign.lines) {
           expect(cleanSpeech(text)).toBe(text);
           expect(bossSignOf(who, text)).toEqual({ act: guide.act, zone });
@@ -1336,13 +1339,12 @@ describe("ventanita: objetivos que se marcan solos", () => {
     const burrow = play(["G1_1", "G1_2", "G1_3"]);
     expect(onMarkStep(burrow).bosses).toEqual(["1:2"]);
     expect(onMarkStep(onMarkStep(burrow)).bosses).toEqual([]);
-    // Las torres de Deshar: la resistencia se marca sola en el santuario; Fin es para Tor Gul.
+    // Las torres de Deshar: Tor Gul se marca al entrar en El Acorazado (23-12-2026); Fin es para la resistencia,
+    // que en la 1.0 el juego no avisa.
     const spires = play(["G2_1", "G2_9_2"]);
-    expect(viewOf(spires, "completa")).toMatchObject({ boss: { name: "Tor Gul, el Profanador", auto: false }, ready: false });
-    const torGul = onMarkStep(spires);
-    expect(torGul).toMatchObject({ bosses: ["2:11"], checked: [] });
-    expect(viewOf(torGul, "completa").ready).toBe(false);
-    expect(viewOf(onReward(torGul, "rayo"), "completa").ready).toBe(true);
+    expect(viewOf(spires, "completa")).toMatchObject({ boss: { name: "Tor Gul, el Profanador", auto: true, opens: "El Acorazado" } });
+    expect(onMarkStep(spires)).toMatchObject({ bosses: [], checked: ["2:11"] });
+    expect(play(["G2_12"], spires).bosses).toContain("2:11");
     // Un jefe que habla no cambia: Fin sigue siendo la recompensa.
     const freythorn = play(["G1_1", "G1_12"]);
     expect(onMarkStep(freythorn)).toMatchObject({ checked: ["1:8"], bosses: [] });
@@ -1370,10 +1372,9 @@ describe("ventanita: objetivos que se marcan solos", () => {
         count += 1;
       }
     }
-    // 12 de los actos 1-4 y 5 de los interludios (Siora, Elzarah, Azmadi y Zelina y Zolin se marcan
-    // solos; el rey del óxido, el verdugo, Balbala, la reina de la inmundicia y Napuatzi, al entrar
-    // en la zona que su muerte abre).
-    expect(count).toBe(17);
+    // 6 de los actos 1-4 y 5 de los interludios. Los demás se marcan solos: con su frase o al entrar
+    // en la zona que su muerte abre (23-12-2026: Matajefes, Ekbab, Zalmarath, Tor Gul, Zicoatl y Torvian).
+    expect(count).toBe(11);
   });
 
   it("un personaje nuevo empieza sin nada marcado", () => {
