@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
 import type { CraftingInspectorCatalog } from "../../shared/craftingInspectorCatalog";
+import type { InstilRecipesCatalog } from "../../shared/instilLookup";
 import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, keepHandMarks, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
@@ -135,6 +136,7 @@ let craftWin: BrowserWindow | null = null;
 let craftWinLoading: Promise<void> | null = null;
 let craftSession: OverlayCraftSession = INITIAL_CRAFT_SESSION;
 let craftCatalog: CraftingInspectorCatalog | null = null;
+let instilCatalog: InstilRecipesCatalog | null = null;
 let craftHeight = 320;
 let craftPlace = { x: 0, y: 0 };
 let craftDragging: { timer: NodeJS.Timeout } | null = null;
@@ -955,6 +957,18 @@ function getCraftCatalog(): CraftingInspectorCatalog | null {
   }
 }
 
+function getInstilCatalog(): InstilRecipesCatalog | null {
+  if (instilCatalog) return instilCatalog;
+  try {
+    instilCatalog = JSON.parse(
+      readFileSync(join(__dirname, "instilRecipes.json"), "utf8"),
+    ) as InstilRecipesCatalog;
+    return instilCatalog;
+  } catch {
+    return null;
+  }
+}
+
 function defaultCraftPosition(): { x: number; y: number } {
   const area = screen.getPrimaryDisplay().workArea;
   const width = Math.round(CRAFT_WIDTH * scale());
@@ -1036,10 +1050,10 @@ function renderCraft(): void {
   if (!craftWin || craftWin.isDestroyed()) return;
   craftWin.webContents.setZoomFactor(scale());
   applyCraftBounds();
-  const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings);
+  const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings, getInstilCatalog());
   craftWin.webContents.send("craft-estado", view);
   syncVisibility();
-  void fetchCraftMarketPrices(view.report?.activeCurrencyMarketNames ?? []);
+  void fetchCraftMarketPrices(view.neededMarketNames);
 }
 
 let craftPricesInFlight = "";
@@ -1078,7 +1092,7 @@ async function fetchCraftMarketPrices(names: string[]): Promise<void> {
     if (changed) {
       craftSession = { ...craftSession, quotes: nextQuotes };
       if (craftWin && !craftWin.isDestroyed()) {
-        const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings);
+        const view = buildOverlayCraftView(craftSession, getCraftCatalog(), saved.settings, getInstilCatalog());
         craftWin.webContents.send("craft-estado", view);
       }
     }
@@ -1105,7 +1119,13 @@ async function inspectItemNow(fromShortcut: boolean): Promise<void> {
   } catch {
     text = "";
   }
-  craftSession = openCraftSessionWithText(craftSession, text, fromShortcut);
+  craftSession = openCraftSessionWithText(craftSession, text, fromShortcut, getCraftCatalog());
+  if (CAPTURE && process.env.VENTANITA_CRAFT_TAB) {
+    craftSession = applyCraftSessionAction(craftSession, "tab", process.env.VENTANITA_CRAFT_TAB, getCraftCatalog(), saved.settings.craftLang);
+  }
+  if (CAPTURE && process.env.VENTANITA_INSTIL_SEARCH) {
+    craftSession = applyCraftSessionAction(craftSession, "ungir-buscar", process.env.VENTANITA_INSTIL_SEARCH, getCraftCatalog(), saved.settings.craftLang);
+  }
   if (craftSession.open) {
     await ensureCraftWindow();
   }
@@ -1410,6 +1430,18 @@ async function runTestActions(list: string): Promise<void> {
     }
     if (action.startsWith("craft-esencia:")) {
       craftSession = applyCraftSessionAction(craftSession, "esencia", action.slice(14), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-tab:")) {
+      craftSession = applyCraftSessionAction(craftSession, "tab", action.slice(10), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-ungir:")) {
+      craftSession = applyCraftSessionAction(craftSession, "ungir-buscar", action.slice(12), getCraftCatalog(), saved.settings.craftLang);
+      renderCraft();
+    }
+    if (action.startsWith("craft-receta:")) {
+      craftSession = applyCraftSessionAction(craftSession, "receta", action.slice(13), getCraftCatalog(), saved.settings.craftLang);
       renderCraft();
     }
     if (action.startsWith("craft-clic:")) await mouseForWindow(craftWin, action.slice(11), ["mouseDown", "mouseUp"]);

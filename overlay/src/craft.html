@@ -309,6 +309,130 @@
         background: rgba(8, 80, 65, 0.45);
         border: 1px solid rgba(159, 225, 203, 0.45);
       }
+
+      .tabs-fila {
+        display: flex;
+        gap: 4px;
+        padding: 5px 10px 0;
+        border-bottom: 1px solid var(--raya);
+      }
+      .tabs-fila button {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border-bottom: none;
+        padding: 3px 10px;
+        font-size: 10.5px;
+        color: var(--suave);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .tabs-fila button.tab-activa {
+        color: var(--oro);
+        background: rgba(99, 56, 6, 0.48);
+        border-color: var(--borde);
+        font-weight: 700;
+      }
+
+      .lista-especiales { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+      .esp-fila {
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        padding: 2px 5px;
+        border-radius: 3px;
+        border: 1px solid var(--raya);
+        background: rgba(255, 255, 255, 0.025);
+        font-size: 10.5px;
+      }
+      .esp-chip {
+        flex-shrink: 0;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 0 4px;
+        border-radius: 2px;
+        border: 1px solid var(--raya);
+      }
+      .esp-chip-implicit { color: var(--suave); background: rgba(255, 255, 255, 0.06); }
+      .esp-chip-enchant { color: #b7d7f7; border-color: rgba(183, 215, 247, 0.45); background: rgba(28, 66, 108, 0.42); }
+      .esp-chip-rune { color: var(--oro); border-color: rgba(250, 199, 117, 0.48); background: rgba(99, 56, 6, 0.48); }
+      .esp-chip-skill { color: var(--verde); border-color: rgba(159, 225, 203, 0.45); background: rgba(8, 80, 65, 0.42); }
+
+      #craft-ungir-buscar {
+        width: 100%;
+        font: inherit;
+        font-size: 10.5px;
+        color: var(--texto);
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--raya);
+        border-radius: 3px;
+        padding: 4px 7px;
+        outline: none;
+      }
+      #craft-ungir-buscar:focus { border-color: var(--oro); }
+      .emos-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 4px; align-items: center; }
+      .selector-emo {
+        min-width: 0;
+        width: 100%;
+        font: inherit;
+        font-size: 10px;
+        color: var(--texto);
+        background: #14100c;
+        border: 1px solid var(--borde);
+        border-radius: 3px;
+        padding: 2px 4px;
+        outline: none;
+      }
+      .lista-ungir { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+      .lista-scroll-tall { max-height: 290px; overflow-y: auto; padding-right: 2px; }
+      .lista-scroll-sm { max-height: 120px; overflow-y: auto; padding-right: 2px; }
+      .lista-scroll-tall::-webkit-scrollbar, .lista-scroll-sm::-webkit-scrollbar { width: 5px; }
+      .lista-scroll-tall::-webkit-scrollbar-thumb, .lista-scroll-sm::-webkit-scrollbar-thumb { background: rgba(250, 199, 117, 0.45); border-radius: 3px; }
+      .ungir-fila {
+        border: 1px solid var(--raya);
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 3px;
+        padding: 4px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .ungir-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+      .ungir-nombre { color: var(--oro); font-weight: 700; font-size: 11px; }
+      .ungir-cab .prob { margin-left: auto; }
+      .ungir-stats { font-size: 10px; color: var(--texto); line-height: 1.3; }
+      .ungir-emos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+      .emo-chip {
+        font-size: 9.5px;
+        padding: 1px 5px;
+        border-radius: 2px;
+        border: 1px solid rgba(250, 199, 117, 0.35);
+        background: rgba(99, 56, 6, 0.3);
+      }
+
+      .receta-titulo { font-size: 11.5px; font-weight: 700; color: var(--oro); }
+      .txt-ambar { color: var(--oro); }
+      .receta-paso {
+        margin: 7px 10px 0;
+        padding: 7px 9px;
+        border-radius: 3px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .receta-oro { background: rgba(99, 56, 6, 0.32); border: 1px solid rgba(250, 199, 117, 0.55); }
+      .receta-ok { background: rgba(8, 80, 65, 0.42); border: 1px solid rgba(159, 225, 203, 0.55); }
+      .receta-warn { background: rgba(120, 42, 18, 0.38); border: 1px solid rgba(242, 139, 130, 0.6); }
+      .receta-abisal { background: rgba(74, 34, 114, 0.42); border: 1px solid rgba(215, 180, 248, 0.58); }
+      .receta-paso-etiq { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--suave); font-weight: 700; }
+      .receta-paso-titulo { font-size: 12px; font-weight: 700; color: var(--oro); }
+      .receta-ok .receta-paso-titulo { color: var(--verde); }
+      .receta-abisal .receta-paso-titulo { color: var(--abisal); }
+      .receta-paso-det { font-size: 10.5px; color: var(--texto); line-height: 1.35; }
+      .receta-odds { font-family: Consolas, monospace; font-size: 10px; color: var(--oro); font-weight: 700; }
+      .afijo-buena { border-color: rgba(159, 225, 203, 0.48); background: rgba(8, 80, 65, 0.25); }
+      .receta-lista { list-style: none; margin: 7px 10px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--apagado); }
+      .receta-lista li.hecho { color: var(--verde); }
+      .receta-lista li.actual { color: var(--oro); font-weight: 600; }
     </style>
   </head>
   <body>

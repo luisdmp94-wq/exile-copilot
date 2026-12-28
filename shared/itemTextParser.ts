@@ -42,7 +42,7 @@ const SECTION_SEPARATOR = /^-{8,}$/;
  */
 // `ward` / `barrera` se conserva por la Barrera rúnica de PoE2, introducida
 // oficialmente en 0.5.0. No es una dependencia de la mecánica Ward de PoE1.
-const BASE_PROPERTY_RE = /^(?:quality|calidad)(?:\s*\([^)]*\))?\s*:|^(?:physical damage|daño físico|elemental damage|daño elemental|fire damage|daño de fuego|cold damage|daño de hielo|lightning damage|daño de rayo|chaos damage|daño de caos|critical (?:hit|strike) chance|probabilidad de impacto crítico|attacks per second|ataques por segundo|reload time|tiempo de recarga|armour|armadura|evasion(?: rating)?|evasión|energy shield|escudo de energía|runic ward|barrera rúnica|ward|barrera|spirit|espíritu|block chance|chance to block|probabilidad de bloqueo|sockets|engarces|limited to|limitado a|grants skill|otorga habilidad)\s*:/i;
+const BASE_PROPERTY_RE = /^(?:quality|calidad)(?:\s*\([^)]*\))?\s*:|^(?:physical damage|daño físico|elemental damage|daño elemental|fire damage|daño de fuego|cold damage|daño de hielo|lightning damage|daño de rayo|chaos damage|daño de caos|critical (?:hit|strike) chance|probabilidad de impacto crítico|attacks per second|ataques por segundo|reload time|tiempo de recarga|armour|armadura|evasion(?: rating)?|evasión|energy shield|escudo de energía|runic ward|barrera rúnica|ward|barrera|spirit|espíritu|block chance|chance to block|probabilidad de bloqueo|sockets|engarces|limited to|limitado a)\s*:/i;
 
 /**
  * Pasivas asignadas que forman parte fija de una base especial. El cliente las
@@ -56,7 +56,7 @@ const FIXED_ASSIGNMENT_RE = /^(?:asigna|allocates?)\s+.+?\s+(?:—|–|-)\s*(?:v
  * cetros, bastones…): no es un afijo ni ocupa prefijo o sufijo. Leído como
  * explícito dejaba la pieza «sin clasificar» y bloqueaba el crafting.
  */
-const GRANTED_SKILL_RE = /^(?:otorga la habilidad|grants skill)\s*:/iu;
+const GRANTED_SKILL_RE = /^(?:otorga (?:la )?habilidad|grants skill)\s*:/iu;
 
 /** Primera línea de cada pieza copiada del juego. */
 const ITEM_CLASS_LINE_RE = /^(?:item class|clase de objeto)\s*:/i;

@@ -102,6 +102,13 @@ export interface InspectedCandidateMod {
   allTiers: InspectedTierOption[];
 }
 
+export type SpecialLineKind = "implicit" | "enchant" | "rune" | "skill";
+
+export interface InspectedSpecialLine {
+  kind: SpecialLineKind;
+  text: string;
+}
+
 export interface InspectedItemReport {
   recognized: boolean;
   item: Item;
@@ -124,6 +131,8 @@ export interface InspectedItemReport {
   suffixes: InspectedCurrentAffix[];
   unclassified: InspectedCurrentAffix[];
   implicitsAndRunes: string[];
+  specialLines: InspectedSpecialLine[];
+  uniqueModifiers: string[];
   /** Estado de la herramienta/moneda seleccionada sobre esta pieza. */
   craftStatus: "idle" | "compatible" | "blocked";
   craftStatusReason: string | null;
@@ -1249,29 +1258,66 @@ export function inspectCraftItem(
   const cleanImplicitLine = (text: string): string =>
     localizeImplicitOrRuneLine(text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim(), catalog, lang);
 
+  const isGrantedSkillLine = (text: string): boolean =>
+    /^(?:grants skill|otorga (?:la )?habilidad)\s*:/i.test(text.replace(/^(?:\{[^}]+\}\s*)+/g, "").trim());
+
+  const classifySpecialLine = (mod: Modifier, localizedText: string): SpecialLineKind => {
+    const clean = localizedText.trim();
+    if (/^(?:grants skill|otorga (?:la )?habilidad)\s*:/i.test(clean)) return "skill";
+    if (
+      mod.kind === "rune" ||
+      /^\{rune\}/i.test(mod.text.trim()) ||
+      /^(?:rune|runa|bonded|vinculad[oa])\s*:/i.test(clean)
+    ) {
+      return "rune";
+    }
+    if (
+      mod.kind === "enchant" ||
+      /^\{enchant\}/i.test(mod.text.trim()) ||
+      /^(?:allocates|asigna)\b/i.test(clean)
+    ) {
+      return "enchant";
+    }
+    return "implicit";
+  };
+
   const isUniqueItem = item.rarity === "unique";
+
+  const isSpecialModifier = (m: Modifier): boolean =>
+    m.kind !== "explicit" || isPobImplicitOrRuneLine(m.text) || isGrantedSkillLine(m.text);
 
   const explicit = isUniqueItem
     ? []
     : item.modifiers.filter(
         (m) =>
-          m.kind === "explicit" &&
           !isEmptySocketLine(m.text) &&
-          !isPobImplicitOrRuneLine(m.text) &&
+          !isSpecialModifier(m) &&
           !(m.affix === undefined && isBaseCategoryHeader(m.text)),
       );
-  const implicitsAndRunes = isUniqueItem
+
+  const specialLineMods = item.modifiers.filter(
+    (m) =>
+      !isEmptySocketLine(m.text) &&
+      isSpecialModifier(m) &&
+      !(m.affix === undefined && isBaseCategoryHeader(m.text)),
+  );
+  const specialLines: InspectedSpecialLine[] = specialLineMods.map((m) => {
+    const text = cleanImplicitLine(m.text);
+    return { kind: classifySpecialLine(m, text), text };
+  });
+  const uniqueModifiers: string[] = isUniqueItem
     ? item.modifiers
-        .filter((m) => !isEmptySocketLine(m.text) && !(m.affix === undefined && isBaseCategoryHeader(m.text)))
+        .filter(
+          (m) =>
+            !isEmptySocketLine(m.text) &&
+            !isSpecialModifier(m) &&
+            !(m.affix === undefined && isBaseCategoryHeader(m.text)),
+        )
         .map((m) => cleanImplicitLine(m.text))
-    : [
-        ...item.modifiers
-          .filter((m) => m.kind !== "explicit" && !isEmptySocketLine(m.text))
-          .map((m) => cleanImplicitLine(m.text)),
-        ...item.modifiers
-          .filter((m) => m.kind === "explicit" && !isEmptySocketLine(m.text) && isPobImplicitOrRuneLine(m.text))
-          .map((m) => cleanImplicitLine(m.text)),
-      ];
+    : [];
+  const implicitsAndRunes = isUniqueItem
+    ? [...specialLines.map((l) => l.text), ...uniqueModifiers]
+    : specialLines.map((l) => l.text);
 
   const inspectedAffixes = inspectExplicitModifiers(
     explicit,
@@ -1357,6 +1403,8 @@ export function inspectCraftItem(
       suffixes,
       unclassified,
       implicitsAndRunes,
+      specialLines,
+      uniqueModifiers,
       craftStatus: "idle",
       craftStatusReason: null,
       isDestructive: false,
@@ -2281,6 +2329,8 @@ export function inspectPastedItemText(
       suffixes: [],
       unclassified: [],
       implicitsAndRunes: [],
+      specialLines: [],
+      uniqueModifiers: [],
       craftStatus: "blocked",
       craftStatusReason:
         lang === "en"

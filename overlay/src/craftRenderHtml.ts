@@ -1,7 +1,10 @@
 import type {
   InspectedCandidateMod,
   InspectedCurrentAffix,
+  SpecialLineKind,
 } from "../../shared/craftingInspector";
+import { GUIDED_CRAFTING_RECIPES } from "../../shared/guidedCraftingRecipes";
+import type { InstilSearchResult, InstilTotalPrice } from "../../shared/instilLookup";
 import type { OverlayCraftView } from "./craftState";
 
 function esc(value: string | number | null | undefined): string {
@@ -22,7 +25,10 @@ const COPY = {
     pinOff: "📌 Fijar",
     pinTitle: "Mantener abierto al pulsar otra vez el atajo",
     closeTitle: "Cerrar inspector",
-    emptyTitle: "Pasa el ratón sobre un objeto en PoE2 y pulsa tu tecla (o Ctrl+Alt+C y «Leer copia»).",
+    tabItem: "Pieza",
+    tabInstil: "Ungir",
+    tabRecipes: "Recetas",
+    emptyTitle: "Pasa el ratón sobre un objeto en PoE2 y pulsa tu tecla (o Ctrl+Alt+C y «Leer copia»). También puedes usar «Ungir» o «Recetas» arriba.",
     unrecognized: "Lo que hay en el portapapeles no parece un objeto copiado de Path of Exile 2.",
     rarity: {
       normal: "Normal",
@@ -45,7 +51,13 @@ const COPY = {
     q20: (p20: number, t20: number) => `+20 % calidad: ${p20} fís (${t20} total)`,
     curPrefixes: "Prefijos actuales",
     curSuffixes: "Sufijos actuales",
-    implicits: "Implícitos y runas",
+    specialTitle: "Implícitos, encantamientos, runas y habilidades",
+    specialKind: {
+      implicit: "Implícito",
+      enchant: "Encant.",
+      rune: "Runa",
+      skill: "Habilidad",
+    } as Record<SpecialLineKind, string>,
     uniqueFixed: "Modificadores fijos del único",
     nonePrefixes: "Sin prefijos",
     noneSuffixes: "Sin sufijos",
@@ -87,6 +99,26 @@ const COPY = {
       `G${t} · nv.${lvl}${pct !== null ? ` · ${pct} %` : ""}`,
     abyssBadge: "◆ Abisal",
     guarBadge: "100 %",
+    // Ungir
+    instilUnavailable: "Catálogo de recetas de ungir no disponible.",
+    instilSearchPh: "Buscar notable por nombre o efecto (veneno, crítico, vida)…",
+    instilNote: (n: number) => `${n} notables oficiales (1.0.1). El orden de las 3 emociones importa.`,
+    instilReverseTitle: "Combinar 3 emociones en orden",
+    instilEmoPick: (i: number) => `Emoción ${i + 1}…`,
+    instilClear: "Limpiar",
+    instilNoMatch: "Ningún notable coincide con esa búsqueda.",
+    instilNoExact: "No hay ningún notable con esas 3 emociones en ese orden.",
+    instilOtherOrders: "En otro orden estas 3 dan:",
+    instilTotal: "Total aprox.:",
+    // Recetas
+    recipeGoalsTitle: "Marca qué estadísticas aceptas:",
+    recipeNextStep: "Siguiente paso recomendado",
+    recipeHitOdds: (p: number | null, s: number | null) =>
+      p !== null && s !== null ? `Acierto real: ~${p} % prefijo · ~${s} % sufijo` : "",
+    recipeMatched: "Líneas buenas en tu pieza",
+    recipeExtra: "Líneas fuera de objetivo",
+    recipeLowIlvl: (cur: number, ideal: number) => `Aviso: nv. objeto ${cur} (ideal ${ideal}+ para mejores grados).`,
+    recipeBaseItem: (name: string, rarity: string) => `Pieza actual: ${name} [${rarity}]`,
   },
   en: {
     title: "Crafting Inspector",
@@ -97,7 +129,10 @@ const COPY = {
     pinOff: "📌 Pin",
     pinTitle: "Keep open when pressing the shortcut again",
     closeTitle: "Close inspector",
-    emptyTitle: "Hover an item in PoE2 and press your hotkey (or Ctrl+Alt+C then «Read copy»).",
+    tabItem: "Item",
+    tabInstil: "Instil",
+    tabRecipes: "Recipes",
+    emptyTitle: "Hover an item in PoE2 and press your hotkey (or Ctrl+Alt+C then «Read copy»). You can also open «Instil» or «Recipes» above.",
     unrecognized: "Your clipboard does not contain a recognized Path of Exile 2 item.",
     rarity: {
       normal: "Normal",
@@ -120,7 +155,13 @@ const COPY = {
     q20: (p20: number, t20: number) => `+20% qual: ${p20} phys (${t20} total)`,
     curPrefixes: "Current prefixes",
     curSuffixes: "Current suffixes",
-    implicits: "Implicits & runes",
+    specialTitle: "Implicits, enchantments, runes & skills",
+    specialKind: {
+      implicit: "Implicit",
+      enchant: "Enchant",
+      rune: "Rune",
+      skill: "Skill",
+    } as Record<SpecialLineKind, string>,
     uniqueFixed: "Fixed unique modifiers",
     nonePrefixes: "No prefixes",
     noneSuffixes: "No suffixes",
@@ -156,6 +197,24 @@ const COPY = {
       `T${t} · ilvl ${lvl}${pct !== null ? ` · ${pct}%` : ""}`,
     abyssBadge: "◆ Abyssal",
     guarBadge: "100%",
+    instilUnavailable: "Instilling recipe catalog unavailable.",
+    instilSearchPh: "Search notable by name or effect (poison, crit, life)…",
+    instilNote: (n: number) => `${n} official notables (1.0.1). Emotion order matters.`,
+    instilReverseTitle: "Combine 3 emotions in order",
+    instilEmoPick: (i: number) => `Emotion ${i + 1}…`,
+    instilClear: "Clear",
+    instilNoMatch: "No notable matches that search.",
+    instilNoExact: "No notable matches those 3 emotions in that order.",
+    instilOtherOrders: "In another order these 3 grant:",
+    instilTotal: "Est. total:",
+    recipeGoalsTitle: "Tick the stats you accept:",
+    recipeNextStep: "Recommended next step",
+    recipeHitOdds: (p: number | null, s: number | null) =>
+      p !== null && s !== null ? `Real odds: ~${p}% prefix · ~${s}% suffix` : "",
+    recipeMatched: "Matching lines on your item",
+    recipeExtra: "Off-goal lines",
+    recipeLowIlvl: (cur: number, ideal: number) => `Note: ilvl ${cur} (ideal ${ideal}+ for top tiers).`,
+    recipeBaseItem: (name: string, rarity: string) => `Current item: ${name} [${rarity}]`,
   },
 } as const;
 
@@ -177,6 +236,33 @@ function shortOrbLabel(fullName: string, lang: "es" | "en"): string {
   return fullName
     .replace(/^Orb of /i, "")
     .replace(/\s+Orb$/i, "");
+}
+
+function formatTotals(totals: InstilTotalPrice[], c: (typeof COPY)["es"] | (typeof COPY)["en"]): string {
+  if (totals.length === 0) return "";
+  return totals.map((t) => `${t.value} ${c.currencyUnit(t.currency, t.value)}`).join(" + ");
+}
+
+function renderInstilRow(entry: InstilSearchResult, c: (typeof COPY)["es"] | (typeof COPY)["en"]): string {
+  const emos = entry.emotions
+    .map((e, i) => {
+      const p = e.quote ? ` <span class="suave">(${esc(e.quote.value)} ${esc(c.currencyUnit(e.quote.currency, e.quote.value))})</span>` : "";
+      return `<span class="emo-chip"><b>${i + 1}.</b> ${esc(e.name)}${p}</span>`;
+    })
+    .join("");
+  const totalStr = formatTotals(entry.totals, c);
+  const totalBadge = totalStr
+    ? `<span class="prob prob-verde">${esc(c.instilTotal)} ${esc(totalStr)}${entry.allPriced ? "" : "*"}</span>`
+    : "";
+  return `<li class="ungir-fila">
+    <div class="ungir-cab">
+      <span class="ungir-nombre">${esc(entry.name)}</span>
+      <span class="suave">${esc(entry.altName)}</span>
+      ${totalBadge}
+    </div>
+    <div class="ungir-stats">${entry.stats.map((s) => esc(s)).join(" · ")}</div>
+    <div class="ungir-emos">${emos}</div>
+  </li>`;
 }
 
 function renderCurrentAffix(
@@ -256,6 +342,150 @@ function renderCandidateMod(
   </li>`;
 }
 
+function renderInstilTab(view: OverlayCraftView, c: (typeof COPY)["es"] | (typeof COPY)["en"]): string {
+  if (!view.instil.available) {
+    return `<div class="vacio vacio-aviso" data-raton>${esc(c.instilUnavailable)}</div>`;
+  }
+  const reverseHasAll3 = view.instil.selectedEmotions.every((id) => Boolean(id));
+  const selects = [0, 1, 2]
+    .map((idx) => {
+      const cur = view.instil.selectedEmotions[idx] ?? "";
+      return `<select id="craft-emo-${idx}" class="selector-emo">
+        <option value="">${esc(c.instilEmoPick(idx))}</option>
+        ${view.instil.emotions
+          .map((e) => `<option value="${esc(e.id)}" ${cur === e.id ? "selected" : ""}>${esc(e.name)}</option>`)
+          .join("")}
+      </select>`;
+    })
+    .join("");
+
+  const reverseResultHtml = !reverseHasAll3
+    ? ""
+    : view.instil.reverse.exact
+      ? `<ul class="lista-ungir">${renderInstilRow(view.instil.reverse.exact, c)}</ul>`
+      : `<div class="alerta alerta-ambar">${esc(c.instilNoExact)}</div>${
+          view.instil.reverse.otherOrders.length > 0
+            ? `<div class="sec-titulo" style="margin-top:4px">${esc(c.instilOtherOrders)}</div>
+               <ul class="lista-ungir lista-scroll-sm">${view.instil.reverse.otherOrders
+                 .map((o) => renderInstilRow(o, c))
+                 .join("")}</ul>`
+            : ""
+        }`;
+
+  return `<div class="monedas-caja" data-raton>
+      <div class="sec-titulo">${esc(c.instilReverseTitle)}</div>
+      <div class="emos-grid">
+        ${selects}
+        <button type="button" data-accion="ungir-emo" data-valor="limpiar">${esc(c.instilClear)}</button>
+      </div>
+      ${reverseResultHtml}
+    </div>
+    <div class="buscador-fila" data-raton>
+      <input id="craft-ungir-buscar" type="text" value="${esc(view.instil.search)}" placeholder="${esc(c.instilSearchPh)}" autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="nota-pesos" data-raton>${esc(c.instilNote(view.instil.totalRecipes))}</div>
+    <div class="bloque-extra" data-raton>
+      ${
+        view.instil.results.length === 0
+          ? `<div class="vacio-corto">${esc(c.instilNoMatch)}</div>`
+          : `<ul class="lista-ungir lista-scroll-tall">${view.instil.results
+              .map((r) => renderInstilRow(r, c))
+              .join("")}</ul>`
+      }
+    </div>`;
+}
+
+function renderRecipesTab(view: OverlayCraftView, c: (typeof COPY)["es"] | (typeof COPY)["en"]): string {
+  const ev = view.recipe.eval;
+  if (!ev) return `<div class="vacio" data-raton>${esc(c.emptyTitle)}</div>`;
+
+  const recipeBtns = GUIDED_CRAFTING_RECIPES.map((rec) => {
+    const active = rec.id === ev.recipe.id;
+    const label = view.lang === "en" ? rec.shortEn : rec.shortEs;
+    return `<button type="button" id="craft-rec-${esc(rec.id)}" class="${active ? "activo" : ""}" data-accion="receta" data-valor="${esc(rec.id)}">${esc(label)}</button>`;
+  }).join("");
+
+  const goalBtns = ev.recipe.goals
+    .map((g) => {
+      const checked = view.recipe.selectedGoalIds.includes(g.id);
+      const label = view.lang === "en" ? g.labelEn : g.labelEs;
+      return `<button type="button" id="craft-goal-${esc(g.id)}" class="${checked ? "cat-activa" : ""}" data-accion="receta-objetivo" data-valor="${esc(g.id)}">${checked ? "✓ " : ""}${esc(label)}</button>`;
+    })
+    .join("");
+
+  const toneCls =
+    ev.nextStepTone === "ok"
+      ? "receta-paso receta-ok"
+      : ev.nextStepTone === "warn"
+        ? "receta-paso receta-warn"
+        : ev.nextStepTone === "abyss"
+          ? "receta-paso receta-abisal"
+          : "receta-paso receta-oro";
+
+  const oddsLine = c.recipeHitOdds(ev.prefixHitChancePercent, ev.suffixHitChancePercent);
+  const priceChips =
+    view.recipe.prices.length > 0
+      ? `<div class="precios-fila">
+          <span class="suave">${esc(c.prices)}</span>
+          ${view.recipe.prices
+            .map((p) => `<span class="precio-chip">${esc(p.name)}: <b>${esc(p.value)}</b> ${esc(c.currencyUnit(p.currency, p.value))}</span>`)
+            .join("")}
+        </div>`
+      : "";
+
+  const matchedHtml =
+    ev.hasMatchingItem && (ev.matchedAffixes.length > 0 || ev.extraAffixes.length > 0)
+      ? `<div class="cols-dos" data-raton>
+          <div class="col">
+            <div class="sec-titulo">${esc(c.recipeMatched)} (${ev.matchedAffixes.length})</div>
+            <ul class="lista-afijos">${ev.matchedAffixes
+              .map(
+                (a) =>
+                  `<li class="afijo-fila afijo-buena"><span class="grado ${tierToneClass(a.tier)}">${esc(a.tier !== null ? c.tier(a.tier, a.totalTiers) : c.tierUnknown)}</span> <span class="afijo-txt">${esc(a.text)}</span></li>`,
+              )
+              .join("")}</ul>
+          </div>
+          <div class="col">
+            <div class="sec-titulo">${esc(c.recipeExtra)} (${ev.extraAffixes.length})</div>
+            <ul class="lista-afijos">${ev.extraAffixes
+              .map(
+                (a) =>
+                  `<li class="afijo-fila"><span class="grado ${tierToneClass(a.tier)}">${esc(a.tier !== null ? c.tier(a.tier, a.totalTiers) : c.tierUnknown)}</span> <span class="afijo-txt">${esc(a.text)}</span></li>`,
+              )
+              .join("")}</ul>
+          </div>
+        </div>`
+      : "";
+
+  const checklistHtml = `<ul class="receta-lista" data-raton>${ev.checklist
+    .map(
+      (step) =>
+        `<li class="${step.done ? "hecho" : step.current ? "actual" : ""}">${step.done ? "✓" : step.current ? "▸" : "•"} ${esc(step.text)}</li>`,
+    )
+    .join("")}</ul>`;
+
+  return `<div class="monedas-caja" data-raton>
+      <div class="orbes-lista">${recipeBtns}</div>
+      <div class="receta-titulo">${esc(view.lang === "en" ? ev.recipe.titleEn : ev.recipe.titleEs)}</div>
+      ${
+        ev.hasMatchingItem && ev.itemName
+          ? `<div class="suave">${esc(c.recipeBaseItem(ev.itemName, c.rarity[ev.itemRarity ?? "other"] ?? (ev.itemRarity ?? "")))}${ev.ilvlTooLow && ev.itemLevel !== null ? ` · <span class="txt-ambar">${esc(c.recipeLowIlvl(ev.itemLevel, ev.recipe.idealIlvl))}</span>` : ""}</div>`
+          : ""
+      }
+      <div class="sec-titulo">${esc(c.recipeGoalsTitle)}</div>
+      <div class="orbes-lista">${goalBtns}</div>
+    </div>
+    <div class="${toneCls}" data-raton>
+      <div class="receta-paso-etiq">${esc(c.recipeNextStep)}</div>
+      <div class="receta-paso-titulo">${esc(ev.nextStepTitle)}</div>
+      <div class="receta-paso-det">${esc(ev.nextStepDetail)}</div>
+      ${oddsLine ? `<div class="receta-odds">${esc(oddsLine)}</div>` : ""}
+      ${priceChips}
+    </div>
+    ${matchedHtml}
+    ${checklistHtml}`;
+}
+
 export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
   const c = COPY[view.lang];
   const nextLang = view.lang === "es" ? "en" : "es";
@@ -270,11 +500,24 @@ export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
     <span class="cerrar-ventana" id="craft-cerrar" data-accion="cerrar" title="${esc(c.closeTitle)}">✕</span>
   </div>`;
 
+  const tabsBar = `<div class="tabs-fila" data-raton>
+    <button type="button" id="craft-tab-item" class="${view.tab === "item" ? "tab-activa" : ""}" data-accion="tab" data-valor="item">${esc(c.tabItem)}</button>
+    <button type="button" id="craft-tab-instil" class="${view.tab === "instil" ? "tab-activa" : ""}" data-accion="tab" data-valor="instil">${esc(c.tabInstil)}</button>
+    <button type="button" id="craft-tab-recipes" class="${view.tab === "recipes" ? "tab-activa" : ""}" data-accion="tab" data-valor="recipes">${esc(c.tabRecipes)}</button>
+  </div>`;
+
+  if (view.tab === "instil") {
+    return `${header}${tabsBar}${renderInstilTab(view, c)}`;
+  }
+  if (view.tab === "recipes") {
+    return `${header}${tabsBar}${renderRecipesTab(view, c)}`;
+  }
+
   if (!view.hasText) {
-    return `${header}<div class="vacio" data-raton>${esc(c.emptyTitle)}</div>`;
+    return `${header}${tabsBar}<div class="vacio" data-raton>${esc(c.emptyTitle)}</div>`;
   }
   if (!view.recognized || !view.report) {
-    return `${header}<div class="vacio vacio-aviso" data-raton>${esc(c.unrecognized)}</div>`;
+    return `${header}${tabsBar}<div class="vacio vacio-aviso" data-raton>${esc(c.unrecognized)}</div>`;
   }
 
   const r = view.report;
@@ -317,11 +560,26 @@ export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
     ${weaponBar}
   </div>`;
 
-  const implicitsBlock =
-    r.implicitsAndRunes.length > 0
+  const specialBlock =
+    r.specialLines.length > 0
+      ? `<div class="bloque-extra" id="craft-especiales" data-raton>
+          <div class="sec-titulo">${esc(c.specialTitle)}</div>
+          <ul class="lista-especiales">${r.specialLines
+            .map(
+              (line) =>
+                `<li class="esp-fila esp-${esc(line.kind)}"><span class="esp-chip esp-chip-${esc(line.kind)}">${esc(c.specialKind[line.kind])}</span><span class="afijo-txt">${esc(line.text)}</span></li>`,
+            )
+            .join("")}</ul>
+        </div>`
+      : "";
+
+  const uniqueModsBlock =
+    r.item.rarity === "unique" && r.uniqueModifiers.length > 0
       ? `<div class="bloque-extra" data-raton>
-          <div class="sec-titulo">${esc(r.item.rarity === "unique" ? c.uniqueFixed : c.implicits)}</div>
-          <div class="vacio-corto">${r.implicitsAndRunes.map((line) => `<span>• ${esc(line)}</span>`).join(" &nbsp; ")}</div>
+          <div class="sec-titulo">${esc(c.uniqueFixed)}</div>
+          <ul class="lista-especiales">${r.uniqueModifiers
+            .map((line) => `<li class="esp-fila"><span class="afijo-txt">${esc(line)}</span></li>`)
+            .join("")}</ul>
         </div>`
       : "";
 
@@ -506,5 +764,5 @@ export function renderOverlayCraftInnerHtml(view: OverlayCraftView): string {
         </div>`
       : "";
 
-  return `${header}${itemSummary}${implicitsBlock}${currentCols}${unclassifiedBlock}${currencyBar}${alerts}${candidatesSection}`;
+  return `${header}${tabsBar}${itemSummary}${specialBlock}${uniqueModsBlock}${currentCols}${unclassifiedBlock}${currencyBar}${alerts}${candidatesSection}`;
 }

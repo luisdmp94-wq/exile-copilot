@@ -18,4 +18,5 @@ copyFileSync(join(here, "src/overlay.html"), join(out, "overlay.html"));
 copyFileSync(join(here, "src/craft.html"), join(out, "craft.html"));
 copyFileSync(join(here, "src/icono-bandeja.png"), join(out, "icono-bandeja.png"));
 copyFileSync(join(here, "../server/data/craftingInspector.json"), join(out, "craftingInspector.json"));
+copyFileSync(join(here, "../server/data/instilRecipes.json"), join(out, "instilRecipes.json"));
 console.log("Overlay compilado en overlay/dist");

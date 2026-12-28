@@ -15,21 +15,26 @@ declare global {
 
 const root = document.getElementById("craft-caja")!;
 let lastSearchValue = "";
+let lastInstilSearchValue = "";
+
+const isSearchInputId = (id: string) => id === "craft-buscar" || id === "craft-ungir-buscar";
 
 function draw(view: OverlayCraftView): void {
   document.documentElement.lang = view.lang;
   document.body.className = `fondo-${view.opacity}`;
 
   const activeEl = document.activeElement;
-  const searchFocused = activeEl instanceof HTMLInputElement && activeEl.id === "craft-buscar";
-  const selectionStart = searchFocused ? activeEl.selectionStart : null;
-  const selectionEnd = searchFocused ? activeEl.selectionEnd : null;
+  const focusedId =
+    activeEl instanceof HTMLInputElement && isSearchInputId(activeEl.id) ? activeEl.id : null;
+  const selectionStart = focusedId && activeEl instanceof HTMLInputElement ? activeEl.selectionStart : null;
+  const selectionEnd = focusedId && activeEl instanceof HTMLInputElement ? activeEl.selectionEnd : null;
 
   root.innerHTML = renderOverlayCraftInnerHtml(view);
   lastSearchValue = view.search;
+  lastInstilSearchValue = view.instil.search;
 
-  if (searchFocused) {
-    const nextInput = document.getElementById("craft-buscar");
+  if (focusedId) {
+    const nextInput = document.getElementById(focusedId);
     if (nextInput instanceof HTMLInputElement) {
       nextInput.focus();
       if (selectionStart !== null && selectionEnd !== null) {
@@ -60,37 +65,43 @@ const stopDrag = () => {
 document.addEventListener("pointerup", stopDrag);
 document.addEventListener("lostpointercapture", stopDrag);
 
-// Foco temporal solo al tocar el buscador para no quitar nunca el foco al juego con botones.
+// Foco temporal solo al tocar los buscadores para no quitar nunca el foco al juego con botones.
 document.addEventListener("pointerdown", (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  if (target?.id === "craft-buscar") {
+  if (target && isSearchInputId(target.id)) {
     window.ventanitaCraft.focusInput(true);
-  } else if (document.activeElement?.id === "craft-buscar") {
+  } else if (document.activeElement && isSearchInputId(document.activeElement.id)) {
     window.ventanitaCraft.focusInput(false);
   }
 });
 
 document.addEventListener("focusout", (event) => {
   const target = event.target instanceof Element ? event.target : null;
-  if (target?.id === "craft-buscar") {
+  if (target && isSearchInputId(target.id)) {
     window.ventanitaCraft.focusInput(false);
   }
 });
 
 document.addEventListener("input", (event) => {
   const target = event.target;
-  if (target instanceof HTMLInputElement && target.id === "craft-buscar") {
-    if (target.value !== lastSearchValue) {
-      lastSearchValue = target.value;
-      window.ventanitaCraft.action("buscar", target.value);
-    }
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.id === "craft-buscar" && target.value !== lastSearchValue) {
+    lastSearchValue = target.value;
+    window.ventanitaCraft.action("buscar", target.value);
+  } else if (target.id === "craft-ungir-buscar" && target.value !== lastInstilSearchValue) {
+    lastInstilSearchValue = target.value;
+    window.ventanitaCraft.action("ungir-buscar", target.value);
   }
 });
 
 document.addEventListener("change", (event) => {
   const target = event.target;
-  if (target instanceof HTMLSelectElement && target.id === "craft-esencia-select") {
+  if (!(target instanceof HTMLSelectElement)) return;
+  if (target.id === "craft-esencia-select") {
     window.ventanitaCraft.action("esencia", target.value);
+  } else if (target.id === "craft-emo-0" || target.id === "craft-emo-1" || target.id === "craft-emo-2") {
+    const idx = target.id.slice(-1);
+    window.ventanitaCraft.action("ungir-emo", `${idx}:${target.value}`);
   }
 });
 
