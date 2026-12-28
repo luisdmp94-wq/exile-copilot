@@ -1,11 +1,11 @@
 {
-  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.5.3 para el nombre en español",
+  "source": "poe.ninja (listas de intercambio, liga Conquerors of Wraeclast) para la dirección de cada icono; Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.1.2.2 para el nombre en español",
   "sourceUrl": "https://poe.ninja/poe2/api/economy/exchange/current/overview",
   "imageHost": "https://web.poecdn.com",
-  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.5.3: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
+  "artSource": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.1.2.2: tablas BaseItemTypes, ItemVisualIdentity, UniqueStashLayout y Words",
   "artHost": "https://image.ggpk.exposed",
-  "patch": "1.0.0.5.3",
-  "fetchedAt": "2026-12-21",
+  "patch": "1.0.1.2.2",
+  "fetchedAt": "2026-12-28",
   "icons": [
     {
       "en": "Adaptive Catalyst",
@@ -4108,6 +4108,12 @@
       "kind": "base"
     },
     {
+      "en": "Bat Idol",
+      "es": "Ídolo del murciélago",
+      "path": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofBat.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Battershout",
       "es": "Grito vapuleador",
       "path": "Art/2DItems/Gems/New/NewSupport/BattershoutSupportGem.dds",
@@ -4514,6 +4520,12 @@
       "es": "Barrera de sangre",
       "path": "Art/2DItems/Offhand/Shields/Uniques/BloodBarrier.dds",
       "kind": "unique"
+    },
+    {
+      "en": "Bloodbound Essence",
+      "es": "Esencia de vínculo sangriento",
+      "path": "Art/2DItems/Currency/Essence/BloodboundEssence.dds",
+      "kind": "exchange"
     },
     {
       "en": "Bloodhound's Mark",
@@ -4981,6 +4993,12 @@
       "en": "Cadiro's Gambit",
       "es": "Gambito de Cadiro",
       "path": "Art/2DItems/Quivers/Uniques/PerandusTurnstile.dds",
+      "kind": "unique"
+    },
+    {
+      "en": "Caged Mammoth",
+      "es": "Mamut enjaulado",
+      "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr07.dds",
       "kind": "unique"
     },
     {
@@ -7528,6 +7546,18 @@
       "kind": "gem"
     },
     {
+      "en": "Enriched Bloodstone Amulet",
+      "es": "Amuleto de piedra de sangre enriquecido",
+      "path": "Art/2DItems/Amulets/RogueExileAmulet2.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Enriched Crimson Amulet",
+      "es": "Amuleto carmesí enriquecido",
+      "path": "Art/2DItems/Amulets/RogueExileAmulet1.dds",
+      "kind": "base"
+    },
+    {
       "en": "Entangle",
       "es": "Enredo",
       "path": "Art/2DItems/Gems/New/DruidEntangleSkillGem.dds",
@@ -7651,6 +7681,12 @@
       "en": "Essence of the Mind",
       "es": "Esencia de la mente",
       "path": "Art/2DItems/Currency/Essence/ManaEssence.dds",
+      "kind": "exchange"
+    },
+    {
+      "en": "Essence of the Sanguar",
+      "es": "Esencia de los sanguar",
+      "path": "Art/2DItems/Currency/Essence/SanguarEssence.dds",
       "kind": "exchange"
     },
     {
@@ -10255,7 +10291,7 @@
       "en": "Innocence's Ambition",
       "es": "Ambición de Inocencia",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/InnocencesAmbition.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Innsmouth",
@@ -12580,6 +12616,12 @@
       "kind": "base"
     },
     {
+      "en": "Omen of Answered Prayers",
+      "es": "Augurio de plegarias respondidas",
+      "path": "Art/2DItems/Currency/Omens/VoodooOmens4Blue.dds",
+      "kind": "exchange"
+    },
+    {
       "en": "Omen Sceptre",
       "es": "Cetro de augurio",
       "path": "Art/2DItems/Weapons/OneHandWeapons/Scepters/Basetypes/Sceptre04.dds",
@@ -14716,6 +14758,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Bloodletting Dagger",
+      "es": "Daga de sangría forjada con runas",
+      "path": "Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Bold Sabatons",
       "es": "Escarpes gruesos forjados con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex06.dds",
@@ -15007,6 +15055,12 @@
       "en": "Runeforged Crescent Targe",
       "es": "Targe de medialuna forjado con runas",
       "path": "Art/2DItems/Offhand/Shields/Shield04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Crone Knife",
+      "es": "Cuchillo de bruja forjado con runas",
+      "path": "Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger02.dds",
       "kind": "base"
     },
     {
@@ -15553,6 +15607,12 @@
       "en": "Runeforged Gladiatorial Helm",
       "es": "Yelmo gladiatorio forjado con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex05.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Glass Shank",
+      "es": "Navaja de vidrio forjada con runas",
+      "path": "Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger01.dds",
       "kind": "base"
     },
     {
@@ -16354,6 +16414,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Piercing Crossbow",
+      "es": "Ballesta perforante forjada con runas",
+      "path": "Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Pilgrim Vestments",
       "es": "Vestimenta de peregrino forjada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr01.dds",
@@ -16612,6 +16678,12 @@
       "kind": "base"
     },
     {
+      "en": "Runeforged Sanctuary Sword",
+      "es": "Espada de santuario forjada con runas",
+      "path": "Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword03.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runeforged Sandsworn Sandals",
       "es": "Sandalias de las arenas forjadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt05.dds",
@@ -16753,6 +16825,12 @@
       "en": "Runeforged Shortbow",
       "es": "Arco corto forjado con runas",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runeforged Shortsword",
+      "es": "Espada corta forjada con runas",
+      "path": "Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword01.dds",
       "kind": "base"
     },
     {
@@ -17596,6 +17674,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Ascetic Garb",
+      "es": "Traje de ascético perfeccionado con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Assassin Garb",
       "es": "Traje de asesino perfeccionado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt13.dds",
@@ -17623,6 +17707,12 @@
       "en": "Runemastered Blazon Crest Shield",
       "es": "Escudo heráldico con blasón perfeccionado con runas",
       "path": "Art/2DItems/Offhand/Shields/Crest01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Bold Sabatons",
+      "es": "Escarpes gruesos perfeccionados con runas",
+      "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStrDex06.dds",
       "kind": "base"
     },
     {
@@ -17686,6 +17776,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Chieftain Cuirass",
+      "es": "Coraza de jefe de guerra perfeccionada con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Cinched Boots",
       "es": "Botas ceñidas perfeccionadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDex02.dds",
@@ -17701,6 +17797,12 @@
       "en": "Runemastered Cloaked Mail",
       "es": "Cota de malla cubierta perfeccionada con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Closed Helm",
+      "es": "Yelmo cerrado perfeccionado con runas",
+      "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex06.dds",
       "kind": "base"
     },
     {
@@ -17767,6 +17869,18 @@
       "en": "Runemastered Decorated Helm",
       "es": "Yelmo decorado perfeccionado con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex07.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Deified Crest Shield",
+      "es": "Escudo heráldico endiosado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Crest11.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Destroyer Mitts",
+      "es": "Manoplas de destructor perfeccionadas con runas",
+      "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesStr08.dds",
       "kind": "base"
     },
     {
@@ -17866,6 +17980,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Featherweight Boots",
+      "es": "Botas livianas perfeccionadas con runas",
+      "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDex08.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Felled Greatclub",
       "es": "Garrote talado perfeccionado con runas",
       "path": "Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace01.dds",
@@ -17893,6 +18013,12 @@
       "en": "Runemastered Firm Bracers",
       "es": "Brazales firmes perfeccionados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesDex02.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Frayed Shoes",
+      "es": "Zapatos raídos perfeccionados con runas",
+      "path": "Art/2DItems/Armours/Boots/Basetypes/BootsDexInt01.dds",
       "kind": "base"
     },
     {
@@ -17932,6 +18058,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Gladiator Armour",
+      "es": "Armadura de gladiador perfeccionada con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex10.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Gold Circlet",
       "es": "Diadema dorada perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetInt06.dds",
@@ -17941,6 +18073,12 @@
       "en": "Runemastered Goldcast Cuffs",
       "es": "Brazaletes de oro perfeccionados con runas",
       "path": "Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr03.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Goliath Greathelm",
+      "es": "Gran yelmo de goliat perfeccionado con runas",
+      "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetStr10.dds",
       "kind": "base"
     },
     {
@@ -18154,9 +18292,27 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Lamellar Mail",
+      "es": "Cota de malla lamelar perfeccionada con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex09.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Laminate Buckler",
+      "es": "Broquel laminado perfeccionado con runas",
+      "path": "Art/2DItems/Offhand/Shields/Buckler09.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Lattice Sandals",
       "es": "Sandalias de red perfeccionadas con runas",
       "path": "Art/2DItems/Armours/Boots/Basetypes/BootsInt03.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Lavish Crown",
+      "es": "Corona lujosa perfeccionada con runas",
+      "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr07.dds",
       "kind": "base"
     },
     {
@@ -18220,6 +18376,12 @@
       "kind": "base"
     },
     {
+      "en": "Runemastered Maji Platemail",
+      "es": "Peto de placas maji perfeccionado con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex02.dds",
+      "kind": "base"
+    },
+    {
       "en": "Runemastered Marabout Garb",
       "es": "Traje morabita perfeccionado con runas",
       "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt03.dds",
@@ -18235,6 +18397,12 @@
       "en": "Runemastered Martyr Crown",
       "es": "Corona de mártir perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr04.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Monument Greaves",
+      "es": "Grebas monumentales perfeccionadas con runas",
+      "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr07.dds",
       "kind": "base"
     },
     {
@@ -18343,6 +18511,18 @@
       "en": "Runemastered Rampart Tower Shield",
       "es": "Escudo torre de muralla perfeccionado con runas",
       "path": "Art/2DItems/Offhand/Shields/Tower06.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Reckoner Jacket",
+      "es": "Chaqueta de calculador perfeccionada con runas",
+      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Reefsteel Greaves",
+      "es": "Grebas de acero de arrecife perfeccionadas con runas",
+      "path": "Art/2DItems/Armours/Boots/Basetypes/BootsStr06.dds",
       "kind": "base"
     },
     {
@@ -18469,6 +18649,12 @@
       "en": "Runemastered Shabby Hood",
       "es": "Capucha gastada perfeccionada con runas",
       "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDex01.dds",
+      "kind": "base"
+    },
+    {
+      "en": "Runemastered Shaded Mask",
+      "es": "Máscara sombreada perfeccionada con runas",
+      "path": "Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt07.dds",
       "kind": "base"
     },
     {
@@ -18685,12 +18871,6 @@
       "en": "Runemastered Torment Club",
       "es": "Porra de tormento perfeccionada con runas",
       "path": "Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace13.dds",
-      "kind": "base"
-    },
-    {
-      "en": "Runemastered Torment Jacket",
-      "es": "Chaqueta de tormento perfeccionada con runas",
-      "path": "Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt11.dds",
       "kind": "base"
     },
     {
@@ -19831,7 +20011,7 @@
       "en": "Sin's Lament",
       "es": "Lamento de Pecado",
       "path": "Art/2DItems/Gems/New/NewSupport/Lineage/SinsLament.dds",
-      "kind": "gem"
+      "kind": "exchange"
     },
     {
       "en": "Sine Aequo",
@@ -20227,7 +20407,7 @@
       "en": "Soul Core of Vizoma",
       "es": "Núcleo de alma de Vizoma",
       "path": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreVision.dds",
-      "kind": "base"
+      "kind": "exchange"
     },
     {
       "en": "Soul Core of Xopec",
@@ -23223,11 +23403,13 @@
     "Atziri's Soul Core of Inoculation": "SoulCores",
     "Atziri's Soul Core of Vitality": "SoulCores",
     "Azmeri Reliquary Key": "Fragments",
+    "Bat Idol": "Idols",
     "Bear Idol": "Idols",
     "Betrayal of Aldur": "Runes",
     "Bhatair's Vengeance": "LineageSupportGems",
     "Blacksmith's Whetstone": "Currency",
     "Blazing Flux": "Expedition",
+    "Bloodbound Essence": "Essences",
     "Boar Idol": "Idols",
     "Body Rune": "Runes",
     "Breach Splinter": "Breach",
@@ -23312,6 +23494,7 @@
     "Essence of the Breach": "Essences",
     "Essence of the Infinite": "Essences",
     "Essence of the Mind": "Essences",
+    "Essence of the Sanguar": "Essences",
     "Estazunti's Soul Core of Convalescence": "SoulCores",
     "Exalted Orb": "Currency",
     "Expedition Logbook": "Expedition",
@@ -23406,6 +23589,7 @@
     "Idol of the Sycophant": "Idols",
     "Idol of Thruldana": "Idols",
     "Idol of Yeena": "Idols",
+    "Innocence's Ambition": "LineageSupportGems",
     "Inspiration Rune": "Runes",
     "Ire of Aldur": "Runes",
     "Iron Rune": "Runes",
@@ -23494,6 +23678,7 @@
     "Olroth's Saga": "Ritual",
     "Omen of Abyssal Echoes": "Ritual",
     "Omen of Amelioration": "Ritual",
+    "Omen of Answered Prayers": "Ritual",
     "Omen of Bartering": "Ritual",
     "Omen of Catalysing Exaltation": "Ritual",
     "Omen of Chance": "Ritual",
@@ -23653,6 +23838,7 @@
     "Silas' Hunger": "LineageSupportGems",
     "Simulacrum": "Fragments",
     "Simulacrum Splinter": "Fragments",
+    "Sin's Lament": "LineageSupportGems",
     "Sione's Temper": "LineageSupportGems",
     "Skittering Catalyst": "Breach",
     "Snake Idol": "Idols",
@@ -23669,6 +23855,7 @@
     "Soul Core of Ticaba": "SoulCores",
     "Soul Core of Topotante": "SoulCores",
     "Soul Core of Tzamoto": "SoulCores",
+    "Soul Core of Vizoma": "SoulCores",
     "Soul Core of Xopec": "SoulCores",
     "Soul Core of Zalatl": "SoulCores",
     "Soul Core of Zantipi": "SoulCores",

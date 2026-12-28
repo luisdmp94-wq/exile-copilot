@@ -93,7 +93,8 @@ describe("comparar dos notables (12-12-2026)", () => {
     expect(main).toContain("cada vez que perfora sigue y suelta otro en el siguiente enemigo");
     // La otra habilidad sí impacta: a esa le llegan los dos, y no se inventa cuál da más.
     expect(main).toContain("Para Crecimiento tóxico, los dos le llegan. Cuál da más depende de tus números");
-    expect(detail).toContain("Disparo limpio: 15% de probabilidad de perforar a un enemigo; Daño de proyectiles aumentado un 15%.");
+    // En el árbol oficial 1.0.1 GGG cambió «15% de probabilidad de perforar a un enemigo» por «+15% de probabilidad sobrepasante de perforar a un objetivo».
+    expect(detail).toContain("Disparo limpio: +15% de probabilidad sobrepasante de perforar a un objetivo; Daño de proyectiles aumentado un 15%.");
     expect(detail).toContain("Heridas viles: Daño con impactos aumentado un 33% contra los enemigos afectados por estados alterados.");
     expect(detail).toContain("Sin IA.");
   });
@@ -115,13 +116,14 @@ describe("comparar dos notables (12-12-2026)", () => {
     const answer = compare("Clean Shot or Vile Wounds for Poisonburst Arrow?", archer, "en")!;
     expect(answer.startsWith("For Poisonburst Arrow, Clean Shot is better.")).toBe(true);
     expect(answer).toContain("Vile Wounds doesn't reach it: Poisonburst Arrow doesn't hit");
-    expect(answer).toContain("15% chance to Pierce an Enemy");
+    // Oficial 1.0.1: «+15% Surpassing chance to Pierce a target».
+    expect(answer).toContain("+15% Surpassing chance to Pierce a target");
   });
 
   it("sin personaje: pide la habilidad y dice lo que da cada uno", async () => {
     const answer = (await ask("¿disparo limpio o heridas viles?", visitorProfile("1.0.0", ""))).answer;
     expect(answer.startsWith("Dime con qué habilidad pegas")).toBe(true);
-    expect(answer).toContain("• Disparo limpio: 15% de probabilidad de perforar a un enemigo");
+    expect(answer).toContain("• Disparo limpio: +15% de probabilidad sobrepasante de perforar a un objetivo");
   });
 
   it("no se queda preguntas que no comparan notables", () => {
