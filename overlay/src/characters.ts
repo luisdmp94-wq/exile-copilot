@@ -216,13 +216,43 @@ function step(run: Run, event: RunEvent, guessNew: boolean): Run {
  */
 function guessedAtFirstZone(roster: Roster, event: RunEvent): Roster {
   const pending = roster.unsure;
-  if (!pending || pending.name === null || event.kind !== "area" || (pending.firstArea ?? null) !== null) return roster;
+  if (!pending || pending.guessed === true || pending.name === null || event.kind !== "area") return roster;
+  const alreadySawCampaign = pending.events.some(
+    (entry) => entry.kind === "area" && actOfCode(normalizeCode(entry.code)) !== null,
+  );
+  if (alreadySawCampaign) return roster;
   const first = normalizeCode(event.code);
-  if (actOfCode(first) === null || first === "G1_1" || pending.run.area === first) return roster;
-  const others = Object.entries(roster.runs).filter(([name, run]) => name !== pending.name && run.area === first);
-  if (others.length !== 1) return roster;
-  const [name, theirs] = others[0]!;
-  // Lo poco apuntado desde la entrada (una tecla en la pantalla de personajes) se va con él.
+  const act = actOfCode(first);
+  if (act === null || first === "G1_1") return roster;
+
+  let chosen: [string, Run] | null = null;
+  // Regla 1: coincidencia exacta de última zona de campaña.
+  if (pending.run.area !== first) {
+    const exact = Object.entries(roster.runs).filter(([name, run]) => name !== pending.name && run.area === first);
+    if (exact.length === 1) chosen = exact[0]!;
+  }
+
+  // Regla 2: si se entró por una zona compartida (guarida) y se salta a un acto posterior
+  // al del personaje que se creía, buscar el único personaje en ese acto de campaña.
+  if (!chosen && frontOf(pending.run).act < act) {
+    let candidates = Object.entries(roster.runs).filter(
+      ([name, run]) => name !== pending.name && frontOf(run).act === act && run.mapsSeen !== true,
+    );
+    if (candidates.length > 1 && pending.firstArea) {
+      const firstNorm = normalizeCode(pending.firstArea);
+      const byFirst = candidates.filter(([, run]) => run.area !== null && normalizeCode(run.area) === firstNorm);
+      if (byFirst.length >= 1) candidates = byFirst;
+    }
+    if (candidates.length > 1) {
+      const byVisited = candidates.filter(([, run]) => run.visited.includes(first));
+      if (byVisited.length >= 1) candidates = byVisited;
+    }
+    if (candidates.length === 1) chosen = candidates[0]!;
+  }
+
+  if (!chosen) return roster;
+  const [name, theirs] = chosen;
+  // Lo poco apuntado desde la entrada (guarida o tecla) se va con él.
   return {
     ...roster,
     current: name,
@@ -252,6 +282,19 @@ function here(seen: Roster, event: RunEvent): Roster {
     run.resistDrop?.into === MAPS_STAGE &&
     roster.unsure.run.mapsSeen !== true &&
     Object.values(roster.runs).some((other) => other.mapsSeen === true);
+  // Lo mismo si, sin confirmarse quién juega, se salta a un acto posterior al que se creía
+  // (p. ej. entrar por la guarida con otro personaje del acto 4): no sacar «te dejaste en el acto 1»
+  // ni el aviso de resistencias de otro personaje.
+  const areaAct = event.kind === "area" ? actOfCode(normalizeCode(event.code)) : null;
+  const assumedFront = roster.unsure ? frontOf(roster.unsure.run).act : 0;
+  const wrongActGuess =
+    roster.unsure !== null &&
+    areaAct !== null &&
+    areaAct > assumedFront &&
+    (areaAct > assumedFront + 1 || Object.values(roster.runs).some((other) => frontOf(other).act >= areaAct));
+  if (wrongActGuess) {
+    return { ...roster, run: { ...run, leftBehind: null, resistDrop: null }, unsure };
+  }
   return { ...roster, run: guessedMaps ? { ...run, resistDrop: null } : run, unsure };
 }
 

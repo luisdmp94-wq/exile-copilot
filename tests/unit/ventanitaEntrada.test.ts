@@ -176,3 +176,64 @@ describe("ventanita: en la guarida recuerda lo que te dejaste", () => {
     expect(viewOf(feed([LOGIN, area(65, "HideoutShoreline")]).run, "completa").restMissing).toEqual([]);
   });
 });
+
+describe("ventanita: cambiar de personaje pasando por la guarida (29-12-2026)", () => {
+  it("si vienes de un pj del acto 1, pasas por la guarida y entras en acto 4, cambia al único pj del acto 4 sin avisos falsos", () => {
+    // Fascistsexiles terminó el acto 1 (incluyendo Tierras y Mansión) y está en la guarida tras llegar al acto 4.
+    const withAct4 = feed([
+      LOGIN,
+      area(1, "G1_1"),
+      level("Faro", 2),
+      area(12, "G1_13_1"),
+      area(14, "G1_15"),
+      level("Faro", 16),
+      area(53, "G4_town"),
+      level("Faro", 51),
+      area(65, "HideoutBlankJungle"),
+    ]);
+    // Luisitocohete se quedó en el acto 1 antes de Tierras y Mansión.
+    const withAct1Last = feed(
+      [LOGIN, area(1, "G1_1"), level("Cohete", 2), area(11, "G1_12"), level("Cohete", 12)],
+      withAct4,
+    );
+    expect(withAct1Last.current).toBe("Cohete");
+    // Hoy entra por la guarida y salta a G4_town sin subir todavía de nivel.
+    const switched = feed([LOGIN, area(65, "HideoutBlankJungle"), area(53, "G4_town")], withAct1Last);
+    expect(switched.current).toBe("Faro");
+    expect(switched.unsure?.guessed).toBe(true);
+    expect(switched.run.leftBehind).toBeNull();
+    expect(switched.run.resistDrop).toBeNull();
+  });
+
+  it("si hay dos personajes en el acto 4 no adivina a cuál, pero tampoco saca avisos del acto 1", () => {
+    const withTwoAct4 = feed([
+      LOGIN,
+      area(1, "G1_1"),
+      level("FaroA", 2),
+      area(53, "G4_town"),
+      level("FaroA", 51),
+      area(65, "HideoutBlankJungle"),
+      LOGIN,
+      area(1, "G1_1"),
+      level("FaroB", 2),
+      area(53, "G4_town"),
+      level("FaroB", 52),
+      area(65, "HideoutBlankJungle"),
+    ]);
+    const withAct1Last = feed(
+      [LOGIN, area(1, "G1_1"), level("Cohete", 2), area(11, "G1_12"), level("Cohete", 12)],
+      withTwoAct4,
+    );
+    const switched = feed([LOGIN, area(65, "HideoutBlankJungle"), area(53, "G4_town")], withAct1Last);
+    expect(switched.run.leftBehind).toBeNull();
+    expect(switched.run.resistDrop).toBeNull();
+  });
+
+  it("el avance legítimo al acto siguiente sigue avisando si no hay otro personaje allí", () => {
+    const solo = feed([LOGIN, area(1, "G1_1"), level("Eva", 2), area(11, "G1_12"), level("Eva", 14)]);
+    const next = feed([LOGIN, area(11, "G1_12"), area(16, "G2_1")], solo);
+    expect(next.current).toBe("Eva");
+    expect(next.run.leftBehind?.act).toBe(1);
+    expect(next.run.resistDrop?.into).toBe(2);
+  });
+});
