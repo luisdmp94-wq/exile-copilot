@@ -97,7 +97,7 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > (daño, aguante, vida, resistencias; un anillo, contra los dos). Lo calcula
 > Path of Building 2 en este equipo, con el personaje entero que da la web
 > (`?build=1` en la sincronización, `shared/overlayBuild.ts`). El motor va en un
-> proceso aparte (`src/gearWorker.ts`, unos 530 MB, prioridad baja): arranca con
+> proceso aparte (`src/gearWorker.ts`, de 530 a 700 MB, prioridad baja): arranca con
 > la primera pieza (de 4 a 9 segundos) y se cierra tras diez minutos sin usarse.
 > La cuenta y el texto, sin ventanas: `src/gearTry.ts` (`tests/unit/ventanitaPieza.test.ts`).
 > Mide con la primera habilidad que haga daño; en ⚙ → «Pieza» se cambia. No mide

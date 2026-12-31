@@ -718,7 +718,7 @@ function setShortcuts(on: boolean): void {
     ...(saved.settings.craftInspector && saved.settings.craftKey !== "ninguna"
       ? ([[saved.settings.craftKey, () => void inspectItemNow(true)]] as Array<[string, () => void]>)
       : []),
-    ...(saved.settings.gearKey !== "ninguna" ? ([[saved.settings.gearKey, () => void tryItemNow()]] as Array<[string, () => void]>) : []),
+    ...(saved.settings.gearKey !== "ninguna" ? ([[saved.settings.gearKey, () => void tryItemNow().catch(hideTip)]] as Array<[string, () => void]>) : []),
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
   const next = taken.length > 0 ? `Otro programa ya usa ${taken.join(", ")}: esa tecla no funcionará aquí.` : null;
@@ -1841,6 +1841,8 @@ void takeOver().then((mine) => {
   });
 
   app.on("will-quit", () => {
+    // Si estaba midiendo una pieza, ya no hay dónde enseñarla.
+    gearTurn += 1;
     gearEngine.stop();
     globalShortcut.unregisterAll();
     tail?.stop();
