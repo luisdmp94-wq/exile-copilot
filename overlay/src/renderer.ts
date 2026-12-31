@@ -8,6 +8,8 @@ interface OverlayState {
   view: StepView;
   settings: Settings;
   showSummary: boolean;
+  /** Con qué habilidad se miden las piezas; null si aún no hay build. */
+  gearSkill: string | null;
   showResistances: boolean;
   showSettings: boolean;
   /** El personaje al que se le apunta la partida, si el registro ya lo ha nombrado. */
@@ -342,6 +344,7 @@ function drawSettings(settings: Settings): void {
     fondo: settings.opacity,
     "craft-tecla": settings.craftKey,
     "craft-idioma": settings.craftLang,
+    "pieza-tecla": settings.gearKey,
   };
   document.querySelectorAll<HTMLElement>("[data-ajuste]").forEach((group) => {
     group.querySelectorAll<HTMLElement>("[data-valor]").forEach((button) => {
@@ -719,6 +722,9 @@ function draw(state: OverlayState): void {
 
   drawSummary(view);
   drawSettings(settings);
+  // Con qué habilidad se mide una pieza (Alt+A); un clic pasa a la siguiente.
+  byId("pieza-habilidad").hidden = state.gearSkill === null;
+  byId("pieza-habilidad").textContent = state.gearSkill === null ? "" : `Daño de: ${state.gearSkill} ▸`;
   drawVersion(state);
   // El personaje traído de la web: cuál es y de cuándo, para saber si toca copiarlo otra vez.
   byId("ajuste-quitar-personaje").hidden = !state.linked;

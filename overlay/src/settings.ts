@@ -1,6 +1,8 @@
 import type { RouteMode } from "./progress";
 
 export type CraftShortcutKey = "Alt+V" | "Control+Alt+D" | "Alt+C" | "ninguna";
+/** Alt+V es del inspector de crafteo; la A no la usa PoE2 de serie. */
+export type GearShortcutKey = "Alt+A" | "Alt+S" | "ninguna";
 export type CraftLangSetting = "auto" | "es" | "en";
 
 /** Cómo quiere ver el jugador la ventanita. Se cambia desde el icono de la bandeja. */
@@ -40,6 +42,8 @@ export interface Settings {
   craftInspector: boolean;
   /** Atajo del inspector de crafteo con PoE2 delante. */
   craftKey: CraftShortcutKey;
+  /** Medir la pieza que hay bajo el cursor con Path of Building, con PoE2 delante. */
+  gearKey: GearShortcutKey;
   /** Idioma del inspector de crafteo: según el texto copiado («auto»), español o inglés. */
   craftLang: CraftLangSetting;
 }
@@ -64,6 +68,7 @@ export const DEFAULT_SETTINGS: Settings = {
   linkHint: true,
   craftInspector: true,
   craftKey: "Alt+V",
+  gearKey: "Alt+A",
   craftLang: "auto",
 };
 
@@ -93,6 +98,7 @@ export function sanitizeSettings(value: unknown): Settings {
     linkHint: raw.linkHint !== false,
     craftInspector: raw.craftInspector !== false,
     craftKey: pick(raw.craftKey, ["Alt+V", "Control+Alt+D", "Alt+C", "ninguna"] as const, DEFAULT_SETTINGS.craftKey),
+    gearKey: pick(raw.gearKey, ["Alt+A", "Alt+S", "ninguna"] as const, DEFAULT_SETTINGS.gearKey),
     craftLang: pick(raw.craftLang, ["auto", "es", "en"] as const, DEFAULT_SETTINGS.craftLang),
   };
 }

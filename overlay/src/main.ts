@@ -1,8 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { inflateSync } from "node:zlib";
 import { BrowserWindow, Menu, Tray, app, clipboard, dialog, globalShortcut, ipcMain, nativeImage, screen, shell } from "electron";
 import type { CraftingInspectorCatalog } from "../../shared/craftingInspectorCatalog";
 import type { InstilRecipesCatalog } from "../../shared/instilLookup";
+import type { ItemTranslations } from "../../shared/itemTranslation";
+import { OverlayBuildSchema, type OverlayBuild } from "../../shared/overlayBuild";
 import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, keepHandMarks, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
@@ -29,12 +32,15 @@ import {
   type Linked,
 } from "./endgame";
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
-import { SYNC_EVERY_MS, WEB_CHARACTER_URL, WEB_FROM_POB_URL, WEB_SYNC_URL, pasteProblem, pasteProblemText } from "./paste";
+import { GearEngine } from "./gearEngine";
+import { TIPS, notablesOf, readPiece, tipFor, xmlFor, type PieceTables, type Tip } from "./gearTry";
+import { SYNC_EVERY_MS, WEB_CHARACTER_URL, WEB_FROM_POB_URL, WEB_SYNC_URL, WITH_BUILD, pasteProblem, pasteProblemText } from "./paste";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
   isRestPlace,
   onDismissNotice,
+  resistanceStages,
   sanitizeRun,
   viewOf,
   type Run,
@@ -142,6 +148,8 @@ let craftPlace = { x: 0, y: 0 };
 let craftDragging: { timer: NodeJS.Timeout } | null = null;
 let craftInputFocused = false;
 const CRAFT_WIDTH = 490;
+/** Lo que quitan los mapas a las resistencias elementales. */
+const RESIST_PENALTY_MAPS = 60;
 const itemCopier = createInGameItemCopier();
 let tray: Tray | null = null;
 let tail: ClientLogTail | null = null;
@@ -361,6 +369,7 @@ function render(): void {
     card: s.bossCard && view.outside ? bossCardOf(view.area, linked?.link) : null,
     todo: s.mentorTodo && view.endgame ? todoRows(linked) : [],
     atlas: s.atlasGuide && view.atlasPlace ? atlasGuide(view.atlasDone, linked) : null,
+    gearSkill: gearSkills()[0]?.name ?? null,
     linked: linked
       ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
       : null,
@@ -402,6 +411,7 @@ function hand(action: HandAction): void {
 function updateSettings(patch: Partial<Settings>): void {
   const keyChanged =
     (patch.craftKey !== undefined && patch.craftKey !== saved.settings.craftKey) ||
+    (patch.gearKey !== undefined && patch.gearKey !== saved.settings.gearKey) ||
     (patch.craftInspector !== undefined && patch.craftInspector !== saved.settings.craftInspector);
   saved = { ...saved, settings: { ...saved.settings, ...patch } };
   if (!saved.settings.craftInspector && craftSession.open) {
@@ -448,7 +458,7 @@ function openWebForCharacter(): void {
  * Manda a la web el código de Path of Building que el jugador acaba de pegar y devuelve su
  * personaje para el overlay; si no sale, la frase que se le dice. No se guarda en la web.
  */
-async function linkFromPob(code: string): Promise<OverlayLink | string> {
+async function linkFromPob(code: string): Promise<{ link: OverlayLink; build: OverlayBuild | null } | string> {
   // En las capturas de prueba solo se llama a una web de prueba, nunca a la de verdad.
   const url = CAPTURE ? process.env.VENTANITA_WEB : WEB_FROM_POB_URL;
   if (!url) return "Prueba sin web: el código de Path of Building no se ha leído.";
@@ -456,13 +466,14 @@ async function linkFromPob(code: string): Promise<OverlayLink | string> {
     const response = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ content: code, ...(saved.character ? { name: saved.character.slice(0, 60) } : {}) }),
+      body: JSON.stringify({ content: code, build: true, ...(saved.character ? { name: saved.character.slice(0, 60) } : {}) }),
       signal: AbortSignal.timeout(20_000),
     });
     if (response.status === 429) return "La web está ocupada ahora mismo. Prueba otra vez en un minuto.";
     if (!response.ok) return "La web no ha podido leer ese código de Path of Building. Cópialo otra vez en PoB2 y vuelve a pegarlo.";
-    const body = (await response.json()) as { code?: unknown };
-    return (typeof body.code === "string" ? decodeOverlayLink(body.code) : null) ?? "La web ha contestado algo que no entiendo. Prueba otra vez.";
+    const body = (await response.json()) as { code?: unknown; build?: unknown };
+    const link = typeof body.code === "string" ? decodeOverlayLink(body.code) : null;
+    return link ? { link, build: readBuild(body.build) } : "La web ha contestado algo que no entiendo. Prueba otra vez.";
   } catch {
     return "No he podido hablar con exilecopilot.com. Mira tu conexión y prueba otra vez.";
   }
@@ -482,6 +493,7 @@ async function pasteCharacter(): Promise<void> {
     text = "";
   }
   let link = decodeOverlayLink(text);
+  let build: OverlayBuild | null = null;
   if (!link && pasteProblem(text) === "pob") {
     // Un código de Path of Building: la web lo lee y devuelve el personaje al día.
     say("Leyendo tu código de Path of Building…", null, null, 25_000);
@@ -491,7 +503,7 @@ async function pasteCharacter(): Promise<void> {
       say(read, null, null, 25_000, true);
       return render();
     }
-    link = read;
+    ({ link, build } = read);
   }
   if (!link) {
     // Falta el paso de antes: copiarlo en la web. Se dice cuál y se da el botón que la abre.
@@ -504,6 +516,8 @@ async function pasteCharacter(): Promise<void> {
   const changed = sinceLast(before?.link, link);
   saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(before, link) } };
   persist();
+  // La build de otro equipo no vale: o la que acaba de llegar, o ninguna hasta que la dé la web.
+  keepBuild(linkKey(), build);
   const who = saved.character ? ` Lo uso con ${saved.character}.` : "";
   // Con la clave de la web, se dice que desde ahora se pone al día solo.
   const auto = link.sync ? " Desde ahora lo traigo de la web cuando lo actualices allí." : "";
@@ -513,6 +527,8 @@ async function pasteCharacter(): Promise<void> {
   else say(`${pasted}${who}${auto}`);
   render();
   buildTrayMenu();
+  // Un código copiado en la web no trae la build: se pide ya, para que Alt+A funcione a la primera.
+  if (link.sync && !build) void syncLinked(true);
 }
 
 /** Cuándo se preguntó por última vez a la web por el personaje al día (0: aún no). */
@@ -534,17 +550,20 @@ async function syncLinked(force = false): Promise<void> {
   const base = CAPTURE ? process.env.VENTANITA_WEB_SYNC : WEB_SYNC_URL;
   if (!base) return;
   let fresh: OverlayLink | null = null;
+  let build: OverlayBuild | null = null;
   try {
-    const response = await fetch(`${base}/${token}`, { signal: AbortSignal.timeout(15_000) });
+    const response = await fetch(`${base}/${token}${WITH_BUILD}`, { signal: AbortSignal.timeout(15_000) });
     if (!response.ok) return;
-    const body = (await response.json()) as { code?: unknown };
+    const body = (await response.json()) as { code?: unknown; build?: unknown };
     fresh = typeof body.code === "string" ? decodeOverlayLink(body.code) : null;
+    build = readBuild(body.build);
   } catch {
     return;
   }
   // Mientras se preguntaba pudo cambiar de personaje o pegar otro: entonces no se toca nada.
   const current = saved.links?.[key];
   if (!fresh || fresh.sync !== token || !current || current.link.sync !== token) return;
+  if (build) keepBuild(key, build);
   if (JSON.stringify(fresh) === JSON.stringify(current.link)) return;
   // Qué números han cambiado desde la versión que había: lo que el jugador ha mejorado.
   const changed = sinceLast(current.link, fresh);
@@ -699,6 +718,7 @@ function setShortcuts(on: boolean): void {
     ...(saved.settings.craftInspector && saved.settings.craftKey !== "ninguna"
       ? ([[saved.settings.craftKey, () => void inspectItemNow(true)]] as Array<[string, () => void]>)
       : []),
+    ...(saved.settings.gearKey !== "ninguna" ? ([[saved.settings.gearKey, () => void tryItemNow()]] as Array<[string, () => void]>) : []),
   ];
   const taken = shortcuts.filter(([key, action]) => !globalShortcut.register(key, action)).map(([key]) => key);
   const next = taken.length > 0 ? `Otro programa ya usa ${taken.join(", ")}: esa tecla no funcionará aquí.` : null;
@@ -722,6 +742,7 @@ function syncVisibility(): void {
   // En una captura de prueba no se esconde nunca: una ventana escondida no se puede
   // capturar, y la prueba se quedaba abierta para siempre esperando la imagen.
   const visible = CAPTURE ? true : shouldBeVisible(now);
+  if (!visible) hideTip();
   // Los segundos de arranque se ve sobre lo que haya delante, pero sin teclas.
   setShortcuts(shouldBeVisible({ ...now, starting: false, dragging: false }));
   if (visible && !win.isVisible()) {
@@ -872,6 +893,14 @@ function buildTrayMenu(): void {
           { label: "Idioma automático (según objeto)", type: "radio", checked: s.craftLang === "auto", click: () => updateSettings({ craftLang: "auto" }) },
           { label: "Español", type: "radio", checked: s.craftLang === "es", click: () => updateSettings({ craftLang: "es" }) },
           { label: "English", type: "radio", checked: s.craftLang === "en", click: () => updateSettings({ craftLang: "en" }) },
+        ],
+      },
+      {
+        label: "¿Me lo pongo? (medir la pieza bajo el cursor)",
+        submenu: [
+          { label: "Tecla: Alt+A", type: "radio", checked: s.gearKey === "Alt+A", click: () => updateSettings({ gearKey: "Alt+A" }) },
+          { label: "Tecla: Alt+S", type: "radio", checked: s.gearKey === "Alt+S", click: () => updateSettings({ gearKey: "Alt+S" }) },
+          { label: "Sin tecla", type: "radio", checked: s.gearKey === "ninguna", click: () => updateSettings({ gearKey: "ninguna" }) },
         ],
       },
       {
@@ -1132,6 +1161,221 @@ async function inspectItemNow(fromShortcut: boolean): Promise<void> {
   renderCraft();
 }
 
+// ---------------------------------------------------------------------------
+// ¿Me pongo esta pieza? (Alt+A)
+// ---------------------------------------------------------------------------
+
+const gearEngine = new GearEngine();
+
+/**
+ * La build de cada personaje traído, por el mismo nombre que `links`. En un archivo
+ * aparte: `estado.json` se escribe a cada paso y esto pesa y casi nunca cambia.
+ */
+type SavedBuild = OverlayBuild & {
+  /** Con qué habilidad quiere medir el jugador; sin elegir, la primera. */
+  chosen?: string;
+};
+const buildsPath = () => join(app.getPath("userData"), "builds.json");
+let buildsCache: Record<string, SavedBuild> | null = null;
+
+function readBuild(value: unknown): OverlayBuild | null {
+  const read = OverlayBuildSchema.safeParse(value);
+  return read.success ? read.data : null;
+}
+
+function builds(): Record<string, SavedBuild> {
+  if (buildsCache) return buildsCache;
+  buildsCache = {};
+  try {
+    for (const [name, value] of Object.entries(JSON.parse(readFileSync(buildsPath(), "utf8")) as Record<string, { chosen?: unknown }>)) {
+      const build = readBuild(value);
+      if (build) buildsCache[name] = { ...build, ...(typeof value.chosen === "string" ? { chosen: value.chosen } : {}) };
+    }
+  } catch {
+    // Aún no hay ninguna, o el archivo está roto: se vuelve a pedir a la web.
+  }
+  return buildsCache;
+}
+
+function saveBuilds(next: Record<string, SavedBuild>): void {
+  buildsCache = next;
+  try {
+    writeFileSync(buildsPath(), JSON.stringify(next));
+  } catch {
+    // Sin disco, vale mientras el overlay siga abierto.
+  }
+}
+
+function keepBuild(key: string, build: OverlayBuild | null): void {
+  const { [key]: before, ...rest } = builds();
+  if (!build) {
+    if (before) saveBuilds(rest);
+    return;
+  }
+  // La habilidad elegida se conserva mientras el personaje la siga teniendo.
+  const chosen = before?.chosen && build.skills.some((skill) => skill.name === before.chosen) ? { chosen: before.chosen } : {};
+  const next: SavedBuild = { ...build, ...chosen };
+  if (JSON.stringify(next) !== JSON.stringify(before)) saveBuilds({ ...rest, [key]: next });
+}
+
+/** Las habilidades con las que se puede medir, la elegida delante. */
+function gearSkills(): OverlayBuild["skills"] {
+  const build = builds()[linkKey()];
+  if (!build) return [];
+  const at = Math.max(0, build.skills.findIndex((skill) => skill.name === build.chosen));
+  return [...build.skills.slice(at), ...build.skills.slice(0, at)];
+}
+
+function nextGearSkill(): void {
+  const next = gearSkills()[1];
+  const build = builds()[linkKey()];
+  if (!next || !build) return;
+  saveBuilds({ ...builds(), [linkKey()]: { ...build, chosen: next.name } });
+  render();
+}
+
+let gearTables: PieceTables | null = null;
+function getGearTables(): PieceTables {
+  const read = <T>(name: string) => JSON.parse(readFileSync(join(__dirname, "pob", name), "utf8")) as T;
+  gearTables ??= {
+    translations: read<ItemTranslations>("item-translations.json"),
+    spanishGems: read<Record<string, string>>("spanish-gems.json"),
+    notables: notablesOf(getInstilCatalog()?.recipes ?? []),
+  };
+  return gearTables;
+}
+
+/** El cartelito junto al cursor. Se crea la primera vez que hace falta. */
+let tipWin: BrowserWindow | null = null;
+let tipTimer: NodeJS.Timeout | null = null;
+/** Dónde estaba el cursor al pulsar: el cartelito no lo persigue mientras mide. */
+let tipAt = { x: 0, y: 0 };
+const TIP_MS = 12_000;
+const TIP_WIDTH = 320;
+/** Solo en las pruebas: dónde guardar la imagen del cartelito. */
+const TIP_CAPTURE = process.env.VENTANITA_CAPTURA_AVISO;
+
+function hideTip(): void {
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = null;
+  if (tipWin && !tipWin.isDestroyed() && tipWin.isVisible()) tipWin.hide();
+}
+
+async function showTip(tip: Tip, ms = TIP_MS): Promise<void> {
+  if (!tipWin || tipWin.isDestroyed()) {
+    tipWin = new BrowserWindow({
+      x: -4000,
+      y: -4000,
+      width: TIP_WIDTH,
+      height: 120,
+      transparent: true,
+      frame: false,
+      resizable: false,
+      maximizable: false,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: false,
+      hasShadow: false,
+      show: false,
+      webPreferences: { contextIsolation: true, sandbox: true },
+    });
+    // Nunca coge clics ni pide a Windows los movimientos del ratón: es solo un cartel.
+    tipWin.setIgnoreMouseEvents(true);
+    await tipWin.loadFile(join(__dirname, "tip.html"));
+  }
+  const target = tipWin;
+  target.webContents.setZoomFactor(scale());
+  const size = (await target.webContents.executeJavaScript(`window.pintarAviso(${JSON.stringify(tip)})`)) as { width: number; height: number };
+  const box = { width: Math.ceil(size.width * scale()), height: Math.ceil(size.height * scale()) };
+  // Junto al cursor, abajo a la derecha, y siempre entero dentro de la pantalla.
+  const spot = CAPTURE ? { x: -4000, y: -3000 } : keepInside({ x: tipAt.x + 26, y: tipAt.y + 26, ...box }, screen.getDisplayNearestPoint(tipAt).bounds);
+  target.setBounds({ ...spot, ...box });
+  target.showInactive();
+  target.setAlwaysOnTop(true, "screen-saver");
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(hideTip, ms);
+  if (TIP_CAPTURE) {
+    // Solo en las pruebas. Recién movida, la ventana a veces no se deja capturar: se reintenta.
+    writeFileSync(`${TIP_CAPTURE}.json`, JSON.stringify({ tip, bounds: target.getBounds(), enginePid: gearEngine.pid ?? null }));
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await pause(300);
+      try {
+        writeFileSync(TIP_CAPTURE, (await target.webContents.capturePage()).toPNG());
+        break;
+      } catch {
+        // Otro intento.
+      }
+    }
+  }
+}
+
+/** Cuenta las veces que se pulsa: si llega otra mientras se mide, solo se enseña la última. */
+let gearTurn = 0;
+
+/** La tecla: una pulsación, una lectura de la pieza bajo el cursor, y qué cambia si se la pone. */
+async function tryItemNow(): Promise<void> {
+  const turn = ++gearTurn;
+  const current = () => turn === gearTurn;
+  tipAt = screen.getCursorScreenPoint();
+  let text = "";
+  try {
+    // Solo para pruebas: la pieza viene de un archivo, para no tocar el portapapeles ni el teclado del jugador.
+    const testFile = process.env.VENTANITA_PIEZA;
+    if (testFile) text = readFileSync(testFile, "utf8");
+    else if (!CAPTURE && gameInFront() && (await itemCopier?.copyHoveredItem(140))) text = await clipboard.readText();
+  } catch {
+    text = "";
+  }
+  if (!current()) return;
+  const tables = getGearTables();
+  const piece = readPiece(text, tables);
+  if ("tip" in piece) return showTip(piece.tip, 4000);
+
+  // Quien trajo su personaje con un overlay de antes aún no tiene la build: se pide ahora.
+  if (!builds()[linkKey()] && linkedNow()?.link.sync) {
+    await showTip(TIPS.measuring, 30_000);
+    await syncLinked(true);
+    if (!current()) return;
+  }
+  const build = builds()[linkKey()];
+  const linked = linkedNow();
+  if (!build || !linked) return showTip(TIPS.noCharacter);
+
+  await showTip(gearEngine.running ? TIPS.measuring : TIPS.starting, 45_000);
+  const penalty = resistancePenaltyNow();
+  const xml = inflateSync(Buffer.from(build.xml, "base64")).toString("utf8");
+  const skills = gearSkills();
+  const options = skills.length > 0 ? skills.map(({ name, group }) => ({ skill: name, xml: xmlFor(xml, group, penalty) })) : [{ skill: null, xml: xmlFor(xml, 1, penalty) }];
+  const answer = await gearEngine.measure({
+    build: `${linkKey()}|${penalty}|${skills[0]?.name ?? ""}|${build.xml}`,
+    options,
+    item: piece.english,
+  });
+  if (!current()) return;
+  if (CAPTURE && !answer.ok) console.error(answer.message);
+  await showTip(
+    answer.ok
+      ? tipFor(answer.tried, {
+          item: piece.item,
+          untranslated: piece.untranslated,
+          skill: answer.skill,
+          level: saved.run.charLevel ?? linked.link.level,
+          day: linked.link.day,
+          translations: tables.translations,
+        })
+      : TIPS.failed,
+  );
+}
+
+/** Lo que quita el juego a las resistencias en el acto en que está; null si no se sabe (vale lo que diga su PoB2). */
+function resistancePenaltyNow(): number | null {
+  if (saved.run.mapsSeen || viewOf(saved.run, saved.settings.route).campaignDone) return RESIST_PENALTY_MAPS;
+  // Sin haber visto ninguna zona suya, el acto es una suposición.
+  if (saved.run.visited.length === 0) return null;
+  // Por el acto y no por la vista: en la guarida también cuenta el acto por el que va.
+  return resistanceStages(saved.run.progress.act).find((stage) => stage.now)?.penalty ?? null;
+}
+
 // El ratón entra o sale del asa, del engranaje o de los ajustes: solo ahí la ventanita coge los clics.
 ipcMain.on("asa", (_event, over: unknown) => {
   if (!win || dragging) return;
@@ -1302,6 +1546,10 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return updateSettings(sanitizeSettings({ ...s, craftLang: value }));
     case "craft-abrir":
       return void inspectItemNow(false);
+    case "pieza-tecla":
+      return updateSettings(sanitizeSettings({ ...s, gearKey: value }));
+    case "pieza-habilidad":
+      return nextGearSkill();
     // Las flechas de la cabecera: lo mismo que Re Pág y Av Pág.
     case "paso-atras":
       return hand({ do: "move", delta: -1, mode: saved.settings.route });
@@ -1313,6 +1561,7 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return void pasteCharacter();
     case "quitar-personaje":
       if (!linkedNow()) return undefined;
+      keepBuild(linkKey(), null);
       keepLinked(null);
       say("Personaje quitado.");
       render();
@@ -1408,6 +1657,8 @@ async function runTestActions(list: string): Promise<void> {
     if (action === "clara") updateSettings({ opacity: "clara" });
     if (action === "pegar") await pasteCharacter();
     if (action === "craft") await inspectItemNow(false);
+    if (action === "pieza") await tryItemNow();
+    if (action === "habilidad") nextGearSkill();
     if (action.startsWith("craft-idioma:")) {
       craftSession = applyCraftSessionAction(craftSession, "idioma", action.slice(13), getCraftCatalog(), saved.settings.craftLang);
       renderCraft();
@@ -1590,6 +1841,7 @@ void takeOver().then((mine) => {
   });
 
   app.on("will-quit", () => {
+    gearEngine.stop();
     globalShortcut.unregisterAll();
     tail?.stop();
     persist();

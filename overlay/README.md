@@ -92,6 +92,18 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > los actos y los mapas: lo que quita el juego, lo que hay que leer en la hoja y
 > lo que tiene que dar el equipo (`resistanceStages` en `src/run.ts`). Se apaga
 > en ⚙ → Avisos → «Resistencias por acto».
+> **Desde la 0.1.34 (31-12-2026)**, «¿me lo pongo?»: `Alt+A` con el cursor sobre
+> una pieza saca un cartelito junto al ratón que la compara con la que llevas
+> (daño, aguante, vida, resistencias; un anillo, contra los dos). Lo calcula
+> Path of Building 2 en este equipo, con el personaje entero que da la web
+> (`?build=1` en la sincronización, `shared/overlayBuild.ts`). El motor va en un
+> proceso aparte (`src/gearWorker.ts`, unos 530 MB, prioridad baja): arranca con
+> la primera pieza (de 4 a 9 segundos) y se cierra tras diez minutos sin usarse.
+> La cuenta y el texto, sin ventanas: `src/gearTry.ts` (`tests/unit/ventanitaPieza.test.ts`).
+> Mide con la primera habilidad que haga daño; en ⚙ → «Pieza» se cambia. No mide
+> frascos ni amuletos de carga, y no sabe si cambiaste de equipo hasta que se
+> actualiza el personaje. Para probarlo: `VENTANITA_PIEZA=<archivo con la
+> pieza>`, `VENTANITA_CAPTURA_AVISO=<png>` y las acciones `pieza` y `habilidad`.
 > **Desde la 0.1.29 (15-12-2026)** trae también el **Inspector flotante de
 > crafteo** en español e inglés (`Alt+V` con el cursor sobre un objeto en PoE2,
 > o «Ver pieza copiada» en `⚙ → Crafteo` y en la bandeja): enseña grados
@@ -529,15 +541,15 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   cada uno. De los demás jugadores no guarda el nombre: solo una huella que
   no se puede leer, para no confundir su nivel o sus recompensas con los tuyos.
 - No lee la memoria del juego ni le inyecta nada. Solo cuando pulsas el atajo
-  del inspector de crafteo (p. ej. `Alt+V`) con PoE2 delante pide una vez al
+  del inspector de crafteo (p. ej. `Alt+V`) o el de medir una pieza (`Alt+A`) con PoE2 delante pide una vez al
   juego copiar el texto avanzado del objeto bajo el cursor (`Ctrl+Alt+C`, una
   lectura por pulsación manual). No pide cuenta ni contraseña. Del equipo solo
   sale lo que eliges: un código de PoB2 que pegues, la clave del personaje
   copiado de la web para traerlo al día (ver «Tu personaje de la web») o los
   nombres de monedas marcadas para consultar su precio público en `exilecopilot.com`.
 - **El portapapeles** solo se lee a petición tuya: al pulsar «Pegar mi
-  personaje» o al abrir/releer el inspector de crafteo (`Alt+V` / «Ver pieza
-  copiada»), una vez por pulsación, como exigen las normas de GGG («una vez por
+  personaje», al medir una pieza (`Alt+A`) o al abrir/releer el inspector de
+  crafteo (`Alt+V` / «Ver pieza copiada»), una vez por pulsación, como exigen las normas de GGG («una vez por
   pulsación manual»).
 - **No lee la pantalla.** Las normas de GGG para herramientas
   (pathofexile.com/developer/docs, «API Policies and Third-Party

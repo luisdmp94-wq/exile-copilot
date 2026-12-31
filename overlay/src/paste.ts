@@ -24,6 +24,9 @@ export const WEB_FROM_POB_URL = "https://exilecopilot.com/api/overlay/from-pob";
  */
 export const WEB_SYNC_URL = "https://exilecopilot.com/api/overlay/sync";
 
+/** Medir una pieza necesita el personaje entero: con esto la web lo manda también (los overlays de antes no lo piden). */
+export const WITH_BUILD = "?build=1";
+
 /** Cada cuánto, como mucho, se pregunta a la web por el personaje al día. */
 export const SYNC_EVERY_MS = 5 * 60_000;
 
