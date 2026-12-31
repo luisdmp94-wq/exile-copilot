@@ -380,21 +380,33 @@ function pobStart()
   return encode({ ok = true, version = launch and launch.versionNumber or nil })
 end
 
+--- Carga una build en XML. Devuelve el texto del error, o nil si ha ido bien.
+local function openBuild(xml)
+  local ok, err = pcall(loadBuildFromXML, xml, "exile-copilot")
+  if not ok then return tostring(err) end
+  if __mainObject__.promptMsg then
+    local message = __mainObject__.promptMsg
+    __mainObject__.promptMsg = nil
+    return tostring(message)
+  end
+  if not build.calcsTab or not build.calcsTab.mainOutput then
+    return "PoB2 no calculó esta build"
+  end
+  return nil
+end
+
+--- La build abierta para comparar piezas (`pobGearOpen`). Se queda viva entre
+--- una pieza y otra: así cada pieza cuesta una cuenta y no volver a cargarlo todo.
+local gear = nil
+
 function pobAnalyse(argsText)
+  gear = nil
   local args = json.decode(argsText)
   if type(args) ~= "table" or type(args.xml) ~= "string" then
     return encode({ error = "bad arguments" })
   end
-  local ok, err = pcall(loadBuildFromXML, args.xml, "exile-copilot")
-  if not ok then return encode({ error = tostring(err) }) end
-  if __mainObject__.promptMsg then
-    local message = __mainObject__.promptMsg
-    __mainObject__.promptMsg = nil
-    return encode({ error = tostring(message) })
-  end
-  if not build.calcsTab or not build.calcsTab.mainOutput then
-    return encode({ error = "PoB2 no calculó esta build" })
-  end
+  local openError = openBuild(args.xml)
+  if openError then return encode({ error = openError }) end
 
   autoConfigureSimulation()
   local base, carrierInfo = selectDotStatSetIfApplicable()
@@ -608,6 +620,144 @@ function pobAnalyse(argsText)
   return encode(result)
 end
 
+local HIT_TYPES = { "Physical", "Fire", "Cold", "Lightning", "Chaos" }
+
+--- Los números de una prueba más lo que solo interesa al cambiar una pieza: el
+--- golpe más fuerte que se aguanta de cada tipo y los atributos que faltan.
+local function gearSummary(output)
+  local summary = summarise(output)
+  summary.maxHit = {}
+  for _, kind in ipairs(HIT_TYPES) do
+    summary.maxHit[kind:lower()] = number(output[kind .. "MaximumHitTaken"])
+  end
+  summary.lacks = {}
+  for _, attr in ipairs({ "Str", "Dex", "Int" }) do
+    summary.lacks[attr:lower()] = math.max(0, number(output["Req" .. attr]) - number(output[attr]))
+  end
+  return summary
+end
+
+--- Cambia la parte de la habilidad que se mide (1 = proyectil, `idx` = veneno/DoT).
+local function setCarrierPart(idx)
+  gear.carrier.gem.statSet[gear.carrier.effectId] = idx
+  gear.carrier.gem.statSetCalcs[gear.carrier.effectId] = idx
+end
+
+--- Los números del personaje con ese cambio de pieza.
+local function gearOutput(override)
+  local after = gearSummary(gear.calc(override))
+  if gear.carrier then
+    setCarrierPart(1)
+    local ok, output = pcall(gear.calc, override, false, nil, true)
+    setCarrierPart(gear.dotPart)
+    if ok and output then addCarrierHit(after, output) end
+  end
+  return after
+end
+
+--- Abre la build para comparar piezas con lo que lleva puesto.
+function pobGearOpen(argsText)
+  gear = nil
+  local args = json.decode(argsText)
+  if type(args) ~= "table" or type(args.xml) ~= "string" then
+    return encode({ error = "bad arguments" })
+  end
+  local openError = openBuild(args.xml)
+  if openError then return encode({ error = openError }) end
+  autoConfigureSimulation()
+  -- Con dos juegos de armas, se mide con el que más pega la habilidad elegida: el
+  -- código de PoB2 dice «juego 1» aunque el arma buena esté en el segundo.
+  local swap = build.itemsTab.slots["Weapon 1 Swap"]
+  if swap and swap.selItemId and swap.selItemId > 0 then
+    local itemSet = build.itemsTab.activeItemSet
+    local before = itemSet.weaponSet or 1
+    local bestSet, bestDps = before, summarise(build.calcsTab.mainOutput).dps
+    local other = before == 1 and 2 or 1
+    itemSet.weaponSet = other
+    build.calcsTab:BuildOutput()
+    if summarise(build.calcsTab.mainOutput).dps > bestDps then bestSet = other end
+    itemSet.weaponSet = bestSet
+    build.calcsTab:BuildOutput()
+  end
+  local _, carrier = selectDotStatSetIfApplicable()
+  gear = {
+    carrier = carrier,
+    dotPart = carrier and carrier.gem.statSet[carrier.effectId] or nil,
+    calc = build.calcsTab:GetMiscCalculator(),
+  }
+  local skillName, skillLevel = mainSkillName()
+  gear.main = gearOutput(nil)
+  return encode({
+    main = gear.main,
+    skill = { name = skillName, level = skillLevel },
+    groups = socketGroups(),
+    level = number(build.characterLevel),
+  })
+end
+
+local function runeCount(item)
+  local count = 0
+  for _, rune in ipairs(item and item.runes or {}) do
+    if rune and rune ~= "None" then count = count + 1 end
+  end
+  if count == 0 and item and item.runeModLines and #item.runeModLines > 0 then count = #item.runeModLines end
+  return count
+end
+
+--- Mide una pieza (texto en inglés) en cada hueco donde cabe. Como el cartel de
+--- comparar del propio PoB2, pero en JSON.
+function pobGearTry(argsText)
+  if not gear then return encode({ error = "no build" }) end
+  local args = json.decode(argsText)
+  if type(args) ~= "table" or type(args.item) ~= "string" then
+    return encode({ error = "bad arguments" })
+  end
+  local okItem, item = pcall(function()
+    local made = new("Item"):Item(args.item)
+    if made.base then made:BuildModList() end
+    return made
+  end)
+  if not okItem then return encode({ error = tostring(item) }) end
+  if not item or not item.base then return encode({ unknown = true, slots = {} }) end
+
+  local unsupported = {}
+  for _, listName in ipairs({ "implicitModLines", "explicitModLines", "enchantModLines", "runeModLines" }) do
+    for _, line in ipairs(item[listName] or {}) do
+      if line.extra and not line.line:match("^Used when") then unsupported[#unsupported + 1] = line.line end
+    end
+  end
+
+  local itemsTab = build.itemsTab
+  local env = build.calcsTab.mainEnv
+  local weaponSet = env and env.weaponSet or itemsTab.activeItemSet.weaponSet
+  local slots = {}
+  if not item.base.flask and not item.base.charm then
+    for slotName, slot in pairs(itemsTab.slots) do
+      if itemsTab:IsItemValidForSlot(item, slotName) and not slot.inactive
+        and (not slot.weaponSet or slot.weaponSet == weaponSet) and (slot.weaponSet or slot.shown()) then
+        local worn = slot.selItemId and slot.selItemId > 0 and itemsTab.items[slot.selItemId] or nil
+        local okCalc, after = pcall(gearOutput, { repSlotName = slot.slotName, repItem = item })
+        if okCalc then
+          slots[#slots + 1] = {
+            slot = slot.slotName,
+            worn = worn and { name = worn.title or worn.name, base = worn.baseName, runes = runeCount(worn) } or nil,
+            after = after,
+          }
+        end
+      end
+    end
+  end
+  table.sort(slots, function(a, b) return a.slot < b.slot end)
+  return encode({
+    main = gear.main,
+    base = item.baseName,
+    type = item.type,
+    runes = runeCount(item),
+    unsupported = unsupported,
+    slots = slots,
+  })
+end
+
 --- Clases y ascendencias del árbol de PoB2, con los ids que usa su XML.
 function pobClasses()
   local tree = build.spec.tree
@@ -652,12 +802,18 @@ function pobGems()
 end
 
 --- Lo mismo, con los argumentos en un archivo del disco virtual (textos largos).
-function pobAnalyseFile(path)
-  local handle = io.open(path, "r")
-  if not handle then return encode({ error = "missing " .. tostring(path) }) end
-  local text = handle:read("*a")
-  handle:close()
-  return pobAnalyse(text)
+local function withFile(command)
+  return function(path)
+    local handle = io.open(path, "r")
+    if not handle then return encode({ error = "missing " .. tostring(path) }) end
+    local text = handle:read("*a")
+    handle:close()
+    return command(text)
+  end
 end
+
+pobAnalyseFile = withFile(pobAnalyse)
+pobGearOpenFile = withFile(pobGearOpen)
+pobGearTryFile = withFile(pobGearTry)
 
 return "commands"

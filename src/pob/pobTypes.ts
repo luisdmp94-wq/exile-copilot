@@ -105,3 +105,38 @@ export interface PobAnalysis {
   supports?: PobSupportResult[];
   scanned?: number;
 }
+
+/** Los números de un personaje al cambiar una pieza (`openGear` y `tryItem`). */
+export interface PobGearSummary extends PobSummary {
+  /** El golpe más fuerte que aguanta de cada tipo de daño. */
+  maxHit: Record<"physical" | "fire" | "cold" | "lightning" | "chaos", number>;
+  /** Atributos que le faltan para lo que lleva puesto; 0 si le llegan. */
+  lacks: Record<"str" | "dex" | "int", number>;
+}
+
+export interface PobGearOpened {
+  main: PobGearSummary;
+  skill: { name: string | null; level: number | null };
+  groups: PobGroup[];
+  level: number;
+}
+
+export interface PobGearSlot {
+  /** El hueco de PoB2: «Ring 1», «Weapon 1», «Body Armour»… */
+  slot: string;
+  /** Lo que lleva ahí; sin nada, el hueco está vacío. */
+  worn?: { name: string; base: string; runes: number };
+  after: PobGearSummary;
+}
+
+export interface PobGearTried {
+  /** PoB2 no conoce esa base. */
+  unknown?: boolean;
+  main: PobGearSummary;
+  base: string;
+  type: string;
+  runes: number;
+  /** Líneas de la pieza que PoB2 no entiende (no cuentan). */
+  unsupported: string[];
+  slots: PobGearSlot[];
+}

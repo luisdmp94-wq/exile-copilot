@@ -3,15 +3,10 @@
  * gemas y el árbol. Se carga aparte (unos 200 KB) solo cuando se usa.
  */
 import type { ItemTranslations } from "@shared/itemTranslation.js";
-import type { PobBuildData, PobGemInfo } from "@shared/pobBuild.js";
+import type { PobBuildData } from "@shared/pobBuild.js";
+import { pobBuildDataFrom, type PobGemsFile } from "@shared/pobBuildData.js";
 import type { PobBundleMeta } from "./pobTypes";
 import { loadPassiveGraph } from "@/lib/passiveTreeData";
-
-interface GemsFile {
-  levelTables: number[][];
-  gems: Array<Omit<PobGemInfo, "levels"> & { levels: number[] | number }>;
-  spanish: Record<string, string>;
-}
 
 export interface LoadedPobData extends PobBuildData {
   meta: PobBundleMeta;
@@ -26,22 +21,16 @@ export function loadPobData(): Promise<LoadedPobData> {
     import("../../server/data/pob/meta.json"),
     import("../../server/data/pob/item-translations.json"),
     loadPassiveGraph(),
-  ]).then(([classes, gemsModule, meta, translations, graph]) => {
-    const gemsFile = gemsModule.default as unknown as GemsFile;
-    const gems: PobGemInfo[] = gemsFile.gems.map((gem) => ({
-      ...gem,
-      levels: Array.isArray(gem.levels) ? gem.levels : (gemsFile.levelTables[gem.levels] ?? [0]),
-    }));
-    return {
-      meta: meta.default as PobBundleMeta,
-      treeVersion: (meta.default as PobBundleMeta).treeVersion,
+  ]).then(([classes, gems, meta, translations, graph]) => ({
+    meta: meta.default as PobBundleMeta,
+    ...pobBuildDataFrom({
       classes: classes.default,
-      gems,
-      spanishGems: gemsFile.spanish,
-      resolveNode: (ref: string) => graph.keyById.get(ref) ?? (ref in graph.data.nodes ? ref : null),
-      itemTranslations: translations.default as ItemTranslations,
-    };
-  });
+      gems: gems.default as unknown as PobGemsFile,
+      treeVersion: (meta.default as PobBundleMeta).treeVersion,
+      translations: translations.default as ItemTranslations,
+      graph,
+    }),
+  }));
   dataPromise.catch(() => {
     dataPromise = null;
   });

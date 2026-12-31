@@ -269,8 +269,64 @@ describe("Path of Building 2 en WebAssembly", () => {
     expect(byId.get("59657")!.after.resists.fire.value - analysis.main.resists.fire.value).toBe(5);
     expect(byId.get("49356")!.after.resists.fire.value - analysis.main.resists.fire.value).toBe(0);
   });
+});
 
-  it("una build rota da un error, no un cuelgue", () => {
+describe("medir una pieza (el overlay, Alt+A)", () => {
+  const xml = pobXmlForProfile(witch, data, { mainSkill: "Drenar esencia" }).xml;
+
+  it("abre la build con los mismos números que el análisis de la web", () => {
+    const analysis = engine.analyse({ xml });
+    const opened = engine.openGear(xml);
+    expect(opened.skill.name).toBe("Essence Drain");
+    expect(opened.main.dps).toBeCloseTo(analysis.main.dps, 5);
+    expect(opened.main.ehp).toBeCloseTo(analysis.main.ehp, 5);
+  });
+
+  it("un anillo se mide en los dos huecos; la vida y la resistencia suben, y lo que lleva no cambia", () => {
+    engine.openGear(xml);
+    const ring = "Rarity: RARE\nPrueba\nRuby Ring\nImplicits: 0\n+50 to maximum Life\n+30% to Fire Resistance";
+    const tried = engine.tryItem(ring);
+    expect(tried.slots.map((slot) => slot.slot)).toEqual(["Ring 1", "Ring 2"]);
+    for (const { worn, after } of tried.slots) {
+      expect(worn).toBeUndefined();
+      expect(after.life).toBeGreaterThanOrEqual(tried.main.life + 50);
+      expect(after.resists.fire.value).toBe(tried.main.resists.fire.value + 30);
+      expect(after.maxHit.physical).toBeGreaterThan(tried.main.maxHit.physical);
+    }
+    // Medir otra vez da lo mismo: la prueba anterior no se ha quedado puesta.
+    expect(engine.tryItem(ring)).toEqual(tried);
+  });
+
+  it("un arma se compara con la que lleva", () => {
+    engine.openGear(xml);
+    const [slot] = engine.tryItem("Rarity: RARE\nPrueba\nWithered Wand\nImplicits: 0\n120% increased Spell Damage").slots;
+    expect(slot!.slot).toBe("Weapon 1");
+    expect(slot!.worn?.base).toBe("Withered Wand");
+    expect(slot!.after.dps).toBeGreaterThan(engine.openGear(xml).main.dps);
+  });
+
+  it("con la segunda arma mejor que la primera, se mide con la segunda", () => {
+    const swapped = xml
+      .replace(/(<Slot\b[^>]*name="Weapon 1"[^>]*itemId=")(\d+)/, "$10")
+      .replace(/(<Slot\b[^>]*itemId=")(\d+)("[^>]*name="Weapon 1")/, "$10$3");
+    const wand = /<Slot\b[^>]*name="Weapon 1"[^>]*>/.exec(xml)![0];
+    const second = swapped.replace("</ItemSet>", `${wand.replace('name="Weapon 1"', 'name="Weapon 1 Swap"')}</ItemSet>`);
+    engine.openGear(second);
+    const [slot] = engine.tryItem("Rarity: RARE\nPrueba\nWithered Wand\nImplicits: 0").slots;
+    expect(slot!.slot).toBe("Weapon 1 Swap");
+  });
+
+  it("una base que PoB2 no conoce se dice, y sin build abierta da error", () => {
+    engine.openGear(xml);
+    expect(engine.tryItem("Rarity: RARE\nPrueba\nBase Inventada\nImplicits: 0")).toMatchObject({ unknown: true, slots: [] });
+    engine.analyse({ xml });
+    expect(() => engine.tryItem("Rarity: RARE\nPrueba\nRuby Ring\nImplicits: 0")).toThrow();
+  });
+});
+
+// La última: tras una build rota el motor ya no carga bien otra, y quien lo usa lo arranca de nuevo.
+describe("una build rota", () => {
+  it("da un error, no un cuelgue", () => {
     expect(() => engine.analyse({ xml: "<PathOfBuilding2><Build" })).toThrow();
   });
 });

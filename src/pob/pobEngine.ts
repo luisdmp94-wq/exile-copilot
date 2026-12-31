@@ -5,7 +5,7 @@
  * empaqueta el motor. Quien lo crea le da la «glue» de Emscripten (de
  * lua-wasm-bindings), el paquete de archivos de PoB2 y los dos .lua propios.
  */
-import type { PobAnalyseArgs, PobAnalysis, PobBundle } from "./pobTypes";
+import type { PobAnalyseArgs, PobAnalysis, PobBundle, PobGearOpened, PobGearTried } from "./pobTypes";
 
 interface GlueModule {
   ready: Promise<unknown>;
@@ -135,12 +135,27 @@ export class PobEngine {
     this.call("__vfs_finish");
   }
 
-  analyse(args: PobAnalyseArgs): PobAnalysis {
+  /** Una orden de `commands.lua` con sus argumentos en JSON. */
+  private command<T extends object>(name: string, args: unknown): T {
     // El disco virtual guarda rutas sin «/» inicial; `io.open("/tmp/…")` la quita.
     this.stage("tmp/args.json", JSON.stringify(args));
-    const result = JSON.parse(this.call("pobAnalyseFile", "/tmp/args.json")) as PobAnalysis | { error: string };
+    const result = JSON.parse(this.call(name, "/tmp/args.json")) as T | { error: string };
     if ("error" in result) throw new PobEngineError(result.error);
     return result;
+  }
+
+  analyse(args: PobAnalyseArgs): PobAnalysis {
+    return this.command<PobAnalysis>("pobAnalyseFile", args);
+  }
+
+  /** Abre una build y la deja lista para medir piezas con `tryItem` (el overlay). */
+  openGear(xml: string): PobGearOpened {
+    return this.command<PobGearOpened>("pobGearOpenFile", { xml });
+  }
+
+  /** Mide una pieza (su texto en inglés) en cada hueco donde cabe, en la build abierta con `openGear`. */
+  tryItem(item: string): PobGearTried {
+    return this.command<PobGearTried>("pobGearTryFile", { item });
   }
 
   /** Solo para el empaquetado: ¿compila cada archivo en Lua 5.2? */
