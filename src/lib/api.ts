@@ -5,6 +5,11 @@ import {
   type PassiveTreeAdviceRequest,
   type PassiveTreeAdviceResponse,
 } from "@shared/passiveTreeRequest.js";
+import {
+  BuildSnapshotResponseSchema,
+  type BuildSnapshot,
+  type BuildSnapshotRequest,
+} from "@shared/buildSnapshot.js";
 import { SkillChoiceListResponseSchema, type SkillChoiceListResponse } from "@shared/skillChoice.js";
 import { GameIconsResponseSchema, type GameIconsResponse } from "@shared/gameIcons.js";
 import {
@@ -340,6 +345,10 @@ export const api = {
   /** «¿Por dónde sigo en el árbol?»: solo reglas, no cuenta como uso. */
   passiveTreeAdvice: (payload: PassiveTreeAdviceRequest): Promise<PassiveTreeAdviceResponse> =>
     request("/api/passive-tree/advice", PassiveTreeAdviceResponseSchema, jsonInit(payload)),
+
+  /** Foto completa de la build con gemas y árbol del servidor (igual que el Mentor). */
+  buildSnapshot: (payload: BuildSnapshotRequest): Promise<BuildSnapshot> =>
+    request("/api/advice/build-snapshot", BuildSnapshotResponseSchema, jsonInit(payload)),
 
   supportGemPlan: (payload: SupportPlanRequest): Promise<SupportPlanResponse> =>
     request("/api/advice/support-plan", SupportPlanResponseSchema, jsonInit(payload)),

@@ -447,7 +447,13 @@ describe("poe.ninja — runas, esencias y todos los únicos (8-12-2026)", () => 
     ]),
     Runes: exchangeBody("Runes", [{ id: "iron-rune", name: "Iron Rune", value: 0.0005 }]),
     Essences: exchangeBody("Essences", [{ id: "essence-of-flames", name: "Essence of Flames", value: 0.079 }]),
-    UniqueArmours: JSON.stringify({ lines: [{ id: 1, name: "Greed's Embrace", baseType: "Vaal Cuirass", primaryValue: 0.2 }] }),
+    UniqueArmours: JSON.stringify({
+      lines: [
+        { id: 1, name: "Greed's Embrace", baseType: "Vaal Cuirass", primaryValue: 0.2 },
+        { id: 2, name: "Loreweave", baseType: "Runemastered Ornate Ringmail", primaryValue: 26 },
+        { id: 3, name: "Loreweave", baseType: "Ornate Ringmail", primaryValue: 7 },
+      ],
+    }),
   };
   function serviceByType() {
     const asked: string[] = [];
@@ -492,6 +498,12 @@ describe("poe.ninja — runas, esencias y todos los únicos (8-12-2026)", () => 
       "UniqueJewels",
       "UniqueWeapons",
     ]);
+  });
+
+  it("un único con copia «Runemastered …» en la 1.0 da el precio del único normal, no el de la copia forjada con runas", async () => {
+    const { service } = serviceByType();
+    const result = await service.getQuotes([{ name: "Loreweave", rarity: "unique" }], LEAGUE);
+    expect(result.quotes[0]).toMatchObject({ itemName: "Loreweave", value: 7, verified: true });
   });
 
   it("un objeto raro del personaje no cuesta ni una petición de más", async () => {

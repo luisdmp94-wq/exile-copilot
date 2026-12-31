@@ -219,7 +219,7 @@
 
   /**
    * Filas de la portada: sin caja. Una línea fina arriba las separa; el marco
-   * queda para el Mentor y «Empiezo de cero», que son las dos puertas.
+   * queda para el Mentor y «Enséñame tu personaje», que son las dos puertas.
    */
   .fila-portada {
     @apply border-t border-border/70 px-1 pt-4;
@@ -1366,4 +1366,21 @@ input[type="number"]:not([data-native-spin])::-webkit-inner-spin-button,
 input[type="number"]:not([data-native-spin])::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/*
+ * El artículo estático de cada guía (`dist/guias/*.html`) es para buscadores y
+ * lectores sin JavaScript. Al abrir o recargar una guía en el navegador, React
+ * lo sustituye en décimas de segundo: mantenerlo invisible ese instante evita
+ * el pantallazo de texto corrido antes de que entre la interfaz completa.
+ */
+@keyframes guia-seo-espera {
+  to {
+    opacity: 1;
+  }
+}
+
+[data-prerendered-guide] {
+  opacity: 0;
+  animation: guia-seo-espera 0.15s ease 0.8s forwards;
 }

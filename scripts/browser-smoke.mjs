@@ -1199,6 +1199,78 @@ async function runFlow(mode, port) {
         (await page.evaluate(() => localStorage.getItem("exile-copilot:characterId"))) === richCharacterId &&
         (await equipmentGrid.locator('[data-slot-state="filled"]').count()) === 2,
     );
+    {
+      const stabilityPage = await page.context().newPage();
+      await stabilityPage.addInitScript(() => {
+        if (window.sessionStorage.getItem("smoke:watch-flashes") !== "1") return;
+        const record = (reason) => {
+          const prev = JSON.parse(window.sessionStorage.getItem("smoke:flashes") ?? "[]");
+          if (!prev.includes(reason)) {
+            prev.push(reason);
+            window.sessionStorage.setItem("smoke:flashes", JSON.stringify(prev));
+          }
+        };
+        const inspect = () => {
+          const bodyText = document.body?.innerText ?? "";
+          if (bodyText.includes("Restaurando tu último personaje")) record("restaurando-personaje");
+          if (bodyText.includes("Abriendo las guías")) record("abriendo-guias");
+          if (bodyText.includes("Añadir personaje")) record("anadir-personaje");
+          if (document.querySelector('[data-testid="cabecera-accion-principal"]')) record("boton-anadir-cabecera");
+          if (document.querySelector('[data-testid="franja-personaje-hueco"]')) record("franja-hueco");
+          const seoGuide = document.querySelector("[data-prerendered-guide]");
+          if (seoGuide && Number.parseFloat(window.getComputedStyle(seoGuide).opacity || "1") > 0.01) {
+            record("seo-prerender-visible");
+          }
+          const headerStatus = document.querySelector('[data-testid="cabecera-estado"]');
+          if (headerStatus && !(headerStatus.textContent ?? "").includes("PoE2")) {
+            record("cabecera-sin-version");
+          }
+        };
+        window.addEventListener("DOMContentLoaded", () => {
+          inspect();
+          const observer = new MutationObserver(() => inspect());
+          observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+          });
+        });
+      });
+      await stabilityPage.goto(BASE, { waitUntil: "networkidle" });
+      await stabilityPage.getByTestId("franja-personaje").waitFor({ state: "visible", timeout: 15000 });
+      await stabilityPage.evaluate(() => {
+        window.sessionStorage.setItem("smoke:watch-flashes", "1");
+        window.sessionStorage.setItem("smoke:flashes", "[]");
+      });
+      await stabilityPage.reload({ waitUntil: "networkidle" });
+      await stabilityPage.waitForTimeout(3500);
+      await stabilityPage.evaluate(() => {
+        window.dispatchEvent(new Event("focus"));
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await stabilityPage.waitForTimeout(3500);
+      const flashesOnPersonaje = await stabilityPage.evaluate(() =>
+        JSON.parse(window.sessionStorage.getItem("smoke:flashes") ?? "[]"),
+      );
+
+      await stabilityPage.evaluate(() => {
+        window.sessionStorage.setItem("smoke:flashes", "[]");
+      });
+      await stabilityPage.goto(`${BASE}/guias?acto=1`, { waitUntil: "networkidle" });
+      await stabilityPage.getByTestId("guia-acto").waitFor({ state: "visible", timeout: 15000 });
+      await stabilityPage.reload({ waitUntil: "networkidle" });
+      await stabilityPage.waitForTimeout(7000);
+      const flashesOnGuides = await stabilityPage.evaluate(() =>
+        JSON.parse(window.sessionStorage.getItem("smoke:flashes") ?? "[]"),
+      );
+      await stabilityPage.close();
+
+      check(
+        `[${mode}] con personaje guardado ni recargar ni esperar >6 s en Personaje o /guias?acto=1 desmonta la vista ni enseña loaders (${flashesOnPersonaje.join(",") || "limpio"} | ${flashesOnGuides.join(",") || "limpio"})`,
+        flashesOnPersonaje.length === 0 && flashesOnGuides.length === 0,
+      );
+    }
     // El perfil no puede quedar huérfano si se borra únicamente su referencia
     // local: la cookie privada todavía permite redescubrir el último expediente.
     await page.evaluate(() => {

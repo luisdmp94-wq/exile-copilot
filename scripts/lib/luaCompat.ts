@@ -4,9 +4,10 @@
  *
  *   x += 1                       asignación compuesta (+= -= *= /= ..= %= ^=)
  *   continue                     saltar a la siguiente vuelta de un bucle
- *   a?.b  a?.[k]                 acceso que da nil si `a` es nil
+ *   a?.b  a?.[k]  a?.:m()        acceso que da nil si `a` es nil
  *   |a, b| -> expr               función corta
  *   local _ENV = nil             no hace nada en LuaJIT; en Lua 5.2 apaga las globales
+ *   const x = expr               variable local constante en el LuaJIT de PoB2 → local x = expr
  *
  * La web corre PoB2 en Lua 5.2 (WebAssembly), así que al empaquetarlo se
  * reescribe a Lua estándar. Las líneas se conservan: un error de PoB2 apunta a
@@ -177,7 +178,7 @@ function suffixEnd(tokens: Token[], k: number): number {
     const token = tokens[k];
     if (!token) return k;
     if (token.type === "symbol" && (token.v === "." || token.v === ":" || token.v === "?.")) {
-      k += isSymbol(tokens[k + 1], "[") ? 1 : 2;
+      k += isSymbol(tokens[k + 1], "[") || isSymbol(tokens[k + 1], ":") || isSymbol(tokens[k + 1], "(") ? 1 : 2;
       continue;
     }
     if (token.type === "symbol" && (token.v === "[" || token.v === "(" || token.v === "{")) {
@@ -217,9 +218,18 @@ function leftSideStart(tokens: Token[], i: number): number {
   for (;;) {
     const token = tokens[j];
     if (!token) throw new LuaCompatError("falta el lado izquierdo");
-    if (isSymbol(token, "]") || isSymbol(token, ")")) {
+    if (isSymbol(token, "]")) {
       j = matchBackward(tokens, j) - 1;
       continue;
+    }
+    if (isSymbol(token, ")")) {
+      const open = matchBackward(tokens, j);
+      const before = tokens[open - 1];
+      if (before && (before.type === "name" || isSymbol(before, "]") || isSymbol(before, ")"))) {
+        j = open - 1;
+        continue;
+      }
+      return open;
     }
     if (token.type === "name") {
       const previous = tokens[j - 1];
@@ -242,7 +252,9 @@ function rewriteOptionalChain(src: string): string | null {
   const end = suffixEnd(tokens, q);
   const baseText = src.slice(tokens[base].start, tokens[q - 1].end);
   const first = tokens[q + 1];
-  const rest = (isSymbol(first, "[") ? "" : ".") + src.slice(first.start, tokens[end - 1].end);
+  const rest =
+    (isSymbol(first, "[") || isSymbol(first, ":") || isSymbol(first, "(") ? "" : ".") +
+    src.slice(first.start, tokens[end - 1].end);
   const text = `(function(__v) if __v == nil then return nil end return __v${rest} end)(${baseText})`;
   return src.slice(0, tokens[base].start) + text + src.slice(tokens[end - 1].end);
 }
@@ -269,7 +281,7 @@ interface Edit {
   text: string;
 }
 
-const NEEDS_WORK = /(\+|-|\*|\/|\.\.|%|\^)=|\bcontinue\b|\?\.|->|local _ENV = nil/;
+const NEEDS_WORK = /(\+|-|\*|\/|\.\.|%|\^)=|\bcontinue\b|\bconst\b|\?\.|->|local _ENV = nil/;
 
 /** Código de PoB2 → Lua 5.2 estándar, y cuántos cambios ha hecho. */
 export function toStandardLua(source: string): { code: string; changes: number } {
@@ -342,9 +354,16 @@ export function toStandardLua(source: string): { code: string; changes: number }
       }
       continue;
     }
-    if (token.type !== "name" || token.v !== "continue") continue;
+    if (token.type !== "name") continue;
     const previous = tokens[i - 1];
     const next = tokens[i + 1];
+    if (token.v === "const") {
+      if (next?.type === "name" && startsStatement(previous, token.start)) {
+        edits.push({ start: token.start, end: token.end, text: "local" });
+      }
+      continue;
+    }
+    if (token.v !== "continue") continue;
     if (previous?.v === "goto" || previous?.v === "::" || next?.v === "::") continue;
     if (!startsStatement(previous, token.start) || !endsStatement(next, token.end)) continue;
     let target: Block | null = null;

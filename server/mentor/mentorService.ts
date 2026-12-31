@@ -17,6 +17,7 @@ import {
   MentorAnswerSchema,
   MENTOR_SUGGESTIONS,
   type MentorAnswer,
+  type MentorAnswerAction,
   type MentorConversationTurn,
   type MentorGearAsk,
   type MentorIntent,
@@ -45,6 +46,18 @@ import {
   answerSupportCompareQuestion,
   isSupportTierQuestion,
 } from "./gameQuestions.js";
+import { answerNotableComparison, answerMechanicNotables } from "./notableQuestion.js";
+import { answerGemInfoQuestion } from "./gemInfoQuestion.js";
+import {
+  answerGemTierQuestion,
+  answerItemLevelQuestion,
+  answerModeXpQuestion,
+  answerPastedPobCodeQuestion,
+  answerShowCharacterQuestion,
+  answerTooShortQuestion,
+  PASTED_POB_ACTIONS,
+  SHOW_CHARACTER_ACTIONS,
+} from "./conceptQuestions.js";
 import { answerPassiveTreeQuestion } from "./treeQuestion.js";
 import { noDataTopicsIn, withNoDataNotice } from "./noDataTopics.js";
 import { answerAscendancyChanges } from "./ascendancyOneZero.js";
@@ -71,6 +84,8 @@ import {
 } from "./firstDayQuestions.js";
 import { answerGearSearchQuestion, answerMyResistances, isMyResistanceQuestion, resistanceStatus } from "./gearAdvice.js";
 import { answerManaQuestion } from "./manaQuestion.js";
+import { answerSpeedQuestion } from "./speedQuestion.js";
+import { answerBuildDiagnosisQuestion, answerSmartDamageDiagnosis } from "./buildDiagnosisQuestion.js";
 import { answerChaosQuestion, answerSurvivalQuestion } from "./survivalQuestion.js";
 import { gearReading, gearRulesAnswer } from "./gearQuestion.js";
 import { routeInputFor, routedQuestion, understoodLine, type RoutedQuestion } from "./questionRouter.js";
@@ -247,7 +262,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "Welcome. To get started in Path of Exile 2, in this order:",
         "• Pick a weapon and a main skill. Ask me \"What build should I make to start?\" and we'll go step by step.",
         "• Read \"The essentials\" in the act 1 guide: it's short and says what not to skip and how the boss fights. It's in Acts → act 1.",
-        "• Once you have a character, show it to me (\"Show it my character\") and I'll tell you what to improve first.",
+        "• Once you have a character, pass it to me in \"Show me your character\" and I'll tell you what to improve first.",
         "",
         "Which class is best I can't tell you with data; ask me \"Which class is best to start?\" and I'll tell you what each one decides.",
       ].join("\n")
@@ -255,7 +270,7 @@ function answerNewcomerQuestion(normalizedQuestion: string, profile: CharacterPr
         "Bienvenido. Para empezar en Path of Exile 2, por este orden:",
         "• Elige arma y habilidad principal. Pregúntame «¿Qué build me hago para empezar?» y lo vemos paso a paso.",
         "• Lee «Lo esencial» de la guía del acto 1: es corto y dice qué no saltarte y cómo pelea el jefe. Está en Actos → acto 1.",
-        "• Cuando tengas personaje, enséñamelo («Enseñarle mi personaje») y te digo qué mejorar primero.",
+        "• Cuando tengas personaje, pásamelo en «Enséñame tu personaje» y te digo qué mejorar primero.",
         "",
         "Qué clase es mejor no lo sé con datos; pregúntame «¿Qué clase es mejor para empezar?» y te cuento qué decide cada una.",
       ].join("\n");
@@ -375,8 +390,14 @@ function unsupportedAnswer(
  * por la redacción.
  */
 const verbatimAnswers = new WeakSet<object>();
-function verbatimAnswer(options: MentorQueryOptions, normalizedQuestion: string, answer: string): MentorAnswer {
-  const built = gemQuestionAnswer(options, normalizedQuestion, answer);
+function verbatimAnswer(
+  options: MentorQueryOptions,
+  normalizedQuestion: string,
+  answer: string,
+  actions?: readonly MentorAnswerAction[],
+): MentorAnswer {
+  const plain = gemQuestionAnswer(options, normalizedQuestion, answer);
+  const built = actions && actions.length > 0 ? { ...plain, actions: [...actions] } : plain;
   verbatimAnswers.add(built);
   return built;
 }
@@ -1049,6 +1070,7 @@ function sanitizeEnvelope(
     },
     sessionActive: envelope.sessionActive,
     lastAction: null, // No authoritative state available
+    pobSnapshot: envelope.pobSnapshot ?? null,
   };
 }
 
@@ -1907,6 +1929,20 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const about = answerAboutMentor(normalizedQuestion, lang);
     if (about !== null) return verbatimAnswer(options, normalizedQuestion, about);
+    // Preguntas reales sin respuesta del 13 y 14-12-2026 (`conceptQuestions.ts`): una letra suelta,
+    // cómo enseñar el personaje (con botones), el nivel de objeto, los grados de las gemas y
+    // qué modo da más experiencia. Respuestas fijas con datos del juego.
+    const tooShort = answerTooShortQuestion(options.question, lang);
+    if (tooShort !== null) return verbatimAnswer(options, normalizedQuestion, tooShort);
+    const pastedPob = answerPastedPobCodeQuestion(options.question, lang);
+    if (pastedPob !== null) return verbatimAnswer(options, normalizedQuestion, pastedPob, PASTED_POB_ACTIONS);
+    const showCharacter = answerShowCharacterQuestion(normalizedQuestion, lang);
+    if (showCharacter !== null) return verbatimAnswer(options, normalizedQuestion, showCharacter, SHOW_CHARACTER_ACTIONS);
+    const concept =
+      answerItemLevelQuestion(normalizedQuestion, lang) ??
+      answerGemTierQuestion(deps.gems ?? null, normalizedQuestion, lang) ??
+      answerModeXpQuestion(normalizedQuestion, lang);
+    if (concept !== null) return verbatimAnswer(options, normalizedQuestion, concept);
   }
 
   // La identidad del producto es fija y no depende del personaje ni de un
@@ -1938,6 +1974,18 @@ async function buildAnswer(
     if (changes !== null) return verbatimAnswer(options, normalizedQuestion, changes);
   }
 
+  // «¿Disparo limpio es mejor que heridas viles?» (12-12-2026): dos notables,
+  // para las habilidades con las que pega. Tal cual: cada frase sale de los
+  // textos del árbol y de las gemas.
+  if (deps.gems && deps.tree && options.intentHint === undefined) {
+    const notableAnswer = answerNotableComparison(deps.gems, deps.tree.tree, options.question, options.profile, lang);
+    if (notableAnswer !== null) return verbatimAnswer(options, normalizedQuestion, notableAnswer);
+    // «¿De las nuevas pasivas de la 1.0 qué pruebo con veneno?» (13-12-2026): los notables de esa
+    // mecánica, cuáles son nuevos y cuáles le llegan a su habilidad. Se la quedaba «por dónde sigo».
+    const mechanicAnswer = answerMechanicNotables(deps.gems, deps.tree.tree, options.question, options.profile, lang);
+    if (mechanicAnswer !== null) return verbatimAnswer(options, normalizedQuestion, mechanicAnswer);
+  }
+
   // «¿Qué gema de asistencia le pongo a…?» se contesta con las reglas del
   // consejero de gemas: no depende del equipo, de la IA ni de la prioridad del
   // personaje. Un botón de la web (intentHint) nunca es una pregunta de gemas.
@@ -1949,6 +1997,13 @@ async function buildAnswer(
     }
     const gemAnswer = answerSupportGemQuestion(deps.gems, options.question, options.profile, lang);
     if (gemAnswer !== null) return gemQuestionAnswer(options, normalizedQuestion, gemAnswer);
+  }
+
+  // «¿Qué es la trampa de metralla?» (14-12-2026): si nombra justo una gema, su ficha del juego
+  // gana a las reglas generales («¿qué son las trampas?» del Sombra se la quedaba).
+  if (deps.gems && options.intentHint === undefined) {
+    const namedGem = answerGemInfoQuestion(deps.gems, options.question, lang, { exactOnly: true });
+    if (namedGem !== null) return verbatimAnswer(options, normalizedQuestion, namedGem);
   }
 
   // «Me he equivocado con las pasivas, ¿puedo cambiarlas?» no pregunta por
@@ -2021,6 +2076,28 @@ async function buildAnswer(
   if (options.intentHint === undefined) {
     const manaAnswer = answerManaQuestion(deps.gems ?? null, deps.tree?.tree ?? null, normalizedQuestion, options.profile, lang);
     if (manaAnswer !== null) return verbatimAnswer(options, normalizedQuestion, manaAnswer);
+  }
+
+  // «Me falta velocidad de ataque», «¿para lanzar mis habilidades más rápido?»:
+  // separa ataques (velocidad de ataque / de habilidades) de hechizos (velocidad
+  // de lanzamiento / de habilidades) usando las gemas reales del personaje.
+  if (options.intentHint === undefined) {
+    const speedAnswer = answerSpeedQuestion(deps.gems ?? null, deps.tree?.tree ?? null, normalizedQuestion, options.profile, lang);
+    if (speedAnswer !== null) return verbatimAnswer(options, normalizedQuestion, speedAnswer);
+  }
+
+  // «Revisa mi build», «¿qué me sobra?», «¿tengo puntos en bucle?»: usa la
+  // misma foto completa que BuildSnapshotCard y el pobSnapshot vivo si está.
+  if (options.intentHint === undefined) {
+    const diagnosis = answerBuildDiagnosisQuestion(
+      deps.gems ?? null,
+      deps.tree?.tree ?? null,
+      normalizedQuestion,
+      options.profile,
+      options.contextEnvelope?.pobSnapshot ?? null,
+      lang,
+    );
+    if (diagnosis !== null) return verbatimAnswer(options, normalizedQuestion, diagnosis);
   }
 
   // Las preguntas del primer día (plan de lanzamiento, paso 3): clase, arma,
@@ -2098,6 +2175,13 @@ async function buildAnswer(
     const namesBoss = deps.guides ? (guideInQuestion(deps.guides, options.question, lang)?.named.length ?? 0) > 0 : false;
     const survivalAnswer = namesBoss ? null : answerSurvivalQuestion(normalizedQuestion, options.profile, lang);
     if (survivalAnswer !== null) return verbatimAnswer(options, normalizedQuestion, survivalAnswer);
+  }
+
+  // «¿Qué me puedes decir sobre las trampas de metralla?» (13-12-2026): qué es una gema, con su
+  // descripción del juego; si el nombre no existe, la más parecida. Solo si nada más la ha reconocido.
+  if (deps.gems && intent === "unsupported" && options.intentHint === undefined) {
+    const gemInfo = answerGemInfoQuestion(deps.gems, options.question, lang);
+    if (gemInfo !== null) return verbatimAnswer(options, normalizedQuestion, gemInfo);
   }
 
   // «¿Cómo mato a <un jefe que no está en las guías>?»: se dice, sin gastar IA.
@@ -2221,6 +2305,16 @@ async function buildAnswer(
     options.intentHint === undefined &&
     !result.recommendations.some((candidate) => DAMAGE_RECOMMENDATION_IDS.has(candidate.id))
   ) {
+    // Si hay PoB2 vivo, habilidades sueltas o bucles gratis en el árbol,
+    // contesta el diagnóstico unificado (sin mandar subir habilidades olvidadas).
+    const smart = answerSmartDamageDiagnosis(
+      deps.gems ?? null,
+      deps.tree?.tree ?? null,
+      options.profile,
+      options.contextEnvelope?.pobSnapshot ?? null,
+      lang,
+    );
+    if (smart !== null) return verbatimAnswer(options, normalizedQuestion, smart);
     // Tal cual: al redactarla, la IA ponía el punto «2.» antes del «1.» y se
     // comía el título de la lista (5-12-2026, la arquera de Luis en la web).
     const reviewed = deps.gems ? answerDamageQuestion(deps.gems, options.profile, lang) : null;

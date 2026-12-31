@@ -1,10 +1,12 @@
 import {
   OWNER_KEY_STORAGE,
   classifySource,
+  isVisitAct,
   looksLikeBot,
   pageOf,
   sourceFromHeader,
   type BrowserUsageEvent,
+  type VisitAct,
   type VisitArea,
   type VisitBeacon,
   type VisitSource,
@@ -159,6 +161,30 @@ export function sendAreaBeacon(area: VisitArea): void {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ area, source: visitSource() }),
+      credentials: "same-origin",
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // El contador nunca debe estorbar a la web.
+  }
+}
+
+const sentActs = new Set<VisitAct>();
+
+/**
+ * Esta visita ha abierto la guía de un acto. Como las áreas: una vez por acto y
+ * carga de la página, nunca al dueño ni a un programa. Si falla, no pasa nada.
+ */
+export function sendActBeacon(slug: string): void {
+  try {
+    if (!isVisitAct(slug) || sentActs.has(slug) || isOwnerBrowser()) return;
+    const page = globalThis as unknown as { navigator: { userAgent?: string; webdriver?: boolean } };
+    if (looksLikeBot(page.navigator.userAgent, page.navigator.webdriver === true)) return;
+    sentActs.add(slug);
+    void fetch("/api/visit/act", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ act: slug, source: visitSource() }),
       credentials: "same-origin",
       keepalive: true,
     }).catch(() => undefined);

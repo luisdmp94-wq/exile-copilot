@@ -1,7 +1,7 @@
 {
- "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.0.2.4: tabla Mods (dominio de objetos, prefijos y sufijos con peso), etiquetas de BaseItemTypes y de las plantillas .it, y frases de Data/StatDescriptions/stat_descriptions.csd",
- "patch": "1.0.0.2.4",
- "generatedAt": "2026-12-12T01:10:39.382Z",
+ "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.1.2.2: tabla Mods (dominio de objetos, prefijos y sufijos con peso), etiquetas de BaseItemTypes y de las plantillas .it, y frases de Data/StatDescriptions/stat_descriptions.csd",
+ "patch": "1.0.1.2.2",
+ "generatedAt": "2026-12-28T12:57:03.168Z",
  "classes": {
   "Ring": {
    "tags": [
@@ -16,7 +16,7 @@
      "keyEs": "daño de caos aumentado un #%",
      "en": "(35—40)% increased Chaos Damage",
      "es": "Daño de caos aumentado un (35—40)%",
-     "lowEn": "(8—12)% increased Chaos Damage",
+     "lowEn": "(12—14)% increased Chaos Damage",
      "tiers": 6,
      "level": 75,
      "all": true
@@ -27,7 +27,7 @@
      "keyEs": "daño de hielo aumentado un #%",
      "en": "(35—40)% increased Cold Damage",
      "es": "Daño de hielo aumentado un (35—40)%",
-     "lowEn": "(8—12)% increased Cold Damage",
+     "lowEn": "(12—14)% increased Cold Damage",
      "tiers": 6,
      "level": 75,
      "all": true
@@ -38,7 +38,7 @@
      "keyEs": "daño de fuego aumentado un #%",
      "en": "(35—40)% increased Fire Damage",
      "es": "Daño de fuego aumentado un (35—40)%",
-     "lowEn": "(8—12)% increased Fire Damage",
+     "lowEn": "(12—14)% increased Fire Damage",
      "tiers": 6,
      "level": 75,
      "all": true
@@ -49,7 +49,7 @@
      "keyEs": "daño de rayo aumentado un #%",
      "en": "(35—40)% increased Lightning Damage",
      "es": "Daño de rayo aumentado un (35—40)%",
-     "lowEn": "(8—12)% increased Lightning Damage",
+     "lowEn": "(12—14)% increased Lightning Damage",
      "tiers": 6,
      "level": 75,
      "all": true
@@ -430,9 +430,9 @@
      "gen": "prefix",
      "key": "#% increased spell damage",
      "keyEs": "daño de hechizos aumentado un #%",
-     "en": "(39—45)% increased Spell Damage",
-     "es": "Daño de hechizos aumentado un (39—45)%",
-     "lowEn": "(9—14)% increased Spell Damage",
+     "en": "(42—48)% increased Spell Damage",
+     "es": "Daño de hechizos aumentado un (42—48)%",
+     "lowEn": "(14—18)% increased Spell Damage",
      "tiers": 6,
      "level": 75,
      "all": true
@@ -3073,9 +3073,9 @@
     {
      "gen": "suffix",
      "key": "+#% surpassing chance to pierce a target",
-     "keyEs": "+#% surpassing chance to pierce a target",
+     "keyEs": "+#% de probabilidad sobrepasante de perforar a un objetivo",
      "en": "+(24—26)% Surpassing chance to Pierce a target",
-     "es": "+(24—26)% Surpassing chance to Pierce a target",
+     "es": "+(24—26)% de probabilidad sobrepasante de perforar a un objetivo",
      "lowEn": "+(12—14)% Surpassing chance to Pierce a target",
      "tiers": 5,
      "level": 77,
@@ -3465,6 +3465,7 @@
     "broquel espiralado",
     "broquel laminado",
     "broquel laminado forjado con runas",
+    "broquel laminado perfeccionado con runas",
     "broquel ornamentado",
     "broquel ornamentado forjado con runas",
     "broquel ornamentado perfeccionado con runas",
@@ -3516,6 +3517,7 @@
     "runeforged wooden buckler",
     "runemastered array buckler",
     "runemastered iron buckler",
+    "runemastered laminate buckler",
     "runemastered leather buckler",
     "runemastered ornate buckler",
     "runemastered plated buckler",
@@ -4126,6 +4128,7 @@
     "ballesta maciza forjada con runas",
     "ballesta melliza",
     "ballesta perforante",
+    "ballesta perforante forjada con runas",
     "ballesta pintada",
     "ballesta robusta",
     "ballesta tensa",
@@ -4159,6 +4162,7 @@
     "runeforged bombard crossbow",
     "runeforged dyad crossbow",
     "runeforged makeshift crossbow",
+    "runeforged piercing crossbow",
     "runeforged sturdy crossbow",
     "runeforged tense crossbow",
     "runemastered dyad crossbow",
@@ -5423,6 +5427,17 @@
      "lowEn": "15% reduced Attribute Requirements",
      "tiers": 5,
      "level": 60,
+     "all": true
+    },
+    {
+     "gen": "suffix",
+     "key": "#% surpassing chance to gain a puppet master stack whenever you use a command skill",
+     "keyEs": "#% de probabilidad sobrepasante de ganar una acumulación de maestro titiritero cuando usas una habilidad de orden",
+     "en": "(36—50)% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill",
+     "es": "(36—50)% de probabilidad sobrepasante de ganar una acumulación de Maestro titiritero cuando usas una habilidad de orden",
+     "lowEn": "(20—35)% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill",
+     "tiers": 2,
+     "level": 75,
      "all": true
     },
     {

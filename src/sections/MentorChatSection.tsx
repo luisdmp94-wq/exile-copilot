@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { BookmarkPlus, ClipboardCheck, Loader2, PackageSearch, PencilLine, Send } from "lucide-react";
+import { BookmarkPlus, Camera, ClipboardCheck, FileCode2, Loader2, PackageSearch, PencilLine, Send } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { assessMentorReadiness } from "@shared/characterReadiness.js";
-import type { MentorAnswer } from "@shared/mentorQuery.js";
+import type { MentorAnswer, MentorAnswerAction } from "@shared/mentorQuery.js";
 import { MENTOR_SUGGESTIONS } from "@shared/mentorQuery.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,9 @@ import { savableNextAction } from "@/lib/mentorThread";
 import { CONFIDENCE_BADGE_CLASSES, formatDateTime, displaySourceLabel } from "@/lib/format";
 import { useFormatLabels } from "@/lib/formatLabels";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
+import { looksLikePastedPobCode } from "@shared/pobCodeDetect.js";
 import { cn } from "@/lib/utils";
+import { looksLikeGameItemText } from "@/lib/gameItemText";
 import { firstGapsToAsk, joinGapList, reviewCharacter } from "@shared/quickReview.js";
 import { answerNeedsCharacter, mentorReviewAnswer } from "@/lib/mentorReviewAnswer";
 import { useQuickReviewForm } from "@/hooks/useQuickReviewForm";
@@ -109,6 +111,12 @@ const TEXT = texts(
     journalRepeated: (count: number) => `Diario: ${count} ya intentada(s)`,
     relatedItems: "Objetos implicados:",
     viewItem: "Ver objeto",
+    // Botones de «¿cómo te enseño mi personaje?» (14-12-2026).
+    answerActions: {
+      "character-manual": "A mano",
+      "character-screenshot": "Con una captura",
+      "character-pob": "Con código de PoB2",
+    } as Record<MentorAnswerAction, string>,
     evidenceSummary: "Ver evidencia y limitaciones",
     sources: "Fuentes",
     unverified: "Falta por verificar",
@@ -184,6 +192,11 @@ const TEXT = texts(
     journalRepeated: (count: number) => `Journal: ${count} already tried`,
     relatedItems: "Items involved:",
     viewItem: "View item",
+    answerActions: {
+      "character-manual": "By hand",
+      "character-screenshot": "With a screenshot",
+      "character-pob": "With a PoB2 code",
+    } as Record<MentorAnswerAction, string>,
     evidenceSummary: "See evidence and limits",
     sources: "Sources",
     unverified: "Still to check",
@@ -214,6 +227,12 @@ interface MentorChatSectionProps {
   onEditProfile: () => void;
   /** Abre la «Revisión rápida». Con esto, sin equipo el Mentor contesta con ella. */
   onOpenQuickReview?: () => void;
+  /** Los botones de una respuesta que explica cómo meter el personaje (a mano, captura o código). */
+  onAnswerAction?: (action: MentorAnswerAction) => void;
+  /** Si el jugador pega una pieza del juego en la conversación abierta, se analiza igual que en la portada. */
+  onPasteItem?: (text: string) => void;
+  /** Si pega su código de Path of Building 2 en la conversación abierta, carga el personaje sin cortarlo. */
+  onPastePobCode?: (code: string) => void;
   /**
    * Pregunta escrita en «Tu siguiente paso». Cada `seq` nuevo se envía con
    * las mismas reglas que el formulario propio; si aún no se puede preguntar,
@@ -238,6 +257,9 @@ export function MentorChatSection({
   onFocusItem,
   onEditProfile,
   onOpenQuickReview,
+  onAnswerAction,
+  onPasteItem,
+  onPastePobCode,
   pendingQuestion = null,
   visitor = false,
 }: MentorChatSectionProps) {
@@ -535,7 +557,7 @@ export function MentorChatSection({
               aria-live="polite"
             >
               {visibleTurns.map((turn) => (
-                <MentorTurnView key={turn.id} turn={turn} onFocusItem={onFocusItem} />
+                <MentorTurnView key={turn.id} turn={turn} onFocusItem={onFocusItem} onAnswerAction={onAnswerAction} />
               ))}
               {loading && (
                 <p
@@ -584,6 +606,19 @@ export function MentorChatSection({
                   className="min-h-10 resize-none"
                   disabled={loading}
                   onChange={(event) => setQuestion(event.target.value)}
+                  onPaste={(event) => {
+                    const pasted = event.clipboardData.getData("text");
+                    if (onPastePobCode && looksLikePastedPobCode(pasted)) {
+                      event.preventDefault();
+                      setQuestion("");
+                      onPastePobCode(pasted);
+                      return;
+                    }
+                    if (!onPasteItem || !looksLikeGameItemText(pasted)) return;
+                    event.preventDefault();
+                    setQuestion("");
+                    onPasteItem(pasted);
+                  }}
                   onKeyDown={(event) => {
                     // Enter envía; Mayús+Enter permite escribir varias líneas.
                     if (event.key === "Enter" && !event.shiftKey) {
@@ -664,12 +699,67 @@ function LastActionActions({
   );
 }
 
+const ANSWER_ACTION_ICONS: Record<MentorAnswerAction, typeof Camera> = {
+  "character-manual": PencilLine,
+  "character-screenshot": Camera,
+  "character-pob": FileCode2,
+};
+
+const ALL_SHOW_CHARACTER_ACTIONS: readonly MentorAnswerAction[] = [
+  "character-manual",
+  "character-screenshot",
+  "character-pob",
+];
+
+/**
+ * Los tres caminos para enseñar el personaje: a mano (alta corta), con una
+ * captura (revisión rápida) o con el código de Path of Building 2. Se usan en
+ * la respuesta del Mentor y en la tarjeta de la portada.
+ */
+export function ShowCharacterButtons({
+  actions = ALL_SHOW_CHARACTER_ACTIONS,
+  onAction,
+  testId = "mentor-respuesta-botones",
+  buttonTestIdPrefix = "mentor-accion",
+  className,
+}: {
+  actions?: readonly MentorAnswerAction[];
+  onAction: (action: MentorAnswerAction) => void;
+  testId?: string;
+  buttonTestIdPrefix?: string;
+  className?: string;
+}) {
+  const t = useText(TEXT);
+  return (
+    <div className={cn("mt-3 flex flex-wrap gap-2", className)} data-testid={testId}>
+      {actions.map((action) => {
+        const Icon = ANSWER_ACTION_ICONS[action];
+        return (
+          <Button
+            key={action}
+            type="button"
+            size="sm"
+            variant={action === "character-manual" ? "default" : "outline"}
+            data-testid={`${buttonTestIdPrefix}-${action}`}
+            onClick={() => onAction(action)}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {t.answerActions[action]}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
 function MentorTurnView({
   turn,
   onFocusItem,
+  onAnswerAction,
 }: {
   turn: MentorTurn;
   onFocusItem: (itemId: string, trigger: HTMLElement) => void;
+  onAnswerAction?: (action: MentorAnswerAction) => void;
 }) {
   const t = useText(TEXT);
   const esJugador = turn.role === "player";
@@ -691,6 +781,9 @@ function MentorTurnView({
         <p className="whitespace-pre-wrap break-words text-foreground">{turn.text}</p>
       ) : (
         <MentorAnswerText text={turn.text} />
+      )}
+      {!esJugador && onAnswerAction && (turn.answer?.actions?.length ?? 0) > 0 && (
+        <ShowCharacterButtons actions={turn.answer!.actions!} onAction={onAnswerAction} />
       )}
       {turn.answer !== null && <MentorAnswerDetail answer={turn.answer} onFocusItem={onFocusItem} />}
     </div>

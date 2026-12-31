@@ -306,10 +306,13 @@ describe("supportCandidates — llevar la etiqueta de esbirro no es crear esbirr
   // «Inscripción ardiente» pide inscripciones rúnicas y «Metralla de hueso», habilidades que impactan.
   // Desde la 1.0 el juego le pone a «Metralla de hueso» la etiqueta «Hechizo»: solo va a hechizos.
   it("una asistencia que pide algo que la habilidad no hace no se le propone", () => {
-    const offeredTo = (support: string) =>
-      data.skills
-        .filter((skill) => supportCandidates(data, { skill, maxGrade: 5, attributes: ALL }).some((candidate) => candidate.support.name === support))
-        .map((skill) => skill.name);
+    // Las candidatas de cada habilidad se calculan una sola vez: con todas
+    // las habilidades dos veces, la prueba rozaba el tiempo máximo.
+    const offered = data.skills.map((skill) => ({
+      name: skill.name,
+      supports: new Set(supportCandidates(data, { skill, maxGrade: 5, attributes: ALL }).map((candidate) => candidate.support.name)),
+    }));
+    const offeredTo = (support: string) => offered.filter((entry) => entry.supports.has(support)).map((entry) => entry.name);
     expect(offeredTo("Inscripción ardiente")).toEqual([]);
     const shrapnel = offeredTo("Metralla de hueso");
     expect(shrapnel).toEqual(expect.arrayContaining(["Explosión de huesos", "Tormenta de huesos"]));
@@ -607,5 +610,49 @@ describe("supportCandidates — primero lo que sube el daño (caso de Luis del 2
 
   it("un golpe cuerpo a cuerpo no recibe arriba lo que premia pegar de lejos", () => {
     expect(names("Embate rodante", { maxGrade: 5 }).slice(0, 5)).not.toContain("Tiro largo II");
+  });
+});
+
+// Caso real (14-12-2026): la Exploradora de veneno de Luis con «Flecha de gas».
+// Luis: «Adaptación al fuego» primero está bien (la flecha pasa su daño a fuego
+// y la nube explota con fuego). Lo que fallaba eran las alternativas.
+describe("supportCandidates — alternativas de veneno y nada cuerpo a cuerpo en arcos", () => {
+  it("la primera opción no cambia: Flecha de gas sigue con Adaptación al fuego", () => {
+    expect(names("Flecha de gas")[0]).toBe("Adaptación al fuego");
+    expect(names("Flecha de gas", { maxGrade: 5 })[0]).toBe("Adaptación al fuego");
+    const skill = findSkill(data, "Flecha de gas")!;
+    const withAlternatives = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+    expect(withAlternatives[0]!.support.name).toBe("Adaptación al fuego");
+  });
+
+  it("con las alternativas de veneno entran Corrosión y Aflicción veloz, pero nunca primeras", () => {
+    for (const name of ["Flecha de gas", "Sustancia ácida", "Trampa de dardos"]) {
+      const skill = findSkill(data, name)!;
+      const plain = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL });
+      const extra = supportCandidates(data, { skill, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+      expect(extra[0]!.support.name).toBe(plain[0]!.support.name);
+      expect(extra[0]!.onlyAsAlternative).toBeUndefined();
+    }
+    const gas = supportCandidates(data, { skill: findSkill(data, "Flecha de gas")!, maxGrade: 1, attributes: ALL, ailmentAlternatives: true });
+    expect(gas.map((candidate) => candidate.support.name)).toEqual(expect.arrayContaining(["Corrosión", "Aflicción veloz I"]));
+    // Sin pedirlas (el Mentor, el reparto de varias gemas), no salen.
+    expect(names("Flecha de gas")).not.toContain("Corrosión");
+  });
+
+  it("«Potenciación infernal» (ataques cuerpo a cuerpo potenciados) no va a los arcos", () => {
+    for (const skill of ["Flecha de gas", "Flecha de estallido venenoso", "Flecha fantasmal", "Bola de magma"]) {
+      expect(names(skill)).not.toContain("Potenciación infernal");
+      expect(names(skill, { maxGrade: 5 })).not.toContain("Potenciación infernal");
+    }
+    // Sí a lo que potencia ataques cuerpo a cuerpo.
+    expect(names("Grito infernal", { maxGrade: 5 })).toContain("Potenciación infernal");
+    expect(names("Grito ancestral", { maxGrade: 5 })).toContain("Potenciación infernal");
+  });
+
+  it("lo que no aplica veneno sigue igual", () => {
+    expect(names("Contagio")[0]).toBe("Aflicción veloz I");
+    expect(names("Flecha fantasmal")[0]).toBe("Adaptación al fuego");
+    expect(names("Disparo incendiario")[0]).toBe("Adaptación al fuego");
+    expect(names("Explosión de huesos")[0]).toBe("Destrucción controlada");
   });
 });

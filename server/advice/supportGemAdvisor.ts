@@ -4,6 +4,7 @@ import { withGemPreview } from "./gemPreview.js";
 import {
   GemDataSchema,
   buildTheme,
+  improvesOwnAilment,
   normalizeGemText,
   skillThemeBoost,
   socketableCurses,
@@ -22,6 +23,7 @@ import {
   type SupportAdviceOption,
   type SupportAdviceRequest,
   type SupportAdviceResponse,
+  type SupportCandidate,
 } from "../../shared/supportGemAdvice.js";
 import {
   EMPTY_GEM_LOCALE,
@@ -182,6 +184,22 @@ function socketsFor(
 // Una habilidad: «¿qué asistencia le pongo?»
 // ---------------------------------------------------------------------------
 
+/**
+ * Las alternativas, detrás de la primera. Si la habilidad aplica veneno o
+ * sangrado ella misma y ninguna de las que se enseñan lo mejora, la última se
+ * cambia por la mejor que sí lo hace. La primera opción no se toca. Caso real
+ * (14-12-2026): para Flecha de gas, «Adaptación al fuego» primero está bien
+ * (la flecha pasa su daño a fuego y la nube explota con fuego), pero entre las
+ * alternativas no salía ninguna de veneno.
+ */
+function alternativesFor(candidates: readonly SupportCandidate[], skill: GemSkill): SupportCandidate[] {
+  const shown = candidates.slice(1, 1 + ALTERNATIVES_SHOWN);
+  if (shown.some((candidate) => improvesOwnAilment(candidate.support, skill))) return shown;
+  const ailment = candidates.slice(1 + ALTERNATIVES_SHOWN).find((candidate) => improvesOwnAilment(candidate.support, skill));
+  if (!ailment) return shown;
+  return shown.length < ALTERNATIVES_SHOWN ? [...shown, ailment] : [...shown.slice(0, -1), ailment];
+}
+
 export async function adviseSupportGem(
   data: GemData,
   request: SupportAdviceRequest,
@@ -196,14 +214,16 @@ export async function adviseSupportGem(
 
   const note = request.note?.trim() || null;
   const build = request.build ?? null;
-  const shortlist = supportCandidates(data, {
+  const candidates = supportCandidates(data, {
     skill,
     maxGrade: request.maxGrade,
     attributes: request.attributes,
     socketed: (request.socketed ?? []).map((name) => toSpanishGemName(data, locale, name)),
     build,
     note,
-  }).slice(0, SHORTLIST_SIZE);
+    ailmentAlternatives: true,
+  });
+  const shortlist = candidates.slice(0, SHORTLIST_SIZE);
 
   // Lo que se enseña y se explica va en el idioma pedido; la elección no cambia.
   const shownSkill = localizeSkill(skill, lang, locale);
@@ -242,7 +262,7 @@ export async function adviseSupportGem(
   return {
     ...base,
     recommended: { ...option(chosen), reason },
-    alternatives: shortlist.slice(1, 1 + ALTERNATIVES_SHOWN).map((candidate) => option(show(candidate.support))),
+    alternatives: alternativesFor(candidates, skill).map((candidate) => option(show(candidate.support))),
     mode,
     fallbackReason,
   };

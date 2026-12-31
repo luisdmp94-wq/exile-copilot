@@ -193,7 +193,13 @@ const addArt = (en: string, es: string | null, path: string | null, kind: GameAr
 
 english.forEach((row, index) => {
   const en = typeof row.Name === "string" ? row.Name.trim() : "";
-  const kind: GameArtKind | null = knownGems.has(en) ? "gem" : knownBases.has(en) ? "base" : null;
+  const kind: GameArtKind | null = exchange.has(en)
+    ? "exchange"
+    : knownGems.has(en)
+      ? "gem"
+      : knownBases.has(en)
+        ? "base"
+        : null;
   if (kind === null) return;
   const esName = spanish[index]?.Name;
   addArt(en, typeof esName === "string" && esName.trim() ? esName.trim() : null, artOf(row.ItemVisualIdentity), kind);
@@ -224,7 +230,7 @@ for (const en of withoutIcon) {
   const row = rowByEnglish.get(en);
   const path = row ? artOf(row.ItemVisualIdentity) : null;
   if (path === null) stillWithout.push(en);
-  else addArt(en, typeof row?.es === "string" && row.es.trim() ? row.es.trim() : null, path, "base");
+  else addArt(en, typeof row?.es === "string" && row.es.trim() ? row.es.trim() : null, path, "exchange");
 }
 if (stillWithout.length > 0) console.log(`[icons] sin dibujo: ${stillWithout.join(", ")}`);
 
@@ -252,7 +258,9 @@ writeFileSync(OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
 const withoutSpanish = list.filter((icon) => icon.es === null);
 console.log(`[icons] ${list.length} iconos escritos en server/data/itemIcons.json`);
 console.log(`[icons] ${withoutSpanish.length} sin nombre en español: ${withoutSpanish.slice(0, 12).map((icon) => icon.en).join(", ")}`);
-console.log(`[icons] dibujos del juego: ${countOf("gem")} gemas, ${countOf("unique")} únicos, ${countOf("base")} bases de equipo`);
+console.log(
+  `[icons] dibujos del juego: ${countOf("gem")} gemas, ${countOf("unique")} únicos, ${countOf("base")} bases de equipo, ${countOf("exchange")} de intercambio`,
+);
 const missingGems = [...knownGems].filter((name) => !art.has(name) && !icons.has(name));
 if (missingGems.length > 0) console.log(`[icons] ${missingGems.length} gemas de la web sin dibujo: ${missingGems.slice(0, 12).join(", ")}`);
 console.log(`[icons] ${seen.size} objetos en poe.ninja; ${withoutIcon.length} sin icono de GGG (van con el dibujo del juego si lo tiene)`);

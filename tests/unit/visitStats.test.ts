@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { classifySource, looksLikeBot, pageOf, returningVisitors, sourceFromHeader } from "../../shared/visitStats.js";
 import { createDatabase } from "../../server/db/database.js";
-import { readStats, recordArea, recordUse, recordVisit } from "../../server/analytics.js";
-import { applyNoCountParam, buildVisitBeacon, isOwnerBrowser, noCountChange, visitSource } from "../../src/lib/visitBeacon.js";
+import { readStats, recordAct, recordArea, recordUse, recordVisit } from "../../server/analytics.js";
+import { applyNoCountParam, buildVisitBeacon, isOwnerBrowser, noCountChange, sendActBeacon, visitSource } from "../../src/lib/visitBeacon.js";
 
 describe("de dónde llega una visita", () => {
   const own = "exilecopilot.com";
@@ -69,10 +69,11 @@ describe("contador por día", () => {
       pages: { inicio: 2, guias: 1 },
       uses: { gema: 2 },
       areas: {},
+      acts: {},
       bySource: {
-        reddit: { visitors: 1, areas: {}, uses: {} },
-        twitch: { visitors: 1, areas: {}, uses: {} },
-        directo: { visitors: 0, areas: {}, uses: { gema: 2 } },
+        reddit: { visitors: 1, areas: {}, acts: {}, uses: {} },
+        twitch: { visitors: 1, areas: {}, acts: {}, uses: {} },
+        directo: { visitors: 0, areas: {}, acts: {}, uses: { gema: 2 } },
       },
     });
     expect(yesterday).toMatchObject({ day: "2026-11-15", visitors: 0, visits: 0 });
@@ -95,10 +96,25 @@ describe("contador por día", () => {
     expect(today.bySource.twitch).toEqual({
       visitors: 1,
       areas: { guias: 1, expediente: 1 },
+      acts: {},
       uses: { "pieza-leida": 2 },
     });
-    expect(today.bySource.steam).toEqual({ visitors: 0, areas: { guias: 1 }, uses: {} });
+    expect(today.bySource.steam).toEqual({ visitors: 0, areas: { guias: 1 }, acts: {}, uses: {} });
     expect(today.bySource.directo?.uses).toEqual({ mentor: 1 });
+  });
+
+  it("cuenta qué acto se abre, en total y por el sitio de la visita", () => {
+    const db = createDatabase(":memory:");
+    recordVisit(db, { page: "inicio", source: "reddit", firstVisit: true, firstToday: true }, now);
+    recordAct(db, { act: "acto-1", source: "reddit" }, now);
+    recordAct(db, { act: "acto-2", source: "reddit" }, now);
+    recordAct(db, { act: "acto-1", source: "steam" }, now);
+    const [today] = readStats(db, 1, now);
+    expect(today.acts).toEqual({ "acto-1": 2, "acto-2": 1 });
+    // Los actos no se mezclan con las áreas.
+    expect(today.areas).toEqual({});
+    expect(today.bySource.reddit).toEqual({ visitors: 1, areas: {}, acts: { "acto-1": 1, "acto-2": 1 }, uses: {} });
+    expect(today.bySource.steam?.acts).toEqual({ "acto-1": 1 });
   });
 });
 
@@ -210,5 +226,43 @@ describe("robots fuera del contador", () => {
     expect(looksLikeBot("python-requests/2.32")).toBe(true);
     expect(looksLikeBot("")).toBe(true);
     expect(looksLikeBot("Mozilla/5.0 (Windows NT 10.0) Chrome/131.0", true)).toBe(true);
+  });
+});
+
+describe("aviso de acto abierto", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (globalThis as { window?: unknown }).window;
+  });
+
+  it("avisa una vez por acto y nunca de lo que no es una guía de acto", () => {
+    const store = new Map<string, string>();
+    (globalThis as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => void store.set(key, value),
+      },
+    };
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0", webdriver: false });
+    const fetchMock = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    sendActBeacon("acto-2");
+    sendActBeacon("acto-2");
+    sendActBeacon("interludio-1");
+    sendActBeacon("acto-5");
+    const bodies = fetchMock.mock.calls.map((call) => {
+      const [url, init] = call as unknown as [string, RequestInit];
+      return [url, JSON.parse(String(init.body)).act];
+    });
+    expect(bodies).toEqual([
+      ["/api/visit/act", "acto-2"],
+      ["/api/visit/act", "acto-5"],
+    ]);
+
+    // El navegador del dueño (`?nocount=1`) no avisa.
+    store.set("exile-copilot:no-contar", "1");
+    sendActBeacon("acto-6");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

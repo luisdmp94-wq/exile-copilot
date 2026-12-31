@@ -103,6 +103,23 @@ export const MentorCraftingStateSchema = z.discriminatedUnion("mode", [
 
 export type MentorCraftingState = z.infer<typeof MentorCraftingStateSchema>;
 
+export const PobContextSnapshotSchema = z.strictObject({
+  mainSkill: z.string().max(120).nullable(),
+  dps: z.number().nonnegative().nullable(),
+  bestPassive: z.strictObject({
+    name: z.string().max(120),
+    points: z.number().int().min(1).max(20),
+    dpsGainPct: z.number().nullable(),
+    ehpGainPct: z.number().nullable(),
+  }).nullable(),
+  bestSupport: z.strictObject({
+    skill: z.string().max(120),
+    name: z.string().max(120),
+    dpsGainPct: z.number(),
+  }).nullable(),
+});
+export type PobContextSnapshot = z.infer<typeof PobContextSnapshotSchema>;
+
 export const ContextEnvelopeSchema = z.strictObject({
   version: z.literal("1.0"),
   activeArea: z.enum(["expediente", "plan", "crafting"]),
@@ -124,6 +141,7 @@ export const ContextEnvelopeSchema = z.strictObject({
   }),
   sessionActive: z.boolean(),
   lastAction: z.string().max(500).nullable(),
+  pobSnapshot: PobContextSnapshotSchema.nullable().optional(),
 });
 
 export type ContextEnvelope = z.infer<typeof ContextEnvelopeSchema>;

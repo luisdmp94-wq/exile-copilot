@@ -140,6 +140,20 @@ export function buildTheme(build: BuildContext | undefined | null): BuildTheme {
 const NO_THEME: BuildTheme = { elements: [], minions: false, ailments: [], core: [], discarded: [] };
 
 /**
+ * ¿La asistencia mejora el veneno o el sangrado que la habilidad aplica ella
+ * misma? («Veneno intensificado», «Corrosión», «Aflicción veloz» en «Flecha de
+ * gas».) Caso real (14-12-2026): para la Flecha de gas de Luis no salía
+ * ninguna de veneno entre las alternativas.
+ */
+export function improvesOwnAilment(support: GemSupport, skill: GemSkill): boolean {
+  const own = skillAilments(skill);
+  if (own.length === 0) return false;
+  const text = normalizeGemText(`${support.description} ${support.effects.join(" ")}`);
+  if (/magnitud de los estados alterados danin/.test(text)) return true;
+  return AILMENTS.some((ailment) => own.includes(ailment.id) && ailment.tunes.test(text));
+}
+
+/**
  * Hasta qué grado de asistencia enseñar cuando el jugador no dice el de su
  * gema sin tallar: el más alto que ya puede caerle a su nivel.
  *
@@ -187,6 +201,12 @@ export interface SupportQuery {
   build?: BuildContext | null;
   /** Lo que el jugador cuenta que le pasa con la habilidad. */
   note?: string | null;
+  /**
+   * Añade, para enseñarlas como alternativas, las asistencias que mejoran el
+   * veneno o el sangrado de la habilidad aunque sus etiquetas no casen. Nunca
+   * pasan a ser la primera opción. Solo lo pide «Dime cuál».
+   */
+  ailmentAlternatives?: boolean;
 }
 
 /**
@@ -203,6 +223,8 @@ export interface SupportCandidate {
   score: number;
   /** Lo primero que mira el orden: ¿sube el daño que hace la habilidad? */
   gain: DamageGain;
+  /** Entró solo por `ailmentAlternatives`: no puede ser la primera opción. */
+  onlyAsAlternative?: boolean;
 }
 
 /** Etiquetas que describen la asistencia pero no exigen nada a la habilidad. */
@@ -239,6 +261,35 @@ function releasesOnUse(skill: GemSkill): boolean {
 /** ¿La habilidad envenena siempre? («Siempre envenena al impactar», «envenena como si los impactara».) */
 function alwaysPoisons(skill: GemSkill): boolean {
   return saysInOneSentence(skill, /siempre envenena|envenena a los enemigos como si/);
+}
+
+const SKILL_AILMENTS = new WeakMap<GemSkill, Array<"veneno" | "sangrado">>();
+
+/**
+ * Los estados alterados que la habilidad aplica ella misma: veneno («Flecha
+ * de gas», «Flecha de estallido venenoso») o sangrado seguro («Tajo»). Un
+ * «40% de probabilidad de aplicar sangrado» no cuenta. Solo sirve para dejar
+ * pasar y enseñar entre las alternativas las asistencias que mejoran ese
+ * estado alterado; no cambia la primera opción.
+ */
+export function skillAilments(skill: GemSkill): Array<"veneno" | "sangrado"> {
+  // Se pregunta por cada asistencia: se lee una vez por habilidad.
+  const known = SKILL_AILMENTS.get(skill);
+  if (known) return known;
+  const ailments: Array<"veneno" | "sangrado"> = [];
+  if (
+    saysInOneSentence(
+      skill,
+      /siempre envenena|envenena a los (?:enemigos|objetivos) como si|100% de probabilidad de envenenar|(?<!no puede |probabilidad de )(?:aplica|aplicar|aplican) (?:el )?veneno|estallido de veneno|envenena a los enemigos\b/,
+    )
+  ) {
+    ailments.push("veneno");
+  }
+  if (saysInOneSentence(skill, /(?<!no puede |probabilidad de |potencialmente )(?:aplica|aplican) (?:el )?sangrado|dano de sangrado enorme/)) {
+    ailments.push("sangrado");
+  }
+  SKILL_AILMENTS.set(skill, ailments);
+  return ailments;
 }
 
 function skillText(skill: GemSkill): string {
@@ -295,7 +346,7 @@ function cannotChain(skill: GemSkill): boolean {
 }
 
 /** «No impacta, pero envenena como si impactara»: ni críticos, ni cegar, ni empujar. */
-function neverHits(skill: GemSkill): boolean {
+export function neverHits(skill: GemSkill): boolean {
   return (
     skill.effects.some((effect) => /^no impacta/.test(normalizeGemText(effect))) &&
     !/explosi|explot|deton/.test(normalizeGemText(skill.description))
@@ -396,8 +447,13 @@ const KEYWORD_RULES: Array<[RegExp, (skill: GemSkill, text: string) => boolean]>
   // Potenciar otra habilidad («potencia los siguientes ataques»), no una resistencia.
   [
     // «Que pueden potenciar una cantidad específica de otras habilidades» («Incansable», 1.0).
-    /potenciar (?:otras habilidades|una cantidad)/,
-    (skill) => saysInOneSentence(skill, /potencia[rn]? (?:los|tus|tu|el) (?:siguientes? )?(?:ataques?|embates?|hechizos?)/),
+    // «Habilidades diferentes de ellas mismas» («Potenciación infernal», 1.0): se colaba a los arcos (14-12-2026).
+    /potenciar (?:otras habilidades|una cantidad|habilidades diferentes)/,
+    (skill) =>
+      saysInOneSentence(
+        skill,
+        /potencia[rn]? (?:los|tus|tu|el) (?:siguientes? )?(?:ataques?|embates?|hechizos?)|(?:golpes|ataques|embates)[^.]* (?:estan|quedan) potenciados/,
+      ),
   ],
   [/rotura de armadura/, (_skill, text) => text.includes("armadura")],
   [/ralentizaciones/, (_skill, text) => /ralentiz|escalofri|congel/.test(text)],
@@ -489,7 +545,7 @@ const CANNOT_SUPPORT: Array<[RegExp, (skill: GemSkill, text: string) => boolean]
 ];
 
 /** Lo que la propia descripción de la asistencia exige a la habilidad. */
-function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = ""): boolean {
+function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "", forOwnAilment = false): boolean {
   const text = normalizeGemText(support.description);
   const first = text.split(".")[0] ?? text;
   const tags = skill.tags;
@@ -575,7 +631,10 @@ function textRulesAllow(support: GemSupport, skill: GemSkill, socketedText = "")
   let madeForThisType = support.tags.some((tag) => tag === "Maldición" || tag === "Señal");
   for (const [condition, allows] of KEYWORD_RULES) {
     if (!condition.test(first)) continue;
-    if (!allows(skill, skillText(skill))) return false;
+    // «Aflicción veloz» también sube la magnitud de los venenos y sangrados:
+    // como alternativa vale para quien los aplica él mismo (Flecha de gas).
+    const ownAilmentMagnitude = forOwnAilment && /degenerativo/.test(first) && skillAilments(skill).length > 0;
+    if (!allows(skill, skillText(skill)) && !ownAilmentMagnitude) return false;
     madeForThisType = true;
   }
 
@@ -657,7 +716,12 @@ function appliesToPersistentMeta(support: GemSupport, skill: GemSkill): boolean 
   return false;
 }
 
-function supportApplies(support: GemSupport, skill: GemSkill, socketedText = ""): boolean {
+/**
+ * `forOwnAilment`: deja pasar además las asistencias que mejoran el veneno o el
+ * sangrado que la habilidad aplica ella misma aunque sus etiquetas no casen
+ * («Corrosión», «Aflicción veloz»). Solo para las alternativas.
+ */
+function supportApplies(support: GemSupport, skill: GemSkill, socketedText = "", forOwnAilment = false): boolean {
   if (support.lineage) return false;
   if (isPersistentMeta(skill)) return appliesToPersistentMeta(support, skill);
   // Los esbirros que reviven solo aceptan con seguridad asistencias de esbirros.
@@ -670,12 +734,16 @@ function supportApplies(support: GemSupport, skill: GemSkill, socketedText = "")
   // Una asistencia de señales vale para cualquier señal: sus otras etiquetas
   // («Físico», «Hechizo») describen lo que añade, no lo que pide.
   const madeForMarks = support.tags.includes("Señal") && skill.tags.includes("Señal");
+  // «Corrosión» (físico y caos) mejora el veneno que la habilidad ya aplica: su
+  // «Físico» habla de romper armadura, no pide daño físico a la habilidad.
+  const madeForOwnAilment = forOwnAilment && improvesOwnAilment(support, skill);
   for (const tag of support.tags) {
     if (SOFT_TAGS.has(tag)) continue;
     if (madeForMarks && tag !== "Señal") continue;
+    if (madeForOwnAilment && ELEMENT_TAGS.has(tag)) continue;
     if (!skill.tags.includes(tag)) return false;
   }
-  return textRulesAllow(support, skill, socketedText);
+  return textRulesAllow(support, skill, socketedText, forOwnAilment);
 }
 
 /** ¿El daño de la habilidad es sobre todo «por segundo»? (Contagio, Drenar esencia…) */
@@ -1104,6 +1172,7 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
   const socketedText = normalizeGemText(socketedSupports.flatMap((support) => support.effects).join(" | "));
   const theme = query.build ? buildTheme(query.build) : NO_THEME;
   const best = new Map<string, GemSupport>();
+  const onlyAsAlternative = new Set<GemSupport>();
   for (const support of data.supports) {
     // Las que la 1.0 dejó de dar no se proponen, aunque sigan en los datos del juego.
     if (isRetiredSupport(support.slug)) continue;
@@ -1113,7 +1182,15 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
     if (socketedFamilies.has(family)) continue;
     // Lo que el jugador descartó en su build no se vuelve a proponer.
     if (mentions(theme.discarded, support.name) || mentions(theme.discarded, family)) continue;
-    if (!supportApplies(support, query.skill, socketedText)) continue;
+    let asAlternative = false;
+    if (!supportApplies(support, query.skill, socketedText)) {
+      asAlternative =
+        query.ailmentAlternatives === true &&
+        improvesOwnAilment(support, query.skill) &&
+        supportApplies(support, query.skill, socketedText, true);
+      if (!asAlternative) continue;
+    }
+    if (asAlternative) onlyAsAlternative.add(support);
     // De cada familia, solo la versión más alta que la gema permite tallar.
     // Entre hermanas del mismo grado (las «Maestrías»), la del tipo que la
     // habilidad nombra antes: a Chispa (rayo, hielo) le toca la de rayo.
@@ -1132,10 +1209,11 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
       best.set(family, support);
     }
   }
-  return [...best.values()]
+  const ranked: SupportCandidate[] = [...best.values()]
     .map((support) => {
       const gain = supportDamageGain(support, query.skill, query.build);
-      return { support, gain, score: scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? ""), gain, socketedText) };
+      const score = scoreSupport(support, query.skill, theme, normalizeGemText(query.note ?? ""), gain, socketedText);
+      return onlyAsAlternative.has(support) ? { support, gain, score, onlyAsAlternative: true } : { support, gain, score };
     })
     // A igualdad de puntos va antes la que sube el daño (y, entre las que lo
     // suben siempre, la que dice cuánto); el grado solo desempata entre las
@@ -1147,6 +1225,10 @@ export function supportCandidates(data: GemData, query: SupportQuery): SupportCa
         (b.support.grade ?? 0) - (a.support.grade ?? 0) ||
         a.support.name.localeCompare(b.support.name, "es"),
     );
+  // La primera opción es la que darían las reglas sin esas alternativas.
+  const first = ranked.findIndex((candidate) => !candidate.onlyAsAlternative);
+  if (first > 0) ranked.unshift(...ranked.splice(first, 1));
+  return ranked;
 }
 
 /** Busca una habilidad por su nombre en español, sin tildes ni mayúsculas. */

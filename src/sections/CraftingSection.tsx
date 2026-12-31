@@ -20,6 +20,10 @@ import type { Budget, BuildTarget, CharacterProfile, GoalKind, Item } from "@sha
 import { CraftingAcademy } from "@/components/CraftingAcademy";
 import { CraftingCoach } from "@/components/CraftingCoach";
 import { CraftingActionPlanner } from "@/components/CraftingActionPlanner";
+import {
+  CraftingItemInspector,
+  CraftingItemInspectorToggle,
+} from "@/components/CraftingItemInspector";
 import { ItemArtwork } from "@/components/ItemArtwork";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -355,6 +359,10 @@ export function CraftingSection({
   const [laboratoryDraftObjective, setLaboratoryDraftObjective] = useState("");
   /** El banco técnico existe, pero no compite con la recomendación principal. */
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  /** Inspector rápido de grados, huecos libres y probabilidades por moneda (ES/EN). */
+  const [inspectorOpen, setInspectorOpen] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("inspector") === "1",
+  );
   const craftableItems = useMemo(
     () =>
       (profile?.items ?? []).filter((item) =>
@@ -425,6 +433,10 @@ export function CraftingSection({
   const advancedCraftingNote = patchCompatibility
     ? patchFeatureCoverage(patchCompatibility, "advanced-crafting").note
     : t.patchCoverageLoading;
+  const marketPricesAvailable =
+    patchCompatibility !== null &&
+    allowsPatchFeature(patchCompatibility, "market") &&
+    patchFeatureCoverage(patchCompatibility, "market").evidenceIds.length > 0;
 
   const selectMode = (nextMode: CraftingMode) => {
     // Entrar desde el selector es una navegación manual. Solo el CTA del guía
@@ -554,7 +566,19 @@ export function CraftingSection({
             <div className="flex min-w-0 flex-col gap-2">
               {otherWaysLabel}
               {chooser}
+              <CraftingItemInspectorToggle
+                open={inspectorOpen}
+                onToggle={() => setInspectorOpen((current) => !current)}
+              />
             </div>
+            {inspectorOpen && (
+              <CraftingItemInspector
+                selectedItem={null}
+                league="Conquerors of Wraeclast"
+                patch={patchCompatibility?.patchId ?? "1.0"}
+                marketAvailable={marketPricesAvailable}
+              />
+            )}
           </>
         )}
       </div>
@@ -576,6 +600,10 @@ export function CraftingSection({
         <div className="flex min-w-0 flex-col gap-2">
           {otherWaysLabel}
           {!chooserOnTop && chooser}
+          <CraftingItemInspectorToggle
+            open={inspectorOpen}
+            onToggle={() => setInspectorOpen((current) => !current)}
+          />
           <AdvancedToolsToggle
             open={advancedVisible}
             sessionState={
@@ -584,7 +612,31 @@ export function CraftingSection({
             onToggle={() => setAdvancedOpen((current) => !current)}
           />
         </div>
+        {inspectorOpen && (
+          <CraftingItemInspector
+            selectedItem={selectedItem}
+            league={profile.league || "Conquerors of Wraeclast"}
+            patch={patchCompatibility?.patchId ?? profile.patch ?? "1.0"}
+            marketAvailable={marketPricesAvailable}
+          />
+        )}
       </div>
+      {mode === "laboratory" && (
+        <div className="flex min-w-0 flex-col gap-3">
+          <CraftingItemInspectorToggle
+            open={inspectorOpen}
+            onToggle={() => setInspectorOpen((current) => !current)}
+          />
+          {inspectorOpen && (
+            <CraftingItemInspector
+              selectedItem={selectedItem}
+              league={profile.league || "Conquerors of Wraeclast"}
+              patch={patchCompatibility?.patchId ?? profile.patch ?? "1.0"}
+              marketAvailable={marketPricesAvailable}
+            />
+          )}
+        </div>
+      )}
       <div
         id="crafting-workspace"
         hidden={mode === "academy" || (mode === "coach" && !advancedVisible)}

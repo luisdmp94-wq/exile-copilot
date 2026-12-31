@@ -45,8 +45,8 @@ const EXAMPLE = {
   en: "“I'm a witch and I use Fireball, where do I put my passive points?”",
 };
 const SHOW_CHARACTER = {
-  es: "Si ya llevas puntos puestos, enséñame tu personaje («Enseñarle mi personaje»): dentro marcas a mano los nodos que tienes, sin ningún programa, y te lo digo desde tu árbol de hoy, con el camino dibujado.",
-  en: "If you already have points spent, show me your character (“Show it my character”): inside you mark by hand the nodes you have, no program needed, and I'll tell you from your tree as it is today, with the path drawn.",
+  es: "Si ya llevas puntos puestos, pásamelo en «Enséñame tu personaje»: marcas a mano los nodos que tienes, sin ningún programa, y te lo digo desde tu árbol de hoy, con el camino dibujado.",
+  en: "If you already have points spent, pass it to me in “Show me your character”: inside you mark by hand the nodes you have, no program needed, and I'll tell you from your tree as it is today, with the path drawn.",
 };
 
 /**

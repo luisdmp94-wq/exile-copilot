@@ -121,6 +121,8 @@ const CASES: ReadonlyArray<[Exclude<RouteTopic, "none">, string, Partial<MentorR
   ["currencies", "para que valen las bolitas que sueltan los bichos", {}, /Orbe de transmutación/],
   ["gold", "me sobra la pasta amarilla, en que la suelto", {}, /Se puede gastar en los vendedores/],
   ["trade", "como le paso cosas a un colega", {}, /las piezas van por el mercado/],
+  ["skill_speed", "mi personaje pega a camara lenta", {}, /velocidad de ataque|velocidad de lanzamiento/i],
+  ["build_diagnosis", "siento que mi personaje esta mal armado", {}, /habilidad principal|resumen de tu build|no veo fallos/i],
 ];
 
 describe("la IA dice el tema y contesta la regla de ese tema", () => {

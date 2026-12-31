@@ -3,7 +3,9 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { itemToSpanish, withSpanishRareNames, type ItemTranslations } from "../shared/itemTranslation.js";
-import { pobContentDigests } from "../shared/pobBuild.js";
+import { pobContentDigests, type PobBuildData } from "../shared/pobBuild.js";
+import type { OverlayBuild } from "../shared/overlayBuild.js";
+import { BuildSnapshotRequestSchema, analyzeBuildSnapshot } from "../shared/buildSnapshot.js";
 import { ZodError } from "zod";
 import {
   ExportBuildRequestSchema,
@@ -160,17 +162,19 @@ import {
   type PatchFeatureId,
 } from "../shared/patchCompatibility.js";
 import { auditRuntimeReadiness } from "./runtimeReadiness.js";
-import { readStats, recordArea, recordUse, recordVisit } from "./analytics.js";
+import { readStats, recordAct, recordArea, recordUse, recordVisit } from "./analytics.js";
 import { listFeedback, recordFeedback } from "./feedback.js";
 import { listUnanswered, recordUnanswered, unansweredReason } from "./mentorUnanswered.js";
 import { FeedbackReportSchema } from "../shared/feedback.js";
 import { ScreenshotReadRequestSchema } from "../shared/screenshotRead.js";
 import { createScreenshotReader, type ScreenshotReader } from "./advice/screenshotReader.js";
 import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReader } from "./ventanita.js";
+import { buildOverlayBuild, loadPobBuildData } from "./overlay/overlayBuild.js";
 import { buildOverlayLink, overlaySyncIdentity } from "./overlay/overlayLink.js";
 import { encodeOverlayLink, isOverlaySyncToken } from "../shared/overlayLink.js";
 import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
 import {
+  ActBeaconSchema,
   AreaBeaconSchema,
   UseBeaconSchema,
   VISIT_OWNER_HEADER,
@@ -464,6 +468,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     }
     return itemTablesCache;
   };
+  // La build entera para el overlay (medir piezas con PoB2). Los datos se leen la primera vez que se pide.
+  let pobBuildDataCache: PobBuildData | null = null;
+  const overlayBuildFor = (profile: CharacterProfile): { build?: OverlayBuild } => {
+    pobBuildDataCache ??= loadPobBuildData(treeKnowledge.tree, itemTables().translations);
+    const build = buildOverlayBuild(profile, mentorGems, pobBuildDataCache);
+    return build === null ? {} : { build };
+  };
   const craftingWordGems = gemNamesWithCraftingWords(
     [...gemData.skills, ...gemData.supports].flatMap((gem) => [gem.name, gemLocale.entries.get(gem.slug)?.name ?? ""]),
   );
@@ -739,6 +750,17 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
     }
   });
 
+  // POST /visit/act — esta visita abrió la guía de un acto, sin datos de la persona.
+  app.post("/visit/act", (req, res, next) => {
+    try {
+      const beacon = ActBeaconSchema.parse(req.body);
+      if (!looksLikeBot(req.get("user-agent"))) recordAct(db, beacon);
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // POST /visit/use — un uso que pasa solo en el navegador (PoB2), sin datos de la persona.
   app.post("/visit/use", (req, res, next) => {
     try {
@@ -929,6 +951,27 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
       const body = PassiveTreeAdviceRequestSchema.parse(req.body);
       // Quien empieza de cero ve el camino de su clase sin decir antes su habilidad.
       res.json(advisePassiveTree(treeKnowledge, body, { classStarters: true }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /advice/build-snapshot — foto completa de la build con catálogo real
+  // de gemas y árbol oficial del servidor (coincide 100 % con el Mentor).
+  app.post("/advice/build-snapshot", guidanceLimiter, (req, res, next) => {
+    try {
+      const body = BuildSnapshotRequestSchema.parse(req.body);
+      const lang = body.lang ?? "es";
+      res.json(
+        analyzeBuildSnapshot({
+          profile: body.profile,
+          gems: gemData,
+          tree: treeKnowledge.tree,
+          pobSnapshot: body.pobSnapshot ?? null,
+          lang,
+          enLocale: gemLocale.entries,
+        }),
+      );
     } catch (err) {
       next(err);
     }
@@ -1246,6 +1289,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           level: link.level,
           todo: link.todo.length,
           passives: link.passives.length,
+          ...(req.query.build === "1" ? overlayBuildFor(found.profile) : {}),
         }),
       );
     } catch (err) {
@@ -1259,12 +1303,14 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // overlay»). Mismas reglas que el camino de la web, sin IA, y sin guardar nada.
   app.post("/overlay/from-pob", guidanceLimiter, (req, res, next) => {
     try {
-      const { content, name } = OverlayFromPobRequestSchema.parse(req.body);
+      const { content, name, build } = OverlayFromPobRequestSchema.parse(req.body);
       const result = importBuild(content, importDefaults, "character");
       if (result.detectedFormat !== "pob-code" || result.profile === undefined) {
         throw new ApiHttpError(422, "codigo-pob-no-leido", "Eso no es un código de Path of Building 2 que se pueda leer.");
       }
       let profile = withDamageSkillsFirst(mentorGems, result.profile);
+      // Para medir piezas vale el código tal cual, sin pasar por el español.
+      const measured = profile;
       // En español, como queda al importarlo en la web: los consejos nombran las piezas así.
       const tables = itemTables();
       profile = { ...profile, items: profile.items.map((item) => itemToSpanish(item, tables.translations, tables.gems)) };
@@ -1277,6 +1323,7 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
           level: link.level,
           todo: link.todo.length,
           passives: link.passives.length,
+          ...(build === true ? overlayBuildFor(measured) : {}),
         }),
       );
     } catch (err) {

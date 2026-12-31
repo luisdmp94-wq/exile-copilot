@@ -97,6 +97,29 @@ describe("contador de visitas por la API", () => {
     expect((await usesNow()).uses["codigo-pob"]).toBe(1);
   });
 
+  it("la guía de un acto abierta se apunta con su acto y su origen", async () => {
+    const todayNow = async () =>
+      ((await (await fetch(`${base}/stats`, { headers: { Authorization: `Bearer ${TOKEN}` } })).json()) as {
+        days: Array<{ acts: Record<string, number>; areas: Record<string, number>; bySource: Record<string, { acts: Record<string, number> }> }>;
+      }).days[0];
+    expect((await post(base, "/visit/act", { act: "acto-1", source: "reddit" })).status).toBe(204);
+    expect((await post(base, "/visit/act", { act: "acto-3", source: "reddit" })).status).toBe(204);
+    const today = await todayNow();
+    expect(today.acts).toMatchObject({ "acto-1": 1, "acto-3": 1 });
+    expect(today.bySource.reddit?.acts).toMatchObject({ "acto-1": 1, "acto-3": 1 });
+
+    // Solo los actos 1 al 6 y nada más en el cuerpo.
+    expect((await post(base, "/visit/act", { act: "acto-7", source: "reddit" })).status).toBe(400);
+    expect((await post(base, "/visit/act", { act: "acto-1", source: "reddit", extra: 1 })).status).toBe(400);
+    const bot = await fetch(`${base}/visit/act`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 HeadlessChrome/131.0" },
+      body: JSON.stringify({ act: "acto-1", source: "directo" }),
+    });
+    expect(bot.status).toBe(204);
+    expect((await todayNow()).acts["acto-1"]).toBe(1);
+  });
+
   it("«Generar recomendaciones» cuenta solo cuando sale bien", async () => {
     // Sin personaje la petición falla y no suma.
     expect((await post(base, "/recommendations", {})).status).toBeGreaterThanOrEqual(400);

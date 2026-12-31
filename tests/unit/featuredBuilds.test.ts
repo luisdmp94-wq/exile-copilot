@@ -106,6 +106,9 @@ describe("las diez builds publicadas", () => {
       expect(entry.en?.caveats).toHaveLength(entry.caveats.length);
       expect(entry.en?.mainSkills).toHaveLength(entry.mainSkills.length);
       expect(entry.en?.desiredMods).toHaveLength(entry.desiredMods.length);
+      expect(entry.en?.playGuide?.map((stage) => stage.steps.length)).toEqual(
+        entry.playGuide?.map((stage) => stage.steps.length),
+      );
     }
   });
 
@@ -118,6 +121,13 @@ describe("las diez builds publicadas", () => {
     // Lo que no cambia con el idioma sigue igual.
     expect(english.source).toEqual(first.source);
     expect(english.id).toBe(first.id);
+  });
+
+  it("la del Asesino explica cómo se juega, por etapas y en los dos idiomas", () => {
+    const assassin = catalog.entries.find((entry) => entry.ascendancy === "Asesino");
+    expect(assassin?.playGuide?.length).toBeGreaterThan(3);
+    if (!assassin) return;
+    expect(localizeFeaturedBuild(assassin, "en").playGuide).toEqual(assassin.en?.playGuide);
   });
 
   it("las reglas de entrada están en los dos idiomas", () => {

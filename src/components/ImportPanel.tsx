@@ -160,7 +160,14 @@ export function ImportPanel({
           {isTarget ? t.useAsTarget : t.readCharacter}
         </Button>
         {!isTarget && onGoToTarget && (
-          <Button type="button" variant="ghost" size="sm" onClick={onGoToTarget} data-testid="ir-importar-objetivo">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-auto min-w-0 shrink whitespace-normal py-1.5 text-left"
+            onClick={onGoToTarget}
+            data-testid="ir-importar-objetivo"
+          >
             {t.goToTarget}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>

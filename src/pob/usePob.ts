@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CharacterProfile } from "@shared/domain.js";
+import { configurePobXmlForSimulation } from "@shared/pobAutoConfig.js";
 import { pobXmlForProfile, type PobXmlNotes } from "@shared/pobBuild.js";
 import { pobClient, PobSupersededError, type PobStatus } from "./pobClient";
 import { loadPobData, type LoadedPobData } from "./pobData";
-import type { PobAnalysis, PobCandidate } from "./pobTypes";
+import type { PobAnalysis, PobCandidate, PobSupportCandidate } from "./pobTypes";
 
 export function usePobStatus(): PobStatus {
   return useSyncExternalStore(
@@ -47,6 +48,10 @@ export interface PobRequest {
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a este número de puntos. */
   explorePoints?: number;
+  /** Auditar el impacto real de cada asistencia equipada en la habilidad principal. */
+  auditEquippedSupports?: boolean;
+  /** Simular gemas de asistencia candidatas en el grupo principal. */
+  supports?: PobSupportCandidate[];
 }
 
 export interface PobResult {
@@ -66,9 +71,11 @@ function run(request: PobRequest, data: LoadedPobData, lane: string): Promise<Po
     attributeChoices: request.attributeChoices,
   });
   const args = {
-    xml: built.xml,
+    xml: configurePobXmlForSimulation(built.xml, request.profile),
     candidates: request.candidates ?? [],
     ...(request.explorePoints ? { explore: { maxPoints: request.explorePoints } } : {}),
+    ...(request.auditEquippedSupports ? { auditEquippedSupports: true } : {}),
+    ...(request.supports && request.supports.length > 0 ? { supports: request.supports } : {}),
   };
   const key = JSON.stringify(args);
   let promise = cache.get(key);

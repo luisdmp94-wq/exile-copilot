@@ -604,12 +604,24 @@ export class PriceService {
       // b) Items únicos (stash): SOLO match exacto de nombre de único, y nunca
       //    cuando la consulta declara que el objeto NO es único (un rare jamás
       //    se valora con precios de únicos aunque coincida la base).
+      //    En la 1.0 poe.ninja lista aparte la copia «Runemastered …» (mucho más
+      //    cara que el único normal) y variantes como Rubí/Zafiro/Esmeralda,
+      //    ordenadas de mayor a menor precio: se prefiere la base normal y, si
+      //    siguen quedando varias variantes, el precio de entrada más bajo.
       const mayBeUnique = query.rarity === undefined || query.rarity === "unique";
       if (mayBeUnique) {
         for (const ov of itemOverviews) {
-          const line = stashLinesOf(ov.payload).find(
+          const matches = stashLinesOf(ov.payload).filter(
             (l) => typeof l.name === "string" && l.name.toLowerCase() === needle,
           );
+          const normalMatches = matches.filter((l) => !(l.baseType ?? "").startsWith("Runemastered "));
+          const candidates = normalMatches.length > 0 ? normalMatches : matches;
+          const line = candidates.reduce<StashItemLine | undefined>((best, current) => {
+            if (!best) return current;
+            const bestVal = typeof best.primaryValue === "number" ? best.primaryValue : Number.POSITIVE_INFINITY;
+            const curVal = typeof current.primaryValue === "number" ? current.primaryValue : Number.POSITIVE_INFINITY;
+            return curVal < bestVal ? current : best;
+          }, undefined);
           if (line) {
             const value = typeof line.primaryValue === "number" ? line.primaryValue : null;
             // verified solo si el dato es live/cache-fresh Y la primaria es reconocida.

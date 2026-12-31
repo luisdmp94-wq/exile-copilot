@@ -10,6 +10,7 @@ import {
   ListChecks,
   Map as MapIcon,
   Shield,
+  Swords,
   Skull,
   Sparkles,
 } from "lucide-react";
@@ -138,6 +139,7 @@ const BLOCK_ICON: Record<string, typeof Skull> = {
   resistencias: Shield,
   mejoras: Coins,
   trampas: AlertTriangle,
+  varric: Swords,
 };
 
 /**
@@ -431,6 +433,8 @@ interface GuidesSectionProps {
   onCreateCharacter?: () => void;
   /** Apunta en el personaje que una habilidad ya lleva esa asistencia. */
   onOwnSupport?: (skillName: string, supportName: string) => void;
+  /** Comparte la mejor asistencia medida en PoB2 con el resumen y el Mentor. */
+  onPobSupportBest?: (best: { skill: string; name: string; dpsGainPct: number } | null) => void;
   /** Abre «Guía de tu personaje» (con «Monta tu build»), que vive en Personaje. */
   onOpenCharacterGuide?: () => void;
   /** Abre «Monta tu build» dentro de la guía del personaje. */
@@ -458,6 +462,7 @@ export function GuidesSection({
   buildMemory,
   onCreateCharacter,
   onOwnSupport,
+  onPobSupportBest,
   patch,
   onAskMentor,
   onOpenCharacterGuide,
@@ -760,6 +765,7 @@ export function GuidesSection({
           buildMemory={buildMemory ?? []}
           onCreateCharacter={onCreateCharacter}
           onOwnSupport={onOwnSupport}
+          onPobSupportBest={onPobSupportBest}
         />
         {/* Un solo sitio para mirar una pieza: con equipo guardado basta pegar UNA
             (la otra es la que lleva); sin él, se pegan las dos. */}

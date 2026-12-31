@@ -53,11 +53,36 @@ export interface PobCandidate {
   path: string[];
 }
 
+export interface PobSupportCandidate {
+  /** Identificador estable (nombre en español/inglés mostrado en la tarjeta). */
+  id: string;
+  /** Nombre exacto en inglés que conoce PoB2 (sin «Support»). */
+  name: string;
+  /** Si se indica, sustituye temporalmente esta asistencia equipada (nombre en inglés de PoB2). */
+  replace?: string;
+}
+
+export interface PobSupportResult {
+  id: string;
+  name: string;
+  replace?: string;
+  after: PobSummary;
+}
+
+export interface PobEquippedSupportResult {
+  name: string;
+  afterWithout: PobSummary;
+}
+
 export interface PobAnalyseArgs {
   xml: string;
   candidates?: PobCandidate[];
   /** Buscar los mejores notables a como mucho `maxPoints` puntos. */
   explore?: { maxPoints: number };
+  /** Si es true, mide el impacto real de cada asistencia equipada en la habilidad principal. */
+  auditEquippedSupports?: boolean;
+  /** Simular gemas de asistencia candidatas en el grupo principal. */
+  supports?: PobSupportCandidate[];
 }
 
 export interface PobGroup {
@@ -76,5 +101,42 @@ export interface PobAnalysis {
   unsupported: Array<{ item: string; line: string }>;
   candidates: Array<{ id: string; points: number; after: PobSummary }>;
   explore: Array<{ id: string; points: number; path: string[]; after: PobSummary }>;
+  equippedSupports?: PobEquippedSupportResult[];
+  supports?: PobSupportResult[];
   scanned?: number;
+}
+
+/** Los números de un personaje al cambiar una pieza (`openGear` y `tryItem`). */
+export interface PobGearSummary extends PobSummary {
+  /** El golpe más fuerte que aguanta de cada tipo de daño. */
+  maxHit: Record<"physical" | "fire" | "cold" | "lightning" | "chaos", number>;
+  /** Atributos que le faltan para lo que lleva puesto; 0 si le llegan. */
+  lacks: Record<"str" | "dex" | "int", number>;
+}
+
+export interface PobGearOpened {
+  main: PobGearSummary;
+  skill: { name: string | null; level: number | null };
+  groups: PobGroup[];
+  level: number;
+}
+
+export interface PobGearSlot {
+  /** El hueco de PoB2: «Ring 1», «Weapon 1», «Body Armour»… */
+  slot: string;
+  /** Lo que lleva ahí; sin nada, el hueco está vacío. */
+  worn?: { name: string; base: string; runes: number };
+  after: PobGearSummary;
+}
+
+export interface PobGearTried {
+  /** PoB2 no conoce esa base. */
+  unknown?: boolean;
+  main: PobGearSummary;
+  base: string;
+  type: string;
+  runes: number;
+  /** Líneas de la pieza que PoB2 no entiende (no cuentan). */
+  unsupported: string[];
+  slots: PobGearSlot[];
 }

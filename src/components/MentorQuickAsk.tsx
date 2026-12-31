@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MAX_MENTOR_QUESTION_LENGTH } from "@shared/mentorQuery.js";
+import { looksLikePastedPobCode } from "@shared/pobCodeDetect.js";
 import { texts, useText } from "@/i18n/lang";
 import { looksLikeGameItemText } from "@/lib/gameItemText";
 
@@ -14,7 +15,7 @@ const TEXT = texts(
     placeholder: "Escribe tu pregunta",
     ask: "Preguntar",
     examplesLabel: "Preguntas de ejemplo",
-    pasteHint: "También puedes pegar aquí una pieza del juego (Ctrl+Alt+C sobre ella) y te digo qué tiene.",
+    pasteHint: "También puedes pegar aquí una pieza del juego (Ctrl+Alt+C) o tu código de PoB2.",
     // Tres preguntas distintas, que las reglas contestan con el personaje delante.
     // Hasta el 30-11-2026 dos de las tres eran la misma («¿Qué mejoro ahora?» y
     // «¿Cuál es mi principal problema?») y repetían la tarjeta de justo debajo.
@@ -25,7 +26,7 @@ const TEXT = texts(
     placeholder: "Type your question",
     ask: "Ask",
     examplesLabel: "Example questions",
-    pasteHint: "You can also paste a game item here (Ctrl+Alt+C over it) and I'll tell you what it has.",
+    pasteHint: "You can also paste a game item (Ctrl+Alt+C) or your PoB2 code here.",
     examples: ["Why do I keep dying?", "Which support gem should I use?", "What skill should I pick?"],
   },
 );
@@ -47,6 +48,7 @@ export function MentorQuickAsk({
   placeholder,
   large = false,
   onPasteItem,
+  onPastePobCode,
 }: {
   onAsk: (question: string) => void;
   /** Otros ejemplos (la portada, sin personaje: dudas del juego, no «¿qué mejoro?»). */
@@ -59,6 +61,8 @@ export function MentorQuickAsk({
    * entrega aquí entera (la caja es de una línea y la aplastaría).
    */
   onPasteItem?: (text: string) => void;
+  /** Si lo pegado es un código de Path of Building 2, carga el personaje directo sin cortarlo a 500 letras. */
+  onPastePobCode?: (code: string) => void;
   /** Con la conversación abierta ya hay una caja para escribir: solo los ejemplos. */
   examplesOnly?: boolean;
 }) {
@@ -97,9 +101,14 @@ export function MentorQuickAsk({
           className={large ? "h-12 min-w-0 flex-1 text-base" : "h-10 min-w-0 flex-1"}
           onChange={(event) => setQuestion(event.target.value)}
           onPaste={(event) => {
-            if (!onPasteItem) return;
             const pasted = event.clipboardData.getData("text");
-            if (!looksLikeGameItemText(pasted)) return;
+            if (onPastePobCode && looksLikePastedPobCode(pasted)) {
+              event.preventDefault();
+              setQuestion("");
+              onPastePobCode(pasted);
+              return;
+            }
+            if (!onPasteItem || !looksLikeGameItemText(pasted)) return;
             event.preventDefault();
             setQuestion("");
             onPasteItem(pasted);

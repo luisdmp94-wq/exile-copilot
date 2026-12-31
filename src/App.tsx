@@ -9,7 +9,7 @@ import {
   type ComponentProps,
 } from "react";
 import { toast } from "sonner";
-import { ArrowRight, BookOpen, ChevronDown, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, Sprout } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardCheck, Compass, FolderOpen, Download, Hammer, PictureInPicture2, RefreshCw, UserRoundPlus } from "lucide-react";
 import {
   craftingCurrencyLabel,
   type CraftingCurrencyVariant,
@@ -46,7 +46,7 @@ import {
   assessMentorReadiness,
 } from "@shared/characterReadiness.js";
 import { hasCraftingCharacterContext } from "@shared/craftingCharacterContext.js";
-import type { MentorAnswer } from "@shared/mentorQuery.js";
+import type { MentorAnswer, MentorAnswerAction } from "@shared/mentorQuery.js";
 import type { BuildTargetPlan } from "@shared/gggBuildPlanner.js";
 import type { FeaturedBuild } from "@shared/featuredBuilds.js";
 import {
@@ -79,7 +79,9 @@ import { OpenCaseRecommendation } from "@/components/OpenCaseRecommendation";
 import { ExpedienteSection } from "@/sections/ExpedienteSection";
 import { PassiveTreeCard } from "@/components/PassiveTreeCard";
 import { BuildConfigurator } from "@/components/BuildConfigurator";
+import { BuildSnapshotCard } from "@/components/BuildSnapshotCard";
 import { CharacterGuideCard } from "@/components/CharacterGuideCard";
+import type { LivePobSnapshot } from "@shared/buildSnapshot.js";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { characterActOf } from "@/lib/resumePoint";
 import { CharacterStrip } from "@/components/CharacterStrip";
@@ -93,6 +95,11 @@ import { cn } from "@/lib/utils";
 import { profileWithQuickReview, toInput as quickReviewInput } from "@/lib/quickReviewForm";
 import type { TargetDraft } from "@/sections/TargetSection";
 import { hasRememberedCharacter, useCharacter } from "@/hooks/useCharacter";
+import {
+  clearMetaSnapshot,
+  hasRememberedCharacterInStorage,
+  writeMetaSnapshot,
+} from "@/lib/characterSnapshot";
 import { useEditorDrafts } from "@/hooks/useEditorDrafts";
 import { useMarket } from "@/hooks/useMarket";
 import { useFeaturedBuilds } from "@/hooks/useFeaturedBuilds";
@@ -106,7 +113,7 @@ import {
 } from "@/lib/journal";
 import { openCaseLimitations, selectOpenCase } from "@/lib/openCase";
 import { observationMethodForRecommendation } from "@/lib/sessionOutcome";
-import { MentorChatSection } from "@/sections/MentorChatSection";
+import { MentorChatSection, ShowCharacterButtons } from "@/sections/MentorChatSection";
 import { useMentor } from "@/hooks/useMentor";
 import { buildMentorRequest } from "@/lib/mentorRequest";
 import { visitorProfile } from "@shared/visitorProfile.js";
@@ -127,6 +134,11 @@ import {
   guidePath,
   guideSlugFromPath,
 } from "@/guides/routes";
+import {
+  hasPreloadedGuidesSection,
+  PreloadedGuidesSection,
+  preloadGuidesSection,
+} from "@/guides/preloadGuides";
 
 const CraftingSection = lazy(() =>
   import("@/sections/CraftingSection").then((module) => ({
@@ -160,17 +172,18 @@ const FeaturedBuildsSection = lazy(() =>
  * libre (o al momento, si se entra por una guía), así que cuando el jugador
  * llega a ellas ya suelen estar descargadas.
  */
-const loadGuidesSection = () => import("@/sections/GuidesSection");
+const loadGuidesSection = () => preloadGuidesSection();
 const loadDecisionSessionSection = () => import("@/sections/DecisionSessionSection");
-const LazyGuidesSection = lazy(() =>
-  loadGuidesSection().then((module) => ({ default: module.GuidesSection })),
-);
+const LazyGuidesSection = lazy(() => loadGuidesSection());
 const LazyDecisionSessionSection = lazy(() =>
   loadDecisionSessionSection().then((module) => ({ default: module.DecisionSessionSection })),
 );
 
 function GuidesSection(props: ComponentProps<typeof LazyGuidesSection>) {
   const t = useText(APP_TEXT);
+  if (hasPreloadedGuidesSection()) {
+    return <PreloadedGuidesSection {...props} />;
+  }
   return (
     <Suspense
       fallback={
@@ -199,7 +212,7 @@ function preloadHeavySections(): void {
 import { buildRecommendationMemory } from "@shared/journalMemory.js";
 import { pageLang, texts, useLang, useText } from "@/i18n/lang";
 import { CRAFTING_DECISION_TEXT } from "@/lib/craftingDecisionText";
-import { noCountChange, sendAreaBeacon } from "@/lib/visitBeacon";
+import { noCountChange, sendActBeacon, sendAreaBeacon } from "@/lib/visitBeacon";
 import { englishMentorCue } from "@/lib/contextualMentorEn";
 import {
   contextualMentorCue,
@@ -240,6 +253,40 @@ const MORE_TOOLS_STORAGE_KEY = "exile-copilot:portada-mas";
  * La puerta al overlay: qué es, que está en pruebas y el botón que lleva a su
  * tarjeta en la guía. Sale en la portada y en la página del personaje.
  */
+/**
+ * Atajo grande de la portada sin personaje (13-12-2026): lo que promete el post
+ * de Reddit, a la vista bajo el Mentor y no plegado en «Más herramientas».
+ */
+function PortadaShortcut({
+  icon: Icon,
+  title,
+  hint,
+  testId,
+  onClick,
+}: {
+  icon: typeof BookOpen;
+  title: string;
+  hint: string;
+  testId: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="flex min-h-12 flex-col items-start gap-1 rounded-xl border border-border bg-card px-3 py-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-3 sm:px-4"
+      data-testid={testId}
+      onClick={onClick}
+    >
+      <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold leading-snug text-foreground">{title}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground sm:text-sm">{hint}</span>
+      </span>
+      <ArrowRight className="hidden size-4 shrink-0 text-primary sm:block" aria-hidden="true" />
+    </button>
+  );
+}
+
 function OverlayDoorCard({
   title,
   testing,
@@ -412,11 +459,15 @@ const APP_TEXT = texts(
     doorLead: "Tu build, tus gemas, una pieza o un jefe. Contesta con datos del juego y no se inventa nada.",
     doorPlaceholder: "Escribe tu duda",
     doorExamples: ["¿Qué build me hago para empezar?", "¿Cómo mato al jefe del acto 1?", "¿En qué gasto un Orbe exaltado?"],
-    doorCharacter: "Enseñarle mi personaje",
-    doorZero: "Empiezo de cero",
-    // «Primero enseña a usarla» (el hermano de Luis, 7-12-2026): qué va a pasar, en tres pasos cortos.
-    doorZeroSteps: ["Dime tu clase y tu nivel.", "Te pinto tu camino en el árbol de pasivas.", "Pregúntale al Mentor lo que no entiendas."],
-    doorGuide: "Guía de tu acto",
+    doorCharacter: "Enséñame tu personaje",
+    doorCharacterHint:
+      "Para guiarte por el árbol de pasivas y tu equipo. ¿Empiezas de cero? Elige «A mano» (clase y nivel).",
+    // 13-12-2026: de 37 visitas de Reddit, 20 se fueron sin abrir nada. Lo que
+    // promete el post (guías y revisión) va a la vista, bajo el Mentor.
+    doorGuides: "Guías de los actos",
+    doorGuidesHint: "Ruta, recompensas y jefe, del acto 1 al 6.",
+    doorReview: "Revisa tu personaje",
+    doorReviewHint: "Las 3 cosas que más te frenan, en orden.",
     doorOverlay: "Overlay de Exile Copilot",
     doorOverlayTesting: "En pruebas",
     doorOverlayHook: "La guía de tu acto, encima del juego mientras juegas. Solo Windows.",
@@ -495,10 +546,13 @@ const APP_TEXT = texts(
     doorLead: "Your build, your gems, an item or a boss. It answers with game data and never makes things up.",
     doorPlaceholder: "Type your question",
     doorExamples: ["What build should I make to start?", "How do I beat the act 1 boss?", "What do I spend an Exalted Orb on?"],
-    doorCharacter: "Show it my character",
-    doorZero: "I'm starting from scratch",
-    doorZeroSteps: ["Tell me your class and level.", "I'll draw your path on the passive tree.", "Ask the Mentor whatever you don't get."],
-    doorGuide: "Your act's guide",
+    doorCharacter: "Show me your character",
+    doorCharacterHint:
+      "To guide your passive tree and gear. Starting from scratch? Pick “By hand” (class and level).",
+    doorGuides: "Act guides",
+    doorGuidesHint: "Route, rewards and boss, acts 1 to 6.",
+    doorReview: "Check your character",
+    doorReviewHint: "The 3 things holding you back most, in order.",
     doorOverlay: "Exile Copilot overlay",
     doorOverlayTesting: "In testing",
     doorOverlayHook: "Your act's guide, on top of the game while you play. Windows only, in Spanish for now.",
@@ -587,7 +641,9 @@ export default function App() {
   // poder enlazarla y abrirla directamente.
   const [guideSlug, setGuideSlug] = useState(
     () =>
-      (typeof window === "undefined" ? null : guideSlugFromPath(window.location.pathname)) ??
+      (typeof window === "undefined"
+        ? null
+        : guideSlugFromPath(window.location.pathname, window.location.search)) ??
       DEFAULT_GUIDE_SLUG,
   );
   // El área en la que se quedó la última visita. Quien solo leyó una guía y
@@ -605,6 +661,10 @@ export default function App() {
   useEffect(() => {
     if (import.meta.env.PROD) sendAreaBeacon(tab);
   }, [tab]);
+  // Y qué acto (13-12-2026): «Actos» no decía a cuál entraba la gente.
+  useEffect(() => {
+    if (import.meta.env.PROD && tab === "guias") sendActBeacon(guideSlug);
+  }, [tab, guideSlug]);
   // Las áreas pesadas se descargan al visitarlas por primera vez y después
   // permanecen montadas para no perder formularios, selección ni sesiones.
   const [mountedWorkspaces, setMountedWorkspaces] = useState<Set<WorkspaceTab>>(
@@ -627,6 +687,50 @@ export default function App() {
   const [quickCompleting, setQuickCompleting] = useState(false);
   // «Monta tu build», dentro de «Guía de tu personaje»: plegado hasta que se pide.
   const [buildOpen, setBuildOpen] = useState(false);
+  const [pobSnapshotByProfile, setPobSnapshotByProfile] = useState<Record<string, LivePobSnapshot>>({});
+  const updatePobTreeSnapshot = (
+    profileId: string,
+    snap: { mainSkill: string | null; dps: number | null; bestPassive: LivePobSnapshot["bestPassive"] },
+  ) => {
+    setPobSnapshotByProfile((prev) => {
+      const existing = prev[profileId];
+      if (
+        existing &&
+        existing.mainSkill === snap.mainSkill &&
+        existing.dps === snap.dps &&
+        JSON.stringify(existing.bestPassive) === JSON.stringify(snap.bestPassive)
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [profileId]: {
+          mainSkill: snap.mainSkill,
+          dps: snap.dps,
+          bestPassive: snap.bestPassive,
+          bestSupport: existing?.bestSupport ?? null,
+        },
+      };
+    });
+  };
+  const updatePobSupportBest = (
+    profileId: string,
+    bestSupport: LivePobSnapshot["bestSupport"],
+  ) => {
+    setPobSnapshotByProfile((prev) => {
+      const existing = prev[profileId];
+      if (existing && JSON.stringify(existing.bestSupport) === JSON.stringify(bestSupport)) return prev;
+      return {
+        ...prev,
+        [profileId]: {
+          mainSkill: existing?.mainSkill ?? null,
+          dps: existing?.dps ?? null,
+          bestPassive: existing?.bestPassive ?? null,
+          bestSupport,
+        },
+      };
+    });
+  };
   const [editorPrompt, setEditorPrompt] = useState<EditorPrompt>(null);
   /** «Añadir equipo» se abrió desde un hueco del juego de armas 2. */
   const [gearSecondSet, setGearSecondSet] = useState(false);
@@ -729,6 +833,19 @@ export default function App() {
     [],
   );
   const character = useCharacter(characterOptions);
+  const currentPobSnapshot = character.profile ? (pobSnapshotByProfile[character.profile.id] ?? null) : null;
+  // Solo guardamos la copia de sesión de /api/health y /api/meta cuando existe
+  // un personaje recordado: así tras «Borrar todos mis datos» la visita nueva
+  // no recrea ninguna clave `exile-copilot:*` en local ni en sesión.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const remembered = hasRememberedCharacterInStorage(window.localStorage);
+    if ((character.persisted || remembered) && health !== null && meta !== null) {
+      writeMetaSnapshot(window.sessionStorage, { health, meta });
+    } else if (!character.persisted && !remembered) {
+      clearMetaSnapshot(window.sessionStorage);
+    }
+  }, [character.persisted, health, meta]);
   // El borrador conserva su id para poder guardarlo y comenzar una sesión en el
   // mismo gesto. El diario privado, sin embargo, no se consulta automáticamente
   // hasta que el perfil ya ha sido persistido para este visitante.
@@ -1007,6 +1124,7 @@ export default function App() {
           sessionActive:
             characterJournal?.session !== null && characterJournal?.session !== undefined,
           lastAction: null,
+          pobSnapshot: currentPobSnapshot,
         }
       : undefined;
   const currentMentorInputsKey = engineProfile
@@ -1369,6 +1487,62 @@ export default function App() {
     scrollToWhenPainted('[data-testid="ventanita"]');
   };
 
+  // Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un enlace
+  // gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva a su
+  // tarjeta en la guía, donde los avisos van antes de la descarga. Mientras el
+  // overlay solo esté en español, en inglés baja al final de la portada.
+  const visitorOverlayCard = (
+    <OverlayDoorCard
+      title={t.doorOverlay}
+      testing={t.doorOverlayTesting}
+      hook={t.doorOverlayHook}
+      go={t.doorOverlayGo}
+      onOpen={openVentanita}
+      testId="portada-ventanita"
+      plain
+    />
+  );
+
+  /** Botón de la portada: la guía del acto 1, por la ruta. */
+  const openFirstActGuide = () => {
+    setGuideSlug(DEFAULT_GUIDE_SLUG);
+    setGuideViewRequest((current) => ({ view: "guia", seq: (current?.seq ?? 0) + 1 }));
+    navigateWorkspace("guias");
+  };
+
+  /**
+   * Botón de la portada: la revisión rápida sin personaje vive plegada en «Más
+   * herramientas». Se despliega y se abre su formulario.
+   */
+  const openVisitorReview = () => {
+    setMoreToolsOpen(true);
+    window.dispatchEvent(new Event(OPEN_REVIEW_EVENT));
+    scrollToWhenPainted("#revision-rapida");
+  };
+
+  /**
+   * Los botones de «¿cómo te enseño mi personaje?» (14-12-2026): a mano (el
+   * alta corta), con una captura (la revisión rápida, que la lee) o con el
+   * código de Path of Building 2 (el editor, en importar).
+   */
+  const runMentorAnswerAction = (action: MentorAnswerAction) => {
+    if (action === "character-pob") {
+      openEditor(true);
+      return;
+    }
+    if (action === "character-screenshot") {
+      if (character.profile) openQuickReview();
+      else openVisitorReview();
+      return;
+    }
+    if (character.profile) {
+      completeProfile();
+      return;
+    }
+    setQuickCompleting(false);
+    setQuickCreateOpen(true);
+  };
+
   /** Abre el consejero completo de gemas, en Guías. */
   const openGemAdvisor = () => {
     setGuideViewRequest((current) => ({ view: "herramientas", seq: (current?.seq ?? 0) + 1 }));
@@ -1431,6 +1605,34 @@ export default function App() {
       .then((item) => {
         if (item !== null) openCraftingForItem(item.id);
       });
+  };
+
+  /**
+   * Un código de Path of Building 2 pegado en la caja del Mentor (14-12-2026):
+   * carga el personaje directo sin cortarlo a 500 letras; si el código venía
+   * roto o incompleto, deja abierto el importador con lo pegado a la vista.
+   */
+  const importPastedPobCode = (text: string) => {
+    const trimmed = text.trim();
+    editorDrafts.setPastedBuild(trimmed);
+    void character.importBuild(trimmed, activePatchId || "Desconocido", "character").then((outcome) => {
+      if (outcome === "profile-ready") {
+        setEditorOpen(false);
+        setEditorPrompt(null);
+        editorDrafts.setPastedBuild("");
+        navigateWorkspace("expediente");
+        return;
+      }
+      if (outcome === "profile-incomplete") {
+        setEditorPrompt(null);
+        setEditorOpen(true);
+        window.requestAnimationFrame(() => {
+          document.getElementById("char-class")?.focus();
+        });
+        return;
+      }
+      openEditor(true);
+    });
   };
 
   const startManualJourney = (intent: "new" | "item") => {
@@ -1848,6 +2050,7 @@ export default function App() {
       },
       sessionActive: characterJournal?.session !== null && characterJournal?.session !== undefined,
       lastAction: characterJournal?.primaryEntry?.nextAction ?? null,
+      pobSnapshot: currentPobSnapshot,
     };
 
     // Sin equipo, el servidor contesta solo lo que es del juego; elegir una
@@ -2043,6 +2246,7 @@ export default function App() {
         health={health}
         loading={metaLoading}
         profile={character.profile}
+        restoringCharacter={character.restoring && rememberedAtLoad}
         onHome={goHome}
         onBack={goBackWorkspace}
         canGoBack={workspaceHistory.length > 0 || hasProfile}
@@ -2230,6 +2434,7 @@ export default function App() {
                       placeholder={t.doorPlaceholder}
                       large
                       onPasteItem={analyzePastedItem}
+                      onPastePobCode={importPastedPobCode}
                     />
                   }
                 >
@@ -2246,72 +2451,53 @@ export default function App() {
                       setQuickCompleting(false);
                       setQuickCreateOpen(true);
                     }}
+                    onAnswerAction={runMentorAnswerAction}
+                    onPasteItem={analyzePastedItem}
+                    onPastePobCode={importPastedPobCode}
                     pendingQuestion={mentorQuickQuestion}
                   />
                 </MentorBriefing>
-                {/* 7-12-2026, el hermano de Luis en el móvil: no sabía por dónde
-                    entrar. «Enseñarle mi personaje» era un enlace pequeño bajo la
-                    primera pantalla. Quien empieza de cero tiene aquí su botón. */}
-                <button
-                  type="button"
-                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3 text-left transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  data-testid="portada-empiezo-de-cero"
-                  onClick={() => {
-                    setQuickCompleting(false);
-                    setQuickCreateOpen(true);
-                  }}
-                >
-                  <Sprout className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="titulo-juego block text-xl text-foreground">{t.doorZero}</span>
-                    <span className="mt-1 flex flex-col gap-0.5" data-testid="portada-como-se-usa">
-                      {t.doorZeroSteps.map((step, index) => (
-                        <span key={step} className="flex gap-2 text-sm text-muted-foreground">
-                          <span className="w-3 shrink-0 font-semibold text-primary">{index + 1}</span>
-                          <span>{step}</span>
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                </button>
-                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
-                {/* Luis, 1-12-2026: la ventanita «casi no se nota». En la portada era un
-                    enlace gris; ahora es una tarjeta como «Sigues por aquí». El botón lleva
-                    a su tarjeta en la guía, donde los avisos van antes de la descarga. */}
-                <OverlayDoorCard
-                  title={t.doorOverlay}
-                  testing={t.doorOverlayTesting}
-                  hook={t.doorOverlayHook}
-                  go={t.doorOverlayGo}
-                  onOpen={openVentanita}
-                  testId="portada-ventanita"
-                  plain
-                />
-                <div className="fila-portada flex flex-wrap items-center gap-x-5 gap-y-2 !pt-2 text-sm" data-testid="portada-enlaces">
-                  <button
-                    type="button"
-                    className="py-2 font-semibold text-primary underline-offset-4 hover:underline"
-                    data-testid="portada-crear-personaje"
-                    onClick={() => {
-                      setQuickCompleting(false);
-                      setQuickCreateOpen(true);
-                    }}
-                  >
-                    {t.doorCharacter}
-                  </button>
-                  <button
-                    type="button"
-                    className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    data-testid="portada-guia"
-                    onClick={() => {
-                      setGuideSlug(DEFAULT_GUIDE_SLUG);
-                      navigateWorkspace("guias");
-                    }}
-                  >
-                    {t.doorGuide}
-                  </button>
+                <div className="grid grid-cols-2 gap-3" data-testid="portada-atajos">
+                  <PortadaShortcut
+                    icon={BookOpen}
+                    title={t.doorGuides}
+                    hint={t.doorGuidesHint}
+                    testId="portada-guias"
+                    onClick={openFirstActGuide}
+                  />
+                  <PortadaShortcut
+                    icon={ClipboardCheck}
+                    title={t.doorReview}
+                    hint={t.doorReviewHint}
+                    testId="portada-revision"
+                    onClick={openVisitorReview}
+                  />
                 </div>
+                {/* 14-12-2026: en el móvil no se veía cómo enseñar el personaje
+                    (arriba era solo un icono y el enlace quedaba bajo el overlay).
+                    La segunda puerta pasa a ser «Enséñame tu personaje» con los
+                    mismos tres botones del Mentor; quien empieza de cero entra
+                    por «A mano». */}
+                <section
+                  className="flex items-start gap-3 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3"
+                  aria-label={t.doorCharacter}
+                  data-testid="portada-personaje"
+                >
+                  <UserRoundPlus className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="titulo-juego text-xl text-foreground">{t.doorCharacter}</h2>
+                    <p className="mt-1 text-sm leading-snug text-muted-foreground" data-testid="portada-como-se-usa">
+                      {t.doorCharacterHint}
+                    </p>
+                    <ShowCharacterButtons
+                      onAction={runMentorAnswerAction}
+                      testId="portada-personaje-botones"
+                      buttonTestIdPrefix="portada-accion"
+                    />
+                  </div>
+                </section>
+                <ResumeBanner onContinue={continueGuide} characterAct={characterAct} plain />
+                {lang === "es" && visitorOverlayCard}
                 <details
                   className="group border-t border-border/70"
                   data-testid="portada-mas"
@@ -2371,6 +2557,8 @@ export default function App() {
                 <QuickReviewCard profile={null} />
                   </div>
                 </details>
+                {/* En inglés el overlay aún no sirve (solo está en español): al final. */}
+                {lang !== "es" && visitorOverlayCard}
               </div>
             ) : !hasProfile ? (
               // Restaurando el personaje guardado: ni bienvenida ni caso vacíos.
@@ -2409,7 +2597,11 @@ export default function App() {
                     open={mentorBriefingOpen}
                     onOpenChange={setMentorBriefingOpen}
                     askSlot={
-                      <MentorQuickAsk examplesOnly={mentorBriefingOpen} onAsk={askMentorQuickQuestion} />
+                      <MentorQuickAsk
+                        examplesOnly={mentorBriefingOpen}
+                        onAsk={askMentorQuickQuestion}
+                        onPastePobCode={importPastedPobCode}
+                      />
                     }
                   >
                     <MentorChatSection
@@ -2426,6 +2618,9 @@ export default function App() {
                       onFocusItem={focusItem}
                       onEditProfile={completeProfile}
                       onOpenQuickReview={() => openQuickReview()}
+                      onAnswerAction={runMentorAnswerAction}
+                      onPasteItem={analyzePastedItem}
+                      onPastePobCode={importPastedPobCode}
                       pendingQuestion={mentorQuickQuestion}
                     />
                   </MentorBriefing>
@@ -2528,6 +2723,18 @@ export default function App() {
                 </div>
 
                 {character.profile && (
+                  <div className="order-1 lg:col-span-2">
+                    <BuildSnapshotCard
+                      profile={character.profile}
+                      pobSnapshot={currentPobSnapshot}
+                      onSeeTree={seeTree}
+                      onSeeGems={openGemAdvisor}
+                      onAskMentor={askMentorQuickQuestion}
+                    />
+                  </div>
+                )}
+
+                {character.profile && (
                   <CharacterGuideCard
                     // Sin equipo (quien empieza, o quien entra desde el móvil) va arriba: es su
                     // entrada. Con equipo va justo debajo del caso (aligerar, 7-12-2026: es el
@@ -2619,6 +2826,7 @@ export default function App() {
                         onPasteCode={() => openEditor(false, "pob")}
                         onChooseSkill={(name) => character.putSkillsFirst([name])}
                         onSavePassives={character.savePassives}
+                        onPobSnapshot={(snap) => updatePobTreeSnapshot(engineProfile.id, snap)}
                       />
                     </div>
                   )}
@@ -2945,6 +3153,9 @@ export default function App() {
                   setQuickCreateOpen(true);
                 }}
                 onOwnSupport={(skillName, supportName) => void character.rememberSupport(skillName, supportName)}
+                onPobSupportBest={(best) => {
+                  if (character.profile) updatePobSupportBest(character.profile.id, best);
+                }}
                 onOpenCharacterGuide={openCharacterGuide}
                 onOpenBuildConfigurator={openBuildConfigurator}
                 patch={character.profile?.patch || activePatchId || "desconocido"}

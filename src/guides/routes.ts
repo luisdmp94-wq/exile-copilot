@@ -18,11 +18,20 @@ export const GUIDE_ROUTES = [
 
 export const DEFAULT_GUIDE_SLUG: string = GUIDE_ROUTES[0].slug;
 
-/** `/guias/acto-2` → «acto-2»; null si la dirección no es de una guía conocida. */
-export function guideSlugFromPath(pathname: string): string | null {
+/** `/guias/acto-2` o `/guias?acto=2` → «acto-2»; null si no es una guía conocida. */
+export function guideSlugFromPath(pathname: string, search = ""): string | null {
   const match = /^\/guias\/([^/]+)\/?$/.exec(pathname);
-  if (!match) return null;
-  return GUIDE_ROUTES.some((guide) => guide.slug === match[1]) ? match[1] : null;
+  if (match) {
+    return GUIDE_ROUTES.some((guide) => guide.slug === match[1]) ? match[1] : null;
+  }
+  if (/^\/guias\/?$/.test(pathname) && search) {
+    const asked = new URLSearchParams(search).get("acto")?.trim();
+    if (asked) {
+      const slug = asked.startsWith("acto-") ? asked : `acto-${asked}`;
+      if (GUIDE_ROUTES.some((guide) => guide.slug === slug)) return slug;
+    }
+  }
+  return null;
 }
 
 export function guidePath(slug: string): string {

@@ -263,3 +263,37 @@ describe("metahabilidades: llevan habilidades engarzadas, no solo asistencias", 
     expect(plan.sockets).toEqual([{ skill: "Blasfemia", kind: "curse" }]);
   });
 });
+
+// Caso real (14-12-2026): la Exploradora de veneno de Luis con Flecha de gas.
+describe("adviseSupportGem — alternativas de una habilidad que aplica veneno", () => {
+  const GAS: SupportAdviceRequest = { skill: "Flecha de gas", maxGrade: 1, attributes: ["Int", "Fue", "Des"] };
+  const POISON = ["Veneno intensificado", "Veneno mortífero", "Aflicción veloz", "Corrosión", "Plaga pustulosa"];
+  const isPoison = (name: string) => POISON.some((poison) => name.startsWith(poison));
+
+  it("la primera sigue siendo Adaptación al fuego y entre las alternativas hay una de veneno", async () => {
+    const answer = SupportAdviceResponseSchema.parse(await adviseSupportGem(data, GAS, null));
+    expect(answer.recommended?.name).toBe("Adaptación al fuego");
+    expect(answer.alternatives.some((option) => isPoison(option.name))).toBe(true);
+    expect(answer.alternatives.map((option) => option.name)).not.toContain("Potenciación infernal");
+  });
+
+  it("aunque ya lleve puestas las de veneno de siempre, sale otra de veneno", async () => {
+    const answer = await adviseSupportGem(data, { ...GAS, socketed: ["Veneno intensificado", "Ataques rápidos I"] }, null);
+    expect(answer.recommended?.name).toBe("Adaptación al fuego");
+    expect(answer.alternatives).toHaveLength(6);
+    expect(answer.alternatives.some((option) => isPoison(option.name))).toBe(true);
+  });
+
+  it("con gemas de grado V, igual; y en inglés, igual", async () => {
+    const high = await adviseSupportGem(data, { ...GAS, maxGrade: 5 }, null);
+    expect(high.recommended?.name).toBe("Adaptación al fuego");
+    expect(high.alternatives.some((option) => isPoison(option.name))).toBe(true);
+    const english = await adviseSupportGem(data, { ...GAS, skill: "Gas Arrow", lang: "en" }, null, loadEnglishGemLocale());
+    expect(english.alternatives.some((option) => /poison|affliction|corrosion/i.test(option.name))).toBe(true);
+  });
+
+  it("a una habilidad sin veneno no se le cuela ninguna de veneno", async () => {
+    const answer = await adviseSupportGem(data, { ...GAS, skill: "Flecha fantasmal" }, null);
+    expect(answer.alternatives.some((option) => isPoison(option.name))).toBe(false);
+  });
+});

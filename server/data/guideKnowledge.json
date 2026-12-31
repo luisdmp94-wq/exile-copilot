@@ -101,6 +101,33 @@
      "finalCards": [],
      "finalLines": [],
      "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Misiones de Varric (liga de la 1.0)",
+     "intro": "Opcionales. La liga de la 1.0 trae misiones de Varric y puntos donde gana tropas para su ejército. Dan tropas y botín, nada para siempre.",
+     "cards": [],
+     "lines": [
+      "Misiones (5): Puesto de avanzada forestal, Poblado corrupto, Pueblo amenazado, Cementerio carmesí y Prisión de Ogham.",
+      "Puntos con tropas (12): en 9 zonas de la ruta. Cuáles, en «Más detalle».",
+      "Puesto de avanzada forestal (nivel 5). La Vanguardia del Conde tiene un campamento cerca del bosque.",
+      "Poblado corrupto (nivel 7). Los matones que contrató Geonor se han apoderado de esta aldea, y sus habitantes han tenido que escapar.",
+      "Pueblo amenazado (nivel 13). El conde está asolando los pueblos que se niegan a enviarle hombres.",
+      "Cementerio carmesí (nivel 8). Estas criaturas repugnantes no están muy felices de que hayas tomado el martillo de su cementerio.",
+      "Prisión de Ogham (nivel 15). El Lobo rabioso encerró a todos los que lo cuestionaron.",
+      "Sierraclara: Convoy liberado (Hendidor ezomita).",
+      "El bosque singular: Vanguardia dispersa (Soldado ezomita).",
+      "El valle rojo: Supervivientes del valle (Soldado ezomita y Tirador ezomita).",
+      "Cementerio de los eternos: Tumba restaurada (Caballero errante): si encuentras la Espada del caballero, llévasela a su dueño, en esta misma zona.",
+      "Mausoleo del pretor: Demonios sedientos de sangre (Necrófago merodeador).",
+      "Terrenos de caza: La calma después de la cacería (Caballero errante).",
+      "Villafrey: Árboles de Villafrey (Arquera cultista y Bruja cultista).",
+      "Pueblo de Ogham: Fuegos de Ogham (Taumaturgo de hierro); Cae la guillotina (Hendidor ezomita); Rastreadores expertos (Hendidor ezomita).",
+      "Mansión de Ogham: Locura derretida (Demonio gárgola); El silencio del lobo (Tirador ezomita)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -285,6 +312,32 @@
       "Las tres rutas del desierto: la que dejes para el final sube de nivel. No guardes para luego la que peor llevas.",
       "Las tres rutas se abren tras enfrentarte a Jamanra, el Rey ascendido (no muere: huye), y las tres son obligatorias.",
       "La Prueba de las sekhemas (ascendencia): es dura si tu personaje es lento. Puedes volver más tarde, con más nivel."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Misiones de Varric (liga de la 1.0)",
+     "intro": "Opcionales. La liga de la 1.0 trae misiones de Varric y puntos donde gana tropas para su ejército. Dan tropas y botín, nada para siempre.",
+     "cards": [],
+     "lines": [
+      "Misiones (5): Caravana de bandidos, Templo sagrado, Embalse árido, Fortaleza del Clan de la serpiente y Puerta fortificada.",
+      "Puntos con tropas (11): en 8 zonas de la ruta. Cuáles, en «Más detalle».",
+      "Caravana de bandidos (nivel 20). Una caravana estacionada está atacando a los viajeros en los alrededores del Vastiri.",
+      "Templo sagrado (nivel 28). Las fuerzas faridun no se han tomado bien nuestra llegada.",
+      "Embalse árido (nivel 32). Un príncipe faridun amenaza con unirse a las filas de Jamanra.",
+      "Fortaleza del Clan de la serpiente (nivel 24). Las serpientes del clan nos ayudarán, si nos ganamos su respeto.",
+      "Puerta fortificada (nivel 23). Los rumores dicen que la Condesa Oriana pasó algún tiempo aquí.",
+      "Las puertas de Halani: Arenas del cambio (Lanzadora de jabalina faridun).",
+      "Keth: Espadas a sueldo (Lancera faridun y Espadachín faridun); Serpientes insurgentes (Serpientes del clan y Serpiente hechizante).",
+      "Páramo de los mastodontes: En la estela de Og (Bruto de los perdidos).",
+      "La llanura de huesos: El descanso de los huesos (Fanático de los perdidos).",
+      "Las torres de Deshar: Abominaciones sin rumbo (Jinete de cadáveres faridun); Deshar profanada (Empaladora faridun).",
+      "Cantera Mawdun: Bestias domadas de la cantera (Oseodonte de carga).",
+      "Mina Mawdun: Furia desatada (Horror alado); Compañeros desertores (Lancera faridun y Infantería pesada faridun).",
+      "El Acorazado: Aliados inquietos (Espadachín faridun y Carnicero faridun)."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -484,6 +537,30 @@
       "El Corazón sacrificial: no da nada hasta que lo usas en el altar de Aggorat. Puede caer también en Utzaal.",
       "El parche 0.5.0 cambió el orden de zonas del acto 3: una guía antigua puede darte otra ruta.",
       "Mektul y La cámara fundida no hacen falta para la historia: si te cuesta, vuelve más tarde."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Misiones de Varric (liga de la 1.0)",
+     "intro": "Opcionales. La liga de la 1.0 trae misiones de Varric y puntos donde gana tropas para su ejército. Dan tropas y botín, nada para siempre.",
+     "cards": [],
+     "lines": [
+      "Misiones (4): Pueblo azak, Campamento amenazado, Sitio de ritual amenazante y Pueblo aciago.",
+      "Puntos con tropas (10): en 7 zonas de la ruta. Cuáles, en «Más detalle».",
+      "Pueblo azak (nivel 38). Alva dice que las tribus más feroces custodian los mejores artefactos.",
+      "Campamento amenazado (nivel 35). ¡Los azak han rodeado nuestro campamento!",
+      "Sitio de ritual amenazante (nivel 40). Estos cultistas sin nombre han viajado desde Villafrey.",
+      "Pueblo aciago (nivel 44). Están intentando establecer su hogar aquí.",
+      "Ciénaga de arena: Ciénaga arrancada (Spriggan esquelético y Chamán azak).",
+      "Yermo infestado: Aventureros rescatados (Hendidor ezomita); El honor de un caballero (Caballero errante).",
+      "Los canales de Matlan: Sirvientes de Narag (Chamán azak); La fuerza por encima de todo (Luchador azak).",
+      "Ruinas de la jungla: Expedicionarios aburridos (Hendidor ezomita); El hombre y la bestia (Cuadrila y Hendidor ezomita).",
+      "Humedales de las quimerinas: Ritualistas reformados (Arquera cultista y Bruja cultista).",
+      "Santuario de Jiquani: Llamada de la corrupción (Asesino azak).",
+      "El pantano de los azak: Fuera del barrizal (Chamán azak y Luchador azak)."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -704,6 +781,36 @@
      "finalCards": [],
      "finalLines": [],
      "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Misiones de Varric (liga de la 1.0)",
+     "intro": "Opcionales. La liga de la 1.0 trae misiones de Varric y puntos donde gana tropas para su ejército. Dan tropas y botín, nada para siempre.",
+     "cards": [],
+     "lines": [
+      "Misiones (4): Bestiario del clan, Sitio de ritual de los perdidos, Pueblo de saqueadores y Tribu asediada.",
+      "Puntos con tropas (15): en 13 zonas de la ruta. Cuáles, en «Más detalle».",
+      "Bestiario del clan (nivel 47). Krutog exigió que este campamento dome toda clase de bestias.",
+      "Sitio de ritual de los perdidos (nivel 47). Hemos detectado la presencia de los Perdidos en esta isla.",
+      "Pueblo de saqueadores (nivel 47). Los barcos kalguranos dicen que esta tribu los ataca, pero nosotros somos el verdadero objetivo.",
+      "Tribu asediada (nivel 47). ¡Hay saqueadores atacando tribus pequeñas!",
+      "Isla del clan: Bestias desencadenadas (Gigantón aplacado); Tambores de valor (Chamán del clan y Tambor del clan).",
+      "Madrigueras volcánicas: El clan de Krutog (Salvaje del clan y Chamán del clan).",
+      "Bahía de las anclas: Cuentos para la taberna (Hendidor ezomita).",
+      "Isla Whakapanu: Selección natural (Tortuga elefante).",
+      "Cavernas melodiosas: El silencio de la sirena (Pescadora lancera).",
+      "Salones de los muertos: Bendición de los ancestros (Canalizador ancestral).",
+      "Prisión abandonada: El fin de la tortura (Hendidor ezomita).",
+      "Confinamiento solitario: El ascenso sanguíneo (Nigromante espinoso).",
+      "Isla de los alcaudones: Rito de paso (Arrastrero de Tasalio).",
+      "La excavación: La muerte del heraldo (Soldado ezomita y Tirador ezomita); Ejército forjado (Guerrero karui).",
+      "Ngakanu: Amigos de Kaimana (Portacuerno ancestral).",
+      "El corazón de la tribu: El precio del poder (Guerrero karui y Canalizador ancestral).",
+      "Punta del botín: Gloria exhumada (Soldado ezomita y Tirador ezomita)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -917,6 +1024,32 @@
       "La penalización sube a mitad de acto: en Terrazas nobles pasa del 40 % al 50 %, justo antes del jefe final.",
       "Si juegas la liga, Varric te manda a zonas que no son de la historia (Cantera de esclavos, Templo herético y otras).",
       "Después del acto 5 viene el acto 6, el último, y luego los mapas."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Misiones de Varric (liga de la 1.0)",
+     "intro": "Opcionales. La liga de la 1.0 trae misiones de Varric y puntos donde gana tropas para su ejército. Dan tropas y botín, nada para siempre.",
+     "cards": [],
+     "lines": [
+      "Misiones (4): Hacienda acuartelada, Puesto de vigilancia del crepúsculo, Cantera de esclavos y Templo herético.",
+      "Puntos con tropas (10): en 9 zonas de la ruta. Cuáles, en «Más detalle».",
+      "Hacienda acuartelada (nivel 58). Estas haciendas están llenas de artículos abandonados que podríamos aprovechar.",
+      "Puesto de vigilancia del crepúsculo (nivel 60). Nuestro ejército nos espera en el mar.",
+      "Cantera de esclavos (nivel 55). Cedrus dice que la Orden está haciendo que los esclavos trabajen hasta morir en esta cantera.",
+      "Templo herético (nivel 60). He descubierto la ubicación del templo de la carta de Piedad.",
+      "Puerto de Oriath: Puerto tranquilo (Soldado ezomita y Tirador ezomita).",
+      "Las cisternas: La rueda gira (Hendidor ezomita).",
+      "Casa de placer: La caída de Valora (Guerrero karui).",
+      "La gran arena: Liberar a las bestias (Quimera encadenada).",
+      "Las Tumbas Santificadas: Lucha contra la vegetación (Spriggan esquelético); Alas de la noche (Murciélago guiverno).",
+      "Cripta infestada: Rompeplagas (Caballero errante).",
+      "Las haciendas derruidas: Comandante caído (Tirador gemita).",
+      "La bóveda subterránea: Susurros de la rata (Hendidor ezomita).",
+      "El salón de procesión: Magias prohibidas (Taumaturgo de hierro y Atormentador faridun y Canalizador ancestral)."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -1311,6 +1444,33 @@
      "finalCards": [],
      "finalLines": [],
      "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Varric's missions (1.0 league)",
+     "intro": "Optional. The 1.0 league adds Varric's missions and spots where he gains troops for his army. They give troops and loot, nothing permanent.",
+     "cards": [],
+     "lines": [
+      "Missions (5): Forest Outpost, Corrupted Hamlet, Threatened Village, Crimson Cemetery and Ogham Prison.",
+      "Troop spots (12): in 9 areas of the route. Which ones, under \"More detail\".",
+      "Forest Outpost (level 5). The Count's Vanguard have a camp near the forest.",
+      "Corrupted Hamlet (level 7). Geonor's hired thugs have taken over this hamlet, forcing its occupants to flee.",
+      "Threatened Village (level 13). The Count is razing villages unwilling to send their men to him.",
+      "Crimson Cemetery (level 8). Foul creatures are none too pleased you've taken the hammer from their cemetery.",
+      "Ogham Prison (level 15). The Mad Wolf locked away all who questioned him.",
+      "Clearfell: Liberated Convoy (Ezomyte Cleaver).",
+      "The Grelwood: Scattered Vanguard (Ezomyte Soldier).",
+      "The Red Vale: Survivors of the Vale (Ezomyte Soldier and Ezomyte Sharpshooter).",
+      "Cemetery of the Eternals: Restored Grave (Hedge Knight): if you find the Knight's Sword, take it to its owner, in this same area.",
+      "Mausoleum of the Praetor: Bloodthirsty Fiends (Skulking Ghoul).",
+      "Hunting Grounds: Calm after the Hunt (Hedge Knight).",
+      "Freythorn: Freythorn Canopy (Cultist Archer and Cultist Witch).",
+      "Ogham Village: Fires of Ogham (Iron Thaumaturgist); The Guillotine Falls (Ezomyte Cleaver); Skilled Trackers (Ezomyte Cleaver).",
+      "Ogham Manor: Melted Madness (Gargoyle Demon); Silence of the Wolf (Ezomyte Sharpshooter)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -1495,6 +1655,32 @@
       "The three desert routes: the one you leave for last goes up in level. Don't save the one you find hardest for later.",
       "The three routes open after you face Jamanra, the Risen King (he doesn't die: he flees), and all three are required.",
       "The Trial of the Sekhemas (ascendancy): it's hard if your character is slow. You can come back later, with more levels."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Varric's missions (1.0 league)",
+     "intro": "Optional. The 1.0 league adds Varric's missions and spots where he gains troops for his army. They give troops and loot, nothing permanent.",
+     "cards": [],
+     "lines": [
+      "Missions (5): Bandit Caravan, Sacred Temple, Arid Reservoir, Serpent Clan Stronghold and Fortified Gate.",
+      "Troop spots (11): in 8 areas of the route. Which ones, under \"More detail\".",
+      "Bandit Caravan (level 20). A stationary caravan is accosting travellers at the Outskirts.",
+      "Sacred Temple (level 28). Faridun forces haven't taken too kindly to our arrival.",
+      "Arid Reservoir (level 32). A Faridun prince threatens to join Jamanra's ranks.",
+      "Serpent Clan Stronghold (level 24). The Serpent Clan will aid us, if we earn their respect.",
+      "Fortified Gate (level 23). Rumour has it, the Countess Oriana spent some time here.",
+      "The Halani Gates: Sands of Change (Faridun Javelineer).",
+      "Keth: Blades for Hire (Faridun Spearwoman and Faridun Swordsman); Insurgent Serpents (Serpent Clan and Bewitching Serpent).",
+      "Mastodon Badlands: In Og's Wake (Lost Men Brute).",
+      "The Bone Pits: The Bones Rest (Lost Men Zealot).",
+      "The Spires of Deshar: Aimless Abominations (Faridun Corpse Strider); Deshar Defiled (Faridun Impaler).",
+      "Mawdun Quarry: Tamed Quarry Beasts (Drudge Osseodon).",
+      "Mawdun Mine: Unleashed Fury (Winged Horror); Fellow Defectors (Faridun Spearwoman and Faridun Heavy Infantry).",
+      "Dreadnought: Uneasy Allies (Faridun Swordsman and Faridun Butcher)."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -1694,6 +1880,30 @@
       "The Sacrificial Heart: gives nothing until you use it at the altar in Aggorat. It can also drop in Utzaal.",
       "Patch 0.5.0 changed the zone order of act 3: an old guide may give you a different route.",
       "Mektul and The Molten Vault aren't needed for the story: if he's too hard, come back later."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Varric's missions (1.0 league)",
+     "intro": "Optional. The 1.0 league adds Varric's missions and spots where he gains troops for his army. They give troops and loot, nothing permanent.",
+     "cards": [],
+     "lines": [
+      "Missions (4): Azak Village, Imperilled Encampment, Menacing Ritual Site and Foreboding Village.",
+      "Troop spots (10): in 7 areas of the route. Which ones, under \"More detail\".",
+      "Azak Village (level 38). Alva claims the most ferocious tribes guard the best artefacts.",
+      "Imperilled Encampment (level 35). Azak have surrounded our encampment!",
+      "Menacing Ritual Site (level 40). Those Nameless cultists travelled all the way from Freythorn.",
+      "Foreboding Village (level 44). They're trying to establish a home here.",
+      "Sandswept Marsh: Uprooted Marsh (Skeleton Spriggan and Azak Shaman).",
+      "Infested Barrens: Rescued Adventurers (Ezomyte Cleaver); A Knight's Honour (Hedge Knight).",
+      "The Matlan Waterways: Servants of Narag (Azak Shaman); Strength Above All (Azak Mauler).",
+      "Jungle Ruins: Bored Expeditioners (Ezomyte Cleaver); Man and Beast (Quadrilla and Ezomyte Cleaver).",
+      "Chimeral Wetlands: Reformed Ritualists (Cultist Archer and Cultist Witch).",
+      "Jiquani's Sanctum: Call of Corruption (Azak Throatcutter).",
+      "The Azak Bog: Out of the Mire (Azak Shaman and Azak Mauler)."
      ],
      "finalCards": [],
      "finalLines": [],
@@ -1914,6 +2124,36 @@
      "finalCards": [],
      "finalLines": [],
      "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Varric's missions (1.0 league)",
+     "intro": "Optional. The 1.0 league adds Varric's missions and spots where he gains troops for his army. They give troops and loot, nothing permanent.",
+     "cards": [],
+     "lines": [
+      "Missions (4): Kinfolk Bestiary, Lost Men Ritual Site, Raider Village and Embattled Tribe.",
+      "Troop spots (15): in 13 areas of the route. Which ones, under \"More detail\".",
+      "Kinfolk Bestiary (level 47). Krutog demanded this camp tame all manner of beasts.",
+      "Lost Men Ritual Site (level 47). Lost Men have been spotted on this isle.",
+      "Raider Village (level 47). Kalguuran ships report being attacked by this tribe, but we are their true targets.",
+      "Embattled Tribe (level 47). Raiders are attacking smaller tribes!",
+      "Isle of Kin: Unchained Beasts (Subdued Behemoth); Drums of Valour (Shaman Kin and Wardrum Kin).",
+      "Volcanic Warrens: Krutog's Kin (Feral Kin and Shaman Kin).",
+      "Kedge Bay: Tales for the Tavern (Ezomyte Cleaver).",
+      "Whakapanu Island: Natural Selection (Elephant Tortoise).",
+      "Singing Caverns: The Siren's Silence (Spearfisher).",
+      "Halls of the Dead: Ancestors' Blessing (Ancestral Channeler).",
+      "Abandoned Prison: Torture's End (Ezomyte Cleaver).",
+      "Solitary Confinement: Sanguine Rising (Spined Necromancer).",
+      "Shrike Island: Rite of Passage (Tasalio Trawler).",
+      "The Excavation: Death of the Herald (Ezomyte Soldier and Ezomyte Sharpshooter); Forged Army (Karui Warrior).",
+      "Ngakanu: Friends of Kaimana (Ancestral Hornbearer).",
+      "Heart of the Tribe: The Price of Power (Karui Warrior and Ancestral Channeler).",
+      "Plunder's Point: Unearthed Glory (Ezomyte Soldier and Ezomyte Sharpshooter)."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
     }
    ],
    "route": [
@@ -2127,6 +2367,32 @@
       "The penalty goes up mid-act: in the Noble Terraces it goes from 40% to 50%, right before the final boss.",
       "If you play the league, Varric sends you to areas that aren't part of the story (Enslavement Quarry, Heretical Temple and others).",
       "After act 5 comes act 6, the last one, and then the maps."
+     ],
+     "finalCards": [],
+     "finalLines": [],
+     "finalPrep": []
+    },
+    {
+     "id": "varric",
+     "title": "Varric's missions (1.0 league)",
+     "intro": "Optional. The 1.0 league adds Varric's missions and spots where he gains troops for his army. They give troops and loot, nothing permanent.",
+     "cards": [],
+     "lines": [
+      "Missions (4): Garrisoned Estate, Twilight Watchtower, Enslavement Quarry and Heretical Temple.",
+      "Troop spots (10): in 9 areas of the route. Which ones, under \"More detail\".",
+      "Garrisoned Estate (level 58). These estates are full of abandoned goods we could put to use.",
+      "Twilight Watchtower (level 60). Our army waits at sea.",
+      "Enslavement Quarry (level 55). Cedrus says the Order are working slaves to death in this quarry.",
+      "Heretical Temple (level 60). I've located the temple from Piety's letter.",
+      "Oriath Harbour: Quiet Harbour (Ezomyte Soldier and Ezomyte Sharpshooter).",
+      "The Cisterns: The Wheel Turns (Ezomyte Cleaver).",
+      "Den of Pleasure: Valora's Demise (Karui Warrior).",
+      "The Grand Arena: Release the Beasts (Chained Chimera).",
+      "The Hallowed Tombs: Fighting Foliage (Skeleton Spriggan); Wings of Night (Wyvern Bat).",
+      "Blighted Crypt: Blight Breaker (Hedge Knight).",
+      "Fallen Estates: Fallen Commander (Gemling Sniper).",
+      "The Undercroft: Whispers of the Rat (Ezomyte Cleaver).",
+      "The Procession Hall: Forbidden Magicks (Iron Thaumaturgist and Faridun Tormentor and Ancestral Channeler)."
      ],
      "finalCards": [],
      "finalLines": [],

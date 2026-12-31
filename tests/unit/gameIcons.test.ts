@@ -234,6 +234,12 @@ describe("la lista de iconos que manda el servidor", () => {
     const pieces = real.split("Usa un Orbe de transmutación y después un Orbe de aumento. El Orbe regio lo vuelve raro.");
     expect(icons(pieces).map((piece) => piece.text)).toEqual(["Orbe de transmutación", "Orbe de aumento", "Orbe regio"]);
   });
+
+  it("reconoce en español para Mercado los objetos nuevos de intercambio de la 1.0 (runas, sellos y llaves sin icono de GGG)", () => {
+    const real = buildIconFinder(response);
+    expect(real.names("Runa de inspiración")).toEqual({ en: "Inspiration Rune", es: "Runa de inspiración" });
+    expect(real.names("Primer sello de Sevira")).toEqual({ en: "Sevira's First Signet", es: "Primer sello de Sevira" });
+  });
 });
 
 describe("la política de seguridad de la web publicada", () => {

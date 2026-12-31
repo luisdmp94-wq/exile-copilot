@@ -37,7 +37,7 @@ export const shortArtPath = (path: string): string => path.slice(ART_PREFIX.leng
 
 const SHORT_ART_PATH = /^[A-Za-z0-9_/' -]+$/;
 
-export const GameArtKindSchema = z.enum(["gem", "unique", "base"]);
+export const GameArtKindSchema = z.enum(["gem", "unique", "base", "exchange"]);
 export type GameArtKind = z.infer<typeof GameArtKindSchema>;
 
 /**
@@ -345,7 +345,7 @@ export function buildIconFinder(input: GameIconsInput): IconFinder {
   const priced = new Map<string, ItemNames>();
   const pricedRows: ItemNames[] = [
     ...input.icons.map(([en, es]) => ({ en, es })),
-    ...(input.art ?? []).filter(([, , , kind]) => kind === "unique").map(([en, es]) => ({ en, es })),
+    ...(input.art ?? []).filter(([, , , kind]) => kind === "unique" || kind === "exchange").map(([en, es]) => ({ en, es })),
   ];
   for (const row of pricedRows) if (!priced.has(typedKey(row.en))) priced.set(typedKey(row.en), row);
   for (const row of pricedRows) if (row.es !== null && !priced.has(typedKey(row.es))) priced.set(typedKey(row.es), row);

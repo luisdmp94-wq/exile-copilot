@@ -2268,6 +2268,51 @@ async function runFlow(mode, port) {
         (await page.getByTestId("coach-evaluacion-base").innerText()).includes("Mejor cambia de pieza"),
     );
 
+    // --- 14c. Inspector de grados y probabilidades por moneda (ES / EN) ---
+    const inspectorToggle = page.getByTestId("crafting-inspector-toggle");
+    check(
+      `[${mode}] el inspector de grados y probabilidades arranca plegado`,
+      (await inspectorToggle.isVisible()) &&
+        (await inspectorToggle.getAttribute("data-open")) === "false" &&
+        (await page.getByTestId("inspector-crafteo").count()) === 0,
+    );
+    await inspectorToggle.click();
+    const inspectorPanel = page.getByTestId("inspector-crafteo");
+    await inspectorPanel.waitFor({ timeout: 15000 });
+    await page.getByTestId("inspector-huecos").waitFor({ timeout: 15000 });
+    const huecosTexto = await page.getByTestId("inspector-huecos").innerText();
+    const dpsTexto = await page.getByTestId("inspector-dps-arma").innerText();
+    check(
+      `[${mode}] el inspector lee grados, huecos libres y DPS a +20 % de calidad`,
+      huecosTexto.includes("Prefijos") &&
+        huecosTexto.includes("Sufijos") &&
+        dpsTexto.includes("DPS del arma") &&
+        dpsTexto.includes("+20 % calidad"),
+    );
+    await page.getByTestId("inspector-orbe-chaos").click();
+    const alertaDestructiva = page.getByTestId("inspector-alerta-destructiva");
+    await alertaDestructiva.waitFor({ timeout: 10000 });
+    check(
+      `[${mode}] marcar Orbe del caos activa la alerta roja de crafteo destructivo y augurios compatibles`,
+      (await alertaDestructiva.isVisible()) &&
+        (await alertaDestructiva.innerText()).includes("borra") &&
+        (await page.getByTestId("inspector-augurios").isVisible()),
+    );
+    await page.getByTestId("inspector-cat-bones").click();
+    const primerHueso = inspectorPanel.locator('[data-testid^="inspector-hueso-"]').first();
+    await primerHueso.click();
+    check(
+      `[${mode}] marcar un hueso abisal muestra afijos del Pozo de las Almas sin inventar pesos`,
+      (await page.getByTestId("inspector-nota-probabilidades").innerText()).includes("Pozo de las Almas") &&
+        !(await inspectorPanel.locator('[data-testid="inspector-mod-candidato"]').first().innerText()).includes("%"),
+    );
+    await inspectorToggle.click();
+    check(
+      `[${mode}] el inspector vuelve a plegarse sin romper el recorrido guiado`,
+      (await inspectorToggle.getAttribute("data-open")) === "false" &&
+        (await page.getByTestId("inspector-crafteo").count()) === 0,
+    );
+
     // --- 15. Recursos y consola ------------------------------------------
     check(`[${mode}] sin peticiones a hosts externos (${externas.length})`, externas.length === 0);
     if (externas.length > 0) console.log("   externas:", externas.slice(0, 5));

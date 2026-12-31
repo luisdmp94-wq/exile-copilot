@@ -10,7 +10,8 @@
  * clave al azar con la que el overlay pide a la web el último personaje con ese
  * nombre y clase (`GET /api/overlay/sync/<clave>`). Luis: «he actualizado el
  * personaje en la web pero no se actualiza el overlay». La clave solo deja leer
- * este mismo resumen; no da acceso a nada más de la web.
+ * este resumen y, desde el 31-12-2026, la build de ese personaje para medir piezas
+ * (`shared/overlayBuild.ts`); no da acceso a nada más de la web.
  *
  * Es un texto corto: «EC1.» y el resumen en base64url. No lleva
  * el equipo ni el árbol, solo números y frases ya hechas por las reglas de la

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DELETE_VISITOR_DATA_CONFIRMATION } from "../../shared/api.js";
 import { CharacterProfileSchema, ItemSchema, type Item } from "../../shared/domain.js";
+import { OverlayLinkResponseSchema } from "../../shared/ventanita.js";
 import { decodeOverlayLink, encodeOverlayLink, sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
@@ -225,6 +226,16 @@ describe("GET /character/:id/overlay-link", () => {
     expect(link.name).toBe("Warincoming");
     expect(link.level).toBe(body.level);
     expect(link.todo).toHaveLength(body.todo);
+    // La build entera solo va si el overlay la pide.
+    expect(body).not.toHaveProperty("build");
+    const withBuild = await fetch(`${base}/overlay/from-pob`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-exile-copilot-test-session": "overlay-pob" },
+      body: JSON.stringify({ content: pob, name: "Warincoming", build: true }),
+    });
+    const { build } = OverlayLinkResponseSchema.parse(await withBuild.json());
+    expect(inflateSync(Buffer.from(build!.xml, "base64")).toString("utf8")).toContain("<PathOfBuilding2");
+    expect(build!.skills[0]!.group).toBe(1);
     // No queda ningún personaje guardado para ese visitante.
     const recent = await fetch(`${base}/visitor/character/recent`, { headers: { "x-exile-copilot-test-session": "overlay-pob" } });
     expect(((await recent.json()) as { profile: unknown }).profile ?? null).toBeNull();
@@ -261,6 +272,12 @@ describe("GET /character/:id/overlay-link", () => {
     const link = decodeOverlayLink(((await fresh.json()) as { code: string }).code)!;
     expect(link.level).toBe(79);
     expect(link.sync).toBe(sync);
+    // Con `?build=1`, además, la build de ese mismo personaje para medir piezas (31-12-2026).
+    const full = OverlayLinkResponseSchema.parse(await (await fetch(`${base}/overlay/sync/${sync}?build=1`)).json());
+    expect(decodeOverlayLink(full.code)).toEqual(link);
+    const xml = inflateSync(Buffer.from(full.build!.xml, "base64")).toString("utf8");
+    expect(xml).toMatch(/<Build\b[^>]*level="79"/);
+    expect(full.build!.skills.length).toBeGreaterThan(0);
 
     // Clave inventada o con mala forma: nada.
     expect((await fetch(`${base}/overlay/sync/${"0".repeat(32)}`)).status).toBe(404);

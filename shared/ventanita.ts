@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OverlayBuildSchema } from "./overlayBuild.js";
 
 /**
  * La descarga de la ventanita (el overlay que acompaña mientras se juega),
@@ -27,6 +28,8 @@ export const OverlayLinkResponseSchema = z.object({
   /** Cuántos pendientes y cuántas pasivas lleva dentro, para decirlo al copiar. */
   todo: z.number().int(),
   passives: z.number().int(),
+  /** Solo si el overlay la pide (desde la 0.1.34): el personaje entero, para medir piezas con PoB2. */
+  build: OverlayBuildSchema.optional(),
 });
 export type OverlayLinkResponse = z.infer<typeof OverlayLinkResponseSchema>;
 
@@ -40,6 +43,8 @@ export const OverlayFromPobRequestSchema = z.object({
   content: z.string().min(1).max(2_000_000),
   /** El nombre del personaje en el juego, para que la ficha no diga «importado desde PoB». */
   name: z.string().trim().min(1).max(60).optional(),
+  /** El overlay quiere también la build entera, para medir piezas. */
+  build: z.boolean().optional(),
 });
 
 export const VENTANITA_FILES = [

@@ -4,7 +4,7 @@
  * igual en el navegador que en el Mentor del servidor.
  */
 import { z } from "zod";
-import { countsForAdvice, type CharacterProfile, type Item } from "./domain.js";
+import { countsForAdvice, readCharacterLevel, type CharacterProfile, type Item } from "./domain.js";
 import type { DefenceStyle, WeaponKind } from "./passiveTreeAdvice.js";
 
 export const WEAPON_KINDS = [
@@ -26,6 +26,20 @@ export const WEAPON_KINDS = [
   "talisman",
 ] as const satisfies readonly WeaponKind[];
 
+export const TreeSkillSetupInputSchema = z.object({
+  name: z.string().max(80),
+  level: z.number().int().min(1).max(40).nullable().optional(),
+  supports: z.array(z.string().max(80)).max(10).default([]),
+});
+export type TreeSkillSetupInput = z.infer<typeof TreeSkillSetupInputSchema>;
+
+export const TreeResistancesInputSchema = z.object({
+  fire: z.number().nullable(),
+  cold: z.number().nullable(),
+  lightning: z.number().nullable(),
+  chaos: z.number().nullable().optional(),
+});
+
 export const PassiveTreeAdviceRequestSchema = z.object({
   characterClass: z.string().max(60).nullable(),
   ascendancy: z.string().max(60).nullable(),
@@ -33,10 +47,16 @@ export const PassiveTreeAdviceRequestSchema = z.object({
   passives: z.array(z.string().max(80)).max(400),
   /** Habilidades del personaje; la primera es la principal. */
   skills: z.array(z.string().max(80)).max(20),
+  /** Nivel y asistencias de cada habilidad, para apartar gemas sueltas o de nivel 1 olvidadas. */
+  skillSetups: z.array(TreeSkillSetupInputSchema).max(20).optional(),
   weapons: z.array(z.enum(WEAPON_KINDS)).max(4),
   defence: z.enum(["life", "energyShield", "hybrid"]).nullable(),
   usesArmour: z.boolean(),
   usesEvasion: z.boolean(),
+  /** Nivel real del personaje, si se conoce (`null` = desconocido). */
+  level: z.number().int().min(1).max(100).nullable().optional(),
+  /** Resistencias actuales conocidas (`null` en una resistencia = desconocida). */
+  resistances: TreeResistancesInputSchema.nullable().optional(),
   /** Versión del árbol del código de PoB2 («0_5»), si se sabe. */
   treeVersion: z.string().max(20).nullable(),
   lang: z.enum(["es", "en"]).default("es"),
@@ -170,6 +190,22 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     if (kind) weapons.add(kind);
   }
   const skills = profile.skills.map((setup) => setup.mainSkill.trim()).filter((name) => name.length > 0);
+  const setupsByKey = new Map<string, TreeSkillSetupInput>();
+  for (const setup of profile.skills) {
+    const name = setup.mainSkill.trim();
+    if (!name) continue;
+    const key = fold(name);
+    const supports = setup.supports
+      .map((support) => support.name.trim())
+      .filter((support) => support.length > 0)
+      .slice(0, 10);
+    const level = typeof setup.level === "number" && setup.level > 0 ? setup.level : null;
+    const prev = setupsByKey.get(key);
+    if (!prev || supports.length > prev.supports.length) {
+      setupsByKey.set(key, { name, level: level ?? prev?.level ?? null, supports });
+    }
+  }
+  const skillSetups = [...setupsByKey.values()].slice(0, 20);
   const armour = profile.armour ?? 0;
   const evasion = profile.evasion ?? 0;
   const shield = profile.energyShield ?? 0;
@@ -178,6 +214,7 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     ascendancy: profile.ascendancy ?? null,
     passives: profile.passives.allocated.map((node) => node.ref).slice(0, 400),
     skills: [...new Set(skills)].slice(0, 20),
+    skillSetups,
     weapons: [...weapons].slice(0, 4),
     defence: defenceStyle(profile),
     usesArmour:
@@ -186,6 +223,13 @@ export function treeRequestFromProfile(profile: CharacterProfile, lang: "es" | "
     usesEvasion:
       (evasion > 50 || gearShows(worn, /^\s*(evasi[oó]n|evasion rating)\s*:\s*\d+|evasi[oó]n aumentad|increased evasion/im)) &&
       !incidental(evasion, [armour, shield]),
+    level: readCharacterLevel(profile).level,
+    resistances: {
+      fire: profile.resistances.fire,
+      cold: profile.resistances.cold,
+      lightning: profile.resistances.lightning,
+      chaos: profile.resistances.chaos,
+    },
     treeVersion: profile.pobImport?.passiveTreeVersion ?? null,
     lang,
   };
