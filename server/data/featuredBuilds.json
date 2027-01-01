@@ -1,33 +1,33 @@
 {
   "game": "poe2",
   "slots": 10,
-  "selectionAsOf": "2026-12-21",
+  "selectionAsOf": "2027-01-01",
   "methodology": [
     "Solo entran builds de Path of Exile 2 con liga, parche, autor y fuente visibles.",
     "Popularidad no significa que una build sea la mejor: la selección separa inicio, mapeo, bosses, supervivencia, presupuesto y SSF.",
     "Una build de otro parche queda pendiente de revisión y no puede presentarse entre las diez actuales.",
     "El Mentor enlaza la fuente original y usa la build únicamente como objetivo; nunca sustituye el personaje actual.",
-    "Las diez de ahora son la build más jugada de cada una de las diez ascendencias más usadas en Conquerors of Wraeclast (poe.ninja, 21-12-2026: 124.060 personajes), con una guía pública de la 1.0."
+    "Las diez de ahora son la build más jugada de cada una de las diez ascendencias más usadas en Conquerors of Wraeclast (poe.ninja, 01-01-2027: 248.367 personajes), con una guía pública de la 1.0."
   ],
   "methodologyEn": [
     "Only Path of Exile 2 builds with a visible league, patch, author and source get in.",
     "Popular doesn't mean best: the selection separates league start, mapping, bossing, survival, budget and SSF.",
     "A build from another patch waits for review and can't show up among the current ten.",
     "The Mentor links the original source and only uses the build as a target; it never replaces your current character.",
-    "The current ten are the most played build of each of the ten most used ascendancies in Conquerors of Wraeclast (poe.ninja, 21 Dec 2026: 124,060 characters), each with a public guide for 1.0."
+    "The current ten are the most played build of each of the ten most used ascendancies in Conquerors of Wraeclast (poe.ninja, 1 Jan 2027: 248,367 characters), each with a public guide for 1.0."
   ],
   "entries": [
     {
-      "id": "maestro-de-armas-ciclon",
+      "id": "maestro-de-armas-eviscerar",
       "game": "poe2",
-      "title": "Maestro de armas de Ciclón y Corte cargado",
+      "title": "Maestro de armas de Eviscerar",
       "characterClass": "Duelista",
       "ascendancy": "Maestro de armas",
       "mainSkills": [
-        "Corte cargado",
-        "Ciclón",
-        "Hoja ensangrentada",
-        "Cortamundos"
+        "Agresión",
+        "Eviscerar",
+        "Explosión de arena",
+        "Grito infernal"
       ],
       "league": "Conquerors of Wraeclast",
       "patch": "1.0",
@@ -38,19 +38,19 @@
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
       "source": {
-        "label": "Guía en Mobalytics",
-        "author": "Ronarray",
-        "url": "https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter",
+        "label": "Guía de Maxroll",
+        "author": "cArn_",
+        "url": "https://maxroll.gg/poe2/build-guides/eviscerate-master-at-arms-build-guide",
         "kind": "community-guide"
       },
-      "summary": "Sube la campaña con Hoja ensangrentada y Corte cargado, y pasa a Ciclón con espada de dos manos para barrer grupos enteros sin parar de moverte. Si prefieres menos botones, puedes quedarte con Corte cargado hasta mapas. Contra jefes remata con Cortamundos.",
-      "whyFeatured": "Es con diferencia la ascendencia más jugada de la liga: el 23,7 % de los personajes (casi uno de cada cuatro), y también primera en Incondicional (14,5 %) y en SSF (22,3 %). Más de un tercio lleva Corte cargado y alrededor del 17 % gira con Ciclón: las dos habilidades centrales de esta guía verificada en Mobalytics.",
+      "summary": "Dos botones. Agresión te da cargas de frenesí y Eviscerar las gasta para saltar de enemigo en enemigo hasta que no queda ninguno. Explosión de arena rompe armaduras a tu alrededor y Grito infernal te da más daño contra jefes. La guía empieza en el nivel 1.",
+      "whyFeatured": "Sigue siendo la ascendencia más jugada con diferencia: el 23,1 % de la liga, y también primera en Incondicional (13,2 %) y en SSF (21,2 %). Ciclón ha bajado al 10 %; ahora el 87 % lleva Agresión y el 81 %, Eviscerar.",
       "caveats": [
-        "Ciclón por sí solo pega poco: la guía avisa de que pide encadenar antes tres botones entre sets de armas para sacar su daño real.",
-        "Para subir a mapas altos (grado 15), su autor indica dejar las variantes elementales y pasar a daño físico puro.",
-        "El porcentaje del 23,7 % es de toda la ascendencia; otro grupo grande juega con Perforación o Eviscerar."
+        "Mejora mucho con la espada única «Colmillo verde», que casi todos llevan. Sin ella funciona, pero antes de Agresión tienes que bloquear un golpe con Parada.",
+        "La guía tiene cinco versiones. Para mapas, su autor recomienda la que llama «Sand version».",
+        "El maná se queda corto si no cambias las gemas de apoyo que indica la guía."
       ],
       "desiredMods": [
         "daño físico",
@@ -64,21 +64,21 @@
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Cyclone & Charged Slash Master at Arms",
+        "title": "Eviscerate Master at Arms",
         "characterClass": "Duelist",
         "ascendancy": "Master at Arms",
         "mainSkills": [
-          "Charged Slash",
-          "Cyclone",
-          "Bloodied Blade",
-          "Worldcutter"
+          "Engage",
+          "Eviscerate",
+          "Sandblast",
+          "Infernal Cry"
         ],
-        "summary": "Levels through the campaign with Bloodied Blade and Charged Slash, then moves into two-handed sword Cyclone to spin through whole packs without stopping. If you prefer fewer buttons, you can stick with Charged Slash into maps. Uses Worldcutter on bosses.",
-        "whyFeatured": "By far the most played ascendancy in the league: 23.7% of all characters (nearly one in four), and also #1 in Hardcore (14.5%) and SSF (22.3%). Over a third run Charged Slash and around 17% spin with Cyclone: the two core skills in this verified Mobalytics guide.",
+        "summary": "Two buttons. Engage gives you Frenzy Charges and Eviscerate spends them to dash from enemy to enemy until nothing is left. Sandblast breaks armour around you and Infernal Cry adds damage against bosses. The guide starts at level 1.",
+        "whyFeatured": "Still the most played ascendancy by far: 23.1% of the league, and first in Hardcore (13.2%) and SSF (21.2%) too. Cyclone is down to 10%; now 87% run Engage and 81% run Eviscerate.",
         "caveats": [
-          "Cyclone alone hits weakly: the guide warns it needs a three-button setup across weapon sets before spinning to deal full damage.",
-          "To push high-tier maps (Tier 15), its author advises dropping elemental variants and switching to pure physical damage.",
-          "The 23.7% share is for the whole ascendancy; another large group plays Perforate or Eviscerate."
+          "It feels much better with the unique sword Greentusk, which almost everyone uses. It works without it, but you have to Parry before using Engage.",
+          "The guide has five versions. For maps, its author recommends the one called \"Sand version\".",
+          "Mana runs short unless you swap the support gems the guide points out."
         ],
         "desiredMods": [
           "Physical Damage",
@@ -94,15 +94,91 @@
       }
     },
     {
-      "id": "acolito-de-chayula-flecha-venenosa",
+      "id": "acolito-de-chayula-filos-giratorios",
       "game": "poe2",
-      "title": "Acólito de Chayula de Flecha venenosa",
+      "title": "Acólito de Chayula de Filos giratorios",
       "characterClass": "Monje",
       "ascendancy": "Acólito de Chayula",
       "mainSkills": [
-        "Flecha de estallido venenoso",
-        "Crecimiento tóxico",
-        "Heraldo de plaga"
+        "Filos giratorios",
+        "Heraldo de Chayula",
+        "Eclipse",
+        "Cuchillos etéreos"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "high",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Jungroan",
+        "url": "https://mobalytics.gg/poe-2/builds/acolyte-of-decay-whirling-blades",
+        "kind": "community-guide"
+      },
+      "summary": "Un monje con dagas. Filos giratorios golpea muchas veces seguidas y cada golpe acumula decaimiento gracias a Heraldo de Chayula; después lo haces estallar de una vez. En mapas basta con repetir Filos giratorios. Contra jefes, activa antes Eclipse.",
+      "whyFeatured": "Segunda ascendencia más jugada de la liga (10,4 %) y segunda en Incondicional (12,6 %). Está muy repartida: Filos giratorios es el grupo mayor, con el 27 % de los acólitos, por delante de Disparo de hielo (16 %).",
+      "caveats": [
+        "Es cara: el propio autor la llama de presupuesto alto y es una guía para el final del juego.",
+        "Para empezar, el autor dice que puedes jugar con Cuchillos etéreos o Filos giratorios en cuanto cojas Heraldo de Chayula en tu ascendencia.",
+        "Contra jefes pide varios pasos en orden antes de hacer estallar el decaimiento."
+      ],
+      "desiredMods": [
+        "velocidad de ataque",
+        "probabilidad de golpe crítico",
+        "daño añadido a los ataques",
+        "evasión",
+        "escudo de energía",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Whirling Blades Acolyte of Chayula",
+        "characterClass": "Monk",
+        "ascendancy": "Acolyte of Chayula",
+        "mainSkills": [
+          "Whirling Blades",
+          "Herald of Chayula",
+          "Eclipse",
+          "Ethereal Knives"
+        ],
+        "summary": "A monk with daggers. Whirling Blades hits many times in a row and every hit stacks Decay through Herald of Chayula; then you blow it all up at once. In maps you mostly repeat Whirling Blades. Against bosses, turn on Eclipse first.",
+        "whyFeatured": "Second most played ascendancy in the league (10.4%) and second in Hardcore (12.6%). It's very spread out: Whirling Blades is the largest group at 27% of Acolytes, ahead of Ice Shot (16%).",
+        "caveats": [
+          "It's expensive: the author calls it high budget, and the guide is for the endgame.",
+          "To start out, the author says you can play Ethereal Knives or Whirling Blades as soon as you take Herald of Chayula in your ascendancy.",
+          "Boss fights need several steps in order before you blow up the Decay."
+        ],
+        "desiredMods": [
+          "Attack Speed",
+          "Critical Hit Chance",
+          "Damage to Attacks",
+          "Evasion",
+          "Energy Shield",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "caballero-escudero",
+      "game": "poe2",
+      "title": "Caballero con escudero",
+      "characterClass": "Duelista",
+      "ascendancy": "Caballero",
+      "mainSkills": [
+        "Invocar escudero",
+        "Vínculo de llamas sagradas",
+        "Estandarte de guerra",
+        "Agresión"
       ],
       "league": "Conquerors of Wraeclast",
       "patch": "1.0",
@@ -113,23 +189,248 @@
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
       "source": {
-        "label": "Guía de Maxroll",
-        "author": "Goratha",
-        "url": "https://maxroll.gg/poe2/build-guides/poisonburst-arrow-acolyte-of-chayula-build-guide",
+        "label": "Guía en Mobalytics",
+        "author": "Ruetoo",
+        "url": "https://mobalytics.gg/poe-2/builds/ruetoo-whirling-assault-squire-knight",
         "kind": "community-guide"
       },
-      "summary": "Un monje con arco. Flecha de estallido venenoso y Heraldo de plaga encadenan explosiones de veneno y caos por toda la pantalla. Al recoger las llamas moradas de Chayula invoca tornados de caos que hacen estallar al instante las pústulas de Crecimiento tóxico contra jefes.",
-      "whyFeatured": "Sube al segundo puesto de la liga con el 14,2 % de los personajes (y segunda también en Incondicional con el 10,4 %): alrededor del 40 % de los acólitos juega con arco y carcaj. Esta guía de Maxroll cubre campaña, mapas y equipo avanzado.",
+      "summary": "Tu escudero pelea por ti. Te vinculas a él al empezar el mapa, llevas los estandartes que lo refuerzan y solo tienes que moverte: él limpia girando con un bastón. Contra jefes puedes usar Agresión para que les haga mucho más daño.",
+      "whyFeatured": "La gran subida: pasa del noveno al tercer puesto con el 9,6 % de la liga (y cuarta en Incondicional con el 7,8 %). El 73 % de los caballeros lleva Vínculo de llamas sagradas para reforzar a su escudero.",
       "caveats": [
-        "Dentro de los acólitos con arco, en la liga se ve aún más la variante de Disparo de hielo (~32 %); esta guía aprovecha el caos con Flecha de estallido venenoso.",
-        "Pide recoger las llamas moradas en combate para mantener el pico de daño y activar los tornados de caos.",
-        "Los atributos y el maná para lanzar Desesperación van justos si no los cuidas en el equipo (lo dice la guía)."
+        "Hasta el nivel 56 no peleas con el escudero: la guía sube la campaña con Corte cargado y Hoja ensangrentada.",
+        "Depende de objetos únicos para ti y para él, como «La formación caída» y «Corona de ojos».",
+        "Su autor cree que la debilitarán en la próxima liga."
+      ],
+      "desiredMods": [
+        "fuerza",
+        "vida máxima",
+        "armadura",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Squire Knight",
+        "characterClass": "Duelist",
+        "ascendancy": "Knight",
+        "mainSkills": [
+          "Summon Squire",
+          "Holyflame Link",
+          "War Banner",
+          "Engage"
+        ],
+        "summary": "Your squire fights for you. You link to him at the start of the map, carry the banners that power him up and just move around: he clears by spinning with a quarterstaff. Against bosses you can use Engage to make him hit much harder.",
+        "whyFeatured": "The big climber: from ninth to third place at 9.6% of the league (and fourth in Hardcore at 7.8%). 73% of Knights run Holyflame Link to power up their squire.",
+        "caveats": [
+          "You don't fight through the squire until level 56: the guide levels with Charged Slash and Bloodied Blade.",
+          "It relies on uniques for both you and him, such as The Fallen Formation and Crown of Eyes.",
+          "Its author expects it to be nerfed next league."
+        ],
+        "desiredMods": [
+          "Strength",
+          "maximum Life",
+          "Armour",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "infernalista-tornado-automatico",
+      "game": "poe2",
+      "title": "Infernalista de tornados automáticos",
+      "characterClass": "Bruja",
+      "ascendancy": "Infernalista",
+      "mainSkills": [
+        "Conjurador de tormenta",
+        "Llamas heladas",
+        "Descarga elemental",
+        "Archimago"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "high",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Lazy Exile",
+        "url": "https://mobalytics.gg/poe-2/builds/lazy-exile-infernalist-0-button-loop-build-guide",
+        "kind": "community-guide"
+      },
+      "summary": "Se juega casi sin pulsar nada. Tus objetos lanzan tornados solos, los tornados prenden a los enemigos y al consumir ese fuego saltan explosiones que vuelven a empezar el ciclo. Casi todo el daño sale de acumular mucho maná con Archimago.",
+      "whyFeatured": "Sube del sexto al cuarto puesto con el 6,5 % de la liga (quinta en Incondicional, 6,9 %). El 42 % de las infernalistas usa ya este ciclo de Descarga elemental; las de esbirros son cerca del 30 %.",
+      "caveats": [
+        "Es muy cara: el autor calcula entre 300 y 400 orbes divinos para la versión completa. Tiene otra más barata.",
+        "No sirve para subir la campaña. Para empezar, la misma ascendencia funciona bien con esbirros.",
+        "No arranca sin sus objetos: «Byrnabas», «Brazales llamazulados» y una varita que lance Descarga elemental al consumir el fuego."
+      ],
+      "desiredMods": [
+        "maná máximo",
+        "habilidades de hechizo",
+        "daño de hechizos",
+        "recuperación de enfriamiento",
+        "escudo de energía",
+        "espíritu",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Auto-Tornado Infernalist",
+        "characterClass": "Witch",
+        "ascendancy": "Infernalist",
+        "mainSkills": [
+          "Storm Caster",
+          "Frostflame",
+          "Elemental Discharge",
+          "Archmage"
+        ],
+        "summary": "You barely press anything. Your gear casts tornadoes by itself, the tornadoes ignite enemies, and consuming that fire sets off explosions that start the loop again. Most of the damage comes from stacking lots of mana with Archmage.",
+        "whyFeatured": "Climbs from sixth to fourth place at 6.5% of the league (fifth in Hardcore, 6.9%). 42% of Infernalists now use this Elemental Discharge loop; minion versions are around 30%.",
+        "caveats": [
+          "It's very expensive: the author estimates 300 to 400 Divine Orbs for the full version. There is a cheaper one too.",
+          "It isn't for levelling. To start out, the same ascendancy works well with minions.",
+          "The loop doesn't start without its items: Byrnabas, Blueflame Bracers and a wand that triggers Elemental Discharge when you consume an Ignite."
+        ],
+        "desiredMods": [
+          "maximum Mana",
+          "Spell Skills",
+          "Spell Damage",
+          "Cooldown Recovery Rate",
+          "Energy Shield",
+          "Spirit",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "ritualista-procesion-de-la-reina",
+      "game": "poe2",
+      "title": "Ritualista que mata corriendo",
+      "characterClass": "Cazadora",
+      "ascendancy": "Ritualista",
+      "mainSkills": [
+        "Procesión de la reina",
+        "Ilusión de sombras",
+        "Heraldo de hielo",
+        "Escalas de sirena"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Dreamcore",
+        "url": "https://mobalytics.gg/poe-2/builds/gloomswarm-ritualist",
+        "kind": "community-guide"
+      },
+      "summary": "Matas corriendo. Mientras esprintas, Procesión de la reina golpea a los de alrededor y también te hace un poco de daño a ti; ese daño dispara Ilusión de sombras, que arrasa la zona. Contra enemigos duros, prepara antes Acometida y Desgarrar.",
+      "whyFeatured": "Nueva entre las diez: quinta ascendencia más jugada con el 6,4 % de la liga, en el sitio de la Maga de sangre. El 60 % de las ritualistas juega con Procesión de la reina e Ilusión de sombras.",
+      "caveats": [
+        "Solo para el final del juego: Procesión de la reina se consigue al acabar la historia de los rituales y vencer a una reina que sale a veces en los mapas.",
+        "Necesita las piezas únicas «Forma melancólica» y «Escama nocturna».",
+        "Aguanta poco cuando chocas con algo y dejas de correr, y tiene varios fallos del juego sin arreglar que la guía avisa."
+      ],
+      "desiredMods": [
+        "recuperación de enfriamiento",
+        "daño de hielo",
+        "daño de rayo",
+        "armadura",
+        "vida máxima",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Gloomswarm Ritualist",
+        "characterClass": "Huntress",
+        "ascendancy": "Ritualist",
+        "mainSkills": [
+          "Queen's Procession",
+          "Shadow Illusion",
+          "Herald of Ice",
+          "Siren's Scales"
+        ],
+        "summary": "You kill by running. While you sprint, Queen's Procession hits everything around you and also hurts you a little; that damage triggers Shadow Illusion, which wipes the area. Against tough enemies, set up Pounce and Rend first.",
+        "whyFeatured": "New in the top ten: fifth most played ascendancy at 6.4% of the league, taking Blood Mage's spot. 60% of Ritualists play Queen's Procession with Shadow Illusion.",
+        "caveats": [
+          "Endgame only: you unlock Queen's Procession by finishing the Ritual questline and beating a queen that sometimes appears in maps.",
+          "It needs the uniques Gloomform and Nightscale.",
+          "It's squishy when you bump into something and stop sprinting, and the guide lists several game bugs still not fixed."
+        ],
+        "desiredMods": [
+          "Cooldown Recovery Rate",
+          "Cold Damage",
+          "Lightning Damage",
+          "Armour",
+          "maximum Life",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "infiltrado-flecha-de-gas",
+      "game": "poe2",
+      "title": "Infiltrado de Flecha de gas",
+      "characterClass": "Sombra",
+      "ascendancy": "Infiltrado",
+      "mainSkills": [
+        "Flecha de gas",
+        "Vórtice ardiente",
+        "Bomba de escarcha",
+        "Debilidad elemental"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "starter",
+        "mapping",
+        "bossing"
+      ],
+      "budgetBand": "unknown",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "Fubgun",
+        "url": "https://mobalytics.gg/poe-2/builds/gas-arrow-shadow",
+        "kind": "community-guide"
+      },
+      "summary": "Una sombra con arco. Pones Vórtice ardiente en el suelo y disparas Flecha de gas dentro: el vórtice copia las flechas y las nubes de gas explotan solas. Contra jefes, aplica antes Bomba de escarcha y Debilidad elemental y sigue disparando.",
+      "whyFeatured": "Sexta ascendencia más jugada (6,1 % de la liga) y cuarta en SSF (6,5 %). Ha cambiado de build: el 58 % lleva Flecha de gas y el 60 %, Vórtice ardiente; Trampa de metralla baja al 11 %.",
+      "caveats": [
+        "Necesita el arco único «La llama de la esperanza», que se puede llevar desde el nivel 50. Hasta entonces, el autor sube con trampas en otra guía.",
+        "Las botas «Nacimiento de la furia» son las que hacen explotar el gas solas.",
+        "Bomba de escarcha y Debilidad elemental tienen que estar a nivel 19 para que afecten a los jefes."
       ],
       "desiredMods": [
         "habilidades de proyectiles",
         "daño añadido a los ataques",
+        "daño de fuego",
         "velocidad de ataque",
         "evasión",
         "escudo de energía",
@@ -140,405 +441,29 @@
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Poisonburst Arrow Acolyte of Chayula",
-        "characterClass": "Monk",
-        "ascendancy": "Acolyte of Chayula",
+        "title": "Gas Arrow Infiltrator",
+        "characterClass": "Shadow",
+        "ascendancy": "Infiltrator",
         "mainSkills": [
-          "Poisonburst Arrow",
-          "Toxic Growth",
-          "Herald of Plague"
+          "Gas Arrow",
+          "Blazing Vortex",
+          "Frost Bomb",
+          "Elemental Weakness"
         ],
-        "summary": "A bow-wielding Monk. Poisonburst Arrow and Herald of Plague chain poison and chaos explosions across the screen. Picking up Chayula's purple flames summons Chaos Tornadoes that detonate Toxic Growth pustules almost instantly on bosses.",
-        "whyFeatured": "Climbs to second place in the league at 14.2% of characters (and second in Hardcore at 10.4%): roughly 40% of Acolytes run a bow and quiver. This Maxroll guide covers campaign, mapping and min-maxing.",
+        "summary": "A shadow with a bow. You put Blazing Vortex on the ground and shoot Gas Arrow into it: the vortex copies your arrows and the gas clouds explode by themselves. Against bosses, apply Frost Bomb and Elemental Weakness first and keep shooting.",
+        "whyFeatured": "Sixth most played ascendancy (6.1% of the league) and fourth in SSF (6.5%). It has changed builds: 58% run Gas Arrow and 60% run Blazing Vortex; Shrapnel Trap is down to 11%.",
         "caveats": [
-          "Among bow Acolytes on the ladder, the Ice Shot variant (~32%) is even more common; this guide scales chaos and poison with Poisonburst Arrow.",
-          "You need to pick up purple flames in combat to keep up peak damage and trigger the Chaos Tornadoes.",
-          "Attributes and the mana cost of Despair are tight unless you address them on gear (the guide says so)."
+          "It needs the unique bow The Flame of Hope, usable from level 50. Until then, the author levels with traps in a separate guide.",
+          "The boots Birth of Fury are what make the gas explode by itself.",
+          "Frost Bomb and Elemental Weakness must be level 19 to affect bosses."
         ],
         "desiredMods": [
           "Projectile Skills",
           "Damage to Attacks",
-          "Attack Speed",
-          "Evasion",
-          "Energy Shield",
-          "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "infiltrado-trampa-de-metralla",
-      "game": "poe2",
-      "title": "Infiltrado de Trampa de metralla y dardos",
-      "characterClass": "Sombra",
-      "ascendancy": "Infiltrado",
-      "mainSkills": [
-        "Trampa de metralla",
-        "Trampa de dardos",
-        "Trampa helada",
-        "Ocultación"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Goratha",
-        "url": "https://maxroll.gg/poe2/build-guides/shrapnel-and-dart-trap-infiltrator-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Trampa de metralla llena a los enemigos de empalamientos y activa sola Trampa de dardos, que los arranca de golpe provocando explosiones con veneno y caos. Contra jefes los deja clavados en el sitio entre Trampa helada y la neurotoxina de la ascendencia.",
-      "whyFeatured": "Tercera ascendencia más jugada de la liga (9,1 %) y tercera en SSF (8,4 %). Trampa de metralla se ha impuesto en cerca del 82 % de los infiltrados, y esta guía de Maxroll la combina con Trampa de dardos en tres tramos desde la campaña hasta el final del juego.",
-      "caveats": [
-        "Es algo frágil en los primeros actos hasta que entran en juego la ceguera, la evasión, el desvío y el escudo de energía (lo dice la guía).",
-        "Las trampas escalan como ataques físicos: pide renovar el arma de trampa a menudo y buscar daño físico añadido en anillos y guantes.",
-        "El árbol va muy concentrado y obliga a cubrir atributos en el equipo."
-      ],
-      "desiredMods": [
-        "daño físico",
-        "habilidades de trampa",
-        "evasión",
-        "escudo de energía",
-        "vida máxima",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Shrapnel & Dart Trap Infiltrator",
-        "characterClass": "Shadow",
-        "ascendancy": "Infiltrator",
-        "mainSkills": [
-          "Shrapnel Trap",
-          "Dart Traps",
-          "Freezing Trap",
-          "Shroud"
-        ],
-        "summary": "Shrapnel Trap riddles enemies with impales and automatically triggers Dart Traps, ripping the impales out in poison and chaos explosions. Against bosses it locks them in place between Freezing Trap and the ascendancy's Neurotoxin.",
-        "whyFeatured": "Third most played ascendancy in the league (9.1%) and third in SSF (8.4%). Shrapnel Trap dominates on roughly 82% of Infiltrators, and this Maxroll guide pairs it with Dart Traps across three stages from campaign to endgame.",
-        "caveats": [
-          "A bit squishy in the early acts until Blind, Evasion, Deflection and Energy Shield come online (the guide says so).",
-          "Traps scale off physical attack damage: keep upgrading your trap weapon and look for flat physical damage on rings and gloves.",
-          "The passive tree is very condensed, so you must cover attribute requirements on gear."
-        ],
-        "desiredMods": [
-          "Physical Damage",
-          "Trap Skills",
-          "Evasion",
-          "Energy Shield",
-          "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "tiradora-disparo-de-hielo",
-      "game": "poe2",
-      "title": "Tiradora de Disparo de hielo",
-      "characterClass": "Exploradora",
-      "ascendancy": "Tiradora",
-      "mainSkills": [
-        "Disparo de hielo",
-        "Disparo certero",
-        "Heraldo de hielo"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "aer0",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Congela y revienta grupos enteros a distancia con Disparo de hielo y Heraldo de hielo. Contra jefes remata con Disparo certero, un tiro cargado que pega mucho más a enemigos congelados. No exige ningún único y suma evasión, desvío y el propio congelamiento para evitar golpes.",
-      "whyFeatured": "Cuarta ascendencia más jugada de la liga (5,9 %) y la arquera clásica más repetida del meta junto a Flecha de rayo. La guía de Maxroll destaca su velocidad en mapas y que funciona sin objetos únicos obligatorios.",
-      "caveats": [
-        "Cogerle el tiempo exacto al tiro cargado de Disparo certero cuesta al principio (lo dice la guía).",
-        "Es vulnerable al daño continuo: veneno, sangrado o suelo ardiendo.",
-        "Su autor avisa de que sigue afinando detalles del árbol para el final del juego en la 1.0."
-      ],
-      "desiredMods": [
-        "daño físico",
-        "daño de hielo",
-        "evasión",
-        "vida máxima",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Ice Shot Deadeye",
-        "characterClass": "Ranger",
-        "ascendancy": "Deadeye",
-        "mainSkills": [
-          "Ice Shot",
-          "Snipe",
-          "Herald of Ice"
-        ],
-        "summary": "Freezes and shatters whole packs from afar with Ice Shot and Herald of Ice. Against bosses it finishes with Snipe, a charged shot that hits frozen enemies much harder. Requires no uniques and layers Evasion, Deflect and freezing to avoid hits.",
-        "whyFeatured": "Fourth most played ascendancy in the league (5.9%) and the go-to classic bow pick alongside Lightning Arrow. The Maxroll guide highlights its mapping speed and zero mandatory uniques.",
-        "caveats": [
-          "Timing the charged shot on Snipe takes practice early on (the guide says so).",
-          "Weak against damage over time: poison, bleed or burning ground.",
-          "Its author notes that endgame passive tree tweaks for 1.0 are still ongoing."
-        ],
-        "desiredMods": [
-          "Physical Damage",
-          "Cold Damage",
-          "Evasion",
-          "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "legionario-gemita-incendiario",
-      "game": "poe2",
-      "title": "Legionario gemita incendiario",
-      "characterClass": "Mercenario",
-      "ascendancy": "Legionario gemita",
-      "mainSkills": [
-        "Disparo incendiario",
-        "Granada de aceite",
-        "Saetas de escarcha permanente"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing",
-        "budget"
-      ],
-      "budgetBand": "low",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía en Mobalytics",
-        "author": "josiahyeet",
-        "url": "https://mobalytics.gg/poe-2/profile/josiahyeet/builds/1-0-incendiary-gemling-cheapest-and-strongest-starter-ever",
-        "kind": "community-guide"
-      },
-      "summary": "Con una sola ballesta. Lanzas Granada de aceite y prendes al enemigo con Disparo incendiario: esa quemadura se transforma en suelo ardiendo con el mismo daño, y las siguientes granadas de aceite arrastran el fuego por todo el mapa. No requiere ningún único.",
-      "whyFeatured": "Sube del séptimo al quinto puesto en la liga con el 5,8 % de los personajes. Este combo domina la ascendencia: el 76 % de los legionarios gemitas lleva Granada de aceite y el 62 %, Disparo incendiario. Su guía destaca que limpia mapas de grado 15 con una ballesta barata.",
-      "caveats": [
-        "No conviene subir la campaña directamente con granadas por falta de recuperación de enfriamiento: la guía recomienda subir con Saetas de escarcha permanente y cambiar al llegar a mapas.",
-        "Hay que bloquear la misma ballesta en los dos sets de armas para alternar granada y disparo sin cortes.",
-        "Para aprovechar el cuarto nodo de ascendencia debes equilibrar los colores de tus gemas engarzadas (lo avisa la guía)."
-      ],
-      "desiredMods": [
-        "daño físico",
-        "daño de fuego",
-        "habilidades de proyectiles",
-        "armadura",
-        "evasión",
-        "vida máxima",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Incendiary Gemling Legionnaire",
-        "characterClass": "Mercenary",
-        "ascendancy": "Gemling Legionnaire",
-        "mainSkills": [
-          "Incendiary Shot",
-          "Oil Grenade",
-          "Permafrost Bolts"
-        ],
-        "summary": "Uses a single crossbow. You throw an Oil Grenade and ignite the target with Incendiary Shot: Oil Grenade turns that ignite into matching burning ground, and chaining grenades carries the fire across the whole map. Needs zero mandatory uniques.",
-        "whyFeatured": "Climbs from seventh to fifth in the league at 5.8% of characters. This combo dominates the ascendancy: 76% of Gemling Legionnaires run Oil Grenade and 62% run Incendiary Shot. Its guide highlights clearing Tier 15 maps on a cheap crossbow.",
-        "caveats": [
-          "Don't level through the campaign directly with grenades due to low cooldown recovery: the guide recommends levelling with Permafrost Bolts and swapping at maps.",
-          "You must lock the same crossbow into both weapon sets so grenade and shot swap smoothly.",
-          "To get full value from the fourth ascendancy node, balance your socketed gem colours carefully (the guide warns so)."
-        ],
-        "desiredMods": [
-          "Physical Damage",
           "Fire Damage",
-          "Projectile Skills",
-          "Armour",
-          "Evasion",
-          "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "infernalista-ejercito-de-esbirros",
-      "game": "poe2",
-      "title": "Infernalista de ejército de esbirros",
-      "characterClass": "Bruja",
-      "ascendancy": "Infernalista",
-      "mainSkills": [
-        "Pirómano esqueleto",
-        "Espíritus encolerizados",
-        "Vincular espectro",
-        "Ofrenda de dolor"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing",
-        "budget"
-      ],
-      "budgetBand": "low",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Helm Breaker",
-        "url": "https://maxroll.gg/poe2/build-guides/minion-army-infernalist-build-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Un ejército pelea por ti: Volcán invoca Espíritus encolerizados mientras los Pirómanos esqueleto bombardean a los grupos, y desde el final del acto 3 puedes pasar a espectros de Guardia vaal. No exige ningún único y se protege con escudo de energía y bloqueo.",
-      "whyFeatured": "Sexta ascendencia más jugada de la liga (5,7 %) y cuarta en Incondicional (8,6 %). Es la referencia de esbirros en la 1.0 y su guía de Maxroll lleva cuatro tramos paso a paso del nivel 1 al final del juego con equipo barato.",
-      "caveats": [
-        "En los primeros actos pide pulsar bastantes botones entre maldiciones, ofrendas y hechizos (lo dice la guía).",
-        "Las explosiones de los espectros de Guardia vaal llenan mucho la pantalla; si molestan, la guía aconseja seguir con Pirómanos esqueleto.",
-        "El porcentaje es de toda la ascendencia, donde también se juegan variantes de hechizos y detonación de cadáveres."
-      ],
-      "desiredMods": [
-        "habilidades de esbirros",
-        "espíritu",
-        "escudo de energía",
-        "vida máxima",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Minion Army Infernalist",
-        "characterClass": "Witch",
-        "ascendancy": "Infernalist",
-        "mainSkills": [
-          "Skeletal Arsonist",
-          "Raging Spirits",
-          "Bind Spectre",
-          "Pain Offering"
-        ],
-        "summary": "An army fights for you: Volcano spawns Raging Spirits while Skeletal Arsonists bombard packs, and from the end of Act 3 you can switch to Vaal Guard Spectres. Requires no mandatory uniques and defends with Energy Shield and block.",
-        "whyFeatured": "Sixth most played ascendancy in the league (5.7%) and fourth in Hardcore (8.6%). It's the flagship 1.0 minion archetype, and its Maxroll guide covers four stages from level 1 to endgame on a low budget.",
-        "caveats": [
-          "Early acts are button-intensive between curses, offerings and spells (the guide says so).",
-          "Vaal Guard Spectre explosions cause heavy visual clutter; if it bothers you, the guide advises sticking with Skeletal Arsonists.",
-          "The share covers the whole ascendancy, which also includes spell and Detonate Dead setups."
-        ],
-        "desiredMods": [
-          "Minion Skills",
-          "Spirit",
-          "Energy Shield",
-          "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "titan-destrozahuesos-embates",
-      "game": "poe2",
-      "title": "Titán de Destrozahuesos y embates",
-      "characterClass": "Guerrero",
-      "ascendancy": "Titán",
-      "mainSkills": [
-        "Destrozahuesos",
-        "Foco sísmico",
-        "Fisurar",
-        "Martillo de los dioses"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing",
-        "survival",
-        "ssf"
-      ],
-      "budgetBand": "low",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía de Maxroll",
-        "author": "Cptn Garbage",
-        "url": "https://maxroll.gg/poe2/build-guides/boneshatter-titan-leveling-guide",
-        "kind": "community-guide"
-      },
-      "summary": "Salta sobre el grupo y lo revienta de un mazazo con Destrozahuesos, o pasa después a Fisurar para limpiar a distancia. Contra jefes acumula réplicas con Foco sísmico para repetir la explosión de sus pilares sin gritos y remata con Martillo de los dioses. Lleva escudo en mapas.",
-      "whyFeatured": "Sube al séptimo puesto en la liga con el 4,5 % de los personajes, y es segunda en SSF (11,2 %) y tercera en Incondicional (8,8 %) por su dureza. La guía de Maxroll no pide únicos, cubre campaña, mapas y final del juego e incluye variante con Fisurar.",
-      "caveats": [
-        "Aviso importante de la guía en la 1.0: el nodo de ascendencia Impactos implosivos tiene un fallo y no hace nada; indica elegir otros dos nodos hasta que lo arreglen.",
-        "Los mazazos tienen animaciones lentas al principio hasta sumar velocidad de ataque en arma y guantes.",
-        "En la liga otro grupo grande de titanes juega centrado en Muro protector además de Fisurar y Foco sísmico."
-      ],
-      "desiredMods": [
-        "daño físico",
-        "habilidades cuerpo a cuerpo",
-        "velocidad de ataque",
-        "armadura",
-        "vida máxima",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Boneshatter & Slam Titan",
-        "characterClass": "Warrior",
-        "ascendancy": "Titan",
-        "mainSkills": [
-          "Boneshatter",
-          "Earthshatter",
-          "Sunder",
-          "Hammer of the Gods"
-        ],
-        "summary": "Leaps onto packs and blows them up with Boneshatter, or swaps later to Sunder for ranged slams. Against bosses it stacks Aftershock chance on Earthshatter to repeat pillar explosions without warcries and drops Hammer of the Gods. Adds a shield in maps.",
-        "whyFeatured": "Climbs to seventh in the league at 4.5% of characters, and ranks second in SSF (11.2%) and third in Hardcore (8.8%) thanks to its durability. The Maxroll guide requires no uniques, covers campaign through endgame and includes a Sunder variant.",
-        "caveats": [
-          "Important 1.0 warning from the guide: the Imploding Impacts ascendancy node is currently bugged and does nothing; follow the guide's alternate node order until fixed.",
-          "Mace slams have slow animations early on until you get attack speed on weapon and gloves.",
-          "On the ladder another large group of Titans builds around Shield Wall alongside Sunder and Earthshatter."
-        ],
-        "desiredMods": [
-          "Physical Damage",
-          "Melee Skills",
           "Attack Speed",
-          "Armour",
+          "Evasion",
+          "Energy Shield",
           "maximum Life",
           "Movement Speed",
           "Fire Resistance",
@@ -557,7 +482,7 @@
         "Filo de la noche",
         "Asalto sombrío",
         "Ocultación",
-        "Golpe de víbora"
+        "Eclipse"
       ],
       "league": "Conquerors of Wraeclast",
       "patch": "1.0",
@@ -568,7 +493,7 @@
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
       "source": {
         "label": "Guía en Mobalytics",
         "author": "SiahZ",
@@ -576,7 +501,7 @@
         "kind": "community-guide"
       },
       "summary": "Dos dagas y muchísima velocidad. Filo de la noche y otras habilidades generan oscuridad para mantener el eclipse activo casi siempre: así cada golpe cuenta como emboscada, tus sombras no caducan y derrites jefes y grupos. Arranca en el acto 1 con Golpe de víbora.",
-      "whyFeatured": "Octava ascendencia más jugada de la liga con el 4,2 % de los personajes (y quinta en SSF con el 6,4 %). En poe.ninja sus habilidades estrella son Ocultación (~77 %), Filo de la noche (~58 %) y Asalto sombrío (~50 %): las tres incluidas en esta guía verificada de Mobalytics.",
+      "whyFeatured": "Séptima ascendencia más jugada, con el 5,2 % de la liga (sexta en SSF con el 5,7 %). Sigue jugándose igual: Ocultación en el 64 % de los asesinos, Eclipse en el 50 %, Filo de la noche en el 43 % y Asalto sombrío en el 41 %.",
       "caveats": [
         "Se juega cuerpo a cuerpo y es frágil en los primeros actos hasta combinar armadura con escudo de energía (lo dice la guía).",
         "Para no atascarse en mapas altos necesita renovar las dos dagas con frecuencia.",
@@ -654,10 +579,10 @@
           "Blade of Night",
           "Shadow Assault",
           "Shroud",
-          "Viper Strike"
+          "Eclipse"
         ],
         "summary": "Two daggers and high speed. Blade of Night and supporting skills build Darkness to keep Eclipse active almost permanently: every hit counts as an Ambush, your Shades stop expiring, and bosses melt. Starts Act 1 with Viper Strike.",
-        "whyFeatured": "Eighth most played ascendancy in the league at 4.2% of characters (and fifth in SSF at 6.4%). On poe.ninja its top skills are Shroud (~77%), Blade of Night (~58%) and Shadow Assault (~50%): all three feature in this verified Mobalytics guide.",
+        "whyFeatured": "Seventh most played ascendancy at 5.2% of the league (sixth in SSF at 5.7%). It still plays the same way: Shroud on 64% of Assassins, Eclipse on 50%, Blade of Night on 43% and Shadow Assault on 41%.",
         "caveats": [
           "Plays in melee range and feels squishy in early acts until you pair Armour with Energy Shield gear (the guide says so).",
           "Needs frequent upgrades to both daggers to push high-tier maps smoothly.",
@@ -730,16 +655,16 @@
       }
     },
     {
-      "id": "caballero-ciclon",
+      "id": "tiradora-disparo-de-hielo",
       "game": "poe2",
-      "title": "Caballero de Ciclón",
-      "characterClass": "Duelista",
-      "ascendancy": "Caballero",
+      "title": "Tiradora de Disparo de hielo",
+      "characterClass": "Exploradora",
+      "ascendancy": "Tiradora",
       "mainSkills": [
-        "Ciclón",
-        "Corte cargado",
-        "Golpes resonantes",
-        "Explosión de arena"
+        "Disparo de hielo",
+        "Disparo certero",
+        "Heraldo de hielo",
+        "Señal congelante"
       ],
       "league": "Conquerors of Wraeclast",
       "patch": "1.0",
@@ -750,19 +675,172 @@
       ],
       "budgetBand": "unknown",
       "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
       "source": {
-        "label": "Guía en Mobalytics",
-        "author": "Big Ducks",
-        "url": "https://mobalytics.gg/poe-2/builds/bigducks-duelist-cyclone",
+        "label": "Guía de Maxroll",
+        "author": "aer0",
+        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
         "kind": "community-guide"
       },
-      "summary": "Sube la campaña de forma cómoda con Corte cargado y Hoja ensangrentada, y pasa a Ciclón apoyado por estandartes, Explosión de arena y Golpes resonantes para abrir ventanas de mucho daño contra jefes sin dejar de girar entre grupos.",
-      "whyFeatured": "Novena ascendencia más jugada con el 3,6 % de la liga (y sexta en SSF con el 6,0 % por su aguante). Guía verificada en Mobalytics, actualizada tras los primeros días de la 1.0 con rotaciones completas para mapas y jefes.",
+      "summary": "Congela y revienta grupos enteros a distancia con Disparo de hielo y Heraldo de hielo. Contra jefes, congélalos y remata con Disparo certero, un tiro cargado que pega mucho más a enemigos congelados. La guía empieza en la campaña y no exige ningún único.",
+      "whyFeatured": "Octava ascendencia más jugada, con el 4,8 % de la liga (décima en SSF con el 2,9 %). Casi todas juegan a esto: Disparo de hielo en el 68 % y Disparo certero en el 60 %.",
       "caveats": [
-        "Contra jefes Ciclón pide preparar antes dos o tres habilidades (estandarte, cargas de frenesí y Golpes resonantes) para que el daño suba de verdad (lo dice la guía).",
-        "Las variantes elementales se quedan cortas en mapas altos y obligan a pasar a una espada de daño físico.",
-        "El porcentaje es de toda la ascendencia, donde muchos caballeros también juegan con Muro protector y escudo."
+        "Cogerle el tiempo exacto al tiro cargado de Disparo certero cuesta al principio (lo dice la guía).",
+        "Es vulnerable al daño continuo: veneno, sangrado o suelo ardiendo.",
+        "No hace falta, pero la guía aconseja comprar el arco único «La llama de la esperanza» en cuanto puedas: lo lleva el 77 %."
+      ],
+      "desiredMods": [
+        "daño físico",
+        "daño de hielo",
+        "habilidades de proyectiles",
+        "evasión",
+        "vida máxima",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Ice Shot Deadeye",
+        "characterClass": "Ranger",
+        "ascendancy": "Deadeye",
+        "mainSkills": [
+          "Ice Shot",
+          "Snipe",
+          "Herald of Ice",
+          "Freezing Mark"
+        ],
+        "summary": "Freezes and shatters whole packs from afar with Ice Shot and Herald of Ice. Against bosses, freeze them and finish with Snipe, a charged shot that hits frozen enemies much harder. The guide starts in the campaign and requires no uniques.",
+        "whyFeatured": "Eighth most played ascendancy at 4.8% of the league (tenth in SSF at 2.9%). Most of them play exactly this: Ice Shot on 68% and Snipe on 60%.",
+        "caveats": [
+          "Timing the charged shot on Snipe takes practice early on (the guide says so).",
+          "Weak against damage over time: poison, bleed or burning ground.",
+          "Not required, but the guide recommends buying the unique bow The Flame of Hope as soon as you can: 77% use it."
+        ],
+        "desiredMods": [
+          "Physical Damage",
+          "Cold Damage",
+          "Projectile Skills",
+          "Evasion",
+          "maximum Life",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "legionario-gemita-incendiario",
+      "game": "poe2",
+      "title": "Legionario gemita incendiario",
+      "characterClass": "Mercenario",
+      "ascendancy": "Legionario gemita",
+      "mainSkills": [
+        "Disparo incendiario",
+        "Granada de aceite",
+        "Barbarie"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "mapping",
+        "bossing",
+        "survival"
+      ],
+      "budgetBand": "medium",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía en Mobalytics",
+        "author": "phandrel",
+        "url": "https://mobalytics.gg/poe-2/builds/phandrel-gemling-incendiary-shot",
+        "kind": "community-guide"
+      },
+      "summary": "Dos botones y una ballesta. Lanzas Granada de aceite, le prendes fuego con Disparo incendiario y sigues tirando granadas: cada charco nuevo hereda el mismo fuego y lo llevas por todo el mapa. Aguanta mucho gracias a dos objetos únicos que te curan.",
+      "whyFeatured": "Novena ascendencia más jugada, con el 4,0 % de la liga. Este combo la domina: Granada de aceite en el 64 % de los legionarios y Disparo incendiario en el 60 %.",
+      "caveats": [
+        "No es para subir la campaña. Súbela con Saetas de escarcha permanente, que es la guía anterior del mismo autor, y cambia al llegar a mapas.",
+        "Cada habilidad va en un set de armas: Disparo incendiario en el primero y Granada de aceite en el segundo.",
+        "Para aguantar tanto pide las piezas únicas «Barriga de la bestia» y «Desafío del destino», y usar los frascos de vida a menudo."
+      ],
+      "desiredMods": [
+        "daño físico",
+        "daño de fuego",
+        "habilidades de proyectiles",
+        "armadura",
+        "evasión",
+        "vida máxima",
+        "velocidad de movimiento",
+        "resistencia al fuego",
+        "resistencia al hielo",
+        "resistencia al rayo"
+      ],
+      "en": {
+        "title": "Incendiary Gemling Legionnaire",
+        "characterClass": "Mercenary",
+        "ascendancy": "Gemling Legionnaire",
+        "mainSkills": [
+          "Incendiary Shot",
+          "Oil Grenade",
+          "Berserk"
+        ],
+        "summary": "Two buttons and a crossbow. You throw Oil Grenade, set it on fire with Incendiary Shot and keep throwing grenades: each new puddle inherits the same fire and you carry it across the map. Very tanky thanks to two uniques that keep you healed.",
+        "whyFeatured": "Ninth most played ascendancy at 4.0% of the league. This combo dominates it: Oil Grenade on 64% of Gemlings and Incendiary Shot on 60%.",
+        "caveats": [
+          "It isn't for the campaign. Level with Permafrost Bolts, the same author's earlier guide, and switch once you reach maps.",
+          "Each skill goes on its own weapon set: Incendiary Shot on the first and Oil Grenade on the second.",
+          "To be that tanky it wants the uniques Belly of the Beast and Defiance of Destiny, and frequent life flask use."
+        ],
+        "desiredMods": [
+          "Physical Damage",
+          "Fire Damage",
+          "Projectile Skills",
+          "Armour",
+          "Evasion",
+          "maximum Life",
+          "Movement Speed",
+          "Fire Resistance",
+          "Cold Resistance",
+          "Lightning Resistance"
+        ]
+      }
+    },
+    {
+      "id": "titan-foco-sismico",
+      "game": "poe2",
+      "title": "Titán de Foco sísmico",
+      "characterClass": "Guerrero",
+      "ascendancy": "Titán",
+      "mainSkills": [
+        "Foco sísmico",
+        "Fisurar",
+        "Heraldo de ceniza",
+        "Grito sísmico"
+      ],
+      "league": "Conquerors of Wraeclast",
+      "patch": "1.0",
+      "categories": [
+        "mapping",
+        "bossing",
+        "survival",
+        "budget"
+      ],
+      "budgetBand": "low",
+      "status": "verified",
+      "verifiedAt": "2027-01-01T16:25:00.000Z",
+      "source": {
+        "label": "Guía de Maxroll",
+        "author": "Palsteron",
+        "url": "https://maxroll.gg/poe2/build-guides/earthshatter-titan-build-guide",
+        "kind": "community-guide"
+      },
+      "summary": "Clavas pilares en el suelo con Foco sísmico y las réplicas que sueltan revientan todo lo que hay cerca. Con Fisurar rematas a los que ya tienen la armadura rota. Es dura, rápida y la guía dice que rinde con poco equipo y sin objetos únicos obligatorios.",
+      "whyFeatured": "Décima ascendencia más jugada (3,9 % de la liga), pero segunda en SSF (11,7 %) y tercera en Incondicional (8,5 %) por lo que aguanta. Fisurar va en el 64 % de los titanes y Foco sísmico en el 62 %.",
+      "caveats": [
+        "La guía empieza en el nivel 68, con la campaña acabada. Para subir, enlaza otra de Terremoto.",
+        "Apunta un poco lejos de tu personaje y no te pegues a las rocas: si no, los pilares no salen bien y haces mucho menos daño.",
+        "Usa una daga en el segundo set de armas para moverte con Ocultación."
       ],
       "desiredMods": [
         "daño físico",
@@ -776,21 +854,21 @@
         "resistencia al rayo"
       ],
       "en": {
-        "title": "Cyclone Knight",
-        "characterClass": "Duelist",
-        "ascendancy": "Knight",
+        "title": "Earthshatter Titan",
+        "characterClass": "Warrior",
+        "ascendancy": "Titan",
         "mainSkills": [
-          "Cyclone",
-          "Charged Slash",
-          "Echoing Strikes",
-          "Sandblast"
+          "Earthshatter",
+          "Sunder",
+          "Herald of Ash",
+          "Seismic Cry"
         ],
-        "summary": "Levels smoothly through the campaign with Charged Slash and Bloodied Blade, then transitions into Cyclone backed by banners, Sandblast and Echoing Strikes for high burst windows on bosses while spinning through packs.",
-        "whyFeatured": "Ninth most played ascendancy at 3.6% of the league (and sixth in SSF at 6.0% thanks to its defences). A verified Mobalytics guide, updated after the first days of 1.0 with full mapping and bossing rotations.",
+        "summary": "You raise pillars from the ground with Earthshatter and their aftershocks blow up everything nearby. Sunder finishes off enemies whose armour is already broken. It's tanky and fast, and the guide says it performs with little gear and no required uniques.",
+        "whyFeatured": "Tenth most played ascendancy (3.9% of the league), but second in SSF (11.7%) and third in Hardcore (8.5%) thanks to its toughness. Sunder is on 64% of Titans and Earthshatter on 62%.",
         "caveats": [
-          "Against bosses Cyclone needs a two-to-three-skill setup beforehand (banner, Frenzy Charges and Echoing Strikes) to deal competitive damage (the guide says so).",
-          "Elemental variants fall off in high-tier maps and require switching to a physical sword setup.",
-          "The share covers the whole ascendancy, where many Knights also build around Shield Wall and block."
+          "The guide starts at level 68, with the campaign finished. For levelling it links a separate Earthquake guide.",
+          "Aim a little away from your character and don't hug rocks: otherwise the pillars don't come out properly and you deal much less damage.",
+          "It uses a dagger on the second weapon set to move around with Shroud."
         ],
         "desiredMods": [
           "Physical Damage",
@@ -798,84 +876,6 @@
           "Attack Speed",
           "Armour",
           "maximum Life",
-          "Movement Speed",
-          "Fire Resistance",
-          "Cold Resistance",
-          "Lightning Resistance"
-        ]
-      }
-    },
-    {
-      "id": "maga-de-sangre-desangrar",
-      "game": "poe2",
-      "title": "Maga de sangre de Desangrar",
-      "characterClass": "Bruja",
-      "ascendancy": "Maga de sangre",
-      "mainSkills": [
-        "Desangrar",
-        "Jaula de huesos",
-        "Tormenta de huesos",
-        "Vulnerabilidad"
-      ],
-      "league": "Conquerors of Wraeclast",
-      "patch": "1.0",
-      "categories": [
-        "starter",
-        "mapping",
-        "bossing"
-      ],
-      "budgetBand": "unknown",
-      "status": "verified",
-      "verifiedAt": "2026-12-21T19:30:00.000Z",
-      "source": {
-        "label": "Guía en Mobalytics",
-        "author": "Pohx",
-        "url": "https://mobalytics.gg/poe-2/profile/pohx/builds/1-0-pohx-exsanguinate-bloodmage",
-        "kind": "community-guide"
-      },
-      "summary": "Limpia grupos a distancia con los tentáculos de sangre encadenados de Desangrar (que vienen con la base del arma) y con Jaula de huesos. Contra jefes apoya el daño físico con Tormenta de huesos y Vulnerabilidad, mientras los remanentes y el drenaje de vida compensan el coste en vida de sus hechizos.",
-      "whyFeatured": "Entra en el décimo puesto de la liga con el 3,1 % de los personajes (y octava en SSF también con el 3,1 %), sustituyendo a Liche. Cuenta con una guía pública verificada de la 1.0 en Mobalytics firmada por Pohx.",
-      "caveats": [
-        "Desangrar viene en la base del arma (no se talla de una gema sin tallar) y los hechizos cuestan vida con la ascendencia, así que conviene coger pronto el drenaje de vida y los remanentes de vida para no quedarte seco.",
-        "En los primeros actos conviene apoyarse en Jaula de huesos u otros hechizos físicos hasta conseguir un arma adecuada y la ascendencia.",
-        "La transición rápida a mapas altos de la guía usa objetos únicos baratos de liga comercial; en SSF toca tirar de un báculo raro con nivel de hechizos físicos."
-      ],
-      "desiredMods": [
-        "habilidades de hechizo físico",
-        "daño de hechizos",
-        "daño físico",
-        "velocidad de lanzamiento",
-        "vida máxima",
-        "escudo de energía",
-        "velocidad de movimiento",
-        "resistencia al fuego",
-        "resistencia al hielo",
-        "resistencia al rayo"
-      ],
-      "en": {
-        "title": "Exsanguinate Blood Mage",
-        "characterClass": "Witch",
-        "ascendancy": "Blood Mage",
-        "mainSkills": [
-          "Exsanguinate",
-          "Bone Cage",
-          "Bonestorm",
-          "Vulnerability"
-        ],
-        "summary": "Clears packs from afar with Exsanguinate's chaining blood tendrils (granted by the weapon base) and Bone Cage. On bosses it focuses physical damage with Bonestorm and Vulnerability, while life remnants and spell life leech sustain the ascendancy's life-cost spells.",
-        "whyFeatured": "Enters tenth place in the league at 3.1% of characters (and eighth in SSF at 3.1%), replacing Lich. Backed by a verified public 1.0 guide on Mobalytics by Pohx.",
-        "caveats": [
-          "Exsanguinate comes on the weapon base (it isn't cut from an uncut gem) and the ascendancy makes spells cost life, so prioritise life leech and life remnants early to avoid draining yourself.",
-          "In the early acts lean on Bone Cage or other physical spells until you have a suitable weapon and your ascendancy.",
-          "The guide's fast transition into high-tier maps uses cheap trade-league uniques; in SSF plan to use a rare staff with + to physical spell levels."
-        ],
-        "desiredMods": [
-          "Physical Spell Skills",
-          "Spell Damage",
-          "Physical Damage",
-          "Cast Speed",
-          "maximum Life",
-          "Energy Shield",
           "Movement Speed",
           "Fire Resistance",
           "Cold Resistance",
