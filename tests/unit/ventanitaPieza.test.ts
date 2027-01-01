@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { notablesOf, readPiece, tipFor, wornName, xmlFor, type TipContext } from "../../overlay/src/gearTry.js";
+import { isWaystoneItem, tipForWaystone, waystoneStashFilter } from "../../overlay/src/waystoneCheck.js";
+import { parseItemText } from "../../shared/itemTextParser.js";
+import type { OverlayLink } from "../../shared/overlayLink.js";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "../../overlay/src/settings.js";
 import type { Item } from "../../shared/domain.js";
 import type { ItemTranslations } from "../../shared/itemTranslation.js";
@@ -192,5 +195,207 @@ describe("la build que se abre", () => {
     expect(sanitizeSettings({}).gearKey).toBe("Alt+A");
     expect(sanitizeSettings({ gearKey: "Alt+V" }).gearKey).toBe("Alt+A");
     expect(sanitizeSettings({ gearKey: "ninguna" }).gearKey).toBe("ninguna");
+  });
+
+  it("añade resistancePenalty cuando el código de PoB2 no la traía", () => {
+    const emptyConfigSet = '<PathOfBuilding2><Build level="62" mainSocketGroup="1"/><Config><ConfigSet id="1"/></Config></PathOfBuilding2>';
+    expect(xmlFor(emptyConfigSet, 2, 50)).toContain('<ConfigSet id="1"><Input name="resistancePenalty" number="-50"/></ConfigSet>');
+
+    const openConfigSet = '<PathOfBuilding2><Build level="62" mainSocketGroup="1"/><Config><ConfigSet id="1"><Input name="enemyDistance" number="50"/></ConfigSet></Config></PathOfBuilding2>';
+    expect(xmlFor(openConfigSet, 1, 40)).toContain('<Input name="enemyDistance" number="50"/><Input name="resistancePenalty" number="-40"/></ConfigSet>');
+
+    const emptyConfig = '<PathOfBuilding2><Build level="62" mainSocketGroup="1"/><Config/></PathOfBuilding2>';
+    expect(xmlFor(emptyConfig, 1, 50)).toContain('<Config><Input name="resistancePenalty" number="-50"/></Config>');
+
+    const noConfig = '<PathOfBuilding2><Build level="62" mainSocketGroup="1"/></PathOfBuilding2>';
+    expect(xmlFor(noConfig, 1, 30)).toContain('<Config activeConfigSet="1"><ConfigSet id="1" title="Default"><Input name="resistancePenalty" number="-30"/></ConfigSet></Config>');
+  });
+});
+
+describe("pulidos de equipo (nivel, atributos y colchón de resistencias)", () => {
+  it("si mejora pero pide más nivel o faltan atributos, no sale titular verde", () => {
+    const tooHigh = tipFor(tried([slot("Ring 1", { dps: 1200, ehp: 4500 })]), { ...context, item: { requirements: { level: 70 } } as Item });
+    expect(tooHigh).toMatchObject({ tone: "igual", title: "⚠ Mejora, pero aún no puedes ponértela" });
+
+    const lackingAttr = tipFor(
+      tried([slot("Ring 1", { dps: 1200, ehp: 4500, lacks: { str: 10, dex: 0, int: 0 } })]),
+      context,
+    );
+    expect(lackingAttr).toMatchObject({ tone: "igual", title: "⚠ Mejora, pero aún no puedes ponértela" });
+
+    const emptySlotTooHigh = tipFor(
+      tried([slot("Ring 2", { dps: 1200, ehp: 4500 }, null)]),
+      { ...context, item: { requirements: { level: 70 } } as Item },
+    );
+    expect(emptySlotTooHigh).toMatchObject({ tone: "igual", title: "⚠ Hueco vacío, pero aún no puedes ponértela" });
+
+    const worseAndTooHigh = tipFor(
+      tried([slot("Ring 1", { dps: 800, ehp: 3500 })]),
+      { ...context, item: { requirements: { level: 70 } } as Item },
+    );
+    expect(worseAndTooHigh).toMatchObject({ tone: "peor", title: "▼ Peor que la tuya" });
+  });
+
+  it("avisa si baja el colchón de resistencia por encima del tope (>= 15 %)", () => {
+    const bigDrop = tipFor(
+      tried([
+        slot("Ring 1", {
+          resists: { ...summary().resists, fire: { value: 75, max: 75, total: 80 } },
+        }),
+      ]),
+      context,
+    );
+    expect(bigDrop.lines.map((line) => line.text)).not.toContainEqual(expect.stringContaining("colchón"));
+
+    const hugeCushionDrop = tipFor(
+      {
+        ...tried([
+          slot("Ring 1", {
+            resists: { ...summary().resists, fire: { value: 75, max: 75, total: 80 } },
+          }),
+        ]),
+        main: summary({ resists: { ...summary().resists, fire: { value: 75, max: 75, total: 105 } } }),
+      },
+      context,
+    );
+    expect(hugeCushionDrop.lines).toContainEqual({
+      text: "Fuego: sigues al 75 %, pero baja el colchón (105 → 80 %)",
+      tone: "neutro",
+    });
+
+    const smallDrop = tipFor(
+      {
+        ...tried([
+          slot("Ring 1", {
+            resists: { ...summary().resists, fire: { value: 75, max: 75, total: 76 } },
+          }),
+        ]),
+        main: summary({ resists: { ...summary().resists, fire: { value: 75, max: 75, total: 82 } } }),
+      },
+      context,
+    );
+    expect(smallDrop.lines.some((line) => line.text.includes("colchón"))).toBe(false);
+  });
+});
+
+describe("piedras guía (mapas) con Alt+A", () => {
+  const linkLowFireChaos: OverlayLink = {
+    v: 1,
+    name: "Rastreadora",
+    level: 78,
+    day: "2026-12-30",
+    res: { fire: 58, cold: 75, lightning: 75, chaos: 10 },
+    life: 1600,
+    lifeTarget: 2200,
+    todo: [],
+    passives: [],
+  };
+
+  it("reconoce y evalúa piedras guía seguras en español e inglés", () => {
+    const esSafe = `Clase de objeto: Piedras guía
+Rareza: Raro
+Sendero tranquilo
+Piedra guía (Grado 10)
+--------
+Grado de la piedra guía: 10
+--------
+Los monstruos tienen un 12% más de vida
+Los monstruos están blindados`;
+    const readEs = readPiece(esSafe, tables, linkLowFireChaos);
+    expect("tip" in readEs).toBe(true);
+    if ("tip" in readEs) {
+      expect(readEs.tip).toMatchObject({ tone: "mejor", title: "▲ Piedra guía segura", subtitle: "Piedra guía · Grado 10" });
+      expect(readEs.tip.hint).toBe("Según tus resistencias de Rastreadora");
+    }
+
+    const enSafe = `Item Class: Waystones
+Rarity: Rare
+Calm Path
+Waystone (Tier 12)
+--------
+Waystone Tier: 12
+--------
+12% more Monster Life
+Monsters take 17% reduced Extra Damage from Critical Hits`;
+    const parsedEn = parseItemText(enSafe);
+    expect(isWaystoneItem(enSafe, parsedEn.item)).toBe(true);
+    const tipEn = tipForWaystone(enSafe, parsedEn.item, null);
+    expect(tipEn).toMatchObject({ tone: "mejor", title: "▲ Piedra guía segura", subtitle: "Piedra guía · Grado 12" });
+  });
+
+  it("avisa de piedra guía dura, muy peligrosa, sin identificar y cruza con el personaje", () => {
+    const hardEs = `Clase de objeto: Piedras guía
+Rareza: Mágico
+Piedra guía (Grado 8)
+--------
+Grado de la piedra guía: 8
+--------
+Los jugadores tienen un 25% menos de velocidad de recuperación de vida y escudo de energía`;
+    const readHard = readPiece(hardEs, tables, null);
+    expect("tip" in readHard && readHard.tip).toMatchObject({ tone: "igual", title: "⚠ Piedra guía dura" });
+
+    const lethalEn = `Item Class: Waystones
+Rarity: Rare
+Doom Map
+Waystone (Tier 15)
+--------
+Waystone Tier: 15
+--------
+-4% maximum Player Resistances
+Monster Damage Penetrates 8% Elemental Resistances
+Monsters deal 9% of Damage as Extra Fire
+Monsters deal 8% of Damage as Extra Chaos
+Monsters have 100% increased Critical Hit Chance
+Monsters have +14% Critical Damage Bonus
+Area has patches of Shocked Ground`;
+    const readLethal = readPiece(lethalEn, tables, linkLowFireChaos);
+    expect("tip" in readLethal).toBe(true);
+    if ("tip" in readLethal) {
+      expect(readLethal.tip.tone).toBe("peor");
+      expect(readLethal.tip.title).toBe("▼ Piedra guía muy peligrosa");
+      expect(readLethal.tip.lines.length).toBeLessThanOrEqual(6);
+      const texts = readLethal.tip.lines.map((line) => line.text);
+      expect(texts).toContain("−4 % a tus resistencias máximas (vas sin tope)");
+      expect(texts).toContain("+9 % daño de fuego extra (tu fuego: 58 %)");
+      expect(texts).toContain("Monstruos con +8 % daño de caos extra (tu caos: 10 %)");
+      expect(texts).toContain("Críticos fuertes de monstruos (+100 % prob. / +14 % daño)");
+    }
+
+    const unid = `Clase de objeto: Piedras guía
+Rareza: Raro
+Piedra guía (Grado 11)
+--------
+Sin identificar`;
+    const readUnid = readPiece(unid, tables, null);
+    expect("tip" in readUnid && readUnid.tip.title).toBe("Piedra guía sin identificar");
+  });
+
+  it("el filtro de alijo es corto (<= 50) y casa solo los mods peligrosos previstos en 1.0.1.2.2", () => {
+    const esFilter = waystoneStashFilter("es");
+    const enFilter = waystoneStashFilter("en");
+    expect(esFilter.length).toBeLessThanOrEqual(50);
+    expect(enFilter.length).toBeLessThanOrEqual(50);
+
+    const esRe = new RegExp(esFilter.slice(2, -1), "i");
+    const enRe = new RegExp(enFilter.slice(2, -1), "i");
+
+    const catalog = JSON.parse(readFileSync("server/data/craftingInspector.json", "utf8")) as {
+      mods: Record<string, { domain: number; tiers: Array<{ es: string; en: string }> }>;
+    };
+    const mapMods = Object.values(catalog.mods).filter((mod) => mod.domain === 6);
+    expect(mapMods.length).toBe(32);
+
+    const esHits = mapMods.filter((mod) => esRe.test(mod.tiers[0]!.es));
+    const enHits = mapMods.filter((mod) => enRe.test(mod.tiers[0]!.en));
+    expect(esHits.length).toBe(6);
+    expect(enHits.length).toBe(6);
+    expect(esHits.map((m) => m.tiers[0]!.en).sort()).toEqual(enHits.map((m) => m.tiers[0]!.en).sort());
+
+    const safeTextEs = esHits.map((m) => m.tiers[0]!.es).join(" | ");
+    expect(safeTextEs).toContain("resistencias máximas");
+    expect(safeTextEs).toContain("penetra");
+    expect(safeTextEs).toContain("Debilidad elemental");
+    expect(safeTextEs).toContain("caos extra");
+    expect(safeTextEs).toContain("recuperación de vida y escudo");
   });
 });

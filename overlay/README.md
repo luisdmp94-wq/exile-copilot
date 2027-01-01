@@ -100,7 +100,14 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > proceso aparte (`src/gearWorker.ts`, de 530 a 700 MB, prioridad baja): arranca con
 > la primera pieza (de 4 a 9 segundos) y se cierra tras diez minutos sin usarse.
 > La cuenta y el texto, sin ventanas: `src/gearTry.ts` (`tests/unit/ventanitaPieza.test.ts`).
-> Mide con la primera habilidad que haga daño; en ⚙ → «Pieza» se cambia. No mide
+> Mide con la primera habilidad que haga daño; en ⚙ → «Pieza» se cambia. **Desde
+> la 0.1.35 (01-01-2027)**, si apuntas a una **piedra guía (mapa)**, `Alt+A` no
+> arranca Path of Building: avisa al instante de los modificadores peligrosos
+> (cruzándolos con tus resistencias si tienes personaje cargado), en ⚙ → «Mapas»
+> tienes el botón «Filtro alijo piedras guía» para copiar el filtro listo para
+> pegar, y en equipo avisa sin verde si aún no puedes ponértela o si baja el
+> colchón de resistencia por encima del tope (y aplica la penalización del acto
+> aunque el código de PoB2 no la traiga). No mide
 > frascos ni amuletos de carga, y no sabe si cambiaste de equipo hasta que se
 > actualiza el personaje. Para probarlo: `VENTANITA_PIEZA=<archivo con la
 > pieza>`, `VENTANITA_CAPTURA_AVISO=<png>` y las acciones `pieza` y `habilidad`.

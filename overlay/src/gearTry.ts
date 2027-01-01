@@ -14,7 +14,9 @@ import { parseItemText } from "../../shared/itemTextParser";
 import type { Item } from "../../shared/domain";
 import { englishBase, itemToEnglish, normaliseGameLine, spanishRareName, type ItemTranslations } from "../../shared/itemTranslation";
 import { isSpanishItemText } from "../../shared/pobBuild";
+import type { OverlayLink } from "../../shared/overlayLink";
 import type { PobGearSlot, PobGearSummary, PobGearTried } from "../../src/pob/pobTypes";
+import { isWaystoneItem, tipForWaystone } from "./waystoneCheck";
 
 export interface TipLine {
   text: string;
@@ -76,11 +78,12 @@ function allocatesToEnglish(text: string, notables: Record<string, string>): { t
   return { text: lines.join("\n"), found };
 }
 
-export function readPiece(text: string, { translations, spanishGems, notables }: PieceTables): ReadPiece {
+export function readPiece(text: string, { translations, spanishGems, notables }: PieceTables, linked?: OverlayLink | null): ReadPiece {
   const parsed = parseItemText(text);
   if (text.trim() === "" || !parsed.recognized) return { tip: TIPS.nothing };
   const { item } = parsed;
-  if (!MEASURED.has(item.slot) && !isJewel(text, item, translations)) return { tip: notice("Eso no lo sé medir", "Mido armas, armaduras, anillos, amuletos, cinturones y joyas.") };
+  if (isWaystoneItem(text, item)) return { tip: tipForWaystone(text, item, linked ?? null) };
+  if (!MEASURED.has(item.slot) && !isJewel(text, item, translations)) return { tip: notice("Eso no lo sé medir", "Mido armas, armaduras, anillos, amuletos, cinturones, joyas y piedras guía.") };
   if (item.craftingState?.unidentified) return { tip: notice("Está sin identificar", "Identifícala y vuelve a pulsar la tecla.") };
   if (!isSpanishItemText(text)) return { item, english: text.trim(), untranslated: 0 };
   const english = itemToEnglish(item, translations, spanishGems);
@@ -187,7 +190,14 @@ function linesOf(main: PobGearSummary, best: Measured, context: TipContext): Tip
   }
   for (const [key, name] of RESISTS) {
     const [before, now] = [main.resists[key].value, after.resists[key].value];
-    if (before !== now) lines.push({ text: `${name}: ${before} → ${now} %`, tone: now > before ? "sube" : "baja" });
+    if (before !== now) {
+      lines.push({ text: `${name}: ${before} → ${now} %`, tone: now > before ? "sube" : "baja" });
+    } else if (before >= main.resists[key].max && now >= after.resists[key].max && main.resists[key].total - after.resists[key].total >= 15) {
+      lines.push({
+        text: `${name}: sigues al ${now} %, pero baja el colchón (${main.resists[key].total} → ${after.resists[key].total} %)`,
+        tone: "neutro",
+      });
+    }
   }
   return lines;
 }
@@ -202,7 +212,13 @@ export function tipFor(tried: PobGearTried, context: TipContext): Tip {
 
   const { worn } = best.slot;
   const nameOf = (slot: PobGearSlot) => (slot.worn ? `«${wornName(slot.worn, context.translations)}»` : "hueco vacío");
-  const { tone, title } = worn || (best.damage < MATTERS && best.toughness < MATTERS) ? verdict(best) : { tone: "mejor" as const, title: "▲ Ese hueco lo tienes vacío" };
+  const tooHighLevel = typeof context.item.requirements?.level === "number" && context.level !== null && context.item.requirements.level > context.level;
+  const lackingAttrs = ATTRIBUTES.some(([key]) => best.slot.after.lacks[key] > 0 && best.slot.after.lacks[key] > main.lacks[key]);
+  const initial = worn || (best.damage < MATTERS && best.toughness < MATTERS) ? verdict(best) : { tone: "mejor" as const, title: "▲ Ese hueco lo tienes vacío" };
+  const { tone, title } =
+    (tooHighLevel || lackingAttrs) && initial.tone === "mejor"
+      ? { tone: "igual" as const, title: worn ? "⚠ Mejora, pero aún no puedes ponértela" : "⚠ Hueco vacío, pero aún no puedes ponértela" }
+      : initial;
   const lines = linesOf(main, best, context);
 
   // El otro anillo: se dice corto, por si prefiere cambiar ese.
@@ -239,5 +255,24 @@ export function tipFor(tried: PobGearTried, context: TipContext): Tip {
 export function xmlFor(xml: string, group: number, penalty: number | null): string {
   const main = xml.replace(/(<Build\b[^>]*\bmainSocketGroup=")\d+/, `$1${group}`);
   if (penalty === null) return main;
-  return main.replace(/<Input\b[^>]*\bname="resistancePenalty"[^>]*>/, (tag) => tag.replace(/(\bnumber=")-?\d+/, `$1${-penalty}`));
+  if (/<Input\b[^>]*\bname="resistancePenalty"/.test(main)) {
+    return main.replace(/<Input\b[^>]*\bname="resistancePenalty"[^>]*>/, (tag) => tag.replace(/(\bnumber=")-?\d+/, `$1${-penalty}`));
+  }
+  const input = `<Input name="resistancePenalty" number="${-penalty}"/>`;
+  if (/<ConfigSet\b[^>]*\/>/.test(main)) {
+    return main.replace(/<ConfigSet\b([^>]*)\/>/, `<ConfigSet$1>${input}</ConfigSet>`);
+  }
+  if (/<\/ConfigSet>/.test(main)) {
+    return main.replace(/<\/ConfigSet>/, `${input}</ConfigSet>`);
+  }
+  if (/<Config\b[^>]*\/>/.test(main)) {
+    return main.replace(/<Config\b([^>]*)\/>/, `<Config$1>${input}</Config>`);
+  }
+  if (/<\/Config>/.test(main)) {
+    return main.replace(/<\/Config>/, `${input}</Config>`);
+  }
+  return main.replace(
+    /<\/PathOfBuilding2>/,
+    `<Config activeConfigSet="1"><ConfigSet id="1" title="Default">${input}</ConfigSet></Config>\n</PathOfBuilding2>`,
+  );
 }

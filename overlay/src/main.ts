@@ -34,6 +34,7 @@ import {
 import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./foreground";
 import { GearEngine } from "./gearEngine";
 import { TIPS, notablesOf, readPiece, tipFor, xmlFor, type PieceTables, type Tip } from "./gearTry";
+import { waystoneStashFilter } from "./waystoneCheck";
 import { SYNC_EVERY_MS, WEB_CHARACTER_URL, WEB_FROM_POB_URL, WEB_SYNC_URL, WITH_BUILD, pasteProblem, pasteProblemText } from "./paste";
 import { keepInside } from "./place";
 import {
@@ -1328,8 +1329,8 @@ async function tryItemNow(): Promise<void> {
   }
   if (!current()) return;
   const tables = getGearTables();
-  const piece = readPiece(text, tables);
-  if ("tip" in piece) return showTip(piece.tip, 4000);
+  const piece = readPiece(text, tables, linkedNow()?.link ?? null);
+  if ("tip" in piece) return showTip(piece.tip, piece.tip.lines.length > 0 ? TIP_MS : 4000);
 
   // Quien trajo su personaje con un overlay de antes aún no tiene la build: se pide ahora.
   if (!builds()[linkKey()] && linkedNow()?.link.sync) {
@@ -1550,6 +1551,13 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return updateSettings(sanitizeSettings({ ...s, gearKey: value }));
     case "pieza-habilidad":
       return nextGearSkill();
+    case "copiar-filtro-piedras": {
+      const filter = waystoneStashFilter(s.craftLang === "en" ? "en" : "es");
+      if (!CAPTURE) clipboard.writeText(filter);
+      say("Filtro copiado: pégalo en el buscador del alijo.");
+      render();
+      return;
+    }
     // Las flechas de la cabecera: lo mismo que Re Pág y Av Pág.
     case "paso-atras":
       return hand({ do: "move", delta: -1, mode: saved.settings.route });
