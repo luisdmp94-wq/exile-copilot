@@ -35,9 +35,36 @@
       .aviso.igual {
         border-left-color: #d9b45a;
       }
+      .cabecera-aviso {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
       .titulo {
+        flex: 1 1 auto;
+        min-width: 0;
         font-size: 15px;
         font-weight: 650;
+      }
+      .cerrar {
+        flex: 0 0 auto;
+        width: 20px;
+        height: 20px;
+        margin: -1px -4px 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #a9adb5;
+        font-size: 12px;
+        line-height: 20px;
+        text-align: center;
+        cursor: pointer;
+        outline: none;
+      }
+      .cerrar:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
       }
       .mejor .titulo {
         color: #7ddc8c;
@@ -92,7 +119,10 @@
   </head>
   <body>
     <div class="aviso" id="aviso">
-      <div class="titulo" id="titulo"></div>
+      <div class="cabecera-aviso">
+        <div class="titulo" id="titulo"></div>
+        <button type="button" class="cerrar" id="cerrar" data-raton title="Cerrar">✕</button>
+      </div>
       <div class="piezas" id="piezas"></div>
       <ul id="lineas"></ul>
       <div class="pista" id="pista"></div>

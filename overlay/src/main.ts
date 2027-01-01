@@ -1259,7 +1259,10 @@ const TIP_CAPTURE = process.env.VENTANITA_CAPTURA_AVISO;
 function hideTip(): void {
   if (tipTimer) clearTimeout(tipTimer);
   tipTimer = null;
-  if (tipWin && !tipWin.isDestroyed() && tipWin.isVisible()) tipWin.hide();
+  if (tipWin && !tipWin.isDestroyed()) {
+    tipWin.setIgnoreMouseEvents(true);
+    if (tipWin.isVisible()) tipWin.hide();
+  }
 }
 
 async function showTip(tip: Tip, ms = TIP_MS): Promise<void> {
@@ -1278,9 +1281,9 @@ async function showTip(tip: Tip, ms = TIP_MS): Promise<void> {
       focusable: false,
       hasShadow: false,
       show: false,
-      webPreferences: { contextIsolation: true, sandbox: true },
+      webPreferences: { preload: join(__dirname, "tipPreload.cjs"), contextIsolation: true, sandbox: true },
     });
-    // Nunca coge clics ni pide a Windows los movimientos del ratón: es solo un cartel.
+    // Solo la ✕ coge el ratón; el resto del cartel deja pasar los clics al juego.
     tipWin.setIgnoreMouseEvents(true);
     await tipWin.loadFile(join(__dirname, "tip.html"));
   }
@@ -1291,13 +1294,14 @@ async function showTip(tip: Tip, ms = TIP_MS): Promise<void> {
   // Junto al cursor, abajo a la derecha, y siempre entero dentro de la pantalla.
   const spot = CAPTURE ? { x: -4000, y: -3000 } : keepInside({ x: tipAt.x + 26, y: tipAt.y + 26, ...box }, screen.getDisplayNearestPoint(tipAt).bounds);
   target.setBounds({ ...spot, ...box });
+  target.setIgnoreMouseEvents(true, { forward: !CAPTURE });
   target.showInactive();
   target.setAlwaysOnTop(true, "screen-saver");
   if (tipTimer) clearTimeout(tipTimer);
   tipTimer = setTimeout(hideTip, ms);
   if (TIP_CAPTURE) {
     // Solo en las pruebas. Recién movida, la ventana a veces no se deja capturar: se reintenta.
-    writeFileSync(`${TIP_CAPTURE}.json`, JSON.stringify({ tip, bounds: target.getBounds(), enginePid: gearEngine.pid ?? null }));
+    writeFileSync(`${TIP_CAPTURE}.json`, JSON.stringify({ tip, bounds: target.getBounds(), visible: target.isVisible(), enginePid: gearEngine.pid ?? null }));
     for (let attempt = 0; attempt < 4; attempt += 1) {
       await pause(300);
       try {
@@ -1309,6 +1313,17 @@ async function showTip(tip: Tip, ms = TIP_MS): Promise<void> {
     }
   }
 }
+
+ipcMain.on("aviso-raton", (_event, over: unknown) => {
+  if (!tipWin || tipWin.isDestroyed() || !tipWin.isVisible()) return;
+  if (over === true) tipWin.setIgnoreMouseEvents(false);
+  else tipWin.setIgnoreMouseEvents(true, { forward: !CAPTURE });
+});
+
+ipcMain.on("aviso-cerrar", () => {
+  gearTurn += 1;
+  hideTip();
+});
 
 /** Cuenta las veces que se pulsa: si llega otra mientras se mide, solo se enseña la última. */
 let gearTurn = 0;
@@ -1666,6 +1681,9 @@ async function runTestActions(list: string): Promise<void> {
     if (action === "pegar") await pasteCharacter();
     if (action === "craft") await inspectItemNow(false);
     if (action === "pieza") await tryItemNow();
+    if (action === "cerrar-pieza") {
+      if (tipWin && !tipWin.isDestroyed()) await tipWin.webContents.executeJavaScript('document.getElementById("cerrar")?.click()');
+    }
     if (action === "habilidad") nextGearSkill();
     if (action.startsWith("craft-idioma:")) {
       craftSession = applyCraftSessionAction(craftSession, "idioma", action.slice(13), getCraftCatalog(), saved.settings.craftLang);
@@ -1824,7 +1842,7 @@ void takeOver().then((mine) => {
           const image = await win!.webContents.capturePage();
           writeFileSync(capture, image.toPNG());
           // Junto a la imagen, dónde está y cuánto mide la ventana de verdad.
-          writeFileSync(`${capture}.json`, JSON.stringify({ bounds: win!.getBounds(), place, dragging: dragging !== null, replaying, ...trace, installed: app.isPackaged, version: app.getVersion(), update: updateStatus, foreground: readForeground !== null }));
+          writeFileSync(`${capture}.json`, JSON.stringify({ bounds: win!.getBounds(), place, dragging: dragging !== null, replaying, tipVisible: tipWin ? !tipWin.isDestroyed() && tipWin.isVisible() : false, ...trace, installed: app.isPackaged, version: app.getVersion(), update: updateStatus, foreground: readForeground !== null }));
           const craftCapture = process.env.VENTANITA_CAPTURA_INSPECTOR;
           if (craftCapture && craftWin && !craftWin.isDestroyed()) {
             const craftImg = await craftWin.webContents.capturePage();

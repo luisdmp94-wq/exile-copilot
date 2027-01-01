@@ -17,6 +17,7 @@ await build({ ...common, entryPoints: [join(here, "src/craftPreload.ts")], outfi
 await build({ ...common, entryPoints: [join(here, "src/craftRenderer.ts")], outfile: join(out, "craftRenderer.js"), platform: "browser", format: "iife" });
 // Path of Building para medir piezas (Alt+A): el proceso aparte, su motor y las tablas del español al inglés.
 await build({ ...common, entryPoints: [join(here, "src/gearWorker.ts")], outfile: join(out, "gearWorker.cjs"), platform: "node", format: "cjs", loader: { ".lua": "text" } });
+await build({ ...common, entryPoints: [join(here, "src/tipPreload.ts")], outfile: join(out, "tipPreload.cjs"), platform: "node", format: "cjs", external: ["electron"] });
 await build({ ...common, entryPoints: [join(here, "src/tipPage.ts")], outfile: join(out, "tip.js"), platform: "browser", format: "iife" });
 copyFileSync(join(here, "src/tip.html"), join(out, "tip.html"));
 const pob = join(out, "pob");

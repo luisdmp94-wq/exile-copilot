@@ -107,7 +107,9 @@ guía de los actos 1 a 6 (las guías de `src/guides`).
 > tienes el botón «Filtro alijo piedras guía» para copiar el filtro listo para
 > pegar, y en equipo avisa sin verde si aún no puedes ponértela o si baja el
 > colchón de resistencia por encima del tope (y aplica la penalización del acto
-> aunque el código de PoB2 no la traiga). No mide
+> aunque el código de PoB2 no la traiga). **Desde la 0.1.36 (01-01-2027)**, el
+> cartelito de `Alt+A` incluye un botón `✕` arriba a la derecha para cerrarlo al
+> instante sin robar foco al juego (el resto sigue dejando pasar clics). No mide
 > frascos ni amuletos de carga, y no sabe si cambiaste de equipo hasta que se
 > actualiza el personaje. Para probarlo: `VENTANITA_PIEZA=<archivo con la
 > pieza>`, `VENTANITA_CAPTURA_AVISO=<png>` y las acciones `pieza` y `habilidad`.
