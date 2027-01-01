@@ -398,4 +398,62 @@ Sin identificar`;
     expect(safeTextEs).toContain("caos extra");
     expect(safeTextEs).toContain("recuperación de vida y escudo");
   });
+
+  it("reconoce la piedra guía real de la captura y variantes con «Rocas guía» o palabras de arma", () => {
+    const screenshotWaystone = `Clase de objeto: Piedras guía
+Rareza: Mágico
+Piedra guía (Grado 3) de asfixia
+--------
+Nivel de los monstruos: 67
+Resurrecciones disponibles: 4
+Rareza de objetos: +15%
+Efectividad de los monstruos: +13%
+Probabilidad de que caigan piedras guía: +30%
+--------
+Los monstruos tienen un 5% de probabilidad de aplicar sangrado al impactar
+Los jugadores tienen un 23% menos de velocidad de recuperación de vida y escudo de energía
+--------
+Se puede colocar en un artefacto de mapas para entrar en un mapa. Las rocas guía solo se pueden usar una vez.`;
+    const readShot = readPiece(screenshotWaystone, tables, null);
+    expect("tip" in readShot).toBe(true);
+    if ("tip" in readShot) {
+      expect(readShot.tip).toMatchObject({
+        tone: "igual",
+        title: "⚠ Piedra guía dura",
+        subtitle: "Piedra guía · Grado 3",
+      });
+      expect(readShot.tip.lines).toEqual([
+        { text: "−23 % de recuperación de vida y escudo", tone: "baja" },
+        { text: "Los monstruos aplican sangrado al golpear", tone: "neutro" },
+      ]);
+    }
+
+    const rocasVariant = `Clase de objeto: Rocas guía
+Rareza: Mágico
+Roca guía (Grado 6)
+--------
+Grado de la piedra guía: 6
+--------
+Los monstruos están blindados`;
+    const readRocas = readPiece(rocasVariant, tables, null);
+    expect("tip" in readRocas && readRocas.tip).toMatchObject({
+      tone: "mejor",
+      title: "▲ Piedra guía segura",
+      subtitle: "Piedra guía · Grado 6",
+    });
+
+    const weaponWordName = `Clase de objeto: Rocas guía
+Rareza: Mágico
+Piedra guía (Grado 5) de la espada
+--------
+Resurrecciones disponibles: 4
+--------
+Los monstruos están evasivos`;
+    const readWord = readPiece(weaponWordName, tables, null);
+    expect("tip" in readWord && readWord.tip).toMatchObject({
+      tone: "mejor",
+      title: "▲ Piedra guía segura",
+      subtitle: "Piedra guía · Grado 5",
+    });
+  });
 });

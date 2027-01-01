@@ -9,8 +9,11 @@ import type { Item } from "../../shared/domain";
 import type { OverlayLink } from "../../shared/overlayLink";
 import type { Tip, TipLine } from "./gearTry";
 
-const WAYSTONE_CLASS_RE = /^(?:piedras?\s+gu[ií]a|waystones?)$/i;
-const WAYSTONE_NAME_RE = /\b(?:piedra\s+gu[ií]a|waystone)\b/i;
+const WAYSTONE_CLASS_RE = /^(?:(?:piedras?|rocas?)\s+gu[ií]a|waystones?|mapas?|maps?)$/i;
+const WAYSTONE_NAME_RE = /\b(?:piedra|roca)\s+gu[ií]a\b|\bwaystone\b/i;
+const WAYSTONE_BODY_RE =
+  /^(?:grado de la piedra gu[ií]a|waystone tier|resurrecciones disponibles|revives available|probabilidad de que caigan piedras gu[ií]a|waystone drop chance)\s*:/im;
+const WAYSTONE_FOOTER_RE = /(?:rocas?|piedras?)\s+gu[ií]a\s+solo\s+se\s+pueden\s+usar|can be used in a map device/i;
 
 const WAYSTONE_TIER_RES = [
   /^(?:grado de la piedra gu[ií]a|waystone tier)\s*:\s*(\d+)/im,
@@ -20,11 +23,10 @@ const WAYSTONE_TIER_RES = [
 /** ¿La pieza copiada es una piedra guía (mapa)? */
 export function isWaystoneItem(text: string, item: Item): boolean {
   if (item.itemClass && WAYSTONE_CLASS_RE.test(item.itemClass.trim())) return true;
-  if (item.slot === "other") {
-    if (WAYSTONE_NAME_RE.test(item.baseType) || WAYSTONE_NAME_RE.test(item.name)) return true;
-    const head = text.split(/^-{8,}$/m, 1)[0] ?? "";
-    if (WAYSTONE_NAME_RE.test(head)) return true;
-  }
+  if (WAYSTONE_NAME_RE.test(item.baseType) || WAYSTONE_NAME_RE.test(item.name)) return true;
+  const head = text.split(/^-{8,}$/m, 1)[0] ?? "";
+  if (WAYSTONE_NAME_RE.test(head)) return true;
+  if (WAYSTONE_BODY_RE.test(text) || WAYSTONE_FOOTER_RE.test(text)) return true;
   return false;
 }
 

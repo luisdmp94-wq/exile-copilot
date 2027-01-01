@@ -1142,7 +1142,7 @@ async function inspectItemNow(fromShortcut: boolean): Promise<void> {
       text = readFileSync(testItemFile, "utf8");
     } else {
       if (fromShortcut && !CAPTURE && gameInFront()) {
-        await itemCopier?.copyHoveredItem(140);
+        await itemCopier?.copyHoveredItem(220);
       }
       text = await clipboard.readText();
     }
@@ -1338,7 +1338,7 @@ async function tryItemNow(): Promise<void> {
     // Solo para pruebas: la pieza viene de un archivo, para no tocar el portapapeles ni el teclado del jugador.
     const testFile = process.env.VENTANITA_PIEZA;
     if (testFile) text = readFileSync(testFile, "utf8");
-    else if (!CAPTURE && gameInFront() && (await itemCopier?.copyHoveredItem(140))) text = await clipboard.readText();
+    else if (!CAPTURE && gameInFront() && (await itemCopier?.copyHoveredItem(220))) text = await clipboard.readText();
   } catch {
     text = "";
   }

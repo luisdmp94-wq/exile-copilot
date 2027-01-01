@@ -49,6 +49,7 @@ export function createInGameItemCopier(): InGameItemCopier | null {
     const user32 = koffi.load("user32.dll");
 
     const GetClipboardSequenceNumber = user32.func("uint32 __stdcall GetClipboardSequenceNumber()");
+    const MapVirtualKeyW = user32.func("uint32 __stdcall MapVirtualKeyW(uint32 uCode, uint32 uMapType)");
 
     const MOUSEINPUT = koffi.struct("CRAFT_MOUSEINPUT", {
       dx: "int32",
@@ -79,10 +80,12 @@ export function createInGameItemCopier(): InGameItemCopier | null {
 
     const INPUT_KEYBOARD = 1;
     const KEYEVENTF_KEYUP = 0x0002;
-    const VK_CONTROL = 0x11;
-    const VK_MENU = 0x12; // Alt
+    const VK_LSHIFT = 0xA0;
+    const VK_RSHIFT = 0xA1;
     const VK_LCONTROL = 0xA2;
+    const VK_RCONTROL = 0xA3;
     const VK_LMENU = 0xA4;
+    const VK_RMENU = 0xA5;
     const VK_C = 0x43;
 
     const keyEvent = (wVk: number, up: boolean) => ({
@@ -90,7 +93,7 @@ export function createInGameItemCopier(): InGameItemCopier | null {
       u: {
         ki: {
           wVk,
-          wScan: 0,
+          wScan: Number(MapVirtualKeyW(wVk, 0)),
           dwFlags: up ? KEYEVENTF_KEYUP : 0,
           time: 0,
           dwExtraInfo: 0,
@@ -98,29 +101,50 @@ export function createInGameItemCopier(): InGameItemCopier | null {
       },
     });
 
+    const sendKeys = (events: ReturnType<typeof keyEvent>[]) =>
+      Number(SendInput(events.length, events, inputSize)) > 0;
+
+    const waitForClipboardChange = async (before: number, timeoutMs: number): Promise<boolean> => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        await wait(12);
+        if (Number(GetClipboardSequenceNumber()) !== before) return true;
+      }
+      return Number(GetClipboardSequenceNumber()) !== before;
+    };
+
+    const tryChord = async (withAlt: boolean, timeoutMs: number): Promise<boolean> => {
+      const before = Number(GetClipboardSequenceNumber());
+      // Soltamos modificadores previos y esperamos un instante para que PoE2 procese
+      // el estado limpio aunque el jugador mantenga Alt al pulsar Alt+A.
+      sendKeys([
+        keyEvent(VK_LMENU, true),
+        keyEvent(VK_RMENU, true),
+        keyEvent(VK_LCONTROL, true),
+        keyEvent(VK_RCONTROL, true),
+        keyEvent(VK_LSHIFT, true),
+        keyEvent(VK_RSHIFT, true),
+      ]);
+      await wait(25);
+      const down = withAlt ? [keyEvent(VK_LCONTROL, false), keyEvent(VK_LMENU, false)] : [keyEvent(VK_LCONTROL, false)];
+      const up = withAlt ? [keyEvent(VK_LMENU, true), keyEvent(VK_LCONTROL, true)] : [keyEvent(VK_LCONTROL, true)];
+      if (!sendKeys(down)) return false;
+      await wait(15);
+      const pressed = sendKeys([keyEvent(VK_C, false)]);
+      await wait(15);
+      sendKeys([keyEvent(VK_C, true)]);
+      await wait(15);
+      sendKeys(up);
+      if (!pressed) return false;
+      return waitForClipboardChange(before, timeoutMs);
+    };
+
     return {
       clipboardSequence: () => Number(GetClipboardSequenceNumber()),
-      copyHoveredItem: async (timeoutMs = 140) => {
-        const before = Number(GetClipboardSequenceNumber());
-        // Soltamos modificadores previos y mandamos Ctrl+Alt+C limpio (texto avanzado con Grado/Tier).
-        const batch = [
-          keyEvent(VK_MENU, true),
-          keyEvent(VK_CONTROL, true),
-          keyEvent(VK_LCONTROL, false),
-          keyEvent(VK_LMENU, false),
-          keyEvent(VK_C, false),
-          keyEvent(VK_C, true),
-          keyEvent(VK_LMENU, true),
-          keyEvent(VK_LCONTROL, true),
-        ];
-        const sent = Number(SendInput(batch.length, batch, inputSize));
-        if (sent === 0) return false;
-        const deadline = Date.now() + timeoutMs;
-        while (Date.now() < deadline) {
-          await wait(12);
-          if (Number(GetClipboardSequenceNumber()) !== before) return true;
-        }
-        return Number(GetClipboardSequenceNumber()) !== before;
+      copyHoveredItem: async (timeoutMs = 220) => {
+        if (await tryChord(true, timeoutMs)) return true;
+        // Respaldo: si PoE2 ignoró Ctrl+Alt+C mientras el jugador soltaba Alt, probamos Ctrl+C.
+        return tryChord(false, timeoutMs);
       },
     };
   } catch {
