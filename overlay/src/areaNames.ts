@@ -1,7 +1,7 @@
 /**
  * Nombre en español de cada zona de la campaña del overlay.
  * GENERADO por `npx tsx scripts/refresh-overlay-area-names.ts` desde los
- * archivos del juego 1.0.0.3. No editar a mano.
+ * archivos del juego 1.0.1.2.3. No editar a mano.
  */
 export const AREA_NAMES: Record<string, string> = {
   "G1_1": "La orilla del río",

@@ -1,11 +1,11 @@
 // GENERADO por overlay/scripts/refresh-game-data.mts (npm run datos, en overlay/). No editar a mano.
 // Las misiones del atlas de overlay/src/atlasTexts.ts.
-// Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10.
+// Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.1.2.3.
 import type { AtlasData } from "../gameData";
 
 export const ATLAS_DATA: AtlasData = {
-  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 0.5.5.10",
-  "patch": "0.5.5.10",
+  "source": "Archivos del juego (servidores de actualización de Grinding Gear Games), versión 1.0.1.2.3",
+  "patch": "1.0.1.2.3",
   "quests": [
     {
       "id": "EndgameQuestInvestigateTower",
@@ -15,10 +15,6 @@ export const ATLAS_DATA: AtlasData = {
         "name": "Entrada antigua"
       },
       "places": [
-        {
-          "code": "G4_town",
-          "name": "Marca del rey"
-        },
         {
           "code": "G_Endgame_Town",
           "name": "El refugio del zigurat"
