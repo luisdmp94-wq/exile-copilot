@@ -17,9 +17,13 @@
  */
 import { normalizeQuestion } from "../../shared/mentorIntent.js";
 import { foldedMentorAnswer } from "../../shared/mentorAnswerText.js";
+import type { CharacterProfile } from "../../shared/domain.js";
 import type { AdviceLang } from "../../shared/supportGemAdvice.js";
 import type { MentorAnswerAction } from "../../shared/mentorQuery.js";
 import { looksLikePastedPobCode } from "../../shared/pobCodeDetect.js";
+import { isRetiredSupport, RETIRED_SUPPORTS_1_0, retiredSupportFate } from "../../shared/retiredSupports.js";
+import { isVisitorProfile } from "../../shared/visitorProfile.js";
+import { localizeSkill, localizeSupport } from "../advice/gemLocale.js";
 import type { GemKnowledge } from "./gemQuestion.js";
 import { loadItemModPool, type ItemModPool } from "./itemModPool.js";
 
@@ -51,18 +55,23 @@ const SHOW_VERBS =
 const SHOW_PRONOUN_VERBS =
   "(?:ensen\\w*|muestr\\w*|mostrar\\w*|meto|meter\\w*|mete|cargo|cargar\\w*|carga|subo|subir\\w*|importo|importar\\w*|paso|pasar\\w*|pongo|poner\\w*|anado|anadir\\w*|agrego|agregar\\w*|copio(?: y pego)?|copiar(?: y pegar)?)";
 const SHOW_TARGETS_ES =
-  "(?:personaje|pj|build|char|character|pob2?|codigo(?: de pob2?)?|(?:nivel|lvl|level) ?\\d+|bruja|hechicera|guerrero|monje|mercenario|exploradora|cazadora|druida|duelista|sombra)";
+  "(?:personaje|pj|build|char|char(?:ac|ca|ach|c)ter|pob2?|codigo(?: de pob2?)?|(?:nivel|lvl|level) ?\\d+|bruja|hechicera|guerrero|monje|mercenario|exploradora|cazadora|druida|duelista|sombra)";
 const SHOW_VERBS_EN =
   "(?:show|load|import|add|upload|enter|put in|give you|share|copy(?: (?:and )?paste)?|paste)";
 const SHOW_TARGETS_EN =
-  "(?:character|build|char|pob2?(?: code)?|code|(?:lvl|level|lv) ?\\d+|witch|sorceress|warrior|monk|mercenary|ranger|huntress|druid|duelist|shadow)";
+  "(?:char(?:ac|ca|ach|c)ter|build|char|pob2?(?: code)?|code|(?:lvl|level|lv) ?\\d+|witch|sorceress|warrior|monk|mercenary|ranger|huntress|druid|duelist|shadow)";
 const SHOW_CHARACTER: RegExp[] = [
   // «¿cómo enseño el personaje?», «¿dónde meto mi build?», «¿cómo copio y pego mi nivel 70?»
   new RegExp(`^(?:y )?(?:como|donde|por donde) (?:(?:te|le|se) )?(?:puedo )?${SHOW_VERBS} (?:(?:a )?(?:el|mi|un|tu) )?${SHOW_TARGETS_ES}\\b`),
+  // «¿puedo importar mi personaje aquí?», «¿se puede cargar mi build?»
+  new RegExp(`^(?:se puede|puedo) ${SHOW_VERBS} (?:(?:a )?(?:el|mi|un|tu) )?${SHOW_TARGETS_ES}\\b`),
   // «¿cómo lo enseño?»: en la web, «lo» es el personaje («Enséñame tu personaje»).
   new RegExp(`^(?:y )?(?:como|donde) (?:(?:te|se) )?(?:lo|la) (?:puedo )?${SHOW_PRONOUN_VERBS}$`),
   // «how do i copy paste my lvl 70», «where do i paste my pob2 code»
   new RegExp(`^(?:how|where) (?:do|can|should) i ${SHOW_VERBS_EN} (?:you )?(?:(?:my|a|the) )?${SHOW_TARGETS_EN}\\b`),
+  // «can i import my charcater into this site?», «is there a way to load my build?»
+  new RegExp(`^(?:can|could|may) i ${SHOW_VERBS_EN} (?:you )?(?:(?:my|a|the) )?${SHOW_TARGETS_EN}\\b`),
+  new RegExp(`^(?:is it possible to|is there a way to) ${SHOW_VERBS_EN} (?:(?:my|a|the) )?${SHOW_TARGETS_EN}\\b`),
   /^how (?:do|can|should) i (?:show|load|import|add|upload|share|copy(?: (?:and )?paste)?|paste) (?:it|that)$/,
 ];
 
@@ -91,6 +100,163 @@ export function answerShowCharacterQuestion(normalizedQuestion: string, lang: Ad
         "• Con tu código de Path of Building 2: puedes pegarlo directamente en esta caja o abrir el botón de abajo (trae equipo, árbol y habilidades).",
         "El juego solo copia piezas sueltas (Ctrl+Alt+C), no el personaje entero. Elige uno con los botones de abajo.",
       ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// «Have you got my character settings?» / «¿Tienes mi personaje cargado?»
+// ---------------------------------------------------------------------------
+
+const HAS_CHARACTER_PATTERNS: readonly RegExp[] = [
+  /^(?:have you got|do you have|can you see|do you see|did you get|did you load|are you seeing|are you using) (?:my )?(?:char(?:ac|ca|ach|c)ter|char|build|profile|pob2?)(?: (?:settings|data|info|stats|gear|sheet|details))?(?: (?:loaded|saved|yet|right now|now))?$/,
+  /^(?:tienes|ves|puedes ver|has cargado|cargaste|te llega|usas) (?:los datos de |la configuracion de |los ajustes de )?(?:mi )?(?:personaje|pj|build|perfil|pob2?)(?: (?:cargado|guardado|ya|ahora|ahora mismo))?$/,
+];
+
+export function answerHasCharacterQuestion(
+  normalizedQuestion: string,
+  profile: CharacterProfile,
+  lang: AdviceLang,
+): { answer: string; actions?: readonly MentorAnswerAction[] } | null {
+  if (!HAS_CHARACTER_PATTERNS.some((pattern) => pattern.test(normalizedQuestion))) return null;
+  const en = lang === "en";
+  if (isVisitorProfile(profile)) {
+    return {
+      answer: en
+        ? [
+            "No, I don't have a character loaded yet. Three ways to show me yours:",
+            "• By hand, in a minute: class, level and skills.",
+            "• With a screenshot: paste the character sheet (C key) or the skills window.",
+            "• With your Path of Building 2 code: paste it right into this box or use the button below.",
+          ].join("\n")
+        : [
+            "No, todavía no tengo ningún personaje cargado. Tienes tres formas de enseñarme el tuyo:",
+            "• A mano, en un minuto: clase, nivel y habilidades.",
+            "• Con una captura: pega la hoja del personaje (tecla C) o la ventana de habilidades.",
+            "• Con tu código de Path of Building 2: pégalo directamente en esta caja o usa el botón de abajo.",
+          ].join("\n"),
+      actions: SHOW_CHARACTER_ACTIONS,
+    };
+  }
+  const hasLevel = profile.level > 0 && profile.levelSource !== "placeholder";
+  const whoParts = [
+    profile.name?.trim() || null,
+    profile.ascendancy?.trim() || profile.characterClass?.trim() || null,
+    hasLevel ? (en ? `level ${profile.level}` : `nivel ${profile.level}`) : null,
+  ].filter((part): part is string => part !== null);
+  const who = whoParts.length > 0 ? whoParts.join(", ") : en ? "your character" : "tu personaje";
+  const counts = en
+    ? `${profile.skills.length} skills, ${profile.items.length} gear pieces and ${profile.passives.allocated.length} passive nodes`
+    : `${profile.skills.length} habilidades, ${profile.items.length} piezas de equipo y ${profile.passives.allocated.length} nodos del árbol`;
+  return {
+    answer: en
+      ? `Yes, I have your character loaded: ${who} (${counts}). I don't read PoE2 live, so if you changed anything in-game, update it under “Your character”.`
+      : `Sí, tengo tu personaje cargado: ${who} (${counts}). No leo PoE2 en directo, así que si cambiaste algo en el juego, actualízalo en «Tu personaje».`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// «bloodlust non esiste» / «no encuentro bloodlust» / gemas retiradas
+// ---------------------------------------------------------------------------
+
+const MISSING_GEM_SUFFIX_RE =
+  /^(.+?) (?:non esiste|no existe|doesnt exist|does not exist|doesn t exist|is gone|is missing|was removed|not found|not in (?:the )?game|no esta|no sale|no aparece|ya no existe|ya no esta)$/;
+const MISSING_GEM_PREFIX_RE =
+  /^(?:no encuentro|donde esta|donde consigo|donde sale|por que no esta|por que no sale|por que no aparece|por que no encuentro|i cant find|i can t find|cant find|can t find|cannot find|where is|why isnt|why isn t|why is) (.+?)(?: in (?:the )?game| en el juego| anymore| ya| not in (?:the )?game| missing| gone)?$/;
+const MISSING_GEM_ARTICLES = /^(?:(?:the|a|an|la|el|las|los|un|una)\s+)+/;
+const MISSING_GEM_WORDS = /^(?:(?:gems?|supports?|skills?|gemas?|asistencias?|habilidad(?:es)?)\s+(?:de\s+)?)+/;
+const gemKey = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+function extractMissingGemName(normalizedQuestion: string): string | null {
+  const match = MISSING_GEM_SUFFIX_RE.exec(normalizedQuestion) ?? MISSING_GEM_PREFIX_RE.exec(normalizedQuestion);
+  if (!match?.[1]) return null;
+  const cleaned = match[1]
+    .trim()
+    .replace(MISSING_GEM_ARTICLES, "")
+    .replace(MISSING_GEM_WORDS, "")
+    .replace(MISSING_GEM_ARTICLES, "")
+    .trim();
+  if (!cleaned || cleaned.split(" ").length > 5) return null;
+  return cleaned;
+}
+
+export function answerGemMissingQuestion(gems: GemKnowledge | null, rawQuestion: string, lang: AdviceLang): string | null {
+  const normalized = normalizeQuestion(rawQuestion);
+  const candidate = extractMissingGemName(normalized);
+  if (!candidate) return null;
+  const en = lang === "en";
+
+  // 1) ¿Es una asistencia retirada oficialmente en la 1.0?
+  if (isRetiredSupport(candidate)) {
+    const wantedKey = gemKey(candidate);
+    const group = RETIRED_SUPPORTS_1_0.find((entry) => entry.names.some((name) => gemKey(name) === wantedKey));
+    const displayName = group?.names.find((name) => gemKey(name) === wantedKey) ?? candidate;
+    const fate = retiredSupportFate(candidate);
+    const fateNote =
+      fate === "elemental-penetration"
+        ? en
+          ? " Existing copies were converted into Elemental Penetration Support."
+          : " Las copias que ya existían se convirtieron en la nueva asistencia de penetración elemental (Elemental Penetration)."
+        : fate === "break-endurance"
+          ? en
+            ? " Existing copies now grant the same benefit as Break Endurance."
+            : " Las copias que ya existían dan ahora el mismo efecto que Break Endurance."
+          : fate === "deleted"
+            ? en
+              ? " Existing copies are deleted on login."
+              : " Las copias existentes se borran al entrar al juego."
+            : "";
+    const lead = en
+      ? `${displayName} can no longer be obtained since update 1.0.${fateNote}`
+      : `${displayName} ya no se puede conseguir desde la actualización 1.0.${fateNote}`;
+    const detail = [
+      group ? (en ? `Official 1.0 note: “${group.quote}”` : `Nota oficial 1.0: «${group.quote}»`) : null,
+      en ? "Source: official Path of Exile 2 1.0 patch notes. No AI." : "Fuente: notas oficiales del parche 1.0 de Path of Exile 2. Sin IA.",
+    ].filter((line): line is string => line !== null);
+    return foldedMentorAnswer(lead, detail.join("\n"), lang);
+  }
+
+  // 2) ¿Existe en el catálogo de gemas del juego?
+  if (!gems) return null;
+  const catalog = [
+    ...gems.data.supports.map((support) => ({ gem: support, support: true as const })),
+    ...gems.data.skills.map((skill) => ({ gem: skill, support: false as const })),
+  ];
+  const entry = catalog.find((item) => {
+    const english = item.support
+      ? localizeSupport(item.gem, "en", gems.locale).name
+      : localizeSkill(item.gem, "en", gems.locale).name;
+    return [item.gem.name, english].map(normalizeQuestion).includes(candidate);
+  });
+  if (!entry) return null;
+
+  const localized = entry.support ? localizeSupport(entry.gem, lang, gems.locale) : localizeSkill(entry.gem, lang, gems.locale);
+  const englishName = entry.support
+    ? localizeSupport(entry.gem, "en", gems.locale).name
+    : localizeSkill(entry.gem, "en", gems.locale).name;
+  const sharesSpanishName = !en && catalog.filter((item) => item.gem.name === entry.gem.name).length > 1;
+  const shownName = sharesSpanishName && englishName !== localized.name ? `${localized.name} (${englishName})` : localized.name;
+  const gradeLabel = entry.gem.grade !== null ? ROMAN[entry.gem.grade] ?? String(entry.gem.grade) : null;
+  const kind = entry.support
+    ? en
+      ? `a support gem${gradeLabel ? ` (tier ${gradeLabel})` : ""}`
+      : `una gema de asistencia${gradeLabel ? ` (grado ${gradeLabel})` : ""}`
+    : en
+      ? "a skill gem"
+      : "una gema de habilidad";
+  const lead = en
+    ? `${shownName} is in the game's files as ${kind}. ${localized.description}`
+    : `${shownName} aparece en los archivos del juego como ${kind}. ${localized.description}`;
+  const detail = en
+    ? [
+        `• In the gem-cutting screen, uncheck the “Recommended” filter at the bottom to see all gems and check that your uncut gem is at least the required tier${gradeLabel ? ` (${gradeLabel})` : ""}.`,
+        "• Some gems present in the game files don't have a direct engraving source in this patch, and I can't confirm from the files alone whether it can be cut right now.",
+        "Source: the game's gem files. No AI.",
+      ].join("\n")
+    : [
+        `• En la pantalla de tallado, desmarca el filtro «Recomendadas» abajo para ver todas las gemas y revisa que tu gema sin tallar llegue al grado mínimo${gradeLabel ? ` (${gradeLabel})` : ""}.`,
+        "• Algunas gemas que están en los archivos del juego no tienen forma de tallado directa en este parche, y desde los archivos no puedo confirmar si se puede tallar ahora mismo.",
+        "Fuente: los archivos de gemas del juego. Sin IA.",
+      ].join("\n");
+  return foldedMentorAnswer(lead, detail, lang);
 }
 
 // ---------------------------------------------------------------------------
