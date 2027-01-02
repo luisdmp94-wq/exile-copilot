@@ -15,6 +15,8 @@ interface OverlayState {
   /** El personaje al que se le apunta la partida, si el registro ya lo ha nombrado. */
   character: string | null;
   problem: string | null;
+  /** Una tecla que ya usa otro programa. Se dice, pero no tapa nada: lo demás sigue funcionando. */
+  keyProblem: string | null;
   /** El repaso de Client.txt en marcha, del 0 al 100; null si ya acabó. */
   replaying: number | null;
   /** La versión de la ventanita, si es la instalada, y la nueva que espera a que se cierre. */
@@ -543,7 +545,7 @@ function draw(state: OverlayState): void {
         ? `Te dejaste en el ${stageName(view.leftBehind.act).toLowerCase()}: ${view.leftBehind.items.map((item) => `${item.zone} (${item.reward})`).join(", ")}.`
         : !outside && view.level === "muy-bajo" && view.areaLevel !== null && view.charLevel !== null
           ? `Vas ${view.areaLevel - view.charLevel} niveles por debajo de la zona: sube alguno antes del jefe.`
-          : null;
+          : state.keyProblem;
   const leftBehindShown = Boolean(view.leftBehind) && settings.leftNotice && !state.problem && !replayText && !state.waitingForGame;
   byId("aviso-texto").textContent = notice ?? "";
   byId("aviso").hidden = !notice;
@@ -729,9 +731,10 @@ function draw(state: OverlayState): void {
   byId("ajuste-quitar-personaje").hidden = !state.linked;
   const linkedLevel = state.linked?.level ?? null;
   const behind = linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel;
+  const linkedName = state.linked?.name ?? "";
   byId("personaje-estado").textContent = !state.linked
     ? "Trae tu personaje y te digo si vas bien contra cada jefe y qué pieza te mejora."
-    : `${state.linked.name}${linkedLevel === null ? "" : `, nivel ${linkedLevel}`} · del ${shortDay(state.linked.day)}${
+    : `${linkedName.charAt(0).toUpperCase()}${linkedName.slice(1)}${linkedLevel === null ? "" : `, nivel ${linkedLevel}`} · del ${shortDay(state.linked.day)}${
         state.character && state.character !== state.linked.name ? ` · lo uso con ${state.character}` : ""
       }${behind ? `. Ya eres nivel ${view.charLevel}: ponlo al día.` : ""}`;
   // El último cambio de sus números, con su día: el aviso de «Desde la última vez» dura poco.

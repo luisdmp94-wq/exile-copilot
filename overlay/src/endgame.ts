@@ -1,4 +1,4 @@
-import { sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
+import { UNNAMED_IMPORT, sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { ATLAS_QUESTS } from "./atlasTexts";
 import { ATLAS_DATA } from "./data/atlas";
 import { MAP_DATA } from "./data/mapas";
@@ -85,6 +85,10 @@ export function sanitizeLinks(value: unknown): Record<string, Linked> {
     }),
   );
 }
+
+/** Cómo se llama al jugador su personaje traído. El de un código de PoB2 no trae nombre: vale el del juego. */
+export const shownName = (link: OverlayLink, character: string | null | undefined): string =>
+  link.name === UNNAMED_IMPORT ? (character ?? "tu personaje") : link.name;
 
 /**
  * Lo traído antes de que el registro dijera ningún nombre (guardado como «») pasa al primer

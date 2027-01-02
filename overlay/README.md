@@ -339,7 +339,7 @@ Pega con físico
   conocido se despliega sola 20 segundos** y vuelve a su línea; al arrancar o
   al repasar el registro, no.
 - **Si no se sabe el jefe de un mapa, no enseña nada.** Los datos salen de los
-  archivos del juego: 121 mapas con jefe en el parche 0.5.5.10. Las guaridas,
+  archivos del juego: 148 mapas con jefe en el parche 1.0.1.2.3. Las guaridas,
   las torres y los sitios especiales no traen jefe en esos archivos.
 - Con qué pega se **deduce de sus habilidades** en los archivos del juego
   (`scripts/lib/bossDamage.ts`): un ataque pega con físico salvo lo que
@@ -348,17 +348,31 @@ Pega con físico
   eso no se puede saber sin jugarlo. En tres jefes de los interludios (Elzarah,
   Wulfric, Zolin) el resultado difiere de la ficha antigua de poe2db.
 
-**Tu personaje de la web.** El personaje viaja la primera vez
-en un código corto que copias tú:
+**Tu personaje de la web.** Desde la 0.1.38 se trae con un botón. Sin
+personaje, el overlay lo ofrece a la vista, bajo el nombre de la zona:
 
-1. En la web, con tu personaje cargado: Guías → «Overlay de Exile Copilot» →
-   «Copiar «tu personaje» para el overlay».
-2. En el overlay: ⚙ → fila «Tu pj» → «Pegar mi personaje» (o en la bandeja).
+1. En el overlay: «Traer mi personaje». Abre la web.
+2. En la web: «Llevar «tu personaje»». Aparece solo en el overlay.
+
+Quien empieza en la web pulsa «Llevar al overlay», junto al nombre de su
+personaje, y después «Traer mi personaje» en el overlay: lo coge de lo copiado,
+sin abrir nada.
+
+Cómo funciona: el overlay inventa una clave de un solo uso (32 letras) y abre
+`exilecopilot.com/?open=personaje-overlay#clave=<clave>`. Lo que va tras `#` no
+llega al servidor con la dirección. Al elegir personaje, la web lo apunta a esa
+clave (`POST /api/overlay/pair`) y el overlay lo recoge preguntando cada tres
+segundos (`GET /api/overlay/pair/<clave>`). La clave vive en la memoria del
+servidor y caduca a los diez minutos; «Cancelar» deja de preguntar.
+
+Con personaje, todo está arriba en ⚙: «Ponerlo al día», «Cambiar», «Pegar código
+de PoB2» y «Quitar». También en la bandeja, en «Tu personaje». Un código de PoB2
+no trae el nombre del personaje: el overlay lo llama como en el juego.
 
 Desde la 0.1.14 también vale pegar un **código de Path of Building 2**: el
 overlay lo manda a `exilecopilot.com/api/overlay/from-pob` y recibe el mismo
 resumen, sin guardar nada en la web. Es lo único del jugador que el overlay
-manda fuera, y solo al pulsar «Pegar mi personaje» con ese código copiado. Así
+manda fuera, y solo al pulsar «Pegar código de PoB2» o «Traer mi personaje» con ese código copiado. Así
 el personaje se pone al día sin importarlo antes en la página. Si el personaje
 traído es de un nivel anterior al actual, la lista del Mentor y los ajustes lo
 dicen.
@@ -381,23 +395,20 @@ que trae el código: las cuatro resistencias en mapas y la vida. El ✓ dice que
 ese número está en su sitio (resistencia en el 75 %, vida en la cifra
 orientativa de su nivel). Lo que baja va aparte («Ha bajado: rayo 75 → 62 %»).
 Sin números distintos se queda en «Personaje al día con la web». La línea dura
-20 segundos; el último cambio queda apuntado con su día en ⚙ → «Tu pj».
+20 segundos; el último cambio queda apuntado con su día en ⚙.
 
 La ventana puede ser tan alta como la pantalla (antes, 600 píxeles: lo de
 abajo se quedaba escondido). Con los ajustes o las recompensas abiertas, las
 listas largas (Mentor, atlas, «te falta») se apartan; y si aun así no cabe,
 se baja con la rueda del ratón.
 
-En el overlay los dos pasos van numerados, cada uno con su botón: «Abrir la
-web» abre `exilecopilot.com/?open=personaje-overlay`, que baja hasta el botón
-de copiar. Si se pulsa «Pegar mi personaje» sin el código copiado, el aviso
-dice qué falta (nada copiado, un código de Path of Building u otra cosa) y
-ofrece «Abrir la web» (`src/paste.ts`).
+Si se pulsa «Pegar código de PoB2» sin él copiado, el aviso dice qué falta (nada
+copiado u otra cosa) y ofrece «Traer mi personaje» (`src/paste.ts`).
 
 El código (`EC1.…`, `shared/overlayLink.ts`) lleva nombre, nivel,
 resistencias en mapas, vida, hasta 8 consejos y hasta 6 pasivas. Se guarda por
 personaje del juego (el que nombra el registro). Si cambias de equipo, se
-copia y se pega otra vez; lo marcado se conserva en los consejos que sigan
+actualiza en la web y llega solo; lo marcado se conserva en los consejos que sigan
 siendo los mismos. «Quitar» lo borra.
 
 **El Mentor te aconseja.** Mientras juegas mapas (en el mapa, bajo la ficha,
@@ -556,11 +567,11 @@ la flecha ^): el mismo menú con clic izquierdo o derecho, y además «Ocultar»
   del inspector de crafteo (p. ej. `Alt+V`) o el de medir una pieza (`Alt+A`) con PoE2 delante pide una vez al
   juego copiar el texto avanzado del objeto bajo el cursor (`Ctrl+Alt+C`, una
   lectura por pulsación manual). No pide cuenta ni contraseña. Del equipo solo
-  sale lo que eliges: un código de PoB2 que pegues, la clave del personaje
-  copiado de la web para traerlo al día (ver «Tu personaje de la web») o los
+  sale lo que eliges: un código de PoB2 que pegues, la clave de tu personaje
+  de la web para traerlo al día (ver «Tu personaje de la web») o los
   nombres de monedas marcadas para consultar su precio público en `exilecopilot.com`.
-- **El portapapeles** solo se lee a petición tuya: al pulsar «Pegar mi
-  personaje», al medir una pieza (`Alt+A`) o al abrir/releer el inspector de
+- **El portapapeles** solo se lee a petición tuya: al pulsar «Traer mi
+  personaje» o «Pegar código de PoB2», al medir una pieza (`Alt+A`) o al abrir/releer el inspector de
   crafteo (`Alt+V` / «Ver pieza copiada»), una vez por pulsación, como exigen las normas de GGG («una vez por
   pulsación manual»).
 - **No lee la pantalla.** Las normas de GGG para herramientas

@@ -26,6 +26,7 @@ import {
   markTodo,
   relink,
   adoptUnnamed,
+  shownName,
   sanitizeLinks,
   sinceLast,
   sinceLine,
@@ -389,14 +390,15 @@ function render(): void {
     atlas: s.atlasGuide && view.atlasPlace ? atlasGuide(view.atlasDone, linked) : null,
     gearSkill: gearSkills()[0]?.name ?? null,
     linked: linked
-      ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
+      ? { name: shownName(linked.link, saved.character), level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
       : null,
     bring: bringing ? "esperando" : !linked && s.linkHint && problem === null && replaying === null ? "ofrecer" : null,
     showSummary: panel === "resumen",
     showResistances: panel === "resistencias",
     showSettings: panel === "ajustes",
     character: saved.character ?? null,
-    problem: problem ?? keyProblem,
+    problem,
+    keyProblem,
     replaying,
     version: app.getVersion(),
     installed: app.isPackaged,
@@ -596,8 +598,9 @@ function receiveCharacter(link: OverlayLink, build: OverlayBuild | null): void {
   persist();
   // La build de otro equipo no vale: o la que acaba de llegar, o ninguna hasta que la dé la web.
   keepBuild(linkKey(), build);
-  const who = saved.character && saved.character !== link.name ? ` Lo uso con ${saved.character}.` : "";
-  const brought = `Ya tengo a ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.`;
+  const name = shownName(link, saved.character);
+  const who = saved.character && saved.character !== name ? ` Lo uso con ${saved.character}.` : "";
+  const brought = `Ya tengo a ${name}${link.level === null ? "" : `, nivel ${link.level}`}.`;
   // Con cambios, lo que importa es qué ha mejorado. La primera vez, qué se puede hacer ahora.
   if (changed) say(`${brought} ${sinceLine(changed)}`, null, null, BROUGHT_MS);
   else say(`${brought}${who}${gearHint()}`, null, null, BROUGHT_MS);
@@ -660,7 +663,7 @@ async function syncLinked(force = false): Promise<"nuevo" | "igual" | "borrado" 
   const changed = sinceLast(current.link, fresh);
   saved = { ...saved, links: { ...(saved.links ?? {}), [key]: relink(current, fresh) } };
   persist();
-  const who = `${fresh.name}${fresh.level === null ? "" : `, nivel ${fresh.level}`}.`;
+  const who = `${shownName(fresh, saved.character)}${fresh.level === null ? "" : `, nivel ${fresh.level}`}.`;
   // Con cambios va delante lo que ha mejorado, en corto: «Arquera, nivel 79. Desde la última vez: …».
   if (changed) say(`${who} ${sinceLine(changed)}`, null, null, SINCE_MS);
   else say(`Personaje al día con la web: ${who}`);
@@ -1000,7 +1003,7 @@ function buildTrayMenu(): void {
         submenu: [
           ...(linkedNow()
             ? [
-                { label: `Traído: ${linkedNow()!.link.name}`, enabled: false },
+                { label: `Traído: ${shownName(linkedNow()!.link, saved.character)}`, enabled: false },
                 { label: "Ponerlo al día", click: () => void refreshCharacter() },
                 { label: "Cambiar de personaje", click: () => void bringCharacter() },
               ]
@@ -1442,7 +1445,8 @@ async function tryItemNow(): Promise<void> {
   // En qué idioma tiene el juego: lo usa el filtro del alijo.
   if (text.trim()) craftSession = { ...craftSession, detectedLang: detectCopiedItemLanguage(text) };
   const tables = getGearTables();
-  const piece = readPiece(text, tables, linkedNow()?.link ?? null);
+  const mine = linkedNow()?.link;
+  const piece = readPiece(text, tables, mine ? { ...mine, name: shownName(mine, saved.character) } : null);
   if ("tip" in piece) return showTip(piece.tip, piece.tip.lines.length > 0 ? TIP_MS : 4000);
 
   // Quien trajo su personaje con un overlay de antes aún no tiene la build: se pide ahora.
@@ -1953,6 +1957,9 @@ void takeOver().then((mine) => {
       const after = Number(process.env.VENTANITA_CAPTURA_MS ?? 2500);
       setTimeout(async () => {
         try {
+          // Fuera de la pantalla Chromium no siempre repinta al crecer: se le pide, o la foto sale a medias.
+          win!.webContents.invalidate();
+          await pause(400);
           const image = await win!.webContents.capturePage();
           writeFileSync(capture, image.toPNG());
           // Junto a la imagen, dónde está y cuánto mide la ventana de verdad.
