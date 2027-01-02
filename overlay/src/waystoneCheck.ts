@@ -2,7 +2,7 @@
  * Aviso de peligro en piedras guía (mapas) con Alt+A, en español y en inglés.
  *
  * No arranca Path of Building: lee directamente las líneas copiadas de la
- * piedra guía y las cruza con los datos oficiales de PoE2 (1.0.1.2.2) y, si
+ * piedra guía y las cruza con los datos oficiales de PoE2 (1.0.1.2.3) y, si
  * hay personaje cargado, con sus resistencias y vida.
  */
 import type { Item } from "../../shared/domain";
@@ -274,16 +274,22 @@ export function tipForWaystone(text: string, item: Item, linked: OverlayLink | n
   const sorted = [...findings.filter((f) => f.severity === "alto"), ...findings.filter((f) => f.severity === "medio")];
   const tier = waystoneTier(text, item);
   const subtitle = tier !== null ? `Piedra guía · Grado ${tier}` : "Piedra guía";
-  const hint = linked ? `Según tus resistencias de ${linked.name}` : "Piedra guía · pega tu personaje para cruzar resistencias";
+  const hint = linked ? `Según tus resistencias de ${linked.name}` : "Trae tu personaje al overlay y miro también tus resistencias";
 
   if (highCount === 0 && medCount === 0) {
     return {
       tone: "mejor",
-      title: "▲ Piedra guía segura",
+      // «Segura» solo si no lleva nada: un modificador que aquí no se puntúa también cuenta algo.
+      title: lines.length === 0 ? "▲ Piedra guía segura" : "▲ Sin peligros conocidos",
       subtitle,
       lines: [
         {
-          text: lines.length === 0 ? "Sin modificadores todavía." : "Sin modificadores peligrosos conocidos.",
+          text:
+            lines.length === 0
+              ? "Sin modificadores todavía."
+              : lines.length === 1
+                ? "Su modificador no es de los peligrosos."
+                : `Ninguno de sus ${lines.length} modificadores es de los peligrosos.`,
           tone: "neutro",
         },
       ],

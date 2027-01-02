@@ -40,9 +40,10 @@ interface OverlayState {
   todo: TodoRow[];
   /** La guía del atlas, en la guarida; null en cualquier otro sitio. */
   atlas: AtlasView | null;
-  /** El personaje de la web pegado para el personaje con el que se juega. */
   /** El personaje pegado; `auto`: vino de la web y se pone al día solo; `since`: el último cambio de sus números. */
   linked: { name: string; level: number | null; day: string; auto: boolean; since: Since | null } | null;
+  /** «Traer mi personaje»: ofrecerlo, esperando a que se elija en la web, o nada. */
+  bring: "ofrecer" | "esperando" | null;
 }
 
 declare global {
@@ -228,7 +229,7 @@ const span = (className: string, text = ""): HTMLSpanElement => {
  * pega y cómo vas. Con dos, una línea por jefe («Nombre: físico, caos») y cómo vas.
  * En los mapas que se pueden fallar, una línea más: si mueres, pierdes el mapa.
  */
-function drawCard(card: BossCard | null, hint: boolean): void {
+function drawCard(card: BossCard | null): void {
   byId("ficha").hidden = !card;
   if (!card) return;
   const [first, second] = [byId("ficha-1"), byId("ficha-2")];
@@ -255,8 +256,6 @@ function drawCard(card: BossCard | null, hint: boolean): void {
   const oneTry = byId("ficha-aviso");
   oneTry.hidden = !card.oneTry;
   oneTry.textContent = ONE_TRY_TEXT;
-  // Sin personaje pegado no se sabe cómo vas: se dice cómo traerlo, hasta que se apague.
-  byId("ficha-pista").hidden = !hint;
 }
 
 /** Una fila con casilla que manda `action` con su `id`. */
@@ -439,7 +438,7 @@ function draw(state: OverlayState): void {
   // El final del juego. Mientras se repasa el registro o hay un problema no se dice: la partida que se ve es la de antes.
   const calm = !state.problem && !replayText && !state.showSummary;
   const card = calm ? state.card : null;
-  drawCard(card, card !== null && card.verdict === null && state.linked === null && settings.linkHint);
+  drawCard(card);
   drawTodo(calm ? state.todo : [], state.linked?.level ?? null, view.charLevel);
   drawAtlas(calm ? state.atlas : null);
   // En la guarida, con la campaña atrás: lo que quedó sin coger para siempre.
@@ -728,24 +727,32 @@ function draw(state: OverlayState): void {
   drawVersion(state);
   // El personaje traído de la web: cuál es y de cuándo, para saber si toca copiarlo otra vez.
   byId("ajuste-quitar-personaje").hidden = !state.linked;
-  byId("personaje-estado").textContent = state.linked
-    ? `${state.linked.name}${state.linked.level === null ? "" : `, nivel ${state.linked.level}`} · ${state.linked.auto ? "de la web del" : "traído el"} ${shortDay(state.linked.day)}${state.character ? ` · para ${state.character}` : ""}`
-    : "Tráelo de exilecopilot.com. Son dos pasos:";
+  const linkedLevel = state.linked?.level ?? null;
+  const behind = linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel;
+  byId("personaje-estado").textContent = !state.linked
+    ? "Trae tu personaje y te digo si vas bien contra cada jefe y qué pieza te mejora."
+    : `${state.linked.name}${linkedLevel === null ? "" : `, nivel ${linkedLevel}`} · del ${shortDay(state.linked.day)}${
+        state.character && state.character !== state.linked.name ? ` · lo uso con ${state.character}` : ""
+      }${behind ? `. Ya eres nivel ${view.charLevel}: ponlo al día.` : ""}`;
   // El último cambio de sus números, con su día: el aviso de «Desde la última vez» dura poco.
   const since = state.linked?.since ?? null;
   byId("personaje-cambio").hidden = !since;
   byId("personaje-cambio").textContent = since ? sinceLine(since, `Último cambio (${shortDay(since.day)})`) : "";
-  byId("personaje-pasos-titulo").hidden = !state.linked;
-  const linkedLevel = state.linked?.level ?? null;
-  const behind = linkedLevel !== null && view.charLevel !== null && view.charLevel > linkedLevel;
-  // Copiado de la web, se pone al día solo (5-12-2026): basta con actualizarlo allí.
-  byId("personaje-pasos-titulo").textContent = state.linked?.auto
-    ? behind
-      ? `Ya eres nivel ${view.charLevel} y en la web sigue a nivel ${linkedLevel}. Actualízalo allí y lo traigo solo, o pégalo aquí:`
-      : "Si lo actualizas en la web, lo traigo solo. O pégalo aquí:"
-    : behind
-      ? `Ya eres nivel ${view.charLevel} y este es de cuando eras ${linkedLevel}. Ponlo al día:`
-      : "Si cambias de equipo, ponlo al día:";
+  byId("ajuste-traer").hidden = state.linked !== null;
+  byId("ajuste-cambiar").hidden = !state.linked;
+  // El que vino de un código de PoB2 no tiene de dónde ponerse al día: se pega otro.
+  byId("ajuste-al-dia").hidden = !state.linked?.auto;
+  byId("ajuste-al-dia").classList.toggle("activo", behind);
+
+  // Sin personaje, cómo traerlo; mientras se espera a la web, qué hay que hacer allí.
+  const waiting = state.bring === "esperando";
+  byId("traer").hidden = state.bring === null;
+  byId("traer-texto").textContent = waiting
+    ? "Elige tu personaje en la web que se ha abierto. Llega aquí solo."
+    : "¿Vas bien? ¿Te mejora esa pieza? Trae tu personaje y te lo digo.";
+  byId("traer-boton").hidden = waiting;
+  byId("traer-cancelar").hidden = !waiting;
+  byId("traer-cerrar").hidden = waiting;
 }
 
 window.ventanita.onState(draw);

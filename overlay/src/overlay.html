@@ -60,6 +60,14 @@
       .aviso.nueva .instalar:hover { background: rgba(159, 225, 203, 0.22); }
       .aviso.importante { color: #f5c4b3; background: rgba(153, 60, 29, 0.35); border-radius: 4px; padding: 3px 6px; }
       /* Al cambiar de acto: cuánto baja la resistencia. Ámbar, para que no parezca un error. */
+      /* Sin personaje traído: un solo botón, a la vista. Con él en marcha, qué está esperando. */
+      #traer { position: relative; margin: 6px 0 5px; padding: 6px 24px 6px 8px; font-size: 12px; line-height: 1.35; background: rgba(239, 159, 39, 0.16); border-radius: 4px; }
+      #traer .traer-fila { display: flex; gap: 6px; margin-top: 5px; }
+      #traer button { font-size: 12px; padding: 3px 10px; }
+      #traer-boton { border-color: rgba(239, 159, 39, 0.7); background: #633806; color: #ffe2b0; font-weight: 600; }
+      #traer .cerrar { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; cursor: pointer; opacity: 0.75; }
+      #traer .cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
+      body.minimizada #traer, body.con-ajustes #traer, body.con-resumen #traer { display: none; }
       .aviso.resistencias { background: rgba(239, 159, 39, 0.16); border-radius: 4px; padding: 3px 6px; }
       /* Has muerto varias veces aquí: cómo pelea el jefe y qué mirar. Se lee mientras vuelves a él. */
       #muerte { margin-top: 5px; background: rgba(153, 60, 29, 0.3); border-left: 3px solid #d85a30; border-radius: 4px; padding: 4px 7px; }
@@ -138,7 +146,6 @@
       #ficha-veredicto.mal { color: #f09595; }
       /* El mapa se puede fallar: en oro, como un «ojo», sin rojo ni iconos (el naranja es el del fuego). */
       #ficha-aviso { color: var(--oro); }
-      #ficha-pista { font-size: 11px; color: var(--suave); }
       /* Lo que aconseja el Mentor de la web y las misiones del atlas: listas con casilla. */
       #mentor, #atlas { margin-top: 5px; border-top: 1px solid var(--raya); padding-top: 4px; }
       #sigue-atlas { margin-top: 4px; font-size: 12px; line-height: 1.35; }
@@ -186,16 +193,10 @@
       .fila .etq { width: 44px; flex-shrink: 0; color: var(--suave); }
       .fila.acciones { margin-top: 6px; }
       /* Traer el personaje de la web: dos pasos numerados, cada uno con su botón. */
-      #personaje-estado { flex: 1 1 0; min-width: 0; }
-      /* El último cambio de los números del personaje: lo que mejoró, en verde como lo hecho. */
-      #personaje-cambio { margin: 0 0 4px 0; font-size: 11px; color: var(--verde); }
-      #personaje-pasos { margin: 0 0 4px 0; font-size: 11px; }
-      #personaje-pasos .paso { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
-      #personaje-pasos button { flex-shrink: 0; }
-      #personaje-pasos .num { flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; background: rgba(239, 159, 39, 0.22); color: var(--oro); font-size: 10px; line-height: 14px; text-align: center; }
-      #personaje-pasos .que { min-width: 0; color: var(--suave); }
-      #personaje-pasos-titulo { color: var(--suave); margin-bottom: 3px; }
-      #personaje-pasos .paso.alto { align-items: flex-start; }
+      /* Tu personaje: lo primero de los ajustes, en su caja. */
+      #personaje { margin: 2px 0 7px; padding: 6px 7px 3px; font-size: 11px; line-height: 1.35; background: rgba(239, 159, 39, 0.1); border-radius: 4px; }
+      #personaje-estado { margin-bottom: 4px; }
+      #personaje-cambio { margin: 0 0 4px 0; color: var(--verde); }
       /* Con un panel abierto (ajustes o recompensas), las listas largas se apartan: lo que se mira es el panel. */
       body.con-ajustes #mentor, body.con-ajustes #atlas, body.con-ajustes #faltan,
       body.con-resumen #mentor, body.con-resumen #atlas, body.con-resumen #faltan { display: none; }
@@ -375,6 +376,11 @@
       <div id="dicho" class="aviso dicho" hidden>
         <span><span id="dicho-texto"></span><span id="dicho-apagar" class="apagar" data-raton data-accion="" hidden>no avisar más</span></span>
       </div>
+      <div id="traer" hidden>
+        <span id="traer-texto"></span>
+        <span class="traer-fila"><button id="traer-boton" data-raton data-accion="traer-personaje">Traer mi personaje</button><button id="traer-cancelar" data-raton data-accion="cancelar-traer" hidden>Cancelar</button></span>
+        <span id="traer-cerrar" class="cerrar" data-raton data-accion="apagar-pista" title="Quitar. Sigue estando en los ajustes ⚙">✕</span>
+      </div>
       <div id="muerte" hidden>
         <div id="muerte-titulo"></div>
         <ul id="muerte-lineas"></ul>
@@ -388,7 +394,6 @@
         <div id="ficha-2" class="ficha-linea"></div>
         <div id="ficha-veredicto" hidden></div>
         <div id="ficha-aviso" hidden></div>
-        <div id="ficha-pista" hidden>¿Vas bien contra esto? Trae tu personaje de la web: son dos pasos, en ⚙ → «Tu pj». <span class="apagar" data-raton data-accion="apagar-pista" title="No enseñar más esta línea">no avisar más</span></div>
       </div>
       <div id="recompensa" class="objetivo" hidden>
         <span id="casilla" class="casilla" data-raton data-accion="recompensa"></span>
@@ -456,6 +461,17 @@
       </div>
       <div id="ajustes" data-raton>
         <div class="panel-titulo">Ajustes · el engranaje ⚙ los cierra</div>
+        <div id="personaje">
+          <div id="personaje-estado"></div>
+          <div id="personaje-cambio" hidden></div>
+          <div class="fila">
+            <button id="ajuste-traer" data-accion="traer-personaje">Traer mi personaje</button>
+            <button id="ajuste-al-dia" data-accion="actualizar-personaje" hidden>Ponerlo al día</button>
+            <button id="ajuste-cambiar" data-accion="traer-personaje" hidden>Cambiar</button>
+            <button data-accion="pegar-personaje" title="Copia antes tu código en Path of Building 2">Pegar código de PoB2</button>
+            <button id="ajuste-quitar-personaje" data-accion="quitar-personaje" hidden>Quitar</button>
+          </div>
+        </div>
         <div class="fila">
           <span class="etq">Ruta</span>
           <span data-ajuste="ruta"><button data-valor="completa">Completa</button> <button data-valor="rapida">Rápida</button></span>
@@ -501,17 +517,6 @@
           <span class="etq" title="¿Me lo pongo? Con el cursor sobre una pieza, dice qué cambia si te la pones">Pieza</span>
           <span data-ajuste="pieza-tecla"><button data-valor="Alt+A">Alt+A</button> <button data-valor="Alt+S">Alt+S</button> <button data-valor="ninguna">Sin tecla</button></span>
           <button id="pieza-habilidad" data-accion="pieza-habilidad" hidden></button>
-        </div>
-        <div class="fila">
-          <span class="etq">Tu pj</span>
-          <span id="personaje-estado"></span>
-          <button id="ajuste-quitar-personaje" data-accion="quitar-personaje" hidden>Quitar</button>
-        </div>
-        <div id="personaje-cambio" hidden></div>
-        <div id="personaje-pasos">
-          <div id="personaje-pasos-titulo" hidden>Si cambias de equipo, ponlo al día:</div>
-          <div class="paso alto"><span class="num">1</span><span class="que">Copia tu código en Path of Building 2. O cópialo en la web: <button data-accion="abrir-web">Abrir la web</button></span></div>
-          <div class="paso"><span class="num">2</span><button data-accion="pegar-personaje">Pegar mi personaje</button><span class="que">vale cualquiera de los dos</span></div>
         </div>
         <div class="fila acciones">
           <button data-accion="resumen">Recompensas del acto</button>

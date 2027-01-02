@@ -208,6 +208,9 @@ describe("la build que se abre", () => {
     expect(xmlFor(emptyConfig, 1, 50)).toContain('<Config><Input name="resistancePenalty" number="-50"/></Config>');
 
     const noConfig = '<PathOfBuilding2><Build level="62" mainSocketGroup="1"/></PathOfBuilding2>';
+    // Con dos configuraciones, la penalización va en la que PoB2 usa, no en la primera.
+    const two = '<PathOfBuilding2><Build mainSocketGroup="1"/><Config activeConfigSet="2"><ConfigSet id="1" title="a"/><ConfigSet id="2" title="b"><Input name="x" number="1"/></ConfigSet></Config></PathOfBuilding2>';
+    expect(xmlFor(two, 1, 50)).toContain('<ConfigSet id="1" title="a"/><ConfigSet id="2" title="b"><Input name="x" number="1"/><Input name="resistancePenalty" number="-50"/></ConfigSet>');
     expect(xmlFor(noConfig, 1, 30)).toContain('<Config activeConfigSet="1"><ConfigSet id="1" title="Default"><Input name="resistancePenalty" number="-30"/></ConfigSet></Config>');
   });
 });
@@ -304,7 +307,7 @@ Los monstruos están blindados`;
     const readEs = readPiece(esSafe, tables, linkLowFireChaos);
     expect("tip" in readEs).toBe(true);
     if ("tip" in readEs) {
-      expect(readEs.tip).toMatchObject({ tone: "mejor", title: "▲ Piedra guía segura", subtitle: "Piedra guía · Grado 10" });
+      expect(readEs.tip).toMatchObject({ tone: "mejor", title: "▲ Sin peligros conocidos", subtitle: "Piedra guía · Grado 10" });
       expect(readEs.tip.hint).toBe("Según tus resistencias de Rastreadora");
     }
 
@@ -320,7 +323,7 @@ Monsters take 17% reduced Extra Damage from Critical Hits`;
     const parsedEn = parseItemText(enSafe);
     expect(isWaystoneItem(enSafe, parsedEn.item)).toBe(true);
     const tipEn = tipForWaystone(enSafe, parsedEn.item, null);
-    expect(tipEn).toMatchObject({ tone: "mejor", title: "▲ Piedra guía segura", subtitle: "Piedra guía · Grado 12" });
+    expect(tipEn).toMatchObject({ tone: "mejor", title: "▲ Sin peligros conocidos", subtitle: "Piedra guía · Grado 12" });
   });
 
   it("avisa de piedra guía dura, muy peligrosa, sin identificar y cruza con el personaje", () => {
@@ -438,7 +441,7 @@ Los monstruos están blindados`;
     const readRocas = readPiece(rocasVariant, tables, null);
     expect("tip" in readRocas && readRocas.tip).toMatchObject({
       tone: "mejor",
-      title: "▲ Piedra guía segura",
+      title: "▲ Sin peligros conocidos",
       subtitle: "Piedra guía · Grado 6",
     });
 
@@ -452,7 +455,7 @@ Los monstruos están evasivos`;
     const readWord = readPiece(weaponWordName, tables, null);
     expect("tip" in readWord && readWord.tip).toMatchObject({
       tone: "mejor",
-      title: "▲ Piedra guía segura",
+      title: "▲ Sin peligros conocidos",
       subtitle: "Piedra guía · Grado 5",
     });
   });

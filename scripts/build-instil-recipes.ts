@@ -1,7 +1,7 @@
 /**
  * Genera `server/data/instilRecipes.json` con las 963 recetas oficiales de ungir
  * amuletos en Path of Exile 2 (orden exacto de las 3 emociones líquidas desde
- * PoB2 0.28.0 `tree.lua` + nombres y efectos ES/EN desde `tree.json` 1.0.1 / 1.0.1.2.2
+ * PoB2 0.28.0 `tree.lua` + nombres y efectos ES/EN desde `tree.json` 1.0.1 / 1.0.1.2.3
  * + nombres oficiales ES/EN de las 13 emociones líquidas desde `craftingEmotionData.ts`).
  *
  * Uso (offline):
@@ -14,7 +14,6 @@ import { gunzipSync } from "node:zlib";
 import { EMOTION_DATA, EMOTION_DATA_PATCH } from "../shared/craftingEmotionData.js";
 import type { InstilEmotionInfo, InstilRecipeEntry, InstilRecipesCatalog } from "../shared/instilLookup.js";
 
-const MAIN_REPO = "C:/Users/Luisd/Documents/kimi/workspace/exile-copilot";
 const OV_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT_FILE = join(OV_ROOT, "server/data/instilRecipes.json");
 
@@ -49,14 +48,14 @@ function main(): void {
   const validEmotionIds = new Set(emotions.map((e) => e.id));
 
   const eng = JSON.parse(
-    gunzipSync(readFileSync(join(MAIN_REPO, "server/data/pob/engine.json.gz"))).toString("utf8"),
+    gunzipSync(readFileSync(join(OV_ROOT, "server/data/pob/engine.json.gz"))).toString("utf8"),
   ) as { files: Record<string, string> };
   const treeLua = eng.files["src/TreeData/1_0/tree.lua"];
   if (!treeLua) throw new Error("No se encuentra src/TreeData/1_0/tree.lua en engine.json.gz");
 
   type TreeNode = { nameEn?: string; nameEs?: string; statsEn?: string[]; statsEs?: string[] };
   const tree = JSON.parse(
-    readFileSync(join(MAIN_REPO, "server/data/passives/tree.json"), "utf8"),
+    readFileSync(join(OV_ROOT, "server/data/passives/tree.json"), "utf8"),
   ) as { source?: { commitMessage?: string }; nodes: Record<string, TreeNode> };
 
   const blockRe = /\[(\d+)\]=\{([\s\S]*?)\n\t\t\},/g;

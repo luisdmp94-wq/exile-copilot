@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -9,7 +10,7 @@ import { OverlayBuildSchema, type OverlayBuild } from "../../shared/overlayBuild
 import { decodeOverlayLink, type OverlayLink } from "../../shared/overlayLink";
 import { EMPTY_ROSTER, keepHandMarks, onHand, onLog, type HandAction, type Roster } from "./characters";
 import { ClientLogTail, findClientLog } from "./clientLog";
-import { createInGameItemCopier } from "./craftCopy";
+import { createInGameItemCopier, detectCopiedItemLanguage } from "./craftCopy";
 import {
   INITIAL_CRAFT_SESSION,
   applyCraftSessionAction,
@@ -24,6 +25,7 @@ import {
   levelUpLine,
   markTodo,
   relink,
+  adoptUnnamed,
   sanitizeLinks,
   sinceLast,
   sinceLine,
@@ -35,7 +37,20 @@ import { createForegroundReader, isGameExecutable, shouldBeVisible } from "./for
 import { GearEngine } from "./gearEngine";
 import { TIPS, notablesOf, readPiece, tipFor, xmlFor, type PieceTables, type Tip } from "./gearTry";
 import { waystoneStashFilter } from "./waystoneCheck";
-import { SYNC_EVERY_MS, WEB_CHARACTER_URL, WEB_FROM_POB_URL, WEB_SYNC_URL, WITH_BUILD, pasteProblem, pasteProblemText } from "./paste";
+import {
+  PAIR_EVERY_MS,
+  PAIR_WAIT_MS,
+  SYNC_EVERY_MS,
+  WEB_FROM_POB_URL,
+  WEB_HOME_URL,
+  WEB_PAIR_URL,
+  WEB_SYNC_URL,
+  WITH_BUILD,
+  freshCopy,
+  pasteProblem,
+  pasteProblemText,
+  webPairUrl,
+} from "./paste";
 import { keepInside } from "./place";
 import {
   NEW_RUN,
@@ -169,7 +184,7 @@ let contentWidth = BASE_WIDTH;
 /** Capturas de prueba: se pinta fuera de la pantalla y no coge las teclas del jugador. */
 const CAPTURE = process.env.VENTANITA_CAPTURA;
 /** Solo en las capturas de prueba: el parón más largo del hilo principal y lo que tardó el repaso. */
-const trace = { longestStallMs: 0, replayMs: 0, installAsked: false, webAsked: false };
+const trace = { longestStallMs: 0, replayMs: 0, installAsked: false, webAsked: null as string | null };
 if (CAPTURE) {
   let last = performance.now();
   setInterval(() => {
@@ -209,12 +224,9 @@ let lastTodo: string | null = null;
 
 /**
  * Bajo qué nombre está el personaje de la web que toca ahora: el del personaje con el que se
- * juega o, si ese no tiene, el que se pegó antes de que el registro dijera ningún nombre («»).
+ * juega, o «» si el registro aún no ha dicho ningún nombre (`adoptUnnamed` se lo da después).
  */
-const linkKey = (): string => {
-  const own = saved.character ?? "";
-  return saved.links?.[own] ? own : "";
-};
+const linkKey = (): string => saved.character ?? "";
 
 /** El personaje de la web pegado para el personaje con el que se juega, si lo hay. */
 const linkedNow = (): Linked | null => saved.links?.[linkKey()] ?? null;
@@ -262,6 +274,11 @@ function keepRoster(next: Roster): void {
   unsure = next.unsure;
   cameFrom = next.cameFrom;
   saved = { ...saved, run: next.run, character: next.current, runs: next.runs, others: next.others };
+  // Lo que se trajo antes de saber ningún nombre ya tiene dueño.
+  if (next.current !== null && saved.links?.[""]) {
+    saved = { ...saved, links: adoptUnnamed(saved.links, next.current) };
+    saveBuilds(adoptUnnamed(builds(), next.current));
+  }
 }
 /** Teclas que otro programa ya tenía: se avisa aparte para que no lo borre el registro. */
 let keyProblem: string | null = null;
@@ -374,6 +391,7 @@ function render(): void {
     linked: linked
       ? { name: linked.link.name, level: linked.link.level, day: linked.link.day, auto: Boolean(linked.link.sync), since: linked.since ?? null }
       : null,
+    bring: bringing ? "esperando" : !linked && s.linkHint && problem === null && replaying === null ? "ofrecer" : null,
     showSummary: panel === "resumen",
     showResistances: panel === "resistencias",
     showSettings: panel === "ajustes",
@@ -443,16 +461,74 @@ function say(text: string, off: string | null = null, offLabel: string | null = 
   }, ms);
 }
 
+/** Abre una página de la web en el navegador. Las direcciones son fijas; solo cambia la clave de «Traer mi personaje». */
+function openWeb(url: string): void {
+  // En las capturas de prueba no se abre nada: solo se apunta qué se pidió.
+  if (CAPTURE) trace.webAsked = url;
+  else void shell.openExternal(url).catch(() => undefined);
+}
+
+/** «Traer mi personaje» en marcha: la clave con la que se abrió la web y hasta cuándo se espera. */
+let bringing: { key: string; until: number } | null = null;
+
 /**
- * Paso 1 de traer el personaje: abre en el navegador la página de la web que tiene el botón
- * «Copiar … para el overlay». La dirección es fija; el overlay sigue sin hablar con la web.
+ * «Traer mi personaje», el único botón (2-1-2027). Si en el portapapeles hay un personaje recién
+ * copiado de la web, es ese. Si no, abre la web con una clave de un solo uso: allí se elige el
+ * personaje y aquí llega solo. Antes eran dos pasos: ir a buscar el botón de copiar, volver,
+ * abrir los ajustes y pegar.
  */
-function openWebForCharacter(): void {
-  // En las capturas de prueba no se abre nada: solo se apunta que se pidió.
-  if (CAPTURE) trace.webAsked = true;
-  else void shell.openExternal(WEB_CHARACTER_URL).catch(() => undefined);
-  say("Web abierta en tu navegador. Allí pulsa «Copiar … para el overlay» y, al volver:", "pegar-personaje", "Pegar mi personaje", 120_000, true);
+async function bringCharacter(): Promise<void> {
+  const copied = decodeOverlayLink(await copiedText());
+  if (freshCopy(copied, linkedNow()?.link ?? null)) return receiveCharacter(copied, null);
+  const key = (CAPTURE && process.env.VENTANITA_CLAVE) || randomBytes(16).toString("hex");
+  const mine = { key, until: Date.now() + PAIR_WAIT_MS };
+  bringing = mine;
+  flash = null;
+  // Pedido desde los ajustes, se cierran: lo que toca hacer se lee fuera.
+  panel = null;
+  openWeb(webPairUrl(key));
   render();
+  while (bringing === mine) {
+    await pause(PAIR_EVERY_MS);
+    if (bringing !== mine) return;
+    const answer = await askWeb(`${CAPTURE ? process.env.VENTANITA_WEB_PAR : WEB_PAIR_URL}/${key}${WITH_BUILD}`);
+    if (bringing !== mine) return;
+    if (typeof answer === "object") {
+      bringing = null;
+      return receiveCharacter(answer.link, answer.build);
+    }
+    // Un corte de red no acaba la espera: se vuelve a preguntar hasta que pase el rato.
+    if (Date.now() < mine.until) continue;
+    bringing = null;
+    say("No ha llegado ningún personaje de la web.", "traer-personaje", "Probar otra vez", 60_000, true);
+    render();
+  }
+}
+
+/** Lo que contesta la web sobre un personaje: él, «todavía no», «ya no está» o que no se ha podido preguntar. */
+async function askWeb(url: string): Promise<{ link: OverlayLink; build: OverlayBuild | null } | "espera" | "borrado" | "sin-web"> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (response.status === 404) return "borrado";
+    if (!response.ok) return "sin-web";
+    const body = (await response.json()) as { code?: unknown; build?: unknown };
+    const link = typeof body.code === "string" ? decodeOverlayLink(body.code) : null;
+    return link ? { link, build: readBuild(body.build) } : "espera";
+  } catch {
+    return "sin-web";
+  }
+}
+
+/** Lo que hay en el portapapeles. Solo se lee cuando el jugador pulsa un botón que lo pide. */
+async function copiedText(): Promise<string> {
+  try {
+    // Solo para pruebas: el texto viene de un archivo (o de ninguno), para no tocar el portapapeles del jugador.
+    const testFile = process.env.VENTANITA_PEGAR;
+    if (testFile) return readFileSync(testFile, "utf8");
+    return CAPTURE ? "" : await clipboard.readText();
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -481,22 +557,14 @@ async function linkFromPob(code: string): Promise<{ link: OverlayLink; build: Ov
 }
 
 /**
- * «Pegar mi personaje»: lee el portapapeles, solo ahora que el jugador lo pide, y busca el
- * código que da la web. No se guarda nada más de lo que hubiera copiado.
+ * «Pegar código de PoB2»: lee el portapapeles, solo ahora que el jugador lo pide. Vale un código
+ * de Path of Building 2 (se lee en la web) y también el código que se copia en la web.
  */
 async function pasteCharacter(): Promise<void> {
-  let text = "";
-  try {
-    // Solo para pruebas: el código viene de un archivo, para no tocar el portapapeles del jugador.
-    const testFile = process.env.VENTANITA_PEGAR;
-    text = testFile ? readFileSync(testFile, "utf8") : await clipboard.readText();
-  } catch {
-    text = "";
-  }
+  const text = await copiedText();
   let link = decodeOverlayLink(text);
   let build: OverlayBuild | null = null;
   if (!link && pasteProblem(text) === "pob") {
-    // Un código de Path of Building: la web lo lee y devuelve el personaje al día.
     say("Leyendo tu código de Path of Building…", null, null, 25_000);
     render();
     const read = await linkFromPob(text.trim());
@@ -507,29 +575,59 @@ async function pasteCharacter(): Promise<void> {
     ({ link, build } = read);
   }
   if (!link) {
-    // Falta el paso de antes: copiarlo en la web. Se dice cuál y se da el botón que la abre.
-    say(pasteProblemText(pasteProblem(text)), "abrir-web", "Abrir la web", 30_000, true);
+    // Falta el paso de antes: copiarlo. Se dice dónde, y se da el camino que no necesita copiar nada.
+    say(pasteProblemText(pasteProblem(text)), "traer-personaje", "Traer mi personaje", 30_000, true);
     return render();
   }
+  receiveCharacter(link, build);
+}
+
+/** Cuánto se queda «Personaje traído»: el jugador puede tardar en volver del navegador al juego. */
+const BROUGHT_MS = 45_000;
+
+/** Ha llegado un personaje (de la web, copiado o de PoB2): se apunta al que se está jugando. */
+function receiveCharacter(link: OverlayLink, build: OverlayBuild | null): void {
+  bringing = null;
   // Se apunta al personaje con el que se juega: con otro tuyo no se usa.
   const before = linkedNow();
-  // Qué números han cambiado desde el que había (el mismo personaje, pegado otra vez).
+  // Qué números han cambiado desde el que había (el mismo personaje, traído otra vez).
   const changed = sinceLast(before?.link, link);
-  saved = { ...saved, links: { ...(saved.links ?? {}), [saved.character ?? ""]: relink(before, link) } };
+  saved = { ...saved, links: { ...(saved.links ?? {}), [linkKey()]: relink(before, link) } };
   persist();
   // La build de otro equipo no vale: o la que acaba de llegar, o ninguna hasta que la dé la web.
   keepBuild(linkKey(), build);
-  const who = saved.character ? ` Lo uso con ${saved.character}.` : "";
-  // Con la clave de la web, se dice que desde ahora se pone al día solo.
-  const auto = link.sync ? " Desde ahora lo traigo de la web cuando lo actualices allí." : "";
-  const pasted = `Personaje pegado: ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.`;
-  // Con cambios, lo que importa es qué ha mejorado: lo demás ya se dijo la primera vez.
-  if (changed) say(`${pasted} ${sinceLine(changed)}${before?.link.sync ? "" : auto}`, null, null, SINCE_MS);
-  else say(`${pasted}${who}${auto}`);
+  const who = saved.character && saved.character !== link.name ? ` Lo uso con ${saved.character}.` : "";
+  const brought = `Ya tengo a ${link.name}${link.level === null ? "" : `, nivel ${link.level}`}.`;
+  // Con cambios, lo que importa es qué ha mejorado. La primera vez, qué se puede hacer ahora.
+  if (changed) say(`${brought} ${sinceLine(changed)}`, null, null, BROUGHT_MS);
+  else say(`${brought}${who}${gearHint()}`, null, null, BROUGHT_MS);
   render();
   buildTrayMenu();
   // Un código copiado en la web no trae la build: se pide ya, para que Alt+A funcione a la primera.
   if (link.sync && !build) void syncLinked(true);
+}
+
+/** Para qué sirve haberlo traído, en una frase; nada si se quitó la tecla. */
+const gearHint = (): string =>
+  saved.settings.gearKey === "ninguna" ? "" : ` Pon el cursor en una pieza y pulsa ${saved.settings.gearKey}: te digo si te mejora.`;
+
+/** «Ponerlo al día»: pregunta ya a la web y dice qué ha pasado, también si no había nada nuevo. */
+async function refreshCharacter(): Promise<void> {
+  const linked = linkedNow();
+  if (!linked?.link.sync) return bringCharacter();
+  say("Preguntando a la web…", null, null, 20_000);
+  render();
+  const result = await syncLinked(true);
+  if (result === "nuevo") return;
+  if (result === "igual") {
+    const day = linked.link.day.split("-").reverse().slice(0, 2).map(Number).join("-");
+    say(`En la web sigue como el ${day}. Actualízalo allí y vuelve a pulsar.`, "abrir-web", "Abrir la web", 30_000, true);
+  } else if (result === "borrado") {
+    say("Ese personaje ya no está en la web.", "traer-personaje", "Traer otro", 30_000, true);
+  } else {
+    say("No he podido hablar con exilecopilot.com. Mira tu conexión y prueba otra vez.", null, null, 20_000, true);
+  }
+  render();
 }
 
 /** Cuándo se preguntó por última vez a la web por el personaje al día (0: aún no). */
@@ -541,31 +639,23 @@ let lastSync = 0;
  * Al abrirse, al pegar y al entrar en la guarida, como mucho cada `SYNC_EVERY_MS`.
  * Si no hay red o la web no contesta, se queda con el que tiene, sin avisar.
  */
-async function syncLinked(force = false): Promise<void> {
+async function syncLinked(force = false): Promise<"nuevo" | "igual" | "borrado" | "sin-web"> {
   const key = linkKey();
   const token = saved.links?.[key]?.link.sync;
-  if (!token || replaying !== null) return;
-  if (!force && Date.now() - lastSync < SYNC_EVERY_MS) return;
+  if (!token || replaying !== null) return "igual";
+  if (!force && Date.now() - lastSync < SYNC_EVERY_MS) return "igual";
   lastSync = Date.now();
   // En las capturas de prueba solo se llama a una web de prueba, nunca a la de verdad.
   const base = CAPTURE ? process.env.VENTANITA_WEB_SYNC : WEB_SYNC_URL;
-  if (!base) return;
-  let fresh: OverlayLink | null = null;
-  let build: OverlayBuild | null = null;
-  try {
-    const response = await fetch(`${base}/${token}${WITH_BUILD}`, { signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) return;
-    const body = (await response.json()) as { code?: unknown; build?: unknown };
-    fresh = typeof body.code === "string" ? decodeOverlayLink(body.code) : null;
-    build = readBuild(body.build);
-  } catch {
-    return;
-  }
-  // Mientras se preguntaba pudo cambiar de personaje o pegar otro: entonces no se toca nada.
+  if (!base) return "sin-web";
+  const answer = await askWeb(`${base}/${token}${WITH_BUILD}`);
+  if (typeof answer === "string") return answer === "espera" ? "sin-web" : answer;
+  const { link: fresh, build } = answer;
+  // Mientras se preguntaba pudo cambiar de personaje o traer otro: entonces no se toca nada.
   const current = saved.links?.[key];
-  if (!fresh || fresh.sync !== token || !current || current.link.sync !== token) return;
+  if (fresh.sync !== token || !current || current.link.sync !== token) return "igual";
   if (build) keepBuild(key, build);
-  if (JSON.stringify(fresh) === JSON.stringify(current.link)) return;
+  if (JSON.stringify(fresh) === JSON.stringify(current.link)) return "igual";
   // Qué números han cambiado desde la versión que había: lo que el jugador ha mejorado.
   const changed = sinceLast(current.link, fresh);
   saved = { ...saved, links: { ...(saved.links ?? {}), [key]: relink(current, fresh) } };
@@ -576,6 +666,7 @@ async function syncLinked(force = false): Promise<void> {
   else say(`Personaje al día con la web: ${who}`);
   render();
   buildTrayMenu();
+  return "nuevo";
 }
 
 /** Marca un pendiente del Mentor como hecho o lo apaga («no avisar más»); unos segundos se puede deshacer. */
@@ -905,11 +996,16 @@ function buildTrayMenu(): void {
         ],
       },
       {
-        label: "Tu personaje de la web",
+        label: "Tu personaje",
         submenu: [
-          ...(linkedNow() ? [{ label: `Traído: ${linkedNow()!.link.name}`, enabled: false }] : []),
-          { label: "1 · Abrir la web y copiarlo allí («Copiar … para el overlay»)", click: openWebForCharacter },
-          { label: "2 · Pegar mi personaje", click: () => void pasteCharacter() },
+          ...(linkedNow()
+            ? [
+                { label: `Traído: ${linkedNow()!.link.name}`, enabled: false },
+                { label: "Ponerlo al día", click: () => void refreshCharacter() },
+                { label: "Cambiar de personaje", click: () => void bringCharacter() },
+              ]
+            : [{ label: "Traer mi personaje", click: () => void bringCharacter() }]),
+          { label: "Pegar código de PoB2", click: () => void pasteCharacter() },
         ],
       },
       { label: "Volver a su sitio (bajo el minimapa)", click: resetPosition },
@@ -1343,6 +1439,8 @@ async function tryItemNow(): Promise<void> {
     text = "";
   }
   if (!current()) return;
+  // En qué idioma tiene el juego: lo usa el filtro del alijo.
+  if (text.trim()) craftSession = { ...craftSession, detectedLang: detectCopiedItemLanguage(text) };
   const tables = getGearTables();
   const piece = readPiece(text, tables, linkedNow()?.link ?? null);
   if ("tip" in piece) return showTip(piece.tip, piece.tip.lines.length > 0 ? TIP_MS : 4000);
@@ -1553,6 +1651,7 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "apagar-atlas":
       return silence({ atlasGuide: false });
     case "apagar-pista":
+      say("Vale. Cuando quieras traerlo, está en ⚙.");
       return updateSettings({ linkHint: false });
     case "craft-activo":
       return updateSettings({ craftInspector: !s.craftInspector });
@@ -1567,9 +1666,17 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
     case "pieza-habilidad":
       return nextGearSkill();
     case "copiar-filtro-piedras": {
-      const filter = waystoneStashFilter(s.craftLang === "en" ? "en" : "es");
-      if (!CAPTURE) clipboard.writeText(filter);
-      say("Filtro copiado: pégalo en el buscador del alijo.");
+      // El buscador del alijo solo entiende el idioma del juego: el elegido o, en «Auto», el de la última pieza copiada.
+      const lang = s.craftLang === "auto" ? craftSession.detectedLang : s.craftLang;
+      if (!CAPTURE) clipboard.writeText(waystoneStashFilter(lang));
+      say(
+        lang === "en"
+          ? "Filtro copiado, en inglés: pégalo en el buscador del alijo."
+          : "Filtro copiado, en español: pégalo en el buscador del alijo. ¿Juegas en inglés? Elige EN en «Crafteo» y cópialo otra vez.",
+        null,
+        null,
+        15_000,
+      );
       render();
       return;
     }
@@ -1578,8 +1685,15 @@ ipcMain.on("accion", (_event, name: unknown, value: unknown) => {
       return hand({ do: "move", delta: -1, mode: saved.settings.route });
     case "paso-adelante":
       return hand({ do: "move", delta: 1, mode: saved.settings.route });
+    case "traer-personaje":
+      return void bringCharacter();
+    case "cancelar-traer":
+      bringing = null;
+      return render();
+    case "actualizar-personaje":
+      return void refreshCharacter();
     case "abrir-web":
-      return openWebForCharacter();
+      return openWeb(WEB_HOME_URL);
     case "pegar-personaje":
       return void pasteCharacter();
     case "quitar-personaje":

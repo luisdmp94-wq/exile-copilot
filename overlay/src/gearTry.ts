@@ -37,7 +37,7 @@ const notice = (title: string, hint: string | null = null): Tip => ({ tone: "avi
 
 export const TIPS = {
   nothing: notice("No veo ninguna pieza", "Pon el cursor encima de una y pulsa la tecla otra vez."),
-  noCharacter: notice("Aún no sé qué llevas puesto", "En el overlay, ⚙ → «Tu pj»: pega tu código de Path of Building 2 o tu personaje de la web."),
+  noCharacter: notice("Aún no sé qué llevas puesto", "En el overlay, pulsa «Traer mi personaje». Si no lo ves, está en ⚙."),
   starting: notice("Arrancando Path of Building…", "Solo la primera vez: unos segundos."),
   measuring: notice("Midiendo la pieza…"),
   failed: notice("No he podido medirla", "Prueba otra vez. Si sigue igual, actualiza tu personaje en la web."),
@@ -259,6 +259,17 @@ export function xmlFor(xml: string, group: number, penalty: number | null): stri
     return main.replace(/<Input\b[^>]*\bname="resistancePenalty"[^>]*>/, (tag) => tag.replace(/(\bnumber=")-?\d+/, `$1${-penalty}`));
   }
   const input = `<Input name="resistancePenalty" number="${-penalty}"/>`;
+  // Con varias configuraciones, la que PoB2 usa es la activa: en otra no haría nada.
+  const active = /<Config\b[^>]*\bactiveConfigSet="([^"]+)"/.exec(main)?.[1];
+  const sets = [...main.matchAll(/<ConfigSet\b([^>]*?)(?:\/>|>[\s\S]*?<\/ConfigSet>)/g)];
+  const used = sets.length > 1 ? sets.find((set) => set[1]!.includes(`id="${active}"`)) : undefined;
+  if (used) {
+    const tag = used[0];
+    const filled = tag.endsWith("</ConfigSet>")
+      ? tag.replace(/<\/ConfigSet>$/, `${input}</ConfigSet>`)
+      : tag.replace(/\s*\/>$/, `>${input}</ConfigSet>`);
+    return main.slice(0, used.index) + filled + main.slice(used.index + tag.length);
+  }
   if (/<ConfigSet\b[^>]*\/>/.test(main)) {
     return main.replace(/<ConfigSet\b([^>]*)\/>/, `<ConfigSet$1>${input}</ConfigSet>`);
   }

@@ -16,7 +16,7 @@ const instilCatalog = JSON.parse(
 
 describe("instilLookup (recetas oficiales de ungir amuletos 1.0.1)", () => {
   it("carga las 963 recetas oficiales y las 13 emociones con español completo", () => {
-    expect(instilCatalog.version).toBe("1.0.1.2.2");
+    expect(instilCatalog.version).toBe("1.0.1.2.3");
     expect(instilCatalog.orderMatters).toBe(true);
     expect(instilCatalog.emotions).toHaveLength(13);
     expect(instilCatalog.recipes).toHaveLength(963);

@@ -87,6 +87,18 @@ export function sanitizeLinks(value: unknown): Record<string, Linked> {
 }
 
 /**
+ * Lo traído antes de que el registro dijera ningún nombre (guardado como «») pasa al primer
+ * personaje que nombre. Hasta la 0.1.37 se quedaba suelto y salía con cualquier otro
+ * personaje que no tuviera el suyo: los consejos eran de otro.
+ */
+export function adoptUnnamed<T>(byName: Record<string, T>, name: string | null): Record<string, T> {
+  const lost = byName[""];
+  if (!name || lost === undefined) return byName;
+  const rest = Object.fromEntries(Object.entries(byName).filter(([key]) => key !== ""));
+  return Object.hasOwn(rest, name) ? rest : { ...rest, [name]: lost };
+}
+
+/**
  * «Desde la última vez» (7-12-2026): qué números del personaje han cambiado entre la versión
  * que había y la que llega. Solo compara lo que trae el código de la web: las cuatro
  * resistencias en mapas y la vida. Lo que no se sabe en una de las dos, no se compara.
