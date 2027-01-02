@@ -1,10 +1,10 @@
 /**
  * Misiones de Varric y puntos con tropas de la liga de la 1.0, por acto.
  * GENERADO por `npm run data:conquerors` (scripts/refresh-conquerors-data.ts)
- * desde los archivos del juego 1.0.0.3. No editar a mano.
+ * desde los archivos del juego 1.0.1.2.3. No editar a mano.
  */
 
-export const CONQUERORS_PATCH = "1.0.0.3";
+export const CONQUERORS_PATCH = "1.0.1.2.3";
 
 export interface ConquerorsMission {
   id: string;
