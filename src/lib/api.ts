@@ -99,7 +99,7 @@ import { pageLang } from "../i18n/lang";
 import { VISIT_OWNER_HEADER, VISIT_SOURCE_HEADER } from "@shared/visitStats.js";
 import { isOwnerBrowser, visitSource } from "./visitBeacon";
 import { ScreenshotReadResponseSchema, type ScreenshotReadResponse } from "@shared/screenshotRead.js";
-import { OverlayLinkResponseSchema, VentanitaStatusSchema, type OverlayLinkResponse, type VentanitaStatus } from "@shared/ventanita.js";
+import { OverlayLinkResponseSchema, OverlayPairResponseSchema, VentanitaStatusSchema, type OverlayLinkResponse, type VentanitaStatus } from "@shared/ventanita.js";
 
 type SaveCharacterResponse = z.infer<typeof SaveCharacterResponseSchema>;
 
@@ -315,6 +315,10 @@ export const api = {
   /** El «código para el overlay» de un personaje guardado: se copia aquí y se pega en el overlay. */
   overlayLink: (characterId: string): Promise<OverlayLinkResponse> =>
     request(`/api/character/${encodeURIComponent(characterId)}/overlay-link`, OverlayLinkResponseSchema),
+
+  /** El overlay abrió la web con esta clave y espera un personaje: se le da este. */
+  overlayPair: (key: string, characterId: string): Promise<{ ok: boolean }> =>
+    request("/api/overlay/pair", OverlayPairResponseSchema, jsonInit({ key, characterId })),
 
   importBuild: (payload: ImportBuildRequest): Promise<ImportBuildResponse> =>
     request("/api/import/build", ImportBuildResponseSchema, jsonInit({ ...payload, ...pageLangField() })),

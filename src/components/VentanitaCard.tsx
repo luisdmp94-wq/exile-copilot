@@ -15,7 +15,7 @@ const TEXT = texts(
     lead: "Una ventana pequeña encima de Path of Exile 2. Sigue la zona donde estás y te dice el paso de la guía de los actos 1 a 6. En mapas, el jefe de cada mapa y con qué pega.",
     points: [
       "Lee el registro del juego (Client.txt) y mira si el juego está delante, para esconderse cuando no juegas. No toca el juego.",
-      "No manda nada tuyo, salvo lo que eliges tú: si pegas en él tu código de Path of Building, lo manda a esta web para leerlo (no se guarda); si pegas el que copias aquí, pregunta a esta web por tu personaje para tenerlo al día. Aparte, pregunta aquí de vez en cuando si hay una versión nueva.",
+      "No manda nada tuyo, salvo lo que eliges tú: si pegas en él tu código de Path of Building, lo manda a esta web para leerlo (no se guarda); si traes tu personaje de aquí, pregunta a esta web por él para tenerlo al día. Aparte, pregunta aquí de vez en cuando si hay una versión nueva.",
       "Solo para Windows y, de momento, solo en español.",
     ],
     warningTitle: "Windows te avisará al instalarlo",
@@ -28,11 +28,11 @@ const TEXT = texts(
     linkLead: "Con él, el overlay te dice si vas bien contra el jefe de cada mapa, qué tienes pendiente y qué pasiva coger al subir de nivel.",
     linkCopy: (name: string) => `Copiar «${name}» para el overlay`,
     linkCopying: "Preparando…",
-    linkCopied: "Copiado. Ahora, en el overlay: pulsa el engranaje ⚙ y «Pegar mi personaje».",
-    linkManual: "No he podido copiarlo solo. Selecciona este texto, cópialo y, en el overlay, pulsa ⚙ y «Pegar mi personaje»:",
+    linkCopied: "Copiado. Ahora, en el overlay, pulsa «Traer mi personaje».",
+    linkManual: "No he podido copiarlo solo. Selecciona este texto, cópialo y, en el overlay, pulsa «Traer mi personaje»:",
     linkFailed: "No he podido prepararlo. Tu personaje tiene que estar guardado en la web: ábrelo, guárdalo y prueba otra vez.",
-    linkNoCharacter: "Primero carga tu personaje en la web. Después tendrás aquí un botón para llevarlo al overlay.",
-    linkNote: "Es un texto corto con tus resistencias, tu vida y los consejos del Mentor. Se pega una vez: después, cada vez que actualices aquí este personaje, el overlay lo trae solo al abrirse y al entrar en tu guarida. Lleva una clave que solo sirve para leer este resumen. Más corto: copia tu código en Path of Building 2 y pulsa «Pegar mi personaje» en el overlay, sin pasar por aquí.",
+    linkNoCharacter: "Pulsa «Traer mi personaje» en el overlay, o carga aquí tu personaje.",
+    linkNote: "Se lleva una vez. Después, cuando lo actualices aquí, el overlay lo trae solo.",
   },
   {
     title: "Exile Copilot overlay",
@@ -42,7 +42,7 @@ const TEXT = texts(
     lead: "A small window on top of Path of Exile 2. It follows the zone you're in and tells you the guide step for acts 1 to 6. In maps, each map's boss and what it hits with.",
     points: [
       "It reads the game's log (Client.txt) and checks whether the game is in front, to hide when you're not playing. It doesn't touch the game.",
-      "It sends nothing of yours, except what you choose: if you paste your Path of Building code into it, it sends that code to this site to read it (it isn't stored); if you paste the one you copy here, it asks this site for your character to keep it up to date. Besides that, it asks here now and then whether there's a new version.",
+      "It sends nothing of yours, except what you choose: if you paste your Path of Building code into it, it sends that code to this site to read it (it isn't stored); if you bring your character from here, it asks this site for it to keep it up to date. Besides that, it asks here now and then whether there's a new version.",
       "Windows only and, for now, in Spanish only.",
     ],
     warningTitle: "Windows will warn you when you install it",
@@ -55,11 +55,11 @@ const TEXT = texts(
     linkLead: "With it, the overlay tells you whether you're fine against each map's boss, what you have pending and which passive to take when you level up.",
     linkCopy: (name: string) => `Copy "${name}" for the overlay`,
     linkCopying: "Preparing…",
-    linkCopied: "Copied. Now, in the overlay: click the gear ⚙ and «Pegar mi personaje».",
-    linkManual: "I couldn't copy it for you. Select this text, copy it and, in the overlay, click ⚙ and «Pegar mi personaje»:",
+    linkCopied: "Copied. Now, in the overlay, click «Traer mi personaje».",
+    linkManual: "I couldn't copy it for you. Select this text, copy it and, in the overlay, click «Traer mi personaje»:",
     linkFailed: "I couldn't prepare it. Your character has to be saved on the site: open it, save it and try again.",
-    linkNoCharacter: "Load your character on the site first. Then you'll have a button here to take it to the overlay.",
-    linkNote: "It's a short text with your resistances, your life and the Mentor's advice, in Spanish like the overlay. You paste it once: after that, every time you update this character here, the overlay fetches it by itself when it opens and when you enter your hideout. It carries a key that only lets it read this summary. Shorter: copy your code in Path of Building 2 and click «Pegar mi personaje» in the overlay, without coming here.",
+    linkNoCharacter: "Click «Traer mi personaje» in the overlay, or load your character here.",
+    linkNote: "You take it once. After that, when you update it here, the overlay fetches it by itself.",
   },
 );
 
@@ -110,6 +110,48 @@ export function VentanitaCard({ openRequest = 0, profile = null }: { openRequest
       .catch(() => setStatus({ available: false, version: null, file: null }));
   }, [open]);
 
+  const takeCharacter = (
+    <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-3" data-testid="ventanita-personaje">
+      <p className="text-sm font-semibold text-foreground">{t.linkTitle}</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{t.linkLead}</p>
+      {profile === null ? (
+        <p className="mt-2 text-sm text-muted-foreground" data-testid="ventanita-personaje-falta">
+          {t.linkNoCharacter}
+        </p>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => void copyLink()}
+            disabled={link.state === "busy"}
+            className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md border border-primary/50 bg-primary/10 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary/20 disabled:opacity-60"
+            data-testid="ventanita-personaje-copiar"
+          >
+            <ClipboardCopy className="size-4 shrink-0" aria-hidden="true" />
+            {link.state === "busy" ? t.linkCopying : t.linkCopy(profile.name.trim() || "…")}
+          </button>
+          <div aria-live="polite" data-testid="ventanita-personaje-estado" data-state={link.state}>
+            {link.state === "copied" && <p className="mt-2 text-sm text-emerald-300">{t.linkCopied}</p>}
+            {link.state === "failed" && <p className="mt-2 text-sm text-amber-200">{t.linkFailed}</p>}
+            {link.state === "manual" && (
+              <>
+                <p className="mt-2 text-sm text-amber-200">{t.linkManual}</p>
+                <textarea
+                  readOnly
+                  rows={3}
+                  value={link.code}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
+                />
+              </>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{t.linkNote}</p>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <details
       className="group scroll-mt-24 rounded-xl border border-primary/45 bg-primary/[0.06]"
@@ -143,6 +185,8 @@ export function VentanitaCard({ openRequest = 0, profile = null }: { openRequest
         <ChevronDown className="ml-auto hidden size-5 shrink-0 rotate-180 text-muted-foreground group-open:block" aria-hidden="true" />
       </summary>
       <div className="border-t border-border/60 px-4 pb-4 pt-3 sm:px-5">
+        {/* Con personaje, lo más probable es que ya tenga el overlay y venga a llevárselo: va lo primero. */}
+        {profile !== null && <div className="mb-4">{takeCharacter}</div>}
         <p className="text-sm text-muted-foreground">{t.lead}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-foreground/90">
           {t.points.map((point) => (
@@ -171,45 +215,7 @@ export function VentanitaCard({ openRequest = 0, profile = null }: { openRequest
             </p>
           )}
         </div>
-        <div className="mt-4 rounded-lg border border-border/60 bg-background/40 px-3 py-3" data-testid="ventanita-personaje">
-          <p className="text-sm font-semibold text-foreground">{t.linkTitle}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t.linkLead}</p>
-          {profile === null ? (
-            <p className="mt-2 text-sm text-muted-foreground" data-testid="ventanita-personaje-falta">
-              {t.linkNoCharacter}
-            </p>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => void copyLink()}
-                disabled={link.state === "busy"}
-                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md border border-primary/50 bg-primary/10 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-primary/20 disabled:opacity-60"
-                data-testid="ventanita-personaje-copiar"
-              >
-                <ClipboardCopy className="size-4 shrink-0" aria-hidden="true" />
-                {link.state === "busy" ? t.linkCopying : t.linkCopy(profile.name.trim() || "…")}
-              </button>
-              <div aria-live="polite" data-testid="ventanita-personaje-estado" data-state={link.state}>
-                {link.state === "copied" && <p className="mt-2 text-sm text-emerald-300">{t.linkCopied}</p>}
-                {link.state === "failed" && <p className="mt-2 text-sm text-amber-200">{t.linkFailed}</p>}
-                {link.state === "manual" && (
-                  <>
-                    <p className="mt-2 text-sm text-amber-200">{t.linkManual}</p>
-                    <textarea
-                      readOnly
-                      rows={3}
-                      value={link.code}
-                      onFocus={(event) => event.currentTarget.select()}
-                      className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-foreground"
-                    />
-                  </>
-                )}
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">{t.linkNote}</p>
-            </>
-          )}
-        </div>
+        {profile === null && <div className="mt-4">{takeCharacter}</div>}
         <p className="mt-3 text-xs text-muted-foreground">{t.feedback}</p>
       </div>
     </details>
