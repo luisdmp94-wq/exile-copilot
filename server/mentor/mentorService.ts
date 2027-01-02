@@ -49,7 +49,9 @@ import {
 import { answerNotableComparison, answerMechanicNotables } from "./notableQuestion.js";
 import { answerGemInfoQuestion } from "./gemInfoQuestion.js";
 import {
+  answerGemMissingQuestion,
   answerGemTierQuestion,
+  answerHasCharacterQuestion,
   answerItemLevelQuestion,
   answerModeXpQuestion,
   answerPastedPobCodeQuestion,
@@ -1938,6 +1940,8 @@ async function buildAnswer(
     if (pastedPob !== null) return verbatimAnswer(options, normalizedQuestion, pastedPob, PASTED_POB_ACTIONS);
     const showCharacter = answerShowCharacterQuestion(normalizedQuestion, lang);
     if (showCharacter !== null) return verbatimAnswer(options, normalizedQuestion, showCharacter, SHOW_CHARACTER_ACTIONS);
+    const hasCharacter = answerHasCharacterQuestion(normalizedQuestion, options.profile, lang);
+    if (hasCharacter !== null) return verbatimAnswer(options, normalizedQuestion, hasCharacter.answer, hasCharacter.actions);
     const concept =
       answerItemLevelQuestion(normalizedQuestion, lang) ??
       answerGemTierQuestion(deps.gems ?? null, normalizedQuestion, lang) ??
@@ -2004,6 +2008,8 @@ async function buildAnswer(
   if (deps.gems && options.intentHint === undefined) {
     const namedGem = answerGemInfoQuestion(deps.gems, options.question, lang, { exactOnly: true });
     if (namedGem !== null) return verbatimAnswer(options, normalizedQuestion, namedGem);
+    const missingGem = answerGemMissingQuestion(deps.gems, options.question, lang);
+    if (missingGem !== null) return verbatimAnswer(options, normalizedQuestion, missingGem);
   }
 
   // «Me he equivocado con las pasivas, ¿puedo cambiarlas?» no pregunta por
