@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
@@ -9,7 +10,7 @@ import { loadGuideKnowledge } from "../../server/mentor/guideKnowledge.js";
 import { answerMentorQuery } from "../../server/mentor/mentorService.js";
 import { unansweredReason } from "../../server/mentorUnanswered.js";
 import { PoeNinjaClient, PriceService } from "../../server/services/poeninja.js";
-import { RecommendationMemorySchema } from "../../shared/domain.js";
+import { CharacterProfileSchema, RecommendationMemorySchema } from "../../shared/domain.js";
 import { splitMentorAnswer } from "../../shared/mentorAnswerText.js";
 import { visitorProfile } from "../../shared/visitorProfile.js";
 
@@ -160,5 +161,80 @@ describe("el modo que da más experiencia y una letra suelta (13-12-2026)", () =
     expect(isTooShortQuestion("ok")).toBe(false);
     expect(isTooShortQuestion("hola")).toBe(false);
     expect(isTooShortQuestion("a1")).toBe(false);
+  });
+});
+
+describe("preguntas sin respuesta del 30 y 31-12-2026", () => {
+  const example = CharacterProfileSchema.parse(
+    JSON.parse(readFileSync(new URL("../../server/fixtures/demoSnapshot.json", import.meta.url), "utf8")),
+  );
+  const askWithExample = (question: string, lang: "es" | "en" = "es") =>
+    answerMentorQuery(
+      {
+        question,
+        profile: example,
+        budget: null,
+        goal: { kind: "balanced" },
+        league: example.league,
+        patch: example.patch,
+        memory,
+        lang,
+      },
+      deps as never,
+    );
+
+  it("«can i import my charcater into this site?» (y erratas / variantes ES y EN): los tres botones", async () => {
+    for (const [question, lang] of [
+      ["can i import my charcater into this site?", "en"],
+      ["can i load my build", "en"],
+      ["¿puedo importar mi personaje aquí?", "es"],
+    ] as const) {
+      const answer = await answered(question, lang);
+      expect(answer.actions, question).toEqual(["character-manual", "character-screenshot", "character-pob"]);
+    }
+  });
+
+  it("«have you got my character settings?»: visitante ve los tres botones; con ejemplo ve su resumen", async () => {
+    for (const [question, lang] of [
+      ["have you got my character settings?", "en"],
+      ["¿tienes mi personaje cargado?", "es"],
+    ] as const) {
+      const visitor = await answered(question, lang);
+      expect(visitor.actions, question).toEqual(["character-manual", "character-screenshot", "character-pob"]);
+
+      const loaded = await askWithExample(question, lang);
+      expect(loaded.intent, question).not.toBe("unsupported");
+      expect(loaded.actions, question).toBeUndefined();
+      expect(loaded.answer, question).toContain(example.name);
+      expect(loaded.answer, question).toMatch(lang === "en" ? /^Yes, I have your character loaded:/ : /^Sí, tengo tu personaje cargado:/);
+    }
+  });
+
+  it("«bloodlust non esiste», «no encuentro bloodlust» y gemas retiradas de la 1.0", async () => {
+    const enShot = await answered("bloodlust non esiste", "en");
+    expect(enShot.answer).toContain("Bloodlust");
+    expect(enShot.answer).toContain("Melee Attacks that Hit");
+    expect(enShot.answer).toContain("Recommended");
+    expect(enShot.answer).toContain("can't confirm from the files alone");
+
+    const enAlt = await answered("bloodlust doesnt exist", "en");
+    expect(enAlt.answer).toContain("Bloodlust");
+
+    const esAlt = await answered("no encuentro bloodlust", "es");
+    expect(esAlt.answer).toContain("Sed de sangre (Bloodlust)");
+    expect(esAlt.answer).toContain("Recomendadas");
+
+    const retired = await answered("cold penetration no existe", "es");
+    expect(retired.answer).toContain("Cold Penetration");
+    expect(retired.answer).toContain("1.0");
+    expect(retired.answer).toContain("Elemental Penetration");
+
+    const retiredEn = await answered("brutus brain doesnt exist", "en");
+    expect(retiredEn.answer).toContain("Brutus' Brain");
+    expect(retiredEn.answer).toContain("can no longer be obtained since update 1.0");
+
+    // Frases que NO son de gemas no deben caer aquí.
+    expect((await ask("no encuentro al jefe", "es")).answer).not.toContain("archivos de gemas");
+    expect((await ask("where is act 2", "en")).answer).not.toContain("game's gem files");
   });
 });

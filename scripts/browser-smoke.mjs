@@ -8,6 +8,7 @@
  *   node scripts/browser-smoke.mjs --all    → ambos
  */
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1344,6 +1345,26 @@ async function runFlow(mode, port) {
     check(
       `[${mode}] con personaje, el overlay está en la barra (ordenador) o en su tarjeta (móvil)`,
       overlayEnOrdenador && overlayEnMovil && cabeceraCabe,
+    );
+    // «Traer mi personaje» del overlay abre la web con una clave de un solo uso:
+    // un clic en el personaje abierto y el overlay ya lo puede recoger.
+    const claveOverlay = randomUUID().replaceAll("-", "");
+    const paginaOverlay = await page.context().newPage();
+    await paginaOverlay.goto(`${BASE}/?open=personaje-overlay#clave=${claveOverlay}`);
+    await paginaOverlay.getByTestId("llevar-overlay-este").click({ timeout: 15000 });
+    const llevado = await paginaOverlay
+      .locator('[data-testid="llevar-overlay"][data-state="sent"]')
+      .waitFor({ timeout: 15000 })
+      .then(() => true, () => false);
+    const recogido = await paginaOverlay.evaluate(
+      async (clave) => (await fetch(`/api/overlay/pair/${clave}`)).json(),
+      claveOverlay,
+    );
+    const claveFuera = !paginaOverlay.url().includes(claveOverlay);
+    await paginaOverlay.close();
+    check(
+      `[${mode}] el personaje abierto llega al overlay con un clic y la clave sale de la dirección`,
+      llevado && claveFuera && !recogido.waiting && JSON.stringify(recogido).includes("EC1."),
     );
     await abrirEditor(page);
     await page.locator("#item-text").fill(REPLACEMENT_GLOVES);
