@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Check, PictureInPicture2, X } from "lucide-react";
 import type { CharacterProfile } from "@shared/domain.js";
 import { readCharacterLevel } from "@shared/domain.js";
+import { ascendancyIn, classIn } from "@shared/classNames.js";
+import { UNNAMED_IMPORT } from "@shared/overlayLink.js";
 import { Button } from "@/components/ui/button";
-import { texts, useText } from "@/i18n/lang";
+import { texts, useLang, useText } from "@/i18n/lang";
 import { api } from "@/lib/api";
 
 const TEXT = texts(
@@ -82,6 +84,7 @@ export function OverlayHandoff({
   onClose: () => void;
 }) {
   const t = useText(TEXT);
+  const { lang } = useLang();
   const [status, setStatus] = useState<Status>("idle");
   const [manualCode, setManualCode] = useState<string | null>(null);
   const [pasting, setPasting] = useState(false);
@@ -141,7 +144,12 @@ export function OverlayHandoff({
 
   const busy = status === "busy";
   const done = status === "sent" || status === "copied";
-  const name = profile?.name.trim() || "…";
+  // Un código de Path of Building no trae el nombre: se dice su ascendencia o su clase.
+  const ownName = profile?.name.trim() ?? "";
+  const name =
+    profile && (ownName === "" || ownName === UNNAMED_IMPORT)
+      ? (profile.ascendancy ? ascendancyIn(lang, profile.ascendancy) : null) || classIn(lang, profile.characterClass)
+      : ownName;
   const level = profile ? readCharacterLevel(profile) : null;
   const paste = profile === null || pasting;
 
@@ -223,7 +231,7 @@ export function OverlayHandoff({
             </form>
           ) : (
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Button type="button" onClick={() => void take()} disabled={busy} data-testid="llevar-overlay-este">
+              <Button type="button" onClick={() => void take()} disabled={busy} className="h-auto min-h-9 max-w-full shrink whitespace-normal text-left" data-testid="llevar-overlay-este">
                 {busy ? t.taking : t.take(name, level?.known ? t.level(level.level) : "")}
               </Button>
               <button

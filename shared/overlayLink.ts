@@ -57,6 +57,9 @@ export interface OverlayLink {
   sync?: string;
 }
 
+/** El nombre que pone la web a un código de Path of Building, que no trae el del personaje. Al jugador no le dice nada. */
+export const UNNAMED_IMPORT = "Personaje importado desde PoB";
+
 const SYNC_TOKEN = /^[a-f0-9]{32}$/;
 
 const MAX_TODO = 8;
