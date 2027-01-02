@@ -1,3 +1,4 @@
+import { UNNAMED_IMPORT } from "../../shared/overlayLink.js";
 import {
   PLACEHOLDER_CHARACTER_LEVEL,
   type CharacterProfile,
@@ -58,7 +59,7 @@ export function profileFromPob(
   ].filter((value): value is string => value !== null).join(" · ");
   const profile: CharacterProfile = {
     id: crypto.randomUUID(),
-    name: "Personaje importado desde PoB",
+    name: UNNAMED_IMPORT,
     characterClass: partial.characterClass ?? "Desconocida",
     // ascendClassName de PoB es un nombre visible, no un id oficial verificado.
     ascendancy: partial.ascendancy ?? null,
