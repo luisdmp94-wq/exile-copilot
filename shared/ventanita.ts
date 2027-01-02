@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OverlayBuildSchema } from "./overlayBuild.js";
+import { isOverlaySyncToken } from "./overlayLink.js";
 
 /**
  * La descarga de la ventanita (el overlay que acompaña mientras se juega),
@@ -46,6 +47,16 @@ export const OverlayFromPobRequestSchema = z.object({
   /** El overlay quiere también la build entera, para medir piezas. */
   build: z.boolean().optional(),
 });
+
+/**
+ * `POST /api/overlay/pair`: qué personaje se lleva el overlay que abrió la web
+ * con esa clave (`#clave=…`). La clave la inventa el overlay y caduca sola.
+ */
+export const OverlayPairRequestSchema = z.object({
+  key: z.string().refine(isOverlaySyncToken),
+  characterId: z.string().min(1).max(200),
+});
+export const OverlayPairResponseSchema = z.object({ ok: z.boolean() });
 
 export const VENTANITA_FILES = [
   "latest.yml",

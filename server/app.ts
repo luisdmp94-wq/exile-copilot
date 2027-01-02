@@ -172,7 +172,8 @@ import { createVentanitaStatus, ventanitaNotPublished, type VentanitaStatusReade
 import { buildOverlayBuild, loadPobBuildData } from "./overlay/overlayBuild.js";
 import { buildOverlayLink, overlaySyncIdentity } from "./overlay/overlayLink.js";
 import { encodeOverlayLink, isOverlaySyncToken } from "../shared/overlayLink.js";
-import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema } from "../shared/ventanita.js";
+import { OverlayFromPobRequestSchema, OverlayLinkResponseSchema, OverlayPairRequestSchema } from "../shared/ventanita.js";
+import { createOverlayPairings } from "./overlay/pairing.js";
 import {
   ActBeaconSchema,
   AreaBeaconSchema,
@@ -1264,34 +1265,66 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   // personaje de ese visitante con este nombre y clase»: cada importación crea un
   // personaje nuevo. Devuelve el mismo resumen, sin IA, y nada más.
   // (5-12-2026, Luis: «he actualizado el personaje en la web pero no se actualiza el overlay».)
+  const overlayAnswerFor = (token: unknown, withBuild: boolean) => {
+    const target = isOverlaySyncToken(token) ? getOverlaySync(db, token) : null;
+    if (target === null) throw new ApiHttpError(404, "clave-overlay-desconocida", "Esa clave del overlay no existe.");
+    let found: { profile: CharacterProfile; updatedAt: string } | null = null;
+    for (const row of listCharactersForOwner(db, target.owner_id, { offset: 0, limit: 200 })) {
+      const parsed = CharacterProfileSchema.safeParse(JSON.parse(row.payload));
+      if (!parsed.success) continue;
+      const identity = overlaySyncIdentity(parsed.data);
+      if (identity.name === target.name && identity.className === target.class_name) {
+        found = { profile: repairStoredProfile(parsed.data).profile, updatedAt: row.updated_at };
+        break;
+      }
+    }
+    if (found === null) throw new ApiHttpError(404, "personaje-overlay-borrado", "Ese personaje ya no está en la web.");
+    const link = buildOverlayLink(found.profile, { gems: mentorGems, tree: treeKnowledge }, new Date(found.updatedAt), target.token);
+    return OverlayLinkResponseSchema.parse({
+      code: encodeOverlayLink(link),
+      name: link.name,
+      level: link.level,
+      todo: link.todo.length,
+      passives: link.passives.length,
+      ...(withBuild ? overlayBuildFor(found.profile) : {}),
+    });
+  };
   app.get("/overlay/sync/:token", guidanceLimiter, (req, res, next) => {
     try {
-      const token = req.params.token;
-      const target = isOverlaySyncToken(token) ? getOverlaySync(db, token) : null;
-      if (target === null) throw new ApiHttpError(404, "clave-overlay-desconocida", "Esa clave del overlay no existe.");
-      let found: { profile: CharacterProfile; updatedAt: string } | null = null;
-      for (const row of listCharactersForOwner(db, target.owner_id, { offset: 0, limit: 200 })) {
-        const parsed = CharacterProfileSchema.safeParse(JSON.parse(row.payload));
-        if (!parsed.success) continue;
-        const identity = overlaySyncIdentity(parsed.data);
-        if (identity.name === target.name && identity.className === target.class_name) {
-          found = { profile: repairStoredProfile(parsed.data).profile, updatedAt: row.updated_at };
-          break;
-        }
-      }
-      if (found === null) throw new ApiHttpError(404, "personaje-overlay-borrado", "Ese personaje ya no está en la web.");
-      const link = buildOverlayLink(found.profile, { gems: mentorGems, tree: treeKnowledge }, new Date(found.updatedAt), target.token);
+      const answer = overlayAnswerFor(req.params.token, req.query.build === "1");
       res.setHeader("Cache-Control", "no-store");
-      res.json(
-        OverlayLinkResponseSchema.parse({
-          code: encodeOverlayLink(link),
-          name: link.name,
-          level: link.level,
-          todo: link.todo.length,
-          passives: link.passives.length,
-          ...(req.query.build === "1" ? overlayBuildFor(found.profile) : {}),
-        }),
-      );
+      res.json(answer);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // POST /overlay/pair — «Llevar al overlay»: el overlay abrió la web con una clave de
+  // un solo uso y el dueño del personaje dice cuál se lleva. GET /overlay/pair/:key —
+  // el overlay pregunta cada pocos segundos hasta que se ha elegido.
+  const overlayPairings = createOverlayPairings();
+  app.post("/overlay/pair", (req, res, next) => {
+    try {
+      const { key, characterId } = OverlayPairRequestSchema.parse(req.body);
+      const row = characterForVisitor(characterId, res)!;
+      const profile = repairStoredProfile(CharacterProfileSchema.parse(JSON.parse(row.payload))).profile;
+      const identity = overlaySyncIdentity(profile);
+      const ownerId = anonymousSessionId(res.locals as Record<string, unknown>);
+      const token = overlaySyncToken(db, ownerId, identity.name, identity.className);
+      if (!overlayPairings.claim(key, ownerId, token)) {
+        throw new ApiHttpError(409, "clave-overlay-usada", "Esa petición del overlay ya la ha usado otra persona. Vuelve a pulsar el botón en el overlay.");
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.get("/overlay/pair/:key", (req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const token = isOverlaySyncToken(req.params.key) ? overlayPairings.tokenFor(req.params.key) : null;
+      // Esperar no es un error: el jugador aún está mirando la web.
+      res.json(token === null ? { waiting: true } : overlayAnswerFor(token, req.query.build === "1"));
     } catch (err) {
       next(err);
     }

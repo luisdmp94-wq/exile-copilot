@@ -7,7 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DELETE_VISITOR_DATA_CONFIRMATION } from "../../shared/api.js";
 import { CharacterProfileSchema, ItemSchema, type Item } from "../../shared/domain.js";
 import { OverlayLinkResponseSchema } from "../../shared/ventanita.js";
-import { decodeOverlayLink, encodeOverlayLink, sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink.js";
+import { createOverlayPairings, PAIRING_TTL_MS } from "../../server/overlay/pairing.js";
+import { decodeOverlayLink, encodeOverlayLink, overlayPairHash, overlayPairKey, sanitizeOverlayLink, type OverlayLink } from "../../shared/overlayLink.js";
 import { loadEnglishGemLocale } from "../../server/advice/gemLocale.js";
 import { loadPassiveTree } from "../../server/advice/passiveTreeAdvisor.js";
 import { loadGemData } from "../../server/advice/supportGemAdvisor.js";
@@ -207,6 +208,52 @@ describe("GET /character/:id/overlay-link", () => {
     expect(other.status).toBe(404);
     const missing = await fetch(`${base}/character/no-existe/overlay-link`, { headers: { "x-exile-copilot-test-session": "overlay-owner" } });
     expect(missing.status).toBe(404);
+  });
+
+  it("empareja el overlay que abrió la web con el personaje que elige su dueño, y con ninguno más", async () => {
+    const as = (who: string) => ({ "Content-Type": "application/json", "x-exile-copilot-test-session": who });
+    const save = (who: string, id: string, name: string) =>
+      fetch(`${base}/character`, { method: "POST", headers: as(who), body: JSON.stringify({ profile: { ...demo, id, name } }) });
+    const pair = (who: string, key: unknown, characterId: string) =>
+      fetch(`${base}/overlay/pair`, { method: "POST", headers: as(who), body: JSON.stringify({ key, characterId }) });
+    const key = "ab".repeat(16);
+    await save("pareja-1", "pareja-a", "Primera");
+    await save("pareja-1", "pareja-b", "Segunda");
+    await save("pareja-2", "pareja-c", "Ajena");
+
+    // Mientras no se elige, el overlay solo sabe que toca esperar.
+    expect(await (await fetch(`${base}/overlay/pair/${key}`)).json()).toEqual({ waiting: true });
+    expect((await pair("pareja-2", key, "pareja-a")).status).toBe(404);
+    expect((await pair("pareja-1", "clave-corta", "pareja-a")).status).toBe(400);
+    expect((await pair("pareja-1", key, "pareja-a")).status).toBe(200);
+
+    const answer = OverlayLinkResponseSchema.parse(await (await fetch(`${base}/overlay/pair/${key}?build=1`)).json());
+    const link = decodeOverlayLink(answer.code)!;
+    expect(link.name).toBe("Primera");
+    // Después se pone al día con la clave de siempre, no con la de un solo uso.
+    expect(link.sync).toMatch(/^[a-f0-9]{32}$/);
+    expect(link.sync).not.toBe(key);
+    expect((await fetch(`${base}/overlay/sync/${link.sync}`)).status).toBe(200);
+    expect((await fetch(`${base}/overlay/sync/${key}`)).status).toBe(404);
+
+    // Su dueño puede cambiar de idea; otra persona no puede meter el suyo.
+    expect((await pair("pareja-2", key, "pareja-c")).status).toBe(409);
+    expect((await pair("pareja-1", key, "pareja-b")).status).toBe(200);
+    expect(await (await fetch(`${base}/overlay/pair/${key}`)).json()).toMatchObject({ name: "Segunda" });
+  });
+
+  it("la clave del overlay caduca a los diez minutos y va detrás de la almohadilla", () => {
+    let now = 1_000;
+    const pairings = createOverlayPairings(() => now);
+    expect(pairings.claim("k", "yo", "t")).toBe(true);
+    expect(pairings.tokenFor("k")).toBe("t");
+    now += PAIRING_TTL_MS;
+    expect(pairings.tokenFor("k")).toBeNull();
+    expect(pairings.claim("k", "otra", "u")).toBe(true);
+    const key = "0f".repeat(16);
+    expect(overlayPairKey(overlayPairHash(key))).toBe(key);
+    expect(overlayPairKey("#clave=nada")).toBeNull();
+    expect(overlayPairKey("")).toBeNull();
   });
 
   it("POST /overlay/from-pob: de un código de PoB2 sale el código del overlay, sin guardar nada", async () => {

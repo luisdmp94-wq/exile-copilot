@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart, PictureInPicture2 } from "lucide-react";
 import { readCharacterLevel, type CharacterProfile, type ResistanceKind } from "@shared/domain.js";
 
 const UNKNOWN_CLASS = new Set(["", "desconocida", "desconocido", "unknown"]);
@@ -22,6 +22,7 @@ const TEXT = texts(
     unknownPatch: "desconocido",
     life: "Vida",
     fromReview: "según tu revisión rápida",
+    toOverlay: "Llevar al overlay",
     draft: "Solo con objetos · añade tu clase y tu nivel cuando quieras",
   },
   {
@@ -38,6 +39,7 @@ const TEXT = texts(
     unknownPatch: "unknown",
     life: "Life",
     fromReview: "from your quick review",
+    toOverlay: "Take to the overlay",
     draft: "Items only · add your class and level whenever you like",
   },
 );
@@ -96,13 +98,15 @@ interface CharacterStripProps {
   reviewResistances?: Partial<Record<"fire" | "cold" | "lightning", number | null>>;
   /** El nivel escrito en la revisión rápida, por si la ficha aún no lo tiene. */
   reviewLevel?: number | null;
+  /** «Llevar al overlay»: solo en ordenador, que es donde está el overlay. */
+  onTakeToOverlay?: () => void;
 }
 
 /**
  * Franja fija del personaje: quién es y lo primero que le mata, visible en
  * las tres áreas. Es solo lectura; editar sigue en «Editar expediente».
  */
-export function CharacterStrip({ profile: savedProfile, persisted, reviewResistances, reviewLevel = null }: CharacterStripProps) {
+export function CharacterStrip({ profile: savedProfile, persisted, reviewResistances, reviewLevel = null, onTakeToOverlay }: CharacterStripProps) {
   const t = useText(TEXT);
   const { lang } = useLang();
   // El nivel que el jugador escribió en la revisión rápida también cuenta: sin
@@ -152,6 +156,17 @@ export function CharacterStrip({ profile: savedProfile, persisted, reviewResista
           >
             {persisted ? t.saved : t.unsaved}
           </span>
+          {onTakeToOverlay && (
+            <button
+              type="button"
+              onClick={onTakeToOverlay}
+              className="hidden shrink-0 items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/20 sm:inline-flex"
+              data-testid="franja-llevar-overlay"
+            >
+              <PictureInPicture2 className="size-3.5 text-primary" aria-hidden="true" />
+              {t.toOverlay}
+            </button>
+          )}
         </div>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">
           {subtitle}

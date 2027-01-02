@@ -133,6 +133,18 @@ export function sanitizeOverlayLink(value: unknown): OverlayLink | null {
 /** ¿Es una clave de `sync` con buena forma? (La comprueban la ruta de la web y el overlay.) */
 export const isOverlaySyncToken = (value: unknown): value is string => typeof value === "string" && SYNC_TOKEN.test(value);
 
+/**
+ * «Traer mi personaje» (2-1-2027): el overlay abre la web con una clave de un
+ * solo uso detrás de la almohadilla, que el navegador no manda a ningún sitio.
+ */
+export const overlayPairHash = (key: string): string => `#clave=${key}`;
+
+/** La clave de la dirección, si trae una con buena forma. */
+export function overlayPairKey(hash: string): string | null {
+  const key = new URLSearchParams(hash.replace(/^#/, "")).get("clave");
+  return isOverlaySyncToken(key) ? key : null;
+}
+
 export function encodeOverlayLink(link: OverlayLink): string {
   return `${OVERLAY_LINK_PREFIX}${toBase64Url(JSON.stringify(link))}`;
 }

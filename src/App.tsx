@@ -85,6 +85,8 @@ import type { LivePobSnapshot } from "@shared/buildSnapshot.js";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { characterActOf } from "@/lib/resumePoint";
 import { CharacterStrip } from "@/components/CharacterStrip";
+import { OverlayHandoff } from "@/components/OverlayHandoff";
+import { overlayPairKey } from "@shared/overlayLink.js";
 import { MentorQuickAsk } from "@/components/MentorQuickAsk";
 import { RecommendationsSection } from "@/sections/RecommendationsSection";
 import { OPEN_REVIEW_EVENT, QuickReviewCard } from "@/components/QuickReviewCard";
@@ -362,7 +364,10 @@ function openedFromGuideUrl(): boolean {
  * herramienta directamente. Se lee una vez, al cargar, antes de que la web
  * cambie la dirección.
  */
-const REQUESTED_TOOL = typeof window === "undefined" ? null : directToolFromSearch(window.location.search);
+/** El overlay ha abierto la web y espera un personaje (`#clave=…`): se pregunta cuál, arriba del todo. */
+const OVERLAY_PAIR_KEY = typeof window === "undefined" ? null : overlayPairKey(window.location.hash);
+const REQUESTED_TOOL =
+  typeof window === "undefined" || OVERLAY_PAIR_KEY !== null ? null : directToolFromSearch(window.location.search);
 
 /**
  * Baja hasta un elemento en cuanto está pintado y a la vista. Las áreas se
@@ -749,6 +754,16 @@ export default function App() {
   } | null>(() => (REQUESTED_TOOL === null ? null : { view: DIRECT_TOOL_VIEW[REQUESTED_TOOL], seq: 1 }));
   // La tarjeta de la ventanita, abierta desde la portada o con `?open=ventanita`.
   const [ventanitaRequest, setVentanitaRequest] = useState(() => (REQUESTED_TOOL === "overlay" || REQUESTED_TOOL === "overlay-character" ? 1 : 0));
+  // «Llevar al overlay»: con la clave que trae el overlay, o con el botón de la franja (`seq`: cada vez que se pulsa).
+  const [overlayHandoff, setOverlayHandoff] = useState<{ key: string | null; seq: number } | null>(() =>
+    OVERLAY_PAIR_KEY === null ? null : { key: OVERLAY_PAIR_KEY, seq: 0 },
+  );
+  /** La clave ya se usó: el overlay ya no pregunta por ella. */
+  const overlayPairUsed = useRef(false);
+  // La clave solo vale una vez: fuera de la dirección, para que no se comparta al copiar el enlace.
+  useEffect(() => {
+    if (OVERLAY_PAIR_KEY !== null) window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   // `?nocount=1`: se confirma una vez, para que quien lo abre sepa que funcionó.
   useEffect(() => {
     const change = noCountChange();
@@ -2292,6 +2307,31 @@ export default function App() {
           </Alert>
         )}
 
+        {overlayHandoff !== null && !(character.restoring && rememberedAtLoad) && (
+          <OverlayHandoff
+            key={overlayHandoff.seq}
+            pairKey={overlayHandoff.key}
+            profile={character.origin === "demo" ? null : character.profile}
+            onImport={async (code) => {
+              const outcome = await character.importBuild(code, activePatchId || "Desconocido", "character");
+              return outcome === "profile-ready" || outcome === "profile-incomplete";
+            }}
+            onCreate={() => {
+              setQuickCompleting(false);
+              setQuickCreateOpen(true);
+            }}
+            onSave={async () => (character.persisted ? character.profile : character.saveCorrections({ quiet: true }))}
+            onSent={() => {
+              overlayPairUsed.current = true;
+            }}
+            onGetOverlay={() => {
+              setOverlayHandoff(null);
+              openVentanita();
+            }}
+            onClose={() => setOverlayHandoff(null)}
+          />
+        )}
+
         <Tabs
           value={tab}
           onValueChange={(value) => {
@@ -2373,6 +2413,11 @@ export default function App() {
                 persisted={character.persisted}
                 reviewResistances={quickReviewInput({ ...quickReviewForm }).resistances}
                 reviewLevel={quickReviewInput({ ...quickReviewForm }).level}
+                onTakeToOverlay={
+                  character.origin === "demo"
+                    ? undefined
+                    : () => setOverlayHandoff((current) => ({ key: overlayPairUsed.current ? null : (current?.key ?? null), seq: (current?.seq ?? 0) + 1 }))
+                }
               />
             </div>
           )}
